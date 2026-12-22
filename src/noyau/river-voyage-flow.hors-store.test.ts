@@ -1,7 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, onTestFinished, vi } from 'vitest';
+import { setDesFixes } from '../engine/fixedDie';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
@@ -31,7 +32,7 @@ import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeu
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { fromBrass, toBrass } from '../engine/money';
-import { devisDeTrajet, refusDeDepart } from './travelFlow';
+import { baseHoursPerDay, devisDeTrajet, refusDeDepart } from './travelFlow';
 import { applyEffects } from './combatEffects';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
@@ -754,16 +755,30 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     }]);
   });
 
-  it('DÉBLAYER à la main → coque INTACTE, objets/Enc déblayés, progression du jour amputée', () => {
+  it('DÉBLAYER à la main → coque INTACTE ; les objets, puis leur Encombrement, se tirent au monde, et leurs heures amputent le jour (MSRC 7 l.128)', () => {
+    setDesFixes(true);
+    onTestFinished(() => setDesFixes(false));
     launch(false, 45, { riverPerils: [{ perilId: 'barrage', chancePct: 100 }] });
     seedBattleRng(7);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
-    drainChoosing('deblayer');
-    expect(get().travelPlan!.vehicle!.wounds.current).toBe(60); // coque non touchée par le barrage
-    const j = get().journal.map((e) => texteDe(e)).join('\n');
-    expect(j).toMatch(/déblayé à la main/);
-    expect(j).toMatch(/objets/);
-    expect(j).toMatch(/progression du jour −/);
+    const clear = findRiverPeril('barrage', get().catalogue)!.clear!;
+    const poses: Record<string, number> = { 'fleuve-barrage-objets': 10, 'fleuve-barrage-encombrement': 3 * clear.encPerHour - 1 };
+    const facteurs = new Set<number>();
+    banc.subscribe((e) => { const f = e.travelPlan?.river?.dayAgilityFactor; if (f !== undefined) facteurs.add(f); });
+    const des = [];
+    for (let i = 0; i < 300 && get().pendingCascade; i++) {
+      const p = get().pendingCascade!;
+      const cur = p.participants[p.cursor];
+      avanceEtapeCascade(get, (st) => poses[st.kind], () => 'deblayer');
+      if (cur && cur.kind in poses) des.push([cur.kind, cur.worldOwner, cur.de!.spec]);
+    }
+    expect(des).toEqual([
+      ['fleuve-barrage-objets', true, clear.objects.dice],
+      ['fleuve-barrage-encombrement', true, { ...clear.encPerObject.dice, n: 10 * clear.encPerObject.dice.n }],
+    ]);
+    expect([...facteurs], 'trois heures de la journée de marche').toEqual([1 - 3 / baseHoursPerDay(get().worldMap!)]);
+    expect(get().travelPlan!.vehicle!.wounds.current).toBe(60);
+    expect(get().journal.flatMap((e) => (e.sorte === 'compte' ? [e.compte] : []))).toEqual([{ flux: 'voyage', quoi: 'travaux', minutes: 180 }]);
   });
 });
 

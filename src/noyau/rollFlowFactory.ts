@@ -649,9 +649,9 @@ function opResist<P extends PendingBase>(
  */
 function opSetForcedRoll<P extends PendingBase>(
   roll: number, resolveChosen: (roll: number) => Partial<P> | null, commit: Commit<P>,
-  fixed = false,
+  fixed = false, des?: ForcedPick['des'],
 ): boolean {
-  const chosen = fixed ? clampFixedRoll(roll) : Math.floor(roll);
+  const chosen = fixed ? clampFixedRoll(roll, des && des.n * des.sides) : Math.floor(roll);
   if (chosen < 1) return false;
   const patch = resolveChosen(chosen);
   if (!patch) return false;
@@ -1040,7 +1040,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const tr = jet ? reussiteForcee(r, cur.cible, Math.max(nat.sl, floor), cur.base, policy) : nat;
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
-      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed) || !fixed) return;
+      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed, dieRead?.(loc.slot, actor, p, s)?.des) || !fixed) return;
       // Journal : la valeur RÉELLEMENT APPLIQUÉE, relue sur le slot FRAIS par le même `picker` qui dit où
       // vit le dé — jamais la valeur saisie (le résolveur peut en appliquer une autre).
       const fresh = handlers.slotOf(get, pid);

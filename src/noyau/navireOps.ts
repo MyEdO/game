@@ -4,8 +4,7 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 15 l.83-125, l.132-263
  */
-import { t } from '../i18n';
-import { entreeDeConsequencePerdue, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -35,7 +34,6 @@ import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
-import { humanizeFormula } from './codex/humanize';
 import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison } from '../engine/cargo';
 import {
   addManann,
@@ -234,7 +232,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       set({ vessel: { ...vessel, constructeurDEscale: { competence: o.competence, duree: o.duree } } });
-      return [ligneDeTexte(t('eff.constructeurDEscale', { label: nomDeSource(ctx), competence: o.competence, duree: humanizeFormula(o.duree, cat) }))];
+      return poser(o);
     }
     case 'rationsDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');

@@ -432,7 +432,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     const charge = (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0) + 18;
     expect(charge).toBeLessThanOrEqual(450); // jamais au-delà du maximum absolu (150 %)
     expect(charge).toBeGreaterThan(300); // a bien SURchargé (au-delà de la Contenance nominale)
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /SURCHARG/i.test(l))).toBe(true); // achat en zone de surcharge → avertissement
+    expect(get().journal, 'achat en zone de surcharge : avertissement').toContainEqual(expect.objectContaining({ sorte: 'donnee', detail: expect.objectContaining({ nature: 'caleSurchargee' }) }));
   });
 
   it('le bradage de cargaison brade à ¼ du prix de base dans un port « commerce »', () => {

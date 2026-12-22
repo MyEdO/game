@@ -401,6 +401,7 @@ export const typeDeFoyerSchema = enumNomme({
   psychology: 'État psychologique',
   symptome: 'Symptôme',
   steamBreakdown: 'Panne de navire à vapeur',
+  navalTrait: 'Trait de navire',
 });
 export type TypeDeFoyer = z.infer<typeof typeDeFoyerSchema>;
 

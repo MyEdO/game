@@ -10,7 +10,7 @@ import {
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, portRepairVessel, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
+import { buildSeaPlan, reparerAuPort, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { ouvrirLeTestDEquipage } from './navireOps';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
@@ -171,7 +171,10 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     expect(testsDeReparation(journee())).toHaveLength(1);
     set({ travelPlan: null, vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
     creditBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
-    expect(portRepairVessel(get, set).filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
+    const depuis = get().journal.length;
+    reparerAuPort(get, set);
+    draineCascade(get);
+    expect(get().journal.slice(depuis).filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
       expect.objectContaining({ source: { libelle: t('codex.fiche.reparationsAuPort') }, fait: expect.objectContaining({ genre: 'etat', id: 'reparation-temporaire', camp: 'groupe', valeur: -1 }) }),
     ]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
@@ -185,9 +188,13 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     reparerAuSoir();
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });
     set({ travelPlan: null, vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
-    const lignes = portRepairVessel(get, set);
-    expect(lignes).toHaveLength(2);
-    expect(lignes[1]).toMatchObject({ sorte: 'fait', fait: { genre: 'etat', id: 'reparation-temporaire', valeur: -1 } });
+    const depuis = get().journal.length;
+    reparerAuPort(get, set);
+    expect(get().pendingCascade, 'aucune Blessure perdue : aucun Test').toBeNull();
+    expect(get().journal.slice(depuis)).toMatchObject([
+      { sorte: 'fait', fait: { genre: 'etat', id: 'reparation-temporaire', valeur: -1 } },
+      { sorte: 'compte', compte: { flux: 'voyage', quoi: 'travaux', minutes: 60 } },
+    ]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
     prendreLaMer();
     expect(testsDeReparation(journee())).toEqual([]);

@@ -1,7 +1,7 @@
 /**
  * ÉCRAN PORT (MDG 15 « Longs voyages ») — services au navire de campagne à quai, orchestrés côté
  * state (le moteur PUR vit dans `engine/seaVoyage` + `engine/shipBuild`, déjà testé) :
- *  - RÉPARATION / CARÉNAGE / AMÉLIORATIONS : `portRepairVessel` / `portCareenVessel` /
+ *  - RÉPARATION / CARÉNAGE / AMÉLIORATIONS : `reparerAuPort` / `portCareenVessel` /
  *    `installerLAmelioration` (`seaVoyageFlow`, #30), actions du store ;
  *  - COMMERCE MARITIME (l.309-436) : achat (Type/Taille/Marchandage) et vente (Trouver un
  *    acheteur/Prix d'offre/Marchandage) + bradage (l.399), résolus ICI contre le moteur.
@@ -91,7 +91,8 @@ import { encEmbarquable, encLibreNominale, surchargeDuNavireDeCampagne, espacesD
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { entreeDeDonnee, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 
 /** Une offre d'achat générée à l'escale (l.319-331) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -315,7 +316,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
     ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
   ];
   const over = surchargeDuNavireDeCampagne(s, cat, enc);
-  if (over.palierId) lignes.push(ligneDeTexte(t('port.overloaded', { pct: over.ratioPct, label: over.label, m: over.mMod, dr: over.drDeManoeuvre })));
+  if (over.palierId) lignes.push(entreeDeDonnee({ category: 'vehicles', id: vessel.vehicleId }, { nature: 'caleSurchargee', palier: dataLabel(over.label), pct: over.ratioPct, m: over.mMod, dr: over.drDeManoeuvre }));
   return { refus: false, port, vessel, offre, enc, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
 

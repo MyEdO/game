@@ -19,7 +19,7 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
   buildSeaPlan,
-  portRepairVessel,
+  reparerAuPort,
   installerLAmelioration,
   runSeaDay,
   continueSeaDayAfterCascade,
@@ -2153,9 +2153,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       get().jetImposerLeResultat('cascadeEnBande', 99, capitaine.id);
       get().jetValider('cascade');
       banc.reprendreTout();
-      const enCours = get().pendingCascade!;
-      const fuite = enCours.participants[enCours.cursor];
-      expect(fuite.kind, 'la fuite de vapeur passe son Test d’Initiative avant le reste du jour').toBe('mer-fuite-de-vapeur');
+      const fuite = avanceJusquAuGenre(get, 'mer-fuite-de-vapeur');
       expect([get().battle, get().pendingRest]).toEqual([null, null]);
 
       get().jetLancer('cascade', fuite.id);
@@ -2168,8 +2166,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
 
       expect(jusquAuSoir(1).soirs).toEqual([{ jour: 1, log: 1, meteo: 1, cpt: 2 }]);
       expect(get().suspendedCascades).toEqual([]);
-      const lignePanne = t('sv.steamBreakdown', { label: panne });
-      expect(get().travelPlan!.log?.[0].lines?.filter((l) => texteDe(l.entree) === lignePanne)).toHaveLength(1);
+      expect(get().travelPlan!.log?.[0].lines?.filter((l) => l.entree.sorte === 'donnee' && l.entree.cible.category === 'steamBreakdowns').map((l) => l.entree)).toMatchObject([{ cible: { id: 'panne-test' }, detail: { nature: 'prose' } }]);
     });
 
     it.each([
@@ -3232,14 +3229,15 @@ describe('services portuaires (#30)', () => {
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('A'), wounds: { current: 40, max: 50 } } });
     creditBourse(get, set, get().party[0].id, { gold: 20, silver: 0, brass: 0 });
     const t0 = get().gameTime;
-    const lines = portRepairVessel(get, set);
-    expect(texteDe(lines[0])).toContain('remis à neuf');
+    reparerAuPort(get, set);
+    draineCascade(get);
     expect(get().vessel!.wounds!.current).toBe(50);
     expect(partyMoneyTotal(get).gold).toBe(10); // 10 Blessures × 1 CO
     expect(get().gameTime).toBeGreaterThan(t0);
     // Bourse insuffisante → refus (il ne reste que 10 CO, la réparation de 40 Blessures en coûte 40).
     set({ vessel: { ...get().vessel!, wounds: { current: 10, max: 50 } } });
-    expect(portRepairVessel(get, set)).toEqual([]);
+    reparerAuPort(get, set);
+    expect(get().pendingCascade).toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 40 }) });
   });
 

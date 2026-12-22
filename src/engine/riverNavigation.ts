@@ -152,15 +152,10 @@ export function rollBarrage(obstacle: NonNullable<RiverPerilDef['obstacle']>, rn
   return { endurance: tirer(obstacle.endurance, rng) * obstacle.enduranceMult, wounds: tirer(obstacle.wounds, rng) };
 }
 
-/** Déblayage à la main d'un barrage (l.128 : « il faut déblayer 3d10 objets. Chaque élément a 4d10 Points
- *  d'Encombrement ») : `objects` éléments tirés, Encombrement TOTAL halé, converti en HEURES par le débit
- *  maison `encPerHour` (l.128, règle stricte 7 — plancher 1 h). PUR (RNG injecté). */
-export function rollBarrageClearing(clear: NonNullable<RiverPerilDef['clear']>, rng: RNG): { objects: number; enc: number; hours: number } {
-  const objects = tirer(clear.objects, rng);
-  let enc = 0;
-  for (let i = 0; i < objects; i++) enc += tirer(clear.encPerObject, rng);
-  return { objects, enc, hours: Math.max(1, Math.ceil(enc / clear.encPerHour)) };
-}
+/** Les heures que prend à la main le déblaiement de `enc` Points d'Encombrement, au débit `encPerHour`, au moins une.
+ *  MSRC 7 l.128 */
+export const heuresDeDeblaiement = (clear: NonNullable<RiverPerilDef['clear']>, enc: number): number =>
+  Math.max(1, Math.ceil(enc / clear.encPerHour));
 
 /** MSRC 07 l.99 */
 export const echouageDamage = (cat: Catalogue): number => navigationFluviale(cat).echouage.hullDamage;

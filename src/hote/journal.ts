@@ -443,7 +443,9 @@ export function texteDeLaPiste(p: Piste): string {
 /** La phrase du mouvement de compteur `c`. */
 export function texteDuCompte(c: CompteDeFlux): string {
   switch (c.flux) {
-    case 'voyage': return t('journal.compte.voyage.rythmeForce', { m: c.m });
+    case 'voyage': return c.quoi === 'travaux'
+      ? t('journal.compte.voyage.travaux', { duree: texteDeDuree({ minutes: c.minutes }) })
+      : t('journal.compte.voyage.rythmeForce', { m: c.m });
     case 'combat':
       switch (c.quoi) {
         case 'reserveAlimentee': return t(`journal.compte.combat.reserveAlimentee.${c.camp}`, { name: c.par.nom, n: c.n, s: pluriel(c.n), total: c.total });
@@ -990,6 +992,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'reperes': return detail.phare
       ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
       : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
+    case 'caleSurchargee': return t('port.overloaded', { pct: detail.pct, label: detail.palier, m: detail.m, dr: detail.dr });
     case 'changementDeCap': return t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee });
     case 'maladresse': return t('journal.maladresse', { name: detail.nom, jet: detail.jet, effet: detail.libelle });
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });

@@ -87,9 +87,8 @@ describe('composeur — canal journal: déprécié des CascadeApplier (#295, ver
  * liste (merchantFlow:206,226 ; portFlow:361,364 ; engine/magic ; engine/provisions ; engine/travel),
  * qu'un nouveau flow aurait franchi en silence. Tout nouveau fichier naît couvert. ABSOLUE : aucun
  * fichier de CODE ne re-printe un jet ; le jet est une entrée `jet`/`opposition`/`de` du journal que
- * l'hôte rédige (`redigerLEntree`, `src/hote/journal.ts` — #1262 V3 Lj, #1294, #4574), et les re-prints
- * IRRÉDUCTIBLES au rédacteur vivent au CATALOGUE, comptés par `CATALOG_BASELINE` ci-dessous (#295, #1318) — une migration i18n
- * ne fait donc pas DISPARAÎTRE un site du compte.
+ * l'hôte rédige (`redigerLEntree`, `src/hote/journal.ts` — #1262 V3 Lj, #1294, #4574), et le volet CATALOGUE
+ * ci-dessous refuse le même re-print écrit par une clé (#295, #1318).
  *
  * CE QUE CE SCAN NE VOIT PAS, dit sans détour (il ne lit qu'un motif de TEXTE `${x.roll}/${x.target}`) :
  * une recopie du dé par un autre gabarit (`${roll} sur ${target}`, concaténation, `join`), une recopie
@@ -109,20 +108,13 @@ const CONTENT_DIRS = porteeDeGarde(['noyau', 'engine', 'hote']);
  *
  * Seul le RÉDACTEUR des jets (`redigerLEntree`, `src/hote/journal.ts`) dit un dé et sa cible : les clés
  * qu'il nomme se DÉRIVENT de son source, aucune liste écrite à la main. Toute autre clé dont la valeur
- * porte `{roll}` et `{target}` est refusée, hors `CATALOG_BASELINE`.
+ * porte `{roll}` et `{target}` est refusée.
  *
- * CIBLE : `CATALOG_BASELINE` décroît par RÉSORPTION (le site devient une entrée de jet), jamais par
- * déplacement. Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
+ * Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
  * ou une paraphrase du dé (« {roll} sur {target} ») — même angle mort que le compteur de code.
  */
 const CATALOG_FILE = 'src/i18n/messages/fr.ts';
 const REDACTEUR_FILE = 'src/hote/journal.ts';
-/** Clés de catalogue qui RE-PRINTENT un jet hors rédacteur, avec leur raison — cible de résorption. */
-const CATALOG_BASELINE = [
-  // #3002 — `seaVoyageFlow.runRestart` : le Test de redémarrage se relance jusqu'à la réussite (MDG 12 l.329-338) et
-  // la ligne ne dit que le dernier jet ; sa forme attend la règle.
-  'sv.engineRestart',
-].sort();
 
 /** Une valeur de catalogue dit-elle un dé ET sa cible ? */
 const porteUnJet = (valeur: string): boolean => /\{roll\}/.test(valeur) && /\{target\}/.test(valeur);
@@ -165,12 +157,8 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
     expect(over, `Régression — re-print roll/target hors rangée (#295 Lot 5) :\n${over.join('\n')}`).toEqual([]);
   });
 
-  it('CATALOGUE : les clés qui re-printent un jet sont EXACTEMENT celles déclarées (rédacteur exempté)', () => {
-    const mesure = catalogJetEchoKeys();
-    const nouvelles = mesure.filter((k) => !CATALOG_BASELINE.includes(k));
-    const disparues = CATALOG_BASELINE.filter((k) => !mesure.includes(k));
-    expect(nouvelles, 'NOUVEAU re-print de jet au catalogue — émettre une entrée `jet` (`EntreeDuJournal`), que l’hôte rédige').toEqual([]);
-    expect(disparues, 'clé RÉSORBÉE : retire-la de CATALOG_BASELINE (le cliquet ne fait que décroître)').toEqual([]);
+  it('CATALOGUE : aucune clé ne re-printe un jet hors du rédacteur', () => {
+    expect(catalogJetEchoKeys(), 're-print de jet au catalogue — émettre une entrée `jet` (`EntreeDuJournal`), que l’hôte rédige').toEqual([]);
   });
 
   it('fail-closed : le volet catalogue MESURE (une valeur à `{roll}` et `{target}` est vue, le rédacteur non)', () => {

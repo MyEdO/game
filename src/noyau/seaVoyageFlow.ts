@@ -87,10 +87,10 @@ import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 import { provenanceDesNavires } from './planDeNavire';
 import { sceneEnJeu } from './lisiere';
 import { freeTilesNear } from './summonFlow';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -108,8 +108,8 @@ import {
   prixDeLaReparation,
   piecesDeLaReparation,
   blessuresPayeesParLesPieces,
-  rollPortRepair,
-  rollSteamBreakdown,
+  pannesDeVapeur,
+  steamBreakdownFor,
   steamBreakdownTriggered,
   shipSizeOfLength,
   propulsionDuNavire,
@@ -120,12 +120,12 @@ import {
 import { COMPETENCE_DU_MODE, estCompetenceDePropulsion, type PropulsionKind } from '../engine/propulsion';
 import { deMonde, formatDice, roll as rollDice, tirer, type RNG, type Tirage } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
-import { findTableEntry } from '../engine/tables';
+import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { rollTest, evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute, auDRRequis } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
-import { testValue, peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
+import { peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
 import { applyOps, entreeSansObjet, resolveFormula, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
 import { damageHull, healHull } from './monde/shipDamage';
@@ -227,7 +227,6 @@ import {
 } from '../engine/disease';
 import {
   DIFFICULTE_PAR_DEFAUT,
-  libelleDeDifficulte,
   type Combatant,
   type Difficulty,
   type LigneDeDR,
@@ -258,6 +257,7 @@ import {
   type RollRequest,
 } from './rollSeam';
 import { designeGaranti } from './ligneDeJet';
+import { progresDeLEtape } from './progresEtendu';
 import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
 import { startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
@@ -267,8 +267,7 @@ import { exposureWaveBand } from './nightBands';
 import { dataLabel } from '../data/schemas/dataLabel';
 // Tuile de PONT d'une scène de bord : défaut de compilation (`defauts-de-compilation.json`), éditable
 // au Codex — la scène d'abordage est compilée, elle n'authore pas son sol.
-import { t, t as tr } from '../i18n';
- // `tr` : alias pour les portées où `t` est un identifiant local (résultat de jet)
+import { t } from '../i18n';
 
 import { idDansLaSequence, dieStep, participantsDuJet } from './rollSeam';
 import { coqueParId, equipageApte, inBattleId, porteurParId } from './monde/combatants';
@@ -2212,94 +2211,136 @@ export function engineerOf(party: Combatant[], cat: Catalogue = catalogueDuProce
   return testeurDOffice({ membres: apt, sansSoutien: true }, { skill: STEAM_SKILL }, 'role', cat)?.actor ?? apt[0];
 }
 
-/** Exécute les Tests de REDÉMARRAGE d'une panne (MDG 12 l.329-348) via la personne au moteur — Test
- *  étendu de Force (`drCible`) puis Test(s) de Métier (Ingénieur). Retourne le DR du DERNIER Test de
- *  redémarrage (« 5 − DR Rounds » de mise en pression, l.333). Tests d'AMBIANCE de voyage (« jusqu'à ce
- *  que quelqu'un réussisse », l.331 → retry borné) — équipage abstrait, hors modale (≠ la sauvegarde
- *  d'Initiative PERSO, seul jet influençable de la panne, cf. `etapeDeLaFuiteDeVapeur`). */
-function runRestart(get: Get, set: Set, eng: Combatant, restart: NonNullable<SteamBreakdownEntry['restart']>, rng: RNG): number {
-  let lastDR = 0;
-  for (const step of restart) {
-    const { skill, characteristic, difficulty } = step.test;
-    const value = testValue(eng, { skill, characteristic }, undefined, get().catalogue);
-    const label = testSkillLabel({ skill, characteristic }, get().catalogue) ?? '';
-    const jet = { porteur: eng.id, teste: designeGaranti({ skill, characteristic }, label) };
-    if (step.drCible != null) {
-      let etape = { total: 0, done: step.drCible <= 0, echoue: false };
-      for (let i = 0; !etape.done && !etape.echoue && i < 20; i++) etape = extendedTestStep(etape.total, rollTest(jet, value, difficulty, rng), step.drCible, getTestPolicy(get().catalogue));
-      tell(get, set, [ligneDeTexte(t('sv.engineStep', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), need: step.drCible, issue: etape.done ? t('sv.engineCleared') : t('sv.engineStruggling') }))]);
-    } else {
-      let t = rollTest(jet, value, difficulty, rng);
-      for (let i = 0; !t.success && i < 20; i++) t = rollTest(jet, value, difficulty, rng);
-      lastDR = Math.max(0, t.sl);
-      // Aucune rangée nulle part (équipage abstrait, hors modale) — le journal PORTE le jet (#295 Lot 5, gardé nominativement).
-      tell(get, set, [ligneDeTexte(tr('sv.engineRestart', { name: nomDe(eng), label, diff: libelleDeDifficulte(difficulty, coeurDeLaPartie(get().catalogue)), roll: t.roll, target: t.target, dr: lastDR }))]);
-    }
-  }
-  return lastDR;
+const PANNE_DE_VAPEUR = 'mer-panne-de-vapeur';
+const DUREE_DE_LA_PANNE = 'mer-panne-de-vapeur-duree';
+const REDEMARRAGE = 'mer-redemarrage';
+const TABLE_DES_PANNES_DE_VAPEUR = 'pannes-de-vapeur';
+
+/** MDG 12 l.313-352 */
+const tableDesPannesDeVapeur = memoParIdentite((cat: Catalogue) => {
+  const tables = new Map<string, TableStepDef>();
+  if (!cat['steam-breakdown.json']) return tables;
+  const pannes = pannesDeVapeur(cat);
+  tables.set(TABLE_DES_PANNES_DE_VAPEUR, {
+    label: t('sv.panneDeVapeur'),
+    die: deDeLaTableTiree(pannes),
+    rows: pannes.entries.map((p) => ({ id: p.id, min: p.min, max: p.max })),
+    lines: (die) => [steamBreakdownFor(die, cat).label],
+  });
+  return tables;
+});
+
+/** Le tirage de la Panne de Vapeur du jour. MDG 12 l.313 */
+function etapeDeLaPanne(get: Get): BuiltCascadeStep | undefined {
+  return tableStep({
+    id: PANNE_DE_VAPEUR, kind: PANNE_DE_VAPEUR, worldOwner: true, icon: 'voyage/navire-a-voile', label: t('sv.panneDeVapeur'),
+    table: { tableId: TABLE_DES_PANNES_DE_VAPEUR },
+    stake: stakeRef('voyage', PANNE_DE_VAPEUR, undefined, get().catalogue),
+  });
 }
 
-/** Applique une PANNE DE VAPEUR (MDG 12 l.313-352) au voyage — CHAQUE champ first-class consommé :
- *  « Fuite de vapeur » (`failDamage`) rend l'étape de son Test d'Initiative (`etapeDeLaFuiteDeVapeur`), à insérer ; l'« Explosion »
- *  (`compartmentDamage`) frappe la personne au moteur (Perforante) ; le moteur détruit (`engineDestroyed`)
- *  ôte la propulsion à vapeur du navire ; le Coup Critique à la Coque (`hullCritical`) est roulé. Les
- *  effets de VITESSE (`mSet`/`mMod`, pendant `durationRounds`/`coolMinutes` + le redémarrage `restart`)
- *  IMMOBILISENT le moteur : la journée perd la fraction de milles correspondante (durée convertie en
- *  minutes via la règle maison `combat-round-secondes`, LDB 13 l.13). */
-export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, rng: RNG): BuiltCascadeStep[] {
-  // MDG 12 l.326-328
-  if (b.failDamage) {
-    const fuite = etapeDeLaFuiteDeVapeur(get, b.failDamage, rng);
-    return fuite ? [fuite] : [];
-  }
+/** La panne que porte l'étape `step` de sa résolution. */
+const panneDeLEtape = (step: CascadeStep, cat: Catalogue): SteamBreakdownEntry =>
+  garanti(entreeDe('steamBreakdowns', String(step.meta?.panneId), cat), step.id, 'panne de vapeur');
 
-  const eng = engineerOf(get().party, get().catalogue);
-
+/** La panne `panne` frappe : l'explosion blesse la personne au moteur, détruit la propulsion à vapeur et inflige un
+ *  Critique à la Coque. Rend ses faits et ses étapes : la sauvegarde d'Initiative, les dés de durée, les Tests de
+ *  redémarrage ; sans étape, la suite du jour. MDG 12 l.313-352 */
+function subirLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry): { applique: Applique; insert: BuiltCascadeStep[] } {
+  const { catalogue: cat } = get();
+  const rng = battleRng();
+  const applique: Applique = [];
+  const insert: BuiltCascadeStep[] = [];
+  const meta = { panneId: panne.id };
+  const auMoteur = engineerOf(get().party, cat);
   // MDG 12 l.349-352
-  if (b.compartmentDamage != null && eng) {
+  if (panne.compartmentDamage != null && auMoteur) {
     const boiler = buildWeapon({ label: t('sv.boilerBlast'), damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'perforante' }], uid: 'chaudiere' }); // Dégâts passés directement (weaponHit) → la spec ne sert qu'aux qualités
-
-    const lines = applyOps(eng, [{ op: 'wounds', amount: b.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, rng, auteurId: null, weapon: boiler, location: 'corps', label: t('sv.boilerBlast'), catalogue: get().catalogue });
+    applique.push(...applyOps(auMoteur, [{ op: 'wounds', amount: panne.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, rng, auteurId: null, weapon: boiler, location: 'corps', label: t('sv.boilerBlast'), catalogue: cat }));
     set({ party: [...get().party] });
-    tell(get, set, lines);
   }
-
-  // Moteur détruit : l'Amélioration Propulsion à vapeur saute (à ré-installer au chantier) → le navire
-  // retombe sur ses voiles/avirons ou dérive pour le reste de la traversée.
-  if (b.engineDestroyed && get().vessel) {
+  if (panne.engineDestroyed && get().vessel) {
     set({ vessel: { ...get().vessel!, upgrades: (get().vessel!.upgrades ?? []).filter((u) => u.id !== 'propulsion-a-vapeur') } });
   }
-  if (b.hullCritical) applyVesselCritical(get, set, rollShipCritical('coque', rng, undefined, undefined, get().catalogue));
-
-  // IMMOBILISATION du moteur : fenêtre à vitesse réduite (`mMod`) ou nulle (`mSet:0`) → fraction perdue.
-  const secPerRound = regle('combat-round-secondes', get().catalogue); // LDB 13 l.13
-  let windowMin = 0;
-  if (b.durationRounds) windowMin += tirer(b.durationRounds, rng) * secPerRound / 60; // « les 1d10 prochains Rounds »
-  if (b.coolMinutes) windowMin += tirer(b.coolMinutes, rng); // « attendre 20+1d10 minutes »
-  if (b.restart && eng) windowMin += Math.max(0, 5 - runRestart(get, set, eng, b.restart, rng)) * secPerRound / 60; // « 5 − DR Rounds » de mise en pression
-  if (windowMin > 0) {
-    const miles0 = get().travelPlan?.sea?.milesToday ?? 0;
-    const baseM = garanti(effectiveSeaM(get).m, get().travelPlan?.routeId, 'M du navire à vapeur');
-    const speedFactor = b.mSet === 0 ? 0 : b.mMod ? Math.max(0, (baseM + b.mMod) / baseM) : 1; // vitesse pendant la fenêtre
-    const miles = Math.max(0, Math.round(miles0 - miles0 * Math.min(1, windowMin / MINUTES_PER_DAY) * (1 - speedFactor)));
-    if (miles !== miles0) patchSea(get, set, { milesToday: miles, panneDuJour: { minutes: Math.round(windowMin), perdus: miles0 - miles } });
+  if (panne.hullCritical) applyVesselCritical(get, set, rollShipCritical('coque', rng, undefined, undefined, cat));
+  // MDG 12 l.326-328
+  if (panne.failDamage && auMoteur) {
+    pousseSi(insert, monoStep({
+      id: 'mer-fuite-de-vapeur', kind: 'mer-fuite-de-vapeur', actor: auMoteur, icon: 'voyage/navire-a-voile',
+      label: t('sv.fuiteDeVapeur'), difficulty: 'intermediaire',
+      ligne: { test: { characteristic: 'initiative' } },
+      stake: stakeRef('voyage', 'mer-fuite-de-vapeur', undefined, cat), meta,
+    }, cat));
   }
-  return [];
+  const duree = (tirage: Tirage, unite: 'Round' | 'min') => pousseSi(insert, dieStep({
+    id: `${DUREE_DE_LA_PANNE}-${unite}`, kind: DUREE_DE_LA_PANNE, worldOwner: true, icon: 'voyage/navire-a-voile', label: t('sv.dureeDeLaPanne'), spec: { ...tirage.dice }, unite, meta,
+  }));
+  if (panne.durationRounds) duree(panne.durationRounds, 'Round');
+  if (panne.coolMinutes) duree(panne.coolMinutes, 'min');
+  if (panne.restart) {
+    const essai = etapeDuRedemarrage(get, panne, 0, 0, 0);
+    if (essai) insert.push(essai);
+    else applique.push(...redemarrageImpossible(panne, 0));
+  }
+  return { applique, insert: insert.length ? insert : cloreLaPanne(get, set, panne, []) };
 }
 
-/** L'étape du Test d'Initiative d'une « Fuite de vapeur » : la personne au moteur (`engineerOf`) le jette seule, ses
- *  Dégâts d'ébouillantage tirés d'avance aux ops d'échec (`meta.opsEchec`) ; aucune sans équipage. MDG 12 l.326-328 ; LDB 12 l.197 */
-function etapeDeLaFuiteDeVapeur(get: Get, failDamage: Tirage, rng: RNG): BuiltCascadeStep | undefined {
-  const { catalogue: cat } = get();
-  const eng = engineerOf(get().party, cat);
-  if (!eng) return undefined;
+/** Le refus du Test de redémarrage de rang `rang` que personne ne peut tenter. LDB 09 l.30 */
+function redemarrageImpossible(panne: SteamBreakdownEntry, rang: number): Applique {
+  return [entreeDeRefus(refusPersonneNePeutTenter(designeGaranti(garanti(panne.restart?.[rang], panne.id, 'Test de redémarrage').test, panne.id)))];
+}
+
+/** Le Test de redémarrage de rang `rang` de la panne, le `essai`-ième tenté, sur `cumul` DR acquis d'un Test étendu ;
+ *  `undefined` si personne ne peut le tenter. MDG 12 l.329-348 */
+function etapeDuRedemarrage(get: Get, panne: SteamBreakdownEntry, rang: number, essai: number, cumul: number): BuiltCascadeStep | undefined {
+  const { catalogue: cat, party } = get();
+  const { test: declare, drCible } = garanti(panne.restart?.[rang], panne.id, 'Test de redémarrage');
+  const test = designeGaranti(declare, panne.id);
   return monoStep({
-    id: 'mer-fuite-de-vapeur', kind: 'mer-fuite-de-vapeur', actor: eng, icon: 'voyage/navire-a-voile',
-    label: t('sv.fuiteDeVapeur'), difficulty: 'intermediaire',
-    ligne: { test: { characteristic: 'initiative' } },
-    stake: stakeRef('voyage', 'mer-fuite-de-vapeur', undefined, cat),
-    meta: { opsEchec: [{ op: 'wounds', amount: Math.max(1, tirer(failDamage, rng)), ignoreTB: false, ignoreAP: true }] },
+    id: `${REDEMARRAGE}-${essai}`, kind: REDEMARRAGE, icon: 'voyage/reparer',
+    label: composeRollLabel(undefined, t('sv.redemarrage'), test, cat), difficulty: declare.difficulty,
+    groupe: { membres: party, ...(drCible === undefined ? {} : { etendu: true as const }) }, test,
+    stake: drCible === undefined
+      ? stakeRef('voyage', REDEMARRAGE, undefined, cat)
+      : stakeRef('voyage', 'mer-redemarrage-etendu', { values: { drCible } }, cat),
+    ...(drCible === undefined ? {} : { extendedDrTarget: drCible }),
+    meta: { panneId: panne.id, rangDuTest: rang, cumulDR: cumul },
   }, cat);
+}
+
+/** Les Tests de redémarrage déjà joués parmi les `etapes` d'une panne. */
+const testsDeRedemarrage = (etapes: readonly CascadeStep[]): CascadeStep[] => etapes.filter((e) => e.kind === REDEMARRAGE && e.result);
+
+/** La panne est finie, ses `etapes` jouées : le moteur a tourné au M de la panne pendant leurs durées, un Round par Test
+ *  de redémarrage et « 5 – DR » Rounds de mise en pression, ou jusqu'au soir s'il n'a pas redémarré ; la journée perd
+ *  les milles de cette fenêtre. Rend la suite du jour. MDG 12 l.313-352 ; LDB 13 l.13 */
+function cloreLaPanne(get: Get, set: Set, panne: SteamBreakdownEntry, etapes: readonly CascadeStep[]): BuiltCascadeStep[] {
+  const { catalogue: cat } = get();
+  const tires = (unite: 'Round' | 'min') => etapes.reduce((n, e) => n + (e.kind === DUREE_DE_LA_PANNE && e.de?.unite === unite ? e.de.result?.total ?? 0 : 0), 0);
+  const tests = testsDeRedemarrage(etapes);
+  const dernier: CascadeStep | undefined = tests[tests.length - 1];
+  const redemarre = dernier?.result?.success === true && dernier.meta?.rangDuTest === (panne.restart?.length ?? 0) - 1;
+  const rounds = tires('Round') + tests.length + (dernier?.result && redemarre ? Math.max(0, 5 - Math.max(0, dernier.result.sl)) : 0);
+  const minutes = panne.restart && !redemarre
+    ? MINUTES_PER_DAY
+    : Math.min(MINUTES_PER_DAY, tires('min') + rounds * regle('combat-round-secondes', cat) / 60);
+  if (minutes > 0) {
+    const prevus = get().travelPlan?.sea?.milesToday ?? 0;
+    const m = garanti(effectiveSeaM(get).m, get().travelPlan?.routeId, 'M du navire à vapeur');
+    const allure = panne.mSet === 0 ? 0 : panne.mMod ? Math.max(0, (m + panne.mMod) / m) : 1;
+    const miles = Math.max(0, Math.round(prevus - prevus * minutes / MINUTES_PER_DAY * (1 - allure)));
+    if (miles !== prevus) patchSea(get, set, { milesToday: miles, panneDuJour: { minutes: Math.round(minutes), perdus: prevus - miles } });
+  }
+  return buildPostProgressionSteps(get);
+}
+
+/** La suite de l'étape `index` de la panne : rien tant qu'une autre de ses étapes attend, sinon la fin de la panne. */
+function apresLEtapeDeLaPanne(get: Get, set: Set, steps: readonly CascadeStep[], index: number): { insert?: BuiltCascadeStep[] } {
+  const panne = panneDeLEtape(steps[index], get().catalogue);
+  const deLaPanne = (e: CascadeStep) => e.meta?.panneId === panne.id;
+  if (steps.slice(index + 1).some(deLaPanne)) return {};
+  const insert = cloreLaPanne(get, set, panne, steps.slice(0, index + 1).filter(deLaPanne));
+  return insert.length ? { insert } : {};
 }
 
 /** Ouvre l'embuscade AUTHORÉE d'une route de mer (couture UNIQUE, #212) — même pipeline que l'embuscade
@@ -2677,7 +2718,7 @@ function joursDuChantier(s: Jeu & Partial<CatalogueDeLaPartie>, f: Formula, rng:
 
 /** Devis du CHANTIER naval d'un navire contre les bourses du groupe `party` (`refusDesPorteurs`) : réparation (ch.13 l.643 ;
  *  ch.12 l.295) et carénage (ch.13 l.150-159), avec le refus de chaque geste (`null` : le geste passe).
- *  SOURCE UNIQUE de `portRepairVessel`, `reparerParLeGroupe` (son réparateur et les pièces détachées de `party`),
+ *  SOURCE UNIQUE de `reparerAuPort`, `reparerParLeGroupe` (son réparateur et les pièces détachées de `party`),
  *  `portCareenVessel` et de l'écran du port. PUR. */
 export interface DevisDeChantier {
   max: number; current: number; missing: number; lissage: boolean; reparationGold: number; refusReparation: RaisonDuRefus | null;
@@ -2713,38 +2754,80 @@ export function devisDeChantier(
 /** Ce que teste le constructeur naval du port, sans fiche. MDG 13 l.643 */
 const METIER_DU_CONSTRUCTEUR_DE_NAVIRES: TestDesigne = { skill: { id: 'metier', spec: 'constructeur-de-navires' } };
 
-/** RÉPARATION au port : Tests de Métier (Constructeur de navires) du constructeur local, ou du constructeur de
- *  l'escale (`vessel.constructeurDEscale`), jusqu'à la coque pleine ; le prix suit les Blessures restaurées, le temps
- *  les heures des Tests, ou la durée du constructeur de l'escale. Purge les Critiques notés en voyage. Refus si la
- *  bourse ne couvre pas le devis. MDG 13 l.641-643 ; MDG 12 l.295 ; MDG 15 l.255 */
-export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
-  const vessel = get().vessel;
-  if (!vessel) { refuserGeste(get, set, { motif: 'sansNavire' }); return []; }
-  const v = garanti(entreeDe('vehicles', vessel.vehicleId, get().catalogue), vessel.vehicleId, 'navire à réparer');
-  if (!v.hull) { refuserGeste(get, set, { motif: 'navireSansCoque' }); return []; }
-  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, get().catalogue);
-  if (devis.refusReparation) { refuserGeste(get, set, devis.refusReparation); return []; }
-  const { max, missing, lissage } = devis;
-  const rng = battleRng();
-  const constructeur = vessel.constructeurDEscale;
-  const cat = get().catalogue;
-  const reparation = reparationMaritime(cat);
-  const competence = constructeur?.competence ?? reparation.constructeurLocal;
-  let restaurees = 0, heures = 0, prix = 0, tests = 0, reussis = 0;
-  while (restaurees < missing) {
-    const passe = rollPortRepair({ porteur: null, teste: METIER_DU_CONSTRUCTEUR_DE_NAVIRES }, competence, missing - restaurees, rng, { lissage }, cat);
-    tests++;
-    if (passe.success) reussis++;
-    restaurees += passe.wounds; heures += passe.hours; prix += passe.costGold;
+const REPARATION_AU_PORT = 'mer-reparation-au-port';
+const BLESSURES_REPAREES_AU_PORT = 'mer-reparation-au-port-blessures';
+const DUREE_DE_LA_REPARATION_AU_PORT = 'mer-reparation-au-port-duree';
+
+/** RÉPARATION au port : le constructeur local, ou celui de l'escale (`vessel.constructeurDEscale`), enchaîne les Tests de
+ *  Métier (Constructeur de navires) jusqu'à la coque pleine (`poursuivreLaReparationAuPort`), sous le refus du devis ; sans
+ *  Blessure perdue, le travail se conclut sans Test. MDG 13 l.641-643 ; MDG 12 l.295 ; MDG 15 l.255 */
+export function reparerAuPort(get: Get, set: Set): void {
+  const { vessel, catalogue: cat, party, pendingCascade, suspendedCascades } = get();
+  if (!vessel) { refuserGeste(get, set, { motif: 'sansNavire' }); return; }
+  if (!garanti(entreeDe('vehicles', vessel.vehicleId, cat), vessel.vehicleId, 'navire à réparer').hull) { refuserGeste(get, set, { motif: 'navireSansCoque' }); return; }
+  if ([pendingCascade, ...suspendedCascades].some((p) => p?.participants.slice(p.cursor).some(
+    (st) => st.kind === REPARATION_AU_PORT || st.kind === BLESSURES_REPAREES_AU_PORT || st.kind === DUREE_DE_LA_REPARATION_AU_PORT,
+  ))) {
+    refuserGeste(get, set, { motif: 'reparationEnCours' });
+    return;
   }
-  const cost = Math.ceil(prix);
-  payFromGroup(get, set, toMoney({ gold: cost }), { motif: 'navire' });
-  const repare = avecBlessuresDeCoque(get().vessel!, max, max);
-  const colmatage = [...fixerLesCritiquesDuNavire(get, set, repare, []), ...leverLaReparationTemporaire(get, set, { libelle: t('codex.fiche.reparationsAuPort') })];
-  const jours = constructeur ? joursDuChantier(get(), constructeur.duree, rng) : null;
-  const duree = jours !== null ? t('sv.dureeJours', { n: jours }) : t('sv.dureeHeures', { n: Math.max(1, heures) });
-  get().avancerLeTemps(jours !== null ? jours * MINUTES_PER_DAY : Math.max(1, heures) * 60);
-  return [ligneDeTexte(t('sv.hullRefit', { ship: v.label, missing, cost, lissage: lissage ? t('sv.fragSmoothed', { pct: reparation.lissageRepairSurcoutPct }) : '', duree, competence, reussis, tests })), ...colmatage];
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, cat);
+  if (devis.refusReparation) { refuserGeste(get, set, devis.refusReparation); return; }
+  if (devis.missing <= 0) { conclureLaReparationAuPort(get, set, 60, true).forEach((l) => get().ecrireAuJournal(l)); return; }
+  ouvrirUneReparation(get, set, REPARATIONS_AU_PORT(), REPARATION_AU_PORT, constructeurDuPort(vessel, cat), enjeuDeLaReparationAuPort(vessel, cat));
+}
+
+const REPARATIONS_AU_PORT = (): PlayerText => t('codex.fiche.reparationsAuPort');
+
+/** Le constructeur naval qui répare `vessel` au port. MDG 13 l.643 ; MDG 15 l.255 */
+const constructeurDuPort = (vessel: CampaignVessel, cat: Catalogue): Extract<PorteurDeReparation, { monde: true }> => ({
+  monde: true, ligne: { test: METIER_DU_CONSTRUCTEUR_DE_NAVIRES, valeur: vessel.constructeurDEscale?.competence ?? reparationMaritime(cat).constructeurLocal },
+});
+
+/** MDG 13 l.643 ; MDG 15 l.255 */
+const enjeuDeLaReparationAuPort = (vessel: CampaignVessel, cat: Catalogue): StakeRef => {
+  const { woundsPerTest, testHours } = reparationMaritime(cat);
+  const degats = formatDice(woundsPerTest.dice);
+  return vessel.constructeurDEscale
+    ? stakeRef('voyage', 'mer-reparation-par-le-constructeur-d-escale', { values: { degats } }, cat)
+    : stakeRef('voyage', REPARATION_AU_PORT, { values: { degats, heures: formatDice(testHours.dice) } }, cat);
+};
+
+/** La suite de la réparation au port après l'étape `index` : un Test de plus tant que les dés de Blessures laissent la
+ *  coque entamée, sinon le dé des heures de tous les Tests, ou la conclusion sur les jours du constructeur de l'escale.
+ *  MDG 13 l.643 ; MDG 15 l.255 */
+function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly CascadeStep[], index: number): { applique?: Applique; insert?: BuiltCascadeStep[] } {
+  const { catalogue: cat } = get();
+  const vessel = garanti(get().vessel, 'navire', 'navire réparé au port');
+  const faites = steps.slice(0, index + 1);
+  const tests = faites.filter((s) => s.kind === REPARATION_AU_PORT && s.result);
+  const restaurees = faites.reduce((n, s) => n + (s.kind === BLESSURES_REPAREES_AU_PORT ? s.de?.result?.total ?? 0 : 0), 0);
+  if (restaurees < blessuresDeCoqueARestaurer(vessel, cat).missing) {
+    return { insert: [garanti(etapeDeReparation(get, `${tests[0].id}-${tests.length}`, REPARATIONS_AU_PORT(), REPARATION_AU_PORT, constructeurDuPort(vessel, cat), enjeuDeLaReparationAuPort(vessel, cat)), REPARATION_AU_PORT, 'Test du constructeur du port')] };
+  }
+  if (vessel.constructeurDEscale) return { applique: conclureLaReparationAuPort(get, set, joursDuChantier(get(), vessel.constructeurDEscale.duree, battleRng()) * MINUTES_PER_DAY, true) };
+  const { dice } = reparationMaritime(cat).testHours;
+  return { insert: [garanti(dieStep({
+    id: `${tests[0].id}-duree`, kind: DUREE_DE_LA_REPARATION_AU_PORT, worldOwner: true, icon: 'voyage/reparer',
+    label: t('sv.reparationDuGroupeDuree'), spec: { ...dice, n: dice.n * tests.length }, unite: 'h',
+  }), DUREE_DE_LA_REPARATION_AU_PORT, 'dé des heures de la réparation au port')] };
+}
+
+/** La réparation au port s'achève en `minutes` : elle se paie, la coque est pleine, les Critiques notés en voyage et la
+ *  réparation temporaire partent. MDG 13 l.641-643 ; MDG 12 l.295 */
+function conclureLaReparationAuPort(get: Get, set: Set, minutes: number, dite = false): Applique {
+  const vessel = garanti(get().vessel, 'navire', 'navire réparé au port');
+  const source = { libelle: REPARATIONS_AU_PORT() };
+  const { missing, reparationGold } = devisDeChantier(vessel, null, get().party, get().catalogue);
+  const prix = toMoney({ gold: reparationGold });
+  const debits = reparationGold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
+  if (!debits) return [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })];
+  const soin = missing > 0 ? appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: missing }] }, {
+    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: source.libelle,
+  }) : [];
+  const levees = [...fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, 'navire', 'navire réparé au port'), []), ...leverLaReparationTemporaire(get, set, source)];
+  get().avancerLeTemps(minutes);
+  return [...soin, ...levees, ...faitsDuMouvement(get(), debits, -1, source), ...(dite ? [entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes })] : [])];
 }
 
 /** Le lot de cale `l` est-il des pièces détachées de navire : sa marchandise déclare `shipParts`.
@@ -2808,18 +2891,24 @@ type PorteurDeReparation =
   | ReparationDuGroupe
   | { monde: true; groupe?: never; ligne: { test: RollRequest['test']; valeur: number } };
 
+/** Le Test de réparation `id`, de genre `kind`, tenu par `porteur`, sous le titre `titre` de son chantier. */
+function etapeDeReparation(
+  get: Get, id: string, titre: PlayerText, kind: GenreDEtape, porteur: PorteurDeReparation, stake: StakeRef, meta?: CascadeStepMeta,
+): BuiltCascadeStep | undefined {
+  return monoStep({
+    ...porteur, id, kind, icon: 'voyage/reparer',
+    label: composeRollLabel(undefined, titre, porteur.monde ? porteur.ligne.test : {}, get().catalogue),
+    difficulty: DIFFICULTE_PAR_DEFAUT, stake, meta,
+  }, get().catalogue);
+}
+
 function ouvrirUneReparation(
   get: Get, set: Set, titre: PlayerText, kind: GenreDEtape, porteur: PorteurDeReparation,
   stake: StakeRef, meta?: CascadeStepMeta,
 ): void {
-  const icon = 'voyage/reparer' as const;
-  const st = monoStep({
-    ...porteur, id: idDansLaSequence(get, kind, 'test'), kind, icon,
-    label: composeRollLabel(undefined, titre, porteur.monde ? porteur.ligne.test : {}, get().catalogue),
-    difficulty: DIFFICULTE_PAR_DEFAUT, stake, meta,
-  }, get().catalogue);
+  const st = etapeDeReparation(get, idDansLaSequence(get, kind, 'test'), titre, kind, porteur, stake, meta);
   if (!st) return;
-  const sequence = { title: titre, icon, purpose: 'test' as const, steps: [st] };
+  const sequence = { title: titre, icon: 'voyage/reparer' as const, purpose: 'test' as const, steps: [st] };
   // Le curseur résout le Test d'un artisan IA et les dés qu'insère sa réussite reviennent au siège du monde.
   if (kind === TEST_DE_REPARATION_FLUVIALE) startCascade(get, set, sequence);
   else openSequence(get, set, sequence);
@@ -3065,14 +3154,15 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, label } = devis;
-  const jours = joursDuChantier(get(), devis.duree, battleRng());
+  const minutes = joursDuChantier(get(), devis.duree, battleRng()) * MINUTES_PER_DAY;
   const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' }), traitId, 'débit de l’Amélioration que le devis couvre');
   set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
-  get().avancerLeTemps(jours * MINUTES_PER_DAY);
+  get().avancerLeTemps(minutes);
   const coque = garanti(navireVise(get())?.coque, navire.vehicleId, 'coque du navire amélioré');
   return [
     entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
     ...faitsDuMouvement(get(), debits, -1, { libelle: dataLabel(label) }),
+    entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes }),
   ];
 }
 
@@ -3215,7 +3305,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
     reparerLeNavire: () => {
       const vessel = get().vessel;
       if (vessel && estBateauFluvial(vessel, get().catalogue)) reparerEnCaleSeche(get, set, 'constructeur');
-      else portRepairVessel(get, set).forEach((l) => get().ecrireAuJournal(l));
+      else reparerAuPort(get, set);
     },
     reparerParLeGroupe: () => reparerParLeGroupe(get, set),
     carenerLeNavire: () => portCareenVessel(get, set).forEach((l) => get().ecrireAuJournal(l)),
@@ -3227,8 +3317,8 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
 export const GENRES_D_ETAPE = [
   SEA_BOARD_EVENT_KIND, 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
-  'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-fuite-de-vapeur', 'mer-survitesse',
-  'mer-salissures', 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', 'equipage-phare', 'equipage-embuscade',
+  'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', PANNE_DE_VAPEUR, DUREE_DE_LA_PANNE, REDEMARRAGE, 'mer-fuite-de-vapeur', 'mer-fuite-de-vapeur-degats', 'mer-survitesse',
+  'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', 'equipage-phare', 'equipage-embuscade',
   'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'mer-degagement-debris', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merDesertion',
@@ -3349,38 +3439,71 @@ export const TABLES = {
       if (!step.result) return;
       const total = step.result.sl;
       applySeaProgress(get, set, total);
-      const j: EntreeDuJournal[] = [];
       const plan = get().travelPlan;
       const hull = plan?.vehicle;
-      const rng = battleRng();
-      const panne: BuiltCascadeStep[] = [];
       if (hull && seaRig(hull, undefined, get().catalogue).mode === 'vapeur') {
         const triggered = (step.participants ?? []).some((x) => estJete(x.result)
           && steamBreakdownTriggered({ success: evaluateTest(x.result.roll, cibleBrute(x.result)).success, sl: x.result.sl, isDouble: isDoubleRoll(x.result.roll) }));
-        if (triggered) {
-          // Tirage POST-POSE de la table de panne : l'étape `equipage-progression` est déjà posée, ce dé en est la
-          // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).
-          const b = rollSteamBreakdown(rng, get().catalogue);
-          j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), entreeDeDonnee({ category: 'steamBreakdowns', id: b.id }, { nature: 'prose' }));
-          panne.push(...applySteamBreakdown(get, set, b, rng));
-        }
-      }
-      noteSeaLine(get, set, j);
-      // La « Fuite de vapeur » passe avant le reste du jour, que son applier insère.
-      const insert = panne.length ? panne : buildPostProgressionSteps(get);
-      return { applique: j, insert: insert.length ? insert : undefined };
-    },
-    /** Test d'Initiative d'une « Fuite de vapeur » : l'échec ébouillante la personne au moteur (`meta.opsEchec`) ; le
-     *  reste du jour suit (`buildPostProgressionSteps`). MDG 12 l.326-328 */
-    'mer-fuite-de-vapeur': (get, set, step, hero) => {
-      if (!step.result) return;
-      const j: EntreeDuJournal[] = [];
-      if (hero && !step.result.success) {
-        j.push(...applyOps(hero, step.meta?.opsEchec ?? [], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }));
-        set({ party: [...get().party] });
+        // La panne passe avant le reste du jour, que sa dernière étape insère.
+        if (triggered) return { insert: [garanti(etapeDeLaPanne(get), PANNE_DE_VAPEUR, 'tirage de la panne de vapeur')] };
       }
       const insert = buildPostProgressionSteps(get);
+      return { insert: insert.length ? insert : undefined };
+    },
+    /** La Panne de Vapeur tirée. MDG 12 l.313-352 */
+    [PANNE_DE_VAPEUR]: (get, set, step) => {
+      if (!step.table?.result) return;
+      const panne = garanti(entreeDe('steamBreakdowns', step.table.result.id, get().catalogue), step.id, 'panne de vapeur');
+      const { applique, insert } = subirLaPanne(get, set, panne);
+      const j = [entreeDeDonnee({ category: 'steamBreakdowns', id: panne.id }, { nature: 'prose' }), ...applique];
+      noteSeaLine(get, set, j);
       return { applique: j, insert: insert.length ? insert : undefined };
+    },
+    [DUREE_DE_LA_PANNE]: (get, set, _step, _hero, { steps, index }) => apresLEtapeDeLaPanne(get, set, steps, index),
+    /** Un Test de redémarrage du moteur : manqué, il se retente ; réussi, le suivant s'ouvre, puis la panne se clôt. MDG 12 l.329-348 */
+    [REDEMARRAGE]: (get, set, step, _hero, { steps, index }) => {
+      if (!step.result) return;
+      const { catalogue: cat } = get();
+      const panne = panneDeLEtape(step, cat);
+      const rang = Number(step.meta?.rangDuTest);
+      const { drCible } = garanti(panne.restart?.[rang], panne.id, 'Test de redémarrage');
+      const j: EntreeDuJournal[] = [];
+      let acquis: boolean = step.result.success;
+      let cumul = 0;
+      if (drCible !== undefined) {
+        const pas = progresDeLEtape(step.result, Number(step.meta?.cumulDR ?? 0), drCible, cat);
+        acquis = pas.done;
+        cumul = pas.echoue ? 0 : pas.total; // CRB 076 l.113
+        const foyer = { sorte: 'etendu', test: 'foyer', objet: dataLabel(panne.label), cumul, cible: drCible } as const;
+        j.push(pas.echoue ? { ...foyer, echoue: true } : foyer);
+      }
+      const prochain = acquis ? rang + 1 : rang;
+      const joues = testsDeRedemarrage(steps.slice(0, index + 1).filter((e) => e.meta?.panneId === panne.id)).length;
+      if (prochain < panne.restart!.length && joues < pannesDeVapeur(cat).roundsDeRedemarrageMax) {
+        const essai = etapeDuRedemarrage(get, panne, prochain, joues, acquis ? 0 : cumul);
+        noteSeaLine(get, set, j);
+        if (essai) return { applique: j, insert: [essai] };
+        j.push(...redemarrageImpossible(panne, prochain));
+      }
+      noteSeaLine(get, set, j);
+      return { applique: j, ...apresLEtapeDeLaPanne(get, set, steps, index) };
+    },
+    /** Test d'Initiative d'une « Fuite de vapeur ». MDG 12 l.326-328 */
+    'mer-fuite-de-vapeur': (get, set, step, _hero, { steps, index }) => {
+      if (!step.result) return;
+      if (step.result.success) return apresLEtapeDeLaPanne(get, set, steps, index);
+      const { dice } = garanti(panneDeLEtape(step, get().catalogue).failDamage, step.id, 'Dégâts de la fuite de vapeur');
+      return { insert: [garanti(dieStep({
+        id: 'mer-fuite-de-vapeur-degats', kind: 'mer-fuite-de-vapeur-degats', actorId: step.actorId, icon: 'voyage/navire-a-voile', label: t('sv.fuiteDeVapeurDegats'), spec: { ...dice }, meta: step.meta,
+      }), step.id, 'dé des Dégâts de la fuite de vapeur')] };
+    },
+    /** Les Dégâts de la fuite, au moins 1, qui ignorent l'Armure. MDG 12 l.326-328 */
+    'mer-fuite-de-vapeur-degats': (get, set, step, hero, { steps, index }) => {
+      if (!step.de?.result) return;
+      const j = hero ? applyOps(hero, [{ op: 'wounds', amount: Math.max(1, step.de.result.total), ignoreTB: false, ignoreAP: true }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, label: t('sv.fuiteDeVapeur'), catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }) : [];
+      set({ party: [...get().party] });
+      noteSeaLine(get, set, j);
+      return { applique: j, ...apresLEtapeDeLaPanne(get, set, steps, index) };
     },
     /** « Ça va lâcher, capitaine ! » (MDG 13 l.121-142, #443) : Dégâts de coque (`overspeedDamage`)
      *  routés par `damageVesselHull`. */
@@ -3406,6 +3529,23 @@ export const TABLES = {
       const j = [r.gained ? entreeDeFait(coque, faitDeJauge(coque, 'salissures', r.level - before, r.level)) : entreeSansObjet(coque, { motif: 'salissuresAuPire', niveau: r.level })];
       noteSeaLine(get, set, j);
       return { applique: j };
+    },
+    /** Un Test du constructeur naval du port : réussi, il ouvre le dé de ses Blessures. MDG 13 l.643 */
+    [REPARATION_AU_PORT]: (get, set, step, _hero, { steps, index }) => {
+      if (!step.result) return;
+      const horsQuai = refusDeGesteAQuai(get());
+      if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
+      if (!step.result.success) return poursuivreLaReparationAuPort(get, set, steps, index);
+      const { woundsPerTest } = reparationMaritime(get().catalogue);
+      return { insert: [garanti(dieStep({
+        id: `${step.id}-blessures`, kind: BLESSURES_REPAREES_AU_PORT, worldOwner: true, icon: 'voyage/reparer', label: t('sv.reparationDuGroupeBlessures'), spec: { ...woundsPerTest.dice },
+      }), step.id, 'dé des Blessures réparées au port')] };
+    },
+    [BLESSURES_REPAREES_AU_PORT]: (get, set, _step, _hero, { steps, index }) => poursuivreLaReparationAuPort(get, set, steps, index),
+    [DUREE_DE_LA_REPARATION_AU_PORT]: (get, set, step) => {
+      if (!step.de?.result) return;
+      const horsQuai = refusDeGesteAQuai(get());
+      return { applique: horsQuai ? [entreeDeRefus(horsQuai)] : conclureLaReparationAuPort(get, set, step.de.result.total * 60) };
     },
     /** Réparation par le groupe au chantier, navire à quai (`refusDeGesteAQuai`) : l'issue du Test ouvre ses dés, celui des
      *  Blessures si les pièces du groupe en paient (`plafondDeLaReparationDuGroupe`) ; une réussite sur une coque sans
@@ -3553,7 +3693,7 @@ export const TABLES = {
       if (!vessel || !inf) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
       const { heuresParTest } = garanti(entreeDe('crewTestTypes', inf.crewTestType, get().catalogue), inf.crewTestType, 'type de Test d’extermination');
-      const { total, done, echoue, sl } = extendedTestStep(inf.progres, { ...step.result, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) }, need, getTestPolicy(get().catalogue));
+      const { total, done, echoue, sl } = progresDeLEtape(step.result, inf.progres, need, get().catalogue);
       const progres = echoue ? 0 : total; // CRB 076 l.113
       const { infestation: _exterminee, ...sansInfestation } = vessel;
       set({ vessel: done ? sansInfestation : { ...vessel, infestation: { ...inf, progres, ...(sl < 0 ? { assaillie: true as const } : {}) } } });
@@ -3580,7 +3720,7 @@ export const TABLES = {
       const peril = plan?.vehicle && perilDeLEtat(plan.vehicle, EMPETRE_NAVIRE, get().catalogue);
       if (!step.result || !peril) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
-      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, { ...step.result, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) }, need, getTestPolicy(get().catalogue));
+      const { total: progress, done, echoue } = progresDeLEtape(step.result, plan.sea?.degagement ?? 0, need, get().catalogue);
       const degagement = { sorte: 'etendu', test: 'degagement', objet: dataLabel(peril.label), cible: need } as const;
       let j: EntreeDuJournal[];
       if (done) {
@@ -3678,7 +3818,7 @@ export const TABLES = {
     [CREW_TEST_SUCCESS_RULE]: crewTestSuccess,
   } satisfies PartDeTable<'reglesDeSucces', typeof REGLES_DE_SUCCES>,
   famillesTirables: [
-    tableDesEvenementsDeBord,
+    tableDesEvenementsDeBord, tableDesPannesDeVapeur,
   ],
   interruptionsDePeril: {
     /** Périls d'AUTEUR de la route (`route.perils`) lus JOUR PAR JOUR — MÊME patron que le terrestre

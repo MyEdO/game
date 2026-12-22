@@ -5,7 +5,7 @@
 // `resolveTavernRound` (`src/engine/tavernGame.ts`) sont PURS (`TestResult, TestResult → issue`, jamais de
 // rng en paramètre) : `portFlow.ts` et `tavernFlow.ts` ne matchent aucun site et n'y figurent pas.
 //
-// Seule entrée AU-DELÀ de la whitelist sœur : `combatSlice.ts` (recensé par le scan #370 — cœur de
+// Deux entrées AU-DELÀ de la whitelist sœur. `combatSlice.ts` (recensé par le scan #370 — cœur de
 // la boucle de combat, même régime que `combatFlow.ts`/`combatManeuvers.ts` déjà listés, mais
 // n'appelle jamais `rollTest(`/`d100(` EN DIRECT — seulement via des résolveurs `resolve*` du moteur
 // combat, RNG-capables pour de vrai (`resolveAttack`, `resolveMagicMissile`, `resolveCasting`,
@@ -17,10 +17,12 @@
 // `shipCrew.ts`, `encounterPsychFlow.ts`, `restFlow.ts`) ne produisent AUCUN offender ici (mesuré).
 // Comptes LATENTS mesurés au 2026-07-29 dans les fichiers encore couverts, qui deviendront visibles à
 // mesure que la phase 2 de #918 les retirera du stock : `combatFlow.ts` 21, `rollFlowSpecs.ts` 10,
-// `combat/turnHooks.ts` 1, `combatEffects.ts` 6, `riverVoyageFlow.ts` 3, `seaVoyageFlow.ts` 1.
+// `combat/turnHooks.ts` 1, `combatEffects.ts` 6, `seaVoyageFlow.ts` 1.
 //
 // Entrées PROPRES à ce garde (au-delà de la whitelist sœur), portant leur dette #370 en propre :
 //  - `combatSlice.ts` (cf. ci-dessus).
+//  - `riverVoyageFlow.ts` : `resolveRiverImpact` de `heurterLePeril`, la percée et l'échouage d'un péril tirés dans
+//    l'applier, comptés à `ENGINE_DELEGATED_ROLL_STOCK` -> #1508 T5.
 
 import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mjs';
 
@@ -28,6 +30,7 @@ import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mj
 export const BATTLE_RNG_ENGINE_LEAK_WHITELIST = new Set([
   ...ROLL_SEAM_FILE_WHITELIST,
   'src/noyau/combatSlice.ts',
+  'src/noyau/riverVoyageFlow.ts',
 ]);
 
 /** @param {string} rel @returns {boolean} */

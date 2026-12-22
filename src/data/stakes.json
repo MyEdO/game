@@ -1919,6 +1919,91 @@
     }
   },
   {
+    "id": "mer-panne-de-vapeur",
+    "type": "stakes",
+    "label": "Panne de Vapeur",
+    "cascade": "voyage",
+    "template": "Le moteur se dérègle : la table dit ce qui lui arrive et ce que la journée y perd.",
+    "form": "descripteur",
+    "rule": {
+      "id": "propulsion-a-vapeur",
+      "type": "navalTrait"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "Panne de Vapeur, MDG 12 l.313-352"
+    }
+  },
+  {
+    "id": "mer-redemarrage",
+    "type": "stakes",
+    "label": "Relancer le moteur",
+    "cascade": "voyage",
+    "template": "Réussite : le moteur repart après 5–DR Rounds de mise en pression. Échec : un Round passe, l’essai reprend.",
+    "form": "descripteur",
+    "rule": {
+      "id": "propulsion-a-vapeur",
+      "type": "navalTrait"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "Panne de Vapeur, MDG 12 l.329-348"
+    }
+  },
+  {
+    "id": "mer-redemarrage-etendu",
+    "type": "stakes",
+    "label": "Vider le foyer",
+    "cascade": "voyage",
+    "template": "Test étendu : {drCible} DR cumulés retirent le charbon du foyer. Chaque Test prend un Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "propulsion-a-vapeur",
+      "type": "navalTrait"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "Panne de Vapeur, MDG 12 l.334-342"
+    }
+  },
+  {
+    "id": "mer-reparation-au-port",
+    "type": "stakes",
+    "label": "Réparations au port",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-les-navires",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 116,
+      "note": "MDG 13 l.641-643"
+    }
+  },
+  {
+    "id": "mer-reparation-par-le-constructeur-d-escale",
+    "type": "stakes",
+    "label": "Réparations au port",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures. Le constructeur itinérant continue jusqu’à la coque pleine.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-les-navires",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 116,
+      "note": "MDG 13 l.641-643 ; MDG 15 l.255"
+    }
+  },
+  {
     "id": "mer-fuite-de-vapeur",
     "type": "stakes",
     "label": "Fuite de vapeur — sauvegarde d’Initiative",

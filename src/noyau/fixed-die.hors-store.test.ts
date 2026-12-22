@@ -79,6 +79,7 @@ describe('registre — l’option est une PRÉFÉRENCE de confort (zéro ligne d
     expect(clampFixedRoll(0)).toBe(1);
     expect(clampFixedRoll(999)).toBe(FIXED_ROLL_MAX);
     expect(clampFixedRoll(33.7)).toBe(33);
+    expect(clampFixedRoll(299, 400), 'un tirage de dés, dans les siennes').toBe(299);
   });
 });
 
