@@ -24,7 +24,7 @@ interface Colonne {
 /** Deux demi-grilles, une colonne par caractéristique, y compris le Mouvement et les Blessures. */
 export function grille(colonnes: Colonne[], sources: { source: string; abrege: string; valeur: number }[], calculees?: boolean): string {
   const table = (cols: Colonne[]) => {
-    const titres = cols.map((x) => `<th title="${esc(x.libelle)}${x.deCarriere ? ' (de carrière)' : ''}">${esc(x.abrege)}${x.deCarriere ? '*' : ''}</th>`);
+    const titres = cols.map((x) => `<th data-bulle="${esc(x.libelle)}${x.deCarriere ? ' (de carrière)' : ''}">${esc(x.abrege)}${x.deCarriere ? '*' : ''}</th>`);
     const ligne = (titre: string, cellule: (x: Colonne) => string) =>
       `<tr><th scope="row">${titre}</th>${cols.map((x) => `<td>${cellule(x)}</td>`).join('')}</tr>`;
     return [
