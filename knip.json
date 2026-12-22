@@ -7,6 +7,7 @@
     "scripts/**/*.{mjs,mts,ts}",
     "!scripts/test/lib/**",
     "src/**/*.generated.ts",
+    "hotes/immersion/filDuBati.ts",
     "hotes/texte/serveur.ts",
     "hotes/godot/pont/entree-*.ts",
     "hotes/godot/recettes/*.ts",
