@@ -309,14 +309,14 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
       const facile = { ...sortDe(SORT_A.id), cn: 0 };
       expect(resolveCasting(muet(), facile, deFixe(3), undefined, 0, undefined, undefined, undefined, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
       const { w, h } = auCombat(muet());
-      expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id), false)).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
+      expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
       castSpell(g, banc.setState, w, h, SORT_A.id);
       expect(g().pendingCast).toBeNull();
     });
 
     it('la Prière et la Focalisation ne sont pas des Tests de Langue : aucun refus', () => {
       const { w, h } = auCombat(muet());
-      expect(refusDuLancer(g(), w, h, sortDe(PRIERE.id), false)).toBeNull();
+      expect(refusDuLancer(g(), w, h, sortDe(PRIERE.id))).toBeNull();
       expect(refusDeFocalisation(w, sortDe(SORT_A.id), g().catalogue)).toBeNull();
     });
 

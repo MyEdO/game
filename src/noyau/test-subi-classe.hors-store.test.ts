@@ -176,7 +176,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: drFixe(-10), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2 } : {}) };
+  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: drFixe(-10), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   const aRetirer = ops.flatMap((o) => (o.op === 'removeCondition' ? [o.id] : []));

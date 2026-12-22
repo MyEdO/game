@@ -50,6 +50,7 @@ const SP = 'sp-de-test';
 const SF = 'sf-de-test';
 const SB = 'sb-de-test';
 const P = 'p-de-test';
+const PP = 'pp-de-test';
 
 const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } };
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
@@ -104,6 +105,7 @@ const CAT = catalogueDeTest({
     sort(SF, { domainId: { id: FEU } as never }),
     projectile(SB, { breathAttack: true }),
     sort(P, { family: 'invocation', ecole: 'Invocation' }),
+    projectile(PP, { family: 'invocation', ecole: 'Invocation', damage: 4 }),
   ],
 });
 
@@ -269,6 +271,16 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
       tranche: [INC(H, P, { id: 'lance', dr: 2 }), EFF(relu(A.id), P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
       table: 'miscast-colere',
     });
+  });
+});
+
+describe('Maladresse d’une Prière (LDB 40 l.46)', () => {
+  it.each([[P, false], [PP, true]] as const)('C7b : %s, Projectile magique %s : la Colère des dieux', (sort, missile) => {
+    const H = pion('h', 'heros', 0, [LANCEUR]);
+    const X = pion('e', 'ennemi', 5);
+    combat([H, X]);
+    valider(H, X, sort, jet({ cast: false, roll: 99, sl: -2, isFumble: true }), { missile });
+    expect(get().pendingCascade?.participants.flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite.severity] : []))).toEqual(['colere']);
   });
 });
 

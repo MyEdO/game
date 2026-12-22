@@ -42,6 +42,7 @@ import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -1300,18 +1301,19 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
 /** Restrictions d'Action/Mouvement/défense/attaque imposées par les STATUTS portés (États ET Psychologie) —
  *  lues en DONNÉES (`gatingDeStatutSchema`, etats.json/psychology.json), JAMAIS par-nom : un nouvel État/
  *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'`,
- *  `cannotDefend`, `sansCouvertDeStructure` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
+ *  `sansCouvertDeStructure` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; `cannotDefend` : `true` d'un
+ *  seul statut l'emporte, sinon les Compétences de chacun s'ajoutent ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
-export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
-  let noAction = false; let cannotDefend = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
+export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
+  let noAction = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Set<Exclude<PorteeDAssaut, 'all'>>();
   const apply = (g?: GatingDeStatut): void => {
     if (!g) return;
     if (g.action === 'none') noAction = true;
-    if (g.cannotDefend) cannotDefend = true;
+    if (g.cannotDefend && cannotDefend !== true) cannotDefend = g.cannotDefend === true || [...(cannotDefend || []), ...g.cannotDefend];
     if (g.sansCouvertDeStructure) sansCouvertDeStructure = true;
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
     for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
@@ -1321,10 +1323,11 @@ export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boole
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit };
 }
 
-/** Ne peut pas se défendre lors d'un Test opposé (Surpris LDB 16 l.135 / Inconscient l.113 « rien faire
- *  de votre tour ») — lu du `gating.cannotDefend` des statuts portés (données, jamais une liste par-nom). */
-export function cannotDefend(c: Combatant, cat: Catalogue): boolean {
-  return conditionGating(c, cat).cannotDefend;
+/** Ne peut pas se défendre lors d'un Test opposé, lu du `gating.cannotDefend` des statuts portés : par aucune
+ *  Compétence (Surpris LDB 16 l.135 ; Inconscient LDB 16 l.113), ou par `competence` (Sonné, LDB 16 l.125). */
+export function cannotDefend(c: Combatant, cat: Catalogue, competence?: RefDesignee): boolean {
+  const interdit = conditionGating(c, cat).cannotDefend;
+  return typeof interdit === 'boolean' ? interdit : !!competence && interdit.some((r) => refCouvre(r, competence));
 }
 
 /** Le porteur perd le couvert de Structure au tir : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 10 l.23 */

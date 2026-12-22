@@ -73,7 +73,12 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  entreeDe,
+  regle,
+  type Catalogue,
+  coeurDeLaPartie,
+} from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
@@ -648,31 +653,20 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
   return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, { sl, drDIncantation: sl }, cat) * UNIT[duration.unit];
 }
 
-/**
- * Influences malfaisantes/malveillantes — LDB 46 l.89 (« Règle du 8 ») ; `VDM 02 l.157-159` sous la
- * règle optionnelle `magie-vdm-incantation`. POINT DE LECTURE UNIQUE du delta : le déclencheur passe
- * du dé des unités à 8 au Test RATÉ (`testSucceeded === false`) ; l'escalade Mineure→Majeure quand une
- * Imparfaite Mineure est déjà due au même Test est commune aux deux versions. Renvoie la sévérité de
- * la Maladresse déclenchée, ou `null` (pas de déclencheur, ou pas à proximité d'une Corruption).
- * `alreadyMinor` = une Imparfaite Mineure a DÉJÀ été obtenue au Test pour une autre raison.
- */
-export function malevolentInfluenceSeverity(roll: number, testSucceeded: boolean, nearCorruption: boolean, alreadyMinor: boolean, cat: Catalogue = catalogueDuProcessus()): 'mineure' | 'majeure' | null {
-  if (!nearCorruption) return null;
-  const triggered = regle('magie-vdm-incantation', cat) === true ? !testSucceeded : roll % 10 === 8;
-  if (!triggered) return null;
-  return alreadyMinor ? 'majeure' : 'mineure';
-}
-
-/**
- * Sorcellerie (LDB 49) : « le fait de focaliser ou lancer des Sorts de ce Domaine nécessite
- * systématiquement un lancer sur le Tableau des Incantations Imparfaites Mineures à moins d'être lancé
- * avec un ingrédient ». Vrai = une Incantation Imparfaite Mineure SYSTÉMATIQUE est due (Sort de
- * Sorcellerie lancé sans composant). Le composant, lui, « ne servira à rien » si une Imparfaite doit de
- * toute façon être lancée pour une autre raison (fumble) — donc il n'y a PAS de dégradation en mode
- * Sorcellerie : `componentUsed` prévient seulement le lancer systématique ci-dessus.
- */
-export function sorceryMandatoryMiscast(sorcery: boolean, componentUsed: boolean): boolean {
-  return sorcery && !componentUsed;
+/** Les tirages d'Incantation Imparfaite qu'un Test d'Incantation ou de Focalisation entraîne. `propre` : la sévérité due aux
+ *  raisons du Test (Critique, Maladresse, échec d'une incantation focalisée) ; `composant` : l'ingrédient est utilisé.
+ *  LDB 46 l.89 ; LDB 49 l.5 ; VDM 02 l.157 (option `magie-vdm-incantation`) ; CRB 070 l.127 */
+export function tiragesDImparfaite(
+  test: { propre: 'mineure' | 'majeure' | null; roll: number; reussi: boolean; influence: boolean; sorcellerie: boolean; composant: boolean },
+  cat: Catalogue = catalogueDuProcessus(),
+): ('mineure' | 'majeure')[] {
+  const due = test.propre ?? (test.sorcellerie && !test.composant ? 'mineure' : null);
+  const emballee = regle('magie-vdm-incantation', cat) === true ? !test.reussi
+    : coeurDeLaPartie(cat) === '5e' ? due === 'mineure'
+    : test.roll % 10 === 8;
+  if (!test.influence || !emballee) return due ? [due] : [];
+  if (due === 'mineure') return ['majeure'];
+  return due ? [due, 'mineure'] : ['mineure'];
 }
 
 /** Les trois effets supplémentaires d'une Incantation Critique (LDB 46 l.30-32, `VDM 02 l.54-56`). */
@@ -1295,7 +1289,7 @@ export function rederiveCastSL(
 }
 
 export interface FocusResult extends Partial<CibleMesuree> {
-  /** DR gagné lors de ce Round (0 si échec). */
+  /** DR qu'une réussite verse au cumul, négatif compris (0 si échec). LDB 12 l.174 ; LDB 46 l.150 */
   dr: number;
   /** Le Test de Focalisation est-il réussi ? Un échec cumule `sl`, une réussite `dr` (LDB 12 l.174). */
   success: boolean;
@@ -1304,7 +1298,7 @@ export interface FocusResult extends Partial<CibleMesuree> {
   roll: number;
   /** Cible effective du Test (affichage RollLine) — absente sur un résultat synthétique (Résilience pré-jet). */
   target?: number;
-  /** DR brut du jet (peut être négatif, contrairement à `dr` clampé ≥ 0). */
+  /** DR brut du jet. */
   sl?: number;
   /** DR bonus consommé CE Round sur la réserve de NI d'une malepierre PORTÉE (`LDB 46 l.173`) —
    *  absent/0 si aucun doublement (aucun objet, ou réserve épuisée). Écriture de la réserve
@@ -1317,7 +1311,7 @@ export interface FocusResult extends Partial<CibleMesuree> {
  *  lecture seule de la réserve, l'écriture vit au site de résolution (`consumeMalepierre`). LDB 46 l.130, LDB 46 l.173,
  *  MDG 02 l.186 */
 export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
-  let dr = jet.success ? Math.max(0, jet.sl) : 0;
+  let dr = jet.success ? jet.sl : 0;
   if (dr > 0 && domainSeaFocalisationDoubled(spell, atSea, cat)) dr *= 2;
   const malepierreConsumed = dr > 0 ? malepierreDR(dr, malepierreReserveOf(caster, cat)) : 0;
   return { dr: dr + malepierreConsumed, malepierreConsumed };

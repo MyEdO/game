@@ -250,9 +250,11 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const montre = (reglage: ReglageDu<'incantation'>): boolean => seMontre(s, reglage);
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
-  const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
+  const effectif = effectiveSpellOf(pc, cat) ?? sort;
+  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, {}, [], lanceur, cat);
+  const forme = pc.zone ? formeDuLancer(s, pc, effectif, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
-  const apercu = previewCast(s, pc, lanceur, cible, effectiveSpellOf(pc, cat) ?? sort, !!res, cat);
+  const apercu = previewCast(s, pc, lanceur, cible, effectif, !!res, cat);
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -267,12 +269,12 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, {}, [], lanceur, cat),
+    ni,
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: {
-      label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: sort.cn ?? 0 }),
+      label: ni === null ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni }),
       ...apercu,
       jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null,
     },

@@ -121,6 +121,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     }, CAT);
     const sorcier = herosDeScenario(idsDeTest, 'sorcier');
     sorcier.characteristics.intelligence = 85;
+    sorcier.spells = ['armure-aethyrique'];
     const banc = ouvrirLeBanc({ desFixes: true, catalogue: composerLeJeu({ regles: { 'magie-vdm-incantation': true } }), etat: { party: [sorcier] } });
     ouvrir(banc, [pierre]);
     expect(malepierreReserveOf(porteur(banc))).toBe(0);
