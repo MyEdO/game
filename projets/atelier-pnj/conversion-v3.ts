@@ -28,7 +28,7 @@ export function auxJetsDesTalents(x: unknown): unknown {
   if (!lu.success) return x;
   const { entite, brouillon: { talentRerolls = {}, talentsRolled = true, ...brouillon } } = lu.data;
   const cat = catalogue();
-  const neuf = withSpecies(newDraft(brouillon.seed, cat), entite.heros.species.id);
+  const neuf = withSpecies(newDraft(brouillon.seed, cat), entite.heros.species.id, cat);
   const choisi = { ...neuf, speciesTalentChoices: (brouillon.speciesTalentChoices ?? {}) as CreatorDraft['speciesTalentChoices'] };
   const jetsDesTalents = Object.fromEntries((talentsRolled ? tiragesDeTalentAFaire(choisi, cat) : []).map(({ adresse, table }) => [
     adresse,

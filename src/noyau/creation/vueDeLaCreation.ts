@@ -181,7 +181,7 @@ type SpeciesData = EntreeDuDataset<'species'>;
  *  porte des jets qu'un geste ouvre vit au module de la création (`creationEnCours.ts`, #6048). */
 const GESTES_DU_BROUILLON = {
   tirerLEspece: (d: CreatorDraft, _cat: Catalogue) => d,
-  espece: (d: CreatorDraft, _cat: Catalogue, id: string) => withSpecies(d, id),
+  espece: (d: CreatorDraft, cat: Catalogue, id: string) => withSpecies(d, id, cat),
   tirerUneVariante: (d: CreatorDraft, _cat: Catalogue) => varianteATirer(d),
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
   tirerLaCarriere: (d: CreatorDraft, _cat: Catalogue) => d,

@@ -6,6 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
+import { seedBattleRng } from '../battleRng';
 import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
 import { initialNet } from '../etat';
@@ -56,6 +57,18 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     } finally {
       resetDesFixes();
     }
+  });
+
+  it('un groupe entièrement mort n’arrête aucune levée : la recrue de secours tombe la même que sous un groupe vivant (#6125)', () => {
+    const recrue = (dead: boolean) => {
+      const banc = ouvrirLeBanc();
+      const { catalogue: cat, party } = banc.getState();
+      const premier = party[0] ?? buildHero(brouillonAuxJets(brouillonDeLaPartie(1, 0, cat), 'presentation', cat), idsDeTest, undefined, cat);
+      banc.setState({ party: [{ ...premier, dead }] });
+      seedBattleRng(1);
+      return [1, 2].map((rang) => leve(banc.getState().leverLeBrouillon(withSpecies(brouillonDeLaPartie(1, rang, cat), 'humains-reiklander'), 'presentation')));
+    };
+    expect(recrue(true)).toEqual(recrue(false));
   });
 
   it('sous « Dés fixés », les Talents d’espèce tombent d’office, au journal, chacun acquis à une utilisation qu’offre sa table (LDB 05 l.484 ; LDB 10 l.17)', () => {

@@ -1106,6 +1106,8 @@ export function refuserUnSecondGeste(s: Jeu, geste: (typeof PORTEURS_DE_GESTE)[n
 }
 
 const attend = (p: { meta?: CascadeStepMeta }): boolean => p.meta?.differeLaSuite === true;
+/** Une étape qui attend encore : validée, elle a rendu sa suite, rien ne lui est plus confié. */
+const attendEncore = (p: { meta?: CascadeStepMeta; committed?: boolean }): boolean => attend(p) && !p.committed;
 
 /**
  * NOMBRE de porteurs qui tiennent une suite : les étapes qui font attendre leur conséquence (`meta.differeLaSuite` :
@@ -1161,7 +1163,7 @@ export function confierLaSuite(set: SetFn, suite: Suite): void {
     const pile = s.suspendedCascades;
     if (pile.length) {
       const derniere = pile[pile.length - 1];
-      const k = derniere.participants.map(attend).lastIndexOf(true);
+      const k = derniere.participants.map(attendEncore).lastIndexOf(true);
       return { suspendedCascades: [...pile.slice(0, -1), k >= 0 ? annote(derniere, k) : aLaSequence(derniere)] };
     }
     throw new Error(`#2689 — aucun porteur ne tient la main : la suite (${suite.map((c) => c.verbe).join(', ')}) serait perdue.`);
@@ -1203,7 +1205,7 @@ function indexDeLEtapeQuiAttend(p: PendingCascade): number {
     if (porteurs.length === 1 && p.participants[porteurs[0]].meta?.differeLaSuite === true) return porteurs[0];
   }
   const enValidation = idDeLEtapeEnValidation();
-  return p.participants.map((x) => attend(x) && x.id !== enValidation).lastIndexOf(true);
+  return p.participants.map((x) => attendEncore(x) && x.id !== enValidation).lastIndexOf(true);
 }
 
 /**

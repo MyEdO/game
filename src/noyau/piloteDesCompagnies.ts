@@ -113,7 +113,7 @@ function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: numbe
   const cat = lire().catalogue;
   const vierge = newDraft(graine, cat);
   const carriere = carriereDeLaRecrue(r, cat);
-  const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
+  const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece, cat), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');

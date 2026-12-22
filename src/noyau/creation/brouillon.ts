@@ -93,6 +93,7 @@ import {
   offreDuJet,
   varianteDe,
   portionDeLaColonne,
+  tableDeCarrieres,
 } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
 import {
@@ -125,9 +126,9 @@ import { documentDeRace, starDie, tableDeTalents } from '../../data/schemas/cata
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { banqueDeNoms } from '../../engine/names';
-import { totalDuDe, type DiceSpec } from '../../engine/dice';
+import { plageNaturelle, totalDuDe, type DiceSpec } from '../../engine/dice';
 import { resoudreLesDotations } from '../../engine/items';
-import { findTableEntry } from '../../engine/tables';
+import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
@@ -286,7 +287,7 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
   // `Combatant.species` est l'id LDB (rules) ; `appearance.species` est un id d'APPARENCE → on
   // reconstruit le brouillon depuis l'id rules, pas depuis l'apparence.
   const speciesId = hero.species ?? d.speciesId;
-  const withSp = withSpecies(d, speciesId);
+  const withSp = withSpecies(d, speciesId, cat);
   const withCa = hero.career ? withCareer(withSp, hero.career) : withSp;
   const { species: _espece, ...apparence } = hero.appearance ?? { species: undefined, ...d.apparence };
   return {
@@ -377,7 +378,7 @@ export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProc
 /** Les espèces offertes au brouillon `d` (`especesOffertes`) qui offrent la carrière `carriere` (`carrieresOffertes`).
  *  CRB 006 l.5-17 ; CRB 013 l.7-9 */
 export function especesQuiOffrent(d: CreatorDraft, carriere: string, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
-  return especesOffertes(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id), cat).some((c) => c.id === carriere));
+  return especesOffertes(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id, cat), cat).some((c) => c.id === carriere));
 }
 
 /** `d`, la recrue de la carrière `carriere` : sa carrière posée d'abord, son espèce tirée parmi celles qui l'offrent
@@ -397,7 +398,7 @@ export function rangeesDuTirageDEspece(d: CreatorDraft, cat: Catalogue = catalog
  *  son espèce nominale choisie, que le joueur peut changer pour une autre de la rangée. LDB 04 l.91 ; ADE I 02 l.257 */
 export function avecLeJetDEspece(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const { ids } = findTableEntry(rangeesDuTirageDEspece(d, cat), jet);
-  return withSpecies({ ...d, speciesRoll: { roll: jet, ids } }, ids[0]);
+  return withSpecies({ ...d, speciesRoll: { roll: jet, ids } }, ids[0], cat);
 }
 
 /** L'espèce choisie est-elle de la rangée tirée ? LDB 04 l.91 ; CRB 006 l.7 */
@@ -415,12 +416,13 @@ function sansAdresse<V>(parAdresse: Record<AdresseDeCreation, V>, adresse: Adres
   return Object.fromEntries(Object.entries(parAdresse).filter(([a]) => a !== adresse));
 }
 
-export function withSpecies(d: CreatorDraft, id: string): CreatorDraft {
+export function withSpecies(d: CreatorDraft, id: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   if (id === d.speciesId) return d;
   // Changer d'espèce invalide les choix dépendants (compétences/talents d'espèce, carrière tirée, dotations offertes
-  // au porteur de l'espèce, `draftPorteur`, variante, physique lu à la race) — les jets des Talents d'espèce, du physique
-  // et du nom, tirés aux tables de l'espèce, compris ; le nom écrit reste.
+  // au porteur de l'espèce, `draftPorteur`, variante), les jets de ses Talents compris ; changer de race (`refChar`)
+  // invalide aussi le physique, ses jets et ceux du nom, tirés aux tables de la race ; le nom écrit reste.
   const { variante: _variante, ...sansVariante } = d;
+  const memeRace = draftSpecies(d, cat)?.refChar === draftSpecies({ ...d, speciesId: id }, cat)?.refChar;
   return {
     ...sansVariante,
     speciesId: id,
@@ -434,12 +436,7 @@ export function withSpecies(d: CreatorDraft, id: string): CreatorDraft {
     pettySpells: [],
     careerRolls: [],
     trappingChoices: {},
-    jetsDuNom: undefined,
-    age: undefined,
-    height: undefined,
-    eyes: undefined,
-    hair: undefined,
-    jetsDuPhysique: undefined,
+    ...(!memeRace && { jetsDuNom: undefined, age: undefined, height: undefined, eyes: undefined, hair: undefined, jetsDuPhysique: undefined }),
   };
 }
 
@@ -1290,11 +1287,16 @@ export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catal
   return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d, cat), level: draftLevel(d, 1, cat), cat });
 }
 
-/** Le refus d'un brouillon dont un jet gardé n'est pas un total naturel du dé qui l'a tiré ; `null` sinon. Un jet que
- *  `d` n'appelle plus sous `cat` (espèce, banque ou adresse absente) n'est lu par aucune étape et ne se juge pas.
- *  LDB 05 l.337, l.484, l.552, l.574-580, l.621-633, l.701-768 ; ADE II 03 l.36 ; #6048 */
+/** Le refus d'un brouillon dont un jet gardé n'est pas un total naturel du dé qui l'a tiré ; `null` sinon. Un jet dont
+ *  `cat` ne porte plus le dé pour `d` (espèce, variante, banque ou adresse absente) ne se juge pas. Le jet d'espèce d'une
+ *  recrue (`especeParLaCarriere`), 1d(total) au total du moment du tirage, se juge au dé du Tableau, que ce total ne
+ *  dépasse jamais (`rangeesAdmissibles`). LDB 04 l.91 ; LDB 05 l.208-212, l.337, l.484, l.552, l.574-580, l.621-633,
+ *  l.701-768 ; AA 02 l.109-113 ; ADE II 03 l.36 ; #6048 */
 export function refusDesJets(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const tombe = (jet: number | undefined, { n, sides }: Pick<DiceSpec, 'n' | 'sides'> = { n: 1, sides: 0 }) => Number.isInteger(jet) && jet! >= n && jet! <= n * sides;
+  const tombe = (jet: number | undefined, de: DiceSpec = { n: 1, sides: 0 }) => {
+    const { min, max } = plageNaturelle(de);
+    return Number.isInteger(jet) && jet! >= min && jet! <= max;
+  };
   const sp = draftSpecies(d, cat);
   const talents = (sp ? optionsDesTalentsDEspece(sp, d.speciesTalentChoices) : []).flatMap((option, i) => (option && 'table' in option
     ? Array.from({ length: option.pick }, (_, j) => ({ jets: d.jetsDesTalents[adresseDeCreation.especeTirage(i, j)] ?? [], de: tableDeTalents(option.table, cat).die }))
@@ -1302,6 +1304,11 @@ export function refusDesJets(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | n
   const banque = d.jetsDuNom && banqueDeNoms(d.jetsDuNom.race, d.apparence.sex, cat);
   const physique = d.jetsDuPhysique ? desDuPhysique(d, cat) : [];
   const dansLeursDes = [...d.charFaces, ...d.facesDeLaBourse].every((face) => tombe(face, { n: 1, sides: 10 }))
+    && (!d.speciesRoll || tombe(d.speciesRoll.roll, randomSpeciesTable(especesOffertes(d, cat), cat).die))
+    && (!sp || d.careerRolls.every(({ id, roll, second }) => {
+      const variante = second && varianteDe(id, sp, cat);
+      return tombe(roll, tableDeCarrieres(sp.refCareer, d.coastalSwap, cat).die) && (!variante || tombe(second.roll, deDeLaTableTiree(variante)));
+    }))
     && (d.starRollValue === undefined || !collectionDuCatalogue('stars', cat).length || tombe(d.starRollValue, starDie(cat)))
     && talents.every(({ jets, de }) => jets.every((jet) => tombe(jet, de)))
     && desDesDotations(d, cat).every(({ adresse, de }) => d.jetsDesDotations?.[adresse] === undefined || tombe(d.jetsDesDotations[adresse], de))

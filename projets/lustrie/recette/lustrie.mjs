@@ -92,7 +92,7 @@ try {
   };
   const objectif = () => p.locator('.navigation-colonie .de-titre .sous-titre, .interlude .services .glose strong').first().textContent();
   try {
-    await fonder(7);
+    await fonder(2);
     await avancer('.interlude');
     await capture('semaine');
     await avancer();
@@ -137,9 +137,9 @@ try {
     for (const nom of ['terre', 'nuit', 'recit', 'arrivee']) assert.ok(vues.has(nom), nom);
 
     // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
-    // La graine 21, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
+    // La graine 34, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
     await p.setViewportSize({ width: 1280, height: 800 });
-    await recommencer(21);
+    await recommencer(34);
     await travailler(0, 'Déforestation');
     await travailler(1, 'Courtiser un mécène');
     await avancer();
@@ -172,8 +172,8 @@ try {
     assert.equal(await ornements.count(), 0);
     await clic('[data-id="fenetreFermer@marchand"]');
 
-    // La graine 227 : deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
-    await recommencer(227);
+    // La graine 26 : deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
+    await recommencer(26);
     await travailler(0, 'Déforestation');
     await travailler(1, 'Courtiser un mécène');
     await avancer();
@@ -199,7 +199,7 @@ try {
     assert.equal(await objectif(), 'Faire commerce');
 
     // Lustria 87 l.15. La ruine menace dès le tirage, mais la compagnie peut partir avant la destruction.
-    await recommencer(37);
+    await recommencer(11);
     const menace = p.locator('.interlude .services .glose').filter({ hasText: 'La colonie sera détruite au prochain interlude' });
     assert.ok(await menace.isVisible());
     assert.ok(await menace.evaluate((e) => {

@@ -52,6 +52,9 @@ import {
   desDuPhysique,
   refusDesJets,
   refusDuBrouillon,
+  especesOffertes,
+  recrueDeLaCarriere,
+  rangeesDuTirageDEspece,
 } from './brouillon';
 import { CHAR_KEYS } from '../../engine/types';
 import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
@@ -63,7 +66,7 @@ import { rubriquesDeLaPage } from './vueDeLaCreation';
 import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc } from '../banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e } from '../banc.testkit';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { pettySpellQuota, probeHero, draftFromHero, withStar, type CreatorDraft } from './brouillon';
 import { speciesSkillDefaults, designer, createHero, fluxDeCreation } from '../../engine/character';
@@ -306,6 +309,22 @@ describe('le physique et les rangs du nom se vident avec ce qui les a tirés (LD
     expect(withSpecies(d, d.speciesId), 'la même espèce ne vide rien').toBe(d);
   });
 
+  it('une autre espèce de la même race les garde : ses tables sont les mêmes', () => {
+    for (const [nom, c] of [['4e', cat], ['5e', catalogueDuJeu5e()]] as const) {
+      const especes = especesOffertes(newDraft(7, c), c);
+      const paires = especes.flatMap((a) => especes.filter((b) => b.id !== a.id).map((b) => [a, b] as const));
+      expect(new Set(paires.map(([a, b]) => a.refChar === b.refChar)), `${nom}, témoin`).toEqual(new Set(nom === '4e' ? [true, false] : [false]));
+      const nommes = new Map(especes.map((s) => [s, avecLeNom(avecLePhysique(withSpecies(newDraft(7, c), s.id, c), c), c)]));
+      for (const [a, b] of paires) {
+        const d = nommes.get(a)!;
+        const garde = a.refChar === b.refChar;
+        const change = withSpecies(d, b.id, c);
+        expect([...physique(change), change.jetsDuNom, change.label], `${nom}, ${a.id} → ${b.id}`).toEqual([...(garde ? [...physique(d), d.jetsDuNom] : Array.from({ length: 6 }, () => undefined)), d.label]);
+        expect(refusDesJets(change, c), `${nom}, ${a.id} → ${b.id}`).toBeNull();
+      }
+    }
+  });
+
   it('changer de sexe vide les rangs du nom, tirés à la banque de l’autre ; le même sexe les garde', () => {
     const d = humain();
     expect([withSexe(d, 'F').jetsDuNom, withSexe(d, 'F').label, withSexe(d, 'M').jetsDuNom]).toEqual([undefined, d.label, d.jetsDuNom]);
@@ -320,17 +339,26 @@ describe('le physique et les rangs du nom se vident avec ce qui les a tirés (LD
 
 describe('un brouillon dont un jet sort de son dé se refuse (#6048)', () => {
   const illisible = { motif: 'personnageIllisible' };
-  const complet = () => avecLePhysique(brouillonAuxJets(withCareer(withSpecies(newDraft(7, cat), 'hauts-elfes'), 'duelliste'), 'presentation', cat), cat);
+  /** Un Haut Elfe complet sous `c`, à la première carrière offerte qui a une dotation à dés. */
+  const complet = (c = cat) => {
+    const elfe = withSpecies(newDraft(7, c), 'hauts-elfes', c);
+    const dotee = carrieresOffertes(elfe, c).map(({ id }) => withCareer(elfe, id)).find((d) => desDesDotations(d, c).length)!;
+    return avecLePhysique(brouillonAuxJets(dotee, 'presentation', c), c);
+  };
 
-  it('chaque jet gardé est un entier entre les bornes de son dé, bornes comprises', () => {
-    const d = complet();
+  it.each([['4e', cat], ['5e', catalogueDuJeu5e()]] as const)('chaque jet gardé est un entier entre les bornes de son dé, bornes comprises (%s)', (_edition, cat) => {
+    const d = complet(cat);
     expect(refusDuBrouillon(d, cat), 'témoin').toBeNull();
-    const [{ adresse: talent }] = tiragesDeTalentAFaire(withSpecies(newDraft(7, cat), 'humains-reiklander'), cat);
-    const humain = brouillonAuxJets(withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'duelliste'), 'presentation', cat);
+    const [{ adresse: talent }] = tiragesDeTalentAFaire(withSpecies(newDraft(7, cat), 'humains-reiklander', cat), cat);
+    const humain = brouillonAuxJets(withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander', cat), 'duelliste'), 'presentation', cat);
     const [dotation] = desDesDotations(d, cat);
     const { reservoirs } = banqueDeNoms(d.jetsDuNom!.race, d.apparence.sex, cat)!;
     const premier = reservoirs[0].length;
     const poses: [string, (jet: number) => CreatorDraft, number, number][] = [
+      ['espèce', (jet) => ({ ...d, speciesRoll: { roll: jet, ids: [d.speciesId] } }), 1, 100],
+      ['espèce par la carrière', (jet) => ({ ...d, especeParLaCarriere: true, speciesRoll: { roll: jet, ids: [d.speciesId] } }), 1, 100],
+      ['carrière', (jet) => ({ ...d, careerRolls: [{ roll: 1, id: d.careerId }, { roll: jet, id: d.careerId }] }), 1, 100],
+      ['second lancer', (jet) => ({ ...d, careerRolls: [{ roll: 1, id: 'soldat', second: { roll: jet, id: 'soldat' } }] }), 1, 100],
       ['Talent', (jet) => ({ ...humain, jetsDesTalents: { ...humain.jetsDesTalents, [talent]: [jet] } }), 1, 100],
       ['Caractéristique', (jet) => ({ ...d, charFaces: d.charFaces.map((face, i) => (i === 3 ? jet : face)) }), 1, 10],
       ['bourse', (jet) => ({ ...d, facesDeLaBourse: [jet, ...d.facesDeLaBourse.slice(1)] }), 1, 10],
@@ -348,13 +376,25 @@ describe('un brouillon dont un jet sort de son dé se refuse (#6048)', () => {
     expect(refusDesJets({ ...d, jetsDuNom: { ...d.jetsDuNom!, rangs: [...d.jetsDuNom!.rangs, 1] } }, cat), 'un rang de trop').toEqual(illisible);
   });
 
+  it.each([['4e', cat], ['5e', catalogueDuJeu5e()]] as const)('le jet d’espèce d’une recrue reste admis quand sa carrière, donc le total de son dé, change ensuite (%s)', (_edition, cat) => {
+    const totaux = new Map(collectionDuCatalogue('careers', cat).flatMap(({ id }) => {
+      const rangees = rangeesDuTirageDEspece(recrueDeLaCarriere(newDraft(7, cat), id), cat);
+      return rangees.length ? [[id, rangees[rangees.length - 1].max] as const] : [];
+    }));
+    const [etroite] = [...totaux].reduce((a, b) => (b[1] < a[1] ? b : a));
+    const [large, total] = [...totaux].reduce((a, b) => (b[1] > a[1] ? b : a));
+    expect(total, 'témoin').toBeGreaterThan(totaux.get(etroite)!);
+    const tire = avecLeJetDEspece(recrueDeLaCarriere(newDraft(7, cat), large), total, cat);
+    expect([refusDesJets(tire, cat), refusDesJets(withCareer(tire, etroite), cat)]).toEqual([null, null]);
+  });
+
   it('un brouillon en cours, une espèce, une carrière ou une banque inconnue ne sont pas refusés de leurs jets', () => {
     for (const espece of allSpecies) {
       const enCours = stepIds(withSpecies(newDraft(7, cat), espece.id), cat).reduce<CreatorDraft[]>((l, etape) => [...l, brouillonAuxJets(l[l.length - 1], etape, cat)], [withSpecies(newDraft(7, cat), espece.id)]);
       for (const d of [...enCours, avecLePhysique(enCours[enCours.length - 1], cat)]) expect(refusDesJets(d, cat), espece.id).toBeNull();
     }
     const d = complet();
-    for (const inconnu of [newDraft(7, cat), { ...d, speciesId: 'inconnue' }, { ...d, careerId: 'inconnue' }, { ...d, jetsDuNom: { race: 'inconnue', rangs: [1] } }]) expect(refusDesJets(inconnu, cat)).toBeNull();
+    for (const inconnu of [newDraft(7, cat), { ...d, speciesId: 'inconnue' }, { ...d, careerId: 'inconnue' }, { ...d, jetsDuNom: { race: 'inconnue', rangs: [1] } }, { ...d, careerRolls: [{ roll: 1, id: 'sans-variante', second: { roll: 1, id: 'soldat' } }] }]) expect(refusDesJets(inconnu, cat)).toBeNull();
     expect(refusDuBrouillon({ ...d, speciesId: 'inconnue' }, cat)).toEqual({ motif: 'creationInachevee', reste: 'race' });
   });
 });

@@ -90,7 +90,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       return rang!.querySelector<HTMLButtonElement>('button:enabled')!;
     };
     const repondre = () => {
-      const geste = ['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
+      const geste = ['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer', 'jetRegler'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
       expect(geste, 'chaque fenêtre offre son geste').toBeDefined();
       clic(geste!);
     };
