@@ -53,8 +53,8 @@ tenant comme un dossier de tranches (`<a>-<b>/<pdf>/<pdf>.md`, ordonnées par bo
 `pagesDeMarker` les unit page par page, en levant sur du texte hors pagination comme sur une page
 extraite deux fois. `marker-split.mjs` la consomme par son 2ᵉ argument. Les contraintes de machine
 citées avec — MAX_PATH (260) dépassé par `<out>/<nom du PDF>/<nom du PDF>.md` et l'échec **après**
-conversion, ~7 Go de pointe, 15-20 s par page CPU, un seul Marker à la fois — sont un **témoignage
-relevé le 2026-09-14** par la session d'extraction, non mesuré ici.
+conversion, ~7 Go de pointe, un seul Marker à la fois — sont un **témoignage relevé le 2026-09-14** par
+la session d'extraction, non mesuré ici ; la durée mesurée est au § 1.
 
 **La forme CIBLE**, telle que la garde la mesure — **aucune extraction ne l'atteint aujourd'hui**,
 LDB compris ; la garde imprime le compte de dossiers hors format à chaque exécution :
@@ -210,6 +210,16 @@ MÊME commit. L'ordre de ré-extraction vit sur le ticket #1739. Le stock ne rem
 
 ## 1. Extraction Marker (PDF → markdown paginé)
 
+**Ce que la chaîne exige du poste** (les outils du dépôt n'en installent rien) :
+
+- une commande `python` qui importe `pdfminer.six`, lue par toute vérification au PDF : sous Ubuntu,
+  `sudo apt install python-is-python3 python3-pdfminer` ;
+- PyMuPDF (module `fitz`) dans ce même Python, pour le seul relevé des schémas de progression
+  (`rendu_composite` de `scripts/raw/lib/pdf_geometrie.py`, donc `releve-schemas-de-progression.py` et
+  `reparer-schemas-de-progression.mjs`, § 0) : sous Ubuntu, `sudo apt install python3-pymupdf` ;
+- Marker : `uv tool install marker-pdf --python 3.13 --torch-backend cpu` (chaîne jouée avec marker-pdf
+  2.2.1 et surya-ocr 0.24.1).
+
 Le PDF est gitignoré, donc présent dans l'arbre PRINCIPAL seulement : son nom se DÉCLARE au registre
 (champ `pdf` de `src/data/books.json`, § 3) et son chemin ne se construit que par la couture `pdfDe`
 (`scripts/raw/_lib.mjs`) — depuis le shell ou Python, par sa CLI `scripts/raw/pdf-de.mjs`, qui résout
@@ -228,7 +238,8 @@ marker_single "$(node scripts/raw/pdf-de.mjs --copie-marker <id>)" --output_form
   --output_dir "$(node scripts/raw/pdf-de.mjs --sortie-marker <id>)" --disable_image_extraction
 ```
 
-Long (~45 min pour un livre dense) — lancer en arrière-plan. `--config_json marker-paginate.json`
+Long — lancer en arrière-plan : 343 pages en environ 10 minutes par tranches de 40 pages (mesure du
+2026-12-21, CPU 16 cœurs, 30 Go). `--config_json marker-paginate.json`
 active `paginate_output=true` : le markdown de sortie porte des séparateurs `{N}----` (N = page
 PDF **0-indexée**).
 
@@ -429,7 +440,8 @@ références (§ 4, `reanchor.mjs`) et des coordonnées citées hors `docs/raw/`
 ### Découper un livre NEUF depuis la sortie Marker
 
 Un découpeur coupe une sortie Marker **FRAÎCHE** et ne connaît rien des réparations de contenu
-faites aux `.md` : le rejouer sur un livre EN SERVICE les écraserait. Le geste rejouable sur un livre
+faites aux `.md` : le rejouer sur un livre EN SERVICE les écraserait, et `split-livre.mjs` refuse
+d'écrire dans un dossier qui porte déjà des chapitres. Le geste rejouable sur un livre
 servi est `recouper-source.mjs` (ci-dessus). Selon que le livre a ou non une structure `Source/`
 **préexistante** à réaligner :
 
