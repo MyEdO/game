@@ -27,7 +27,7 @@ import type { NomDIndividu } from '../engine/psych/ciblage';
 import type { ChampDeReserve } from '../engine/faits';
 import { CHAR_KEYS, CHAR_LABELS, LOCALISATIONS_DE_COUP, locationLabel, type CharKey, type Combatant, type Destinee, type HitLocation } from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
-import { chargeSurLeMouvement, effectiveMovement } from '../engine/encumbrance';
+import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import { isVehicle } from '../engine/coque';
 import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -141,8 +141,8 @@ export interface FicheDuPorteur {
   /** Sa bourse (`bourseOf`). */
   bourse: Money;
   mouvement: number;
-  /** Le Mouvement de son profil, et ce que sa charge en ôte (`chargeSurLeMouvement`). */
-  mouvementDuProfil: number;
+  /** Son Mouvement avant sa charge et ses États (`mouvementSansCharge`), et ce que sa charge en ôte (`chargeSurLeMouvement`). */
+  mouvementSansCharge: number;
   chargeSurLeMouvement: number;
   caracteristiques: CaracteristiqueDeLaFiche[];
   armes: ArmeDeLaFiche[];
@@ -282,8 +282,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
     reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
-    mouvement: effectiveMovement(c),
-    mouvementDuProfil: c.movement,
+    mouvement: effectiveMovement(c, cat),
+    mouvementSansCharge: mouvementSansCharge(c, cat),
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     caracteristiques: CHAR_KEYS.map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,

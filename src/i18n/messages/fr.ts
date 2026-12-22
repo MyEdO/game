@@ -837,7 +837,7 @@ export const fr = {
   'ecran.fiche.portees': 'Portées',
   'ecran.fiche.actuel': 'Actuel',
   'ecran.fiche.armure': 'Armure portée',
-  'ecran.fiche.auProfil': 'Au profil',
+  'ecran.fiche.sansCharge': 'Sans charge',
   'ecran.fiche.couche.souple': 'Souple',
   'ecran.fiche.couche.flexible': 'Flexible',
   'ecran.fiche.couche.rigide': 'Rigide',
