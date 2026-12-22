@@ -21,6 +21,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { bourseOf } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
+import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 
 /** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
@@ -66,7 +67,8 @@ function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: Ach
   for (const { echoppe: svc, offre } of echoppesAchetables(get(), compagnie).filter((x) => refusDeLOffreDuService(get(), x.echoppe.id, x.offre.id, compagnie) === null)) {
     actions.prendreLOffre(svc.id, offre.id, compagnie);
     if (!get().merchant && get().pendingCascade) return { motif: 'tirageEnAttente' };
-    if (get().merchant?.stock.some((l) => l.id === a.ref.id && l.qty > 0)) return payerALEtal(actions, get, heroId, a.ref.id);
+    const article = refKey(a.ref.id, a.ref.spec);
+    if (get().merchant?.stock.some((l) => l.id === article && l.qty > 0)) return payerALEtal(actions, get, heroId, article);
     fermerLEtal(actions, get);
   }
   return null;

@@ -13,10 +13,11 @@ import { AVAILABILITIES } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import {
   catalogEntryOf,
+  ficheDeLArticle,
   contexteDAchat,
   devisDeVente,
   devisDuPanier,
@@ -87,9 +88,9 @@ const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
 export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProcessus()): string {
   const familles = indexDesFamilles(cat);
   if (catalogEntryOf(id, cat)?.unit) return familles.unites ?? familles.repli;
-  const objet = entreeDe('trappings', id, cat);
+  const objet = ficheDeLArticle(id, cat);
   if (!objet) return familles.repli;
-  if (isShieldTrapping(id, undefined, cat)) return familles.boucliers ?? familles.repli;
+  if (isShieldTrapping(objet.id, undefined, cat)) return familles.boucliers ?? familles.repli;
   return familles.parCategorie.get(objet.categorie) ?? familles.repli;
 }
 

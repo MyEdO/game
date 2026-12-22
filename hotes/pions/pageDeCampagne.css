@@ -1,9 +1,10 @@
 /* La page d'un jeu de campagne (`pageDeCampagne.ts`) : l'écran de la carte du monde plein page, le contenu de ses
    panneaux (la chronique des tours, les rencontres jouées) et, par-dessus, l'écran de combat qui revoit une rencontre jouée. */
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit); color: var(--ivoire); }
-.page-de-campagne .attente-de-campagne { width: min(390px, 90vw); margin: 20vh auto 0; }
-.attente-de-campagne > .fond { display: grid; gap: 12px; text-align: center; }
-.ecran-de-la-carte .avertissement-de-la-carte .glose { color: var(--or); background: var(--chene-nuit); padding: 4px 8px; }
+.annonce-de-campagne > .fond { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
+.annonce-de-campagne .glose { font-size: 17px; }
+.annonce-de-campagne .gestes { justify-content: center; }
+.ecran-de-la-carte .avertissement-de-la-carte .glose { background: var(--chene-nuit); padding: 4px 8px; }
 .ecran-de-la-carte .gauche-de-la-carte { flex-direction: column; gap: 6px; pointer-events: none; }
 .ecran-de-la-carte .gauche-de-la-carte > * { pointer-events: auto; }
 .panneau-de-la-carte .aucune { margin: 0; text-align: center; }
@@ -35,7 +36,7 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .appel-de-la-carte .plaque > div { font-size: 15px; letter-spacing: 1px; }
   .ecran-de-la-carte .place-cadre:has(> .socle-compagnie) { grid-area: socle; }
   .ecran-de-la-carte .socle-compagnie > .fond { padding: 6px; }
-  .ecran-de-la-carte .socle-compagnie .rang-heros { grid-auto-columns: min(210px, 78%); }
+  .ecran-de-la-carte .socle-compagnie .rang-heros { grid-auto-columns: 210px; }
   .ecran-de-la-carte .place-cadre:has(> .mini-carte) { grid-area: plan; place-self: end start; }
   .ecran-de-la-carte .mini-carte { width: 140px; height: 90px; }
   .ecran-de-la-carte .ronds-du-zoom { grid-area: plan; place-self: end; }
@@ -82,3 +83,6 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .joueur-de-campagne > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .joueur-de-campagne > header .glose { color: var(--ivoire); flex: 1 1 260px; }
 .joueur-de-campagne:has(.ecran-plein) > header { display: none; }
+/* la fenêtre qui tient la main pendant le tour, sur la carte qu'elle voile */
+.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { position: fixed; inset: 0; z-index: 21; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 16px; box-sizing: border-box; background: #120c08a6; }
+.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue > .cadre { justify-self: center; max-width: 100%; }

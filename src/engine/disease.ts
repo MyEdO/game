@@ -118,8 +118,9 @@ export function formatDiseaseTime(time: DureeDeMaladie): string {
 export interface Disease {
   /** id de la maladie (`maladies.json`) — ≠ libellé (résolu à l'affichage via `diseaseLabel`). #598 */
   id: string;
-  /** `deLaLocalisation` : posé quand la Localisation tombe (`localiserLaMaladie`), levé avec elle. LDB 20 l.176 */
-  symptoms: (DiseaseSymptom & { deLaLocalisation?: true })[];
+  /** `deLaLocalisation` : posé quand la Localisation tombe (`localiserLaMaladie`), levé avec elle. LDB 20 l.176
+   *  `incise` : le symptôme a cessé sous l'incision, jusqu'à l'échec de son Test quotidien. CRB 039 l.153 */
+  symptoms: (DiseaseSymptom & { deLaLocalisation?: true; incise?: true })[];
   /** `sequelle` : guérie, elle garde ses seuls symptômes `jusquALaPerte`, sans Durée. LDB 20 l.176 */
   phase: 'incubation' | 'active' | 'sequelle';
   /** MINUTES restantes dans la phase courante (incubation, puis durée active). Base = la minute
@@ -416,13 +417,13 @@ export function attenuateDiseaseSymptom(c: Combatant, diseaseId: string, symptom
   return 'bouge';
 }
 
-/** EDOC 08 l.106-108 */
+/** EDOC 08 l.106-108 ; CRB 039 l.153 */
 export function grantDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }> & { disease: NonNullable<Extract<GameOp, { op: 'grantSymptom' }>['disease']> }, source: SourceDuFait | undefined,
 ): Applique {
   const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
-  if (!dz || dz.symptoms.some((s) => s.symptomId === o.symptom.id)) return [];
-  dz.symptoms = [...dz.symptoms, { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
+  if (!dz || dz.symptoms.some((s) => s.symptomId === o.symptom.id && !s.incise)) return [];
+  dz.symptoms = [...dz.symptoms.filter((s) => s.symptomId !== o.symptom.id), { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
   const { durationMinutes: _sansDureePropre, durationHours: _ni, ...pose } = o;
   return [entreeDeSymptome(c, pose, source)];
 }
@@ -678,6 +679,39 @@ export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, sour
   return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
 }
 
+/** La maladie déclarée de `c` qu'un Test de Guérison guérit (`traitement`). CRB 039 l.67 ; CRB 020 l.141 */
+export const maladieATraiter = (c: Combatant, cat: Catalogue): Disease | undefined =>
+  (c.diseases ?? []).find((d) => d.phase === 'active' && entreeDe('maladies', d.id, cat)?.traitement);
+
+/** L'issue du Test de Guérison jeté contre `maladieATraiter` : réussi, `c` en guérit. Mute `c`. CRB 039 l.67 */
+export function traiterLaMaladie(c: Combatant, reussi: boolean, cat: Catalogue): Applique {
+  const dz = maladieATraiter(c, cat);
+  if (!dz) return [];
+  if (!reussi) return [entreeDeMaladie(c, dz.id, { issue: 'resiste', valeur: 1 })];
+  const guerie = guerison(c, dz, cat);
+  if (dz.phase !== 'sequelle') c.diseases = (c.diseases ?? []).filter((d) => d !== dz);
+  return [guerie];
+}
+
+/** Le premier symptôme actif de `c`, porté par une maladie, qui se laisse inciser. CRB 039 l.153 */
+export function symptomeAInciser(c: Combatant, cat: Catalogue) {
+  for (const s of activeSymptoms(c)) {
+    const incision = entreeDe('symptoms', s.inst.symptomId, cat)?.incision;
+    if (incision && 'maladie' in s.origine) return { inst: s.inst, maladie: s.origine.maladie, incision };
+  }
+  return undefined;
+}
+
+/** L'issue du Test de Guérison jeté pour inciser `symptomeAInciser` : réussi, le symptôme cesse ; raté, `c` contracte la
+ *  maladie qu'il nomme. Mute `c`. CRB 039 l.153 */
+export function inciserLeSymptome(c: Combatant, reussi: boolean, rng: RNG, cat: Catalogue): Applique {
+  const vise = symptomeAInciser(c, cat);
+  if (!vise) return [];
+  if (!reussi) return contractDiseaseOnce(c, vise.incision.contracteSiRate.id, rng, undefined, cat);
+  vise.maladie.symptoms = vise.maladie.symptoms.map((s) => (s === vise.inst ? { ...s, incise: true as const } : s));
+  return [entreeDeMaladie(c, vise.maladie.id, { issue: 'incisee', valeur: -1, symptome: vise.inst.symptomId })];
+}
+
 /** Échec au Test de fin que déclare la maladie : une Durée de plus, chaque Durée déjà écoulée devant le sien. MDG 14 l.220.
  *  Échec au Test de Persistant : LDB 20 l.200, paliers du cœur, CRB 024 l.97-108 */
 export function applyDiseasePersist(
@@ -883,6 +917,19 @@ export function tickDisease(
         defer({ kind: 'localisation-de-maladie', label: diseaseLabel(dz.id, cat), tirage: { forme: c.bodyShape ?? 'humanoide' }, meta: { diseaseName: dz.id } });
       }
       for (const s of activeSymptoms(c)) if ('maladie' in s.origine && s.origine.maladie === dz) cycleDuSymptome(c, s, contractOnce, log, defer, cat);
+      // CRB 039 l.153
+      for (const { symptomId, incise } of dz.symptoms) {
+        const test = incise && structuredClone(entreeDe('symptoms', symptomId, cat)?.incision?.test); // #2097
+        if (!test || symptomSuppressed(c, symptomId)) continue;
+        defer({
+          kind: 'maladie-test-quotidien',
+          label: t('step.sujetPrecision', { sujet: symptomLabel(symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
+          test: { skill: test.skill },
+          difficulty: test.difficulty,
+          ...mods,
+          meta: { source: { kind: 'maladie', id: dz.id }, symptomId, opsEchec: [{ op: 'grantSymptom', symptom: { id: symptomId as Id<'symptome'> }, disease: { id: dz.id as Id<'maladie'> } }] },
+        });
+      }
       // LDB 20 l.176 ; CRB 039 l.181
       const de = perteDe(dz, cat);
       if (de && dz.localisation && !symptomSuppressed(c, de.inst.symptomId)) {

@@ -62,7 +62,7 @@ import { t } from '../i18n';
 
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE } from '../engine/sequenceVocab';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 
 /** La définition de la séquence `seq`, déclarée par son module de DOMAINE (`TablesDuJeu.sequences`) sous son
  *  `definition`, ou `undefined` (état restauré d'une save dont l'id n'est plus une famille du jeu, famille de
@@ -300,7 +300,7 @@ export function sequenceRoundOps<P>(
     if (!ops?.length) return;
     for (const id of ids ?? []) {
       const c = porteur(id);
-      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get), ...crochetDePerteHorsCoup(get, set) }));
+      if (c) lines.push(...applyOps(c, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...campAdvantageHooks(get), ...crochetsDeBlessure(get, set) }));
     }
   };
   appliquer(decl.winner, targets.vainqueurs);
@@ -319,7 +319,7 @@ export function sequenceRoundOps<P>(
       const c = acteurOuPnjDeScene(get(), id);
       const every = c ? sequenceAttritionEvery(seq.parametres, c) : 0;
       if (!c || every <= 0 || round % every !== 0) continue;
-      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...crochetDePerteHorsCoup(get, set) }));
+      lines.push(...applyOps(c, [...decl.attrition], { idNeuf: get().forgerUnId, rng: battleRng(), caster: c, auteurId: c.id, source: seq.parametres.source, ...crochetsDeBlessure(get, set) }));
       if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
     }
   }

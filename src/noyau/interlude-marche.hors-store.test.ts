@@ -424,11 +424,11 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(lieu), 'commercer'] });
       const objet = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: false });
       const nourriture = objet(ALIMENT);
-      const prisee = { ...objet(ALIMENT), price: fromBrass(7) };
+      const prisee = { ...objet(ALIMENT), valeurDeMarche: fromBrass(7) };
       const boisson = objet(BOISSON);
       const repas = objet('repas-auberge');
       const tonnelet = Array.from({ length: 8 }, () => objet(BOISSON));
-      const demande: DemandeDeTroc = { giveHeroId: PAYEUR, giveTrappingId: BOISSON, getStockId: ALIMENT };
+      const demande: DemandeDeTroc = { giveHeroId: PAYEUR, giveArticle: BOISSON, getStockId: ALIMENT };
       const motif = lieu === ICI_INCONNU ? { motif: 'prixDesAlimentsRegionInconnue' } : null;
       partie = reprendreAuLieu(partie, lieu, (etat) => ({
         party: etat.party.map((h) => h.id !== PAYEUR ? h : {
@@ -436,7 +436,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
         }),
         merchant: motif ? {
           ...etat.merchant!, sellCart: [{ uid: nourriture.uid, heroId: PAYEUR }, { uid: prisee.uid, heroId: PAYEUR }],
-          troc: { cede: { heroId: PAYEUR, trappingId: BOISSON }, recu: ALIMENT, quantite: 1 },
+          troc: { cede: { heroId: PAYEUR, article: BOISSON }, recu: ALIMENT, quantite: 1 },
         } : etat.merchant,
       }));
 
@@ -475,9 +475,9 @@ describe('conditions du marché pour la prochaine aventure', () => {
 
       expect(devis().refus).toEqual(motif);
       expect(devis().quote?.giveCount ?? null).toBe(bieres);
-      const deuxAliments = devis({ ...demande, giveTrappingId: 'repas-auberge' });
+      const deuxAliments = devis({ ...demande, giveArticle: 'repas-auberge' });
       expect(deuxAliments.quote?.giveCount ?? null).toBe(motif ? null : 1);
-      const donneUnAliment = devis({ ...demande, giveTrappingId: 'repas-auberge', getStockId: BOISSON, getCount: 9 });
+      const donneUnAliment = devis({ ...demande, giveArticle: 'repas-auberge', getStockId: BOISSON, getCount: 9 });
       expect(donneUnAliment.quote?.giveCount ?? null).toBe(aliments);
       if (motif) expect(donneUnAliment.refus).toEqual(motif);
 

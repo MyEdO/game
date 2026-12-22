@@ -17,6 +17,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { marcheursEnVue } from './travelPostes';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
@@ -180,5 +181,38 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
       expect(stageAssignmentFromRoles([h]).h?.activityId).not.toBe('recuperer');
       expect(stageAssignmentFromRoles([h])).toEqual(stageAssignmentFromRoles([{ ...h, travelRole: undefined }]));
     });
+  });
+});
+
+describe('Les rôles de marche offerts à chaque membre (`marcheursEnVue`, MyEdO/game#7024)', () => {
+  beforeEach(() => banc.setState({ party: [heros(), heros({ id: 'mort', dead: true })], journal: [] }));
+  const roles = () => marcheursEnVue(banc.getState()).map((m) => ({ id: m.id, tenu: m.roles.filter((r) => r.tenu).map((r) => r.id) }));
+
+  it('sans la règle des Étapes, aucun', () => {
+    reglerLaPartie('voyage-etapes', false);
+    expect(marcheursEnVue(banc.getState())).toEqual([]);
+  });
+
+  it('chaque vivant tient le rôle inféré tant qu’il n’en épingle aucun ; le geste d’un rôle l’épingle, celui du premier le retire', () => {
+    reglerLaPartie('voyage-etapes', true);
+    expect(roles()).toEqual([{ id: 'h', tenu: ['au-mieux'] }]);
+    const presser = (id: string) => {
+      const { geste, refus } = marcheursEnVue(banc.getState())[0].roles.find((r) => r.id === id)!;
+      expect(refus).toBeNull();
+      if (geste.verbe !== 'affecterAuRoleDeMarche') throw new Error(geste.verbe);
+      banc.getState().affecterAuRoleDeMarche(...(geste.args as Parameters<ReturnType<typeof banc.getState>['affecterAuRoleDeMarche']>));
+    };
+    presser('recuperer');
+    expect([roles()[0].tenu, banc.getState().party[0].travelRole]).toEqual([['recuperer'], { activityId: 'recuperer' }]);
+    presser('au-mieux');
+    expect([roles()[0].tenu, banc.getState().party[0].travelRole]).toEqual([['au-mieux'], undefined]);
+  });
+
+  it('Pratiquer une Compétence s’offre par chacune qu’il peut tenter, dite ; celle qu’il ne peut pas tenter ne s’offre pas', () => {
+    reglerLaPartie('voyage-etapes', true);
+    const pratiques = marcheursEnVue(banc.getState())[0].roles.filter((r) => r.competence !== null).map((r) => r.competence);
+    const nomDe = (id: string) => refLabel('skills', { id } as RefDesignee<'skills'>, undefined, catalogue());
+    expect(pratiques).toContain(nomDe('escalade'));
+    expect(pratiques).not.toContain(nomDe('evaluation'));
   });
 });

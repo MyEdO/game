@@ -41,7 +41,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
-import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
+import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
 import {
@@ -54,14 +54,13 @@ import {
   sourceDuLot,
   type Applique,
   type FaitApplique,
-  faitDeChute,
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
-import { applyFall } from '../engine/movement';
+import { degatsDeChute } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { acteurOuPnjDeScene, ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import {
@@ -123,7 +122,7 @@ import {
   ouvrirLesContagions,
   refusDuLancer,
 } from './combatFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import {
   designeLeLieu,
@@ -518,10 +517,12 @@ export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
 
 /** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
  *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
- *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée. #5742 */
+ *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée, ni celui d'une bande adverse, qui compte aux
+ *  vaincus. #5742, #7160 */
 export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], cat: Catalogue): PertesDuMembre[] {
   return heros.flatMap((h) => {
     const c = combattants.find((x) => x.id === h.id);
+    if (c && campOf(c) === 'hostile') return [];
     const deja = avant.get(h.id);
     const pertes: Perte[] = [
       ...(h.dead ? [{ genre: 'mort' } as const] : []),
@@ -803,7 +804,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   const now = base.now ?? etat.gameTime;
   const ctx = leafOpsCtx({
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
-    ...crochetsDeCorruption(get, set), ...crochetDePerteHorsCoup(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
+    ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     onChoixDeTrait: crochetDuChoixDeTrait(get, set),
   }, e);
@@ -1015,7 +1016,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     catalogue: etat.catalogue,
     nomDIndividu: nomDIndividu(etat),
     ...crochetsDeCorruption(get, set),
-    ...crochetDePerteHorsCoup(get, set),
+    ...crochetsDeBlessure(get, set),
     ...campAdvantageHooks(get),
     ...crochetDuSol(get, set),
     ...crochetDeZone(get),
@@ -1030,22 +1031,33 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
   };
 }
 
+/** Joue la chute de `cible` sur `metres` par l'op `fall`, foyer unique de la règle, `de` : le dé de Dégâts tombé. */
+function jouerLaChute(get: Get, set: SetFn, cible: Combatant, metres: number, de?: number): EntreeDuJournal[] {
+  const { forgerUnId, gameTime, catalogue } = get();
+  return applyOps(cible, [{ op: 'fall', hauteur: { metres } }], {
+    idNeuf: forgerUnId, rng: battleRng(), auteurId: null, now: gameTime, catalogue, ...crochetsDeBlessure(get, set),
+    ...(de === undefined ? {} : { des: new Map([[cleDeDe(0, 'degats'), de]]) }),
+  });
+}
+
 /**
- * OUVRE à la porte le 1d10 de DÉGÂTS d'une chute de hauteur CONNUE (LDB 15 l.80) — effondrement d'une
- * passerelle, chute de selle, Effet d'auteur : la hauteur est déjà dite par la situation, seul le dé
- * reste à jeter, et il se jette à la porte comme celui d'un Critique. `applyFall` reste le foyer
- * unique de la formule : il reçoit le dé tombé.
- *
- * Le site qui appelle n'a AUCUNE question à se poser (« le jeu est-il paramétré pour ? ») : c'est la
- * porte qui sait si le dé s'affiche, se lance ou se pose.
+ * La chute d'une hauteur CONNUE — effondrement d'une passerelle, chute de selle, Effet d'auteur. Le dé de Dégâts de la
+ * règle (`degatsDeChute`) s'OUVRE à la porte, comme celui d'un Critique ; une règle sans dé se joue aussitôt.
  */
-export function ouvrirChute(set: SetFn, cible: Combatant, metres: number): void {
+export function ouvrirChute(get: Get, set: SetFn, cible: Combatant, metres: number): void {
+  const { de } = degatsDeChute(get().catalogue);
+  if (!de) {
+    const lignes = jouerLaChute(get, set, cible, metres);
+    set(touchActors(get()));
+    journaliser(get, set, lignes, 'degats', { actorId: cible.id });
+    return;
+  }
   pushDie(set, {
     id: `chute-${cible.id}`,
     kind: 'chuteDe',
     label: t('op.chute.deDegats'),
     icon: 'journal/chute',
-    spec: D10_CHUTE,
+    spec: de,
     actorId: cible.id,
     meta: { differeLaSuite: true, chuteMetres: metres },
   }, revealPurpose('sequence', false));
@@ -1269,7 +1281,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *  - `declenche` : `runPureFlowLines(cible, porteur, …)` (`triggeredEffects.ts`) ; un Flow à `test` passe
  *    par la porte `routeTriggeredTest` (voie routée) ou par `resolveInlineFlowTest` (entretien hors combat) ; et le Flow
  *    d'expiration d'un effet (`jouerLesFinsDEffet`, `runCombatFlow` sur son porteur), dont le réveil et la gueule de bois
- *    du Tableau d'Ivresse (`drunkenness.json`) ;
+ *    du Tableau d'Ivresse (`drunkenness.json`) ; et le Test qu'impose la chute (`regles.json`, `onTestImpose`) ;
  *  - `critique` : `routeTriggeredTest(victime, victime, …)`, depuis `applyCriticalToTarget`,
  *    `applyHullCriticalToTarget` et `openCombatEndCascade` (`combatFlow.ts`) ;
  *  - `maladie` : `spellOps(node.fail, 'target')` (`engine/disease.ts`, `opsDeLEchec`), et `flattenFlow` de la branche
@@ -2751,10 +2763,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'fall', target: 'groupe', metres: 4 }),
     refusDOuverture: (e, s) => refusDeLaChute(s, e),
     apply: (e, env) => {
-      // Chute (LDB 15 l.80-84) : 3 Dégâts/mètre + 1d10, réduits par le Bonus d'Endurance mais
-      // PAS par les PA ; si les Blessures subies > BE → État À Terre. `to` repose le groupe (hors
-      // combat). Le 1d10 de chaque tombant passe par la PORTE (#1508, `ouvrirChute`) : une étape à dé
-      // nu par cible, affichable et posable ; la perte se dit à la résolution de son dé, pas ici.
+      // LDB 15 l.80-84 ; CRB 037 l.45. Le dé de chaque tombant passe par la PORTE (#1508, `ouvrirChute`).
       const targets = env.targets(e.target, e.heroId);
       const m = Math.max(0, e.metres);
       // `to` pose le groupe hors combat ou les combattants ciblés en combat.
@@ -2768,7 +2777,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
       if (targets.length) {
         env.set(touchActors(env.get()));
-        for (const c of targets) ouvrirChute(env.set, c, m);
+        for (const c of targets) ouvrirChute(env.get, env.set, c, m);
       }
     },
     refs: (e, ctx) => {
@@ -3727,10 +3736,9 @@ export const TABLES = {
       if (typeof metres !== 'number' || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const chute: Applique = [];
-      applyFall(hero, metres, step.de.result.total, chute, get().catalogue);
+      const applique = jouerLaChute(get, set, hero, metres, step.de.result.total);
       set(touchActors(get()));
-      return { applique: [entreeDeFait(hero, faitDeChute(hero, metres)), ...chute] };
+      return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

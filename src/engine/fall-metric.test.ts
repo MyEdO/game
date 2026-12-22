@@ -1,70 +1,56 @@
-import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyFall } from './movement';
+import { applyOps, cleDeDe, demandesDeDes, type OpsCtx } from './ops';
 import { hasCondition } from './conditions';
 import type { Combatant } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { CHUTE_DE_TEST } from './chute.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { desDuTest } from './dice.testkit';
+import { idsDeTest } from './idsDeTest.testkit';
+import type { Coeur } from './modeleDeProgression';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-/** Les règles des dégâts et l'État que la chute pose. LDB 15 l.80, l.84 */
-const cat = catalogueDeTest({
+const catalogue = (coeur: Coeur) => catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [CHUTE_DE_TEST],
   'etats.json': [{ id: 'a-terre', type: 'etats', label: 'À Terre', marqueCouleur: '#b08a5a', source: { book: 'livre-de-base', page: 169 } }],
+  coeur,
 });
+const tombant = (endurance: number): Combatant => combattantDeTest({ id: 'c', characteristics: { endurance }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 5, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(40) });
+const ctx = (coeur: Coeur): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: catalogue(coeur) });
 
-// CHUTE MÉTRIQUE (LDB 15 l.78-84) — `applyFall(c, metres, d10Chute)` : dégâts = 3 × mètres + 1d10,
-// réduits par le Bonus d'Endurance mais PAS par les PA ; État À Terre si les Blessures subies
-// DÉPASSENT le BE. La chute se mesure en MÈTRES (Δhauteur du relief). NE PAS changer la formule (RAW).
-
-/** Combattant minimal à Endurance `E` et `wounds` PB courants. */
-function mkC(E: number, wounds = 20): Combatant {
-  return blessuresSurLeProfil({
-    id: 'c', name: 'c', kind: 'heros',
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(wounds),
-    conditions: [], traits: [], advantage: elanFixe(0),
-  }) as unknown as Combatant;
+/** Joue une chute de `metres` ; rend la perte, l'État posé et les Tests que la règle impose. `de` : le dé de Dégâts posé. */
+function tomber(coeur: Coeur, endurance: number, metres: number, de?: number) {
+  const c = tombant(endurance);
+  const imposes: string[] = [];
+  applyOps(c, [{ op: 'fall', hauteur: { metres } }], {
+    ...ctx(coeur), ...(de === undefined ? {} : { des: new Map([[cleDeDe(0, 'degats'), de]]) }),
+    onTestImpose: (cible, { test }) => { imposes.push(`${cible.id} ${test.skill?.id} ${test.difficulty}`); },
+  });
+  return { perte: 40 - c.wounds.current, aTerre: hasCondition(c, 'a-terre', catalogue(coeur)), imposes };
 }
+const des = (coeur: Coeur) => demandesDeDes([{ op: 'fall', hauteur: { metres: 4 } }], tombant(30), ctx(coeur)).map((d) => d.spec);
 
-describe('applyFall — dégâts métriques (3/m + 1d10 − BE)', () => {
-  it('4 m, d10 = 5, BE 3 → 3×4 + 5 − 3 = 14 PB perdus', () => {
-    const c = mkC(30, 20); // E 30 → BE 3
-    applyFall(c, 4, 5, [], cat);
-    expect(c.wounds.current).toBe(20 - 14);
-  });
-
-  it('la MÊME chute perd MOINS de PB avec un BE plus élevé (réduite par l’Endurance)', () => {
-    const faible = mkC(30, 40); // BE 3 → perd 12+5−3 = 14
-    const robuste = mkC(50, 40); // BE 5 → perd 12+5−5 = 12
-    applyFall(faible, 4, 5, [], cat);
-    applyFall(robuste, 4, 5, [], cat);
-    const perteFaible = 40 - faible.wounds.current;
-    const perteRobuste = 40 - robuste.wounds.current;
-    expect(perteFaible).toBe(14);
-    expect(perteRobuste).toBe(12);
-    expect(perteRobuste).toBeLessThan(perteFaible);
+describe('chute au cœur 4e (LDB 15 l.80, l.84) : 3 par mètre + 1d10 − Bonus d’Endurance, sans les PA', () => {
+  it('demande son 1d10', () => expect(des('4e')).toEqual([{ n: 1, sides: 10 }]));
+  it.each([
+    { endurance: 30, metres: 4, de: 5, perte: 14, aTerre: true },
+    { endurance: 50, metres: 4, de: 5, perte: 12, aTerre: true },
+    { endurance: 30, metres: 2, de: 4, perte: 7, aTerre: true },
+    { endurance: 40, metres: 1, de: 3, perte: 2, aTerre: false },
+    { endurance: 40, metres: 1, de: 5, perte: 4, aTerre: false },
+    { endurance: 100, metres: -5, de: 1, perte: 0, aTerre: false },
+  ])('E $endurance, $metres m, dé $de : $perte Blessures, À Terre $aTerre, aucun Test', ({ endurance, metres, de, perte, aTerre }) => {
+    expect(tomber('4e', endurance, metres, de)).toEqual({ perte, aTerre, imposes: [] });
   });
 });
 
-describe('applyFall — État À Terre ssi perte > BE (seuil STRICT)', () => {
-  it('perte (7) > BE (3) → À Terre', () => {
-    const c = mkC(30, 20); // BE 3
-    applyFall(c, 2, 4, [], cat); // 3×2 + 4 − 3 = 7 > 3
-    expect(c.wounds.current).toBe(20 - 7);
-    expect(hasCondition(c, 'a-terre', cat)).toBe(true);
-  });
-
-  it('perte (2) ≤ BE (4) → PB perdus mais PAS À Terre', () => {
-    const c = mkC(40, 20); // BE 4
-    applyFall(c, 1, 3, [], cat); // 3×1 + 3 − 4 = 2 ≤ 4
-    expect(c.wounds.current).toBe(20 - 2);
-    expect(hasCondition(c, 'a-terre', cat)).toBe(false);
-  });
-
-  it('mètres négatifs clampés à 0 (aucune chute) : perte nulle, pas À Terre', () => {
-    const c = mkC(100, 20); // BE 10
-    applyFall(c, -5, 1, [], cat); // m = 0 → max(0, 0 + 1 − 10) = 0
-    expect(c.wounds.current).toBe(20);
-    expect(hasCondition(c, 'a-terre', cat)).toBe(false);
+describe('chute au cœur 5e (CRB 037 l.45) : 3 par yard − Bonus d’Endurance, sans dé ni PA', () => {
+  it('ne demande aucun dé', () => expect(des('5e')).toEqual([]));
+  it.each([
+    { endurance: 30, metres: 3, perte: 6, imposes: ['c resistance intermediaire'] },
+    { endurance: 30, metres: 2, perte: 3, imposes: [] },
+    { endurance: 50, metres: 1, perte: 0, imposes: [] },
+  ])('E $endurance, $metres m : $perte Blessures, Tests imposés $imposes', ({ endurance, metres, perte, imposes }) => {
+    expect(tomber('5e', endurance, metres)).toEqual({ perte, aTerre: false, imposes });
   });
 });

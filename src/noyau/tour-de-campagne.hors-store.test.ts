@@ -2506,18 +2506,20 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
     }
   });
 
-  it('`ordonner` et `resoudreLeTour` sont refusés sous une fenêtre autre que l’écran du lieu ; sous l’écran du lieu seul, l’ordre se donne (plan du lot B, G11)', () => {
+  it('sous la carte ouverte sur l’écran du lieu, l’ordre se donne et le tour ne se résout pas ; sous une autre fenêtre, les deux sont refusés (plan du lot B, G11 ; MyEdO/game#7024)', () => {
     const { o, h } = partieDuTour(ENTREES.graine, [heros('meneur', 40, [])]);
     try {
       o.partie.etat().ouvrirLeLieu();
       o.partie.etat().ouvrirLaCarte();
       expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu sous la carte').toEqual([true, true]);
+      expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'mainTenue' });
+      auSiege(o, 'ordonner', [h, { verbe: 'tenir' }]);
+      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
+      for (const fenetre of ['carteDuMonde', 'ecranDuLieu']) auSiege(o, 'fenetreFermer', [fenetre]);
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'interlude', weeks: 1 } } });
+      expect(o.partie.etat().interlude, 'l’interlude ouvert').not.toBeNull();
       expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toEqual({ motif: 'mainTenue' });
       expect(refusAuSiege(o, 'resoudreLeTour')).toEqual({ motif: 'mainTenue' });
-      auSiege(o, 'fenetreFermer', ['carteDuMonde']);
-      expect([o.partie.etat().lieuOuvert, o.partie.etat().worldMapOpen], 'l’écran du lieu seul').toEqual([true, false]);
-      expect(refusAuSiege(o, 'ordonner', [h, { verbe: 'tenir' }])).toBeNull();
-      expect(o.partie.etat().tourDeCampagne!.ordres[h]).toEqual({ verbe: 'tenir' });
     } finally {
       o.partie.fermer();
     }

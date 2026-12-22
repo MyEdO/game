@@ -195,8 +195,9 @@ export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcess
 export type Porteur = 'personnage' | 'structure' | 'navire' | 'vehicule-routier' | 'inerte';
 /** Ce qui ouvre une Blessure critique : le Coup Critique (LDB 13 l.183, LDB 14 l.3 ; en `aa`, le passage à 0
  *  d'un Personnage, AA 07 l.34, l.36, l.38 ; #1595 c.6226467544), le dépassement des Blessures (LDB 13 l.161,
- *  LDB 18 l.23 ; EDOC 07 l.334), ou un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.656). */
-export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero';
+ *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.656), ou une règle qui l'impose
+ *  (op `blessureCritique`, CRB 037 l.45). */
+export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'imposee';
 /** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.248), Incantation critique (LDB 46 l.28, l.30). */
 export type CauseCoupCritique = 'double' | 'empaleuse' | 'incantation-critique';
 export interface CritiqueDuCoup { origine: OrigineCritique; overkill: number }

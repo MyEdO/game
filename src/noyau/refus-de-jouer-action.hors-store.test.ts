@@ -28,6 +28,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
+import { avecLesMaladiesASoigner, maladieDeclareeDeTest, PESTE_DE_TEST, PLAIE_DE_TEST } from '../engine/maladieASoigner.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -75,6 +76,8 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique' | 'munition-logee';
 const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
+  maladie: () => heros({ diseases: [maladieDeclareeDeTest(PLAIE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.67
+  incision: () => heros({ diseases: [maladieDeclareeDeTest(PESTE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.153
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragique: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
@@ -86,7 +89,7 @@ const ACTES = Object.keys(PATIENTS) as (keyof typeof PATIENTS)[];
 
 describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que le verbe dit', () => {
   it.each(ACTES)('%s : soigné quand le patient en porte le besoin, refusé sinon, sans horloge ni usage', (acte) => {
-    if (acte === 'infection') banc.recomposer(catalogueDuJeu5e());
+    if (acte === 'infection' || acte === 'maladie' || acte === 'incision') banc.recomposer(avecLesMaladiesASoigner(catalogueDuJeu5e()));
     const flow = effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: acte }] });
     poser(flow, [PATIENTS[acte]()]);
     const offerte = jouerLOffre();

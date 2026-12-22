@@ -42,7 +42,7 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
 
 /** Corps à corps : `LDB 09 l.160` ; Projectiles : `LDB 09 l.428` ; Focalisation : `LDB 09 l.252` ;
  *  Corruption : `LDB 85 l.85`, `LDB 19 l.33-56` ; Venin : `LDB 85 l.423`, `LDB 12 l.143-151` ;
- *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.364` ;
+ *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.364` ; Remèdes : `CRB 097 l.37`, `CRB 039 l.211-215` ;
  *  Lieux de la carte : `EDOC 08 l.161`, `l.163`, `MDG 15 l.290`. */
 export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
@@ -65,6 +65,7 @@ export const SOURCES_DE_SPECS = {
   exposureLevels: { univers: 'vocabulaire:expositions', libelle: { vocabulaire: 'expositions' } },
   difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
   potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
+  remedes: { univers: 'symptoms.json?groupeDeRemede', libelle: LIBELLE_AU_LABEL },
   lieuxDeLaCarte: { lieuxDeLaCarte: true },
 } as const satisfies Record<SpecsSource, SourceDeSpecs>;
 

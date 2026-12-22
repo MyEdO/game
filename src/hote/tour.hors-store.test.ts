@@ -22,7 +22,8 @@ import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
 import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
 import { jouerLeCombat } from './combat';
-import { compagniesDeLaRencontre } from './partieDeCampagne';
+import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
+import { compagniesDeLaRencontre, type PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -35,6 +36,7 @@ import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
 import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
+import { draineCascade } from '../noyau/cascade.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
 import { initialNet } from '../noyau/etat';
@@ -263,17 +265,23 @@ const LIVRE_DE_LA_RECRUE_MUTANTE = {
   'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, mutationALEntreeDeNiveau: { chance: 50 } })),
 };
 
+/** Le jeu des recrues mutantes. */
+const JEU_DE_LA_RECRUE_MUTANTE: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_LA_RECRUE_MUTANTE } };
+
+/** Recrute la mutante dans la `compagnie` de `o`, celle du groupe par défaut. */
+function recruterLaMutante(o: PartieAuGroupe, compagnie?: string): void {
+  const cat = o.partie.etat().catalogue;
+  o.partie.etat().recruterLeHeros({ brouillon: brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat), id: 'mutant' }, compagnie);
+}
+
 describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', () => {
   it('le dé de mutation d’une recrue d’une compagnie de l’IA, ouvert avant le tour, se joue, et le tour se résout', () => {
-    const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_LA_RECRUE_MUTANTE } };
-    const { o, g1 } = partieDuTour(ENTREES.graine, jeu);
+    const { o, g1 } = partieDuTour(ENTREES.graine, JEU_DE_LA_RECRUE_MUTANTE);
     try {
-      const cat = o.partie.etat().catalogue;
-      const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat);
-      o.partie.etat().recruterLeHeros({ brouillon, id: 'mutant' }, g1);
+      recruterLaMutante(o, g1);
       const enAttente = o.partie.etat().pendingCascade;
       expect(enAttente?.participants.map((e) => [e.kind, e.actorId]), 'le dé du Niveau 1 de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
-      jouerLeTourDeCampagne(o, jeu);
+      jouerLeTourDeCampagne(o, JEU_DE_LA_RECRUE_MUTANTE);
       expect([o.partie.etat().pendingCascade, o.partie.etat().tourDeCampagne?.numero], 'la séquence jouée, le tour résolu').toEqual([null, 2]);
     } finally {
       o.partie.fermer();
@@ -285,15 +293,10 @@ describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', ()
  *  par son recrutement dans la compagnie `G2`, en A, hors de la rencontre : le dé de son Niveau 1 attend
  *  (MyEdO/game#6002). */
 function rencontreEtRecrueMutante() {
-  const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_LA_RECRUE_MUTANTE } };
-  const { o, g2 } = partieDuTour(ENTREES.graine, jeu);
-  jouerLeTourDeCampagne(o, jeu);
+  const { o, g2 } = partieDuTour(ENTREES.graine, JEU_DE_LA_RECRUE_MUTANTE);
+  jouerLeTourDeCampagne(o, JEU_DE_LA_RECRUE_MUTANTE);
   o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
-  const recruter = () => {
-    const cat = o.partie.etat().catalogue;
-    o.partie.etat().recruterLeHeros({ brouillon: brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat), id: 'mutant' }, g2);
-  };
-  return { o, recruter };
+  return { o, g2, recruter: () => recruterLaMutante(o, g2) };
 }
 
 /** Le dé du Niveau 1 de la recrue mutante en attente au monde de `o`, ses participants. */
@@ -310,6 +313,52 @@ describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
       expect([o.partie.etat().tourDeCampagne!.rencontres[0], affaireEnAttente(o.partie.etat())], 'la rencontre en tête, une cascade en attente').toEqual([tete, undefined]);
     } finally {
       o.partie.fermer();
+    }
+  });
+});
+
+describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7392)', () => {
+  /** La partie joueur ouverte sur `rencontreEtRecrueMutante`, la mutante recrutée au groupe ou
+   *  dans `G2`, de l'IA, et le compte des lignes du monde d'avant ce recrutement (`lignes`). */
+  const avecLaRecrue = (duGroupe: boolean) => {
+    const { o, g2 } = rencontreEtRecrueMutante();
+    const save = snapshotSave(o.partie.etat(), '2026-12-22T00:00:00.000Z');
+    o.partie.fermer();
+    const campagne = { recharger: (s) => rouvrirLaSauvegarde(s, JEU_DE_LA_RECRUE_MUTANTE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, A, save);
+    const lignes = joueur.o.partie.etat().lignesAuJournal;
+    recruterLaMutante(joueur.o, duGroupe ? undefined : g2);
+    expect(deDeLaRecrue(joueur.o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
+    return { joueur, lignes };
+  };
+
+  it('le dé d’une recrue de l’IA se joue sans joueur, du jet au bilan, ses lignes au journal une fois ; rien d’autre ne se joue ensuite', () => {
+    const { joueur, lignes } = avecLaRecrue(false);
+    const etat = () => joueur.o.partie.etat();
+    try {
+      const rang = joueur.o.lignes;
+      const coup = joueur.sansJoueur(null);
+      expect([deDeLaRecrue(joueur.o), affaireEnAttente(etat())], 'le dé joué, la rencontre du tour attend toujours').toEqual([null, etat().tourDeCampagne!.rencontres[0]]);
+      const ecrites = etat().lignesAuJournal - lignes;
+      expect(ecrites, 'témoin : le dé écrit au journal').toBeGreaterThan(0);
+      const recues = coup.resultats.flatMap((r) => r.journal);
+      expect(recues.filter((l) => l.de === 'journal').length, 'chaque entrée du monde une fois').toBe(ecrites);
+      expect([joueur.o.lignes - rang, new Set(coup.journal.map((l) => l.id)).size], 'le rang avancé d’autant, aucune ligne doublée').toEqual([recues.length, coup.journal.length]);
+      expect(coup.journal.length, 'témoin : des lignes à montrer').toBeGreaterThan(0);
+      expect(joueur.sansJoueur(null), 'au repos, un coup vide').toEqual({ panneau: null, journal: [], resultats: [] });
+    } finally {
+      joueur.o.partie.fermer();
+    }
+  });
+
+  it('le dé d’un héros du groupe reste à son joueur', () => {
+    const { joueur } = avecLaRecrue(true);
+    try {
+      const avant = structuredClone(joueur.o.partie.etat().pendingCascade);
+      expect(joueur.sansJoueur(null).resultats).toEqual([]);
+      expect(joueur.o.partie.etat().pendingCascade, 'la fenêtre intacte').toEqual(avant);
+    } finally {
+      joueur.o.partie.fermer();
     }
   });
 });
@@ -390,6 +439,32 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect([o.partie.etat().scene?.id, compagnieParId(o.partie.etat(), groupe)!.position], 'la scène du monde et le lieu du groupe').toEqual([sceneAvant, { lieu: A }]);
     } finally {
       o.partie.fermer();
+    }
+  });
+
+  it('à la partie joueur, « Tour suivant » s’arrête sur la rencontre du groupe, qui s’ouvre dans sa partie dérivée ; son issue rendue, le tour se clôt (MyEdO/game#7024)', () => {
+    const { o } = partieDuGroupe();
+    const save = snapshotSave(o.partie.etat(), '2026-12-21T00:00:00.000Z');
+    o.partie.fermer();
+    const campagne = { contenu: JEU_DU_GROUPE, recharger: (s) => rouvrirLaSauvegarde(s, JEU_DU_GROUPE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, A, save);
+    const etat = () => joueur.o.partie.etat();
+    try {
+      const { numero } = etat().tourDeCampagne!;
+      if (!etat().lieuOuvert) etat().ouvrirLeLieu();
+      expect(joueur.rencontre(null), 'aucune avant le tour').toBeNull();
+      joueur.tourSuivant(null);
+      const r = joueur.rencontre(null);
+      if (!r || 'coup' in r) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
+      expect(() => joueur.tourSuivant(null)).toThrow(t('refus.tourRevele'));
+      const { issue } = jouerLeCombat(r.derivee, r.recus);
+      if (issue === 'impasse') throw new Error('le combat finit');
+      expect(r.rendre(issue, null).resultats.map((x) => x.issue)).not.toContain('refusee');
+      draineCascade(etat);
+      expect([joueur.rencontre(null), etat().tourDeCampagne!.numero]).toEqual([null, numero + 1]);
+    } finally {
+      joueur.o.partie.fermer();
     }
   });
 

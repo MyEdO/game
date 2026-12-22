@@ -19,6 +19,7 @@ import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import {
   travelActivitySpec, aggregateActivityOutcomes, activityById, activitiesFor, competencesAPratiquer,
+  defaultTravelRole, posteEpingle, refusCandidatActivite,
   type ActivityDef, type StagePosting, type TravelActivityResult,
 } from '../engine/activities';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -37,7 +38,12 @@ import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIs
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { entreeDeGeste, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
+import {
+  entreeDeGeste,
+  entreeDeRefus,
+  type RaisonDuRefus,
+  type RefusNonTentable,
+} from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -60,8 +66,12 @@ import type { Possession } from '../engine/possession';
 import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
+import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { IdDeHeros } from './designations';
 import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
-import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { exposureWaveBand } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -289,6 +299,45 @@ function posteDeCle(cle: string): StagePosting {
   return id ? { activityId, freeSkill: { id, ...(spec.length ? { spec: spec.join(':') } : {}) } } : { activityId };
 }
 
+/** Chaque poste d'Activité de voyage offert au héros `hero` : les Activités du catalogue, une fois par Compétence offerte à
+ *  Pratiquer une Compétence, chacun fermé par la raison qui empêche `hero` de le tenter (`refusCandidatActivite`,
+ *  `competencesAPratiquer`). PUR. EDOC 08 l.131, l.172, l.176 */
+function postesOfferts(hero: Combatant, cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RefusNonTentable | null }[] {
+  return activitiesFor('voyage', cat).flatMap((def): ReturnType<typeof postesOfferts> => {
+    if (!def.freeSkill) return [{ poste: { activityId: def.id }, label: dataLabel(def.label), refus: refusCandidatActivite(hero, def, cat) ?? null }];
+    return competencesAPratiquer(hero, def, cat).map(({ ref, refus }) => ({
+      poste: { activityId: def.id, freeSkill: ref },
+      label: t('tp.supplementPratiquer', { activite: def.label, competence: refLabel('skills', ref, undefined, cat) }), refus: refus ?? null,
+    }));
+  });
+}
+
+/** Un membre du groupe et le rôle de marche qu'il tiendra sur la route (`Combatant.travelRole`) : ceux qui s'offrent à
+ *  lui, la `competence` qu'il y pratique, le sien `tenu`, le premier sans rôle épinglé, le sien au mieux
+ *  (`defaultTravelRole`). MyEdO/game#7024 */
+export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermable & { id: string; libelle: string; competence: string | null; tenu: boolean })[] }
+
+/** Le rôle de marche de chaque membre vivant du groupe (`MarcheurEnVue`), sous la règle des Étapes de voyage ; aucun sans
+ *  elle. PUR. EDOC 08 l.131 ; MyEdO/game#7024 */
+export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurEnVue[] {
+  const cat = catalogueDu(s);
+  if (!regle('voyage-etapes', cat)) return [];
+  return s.party.filter((h) => !h.dead).map((hero) => {
+    const tenu = posteEpingle(hero, cat);
+    const auMieux = defaultTravelRole(hero, cat);
+    const role = (poste: StagePosting | null) => ({ geste: { verbe: 'affecterAuRoleDeMarche', args: [hero.id, poste] } satisfies GesteDuNoyau, tenu: poste ? !!tenu && cleDuPoste(tenu) === cleDuPoste(poste) : !tenu });
+    return {
+      id: hero.id, nom: nomDe(hero),
+      roles: [
+        { id: 'au-mieux', libelle: auMieux ? t('tp.roleAuMieux', { activite: activityById(auMieux, cat)!.label }) : t('tp.roleSans'), competence: null, refus: null, ...role(null) },
+        ...postesOfferts(hero, cat).filter(({ poste, refus }) => !poste.freeSkill || refus === null).map(({ poste, label, refus }) => ({
+          id: cleDuPoste(poste), libelle: label, competence: poste.freeSkill ? refLabel('skills', poste.freeSkill, undefined, cat) : null, refus, ...role(poste),
+        })),
+      ],
+    };
+  });
+}
+
 /** Le choix de l'Activité supplémentaire du héros `heros[index]` des `voyageurs` (`choix` : les clés déjà choisies par ceux
  *  d'avant) : chaque Activité de voyage qu'il peut tenir, une option par Compétence offerte à Pratiquer une Compétence, ou
  *  renoncer. EDOC 08 l.172, l.176, l.195 */
@@ -297,18 +346,9 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, voyageu
   const heroId = heros[index];
   if (!stage || heroId === undefined) return undefined;
   const hero = garanti(porteurParId(s, heroId), heroId, 'héros de l’Activité supplémentaire');
-  const options: { key: string; label: PlayerText; refus?: RaisonDuRefus }[] = [];
-  for (const def of activitiesFor('voyage', s.catalogue)) {
-    if (def.unavailableIfExtenue && aSouffertDExtenue(hero, stage)) continue;
-    if (!def.freeSkill) { options.push({ key: cleDuPoste({ activityId: def.id }), label: dataLabel(def.label) }); continue; }
-    for (const { ref, refus } of competencesAPratiquer(hero, def)) {
-      options.push({
-        key: cleDuPoste({ activityId: def.id, freeSkill: ref }),
-        label: t('tp.supplementPratiquer', { activite: def.label, competence: refLabel('skills', ref, undefined, s.catalogue) }),
-        ...(refus ? { refus } : {}),
-      });
-    }
-  }
+  const options: { key: string; label: PlayerText; refus?: RefusNonTentable }[] = postesOfferts(hero, s.catalogue)
+    .filter(({ poste }) => !(activityById(poste.activityId, s.catalogue)!.unavailableIfExtenue && aSouffertDExtenue(hero, stage)))
+    .map(({ poste, label, refus }) => ({ key: cleDuPoste(poste), label, ...(refus === null ? {} : { refus }) }));
   options.push({ key: RENONCER, label: t('tp.supplementRenoncer') });
   return choiceStep({
     id: `activite${SUPPLEMENT}-${heroId}${suffixeDEtape(stage.index)}`, kind: 'choixDActiviteSupplementaire', actorId: heroId, icon: 'voyage/boussole',

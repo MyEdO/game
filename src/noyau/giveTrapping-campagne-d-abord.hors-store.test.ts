@@ -183,7 +183,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const donner = () => applyEffects(banc.getState, banc.setState, [effet]);
     const porteur = () => banc.getState().party[0];
     const objetsRecus = () => porteur().items?.filter((it) => it.trappingId === objet) ?? [];
-    const objetAttendu = { ...attendu, price: { gold: 0, silver: 3, brass: 0 } };
+    const objetAttendu = { ...attendu, valeurDeMarche: { gold: 0, silver: 3, brass: 0 } };
 
     banc.recomposer(a);
     verifierLesCatalogues(a);
