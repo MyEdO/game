@@ -1,7 +1,8 @@
 /**
- * LE SOIN DÉCLARÉ (`pendingHeal`) : le soigneur, le Test qu'il jette et l'objet qu'il engage, Bandages ou remède (LDB 09
- * l.255-261 ; LDB 74 l.41 ; LDB 67 l.13 ; LDB 12), lus à l'identique par l'ouverture, les réglages `soins.soigneur`/`soins.test`/`soins.fourniture`, le résolveur
- * (`FLOWS.soins`, `jetValider('soins')`) et la fenêtre (`fenetreDuSoin`). PUR.
+ * LE SOIN DÉCLARÉ (`pendingHeal`) : le soigneur, le Test qu'il jette et l'objet qu'il engage, Bandages ou remède
+ * (LDB 09 l.255-261 ; LDB 74 l.41 ; LDB 67 l.13 ; LDB 12), lus à l'identique par l'ouverture, les réglages
+ * `soins.soigneur`/`soins.test`/`soins.fourniture`, le résolveur (`FLOWS.soins`, `jetValider('soins')`) et la fenêtre
+ * (`fenetreDuSoin`). PUR.
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant } from '../engine/types';
