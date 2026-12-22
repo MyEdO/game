@@ -154,9 +154,9 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     const faim = { entite: { kind: 'regle', id: 'faim-et-soif' } } as const;
     const c = hero({ rations: 2 });
     const vivre = objetPossede(c.items![0]);
-    expect(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).log).toEqual([entreeDeFait(c, faitDePossession(c, vivre, -1), faim)]);
+    expect(dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue).vivres).toEqual([entreeDeFait(c, faitDePossession(c, vivre, -1), faim)]);
     const ogre = hero({ rations: 2, traits: [{ id: 'ogre' }] });
-    expect(dailyFoodUpkeep(ogre, rationsDuSac(ogre), 30, 3, makeRNG(1), undefined, catalogue).log).toEqual([entreeDeFait(ogre, faitDePossession(ogre, vivre, -2), faim)]);
+    expect(dailyFoodUpkeep(ogre, rationsDuSac(ogre), 30, 3, makeRNG(1), undefined, catalogue).vivres).toEqual([entreeDeFait(ogre, faitDePossession(ogre, vivre, -2), faim)]);
   });
 
   it('#513 — ogre (ADE II 2 l.751) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
@@ -225,7 +225,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     c.items!.push(neuve);
     const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
-    expect(faitsDe(r.log)).toEqual([faitDePossession(c, objetPossede(neuve), -1), faitDePrivation(c, 'faim', { valeur: -1 })]);
+    expect(faitsDe([...r.vivres, ...r.log])).toEqual([faitDePossession(c, objetPossede(neuve), -1), faitDePrivation(c, 'faim', { valeur: -1 })]);
     expect(isStarving(c)).toBe(false);
     expect(effectiveChar(c, 'force', catalogue)).toBe(30);
   });

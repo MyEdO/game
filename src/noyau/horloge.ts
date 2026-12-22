@@ -47,7 +47,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
   const contagion: ContagionSpec[] = [];
-  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).map(({ entree }) => entree);
+  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
   return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...bandesDeContagion(get, set, contagion)], log };
 }

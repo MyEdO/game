@@ -137,6 +137,8 @@ interface ServicesDuMembre { membre: MembreDeLaReserve; services: Map<Logement, 
 interface LigneDEntretien {
   entree: EntreeDuJournal;
   actorId?: string;
+  /** Un vivre du repas du jour (`FoodUpkeepResult.vivres`). */
+  repas?: true;
 }
 
 function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string): LigneDEntretien[] {
@@ -466,7 +468,7 @@ function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): {
  *  dessoûlage, maladies, convalescence. Rend ses lignes. */
 function journeeDuHeros(
   h: Combatant, service: ServiceDuJour, d: number, defer: UpkeepDeferTest, cat: Catalogue,
-): { lignes: EntreeDuJournal[] } {
+): LigneDEntretien[] {
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
     h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
@@ -483,7 +485,7 @@ function journeeDuHeros(
     defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
   }
   lignes.push(...maladiesEtConvalescence(h, d, defer, service.soigne, service.peutDeclarer, cat));
-  return { lignes };
+  return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
 }
 
 /** La journée `d` des maladies et de la convalescence de `c`, ses protections des jours passés levées. LDB 20 l.10-14 ;
@@ -511,7 +513,8 @@ function maladiesEtConvalescence(
  *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
- *  (`estReservisteHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`). */
+ *  (`estReservisteHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`) ; celles d'un repas
+ *  (`repas`) n'ouvrent aucune révélation au pas d'horloge. */
 export function runDailyUpkeep(
   get: Get, set: Set,
   opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void },
@@ -702,7 +705,7 @@ export function runDailyUpkeep(
         if (opts.fedDaily === 'offert' || nourriParSonTravail(h.id, minuit) || (opts.fedDaily === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
-        const jour = journeeDuHeros(h, {
+        const lignesDuJour = journeeDuHeros(h, {
           gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
           soigne: soigne(h, 'groupe', journeeDeRepos(d, true)),
@@ -710,7 +713,7 @@ export function runDailyUpkeep(
         }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
         recuperer(h, d, defer, true);
-        lines.push(...lignesDEntretien(jour.lignes, h.id));
+        lines.push(...lignesDuJour);
       }
       // LDB 09 l.523 ; AA 09 l.13, l.15
       const { soins, negligees } = soinsDesBetes(get, party, cat);
@@ -752,10 +755,10 @@ export function runDailyUpkeep(
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, rng, dayIndex(debut), cat)) contagion(c);
         }
-        const jour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)) }, d, defer, cat);
+        const lignesDuJour = journeeDuHeros(h, { gardeManger: rationsDuSac(h, cat), hasWater: eauDuPays, soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)) }, d, defer, cat);
         entretienDesPlaies(h, d, defer);
         recuperer(h, d, defer, false);
-        lines.push(...lignesDEntretien(jour.lignes, h.id));
+        lines.push(...lignesDuJour);
       }
       lines.push(...fireClockTriggers(get, 'onDayStart', { rng }, [...party, ...reserveDuJour.map(({ heros }) => heros)]));
       if (!quotidien && d === etat.lastNightDay) lines.push(...fireClockTriggers(get, 'onWake', { rng }, party));

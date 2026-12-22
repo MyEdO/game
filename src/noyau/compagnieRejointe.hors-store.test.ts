@@ -8,6 +8,7 @@ import { defricheurs, jeuAccompagne, jeuDeLExpedition, lancer, poserLeBancDeLExp
 import { auSiege } from '../hote/geste.testkit';
 import type { PartieAuGroupe } from '../hote/partie';
 import { engage } from './creation/engagement.testkit';
+import { mondeEnVue } from './carteEnVue';
 import { compagnieParId, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
 import { lieuEnVue } from './lieuEnVue';
 import { RANGEES, carteAuSite } from './sites.testkit';
@@ -23,6 +24,7 @@ function auComptoir(heros: readonly string[], jeu = jeuAccompagne()): { o: Parti
   return { o, c };
 }
 const auLieu = (o: PartieAuGroupe) => lieuEnVue(o.partie.etat())!.compagnies.map((x) => [x.id, x.geste.id, x.geste.refus]);
+const surLaCarte = (o: PartieAuGroupe) => mondeEnVue(o.partie.etat())!.compagnies.map((x) => x.id);
 const choisir = (o: PartieAuGroupe, axe: 'rejoindre' | 'quitter', c: string) => auSiege(o, 'fenetreChoisir', ['ecranDuLieu', axe, c]);
 
 describe('la compagnie rejointe à l’écran du lieu', () => {
@@ -35,7 +37,9 @@ describe('la compagnie rejointe à l’écran du lieu', () => {
       expect({ groupe: s.party, employeur: employeurDuGroupe(s)?.id, employes: herosDuGroupeEmployes(s, c).map((h) => h.id) })
         .toEqual({ groupe: [], employeur: c, employes: ['r1'] });
       expect(auLieu(o)).toEqual([[c, 'quitter', null]]);
+      expect(surLaCarte(o)).not.toContain(s.compagnieDuGroupe);
       choisir(o, 'quitter', c);
+      expect(surLaCarte(o)).toContain(s.compagnieDuGroupe);
       expect({ groupe: o.partie.etat().party.map((h) => h.id), employeur: employeurDuGroupe(o.partie.etat()) }).toEqual({ groupe: ['r1'], employeur: undefined });
       expect(auLieu(o)).toEqual([[c, 'rejoindre', null]]);
     } finally {
@@ -43,14 +47,23 @@ describe('la compagnie rejointe à l’écran du lieu', () => {
     }
   });
 
-  it('en route avec elle, le groupe ne la quitte plus : elle n’est plus à son lieu', () => {
+  it('elle emmène le groupe où elle va ; à son arrêt, il la quitte et s’y tient', () => {
     const { o, c } = auComptoir(['r1']);
+    const lieuDe = (id: string) => compagnieParId(o.partie.etat(), id)!.position?.lieu;
     try {
+      const depart = lieuDe(c);
       choisir(o, 'rejoindre', c);
-      resoudreLeTour(o);
-      expect(compagnieParId(o.partie.etat(), c)!.position).not.toEqual(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe)!.position);
+      let arret = depart;
+      for (let tour = 0; tour < 12 && (arret === depart || !arret); tour += 1) {
+        resoudreLeTour(o);
+        arret = lieuDe(c);
+        expect(lieuDe(o.partie.etat().compagnieDuGroupe)).toBe(arret);
+      }
+      expect(arret).toBeDefined();
+      expect(arret).not.toBe(depart);
       if (!o.partie.etat().lieuOuvert) o.partie.etat().ouvrirLeLieu();
-      expect(auLieu(o).filter(([, , refus]) => refus === null)).toEqual([]);
+      choisir(o, 'quitter', c);
+      expect({ groupe: o.partie.etat().party.map((h) => h.id), lieu: lieuDe(o.partie.etat().compagnieDuGroupe) }).toEqual({ groupe: ['r1'], lieu: arret });
     } finally {
       o.partie.fermer();
     }

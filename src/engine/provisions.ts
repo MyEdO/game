@@ -127,6 +127,11 @@ export function feedFromMeal(c: Combatant): Applique {
   return affame ? [entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))] : [];
 }
 
+/** Nourrit pour la journée (`feedFromMeal`) les porteurs de `nourriParLeFourrage` parmi `membres`. CRB 021 l.618-620 */
+export function nourrirParLeFourrage(membres: readonly Combatant[], cat: Catalogue): Applique {
+  return membres.filter((h) => passiveMods(h, cat).some((m) => m.op.op === 'nourriParLeFourrage')).flatMap((h) => feedFromMeal(h));
+}
+
 /** Un jour dont les soins sont négligés : la bête n'est pas nourrie ce jour-là, sans Test de Faim. Mute `c`. AA 09 l.13 ;
  *  LDB 18 l.338 ; valeur maison `animal-neglige` (`stakes.json`) */
 export function jourSansSoins(c: Combatant): void {
@@ -140,8 +145,10 @@ export interface FoodUpkeepResult {
   rationConsumed: boolean;
   /** Dégâts nets déjà appliqués par `loseWounds`. */
   damage: number;
-  /** Journal (Tests de faim, malus — la consommation silencieuse est agrégée par l'appelant). */
+  /** Journal (Tests de faim, malus). */
   log: EntreeDuJournal[];
+  /** Ce que le repas a pris aux biens du héros (`GardeManger`). */
+  vivres: Applique;
 }
 
 type Besoin = 'faim' | 'soif';
@@ -279,7 +286,7 @@ export function dailyFoodUpkeep(
   deferTest: UpkeepDeferTest | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): FoodUpkeepResult {
-  const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [] };
+  const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [], vivres: [] };
   if (c.dead) return res;
   // LDB 48 l.762
   if (hasActiveFlag(c, 'noHunger')) {
@@ -297,7 +304,7 @@ export function dailyFoodUpkeep(
     res.ate = true;
     repas = h.coveredDay === true ? 'repas' : h.coveredDay.repas;
   } else {
-    const pris = gardeManger(traitConsumptionFactor(c, cat), res.log);
+    const pris = gardeManger(traitConsumptionFactor(c, cat), res.vivres);
     if (pris !== null) {
       repas = pris;
       res.ate = true;

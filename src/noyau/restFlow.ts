@@ -69,7 +69,7 @@ import {
 } from '../engine/disease';
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { flattenFlow } from '../engine/flowCore';
-import { applyFractureEnd, passiveMods } from '../engine/trauma';
+import { applyFractureEnd } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
@@ -97,7 +97,7 @@ import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './exposi
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
-import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins } from '../engine/provisions';
+import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins, nourrirParLeFourrage } from '../engine/provisions';
 import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, totalDesBourses } from './bourseFlow';
@@ -1405,8 +1405,7 @@ export const TABLES = {
       });
       const pourvus = ids('pourvus');
       const testes = [...ids('testes'), hero.id];
-      const applique: Applique = campeurs.filter((h) => passiveMods(h, catalogue).some((m) => m.op.op === 'nourriParLeFourrage')) // CRB 021 l.618-620
-        .flatMap((h) => donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
+      const applique = nourrirParLeFourrage(campeurs, catalogue);
       const insert: BuiltCascadeStep[] = [];
       if (row.result!.success) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);

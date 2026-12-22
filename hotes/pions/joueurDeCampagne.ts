@@ -63,7 +63,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
      *  qu'une `fenetre` tient la main. */
     const surLaCarte = (monde: EcranDeLaCarte['monde'], suivie: string, heros: readonly Entite[], fenetre: boolean, quitter: Entite | undefined): EcranDeLaCarte => {
       const ou = monde.compagnies.find((c) => c.id === suivie)?.ou;
-      const { employeur, ici } = groupeALaTable(o);
+      const { employeur } = groupeALaTable(o);
       const nomDe = (id: string) => monde.lieux.find((l) => l.id === id)?.nom ?? '';
       return {
         titre: {
@@ -73,7 +73,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, dessins),
         panneaux: [...(employeur ? [{
           id: 'employeur', nom: employeur.label, icone: dessinDeLIcone('expedition/cartographie'),
-          contenu: quitter ? dessinerLesElements(quitter.elements, dessins) : glose({ texte: esc('Vous la quitterez de retour à ' + ici + ', où vous l’avez rejointe.') }),
+          contenu: quitter ? dessinerLesElements(quitter.elements, dessins) : glose({ texte: 'Vous pourrez la quitter à son prochain arrêt.' }),
         }] : []), { id: 'journal', nom: 'Journal', icone: dessinDeLIcone('navigation/journal'), contenu: observer() + dessinerLesElements(journal, dessins) }],
         appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: fenetre },
         avertissement: refus ?? (memoire ? EN_MEMOIRE : null),
@@ -106,9 +106,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         afficher({ type: 'repos', refus: null });
         return section.querySelector('.vue')!.append(finDeLaPartie());
       }
-      // En route, avec l'employeur du groupe, ou tant qu'une séquence se joue hors interlude, la carte du monde, la
+      // En route, avec l'employeur du groupe, ou tant qu'une séquence ou un Test d'Activité se joue, la carte du monde, la
       // fenêtre qui tient la main posée dessus.
-      const sequence = !!s.pendingCascade && !s.interlude;
+      const sequence = !!(s.pendingCascade || s.pendingActivity);
       const enMarche = employeur ? !disposition || disposition === 'ecranDuLieu' : !ici && !disposition;
       route.hidden = !(commencee && monde && !panneau && (sequence || enMarche));
       if (!route.hidden) {
