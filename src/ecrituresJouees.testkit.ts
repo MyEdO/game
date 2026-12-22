@@ -391,7 +391,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
   out.push({ avant: documentDu(s, 'scene'), apres: documentDu(tracee, 'scene'), chemin: ['zoneJouable'], valeur: sceneEditee(tracee).zoneJouable, saisie: 'bouton' });
 }
 
-/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, l'emprise, puis le quai et le ponton qu'il y
+/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, l'emprise, puis le quai et le ponton, puis le bâtiment qu'il y
  *  ajoute renommés (`identifierChaque`), puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
  *  scène neuve du projet de test, le manifeste du `Source/` servi, chacun posé à son outil (Zone,
  *  Personnage), le personnage tenant un objet (`tenirUnObjet`), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
@@ -416,6 +416,12 @@ export function ecrituresJouees(): EcritureJouee[] {
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   identifierChaque(jouerLInspecteur(s, out), out);
   identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter']), out);
+  const avecBatiment = ['valeur/emprises/ajouter', 'valeur/batiments/ajouter'].reduce((x, id) => presser(x, premierBouton(x, id)), s);
+  jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
+  const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
+  jouerLesVariantes(meuble, 'valeur/batiments/0/passages/0/type', out);
+  identifierChaque(meuble, out);
+  identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
   for (const [sorte, de, a, boutons] of ZONES) {

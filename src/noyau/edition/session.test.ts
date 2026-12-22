@@ -768,6 +768,27 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect('emprises' in sceneEditee(jouer(retire, { geste: 'supprimer', element: 'emprise-2' })), 'la dernière retirée, la scène n’en porte plus la clé').toBe(false);
   });
 
+  it('un bâtiment naît de la première emprise libre, reçoit ses pièces et ses passages, et suit son emprise renommée puis retirée', () => {
+    const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
+    const ajouter = (s: SessionDEdition, id: string, rang = 0) => {
+      const offre = zones(s)['editeur.inspecteur'].find((e) => e.id === id);
+      const jeu = offre?.type === 'choix' ? offre.valeurs[rang].jeu : offre?.type === 'bouton' ? offre.jeu : undefined;
+      return jeu && 'edition' in jeu ? editer(s, jeu.edition) : editer(s, gesteDuFormulaire(zones(s), jeu)!);
+    };
+    const contour = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+    const s = ouverteSur({ ...emptyScene('session', 4, 4), emprises: ['a', 'b'].map((id) => ({ id, style: { id: 'maison' }, graine: 1, contour })) } as unknown as Scene);
+    const batie = ['locaux', 'pieces', 'pieces', 'passages', 'limites'].reduce((x, liste) => ajouter(x, `valeur/batiments/0/${liste}/ajouter`), ajouter(s, 'valeur/batiments/ajouter'));
+    expect(sceneEditee(batie).batiments).toMatchObject([{
+      id: 'batiment-1', emprises: ['a'], locaux: [{ id: 'local-1' }], pieces: [{ id: 'piece-1', niveau: 0 }, { id: 'piece-2' }],
+      passages: [{ type: 'baie', id: 'porte-1', largeurM: 0.95 }], limites: [{ forme: 'ouverte', entre: ['piece-1', 'piece-2'] }],
+    }]);
+    const enEscalier = ajouter(batie, 'valeur/batiments/0/passages/0/type', 1);
+    expect(sceneEditee(enEscalier).batiments?.[0].passages, 'la porte devenue escalier garde son identifiant').toMatchObject([{ type: 'volee', id: 'porte-1', niveau: 0, trajet: [{ x: 0, z: 0 }, {}] }]);
+    const renommee = editer(batie, gesteDuFormulaire(zones(batie), { type: 'identifier', args: ['a', 'halle'] })!);
+    expect(sceneEditee(renommee).batiments?.map((b) => b.emprises)).toEqual([['halle']]);
+    expect('batiments' in sceneEditee(jouer(renommee, { geste: 'supprimer', element: 'halle' })), 'sans emprise, plus de bâtiment').toBe(false);
+  });
+
   it('un quai et un ponton se renomment à leur formulaire, chacun dans sa liste, sauf vers un identifiant vide ou pris par l’un ou l’autre ; une emprise homonyme garde le sien', () => {
     const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
     const identifier = (s: SessionDEdition, ...args: string[]) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args })!);

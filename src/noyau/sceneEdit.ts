@@ -130,6 +130,7 @@ import {
   type Segment,
   fauteNeuve,
 } from './edition/formulaire';
+import { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, elementDuBatimentRenomme } from './edition/formulaireDeBatiment';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { buildingRoofMaterial, massFootprintCells } from './monde/buildings';
 import { sceneZoneTiles, zoneAreaTiles } from './monde/zones';
@@ -1427,25 +1428,33 @@ function actionRenommee(scene: Scene, id: string, de: string, vers: string, _par
 }
 
 /** La scène `scene` où son élément `de`, adressé par sa liste `parent`, prend l'identifiant `vers` (rogné) : une emprise
- *  sans parent, par son écrivain (`setSceneEmprises`), un quai (`quais`) ou un ponton (`pontons`) ; telle quelle, l'élément
+ *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`) ou un ponton (`pontons`) ; telle quelle, l'élément
  *  absent, l'identifiant vide, inchangé ou déjà porté par une autre emprise (`listeCle`), ou par un autre quai ou ponton,
  *  qui partagent leurs identifiants (`sceneSchema`). */
 function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: string, parent?: string): Scene {
-  const { emprises = [], quais = [], pontons = [] } = scene;
+  const { emprises = [], batiments = [], quais = [], pontons = [] } = scene;
   const id = vers.trim();
-  const freres = parent === undefined ? emprises : [...quais, ...pontons];
+  const batiment = batiments.find((b) => b.id === parent);
+  if (batiment) {
+    const renomme = elementDuBatimentRenomme(batiment, de, id);
+    return renomme === batiment ? scene : { ...scene, batiments: batiments.map((b) => (b === batiment ? renomme : b)) };
+  }
+  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : [...quais, ...pontons];
   if (!id || id === de || freres.some((e) => e.id === id)) return scene;
   const porte = (liste: readonly { id: string }[]) => liste.some((e) => e.id === de);
   const renomme = <E extends { id: string }>(liste: readonly E[]): E[] => liste.map((e) => (e.id === de ? { ...e, id } : e));
-  if (parent === undefined && porte(emprises)) return setSceneEmprises(scene, renomme(emprises));
+  if (parent === undefined && porte(emprises)) return champ(setSceneEmprises(scene, renomme(emprises)), 'batiments', scene.batiments && batimentsDeLEmpriseRenommee(batiments, de, id));
+  if (parent === 'batiments' && porte(batiments)) return { ...scene, batiments: renomme(batiments) };
   if (parent === 'quais' && porte(quais)) return { ...scene, quais: renomme(quais) };
   if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons) };
   return scene;
 }
 
-/** La scène `scene` sans son emprise `element`, par son écrivain (`setSceneEmprises`), la liste vidée retirée. */
-const empriseRetiree = (scene: Scene, _id: string, element: string): Scene =>
-  setSceneEmprises(scene, (scene.emprises ?? []).filter((e) => e.id !== element));
+/** La scène `scene` sans son emprise `element`, par son écrivain (`setSceneEmprises`), ses bâtiments sans elle ; une liste vidée se retire. */
+function empriseRetiree(scene: Scene, _id: string, element: string): Scene {
+  const batiments = batimentsSansLEmprise(scene.batiments ?? [], element);
+  return champ(setSceneEmprises(scene, (scene.emprises ?? []).filter((e) => e.id !== element)), 'batiments', batiments.length ? batiments : undefined);
+}
 
 /** Les éléments du dialogue `dialogue` sœurs de celui qu'adresse le parent `parent`, et le texte qui nomme le n-ième :
  *  ses nœuds sans parent, les réponses du nœud `parent` (`dialogueNodeSchema.choices`, liste-clé du nœud) ; `undefined`
@@ -1711,7 +1720,7 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
 /** La table d'écriture des porteurs de formulaire, par sorte : d'une zone d'effet, d'un déclencheur, d'un dialogue,
  *  ou de la scène, le remplacement dans son document (`remplace`) ; d'une entité, sa porte (`sceneAvecLEntite`), et le
  *  renommage d'une action d'un décor (`actionRenommee`) ; de la scène, le renommage d'une de ses emprises, d'un de
- *  ses quais ou de ses pontons (`elementDeLaSceneRenomme`) et le retrait d'une de ses emprises (`empriseRetiree`) ; d'un déclencheur, son renommage (`renameTrigger`) et son
+ *  ses bâtiments, de ses quais ou de ses pontons (`elementDeLaSceneRenomme`) et le retrait d'une de ses emprises (`empriseRetiree`) ; d'un déclencheur, son renommage (`renameTrigger`) et son
  *  retrait (`deleteSel`) ; d'un dialogue, sa création (`addDialogue`), son renommage (`renameDialogue`), son retrait
  *  (`removeDialogue`), le renommage d'un de ses nœuds ou de la réponse d'un nœud (`elementDuDialogueRenomme`) et son refus
  *  dit (`refusDIdentifierDansLeDialogue`) ; d'une rencontre, son écriture (`patchEncounter`), sa création

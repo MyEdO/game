@@ -11,7 +11,7 @@ import { nouvelEntete } from '../../src/hote/partieDeTest';
 import type {
   AdresseDeVille, COURBES, ModeleServi, Panorama, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
 } from '../immersion/immersion';
-import { vuesDuPlan, vuesDuTrace, type Emprise, type RepereTrace } from './documentEmprises';
+import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
 import { densiteDeLEcran } from '../kit/effets';
 import { esc, plaque } from '../kit/kit';
@@ -63,11 +63,12 @@ export interface Visite {
   service?: ServiceDeVisite;
 }
 
-/** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises en mémoire, son repère et l'emprise que vise
- *  l'œil. */
+/** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises et ses bâtiments en mémoire, son repère et
+ *  l'emprise que vise l'œil. */
 export interface ApercuDuTrace {
   ville: ReturnType<typeof preparerVilleDuCommun>;
   emprises: Emprise[];
+  batiments: Batiment[];
   repere: RepereTrace;
   cible: Emprise;
 }
@@ -124,7 +125,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const reglages: Reglages = {
       courbe, controle, apercu, finesse: (l, h) => densiteDeLEcran(devicePixelRatio, l * h),
     };
-    const projection = trace ? { ...etat, scene: { ...etat.scene!, emprises: trace.emprises } } : etat;
+    const projection = trace ? { ...etat, scene: { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments } } : etat;
     const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
     if (apercu && visite.ville && !autonome) ressources.releve = dossierDuReleve(visite.ville);
     const immersion = await monterLImmersion(rue, projection, ressources, reglages,

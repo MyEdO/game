@@ -5,6 +5,7 @@ import type { VueDeLOeil } from '../immersion/immersion';
 
 /** Les types du tracé, tirés des signatures de ses opérations. */
 export type Emprise = ReturnType<OperationsDuTrace['creerEmprise']>;
+export type Batiment = Parameters<OperationsDuTrace['interieurDuTrace']>[1];
 export type PointTrace = Parameters<OperationsDuTrace['creerEmprise']>[1][number];
 export type ModeleDeTrace = Parameters<OperationsDuTrace['creerEmprise']>[3];
 export type RepereTrace = Parameters<OperationsDuTrace['creerEmprise']>[2];

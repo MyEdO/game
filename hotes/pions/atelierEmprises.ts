@@ -1,20 +1,25 @@
 import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, contourDuNiveau, pointDEcartNul } from '../../src/geometry/contour';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import type { Jeu } from '../../src/hote/elements';
-import {
-  elementsDuFormulaireTire,
-  refusDeValeurDit,
-  valeurDuFormulaire,
-  type EcrivainDuFormulaire,
-  type ElementDuFormulaire,
-  type GesteDuFormulaire,
-} from '../../src/hote/formulaire';
-import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
+import { refusDeValeurDit, type ElementDuFormulaire, type GesteDuFormulaire } from '../../src/hote/formulaire';
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { brancherLesElements, dessinerLesElements } from '../kit/elements';
 import { esc, plaque } from '../kit/kit';
+import { CONSIGNES_D_INTERIEUR, estDInterieur, monterLInterieur, VOLET_DE_L_INTERIEUR, type OutilDInterieur } from './atelierInterieur';
+import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
 import { dessinsDeLaPage } from './page';
-import type { Emprise, fondDuPlan, GuideTrace, ModeleDeTrace, PointTrace, RepereTrace, SecteurTrace, SegmentTrace, TourelleDeToit } from './documentEmprises';
+import type {
+  Batiment,
+  Emprise,
+  fondDuPlan,
+  GuideTrace,
+  ModeleDeTrace,
+  PointTrace,
+  RepereTrace,
+  SecteurTrace,
+  SegmentTrace,
+  TourelleDeToit,
+} from './documentEmprises';
 import type { EcritureDeLaVille } from './pageDAtelierDeVille';
 import { poserLaPlanche } from './surfaceDEdition';
 
@@ -29,11 +34,20 @@ export function emprisesDe(etat: Etat): Emprise[] {
   if (!emprises) aplaties.set(etat, emprises = etat.secteurs.flatMap((s) => s.emprises));
   return emprises;
 }
+/** Les bâtiments habités de tous les secteurs de `etat`. */
+export const batimentsDe = (etat: Etat): Batiment[] => etat.secteurs.flatMap((s) => s.batiments ?? []);
+/** Le secteur `secteur` et ses seuls bâtiments `batiments`. */
+function avecBatiments(secteur: SecteurTrace, batiments: Batiment[]): SecteurTrace {
+  const suite: SecteurTrace = { ...secteur, batiments };
+  if (!batiments.length) delete suite.batiments;
+  return suite;
+}
 
 /** Les secteurs de `etat` après un geste qui rend la liste aplatie `emprises` : chaque id retourne au secteur qui le
- *  portait, un id neuf va à la fin du secteur ouvert, un secteur dont la liste rend les mêmes objets garde le sien, et un
- *  secteur ne sort que si toutes ses listes sont vides ; un secteur neuf naît à la fin. */
-function redistribuer(etat: Etat, emprises: Emprise[]): SecteurTrace[] {
+ *  portait, un id neuf va à la fin du secteur ouvert, un secteur dont la liste rend les mêmes objets garde le sien, une
+ *  emprise retirée sort de son bâtiment (`sansLEmprise`), et un secteur ne sort que si toutes ses listes sont vides ; un
+ *  secteur neuf naît à la fin. */
+function redistribuer(etat: Etat, emprises: Emprise[], sansLEmprise: OperationsDuTrace['batimentsSansLEmprise']): SecteurTrace[] {
   const secteurDe = new Map<string, string>();
   for (const secteur of etat.secteurs) for (const e of secteur.emprises) secteurDe.set(e.id, secteur.id);
   const listes = new Map<string, Emprise[]>(etat.secteurs.map((secteur) => [secteur.id, []]));
@@ -48,7 +62,9 @@ function redistribuer(etat: Etat, emprises: Emprise[]): SecteurTrace[] {
     const liste = listes.get(secteur.id)!;
     if (liste.length === secteur.emprises.length && liste.every((e, i) => e === secteur.emprises[i])) return [secteur];
     if (!liste.length && !secteur.decors.length && !secteur.quais?.length && !secteur.pontons?.length) return [];
-    return [{ ...secteur, emprises: liste }];
+    const gardees = new Set(liste.map((e) => e.id));
+    const batiments = secteur.emprises.filter((e) => !gardees.has(e.id)).reduce((reste, e) => sansLEmprise(reste, e.id), secteur.batiments ?? []);
+    return [avecBatiments({ ...secteur, emprises: liste }, batiments)];
   });
   const presents = new Set(etat.secteurs.map((secteur) => secteur.id));
   for (const [id, liste] of listes) if (!presents.has(id)) secteurs.push({ id, emprises: liste, decors: [] });
@@ -74,7 +90,7 @@ interface OptionsAtelier {
 
 type Point = PointTrace;
 type Sommet = Point & { t: number };
-type Outil = 'choisir' | 'murs' | 'rectangle' | 'pignon' | 'croupes' | 'pans' | 'tourelle' | 'vis' | 'caler' | 'porte' | 'portail' | 'fenetre' | 'enseigne' | 'retrait' | 'facade' | 'decaler';
+type Outil = 'choisir' | 'murs' | 'rectangle' | 'pignon' | 'croupes' | 'pans' | 'tourelle' | 'vis' | 'caler' | 'porte' | 'portail' | 'fenetre' | 'enseigne' | 'retrait' | 'facade' | 'decaler' | OutilDInterieur;
 type Ajout = NonNullable<Emprise['ajouts']>[number];
 type Ouverture = Extract<Ajout, { type: 'porteCintree' | 'portail' | 'fenetre' }>;
 type Enseigne = Extract<Ajout, { type: 'enseignePeinte' | 'enseigneSuspendue' }>;
@@ -84,6 +100,7 @@ type Prise = { id: number; debut: Point } & (
   | { type: 'plan'; centre: Point; clic?: { batiment?: string } }
   | { type: 'image'; coins: Point[] }
   | { type: 'sommet'; rang: number; contour: Point[] }
+  | { type: 'dedans'; rang: number; de: Point }
 );
 
 const FUT_PAR_DEFAUT_M = 4.7;
@@ -163,6 +180,7 @@ const consignes: Record<Outil, string> = {
   retrait: 'Choisissez le niveau et cliquez sur une ouverture en surbrillance pour la retirer.',
   decaler: 'Choisissez le niveau et le décalage. Survolez un mur pour voir le résultat puis cliquez pour appliquer.',
   facade: 'Survolez un mur pour lire son réglage. Cliquez pour appliquer le nouveau.',
+  ...CONSIGNES_D_INTERIEUR,
 };
 const nomsGuides = { libre: 'Libre', axe: 'Axe H/V', parallele: 'Parallèle', perpendiculaire: '90°', diagonale: '45°' };
 
@@ -185,7 +203,7 @@ function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['co
 
 export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAtelier): void {
   const {
-    axeDuPortail, completerParallelogramme, creerEmprise, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle,
+    axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, creerEmprise, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle,
     segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
   } = options.trace;
   const { repere, fond } = options;
@@ -321,6 +339,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
             <button data-retirer-cour>Retirer le portail</button>
           </div>
         </details>
+        ${VOLET_DE_L_INTERIEUR(outil)}
         <div class="ae-ligne"><button data-centrer>Centrer</button><button data-sommet>Retirer le sommet</button></div>
         <button data-supprimer>Supprimer le bâtiment</button>
         <button data-vers-secteur>Vers le secteur ouvert</button>
@@ -402,6 +421,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const imageEnseigne = entree('image-enseigne'), miniature = chercher('[data-miniature-enseigne]'), etatEnseigne = chercher('[data-etat-enseigne]');
   const tours = chercher<HTMLSelectElement>('[data-tours]'), panneauTour = chercher('.ae-tourelle');
   const panneauVis = chercher('.ae-vis');
+  const choixDeLEscalier = chercher<HTMLFieldSetElement>('[data-choix-de-l-escalier]');
   const tracesVis = new WeakMap<Emprise, Point[]>();
   const coiffe = chercher<HTMLSelectElement>('[data-coiffe]');
   const heritageCoiffe = entree('heritage-coiffe'), teinteCoiffe = entree('teinte-coiffe');
@@ -423,6 +443,9 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const niveauActif = () => choisirNiveau() ? Number(niveau.value) : 0;
   const contourActif = (e: Emprise) => modeFacade() && e.batisseur?.type === 'maisonMarchande' && e.batisseur.retraitsDeNiveau?.length
     ? contourDuNiveau(e.contour, e.batisseur.retraitsDeNiveau, niveauActif(), repere.metresPerTile) : e.contour;
+  const auRectangle = () => mode === 'rectangle' || mode === 'pieceDroite';
+  /** L'intérieur tient le plan : ses pièces se dessinent et se tirent, les façades non. */
+  const dedans = () => interieur.actif() && (mode === 'choisir' || estDInterieur(mode));
   const cleVue = 'atelier-emprises-' + JSON.stringify([repere, fond.centre, fond.largeur]);
   let centre = xy(fond.centre), largeur = fond.largeur;
   try {
@@ -530,7 +553,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     calques.innerHTML = etages.join('') + sols.join('') + references;
   }
   function guide(): GuideTrace {
-    return mode === 'rectangle' && points.length === 2 ? 'perpendiculaire' : touches.has('p') ? 'parallele' : touches.has('r') ? 'perpendiculaire'
+    return auRectangle() && points.length === 2 ? 'perpendiculaire' : touches.has('p') ? 'parallele' : touches.has('r') ? 'perpendiculaire'
       : touches.has('d') ? 'diagonale' : touches.has('shift') ? 'axe' : diagonaleArmee ? 'diagonale' : 'libre';
   }
   function construction() {
@@ -543,7 +566,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       ancre = contour[(i + contour.length - 1) % contour.length];
       precedent = [contour[(i + contour.length - 2) % contour.length], ancre];
     }
-    const direction = (mode === 'rectangle' && precedent) || reference || precedent || (e && [e.contour[0], e.contour[1]] as SegmentTrace);
+    const direction = (auRectangle() && precedent) || reference || precedent || (e && [e.contour[0], e.contour[1]] as SegmentTrace);
     const g = guide();
     const besoin = g === 'parallele' || g === 'perpendiculaire' || g === 'diagonale';
     let point = curseur && versPlan(curseur);
@@ -562,7 +585,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       return distance(p, guiderPoint(origine, p, g, direction)) < 1e-8;
     };
     aimante = false;
-    if (point && touches.has('a')) {
+    const aimantsDuDedans = estDInterieur(mode) || prise?.type === 'dedans' ? interieur.aimants(estDInterieur(mode) ? mode : undefined) : undefined;
+    if (point && (aimantsDuDedans || touches.has('a'))) {
       let d = 13 / taille();
       const position = point;
       const nul = (p: Point) => !!origine && distance(p, origine) < 1e-8;
@@ -570,20 +594,19 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         const ecart = distance(p, position);
         if (ecart < d && compatible(p) && !nul(p)) { d = ecart; point = xy(p); aimante = true; }
       };
-      const tire = prise?.type === 'sommet' ? prise.contour[prise.rang] : undefined;
+      const tire = prise?.type === 'sommet' ? prise.contour[prise.rang] : prise?.type === 'dedans' ? prise.de : undefined;
       const suit = (p: Point) => !!tire && distance(p, tire) < 1e-8;
-      for (const bat of emprisesDe(etat)) {
-        bat.contour.forEach((p) => { if (!suit(p)) prendre(p); });
-        for (const s of toit(bat)) s.forEach(prendre);
-      }
+      const contours = aimantsDuDedans ?? emprisesDe(etat).map((bat) => bat.contour);
+      for (const contour of contours) contour.forEach((p) => { if (!suit(p)) prendre(p); });
+      if (!aimantsDuDedans) for (const bat of emprisesDe(etat)) for (const s of toit(bat)) s.forEach(prendre);
       points.forEach(prendre);
       pans.forEach((pan) => pan.forEach(prendre));
-      if (!aimante && (mode === 'murs' || mode === 'rectangle' || tire)) {
+      if (!aimante && (mode === 'murs' || aimantsDuDedans || mode === 'rectangle' || tire)) {
         const droite = origine && projection && distance(origine, projection) > 1e-9 ? [origine, projection] as SegmentTrace : undefined;
-        for (const bat of emprisesDe(etat)) {
-          if (tire && bat === e) continue;
-          bat.contour.forEach((a, i) => {
-            const b = bat.contour[(i + 1) % bat.contour.length];
+        for (const contour of contours) {
+          if (prise?.type === 'sommet' && contour === e?.contour) continue;
+          contour.forEach((a, i) => {
+            const b = contour[(i + 1) % contour.length];
             if (suit(a) || suit(b)) return;
             const q = droite ? croisement(droite, a, b) : projete(position, a, b);
             if (q && distance(q, position) < d && !nul(q)) { d = distance(q, position); point = q; aimante = true; }
@@ -592,7 +615,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       }
     }
     const sourceDuGuide = reference ? 'référence choisie' : precedent ? 'dernier segment' : direction ? 'premier mur du bâtiment choisi' : 'tracez un segment ou Alt + clic';
-    chercher('[data-guide]').textContent = nomsGuides[g] + (besoin ? ' · ' + sourceDuGuide : '') + (touches.has('a') ? ' · Aimant' : '');
+    chercher('[data-guide]').textContent = nomsGuides[g] + (besoin ? ' · ' + sourceDuGuide : '') + (aimantsDuDedans?.length || touches.has('a') ? ' · Aimant' : '');
     bouton('diagonale').setAttribute('aria-pressed', String(diagonaleArmee));
     actif = point;
     return { ancre, point, compatible };
@@ -853,7 +876,15 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       const { x, y } = ecran(p);
       formes.push(`<circle class="${classe}" cx="${x}" cy="${y}" r="${r}"/>`);
     }
-    if (e && mode !== 'murs' && mode !== 'caler') {
+    if (dedans()) {
+      formes.push(...interieur.dessiner(ecran));
+      if (mode === 'choisir') interieur.poignees().forEach((p) => poignee(p, 'ae-point'));
+      const vise = mode === 'ouverture' && point && interieur.murVise(point);
+      if (vise) {
+        ligne(vise.a, vise.b, 'ae-pose');
+        poignee(vise.point, 'ae-focus', 7);
+      }
+    } else if (e && mode !== 'murs' && mode !== 'caler') {
       const contour = prise?.type === 'sommet' ? [...prise.contour] : contourActif(e);
       if (prise?.type === 'sommet' && point) contour[prise.rang] = point;
       formes.push(`<polygon points="${chemin(contour.map(ecran))}" class="ae-choisi"/>`);
@@ -916,7 +947,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     for (const pan of pans) formes.push(`<polygon points="${chemin(pan.map(ecran))}" class="ae-pan"/>`);
     points.forEach((p, i) => {
       if (i) ligne(points[i - 1], p, 'ae-trait', true);
-      poignee(p, p.t ? 'ae-haut' : 'ae-point', i ? 4 : 7);
+      poignee(p, p.t ? 'ae-haut' : 'ae-point', i || mode === 'volee' ? 4 : 7);
       if (mode === 'pans') {
         const { x, y } = ecran(p);
         formes.push(`<text x="${x}" y="${y + 18}">${p.t ? 'Faîte' : 'Égout'}</text>`);
@@ -928,21 +959,21 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       ligne(angle, points[0], 'ae-fermeture');
       poignee(angle, 'ae-inserer');
     }
-    if (point && (prise?.type === 'sommet' || (mode !== 'choisir' && mode !== 'caler'))) {
+    if (point && (prise?.type === 'sommet' || prise?.type === 'dedans' || (mode !== 'choisir' && mode !== 'caler'))) {
       if (ancre && mode === 'tourelle') {
         const u = ecran(ancre), rayon = distance(ancre, point) * taille();
         formes.push(`<path class="ae-tour-active" d="${planTourelle(u, rayon, coiffeChoisie())}"/>`);
         formes.push(`<text x="${u.x}" y="${u.y - 1.2 * rayon - 10}">Rayon ${metres(ancre, point)}</text>`);
         ligne(ancre, point, 'ae-guide');
       } else if (ancre) ligne(ancre, point, 'ae-guide', mode !== 'vis');
-      if (mode === 'rectangle' && points.length === 2) {
+      if (auRectangle() && points.length === 2) {
         let coin: Point | undefined;
         try { coin = completerParallelogramme(points[0], points[1], point); } catch { /* rectangle plat : pas d'aperçu */ }
         if (coin) {
           ligne(point, coin, 'ae-fermeture', true);
           ligne(coin, points[0], 'ae-fermeture');
         }
-      } else if (points.length > 1) ligne(points[0], point, 'ae-fermeture');
+      } else if (points.length > 1 && mode !== 'volee') ligne(points[0], point, 'ae-fermeture');
       poignee(point, aimante ? 'ae-focus' : 'ae-cible', aimante ? 7 : 4);
     }
     dessin.innerHTML = formes.join('');
@@ -976,6 +1007,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     bouton('supprimer').textContent = cloture ? 'Supprimer la clôture' : 'Supprimer le bâtiment';
     const figee = !e || mode !== 'choisir' || !!prise;
     montrerLeFormulaire(e, figee);
+    interieur.montrer(e, figee);
     panneauAcces.hidden = !maison;
     chercher('[data-portail-cour]').hidden = cloture?.nature !== 'pilierDeCloture';
     bouton('poser-cour').disabled = figee || oppose.disabled;
@@ -994,7 +1026,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     chercher('[data-mesures]').textContent = e ? `${description} · ${perimetre?.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} m de périmètre` : 'Aucune emprise sélectionnée';
     for (const b of cadre.querySelectorAll<HTMLButtonElement>('[data-outil]')) {
       b.setAttribute('aria-pressed', String(mode === b.dataset.outil));
-      b.disabled = b.dataset.outil === 'porte' ? !maison || !!(maison.ossatureBois || maison.aile || maison.gabarit)
+      b.disabled = estDInterieur(b.dataset.outil!) ? !interieur.actif() : b.dataset.outil === 'porte' ? !maison || !!(maison.ossatureBois || maison.aile || maison.gabarit)
         : b.dataset.outil === 'fenetre' ? !maison || !!(maison.sansFenetres || maison.aile || maison.gabarit)
         : b.dataset.outil === 'retrait' ? !maison || !e?.ajouts?.some(estOuverture)
         : b.dataset.outil === 'decaler' ? !maison || maison.floors < 2 || !!maison.visExterieure
@@ -1021,8 +1053,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     bouton('centrer').disabled = !e;
     bouton('valider').disabled = mode !== 'pans' || !!points.length || !pans.length;
     bouton('valider').textContent = pans.length ? `Valider le toit (${pans.length} pan${pans.length > 1 ? 's' : ''})` : 'Valider le toit';
-    bouton('fermer').disabled = points.length < 3;
-    bouton('fermer').textContent = mode === 'pans' ? 'Fermer le pan' : 'Fermer les murs';
+    bouton('fermer').disabled = points.length < pointsAuMoins();
+    bouton('fermer').textContent = mode === 'pans' ? 'Fermer le pan' : mode === 'volee' ? 'Terminer l’escalier' : mode === 'vide' ? 'Fermer le trou' : mode === 'piece' ? 'Fermer la pièce' : 'Fermer les murs';
     bouton('stop').disabled = mode === 'choisir' && !prise;
     bouton('diagonale').disabled = mode === 'caler' || !!prise;
     bouton('auto').hidden = !(e?.batisseur?.type === 'maisonMarchande' && e.batisseur.toit);
@@ -1043,6 +1075,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       : mode === 'rectangle' && points.length === 2 ? 'Cliquez la profondeur, d’équerre sur la façade : le rectangle se ferme.'
       : mode === 'tourelle' && points.length ? 'Cliquez sur le bord du fût. Rayon minimal de 0,50 m. Retour arrière pour reprendre le centre.'
       : mode === 'tourelle' && Number(tours.value) >= 0 ? 'Modifiez la coiffe ou les hauteurs puis cliquez sur Appliquer. Pour retracer, cliquez sur le nouveau centre puis sur le bord.'
+      : mode === 'choisir' && dedans() ? 'Cliquez une pièce, une porte ou un escalier pour l’ouvrir, puis tirez ses points. Fermez le volet « Intérieur » pour revenir aux murs.'
       : bouton('rectangle').hidden ? consignes[mode]
       : points.length === 3 ? 'B pour compléter le parallélogramme et fermer les murs.'
       : 'B pour ajouter le dernier angle droit. Entrée pour fermer directement.');
@@ -1170,14 +1203,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   let formulaireMontre: { emprise: Emprise; valeurs: ElementDuFormulaire[]; ouvert?: number; ajout: ElementDuFormulaire[]; dessine?: { rang: number; objet: Ajout } } | undefined;
   const libelles = options.formulaire.libellesDesAjouts(options.catalogue);
   /** Les éléments du formulaire de `e` sous les seules branches `branches`. */
-  function elementsDe(e: Emprise, branches: (offerts: string[]) => string[]): ElementDuFormulaire[] {
-    const f = options.formulaire.formulaireDEmprise(e, options.catalogue);
-    const ecrivain: EcrivainDuFormulaire<string> = {
-      porteur: e.id, branches: branches(f.offerts.map((chemin) => 'valeur/' + chemin.join('/'))),
-      emballe: (g) => ({ type: g.geste, args: [g.porteur, g.chemin, ...('valeur' in g && g.valeur !== undefined ? [g.valeur] : [])] }),
-    };
-    return elementsDuFormulaireTire(ecrivain, f.champs, f.donnee, f.retire, f.retraits);
-  }
+  const elementsDe = (e: Emprise, branches: (offerts: string[]) => string[]): ElementDuFormulaire[] =>
+    elementsDuTrace(e.id, options.formulaire.formulaireDEmprise(e, options.catalogue), branches);
   /** Les valeurs de `e` hors de ses ajouts, et « Ajouter » de la liste des ajouts. */
   const elementsDesValeurs = (e: Emprise) =>
     elementsDe(e, (offerts) => [...offerts.filter((b) => b !== 'valeur/ajouts'), 'valeur/ajouts/ajouter']);
@@ -1187,6 +1214,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const ici = `valeur/ajouts/${rang}`;
     return elementsDe(e, () => [ici + '/']).filter((el) => el.id === ici || el.id.startsWith(ici + '/'));
   }
+  /** Le choix de l'escalier calculé, que montre le volet « Intérieur ». */
+  const ESCALIER = 'valeur/batisseur/escalier';
   /** Un seul format pour toutes les lignes : `toLocaleString` en construit un par nombre. */
   const auCentieme = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
   /** La ligne de l'ajout `a`, de rang `rang` : son type, son côté et sa position. */
@@ -1206,12 +1235,12 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
    *  ajout, et les champs du seul ajout ouvert. Une part ne se redessine que si ce qu'elle montre a changé ; figé, son
    *  `fieldset` est désactivé, sans le redessiner. */
   function montrerLeFormulaire(e: Emprise | undefined, figee: boolean) {
-    conteneurDuFormulaire.disabled = figee;
+    conteneurDuFormulaire.disabled = choixDeLEscalier.disabled = figee;
     const avant = formulaireMontre;
     if (avant?.emprise === e) return;
     if (!e) {
       formulaireMontre = undefined;
-      for (const part of [valeursDuFormulaire, listeDesAjouts, ajoutDuFormulaire]) part.replaceChildren();
+      for (const part of [valeursDuFormulaire, choixDeLEscalier, listeDesAjouts, ajoutDuFormulaire]) part.replaceChildren();
       return;
     }
     const meme = avant?.emprise.id === e.id ? avant : undefined;
@@ -1222,7 +1251,9 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     let valeurs = meme?.valeurs ?? [];
     if (valeursChangees) {
       valeurs = elementsDesValeurs(e);
-      valeursDuFormulaire.innerHTML = dessinerLesElements(valeurs, dessinsDuFormulaire);
+      const deLEscalier = (el: ElementDuFormulaire) => el.id.startsWith(ESCALIER);
+      valeursDuFormulaire.innerHTML = dessinerLesElements(valeurs.filter((el) => !deLEscalier(el)), dessinsDuFormulaire);
+      choixDeLEscalier.innerHTML = dessinerLesElements(valeurs.filter(deLEscalier), dessinsDuFormulaire);
     }
     const anciens = meme?.emprise.ajouts ?? [];
     if (!meme || anciens.length !== ajouts.length || meme.ouvert !== ouvert) listeDesAjouts.innerHTML = ajouts.map((a, rang) => ligneDAjout(a, rang, rang === ouvert)).join('');
@@ -1240,14 +1271,6 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     formulaireMontre = { ...montre, ouvert, ajout: dessinerLAjout(montre.emprise, ouvert), dessine: ouvert === undefined ? undefined : { rang: ouvert, objet: ajouts[ouvert] } };
     listeDesAjouts.querySelectorAll<HTMLButtonElement>('[data-ajout]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.ajout) === ouvert)));
   }
-  /** Le geste que joue `jeu` dans le formulaire montré : celui d'une saisie ou d'un choix (`valeurDuFormulaire`), ou
-   *  celui d'un bouton du formulaire, tel qu'il l'emballe. */
-  function gesteDuFormulaire(jeu: Jeu, elements: readonly ElementDuFormulaire[]): GesteDuFormulaire<unknown> | undefined {
-    const lu = valeurDuFormulaire(elements, jeu);
-    if (lu || !('type' in jeu) || !elements.some((el) => el.type === 'bouton' && memeJsonCanonique(el.jeu, jeu))) return lu;
-    const [porteur, chemin, ...valeur] = jeu.args as [unknown, GesteDuFormulaire<unknown>['chemin'], ...unknown[]];
-    return jeu.type === 'monter' ? { geste: 'monter', porteur, chemin } : { geste: 'valeur', porteur, chemin, ...(valeur.length ? { valeur: valeur[0] } : {}) };
-  }
   /** Le rang de l'ajout ouvert après le geste `geste` sur la liste des ajouts, qui en comptait `longueur` : l'ajout
    *  posé au rang neuf s'ouvre, un retrait le referme ou le décale, une montée le suit. */
   function ouvertApres(ouvert: number | undefined, geste: GesteDuFormulaire<unknown>, longueur: number): number | undefined {
@@ -1263,7 +1286,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   function jouerLeFormulaire(jeu: Jeu) {
     const e = selection(), montre = formulaireMontre;
     if (!e || !montre || montre.emprise !== e || conteneurDuFormulaire.disabled) return;
-    const geste = gesteDuFormulaire(jeu, [...montre.valeurs, ...montre.ajout]);
+    const geste = gesteDuTrace(jeu, [...montre.valeurs, ...montre.ajout]);
     if (!geste || geste.porteur !== e.id) return;
     const ecrite = geste.geste === 'valeur' ? options.formulaire.ecritureDEmprise(e, geste.chemin, geste.valeur, options.catalogue)
       : options.formulaire.monteeDEmprise(e, geste.chemin, options.catalogue);
@@ -1285,12 +1308,35 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
    *  l'outil `suivant`. */
   function appliquer(emprises: Emprise[], choisie = etat.selection, suivant: Outil = 'choisir') {
     valider(emprises);
-    poser({ ...etat, secteurs: redistribuer(etat, emprises), selection: choisie }, 'fait', suivant);
+    poser({ ...etat, secteurs: redistribuer(etat, emprises, batimentsSansLEmprise), selection: choisie }, 'fait', suivant);
+  }
+  /** Refuse l'état `suite` si un bâtiment qu'il change, ou dont il change une emprise, n'a plus de plan : la ville ne
+   *  s'ouvrirait plus. */
+  function verifierLesInterieurs(suite: Etat) {
+    const anciens = new Set(batimentsDe(etat)), anciennes = new Set(emprisesDe(etat)), emprises = emprisesDe(suite);
+    const changees = new Map(emprises.filter((e) => !anciennes.has(e)).map((e) => [e.id, e]));
+    for (const b of batimentsDe(suite)) {
+      if (anciens.has(b) && !b.emprises.some((id) => changees.has(id))) continue;
+      const refus = interieur.refus(b, emprises);
+      if (refus) throw new Error(`Intérieur de « ${b.label || emprises.find((e) => e.id === b.emprises[0])?.label || b.id} » : ${refus}`);
+    }
+  }
+  /** Pose `suite` à la place du bâtiment `b`, ou le retire ; ses emprises sont d'un même secteur. */
+  function ecrireLeBatiment(b: Batiment, suite?: Batiment) {
+    const secteur = etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]))!;
+    const etrangere = suite?.emprises.find((id) => !secteur.emprises.some((e) => e.id === id));
+    if (etrangere) throw new Error(`« ${etrangere} » n’est pas du secteur « ${secteur.id} » : passez-la d’abord dans ce secteur.`);
+    const anciens = secteur.batiments ?? [], poses = suite ? [suite] : [];
+    const batiments = anciens.includes(b) ? anciens.flatMap((x) => (x === b ? poses : [x])) : [...anciens, ...poses];
+    poser({ ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? avecBatiments(s, batiments) : s)) }, 'fait', mode === 'vide' || mode === 'volee' ? 'choisir' : mode);
   }
   /** Pose l'état `suite`, à l'historique et à la file d'écriture, qui l'envoie après l'image ; Annuler et Rétablir
    *  gardent le secteur ouvert ; l'outil devient `suivant`. */
   function poser(suite: Etat, mouvement: 'fait' | 'undo' | 'redo' = 'fait', suivant: Outil = 'choisir') {
-    if (mouvement === 'fait') apres.length = 0;
+    if (mouvement === 'fait') {
+      verifierLesInterieurs(suite);
+      apres.length = 0;
+    }
     else (mouvement === 'undo' ? avant : apres).pop();
     const pile = mouvement === 'undo' ? apres : avant;
     pile.push(etat);
@@ -1338,22 +1384,26 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const renommee = { ...suivre(e), id };
     const secteurs = etat.secteurs.map((secteur) => {
       const emprises = secteur.emprises.map((a) => (a === e ? renommee : suivre(a)));
-      return emprises.every((a, i) => a === secteur.emprises[i]) ? secteur : { ...secteur, emprises };
+      if (emprises.every((a, i) => a === secteur.emprises[i])) return secteur;
+      return avecBatiments({ ...secteur, emprises }, batimentsDeLEmpriseRenommee(secteur.batiments ?? [], e.id, id));
     });
     valider(secteurs.flatMap((secteur) => secteur.emprises));
     poser({ ...etat, secteurs, selection: id });
   }
-  /** Passe l'emprise choisie à la fin du secteur ouvert. */
+  /** Passe l'emprise choisie, et le bâtiment qu'elle fait seule, à la fin du secteur ouvert. */
   function versLeSecteurOuvert() {
     const e = selection(), cible = etat.secteurOuvert;
     if (!e || !cible) return;
-    const deplacee = (secteur: SecteurTrace) => ({ ...secteur, emprises: [...secteur.emprises.filter((a) => a !== e), ...(secteur.id === cible ? [e] : [])] });
+    const batiment = batimentsDe(etat).find((b) => b.emprises.includes(e.id));
+    if (batiment && batiment.emprises.length > 1) throw new Error('Cette maison est réunie à d’autres : sortez-la d’abord de leur bâtiment.');
+    const a = <T,>(secteur: SecteurTrace, liste: readonly T[], el?: T) => [...liste.filter((x) => x !== el), ...(secteur.id === cible && el ? [el] : [])];
+    const deplacee = (secteur: SecteurTrace) => avecBatiments({ ...secteur, emprises: a(secteur, secteur.emprises, e) }, a(secteur, secteur.batiments ?? [], batiment));
     const secteurs = etat.secteurs.flatMap((secteur): SecteurTrace[] => {
       if (secteur.id !== cible && !secteur.emprises.includes(e)) return [secteur];
       const suite = deplacee(secteur);
       return suite.emprises.length || suite.decors.length || suite.quais?.length || suite.pontons?.length ? [suite] : [];
     });
-    if (!etat.secteurs.some((secteur) => secteur.id === cible)) secteurs.push({ id: cible, emprises: [e], decors: [] });
+    if (!etat.secteurs.some((secteur) => secteur.id === cible)) secteurs.push(avecBatiments({ id: cible, emprises: [e], decors: [] }, batiment ? [batiment] : []));
     poser({ ...etat, secteurs });
   }
   function centreDeVis(e: Emprise): Point {
@@ -1429,9 +1479,13 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     while (pris.has(prefixe + n)) n++;
     return creerEmprise(prefixe + n, contour, repere, base);
   }
+  const pointsAuMoins = () => (mode === 'volee' ? 2 : 3);
   function terminer() {
-    if (points.length < 3) return;
-    if (mode === 'murs' || mode === 'rectangle') {
+    if (points.length < pointsAuMoins()) return;
+    if (estDInterieur(mode)) {
+      interieur.terminer(mode, points);
+      menu();
+    } else if (mode === 'murs' || mode === 'rectangle') {
       const e = nouvelleEmprise(points);
       reference = undefined;
       appliquer([...emprisesDe(etat), e], e.id, mode === 'rectangle' ? mode : 'choisir');
@@ -1487,7 +1541,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     menu();
     message('Référence choisie. Maintenez P pour une parallèle, R pour 90° ou D pour 45°.');
   }
-  function poserPoint() {
+  function poserPoint(visee?: string) {
     const { point: p, compatible } = construction();
     if (!p) return;
     if (mode === 'vis') {
@@ -1505,12 +1559,17 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (!suite) throw new Error(erreur);
       return remplacer(suite);
     }
+    if (mode === 'ouverture' || mode === 'reunir') {
+      interieur.cliquer(mode, p, visee);
+      return menu();
+    }
+    if (mode === 'volee' && points.length > 1 && distance(ecran(points[points.length - 1]), curseur!) < 12) return terminer();
     if (mode === 'tourelle' && points.length) return enregistrerTour(points[0], distance(points[0], p) * repere.metresPerTile);
     const plusCourt = Math.min(...points.slice(1).map((q, i) => distance(points[i], q))) * taille();
-    if (points.length >= 3 && compatible(points[0])
+    if (mode !== 'volee' && points.length >= 3 && compatible(points[0])
         && (distance(p, points[0]) < 1e-8 || distance(ecran(points[0]), curseur!) < Math.min(12, plusCourt / 2))) return terminer();
     if (points.length && distance(points[points.length - 1], p) * taille() < 1) throw new Error('Ce point se confond avec le précédent. Cliquez plus loin.');
-    if (mode === 'rectangle' && points.length === 2) {
+    if (auRectangle() && points.length === 2) {
       points.push({ ...xy(p), t: 0 }, { ...completerParallelogramme(points[0], points[1], p), t: 0 });
       try { return terminer(); } catch (e) { points.splice(2); throw e; }
     }
@@ -1527,6 +1586,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   function tenter(action: () => void) {
     try { action(); } catch (e) { signaler(e); }
   }
+  const viseePar = (ev: PointerEvent) => (ev.target as Element).closest<SVGGElement>('[data-batiment]')?.dataset.batiment;
   function commencer(ev: PointerEvent) {
     if (prise || (ev.button !== 0 && ev.button !== 1)) return;
     ev.preventDefault();
@@ -1537,8 +1597,11 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (ev.button === 1 || touches.has(' ')) prise = { type: 'plan', id, debut, centre };
     else if (ev.altKey) return prendreReference(brut);
     else if (mode === 'caler') prise = { type: 'image', id, debut, coins };
-    else if (mode !== 'choisir') return poserPoint();
-    else {
+    else if (mode !== 'choisir') return poserPoint(viseePar(ev));
+    else if (dedans()) {
+      const poignees = interieur.poignees(), i = poignees.findIndex((p) => distance(p, brut) * taille() < 9);
+      prise = i < 0 ? { type: 'plan', id, debut, centre, clic: { batiment: viseePar(ev) } } : { type: 'dedans', id, debut, rang: i, de: poignees[i] };
+    } else {
       const e = selection();
       const contour = e ? [...e.contour] : [];
       let i = contour.findIndex((p) => distance(p, brut) * taille() < 9);
@@ -1553,8 +1616,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         }
       }
       if (i < 0) {
-        const batiment = (ev.target as Element).closest<SVGGElement>('[data-batiment]')?.dataset.batiment;
-        prise = { type: 'plan', id, debut, centre, clic: { batiment } };
+        prise = { type: 'plan', id, debut, centre, clic: { batiment: viseePar(ev) } };
       } else {
         rang = i;
         prise = { type: 'sommet', id, debut, rang, contour };
@@ -1591,8 +1653,12 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const dernierPoint = actif;
     prise = undefined;
     plan.classList.remove('ae-glisse');
-    if (ev.type === 'pointerup' && action.type === 'plan' && action.clic) return choisir(action.clic.batiment);
+    if (ev.type === 'pointerup' && action.type === 'plan' && action.clic) {
+      if (dedans() && action.clic.batiment === etat.selection) interieur.ouvrirAu(versPlan(action.debut));
+      else return choisir(action.clic.batiment);
+    }
     menu();
+    if (ev.type === 'pointerup' && action.type === 'dedans' && dernierPoint && distance(action.debut, local(ev)) > 2) return interieur.tirer(action.rang, xy(dernierPoint));
     if (ev.type !== 'pointerup' || action.type !== 'sommet') return;
     const e = selection()!;
     const bouge = distance(action.debut, local(ev)) > 2;
@@ -1685,6 +1751,11 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     points.push({ ...dernier, t: 0 });
     try { terminer(); } catch (e) { points.pop(); throw e; }
   }
+  const interieur = monterLInterieur({
+    cadre, repere, catalogue: options.catalogue, trace: options.trace, formulaire: options.formulaire, dessins: dessinsDuFormulaire,
+    emprises: () => emprisesDe(etat), batiments: () => batimentsDe(etat), ecrire: ecrireLeBatiment, tenter,
+    rafraichir: () => basculer(estDInterieur(mode) && !interieur.actif() ? 'choisir' : mode),
+  });
   const accord = () => !(points.length || pans.length) || confirm('Abandonner le tracé en cours ?');
   function clic(action: string, fn: () => void) {
     bouton(action).addEventListener('click', () => tenter(fn));
@@ -1701,7 +1772,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   });
   clic('fermer', terminer);
   clic('rectangle', completerLesMurs);
-  brancherLesElements(conteneurDuFormulaire, (jeu) => tenter(() => jouerLeFormulaire(jeu)));
+  for (const part of [conteneurDuFormulaire, choixDeLEscalier]) brancherLesElements(part, (jeu) => tenter(() => jouerLeFormulaire(jeu)));
   listeDesAjouts.addEventListener('click', (ev) => {
     const ligne = ev.target instanceof Element ? ev.target.closest<HTMLElement>('[data-ajout]') : null;
     if (ligne) ouvrirLAjout(Number(ligne.dataset.ajout));

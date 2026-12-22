@@ -7,7 +7,7 @@
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { esc, plaque } from '../kit/kit';
 import { preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
-import { emprisesDe, type Etat } from './atelierEmprises';
+import { batimentsDe, emprisesDe, type Etat } from './atelierEmprises';
 import { racineDeLaPage } from './page';
 import { fondDuPlan, traceDeLaVille, type PlanDuReleve, type RepereTrace } from './documentEmprises';
 import { dossierDuReleve, lire, lireLaVille, ouvrirLaScene, proposerLesVues, type VillesServies } from './immersion';
@@ -87,7 +87,7 @@ async function monter(racine: HTMLElement, { trace: operations, formulaire, vill
       const cible = emprises.find((e) => e.id === courant.selection) ?? emprises[0];
       if (!cible) throw new Error('Tracez un bâtiment pour ouvrir l’aperçu 3D.');
       const scene = await ouvrirLaScene(cadre, { scenario, ville: base, releve, vue: '' }, 'aucune', false, signal, true,
-        { ville: donnees, emprises, repere, cible });
+        { ville: donnees, emprises, batiments: batimentsDe(courant), repere, cible });
       signal.throwIfAborted();
       Object.assign(globalThis, { immersion: scene.immersion });
       attente.remove();

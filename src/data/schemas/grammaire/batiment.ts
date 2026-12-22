@@ -4,6 +4,7 @@
  * ou le trajet d'une volée ; ce qu'il relie se déduit. Dérivation : `src/noyau/monde/batiment/plan.ts`.
  *
  * Le type d'un bâtiment est celui de sa première emprise (`style`), et son nom celui de son emprise quand elle est seule.
+ * Locaux, pièces et passages d'un bâtiment ne partagent aucun identifiant.
  * L'état en partie (porte ouverte ou fermée) n'est pas ici : la ville dit le départ.
  */
 import { z } from 'zod';
@@ -105,6 +106,11 @@ const formeDeBatiment = z.strictObject({
 });
 export const batimentSchema = nommerChamps(ouvrirPortees(formeDeBatiment.superRefine((b, ctx) => {
   if (b.label !== undefined && b.emprises.length === 1) ctx.addIssue({ code: 'custom', path: ['label'], message: 'Un bâtiment d’une seule emprise porte le nom de celle-ci.' });
+  const pris = new Set<string>();
+  for (const cle of ['locaux', 'pieces', 'passages'] as const) (b[cle] ?? []).forEach(({ id }, rang) => {
+    if (pris.has(id)) ctx.addIssue({ code: 'custom', path: [cle, rang, 'id'], message: `L’identifiant « ${id} » est déjà pris dans ce bâtiment.` });
+    pris.add(id);
+  });
 }), [LOCAUX, PIECES]), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
   label: { label: 'libellé', texte: { regime: 'designation' } },

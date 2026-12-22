@@ -16,8 +16,8 @@
 // L'id d'une emprise : la paire `= cle id=<id>`, sinon `cle` si elle commence par `lieu-`, sinon `<secteur>-<cle>`.
 // Garde de rejeu : les ids du lot sont comparés à la ville avant tout geste ; présents, le lot est refusé, ou, avec
 // `--remplacer`, leurs emprises sont supprimées dans la page avant de jouer le lot, qui les recrée depuis lui seul. Une
-// emprise présente qui porte des ajouts ou un portail refuse le lot, même avec `--remplacer`. En fin de lot, les
-// emprises du secteur du titre que le lot ne porte pas s'impriment, hors des ids libres de l'Atelier.
+// emprise présente qui porte des ajouts, un portail ou un intérieur refuse le lot, même avec `--remplacer`. En fin de
+// lot, les emprises du secteur du titre que le lot ne porte pas s'impriment, hors des ids libres de l'Atelier.
 //
 // Usage : node scripts/recette/pilote-atelier-des-villes.mjs --ville=<id> --depot=<racine> [--remplacer]
 //           [--mode=plan|grille|murs|examen --sortie=<dossier>] <lot.txt>
@@ -102,7 +102,7 @@ async function empriseDesIds(origine, id) {
   const r = await fetch(`${origine}/villes/${encodeURIComponent(id)}`);
   if (!r.ok) throw new Error(`lecture de la ville ${id} : ${r.status} ${await r.text()}`);
   const { ville } = await r.json();
-  return new Map(ville.secteurs.flatMap((s) => s.emprises.map((e) => [e.id, { secteur: s.id, emprise: e }])));
+  return new Map(ville.secteurs.flatMap((s) => s.emprises.map((e) => [e.id, { secteur: s.id, emprise: e, batiment: s.batiments?.find((b) => b.emprises.includes(e.id)) }])));
 }
 
 /** Les touches tenues pendant un clic de suffixe `m`. */
@@ -268,12 +268,12 @@ async function principal() {
     const ou = (t) => `${t.id} (secteur ${lues.get(t.id).secteur})`;
     if (presents.length && !o.remplacer)
       throw new RefusDuLot(`ids du lot déjà dans la ville, rien n'est écrit (--remplacer les retire) : ${presents.map(ou).join(', ')}`);
-    const ornees = presents.filter((t) => lues.get(t.id).emprise.ajouts?.length || lues.get(t.id).emprise.batisseur?.portailVers);
+    const ornees = presents.filter((t) => lues.get(t.id).emprise.ajouts?.length || lues.get(t.id).emprise.batisseur?.portailVers || lues.get(t.id).batiment);
     if (ornees.length) {
       const detail = (t) => {
-        const { ajouts = [], batisseur } = lues.get(t.id).emprise;
+        const { emprise: { ajouts = [], batisseur }, batiment } = lues.get(t.id);
         const parType = Object.entries(Object.groupBy(ajouts, (a) => a.type)).map(([type, l]) => `${l.length} ${type}`);
-        return `${ou(t)} : ${[...parType, ...(batisseur?.portailVers ? ['un portail'] : [])].join(', ')}`;
+        return `${ou(t)} : ${[...parType, ...(batisseur?.portailVers ? ['un portail'] : []), ...(batiment ? ['un intérieur'] : [])].join(', ')}`;
       };
       throw new RefusDuLot(`emprises présentes ornées depuis l'Atelier, que le lot ne recrée pas, rien n'est écrit : ${ornees.map(detail).join(' ; ')}`);
     }

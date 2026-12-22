@@ -1,6 +1,7 @@
 /** Ce qui cloche dans un bâtiment dont le plan se tient (`plan.ts`) : pièces qu'on n'atteint pas, logements traversés, sol sans pièce. MyEdO/game#7260 */
 import { aireOrientee, resteSansConvexes } from '../../../geometry/contour';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
+import { t } from '../../../i18n';
 import { espaceLibre } from './espaceLibre';
 import { convexesDe, entrePoints, type PlanDuBatiment, type Point } from './plan';
 
@@ -60,28 +61,29 @@ export function piecesAtteintes(plan: PlanDuBatiment, interdite: (piece: string)
 export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment): string[] {
   const pieces = b.pieces ?? [], dits: string[] = [];
   const nom = (id: string) => pieces.find((p) => p.id === id)?.label ?? id;
-  const lieu = (id: string) => `« ${nom(id)} » (${id})`;
-  if (!pieces.length) return (b.locaux ?? []).map((local) => `Le local « ${local.label} » n’a aucune pièce.`);
+  const lieu = (id: string) => ({ piece: nom(id), id });
+  const localVide = ({ label }: { label: string }) => t('bati.signalement.local-sans-piece', { local: label });
+  if (!pieces.length) return (b.locaux ?? []).map(localVide);
   const atteintes = piecesAtteintes(plan);
-  for (const p of pieces) if (!atteintes.has(p.id)) dits.push(`La pièce ${lieu(p.id)} ne s’atteint pas depuis la rue.`);
+  for (const p of pieces) if (!atteintes.has(p.id)) dits.push(t('bati.signalement.piece-isolee', lieu(p.id)));
   for (const local of b.locaux ?? []) {
     const siennes = pieces.filter((p) => p.local?.id === local.id);
-    if (!siennes.length) { dits.push(`Le local « ${local.label} » n’a aucune pièce.`); continue; }
+    if (!siennes.length) { dits.push(localVide(local)); continue; }
     const seul = piecesAtteintes(plan, (id) => { const q = pieces.find((p) => p.id === id); return !!q?.local && q.local.id !== local.id; });
     const traversee = siennes.filter((p) => atteintes.has(p.id) && !seul.has(p.id));
-    if (traversee.length) dits.push(`Le local « ${local.label} » ne s’atteint qu’en traversant celui d’un autre : ${traversee.map((p) => lieu(p.id)).join(', ')}.`);
+    if (traversee.length) dits.push(t('bati.signalement.local-traverse', { local: local.label, pieces: traversee.map((p) => t('bati.signalement.piece', lieu(p.id))).join(', ') }));
   }
-  if (b.locaux?.length) for (const p of pieces) if (!p.local && !p.commune) dits.push(`La pièce ${lieu(p.id)} n’est ni à un local, ni commune.`);
+  if (b.locaux?.length) for (const p of pieces) if (!p.local && !p.commune) dits.push(t('bati.signalement.piece-a-personne', lieu(p.id)));
   for (const c of plan.planchers) {
     if (!c.emprise) continue;
     if (!c.pieces.length) {
-      if (!c.comble) dits.push(`Le niveau ${c.niveau} de l’emprise « ${c.emprise} » n’a aucune pièce.`);
+      if (!c.comble) dits.push(t('bati.signalement.niveau-sans-piece', { niveau: c.niveau, emprise: c.emprise }));
       continue;
     }
     const couvert = c.pieces.flatMap((p) => convexesDe(p.contour));
     const reste = convexesDe(c.contour).flatMap((t) => resteSansConvexes(t.map(({ x, y }) => [x, y]), couvert))
       .reduce((s, r) => s + Math.abs(aireOrientee(r.map(([x, y]) => ({ x, y })))), 0);
-    if (reste > SOL_SANS_PIECE_M2) dits.push(`Au niveau ${c.niveau}, ${reste.toFixed(1).replace('.', ',')} m² de sol ne sont à aucune pièce.`);
+    if (reste > SOL_SANS_PIECE_M2) dits.push(t('bati.signalement.sol-sans-piece', { niveau: c.niveau, aire: reste.toFixed(1).replace('.', ',') }));
   }
   return dits;
 }

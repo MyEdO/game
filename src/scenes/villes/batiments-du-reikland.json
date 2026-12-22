@@ -1274,7 +1274,7 @@
       },
       {
        "type": "baie",
-       "id": "cuisine-1",
+       "id": "porte-cuisine-1",
        "niveau": 1,
        "x": 24.55,
        "z": 22.45,
@@ -1283,7 +1283,7 @@
       },
       {
        "type": "baie",
-       "id": "chambre-1",
+       "id": "porte-chambre-1",
        "niveau": 1,
        "x": 23.0,
        "z": 28.3,
@@ -1293,7 +1293,7 @@
       },
       {
        "type": "baie",
-       "id": "cuisine-2",
+       "id": "porte-cuisine-2",
        "niveau": 2,
        "x": 24.55,
        "z": 22.45,
@@ -1302,7 +1302,7 @@
       },
       {
        "type": "baie",
-       "id": "chambre-2",
+       "id": "porte-chambre-2",
        "niveau": 2,
        "x": 23.0,
        "z": 28.3,
@@ -1311,7 +1311,7 @@
       },
       {
        "type": "baie",
-       "id": "cuisine-3",
+       "id": "porte-cuisine-3",
        "niveau": 3,
        "x": 21.9,
        "z": 24.65,
@@ -1320,7 +1320,7 @@
       },
       {
        "type": "baie",
-       "id": "salon-3",
+       "id": "porte-salon-3",
        "niveau": 3,
        "x": 23.0,
        "z": 28.3,
