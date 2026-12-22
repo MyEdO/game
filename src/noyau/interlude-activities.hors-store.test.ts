@@ -82,6 +82,14 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(banc.getState().refus?.raison).toMatch(/ne peut pas entreprendre Revenus/);
   });
 
+  it('dépense par le groupe au-delà de ses Activités : refusée avec le compte, aucun budget touché (CRB 047 l.85)', () => {
+    const { interlude } = banc.getState();
+    const total = Object.values(interlude!.perHero).reduce((n, h) => n + h.left, 0);
+    expect(jouerLOpDIntermede(banc.getState, banc.setState, { op: 'activitesDuGroupe', n: total + 1 }, [hero().id]))
+      .toEqual([{ sorte: 'refus', raison: { motif: 'activitesDuGroupeManquantes', total, n: total + 1 } }]);
+    expect(banc.getState().interlude).toBe(interlude);
+  });
+
   it('dépense des Activités : N retirées en une écriture avec le patch, un budget insuffisant crie (LDB 23 l.5)', () => {
     const itl = banc.getState().interlude!;
     banc.setState({ interlude: { ...itl, perHero: { ...itl.perHero, [hero().id]: { ...st(), left: 2 } } } });

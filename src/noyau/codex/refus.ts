@@ -126,7 +126,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
-    case 'roleSansTitulaire': return { role: refLabel('crewRoles', r.role, undefined, cat) };
+    case 'roleSansTitulaire': case 'roleSansSolde': case 'aucunABord': return { role: refLabel('crewRoles', r.role, undefined, cat) };
     case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
     case 'sansNiveau': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
@@ -140,12 +140,20 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     }
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
+    case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
+    case 'bradageRefuse': case 'dumpRefused': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
+    case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
+    case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
+      return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };
+    case 'challengerAbsent': case 'adversaireAbsent': case 'equipeSansCoequipier': case 'coequipierHorsEquipe':
+      return { jeu: refLabel('tavernGames', r.jeu, undefined, cat) };
+    case 'coequipierSansProfil': return { jeu: refLabel('tavernGames', r.jeu, undefined, cat), profil: refLabel('creatures', r.profil, undefined, cat) };
     case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known };
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
-    case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
+    case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue': case 'jeuInconnu':
       return { id: r.id };
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };

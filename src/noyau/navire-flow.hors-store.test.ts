@@ -1902,9 +1902,9 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const raison = { motif: 'prixDesAlimentsRegionInconnue' };
     const achat = commande({ [PRESERVEE]: 1 });
     expect(devisDAvitaillement({ ...get(), ...avecLaPosition(get(), null) }, achat, 0).refus).toEqual({ motif: 'pasAQuai' });
-    expect(devisDAvitaillement(get(), achat, -1).refus).toBe(t('port.avitaillementVide'));
+    expect(devisDAvitaillement(get(), achat, -1).refus).toEqual({ motif: 'avitaillementVide' });
     expect(devisDAvitaillement(get(), commande({ [FRAIS]: 1 }), 0).refus)
-      .toBe(t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }));
+      .toEqual({ motif: 'vivreHorsVente', vivre: { id: FRAIS } });
     expect(devisDAvitaillement(get(), achat, 0).refus).toEqual(raison);
     expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(achat, 0))).toEqual({ journal: [], refus: raison });
     expect(cale()).toEqual(avant);
@@ -1931,7 +1931,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     ]);
     set({ journal: [] });
     const avant = cale();
-    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0))).toEqual({ journal: [], refus: t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }) });
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0))).toEqual({ journal: [], refus: { motif: 'vivreHorsVente', vivre: { id: FRAIS } } });
     expect(cale()).toEqual(avant);
   });
 
@@ -1962,7 +1962,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     escale(null);
     set({ journal: [] });
     avant = cale();
-    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0))).toEqual({ journal: [], refus: t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }) });
+    expect(ditParLeGeste(banc, () => get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0))).toEqual({ journal: [], refus: { motif: 'vivreHorsVente', vivre: { id: FRAIS } } });
     expect(cale()).toEqual(avant);
   });
 

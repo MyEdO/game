@@ -113,15 +113,15 @@ describe('table de taverne — `refusDeJouer` (NADJ 16 l.17)', () => {
     expect((get().sequence!.chargeUtile as { seats: unknown[] }).seats).toHaveLength(12);
   });
 
-  it('sans mise : le verdict et le geste disent le même texte', () => {
+  it('sans mise : le verdict et le geste rendent le même refus', () => {
     const [a] = heros(1);
     banc.setState({ party: [a] });
     const partie = alZahr({ stakeBrass: 0 });
-    const texte = `${a.label} ne pose aucune mise : aucune partie ne s’ouvre.`;
-    expect(refusDeJouer(get(), a.id, partie)).toBe(texte);
+    const refus = { motif: 'potSansMise', qui: a.label };
+    expect(refusDeJouer(get(), a.id, partie)).toEqual(refus);
     get().jouerALaTaverne(a.id, partie);
     expect(get().sequence).toBeNull();
-    expect(dernier()).toBe(texte);
+    expect(dernier()).toEqual(refus);
   });
 });
 

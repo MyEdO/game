@@ -44,6 +44,7 @@ import {
   sansMarchander,
   sansMarchandeur,
   type PrixAu,
+  type TermesDeBradage,
   type DecisionDuNegoce,
   type IssueConclue,
   type IssueDuNegoce,
@@ -61,7 +62,6 @@ import { navigationMaritime } from '../engine/seaNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { ajouterDeLEau, ajouterDesRations, navireVise } from './navireOps';
 import { applyVesselCrewLoss, effectifNominal, inscrireLesRecrues } from './shipCrew';
 import { t } from '../i18n';
@@ -189,7 +189,7 @@ function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, 
  *  `acheterAuPort` et de l'écran du port. PUR. */
 export type DevisDAchatEnPort = { enc: number; max: number; estimationGold: number; plancherGold: number; surcharge: boolean } & (
   | { refus: null; offre: PortOffer }
-  | { refus: RefusDuCanal; offre?: PortOffer }
+  | { refus: RaisonDuRefus; offre?: PortOffer }
 );
 
 export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: IdDePorteurDeCargaison, cargoId: string, enc?: number): DevisDAchatEnPort {
@@ -204,10 +204,10 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const consigne = offre?.marchandage?.pct;
   const plancherGold = termes?.prixGoldAu(consigne ?? -remiseMaximaleDeMarchandage(s.party, cat)) ?? 0;
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(consigne ?? 0) ?? 0, plancherGold, surcharge: want > libre, offre };
-  const refus: RefusDuCanal | null = !offre || !s.vessel ? t('port.offreAbsente')
-    : porteurId !== s.vessel.uid ? t('port.horsDuNavire') : want <= 0 ? { motif: 'calePleine' }
+  if (!offre) return { ...base, refus: { motif: 'offreRetiree' } };
+  const refus: RaisonDuRefus | null = porteurId !== s.vessel?.uid ? { motif: 'horsDuNavire' } : want <= 0 ? { motif: 'calePleine' }
     : termes?.refus?.raison ?? refusDuMontant(s, toMoney({ gold: plancherGold }));
-  return refus === null && offre ? { ...base, offre, refus } : { ...base, refus: refus ?? t('port.offreAbsente') };
+  return refus === null ? { ...base, offre, refus } : { ...base, refus };
 }
 
 /** Présence du navire de campagne à quai au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
@@ -532,7 +532,7 @@ export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const s = get();
   if (!s.port || !s.vessel) return;
   const cale = lotALaCale(s, lotId);
-  if (!cale) { refuserGeste(get, set, t('port.horsDuNavire')); return; }
+  if (!cale) { refuserGeste(get, set, { motif: 'horsDuNavire' }); return; }
   const refus = refusDeVenteAuPort(s, cale.lot.cargoId);
   if (refus) { refuserGeste(get, set, refus); return; }
   if (decharger(get, set, lotId)) return;
@@ -577,17 +577,17 @@ function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   return perdus ? faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -perdus }], cargoTotalEnc(cargo), { libelle: t('eff.sourcePerteAuDechargement') }) : [];
 }
 
-/** Refus de brader le lot `cargoId` au port ouvert : port qui ne rachète pas ce lot (`dumpingPricePct` nul,
+/** Termes et refus de bradage du lot `cargoId` au port ouvert : port qui ne rachète pas ce lot (`dumpingPricePct` nul,
  *  MDG 15 l.399) ; `null` sinon. Tombe dans `jeterAuPort`, lu par l'écran. */
-function termesDeBradageAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortState, cargoId: string) {
+function termesDeBradageAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortState, cargoId: string): TermesDeBradage {
   const cat = catalogueDu(s);
   const pct = dumpingPricePct(st.port, cargoId, cat);
   const local = prixDeCargaisonLocale(s, st.placeId, cargoId, cat);
   return { pct, facteur: local.facteur,
-    refus: pct == null ? t('port.dumpRefused', { label: findCargoById(cargoId, cat)?.label ?? cargoId }) : local.refus?.raison ?? null };
+    refus: pct == null ? { motif: 'dumpRefused', cargaison: { id: cargoId } } : local.refus?.raison ?? null };
 }
 
-export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): RefusDuCanal | null {
+export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): RaisonDuRefus | null {
   return s.port ? termesDeBradageAuPort(s, s.port, cargoId).refus : null;
 }
 
@@ -612,7 +612,7 @@ export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
 export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (!get().port || !get().vessel) return;
   const cale = lotALaCale(get(), lotId);
-  if (!cale) { refuserGeste(get, set, t('port.horsDuNavire')); return; }
+  if (!cale) { refuserGeste(get, set, { motif: 'horsDuNavire' }); return; }
   const termes = termesDeBradageAuPort(get(), cale.st, cale.lot.cargoId);
   if (termes.refus) { refuserGeste(get, set, termes.refus); return; }
   if (decharger(get, set, lotId)) return;
@@ -636,15 +636,15 @@ export function rolesRecrutables(cat: Catalogue = catalogueDuProcessus()): CrewR
 
 /** Refus d'embaucher au rôle `roleId` : `refusDuQuai` (`refusDeGesteAQuai`), ou rôle sans barème ; `null` sinon.
  *  Tombe dans `recruterLEquipage`, lu par l'écran d'escale. */
-export function refusDEmbauche(roleId: string, refusDuQuai: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusDEmbauche(roleId: string, refusDuQuai: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const role = entreeDe('crewRoles', roleId, cat);
-  return refusDuQuai ?? (role && soldeDuRole(role, cat) ? null : t('port.roleSansSolde', { role: role?.label ?? roleId }));
+  return refusDuQuai ?? (role && soldeDuRole(role, cat) ? null : { motif: 'roleSansSolde', role: { id: roleId } });
 }
 
 /** Refus de débarquer un membre du rôle `roleId` : `refusDuQuai` (`refusDeGesteAQuai`), ou aucun membre de ce rôle
  *  à bord ; `null` sinon. Tombe dans `renvoyerLEquipage`, lu par l'écran d'escale. */
-export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refusDuQuai: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
-  return refusDuQuai ?? (vessel?.crew?.some((h) => h.roleId === roleId && h.count > 0) ? null : t('port.aucunABord', { role: entreeDe('crewRoles', roleId, cat)?.label ?? roleId }));
+export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refusDuQuai: RaisonDuRefus | null): RaisonDuRefus | null {
+  return refusDuQuai ?? (vessel?.crew?.some((h) => h.roleId === roleId && h.count > 0) ? null : { motif: 'aucunABord', role: { id: roleId } });
 }
 
 /** RECRUTEMENT à quai (#228, escale-hub) : embauche `count` PNJ salariés au rôle `roleId` — fusionné
@@ -675,8 +675,7 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
  *  s'il tombe à 0). Aucune indemnité modélisée (le moteur ne débite qu'à la paie). Renvoie le journal. */
 export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
   const etat = get();
-  const cat = etat.catalogue;
-  const refus = refusDeDebarquement(etat.vessel, roleId, refusDeGesteAQuai(etat), cat);
+  const refus = refusDeDebarquement(etat.vessel, roleId, refusDeGesteAQuai(etat));
   if (refus) { refuserGeste(get, set, refus); return []; }
   const vessel = garanti(get().vessel, 'vessel', 'navire du débarquement');
   const inscrits = (vessel.crew ?? []).reduce((n, h) => n + (h.roleId === roleId ? h.count : 0), 0);
@@ -720,10 +719,10 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   const total = fromBrass(demandes.reduce((sum, { n, brass }) => sum + n * (brass ?? 0), 0) + tonneaux * toBrass(tonneau));
   const refusAliments = demandes.some(({ n, brass }) => n > 0 && (brass ?? 0) > 0) ? refusDuPrixDesAliments(s) : null;
   const refus = refusDeGesteAQuai(s) ?? (!vessel ? { motif: 'sansNavire' }
-    : [tonneaux, ...demandes.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux === 0 ? t('port.avitaillementVide')
-    : horsVente !== undefined ? t('port.vivreHorsVente', { vivre: refLabel('trappings', { id: horsVente }, undefined, cat) })
+    : [tonneaux, ...demandes.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux === 0 ? { motif: 'avitaillementVide' }
+    : horsVente !== undefined ? { motif: 'vivreHorsVente', vivre: { id: horsVente } }
     : rations > 0 && vessel.provisions == null ? t('port.vivresSansSuivi')
-    : tonneaux > 0 && vessel.waterLitres == null ? t('port.eauSansSuivi')
+    : tonneaux > 0 && vessel.waterLitres == null ? { motif: 'eauSansSuivi' }
     : refusAliments ?? refusDuMontant(s, total));
   return { vivres, tonneau, total, refus };
 }

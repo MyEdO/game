@@ -159,7 +159,6 @@ import {
   type EntreeDuJournal,
   type JalonDeFlux,
   type RaisonDuRefus,
-  type RefusDuCanal,
 } from '../engine/journal';
 
 /**
@@ -447,13 +446,13 @@ interface PartiePrete {
 /** Pourquoi le vis-à-vis de genre `kind` n'est pas offert pour `gameId` au challenger : un jeu d'ÉQUIPE
  *  oppose la salle au groupe entier, aucun compagnon d'en face, aucun PNJ de la scène qui joue ; `null` s'il
  *  l'est. Lu par `preparerLaPartie` et par le choix d'adversaire de la modale. Un PNJ `designe` (le geste)
- *  se juge à sa présence dans la scène (`tavern.adversaireAbsent`), pas aux offres de la salle. */
-export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, kind: TavernOpponent['kind'], designe?: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+ *  se juge à sa présence dans la scène (`adversaireAbsent`), pas aux offres de la salle. */
+export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, kind: TavernOpponent['kind'], designe?: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (kind === 'profil') return null;
-  if (findTavernGameById(gameId, cat)?.team) return t('tavern.equipeContreLaSalle');
-  if (kind === 'heros') return s.party.some((h) => !h.dead && h.id !== challengerId) ? null : t('tavern.aucunCompagnon');
+  if (findTavernGameById(gameId, cat)?.team) return { motif: 'equipeContreLaSalle' };
+  if (kind === 'heros') return s.party.some((h) => !h.dead && h.id !== challengerId) ? null : { motif: 'aucunCompagnon' };
   if (designe !== undefined) return null;
-  return tavernNpcOffers(s.scene, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat).length ? null : t('tavern.personneDansLaSalle');
+  return tavernNpcOffers(s.scene, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat).length ? null : { motif: 'personneDansLaSalle' };
 }
 
 /**
@@ -461,14 +460,14 @@ export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, k
  * d'équipe, genre de vis-à-vis non offert (`refusDAdversaire`), vis-à-vis absent, profil de coéquipier inconnu, mise absente d'un jeu de pot. SOURCE
  * UNIQUE de `refusDeJouer` et de `jouerALaTaverne`.
  */
-function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue): PartiePrete | { refus: RefusDuCanal } {
+function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue): PartiePrete | { refus: RaisonDuRefus } {
   // RÉ-ENTRÉE REFUSÉE : `startSequence` ÉCRASE `state.sequence` — une partie en cours disparaîtrait
   // sans verdict, sa mise engagée perdue.
-  if (s.sequence) return { refus: t('tavern.dejaEnCours') };
+  if (s.sequence) return { refus: { motif: 'partieDejaEnCours' } };
   const game = findTavernGameById(opts.gameId, cat);
-  if (!game) return { refus: t('tavern.jeuInconnu', { id: opts.gameId }) };
+  if (!game) return { refus: { motif: 'jeuInconnu', id: opts.gameId } };
   const challenger = s.party.find((h) => h.id === heroId);
-  if (!challenger) return { refus: t('tavern.challengerAbsent', { jeu: game.label }) };
+  if (!challenger) return { refus: { motif: 'challengerAbsent', jeu: { id: game.id } } };
   const opp = opts.opponent;
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
@@ -476,24 +475,24 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
     : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id)
       : pnjAuProfil(opp.id, HABITUE, cat);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
-    return { refus: t(game.team ? 'tavern.equipeSansCoequipier' : 'tavern.coequipierHorsEquipe', { jeu: game.label }) };
+    return { refus: { motif: game.team ? 'equipeSansCoequipier' : 'coequipierHorsEquipe', jeu: { id: game.id } } };
   }
   const allie = opts.allyProfil === undefined ? undefined : pnjAuProfil(opts.allyProfil, HABITUE, cat);
-  if (!opponentActor) return { refus: t('tavern.adversaireAbsent', { jeu: game.label }) };
+  if (!opponentActor) return { refus: { motif: 'adversaireAbsent', jeu: { id: game.id } } };
   if (!peutTenter(opponentActor, undefined, cat)) return { refus: refusNePeutTenter(opponentActor, { action: dataLabel(game.label) }) };
-  if (opts.allyProfil !== undefined && !allie) return { refus: t('tavern.coequipierSansProfil', { jeu: game.label, profil: opts.allyProfil }) };
+  if (opts.allyProfil !== undefined && !allie) return { refus: { motif: 'coequipierSansProfil', jeu: { id: game.id }, profil: { id: opts.allyProfil } } };
   // MISE : celle d'un jeu de POT (« chaque joueur ajoute une mise égale au pot », l.17), qui sort de la
   // bourse du CHALLENGER (il paie s'il perd, encaisse s'il gagne) : plafonnée à SA bourse.
   const wantStake = game.pot ? Math.max(0, Math.floor(opts.stakeBrass ?? 0)) : 0;
   const stakeBrass = Math.min(wantStake, toBrass(bourseOf(challenger)));
   // « on ne mise que ce qu'on a » (arbitrage en tête du bloc AL-ZAHR).
-  if (game.pot && stakeBrass <= 0) return { refus: t('tavern.potSansMise', { who: nomDe(challenger) }) };
+  if (game.pot && stakeBrass <= 0) return { refus: { motif: 'potSansMise', qui: nomDe(challenger) } };
   return { game, challenger, opponentActor, allie, stakeBrass };
 }
 
 /** Pourquoi la partie réglée par `opts`, que défie `heroId`, ne s'ouvre pas, ou `null` — verdict UNIQUE de `jouerALaTaverne`
  *  et de la modale (`preparerLaPartie`). */
-export function refusDeJouer(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusDeJouer(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const p = preparerLaPartie(s, heroId, opts, cat);
   return 'refus' in p ? p.refus : null;
 }
@@ -2852,7 +2851,7 @@ export const TABLES = {
         const p = seq.chargeUtile;
         const abandon = { label: t('tavern.abandon'), title: t('tavern.abandonTitre'), issue: TAVERN_ABANDON };
         // NADJ 16 l.17
-        if (p.pot !== undefined && p.target != null) return { ...abandon, refus: t('tavern.abandonEntreDeuxManches') };
+        if (p.pot !== undefined && p.target != null) return { ...abandon, refus: { motif: 'abandonEntreDeuxManches' } };
         if (p.combined?.echeances?.length || (seq.parametres.combined && manche.entamee)) {
           return { ...abandon, refus: t('seq.abandonEntreDeuxTests') };
         }

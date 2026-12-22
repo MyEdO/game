@@ -41,7 +41,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
         id, nom: label, inscrits: (vessel.crew ?? []).filter((c) => c.roleId === id).reduce((n, c) => n + c.count, 0),
         prix: fromBrass(weeklyCrewWageBrass([{ roleId: id, count: 1 }], cat)),
         embaucher: refusDEmbauche(id, refus, cat) ?? (places ? null : t('eff.equipageComplet')),
-        debarquer: refusDeDebarquement(vessel, id, refus, cat),
+        debarquer: refusDeDebarquement(vessel, id, refus),
       })),
     },
     avitaillement: {

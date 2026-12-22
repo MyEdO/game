@@ -163,7 +163,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 20), 'aucun porteur à désigner').toBe(t('choix.refus.valeur'));
     get().fenetreChoisir('marcheDeTerre', 'acheter', true);
     expect(partyMoneyTotal(get).gold).toBe(before);
-    expect(get().refus?.raison).toMatch(/Aucune bête de somme ni véhicule/);
+    expect(get().refus?.raison).toEqual({ motif: 'sansPorteur' });
   });
 
   it('la vente de cargaison trouve un acheteur et crédite la bourse (Demande = Taille×10 +30 Commerce)', () => {

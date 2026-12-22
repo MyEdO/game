@@ -19,7 +19,6 @@ import { boutonsDuVerbe, choixOuFormulaire } from '../hote/ecran.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { CargoLot } from '../engine/cargo';
-import { t } from '../i18n';
 import { acheterAuMarche } from './cargaison.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -67,10 +66,10 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
     try {
       const cargoId = offre(partie, minCargoEnc());
       const devis = devisDAchatDeCargaison(partie.etat(), 'convoi', cargoId, minCargoEnc() - 1);
-      expect(devis.refus).toEqual({ motif: 'lot-minimal', min: minCargoEnc() });
+      expect(devis.refus).toEqual({ motif: 'lotMinimal', min: minCargoEnc() });
       acheter(partie, 'convoi', cargoId, minCargoEnc() - 1);
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
-      expect(refusDit(partie)).toBe(t('lm.lotMinimal', { min: minCargoEnc() }));
+      expect(refusDit(partie)).toEqual({ motif: 'lotMinimal', min: minCargoEnc() });
     } finally {
       partie.fermer();
     }
@@ -93,7 +92,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
     const partie = ouvrir(false);
     try {
       const cargoId = offre(partie, minCargoEnc());
-      expect(devisDAchatDeCargaison(partie.etat(), 'convoi', cargoId, minCargoEnc()).refus).toEqual({ motif: 'sans-porteur' });
+      expect(devisDAchatDeCargaison(partie.etat(), 'convoi', cargoId, minCargoEnc()).refus).toEqual({ motif: 'sansPorteur' });
     } finally {
       partie.fermer();
     }
@@ -125,8 +124,9 @@ describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleu
       acheter(partie, 'convoi', 'metal', 10);
       expect(fenetres()).toEqual(avant);
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([]);
-      expect(refusDit(partie)).toBe(t('cargo.bourseSousPlancher', { plancher: '88 CO' }));
-      expect(devisDAchatDeCargaison(partie.etat(), 'convoi', 'metal', 10)).toMatchObject({ estimationGold: 110, plancherGold: 88, refus: { motif: 'bourse', plancher: 88 } });
+      const refus = { motif: 'bourseSousPlancher', plancher: { gold: 88, silver: 0, brass: 0 } };
+      expect(refusDit(partie)).toEqual(refus);
+      expect(devisDAchatDeCargaison(partie.etat(), 'convoi', 'metal', 10)).toMatchObject({ estimationGold: 110, plancherGold: 88, refus });
     } finally {
       partie.fermer();
     }
@@ -165,7 +165,7 @@ describe('#3059 — bradage à la halle : refusé hors d’un Lieu ayant le Comm
       partie.envoyer({ type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', 'lot-2'] });
       expect(carrierById(partie.etat(), 'convoi')!.cargo).toEqual([lot]);
       expect(bourseOf(partie.etat().party[0])).toEqual(bourse);
-      expect(refusDit(partie)).toBe('Métal : ce lieu ne brade pas les cargaisons (pas de Commerce en Produits).');
+      expect(refusDit(partie)).toEqual({ motif: 'bradageRefuse', cargaison: { id: 'metal' } });
     } finally {
       partie.fermer();
     }

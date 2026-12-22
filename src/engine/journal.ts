@@ -285,7 +285,7 @@ type RefusPourLAuteur =
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
-      | 'pretireInconnu'; id: string }
+      | 'pretireInconnu' | 'jeuInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string };
 /** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` : le sujet nommé du
@@ -442,7 +442,26 @@ export type RaisonDuRefus =
   | { motif: 'rienATraiter'; acte: HealMode }
   | { motif: 'verrouParActe' | 'verrouJusquALaFinDeLaRencontre'; acte: ConditionUnlock }
   | { motif: 'verrouDeLEtat'; etat: { id: string } }
-  | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget };
+  | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget }
+  | { motif: 'horsDeLaHalle' | 'rienAAcheter' | 'sansPorteur' | 'horsDuNavire' | 'avitaillementVide' | 'eauSansSuivi' }
+  | { motif: 'pasDuVin' | 'vinEvalue'; offre: NomDeDonnee }
+  | { motif: 'lotMinimal'; min: number }
+  | { motif: 'bourseSousPlancher'; plancher: Money }
+  | { motif: 'bradageRefuse' | 'dumpRefused'; cargaison: { id: string } }
+  | { motif: 'roleSansSolde' | 'aucunABord'; role: { id: string } }
+  | { motif: 'vivreHorsVente'; vivre: { id: string } }
+  | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
+      | 'entretienVoileSansEquipage' | 'testDeReparationManque' }
+  | { motif: 'entretienSansPieces' | 'entretienSansMateriaux' | 'sansPiecesDetachees'; enc: number }
+  | { motif: 'activitesDuGroupeManquantes'; total: number; n: number }
+  | { motif: 'aucunNavireEnEtat' | 'immobile' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche'
+      | 'reparationEnCours' | 'upgradeNotFound' | 'paieHorsBourse' }
+  | { motif: 'caleSurchargee'; pct: number }
+  | { motif: 'upgradeIsTrait' | 'upgradeNoPrice' | 'upgradeEmbedded' | 'upgradeNeedsShipyard'; amelioration: { id: string } }
+  | { motif: 'partieDejaEnCours' | 'equipeContreLaSalle' | 'aucunCompagnon' | 'personneDansLaSalle' | 'abandonEntreDeuxManches' }
+  | { motif: 'challengerAbsent' | 'adversaireAbsent' | 'equipeSansCoequipier' | 'coequipierHorsEquipe'; jeu: { id: string } }
+  | { motif: 'coequipierSansProfil'; jeu: { id: string }; profil: { id: string } }
+  | { motif: 'potSansMise'; qui: NomDeDonnee };
 /** Un refus : sa raison typée, ou sa phrase. #6853 */
 export type RefusDuCanal = RaisonDuRefus | string;
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
@@ -702,6 +721,8 @@ export type GesteJoue =
   | { verbe: 'entonner'; chanson: CodexTarget }
   /** `obstacle` : `{ category: 'riverPerils', id }`. */
   | { verbe: 'deblayer'; obstacle: CodexTarget }
+  /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
+  | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
   | { verbe: 'annoncerLeNombre'; nombre: number }
   | { verbe: 'viserLaRangee'; rangee: PlayerText }

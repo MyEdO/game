@@ -10,7 +10,7 @@ import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { actorStatus } from '../engine/social';
@@ -254,11 +254,11 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
 
 /** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis
  *  celles des autres participants dans leur ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
-function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): string[] {
+function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): (string | EntreeDuJournal)[] {
   const perHero = get().interlude?.perHero ?? {};
   const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))];
   const total = ordre.reduce((k, id) => k + activitesNettes(get(), id), 0);
-  if (total < n) return [t('if.activitesDuGroupeManquent', { n, total })];
+  if (total < n) return [entreeDeRefus({ motif: 'activitesDuGroupeManquantes', total, n })];
   let reste = n;
   for (const id of ordre) {
     const k = Math.min(reste, activitesNettes(get(), id));
