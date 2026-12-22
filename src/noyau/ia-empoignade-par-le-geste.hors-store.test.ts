@@ -153,7 +153,7 @@ describe('une prise se résout une fois par tour, par l’une ou l’autre porte
     expect([g().battle!.acted, areGrappling(vif(H), vif(E))], 'l’Action reste, toujours Empoignés').toEqual([false, true]);
     expect(offres(H)).not.toContain('grapple');
     g().ouvrirLEmpoignade(E.id);
-    expect([g().pendingCascade, g().refus?.texte]).toEqual([null, t('agate.grappleResolved')]);
+    expect([g().pendingCascade, g().refus?.raison]).toEqual([null, t('agate.grappleResolved')]);
   });
 
   it('résolue par l’Action, la gratuite du Tentacule ne la rouvre ni au Test ni au bris', () => {
@@ -166,7 +166,7 @@ describe('une prise se résout une fois par tour, par l’une ou l’autre porte
     expect([g().battle!.acted, areGrappling(vif(H), vif(E))], 'Action prise, toujours Empoignés').toEqual([true, true]);
     expect(offres(H)).not.toContain(OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
     g().ouvrirLEmpoignade(E.id, 'tentacules');
-    expect([g().pendingCascade, g().refus?.texte]).toEqual([null, t('agate.grappleResolved')]);
+    expect([g().pendingCascade, g().refus?.raison]).toEqual([null, t('agate.grappleResolved')]);
   });
 
   it('l’Action dépensée ailleurs, la prise du Tentacule garde son Test et son bris', () => {

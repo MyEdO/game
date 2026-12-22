@@ -150,7 +150,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.texte]).toEqual([[], refusAuSiegeDuMonde(banc.getState())]);
+    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], refusAuSiegeDuMonde(banc.getState())]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 
@@ -158,11 +158,11 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [heros('Vétéran', 1601, 3, { gold: 2, silver: 0, brass: 0 })], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
     banc.actions.ouvrirLInterlude(2);
     expect(banc.getState().interlude?.phase, 'témoin : le tirage est ouvert').toBe('tirage');
-    expect(refusDeLaValidationNommee(banc.getState(), 'interlude')).toBe('L’interlude ne se clôt pas tant que les Événements de la période ne sont pas tirés.');
+    expect(refusDeLaValidationNommee(banc.getState(), 'interlude')).toEqual({ motif: 'jetFerme', fermeture: 'evenementsATirer' });
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.texte]).toEqual([[], 'L’interlude ne se clôt pas tant que les Événements de la période ne sont pas tirés.']);
+    expect([banc.getState().journal.map((e) => texteDe(e)).slice(journal), banc.getState().refus?.raison]).toEqual([[], { motif: 'jetFerme', fermeture: 'evenementsATirer' }]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 

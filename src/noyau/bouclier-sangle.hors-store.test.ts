@@ -6,8 +6,6 @@ import { HAST_FX, QUALITE_SANGLE_FX, SHIELD_FX } from '../engine/bouclierDuCrb.t
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, mainLibrePour, recomputeLoadout } from '../engine/items';
-import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { emptyScene } from './monde/scene';
 import { runEnemyAI } from './combatFlow';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -62,7 +60,7 @@ describe('Bouclier sanglé et panoplies (CRB 087 l.38)', () => {
     expect(gestes().porter?.refus).toBeNull();
     getState().equiperLObjet(bouclier.uid, true);
     expect([gestes().porter?.porte, gestes().mains?.secondaire.tenue, paDuBouclier(lu(), CAT_5E)]).toEqual([true, false, 2]);
-    expect(gesteDeLaPanoplie(getState(), 'h', 'longue')?.refus).toBe(t('refus.sangleIncompatible'));
+    expect(gesteDeLaPanoplie(getState(), 'h', 'longue')?.refus).toEqual({ motif: 'sangleIncompatible' });
     getState().prendreLaPanoplie('h', 'longue');
     getState().supprimerLaPanoplie('h', 'libre');
     expect(lu().activeLoadoutId).toBe('libre');
@@ -72,7 +70,7 @@ describe('Bouclier sanglé et panoplies (CRB 087 l.38)', () => {
     getState().equiperLObjet(bouclier.uid, false);
     getState().prendreLaPanoplie('h', 'longue');
     expect(lu().activeLoadoutId).toBe('longue');
-    expect(gestes().porter?.refus).toBe(humanizeRefus({ motif: 'sangleIncompatible' }));
+    expect(gestes().porter?.refus).toEqual({ motif: 'sangleIncompatible' });
     getState().equiperLObjet(bouclier.uid, true);
     expect(gestes().porter?.porte).toBe(false);
   });
@@ -83,7 +81,7 @@ describe('Bouclier sanglé et panoplies (CRB 087 l.38)', () => {
     expect([mainLibrePour(lu(), longue, CAT_5E), mainLibrePour(lu(), hast, CAT_5E)]).toEqual([undefined, 'main']);
     const lame = lu().items!.find((i) => i.uid === longue.uid)!;
     lame.inside = 'sac';
-    expect(gestesDeLObjet(getState(), 'h', longue.uid)?.mains?.main.refus).toBe(humanizeRefus({ motif: 'sangleIncompatible' }));
+    expect(gestesDeLObjet(getState(), 'h', longue.uid)?.mains?.main.refus).toEqual({ motif: 'sangleIncompatible' });
     getState().garnirLaPanoplie('h', 'libre', 'main', longue.uid);
     expect(lu().items!.find((i) => i.uid === longue.uid)?.inside).toBe('sac');
   });

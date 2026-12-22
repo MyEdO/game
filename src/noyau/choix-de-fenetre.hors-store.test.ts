@@ -14,7 +14,6 @@ import { siegeDe } from './sieges';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { t } from '../i18n';
-import { libelleDeLaFermeture } from './codex/refus';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
@@ -42,13 +41,13 @@ describe('fenetreChoisir', () => {
   it('un choix que la fenêtre ne déclare pas, une fenêtre fermée, une valeur que l’état n’ouvre pas : refusés et dits', () => {
     const banc = ouvrirLeBanc();
     banc.getState().fenetreChoisir(...(['cascade', 'abandon', true] as unknown as ArgumentsDuChoix));
-    expect(banc.getState().refus?.texte).toBe(t('choix.refus.inconnu'));
+    expect(banc.getState().refus?.raison).toBe(t('choix.refus.inconnu'));
     banc.getState().fenetreChoisir('renier', 'renier', true);
-    expect(banc.getState().refus?.texte).toBe(t('choix.refus.fermee'));
+    expect(banc.getState().refus?.raison).toBe(t('choix.refus.fermee'));
     const { a } = hoteEtUnInvite(banc);
     banc.setState({ pendingFateSave: { heroId: a, source: 'slow', cause: { genre: 'agonie' } } as never });
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
-    expect(banc.getState().refus?.texte, 'une mort lente ne s’évite pas (LDB 17 l.31)').toBe(t('choix.refus.valeur'));
+    expect(banc.getState().refus?.raison, 'une mort lente ne s’évite pas (LDB 17 l.31)').toBe(t('choix.refus.valeur'));
     expect(banc.getState().pendingFateSave, 'la fenêtre reste ouverte').not.toBeNull();
     expect(intentAllowedFor(banc.getState(), 0, 'fenetreChoisir', ['destin', 'inconnu', 'eviter']), 'axe inconnu : aucun siège').toBe(false);
   });
@@ -62,7 +61,7 @@ describe('fenetreChoisir', () => {
     banc.setState({ ...ouverte, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } } as never);
     const avant = banc.getState();
     banc.getState().fenetreChoisir(...args);
-    expect(banc.getState().refus?.texte, 'refusé dans l’état d’un invité joueur').toBe(refusAuSiegeDuMonde(banc.getState()));
+    expect(banc.getState().refus?.raison, 'refusé dans l’état d’un invité joueur').toEqual(refusAuSiegeDuMonde(banc.getState()));
     fenetreIntacte(avant);
 
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0 } });
@@ -72,7 +71,7 @@ describe('fenetreChoisir', () => {
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', args)), 'MJ invité : son siège').toEqual([1]);
     const chezLHote = banc.getState();
     banc.getState().fenetreChoisir(...args);
-    expect(banc.getState().refus?.texte, 'refusé dans l’état de l’hôte, qui ne tient plus le monde').toBe(t('refus.decideParUnAutreSiege', { siege: 'Invité' }));
+    expect(banc.getState().refus?.raison, 'refusé dans l’état de l’hôte, qui ne tient plus le monde').toEqual({ motif: 'decideParUnAutreSiege', siege: 'Invité' });
     fenetreIntacte(chezLHote);
   });
 
@@ -123,7 +122,7 @@ describe('fenetreChoisir', () => {
     hoteEtUnInvite(banc);
     banc.setState({ pendingDesignationHeros: { etat: 'sosie', suite: [] } } as never);
     banc.getState().fenetreFermer('designationHeros');
-    expect(banc.getState().refus?.texte).toBe(libelleDeLaFermeture('herosADesigner'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'herosADesigner' });
     expect(banc.getState().pendingDesignationHeros, 'la désignation reste ouverte').not.toBeNull();
   });
 
@@ -146,9 +145,9 @@ describe('fenetreChoisir', () => {
       expect([0, 1].filter((x) => intentAllowedFor(s, x, 'fenetreChoisir', ['activitesEnMer', 'activite', 'cartographie', a])), 'le héros de l’hôte').toEqual([0]);
       expect([0, 1].filter((x) => intentAllowedFor(s, x, 'fenetreChoisir', ['activitesEnMer', 'activite', null, b])), 'le héros de l’invité').toEqual([1]);
       banc.getState().fenetreChoisir('activitesEnMer', 'activite', null, b);
-      expect(banc.getState().refus?.texte, 'l’hôte ne choisit pas pour le héros de l’invité').toBe(t('choix.refus.autreSiege'));
+      expect(banc.getState().refus?.raison, 'l’hôte ne choisit pas pour le héros de l’invité').toBe(t('choix.refus.autreSiege'));
       banc.getState().fenetreChoisir('activitesEnMer', 'activite', 'cartographie');
-      expect(banc.getState().refus?.texte, 'un choix de rangée sans héros').toBe(t('choix.refus.rangee'));
+      expect(banc.getState().refus?.raison, 'un choix de rangée sans héros').toBe(t('choix.refus.rangee'));
       banc.getState().fenetreChoisir('activitesEnMer', 'activite', 'cartographie', a);
       expect(banc.getState().pendingSeaActivities?.picks[a]).toEqual({ activityId: 'cartographie' });
     });
@@ -157,16 +156,16 @@ describe('fenetreChoisir', () => {
       const banc = ouvrirLeBanc();
       const { a } = semaine(banc);
       banc.getState().fenetreChoisir('activitesEnMer', 'cacher', 1, a);
-      expect(banc.getState().refus?.texte, 'aucune planque sans Cartographie').toBe(t('choix.refus.valeur'));
+      expect(banc.getState().refus?.raison, 'aucune planque sans Cartographie').toBe(t('choix.refus.valeur'));
       banc.getState().fenetreChoisir('activitesEnMer', 'activite', 'cartographie', a);
       banc.getState().fenetreChoisir('activitesEnMer', 'cacher', 6, a);
-      expect(banc.getState().refus?.texte, 'la planque passe la bourse du cartographe (5 CO)').toBe(t('choix.refus.bornes'));
+      expect(banc.getState().refus?.raison, 'la planque passe la bourse du cartographe (5 CO)').toBe(t('choix.refus.bornes'));
       banc.getState().fenetreChoisir('activitesEnMer', 'cacher', 5, a);
       expect(banc.getState().pendingSeaActivities?.picks[a]).toEqual({ activityId: 'cartographie', stashGold: 5 });
       banc.getState().fenetreChoisir('activitesEnMer', 'activite', 'commerce-opportunite', a);
       expect(banc.getState().pendingSeaActivities?.picks[a], 'une autre Activité efface la planque').toEqual({ activityId: 'commerce-opportunite' });
       banc.getState().fenetreChoisir('activitesEnMer', 'investir', 11, a);
-      expect(banc.getState().refus?.texte, 'la mise passe la bourse du groupe (2 × 5 CO)').toBe(t('choix.refus.bornes'));
+      expect(banc.getState().refus?.raison, 'la mise passe la bourse du groupe (2 × 5 CO)').toBe(t('choix.refus.bornes'));
       banc.getState().fenetreChoisir('activitesEnMer', 'investir', 10, a);
       expect(banc.getState().pendingSeaActivities?.picks[a]).toEqual({ activityId: 'commerce-opportunite', investGold: 10 });
     });
@@ -179,10 +178,10 @@ describe('fenetreChoisir', () => {
       banc.getState().fenetreChoisir('activitesEnMer', 'cacher', 4, a);
       banc.getState().fenetreChoisir('activitesEnMer', 'activite', 'commerce-opportunite', b);
       banc.getState().fenetreChoisir('activitesEnMer', 'investir', 7, b);
-      expect(banc.getState().refus?.texte, 'la mise passe ce que la planque laisse des 2 × 5 CO').toBe(t('choix.refus.bornes'));
+      expect(banc.getState().refus?.raison, 'la mise passe ce que la planque laisse des 2 × 5 CO').toBe(t('choix.refus.bornes'));
       banc.getState().fenetreChoisir('activitesEnMer', 'investir', 6, b);
       banc.getState().fenetreChoisir('activitesEnMer', 'cacher', 5, a);
-      expect(banc.getState().refus?.texte, 'la planque passe ce que la mise laisse').toBe(t('choix.refus.bornes'));
+      expect(banc.getState().refus?.raison, 'la planque passe ce que la mise laisse').toBe(t('choix.refus.bornes'));
       expect(banc.getState().pendingSeaActivities?.picks).toEqual({ [a]: { activityId: 'cartographie', stashGold: 4 }, [b]: { activityId: 'commerce-opportunite', investGold: 6 } });
     });
 
@@ -191,7 +190,7 @@ describe('fenetreChoisir', () => {
       const { a } = semaine(banc);
       const ferme = () => {
         banc.getState().fenetreValider('activitesEnMer');
-        expect(banc.getState().refus?.texte).toBe(libelleDeLaFermeture('choixAReprendre'));
+        expect(banc.getState().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'choixAReprendre' });
         expect(banc.getState().pendingSeaActivities?.opportunityQueue, 'rien ne se résout').toBeUndefined();
       };
       const heros = () => banc.getState().party.find((h) => h.id === a)!;
@@ -217,7 +216,7 @@ describe('fenetreChoisir', () => {
       expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreValider', ['activitesEnMer']))).toEqual([0]);
       banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
       banc.getState().fenetreValider('activitesEnMer');
-      expect(banc.getState().refus?.texte).toBe(refusAuSiegeDuMonde(banc.getState()));
+      expect(banc.getState().refus?.raison).toEqual(refusAuSiegeDuMonde(banc.getState()));
       expect(banc.getState().pendingSeaActivities, 'la semaine reste ouverte').not.toBeNull();
     });
   });
@@ -246,7 +245,7 @@ describe('fenetreChoisir', () => {
       expect(admis(banc, ['victoire', 'ligne', 'L0', a]), 'le héros de l’hôte').toEqual([0]);
       expect(admis(banc, ['victoire', 'ligne', 'L0', b]), 'le héros de l’invité').toEqual([1]);
       banc.getState().fenetreChoisir('victoire', 'ligne', 'L0', b);
-      expect(banc.getState().refus?.texte).toBe(t('choix.refus.autreSiege'));
+      expect(banc.getState().refus?.raison).toBe(t('choix.refus.autreSiege'));
       banc.getState().fenetreChoisir('victoire', 'ligne', 'L0', a);
       expect(banc.getState().pendingVictory?.destinataires, 'la ligne est destinée au héros de l’hôte').toEqual({ L0: a });
     });
@@ -266,7 +265,7 @@ describe('fenetreChoisir', () => {
       banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
       for (const args of duMonde) {
         banc.getState().fenetreChoisir(...args);
-        expect(banc.getState().refus?.texte, `${args[0]}.${args[1]}`).toBe(refusAuSiegeDuMonde(banc.getState()));
+        expect(banc.getState().refus?.raison, `${args[0]}.${args[1]}`).toEqual(refusAuSiegeDuMonde(banc.getState()));
       }
     });
 
@@ -274,10 +273,10 @@ describe('fenetreChoisir', () => {
       const banc = ouvrirLeBanc();
       const { a } = tout(banc);
       banc.getState().fenetreChoisir('marchand', 'retirerDuPanier', 'Corde');
-      expect(banc.getState().refus?.texte, 'le libellé de l’article').toBe(t('choix.refus.valeur'));
+      expect(banc.getState().refus?.raison, 'le libellé de l’article').toBe(t('choix.refus.valeur'));
       expect(banc.getState().merchant?.cart).toEqual([{ id: 'corde', qty: 1 }]);
       banc.getState().fenetreChoisir(...(['butin', 'ligne', 0, a] as unknown as ArgumentsDuChoix));
-      expect(banc.getState().refus?.texte, 'le rang de la ligne').toBe(t('choix.refus.valeur'));
+      expect(banc.getState().refus?.raison, 'le rang de la ligne').toBe(t('choix.refus.valeur'));
       expect(banc.getState().pendingLoot?.gear).toHaveLength(1);
     });
 

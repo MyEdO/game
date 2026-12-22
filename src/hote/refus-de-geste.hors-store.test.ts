@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { humanizeRefus } from '../noyau/codex/refus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
@@ -24,6 +23,7 @@ import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from './catalogue';
 import { jouerLAppel } from './geste';
+import type { RaisonDuRefus } from '../engine/journal';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -34,7 +34,7 @@ const porteur = () => combattantDeTest({
   id: 'h', label: 'Hilda', kind: 'heros',
   items: [objet({ uid: 'sac', label: 'Sac', enc: 1, container: { capacity: 1 } } as Partial<ItemInstance> & Pick<ItemInstance, 'uid' | 'label'>), objet({ uid: 'enclume', label: 'Enclume', enc: 5 })],
 });
-const tropGrand = () => humanizeRefus({ motif: 'stowTooBig', qui: nomDe(porteur()), objet: dataLabel(porteur().items![1].label) });
+const TROP_GRAND: RaisonDuRefus = { motif: 'stowTooBig', qui: nomDe(porteur()), objet: dataLabel(porteur().items![1].label) };
 
 describe('hors combat, le refus d’un geste local se dit à l’écran, hors du journal', () => {
   it('ranger un objet trop grand dans un contenant : journal et compte inchangés, le refus posé', () => {
@@ -42,13 +42,13 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
     const avant = banc.getState();
     banc.getState().rangerLObjet('enclume', 'sac');
     const apres = banc.getState();
-    expect([apres.journal, apres.lignesAuJournal, apres.refus]).toEqual([avant.journal, avant.lignesAuJournal, { texte: tropGrand(), nonce: 1 }]);
+    expect([apres.journal, apres.lignesAuJournal, apres.refus]).toEqual([avant.journal, avant.lignesAuJournal, { raison: TROP_GRAND, nonce: 1 }]);
   });
 
   it('par la porte des hôtes, le même geste lève une erreur de règle au message exact', () => {
     const partie = creerPartie({ ...etatInitialDuJeu(), party: [porteur()] } as EtatDeJeu, ENTREES);
     try {
-      expect(() => jouerLAppel(partie, { type: 'rangerLObjet', args: ['enclume', 'sac'] })).toThrow(expect.objectContaining({ categorie: 'regle', message: tropGrand() }));
+      expect(() => jouerLAppel(partie, { type: 'rangerLObjet', args: ['enclume', 'sac'] })).toThrow(expect.objectContaining({ categorie: 'regle', message: 'Hilda : Enclume ne tient pas dans ce contenant.' }));
     } finally {
       partie.fermer();
     }
@@ -75,7 +75,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     const avant = banc.getState();
     banc.getState().jetLancer('attaque');
     const apres = banc.getState();
-    expect([apres.refus?.texte, apres.journal, apres.battle!.log]).toEqual([t('cf.ligneDeVueMasquee'), avant.journal, avant.battle!.log]);
+    expect([apres.refus?.raison, apres.journal, apres.battle!.log]).toEqual([t('cf.ligneDeVueMasquee'), avant.journal, avant.battle!.log]);
   });
 
   it('lanceur de l’IA, non contrôlé : son incantation refusée n’est pas dite ; celle du héros l’est', () => {
@@ -84,7 +84,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     castRefused(banc.getState, banc.setState, e, 'Hors de portée.');
     expect([banc.getState().refus, banc.getState().battle!.log, banc.getState().journal]).toEqual([null, avant.battle!.log, avant.journal]);
     castRefused(banc.getState, banc.setState, h, 'Hors de portée.');
-    expect([banc.getState().refus, banc.getState().battle!.log, banc.getState().journal]).toEqual([{ texte: 'Hors de portée.', nonce: 1 }, avant.battle!.log, avant.journal]);
+    expect([banc.getState().refus, banc.getState().battle!.log, banc.getState().journal]).toEqual([{ raison: 'Hors de portée.', nonce: 1 }, avant.battle!.log, avant.journal]);
   });
 });
 
@@ -103,7 +103,7 @@ describe('l’intention d’un siège qui ne joue pas le héros se refuse au si�
       const avant = partie.etat();
       const appel = partie.envoyer({ type: 'equiperLObjet', args: [DAGUE.uid, true], siege } as unknown as Intention);
       expect([appel.issue, appel.refus, partie.etat().journal, partie.etat().lignesAuJournal])
-        .toEqual(['refusee', t('refus.jetFerme.horsSiege'), avant.journal, avant.lignesAuJournal]);
+        .toEqual(['refusee', { motif: 'jetFerme', fermeture: 'horsSiege' }, avant.journal, avant.lignesAuJournal]);
     } finally {
       partie.fermer();
     }

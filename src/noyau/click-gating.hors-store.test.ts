@@ -48,7 +48,7 @@ describe('cliquerLaCase — tir refusé AVANT la modale', () => {
     expect(banc.getState().battle?.preview ?? null).toBeNull();
     // Le refus d'un clic se dit au CANAL VISIBLE du combat (`state.refus` → bannière), pas au journal
     // de partie que le tiroir n'affiche pas pendant un combat (spec HUD § ARBITRAGE 2026-08-19).
-    expect(banc.getState().refus?.texte ?? '').toMatch(/ligne de vue/i);
+    expect(banc.getState().refus?.raison ?? '').toMatch(/ligne de vue/i);
   });
 
   it('cible au-delà de Portée ×3 → refus DIT « hors de portée », pas de pendingAttack', () => {
@@ -61,7 +61,7 @@ describe('cliquerLaCase — tir refusé AVANT la modale', () => {
     banc.setState({ battle: { ...b, combatants: [...b.combatants, b2] } });
     cliquerSurLeCombattant(banc.getState, 'e-loin');
     expect(banc.getState().pendingAttack).toBeNull();
-    expect(banc.getState().refus?.texte ?? '').toMatch(/hors de portée/i);
+    expect(banc.getState().refus?.raison ?? '').toMatch(/hors de portée/i);
   });
 
   it('cible VALIDE (LdV + portée) → l’aperçu tap-1 se pose normalement', () => {

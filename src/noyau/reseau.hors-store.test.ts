@@ -17,7 +17,6 @@ import { applyEffects } from './combatEffects';
 import { affichés, narratif, hero as heroDesIndices, fixtureScene } from './monde/clues.fixture';
 import { etatInitialDuJeu, initialNet, type NetState } from './etat';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { t } from '../i18n';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
@@ -299,8 +298,8 @@ describe('les sièges de la coop : une attribution refusée laisse `net` inchang
     ].map((geste) => ditParLeGeste(banc, geste));
     expect(banc.getState().net).toBe(avant);
     expect(dits).toEqual([
-      t('refus.emplacementOccupe'), t('refus.siegeHorsDeLaTable'), t('refus.siegeHorsDeLaTable'), t('refus.herosAbsentDuGroupe'), t('refus.siegeHorsDeLaTable'),
-    ].map((refus) => ({ journal: [], refus })));
+      'emplacementOccupe', 'siegeHorsDeLaTable', 'siegeHorsDeLaTable', 'herosAbsentDuGroupe', 'siegeHorsDeLaTable',
+    ].map((motif) => ({ journal: [], refus: { motif } })));
   });
 
   it('les mêmes gestes vers un emplacement vide et un siège de la table s’appliquent', () => {

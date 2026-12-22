@@ -140,7 +140,7 @@ import {
   entreesDesFiches,
   paquetDisqueDuJeu,
   type Livre,
-  humanizeRefus,
+  humanizeRefus, refusDit,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -2071,7 +2071,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const enCours: OuvertureDuSalon = { enCours: 'heberger' };
         poserLOuverture(enCours);
         void leSalon.heberger(
-          o.partie.etat, (action, args, siege) => o.partie.envoyer({ type: action, args, siege } as Intention).refus, geste.nom,
+          o.partie.etat, (action, args, siege) => refusDit(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
           aviserA(o),
         ).then((issue) => {
           if (ouverture === enCours) poserLOuverture(issue === null ? null : { echec: issue });

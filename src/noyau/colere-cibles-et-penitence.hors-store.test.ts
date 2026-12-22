@@ -187,7 +187,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     expect(effet.duration).toMatchObject({ scale: 'rounds', left: 7 });
 
     for (const id of ['attaque', 'defensive', 'soins', 'dissipation']) {
-      expect(gate(H, id), id).toMatchObject({ ok: false, reason: expect.stringMatching(/Test de Prière pour son Action/) });
+      expect(gate(H, id), id).toMatchObject({ ok: false, reason: { motif: 'priereImposee', qui: nomDe(H) } });
     }
     expect(gate(H, 'incantation', 'arme-aethyrique').ok).toBe(false);
     expect(gate(H, 'incantation', GUERISON).ok).toBe(true);
@@ -196,7 +196,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
 
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique');
     expect(banc.getState().pendingCast).toBeNull();
-    expect(banc.getState().refus?.texte).toMatch(/Test de Prière pour son Action/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'priereImposee', qui: 'Prêtre', source: 'Effet' });
     castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON);
     expect(banc.getState().pendingCast?.spellId).toBe(GUERISON);
   });

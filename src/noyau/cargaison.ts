@@ -6,6 +6,7 @@
  * dit aussi ce qu'un hôte en lit : les porteurs qui chargent un achat, le devis d'une offre, ce qui ferme la vente et le
  * bradage d'un lot (`marcheEnVue`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
@@ -32,7 +33,7 @@ import { t } from '../i18n';
 
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO, l'entrée en surcharge
  *  (MDG 12 l.70-75), le refus. */
-export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; surcharge: boolean; refus: string | null }
+export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; surcharge: boolean; refus: RefusDuCanal | null }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
@@ -49,9 +50,9 @@ export interface FormuleDeMarche {
   devis: (s: Jeu, porteurId: IdDePorteurDeCargaison, cargoId: IdDOffreDeCargaison, enc: number | undefined, cat: Catalogue) => DevisDeCargaison;
   /** Pourquoi le porteur `porteurId` ne charge pas d'achat ici, et pourquoi ses lots ne s'y vendent ni ne s'y bradent
    *  (`null` : il charge et vend). */
-  refusDuPorteur: (s: Jeu, porteurId: string) => string | null;
-  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
-  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => string | null;
+  refusDuPorteur: (s: Jeu, porteurId: string) => RefusDuCanal | null;
+  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => RefusDuCanal | null;
+  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => RefusDuCanal | null;
   /** L'achat en composition ; `undefined` : aucun. */
   brouillon: (s: Pick<Jeu, 'port' | 'landMarket'>) => BrouillonDAchat | undefined;
   /** Pose (ou retire, `undefined`) l'achat en composition. */

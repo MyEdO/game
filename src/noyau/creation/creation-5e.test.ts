@@ -204,13 +204,13 @@ const TEMOINS: Record<string, () => CreatorDraft> = {
 };
 
 describe('historique du héros 5e', () => {
-  it('une seule Ambition, à long terme, sans Motivation : le héros bâti et le brouillon rouvert ne portent que celle-là (CRB 017 l.13 ; CRB 116 l.35)', () => {
+  it('ni Motivation ni Ambition en texte libre, sur le héros bâti comme au brouillon rouvert (CRB 116 l.35 ; MyEdO/game#7315)', () => {
     const d = { ...brouillonAuxJets(humainGarde(), 'presentation', cat), motivation: 'Foi', ambitionShort: 'Survivre', ambitionLong: 'Régner' };
     const h = buildHero(d, idsDeTest, 'x', cat);
     expect({ motivation: h.motivation, ambitionShort: h.details?.ambitionShort, ambitionLong: h.details?.ambitionLong })
-      .toEqual({ motivation: undefined, ambitionShort: undefined, ambitionLong: 'Régner' });
-    expect(historiqueDuHeros({ ...h, motivation: 'Foi', details: { ...h.details, ambitionShort: 'Survivre' } }))
-      .toEqual({ motivation: '', ambitionShort: '', ambitionLong: 'Régner' });
+      .toEqual({ motivation: undefined, ambitionShort: undefined, ambitionLong: undefined });
+    expect(historiqueDuHeros({ ...h, motivation: 'Foi', details: { ...h.details, ambitionShort: 'Survivre', ambitionLong: 'Régner' } }))
+      .toEqual({ motivation: '', ambitionShort: '', ambitionLong: '' });
   });
 });
 

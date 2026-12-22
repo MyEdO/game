@@ -20,23 +20,22 @@ import { isControlledMount, mountMovement } from './mount';
 import { inBattleId } from './monde/combatants';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { refusDit } from './codex/refus';
 
 /** L'Action du Tour est dépensée. */
-export function refusActionDepensee(battle: Pick<BattleState, 'acted'>): string | null {
-  return battle.acted ? t('refus.actionSpent') : null;
+export function refusActionDepensee(battle: Pick<BattleState, 'acted'>): RefusDuCanal | null {
+  return battle.acted ? { motif: 'actionSpent' } : null;
 }
 
 /** Le set d'armes a déjà changé ce Tour (plafond MAISON de 1×/tour, `panoplie`, `actions.json`). */
-export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>): string | null {
+export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>): RefusDuCanal | null {
   return battle.loadoutSwapped ? t('agate.loadoutSwapped') : null;
 }
 
 /** Le porteur ne peut pas effectuer d'Action (`canTakeAction`, LDB 16 l.125). */
-export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return canTakeAction(c, cat) ? null : t('refus.unableToAct');
+export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+  return canTakeAction(c, cat) ? null : { motif: 'unableToAct' };
 }
 
 /** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,
@@ -59,12 +58,12 @@ export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuPr
 
 /** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
  *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */
-export function refusSansFrappeDArme(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusSansFrappeDArme(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat);
 }
 
 /** L'Action du Tour n'est pas à prendre : dépensée, ou le porteur hors d'état d'agir. LDB 13 l.14 ; LDB 16 l.125 */
-export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return refusActionDepensee(battle) ?? refusHorsDEtatDAgir(c, cat);
 }
 
@@ -76,64 +75,64 @@ export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
 }
 
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */
-export function refusCoque(c: Combatant): string | null {
+export function refusCoque(c: Combatant): RefusDuCanal | null {
   return isVehicle(c) ? t('agate.hullHasNoBody') : null;
 }
 
 /** Le porteur ou l'autre corps de son couple est déjà Engagé (`adversairesEngages`). LDB 15 l.43-49 ; CRB 035 l.45-51 */
-export function refusEngage(roster: readonly Combatant[], c: Combatant): string | null {
+export function refusEngage(roster: readonly Combatant[], c: Combatant): RefusDuCanal | null {
   return adversairesEngages({ active: c, battle: { combatants: roster } }).length ? t('agate.alreadyEngaged') : null;
 }
 
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
  *  (`refusDeLaMontureEmportee`). */
-export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): string | null {
+export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): RefusDuCanal | null {
   return mountMovement(battle, c, sceneMetresPerTile(scene)) <= 0 ? t('agate.cannotMove') : refusDeLaMontureEmportee(battle, c);
 }
 
 /** La monture du cavalier `c`, qui joue son propre tour (`isControlledMount`), est sous un État qui lui impose de fuir
  *  (`isActionLocked`) : le cavalier ne mène pas le couple. CRB 032 l.55 ; CRB 042 l.67 ; #6793 */
-export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const monture = inBattleId(battle, c.mountId);
   return monture && !isControlledMount(monture, cat) && isActionLocked(monture, cat) ? t('agate.montureEmportee', { name: nomDe(c) }) : null;
 }
 
 /** Le Mouvement du Tour est déjà entamé. */
-export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>): string | null {
+export function refusMouvementEntame(battle: Pick<BattleState, 'movementUsed'>): RefusDuCanal | null {
   return (battle.movementUsed ?? 0) > 0 ? t('agate.movementStarted') : null;
 }
 
 /** Un statut ne laisse que ramper (`gating.movement: 'crawl'`, LDB 16 l.35). */
-export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return conditionGating(c, cat).movement === 'crawl' ? t('agate.prone') : null;
 }
 
 /** Un trait interdit la Course (`hasNoRun`, Rampant : MSRC 15 l.171). */
-export function refusSansCourse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusSansCourse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return hasNoRun(c.traits, cat) ? t('agate.cannotRun') : null;
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
  *  État (`isActionLocked`, LDB 16 l.52). ZI 13 l.193 ; #4202 */
-export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const bouclier = bouclierDuBinome(scene, battle.combatants, c, cat);
   if (!bouclier || isActionLocked(c, cat)) return null;
   return t(c.weapons.includes(bouclier) ? 'agate.binomeTientLeBouclier' : 'agate.binomeCouvert', { bouclier: bouclier.label });
 }
 
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), hors de l'économie du Tour. */
-function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat: Catalogue): string | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusDit(refusPriereImposee(c), cat) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
+function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat: Catalogue): RefusDuCanal | null {
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
 }
 
 /** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
-export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return refusActionDepensee(battle) ?? refusDeCourseDuPorteur(battle.combatants, c, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c);
 }
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
-export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusDit(refusPriereImposee(c), cat) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les

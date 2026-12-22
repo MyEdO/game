@@ -16,7 +16,6 @@ import { lieuEnVue } from './lieuEnVue';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDuMontant } from './bourseFlow';
 import { refusAQuai } from './portFlow';
-import { refusDit } from './codex/refus';
 import { fromBrass } from '../engine/money';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
@@ -62,7 +61,7 @@ function monter(carte: WorldMap): Banc {
 const geste = (banc: Banc, etablissement: string, offreId: string) =>
   lieuEnVue(banc.getState())?.services.find((sv) => sv.id === etablissement)?.gestes.find((x) => x.geste.args[1] === offreId);
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = (banc: Banc) => banc.getState().refus?.texte;
+const dernier = (banc: Banc) => banc.getState().refus?.raison;
 
 describe('les offres d’un établissement du lieu, prises par leur verbe', () => {
   it.each(PRISES)('« %s » offre « %s » : prise, elle ouvre son écran (%s)', (etablissement, offreId, fenetre) => {
@@ -74,18 +73,18 @@ describe('les offres d’un établissement du lieu, prises par leur verbe', () =
 
   it.each(PRISES)('« %s » offre « %s » à prix : sans le sou, refusée au geste et au verbe d’un même verdict, rien d’ouvert', (etablissement, offreId) => {
     const banc = monter(bourg(HORS_DE_PORTEE));
-    const refus = refusDit(refusDuMontant(banc.getState(), fromBrass(MONTANT)));
+    const refus = refusDuMontant(banc.getState(), fromBrass(MONTANT));
     expect(refus).not.toBeNull();
-    expect(geste(banc, etablissement, offreId)?.refus).toBe(refus);
+    expect(geste(banc, etablissement, offreId)?.refus).toEqual(refus);
     banc.getState().prendreLOffre(etablissement, offreId);
     expect([dernier(banc), fenetreDuJeu(banc.getState())?.cle]).toEqual([refus, 'ecranDuLieu']);
   });
 
   it('le port, sans navire à quai : son geste est fermé avant le clic par la raison du quai, que le verbe dit', () => {
     const banc = monter(bourg());
-    const refus = refusDit(refusAQuai(banc.getState()));
+    const refus = refusAQuai(banc.getState());
     expect(refus).not.toBeNull();
-    expect(geste(banc, SERVICE_CITE.port, 'entrer')?.refus).toBe(refus);
+    expect(geste(banc, SERVICE_CITE.port, 'entrer')?.refus).toEqual(refus);
     banc.getState().prendreLOffre(SERVICE_CITE.port, 'entrer');
     expect([dernier(banc), fenetreDuJeu(banc.getState())?.cle]).toEqual([refus, 'ecranDuLieu']);
   });

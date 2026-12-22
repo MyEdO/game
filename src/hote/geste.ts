@@ -6,6 +6,7 @@
  * refus nomme ce que l'état offre ; l'hôte y joint ses pistes de lecture (`PistesDeLecture`), là où son auteur lit la suite.
  */
 import {
+  catalogueDu, refusDit, type Catalogue,
   DESIGNATIONS, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, cleDuGeste, argsAvecIntentionLocale, etatDeLaBarre, fenetreDuJeu, nomEnVue, porteurParId,
   quiTientLaMain, siegeDe, type Intention, type Jeu, type Offre, type Partie, type ResultatDeLAppel,
 } from '../noyau/index';
@@ -117,9 +118,9 @@ export function gesteDuVerbe(etat: Jeu, v: { type: unknown; args?: unknown; sieg
 
 /** Les offres de l'actif (`offresDeLActif`), ou l'erreur de règle qui dit pourquoi la barre n'est pas ouverte
  *  (`etatDeLaBarre`, le verdict que lit aussi la console). */
-export function offresDeLaBarre(etat: Jeu, pistes: PistesDeLecture): Offre[] {
+export function offresDeLaBarre(etat: Jeu & { readonly catalogue?: Catalogue }, pistes: PistesDeLecture): Offre[] {
   const barre = etatDeLaBarre(etat);
-  if (barre.forme !== 'ouverte') throw new ErreurDeGeste('regle', `aucune offre : ${barre.raison}${pistes.vue}`);
+  if (barre.forme !== 'ouverte') throw new ErreurDeGeste('regle', `aucune offre : ${refusDit(barre.raison, catalogueDu(etat))}${pistes.vue}`);
   return offresDeLaBarreOuverte(etat, barre);
 }
 
@@ -147,7 +148,7 @@ export function jouerLAppel(partie: Partie, appel: { type: unknown; args?: unkno
   const etat = partie.etat();
   const resultat = envoyerLIntention(partie, intentionDuGeste(etat, gesteDuVerbe(etat, appel, SANS_PISTE)));
   const refus = partie.etat().refus;
-  if (refus && refus !== etat.refus) throw new ErreurDeGeste('regle', refus.texte);
+  if (refus && refus !== etat.refus) throw new ErreurDeGeste('regle', refusDit(refus.raison, etat.catalogue));
   return resultat;
 }
 
@@ -163,6 +164,6 @@ export function envoyerLIntention(partie: Partie, intention: Intention): Resulta
   }
   if (resultat.issue === 'hors-allowlist') throw new ErreurDeGeste('validation', `${intention.type} hors de l’allowlist d’un siège`);
   if (resultat.issue === 'refusee') throw new ErreurDeGeste('permission', `${intention.type} refusée au siège ${intention.siege === undefined ? '—' : String(intention.siege)} : ${laMain(avant)}`);
-  if (resultat.refus !== undefined) throw new ErreurDeGeste('regle', resultat.refus);
+  if (resultat.refus !== undefined) throw new ErreurDeGeste('regle', refusDit(resultat.refus, avant.catalogue));
   return resultat;
 }

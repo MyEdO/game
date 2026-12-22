@@ -44,7 +44,7 @@ const offertes = (partie: typeof partie4e): string[] =>
     .flatMap((e) => (e.type === 'entite' ? e.elements : []))
     .flatMap((e) => (e.type === 'entite' && e.id.includes('/') ? [e.id.slice(e.id.indexOf('/') + 1)] : []));
 
-const REFUS_4E_SOUS_5E = t('refus.editionHorsCoeur', { edition: '4e', coeur: '5e' });
+const REFUS_4E_SOUS_5E = { motif: 'editionHorsCoeur', edition: '4e', coeur: '5e' };
 const pretire: HerosEngage = { pretire: PRETIRE_DE_TEST.id };
 /** Un brouillon complet ouvert sous `cat`. */
 const brouillonSous = (cat: typeof cat4e) => brouillonAuxJets(newDraft(4242, cat), 'presentation', cat);
@@ -99,11 +99,11 @@ describe('le cœur de règles de la partie', () => {
 
   it('l’engagement au roster et l’import d’un héros jugent la même édition', () => {
     const d = brouillon4e.brouillon;
-    expect(refusDEngagement(partie5e.etat(), d, {})).toBe(REFUS_4E_SOUS_5E);
+    expect(refusDEngagement(partie5e.etat(), d, {})).toEqual(REFUS_4E_SOUS_5E);
     expect(refusDEngagement(partie4e.etat(), d, {})).toBeNull();
     const roster = rosterDeTest('roster');
     const exporte = rosterExport(engagement(d, roster, roster('hero'), cat4e));
-    expect(rosterImport(exporte, cat5e).error).toBe(REFUS_4E_SOUS_5E);
+    expect(rosterImport(exporte, cat5e).error).toEqual(REFUS_4E_SOUS_5E);
     expect(rosterImport(exporte, cat4e).error).toBeUndefined();
   });
 });
@@ -157,7 +157,7 @@ describe('le cœur de règles, entrée de l’ouverture de la partie (#6167)', (
     /** Le lancement d'un membre d'édition `progression` (absente : la 4e, `cleDeProgression`). */
     const lancer = (progression?: '5e') => ouvrirLeLancement(nouvellesEntrees({ graine: 1, coeur: '5e' }), JEU_DE_TEST,
       () => ({ party: [combattantDeTest({ id: 'membre', ...(progression ? { progression } : {}) })], scene: testScene(), projet: null }), ENTREES_DU_BANC.persisterLeHeros);
-    expect(() => lancer()).toThrow(REFUS_4E_SOUS_5E);
+    expect(() => lancer()).toThrow(t('refus.editionHorsCoeur', { edition: '4e', coeur: '5e' }));
     const lancee = lancer('5e');
     try {
       expect(lancee.partie.etat().party.map((h) => h.id), 'témoin : le membre 5e est lancé').toEqual(['membre']);

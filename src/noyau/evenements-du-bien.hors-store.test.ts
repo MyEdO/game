@@ -201,7 +201,7 @@ describe('ses marques', () => {
 
   it('elle interdit ses Activités dans sa ville, l’attente passée', () => {
     expect([refus(monter({ rangee: 'interlude' }).banc, TENIR), refus(monter({ rangee: 'suivant' }).banc, TENIR), refus(monter({ rangee: 'compte' }).banc, TENIR)])
-      .toEqual([expect.stringContaining('Interlude'), null, null]);
+      .toEqual([expect.objectContaining({ motif: 'marqueQuiInterdit' }), null, null]);
   });
 
   it('une Activité qui la lève rouvre celles qu’elle interdit', () => {
@@ -231,7 +231,7 @@ describe('ce qu’il coûte et ce qu’il rapporte', () => {
     expect([bourse(banc), marques(banc)]).toEqual([BOURSE - COUTS[1] / 2, []]);
     const pauvre = monter({ rangee: 'compte' }).banc;
     pauvre.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, fromBrass(COUTS[1] / 2 - 1), idsDeTest)) }));
-    expect(refus(pauvre, RACHETER)).toEqual(expect.any(String));
+    expect(refus(pauvre, RACHETER)).toMatchObject({ motif: 'bourseInsuffisante' });
   });
 
   it('vendu, il rend le double du dernier coût ; dissous, rien', () => {

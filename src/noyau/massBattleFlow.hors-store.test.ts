@@ -330,7 +330,7 @@ const meneurCapable = (id: string): string => {
 /** Ouvre la préparation `id` MENÉE par `heroId`, par défaut `meneurCapable(id)`. */
 const prep = (id: string, heroId = meneurCapable(id)) => banc.getState().menerLActionDeBataille(heroId, id);
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const derniereLigne = () => banc.getState().refus?.texte;
+const derniereLigne = () => banc.getState().refus?.raison;
 
 describe('amorcerLaBataille / état', () => {
   it('interlude ouvert : la prépa reste DANS l\'interlude (« Interlude c\'est interlude ») — écran interlude, phase prep', () => {
@@ -1201,9 +1201,9 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     expect(mbState().assignment).toEqual({ planification: [b] });
     banc.getState().fenetreFermer('batailleDeMasse');
     expect(banc.getState().massBattle).not.toBeNull();
-    expect(derniereLigne()).toBe(t('refus.jetFerme.preparationDeBataille'));
+    expect(derniereLigne()).toEqual({ motif: 'jetFerme', fermeture: 'preparationDeBataille' });
     banc.getState().fenetreValider('batailleDeMasse');
-    expect([mbState().phase, derniereLigne()]).toEqual(['prep', t('refus.jetFerme.preparationDeBataille')]);
+    expect([mbState().phase, derniereLigne()]).toEqual(['prep', { motif: 'jetFerme', fermeture: 'preparationDeBataille' }]);
   });
 
   it('aucun autre PJ posté → meneur SEUL', () => {
@@ -1531,7 +1531,7 @@ describe('Aléa & fermeture', () => {
     enRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
     geste();
-    expect([mbState().hazard, banc.getState().refus?.texte]).toEqual(['peur', raison()]);
+    expect([mbState().hazard, banc.getState().refus?.raison]).toEqual(['peur', raison()]);
   });
 
   it('coop : le choix de l’aléa est au siège du monde, refusé à l’invité, dans son état comme à la route', () => {
@@ -1540,13 +1540,13 @@ describe('Aléa & fermeture', () => {
     const args = ['batailleDeMasse', 'alea', 'peur'];
     expect([intentAllowedFor(banc.getState(), 0, 'fenetreChoisir', args), intentAllowedFor(banc.getState(), 1, 'fenetreChoisir', args)]).toEqual([true, false]);
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
-    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'alea', 'peur')).toBe(refusAuSiegeDuMonde(banc.getState()));
+    expect(refusDuChoixNomme(banc.getState(), 'batailleDeMasse', 'alea', 'peur')).toEqual(refusAuSiegeDuMonde(banc.getState()));
   });
 
   it('refuse et le dit : un tirage hors Round', () => {
     start();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
-    expect([mbState().hazard, banc.getState().refus?.texte]).toEqual([undefined, t('mbf.aleaHorsRound')]);
+    expect([mbState().hazard, banc.getState().refus?.raison]).toEqual([undefined, t('mbf.aleaHorsRound')]);
   });
 
   it('la sortie de la bataille de masse la ferme', () => {
@@ -1563,7 +1563,7 @@ describe('Aléa & fermeture', () => {
     banc.getState().fenetreFermer('batailleDeMasse');
     expect(banc.getState().massBattle, 'l’étape lit la bataille jusqu’à son issue').not.toBeNull();
     expect(etape()).toEqual(e);
-    expect(derniereLigne()).toBe(t('refus.jetFerme.etapesDues'));
+    expect(derniereLigne()).toEqual({ motif: 'jetFerme', fermeture: 'etapesDues' });
   });
 });
 
