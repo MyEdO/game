@@ -4,9 +4,7 @@
 .case-du-heros>.portrait.heros{padding:11px 10px 0}
 .place+.place>.case-du-heros{border-left:1px solid rgba(0,0,0,.6);box-shadow:inset 1px 0 0 rgba(255,220,160,.07)}
 .case-du-heros .qui{flex:1;min-width:0}
-.case-du-heros .nom-propre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .case-du-heros .l2{display:flex;justify-content:space-between;align-items:baseline;margin-top:1px}
-.case-du-heros .sous-titre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .case-du-heros .pv{font-size:10.5px;color:#e6dabd;white-space:nowrap}
 .case-du-heros .jauge{margin-top:5px}
 .case-du-heros .suite{display:flex;gap:4px;margin-top:5px;min-width:0;overflow:hidden}
@@ -18,5 +16,6 @@
 .cases-du-bandeau>.place:nth-child(4n+1)>.case-du-heros{border-left:0;box-shadow:none}
 .cases-du-bandeau>.place:nth-child(n+5)>.case-du-heros{border-top:1px solid rgba(0,0,0,.6)}
 .cases-du-bandeau .case-du-heros{box-sizing:border-box;align-items:center;padding:4px 10px}
+.cases-du-bandeau .case-du-heros :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
 .cases-du-bandeau .case-du-heros :is(.jauge,.suite){margin-top:3px}
 .cases-du-bandeau .case-du-heros>.portrait.heros{padding:3px}

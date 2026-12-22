@@ -80,6 +80,7 @@
 .edition .place-cadre > .edition-pied { padding-block: 4px; }
 .edition .place-cadre > .edition-pied > .fond { padding: 2px 9px; }
 .edition .edition-pied .glose { margin: 0; line-height: 21px; }
+.edition .edition-pied .glose:not(.avertissement) { color: var(--parchemin); }
 .edition .edition-pied .gestes { gap: 0 10px; }
 .edition .edition-volets [data-element="choix"], .edition .edition-inspecteur [data-element="choix"] { margin-bottom: 10px; }
 .edition:not(.edition-complete) :is(.edition-volets, .edition-inspecteur) button.plaque { max-width: 100%; margin-bottom: 3px; height: auto; }
@@ -124,6 +125,7 @@
 .pied-du-plan > div { display: flex; align-items: center; gap: 10px; overflow-x: auto; overflow-y: hidden; }
 .pied-du-plan > span { margin-left: auto; color: var(--creme-2); }
 .pied-du-plan .glose { margin: 0; font-size: inherit; }
+.pied-du-plan .glose:not(.avertissement) { color: inherit; }
 @media (max-width: 899px) {
   .edition-complete .tour-du-plan.cadre { position: static; border: 0; box-shadow: none; }
   .edition-complete .tour-du-plan > :is(.fond, .ferrure) { display: none; }
