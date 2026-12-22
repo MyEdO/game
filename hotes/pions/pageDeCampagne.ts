@@ -12,7 +12,7 @@ import { joueurDeCampagne } from './joueurDeCampagne';
 import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
-import { cadre, esc, plaque } from '../kit/kit';
+import { cadre, esc, jauge, plaque } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ligneDeListe, puce } from '../kit/listes';
 import type { PartieAuGroupe } from '../../src/hote/partie';
@@ -314,7 +314,9 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   }, { signal });
   void import('./immersion').then(async ({ ouvrirLaVisite }) => {
     if (signal.aborted) return;
-    await ouvrirLaVisite(vue, visite, signal);
+    await ouvrirLaVisite(vue, visite, signal, (part) => {
+      aide.innerHTML = glose({ texte: 'Chargement de la visite…' }) + jauge(part, { teinte: 'or', taille: 'forte' });
+    });
     if (signal.aborted) return;
     if (visite.ville) {
       aide.remove();

@@ -99,7 +99,38 @@ function recouvrement(a0: number, a1: number, b0: number, b1: number): number {
 
 /** Les boîtes `A` et `B` se recouvrent-elles de `PENETRATION` au plus sur un axe du repère : aucun convexe de l'une ne
  *  pénètre alors un convexe de l'autre. */
-export const disjointe = (A: Boite, B: Boite) => [0, 1, 2].some((k) => recouvrement(A.lo[k], A.hi[k], B.lo[k], B.hi[k]) <= PENETRATION);
+export function disjointe(A: Boite, B: Boite) {
+  for (let k = 0; k < 3; k++) if (recouvrement(A.lo[k], A.hi[k], B.lo[k], B.hi[k]) <= PENETRATION) return true;
+  return false;
+}
+
+/** Les rangs des `boites` rangés par case du plan ; `voisines(b)`, ceux dont la boîte n'est pas `disjointe` de `b`, croissants. */
+function grilleDeBoites(boites: readonly Boite[]) {
+  const grille = new Map<number, number[]>();
+  const parCase = (b: Boite, voir: (cle: number) => void) => {
+    for (let x = Math.floor(b.lo[0] / CASE); x <= Math.floor(b.hi[0] / CASE); x++)
+      for (let z = Math.floor(b.lo[2] / CASE); z <= Math.floor(b.hi[2] / CASE); z++) voir(x * 2 ** 26 + z);
+  };
+  boites.forEach((b, i) => parCase(b, (cle) => {
+    const rangs = grille.get(cle);
+    if (rangs) rangs.push(i);
+    else grille.set(cle, [i]);
+  }));
+  const vuPar = new Int32Array(boites.length);
+  let demande = 0;
+  return (b: Boite): number[] => {
+    demande++;
+    const voisines: number[] = [];
+    parCase(b, (cle) => {
+      for (const i of grille.get(cle) ?? []) {
+        if (vuPar[i] === demande) continue;
+        vuPar[i] = demande;
+        if (!disjointe(b, boites[i])) voisines.push(i);
+      }
+    });
+    return voisines.sort((x, y) => x - y);
+  };
+}
 
 /** Le recouvrement minimal de `A` et `B` sur leurs axes séparateurs (faces de l'un et de l'autre, produits de leurs
  *  arêtes), ou 0 dès qu'un axe les sépare à `PENETRATION` près. */
@@ -386,22 +417,6 @@ export function reglerLesAngles(pieces: readonly PieceDeBati[], scene: Pick<Scen
       habillage.push({ i, e: niveau === undefined ? e : planAuNiveau(e, niveau), cote, c });
     }
   });
-  const grille = new Map<string, number[]>();
-  const cases = (c: Convexe) => {
-    const k: string[] = [];
-    for (let x = Math.floor(c.lo[0] / CASE); x <= Math.floor(c.hi[0] / CASE); x++)
-      for (let z = Math.floor(c.lo[2] / CASE); z <= Math.floor(c.hi[2] / CASE); z++) k.push(`${x},${z}`);
-    return k;
-  };
-  const ranger = (convexe: Convexe, i: number) => {
-    for (const c of cases(convexe)) {
-      const indices = grille.get(c);
-      if (indices) indices.push(i);
-      else grille.set(c, [i]);
-    }
-  };
-  const voisins = (c: Convexe) => new Set(cases(c).flatMap((k) => grille.get(k) ?? []));
-
   const ops = new Map<number, OpDAngle[]>();
   const vus = new Set<string>();
   // une op par pièce et par prisme ou pièce adverse, quel que soit le nombre de ses formes en conflit
@@ -410,15 +425,14 @@ export function reglerLesAngles(pieces: readonly PieceDeBati[], scene: Pick<Scen
     vus.add(`${i}|${cle}`);
     ops.set(i, [...(ops.get(i) ?? []), op]);
   };
-  masses.forEach((m, k) => ranger(m.convexe, k));
-  for (const A of habillage) for (const k of [...voisins(A.c)].sort((x, y) => x - y)) {
+  const massesPres = grilleDeBoites(masses.map((m) => m.convexe));
+  for (const A of habillage) for (const k of massesPres(A.c)) {
     const M = masses[k];
     if (M.emprise !== A.e.id && penetration(A.c, M.convexe) > PENETRATION) ajouter(A.i, `m${k}`, { oter: M.plans });
   }
-  grille.clear();
-  habillage.forEach((h, k) => ranger(h.c, k));
+  const habillagePres = grilleDeBoites(habillage.map((h) => h.c));
   habillage.forEach((A, a) => {
-    for (const b of [...voisins(A.c)].sort((x, y) => x - y)) {
+    for (const b of habillagePres(A.c)) {
       const B = habillage[b];
       if (b <= a || (A.e.id === B.e.id && A.cote === B.cote)) continue;
       if (A.e.id === B.e.id) {

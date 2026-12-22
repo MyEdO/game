@@ -502,7 +502,7 @@ function cleDuMonde(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catal
  *  sa clé `x,y,z` (`spaceCellKey`). Retenue par scène et par catalogue (`memoByRefDeps`). */
 const oeilsRetenus = memoByRefDeps<Scene, Record<string, number>>();
 
-const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> => oeilsRetenus(scene, [cat], () => {
+export const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> => oeilsRetenus(scene, [cat], () => {
   const { w, h } = scene.dimensions;
   const oeils: Record<string, number> = {};
   for (const { z } of scene.layers)

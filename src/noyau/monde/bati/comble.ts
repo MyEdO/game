@@ -91,9 +91,10 @@ export function comble(ring: readonly Plan[], maison: MaisonMarchande, w: number
     coupes = [axe];
   }
 
+  const contours = pans.map((q) => q.sommets.map(vers));
   const panDe = (u: number, v: number): Pan => {
-    const p: Plan = [u, v];
-    return pans.find((q) => q.sommets.length >= 3 && dansLeContour(vers(p), q.sommets.map(vers)))
+    const p: Plan = [u, v], point = vers(p);
+    return pans.find((_, i) => contours[i].length >= 3 && dansLeContour(point, contours[i]))
       ?? pans.reduce((m, q) => (carreDeLEcartAuPan(p, q) < carreDeLEcartAuPan(p, m) ? q : m));
   };
   const hauteur = (u: number, v: number) => panDe(u, v).y(u, v);

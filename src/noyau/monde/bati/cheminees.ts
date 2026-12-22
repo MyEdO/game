@@ -1,13 +1,11 @@
-import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { seCoupent } from '../../../geometry/contour';
 import { dansLeContour, enveloppeConvexe } from '../../decorDeCarte';
-import { EYE_H } from '../iso';
 import type { Scene } from '../scene';
-import { contoursDesDecors } from '../volume/partsDesCases';
+import type { ContourDeDecor } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
-import type { EscalierDuBati } from './escaliersDuBati';
+import { combleHabitable, type EscalierDuBati } from './escaliersDuBati';
 import { contourDuFoyer, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
 import type { Plan } from './lot';
@@ -185,25 +183,27 @@ function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3, es
   return meilleur;
 }
 
-export function poserLesCheminees(scene: Scene, cat: Catalogue, souches: Souche[], pieces: PieceDeBati[],
+export function poserLesCheminees(scene: Scene, decors: readonly ContourDeDecor[], souches: Souche[], pieces: PieceDeBati[],
   portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[]) {
   const conduits: Conduit[] = [], cheminees: PointDeBati[] = [];
   if (!souches.length) return { conduits, cheminees };
   const plans = emprisesDuBati(scene), atelier = atelierDeBati();
   const fenetres = releverLesVitres(pieces, plans);
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, m = sceneMetresPerTile(scene);
-  const obstacles = contoursDesDecors(scene, cat, 0, EYE_H).map((contour) =>
+  const obstacles = decors.map((contour) =>
     contour.map((p) => ({ x: origine.x + p.x * m, y: origine.z + p.y * m })));
   const parMaison = new Map(escaliers.map((e) => [e.emprise, e]));
+  const emprises = new Map(scene.emprises?.map((e) => [e.id, e]));
   for (const [indice, initiale] of souches.entries()) {
     const id = initiale.emprise, plan = plans.get(id)!, escalier = parMaison.get(id);
     const rez = planAuNiveau(plan, 0), libre = passageDuConduit(plan, escalier);
+    const comble = (escalier?.prolongement ?? escalier)?.comble && combleHabitable(emprises.get(id)!, scene);
     let assemblage: ReturnType<Souche['dessiner']> | undefined;
     for (const s of positions(initiale, plan, escalier)) {
       const sommet = { emprise: id, contour: contourDuFoyer(...s.centre, s.a, s.w, s.d), bas: s.low, haut: s.high };
       if (!libre([sommet])) continue;
       let retenu: ReturnType<typeof trajet> | undefined;
-      implantationCheminee(s, rez, portes, escalier, obstacles, fenetres.get(id), (f) => {
+      implantationCheminee(s, rez, portes, escalier, obstacles, fenetres.get(id), comble, (f) => {
         const chemin = trajet(s, f);
         if (!libre(chemin.conduits)) return false;
         retenu = chemin;

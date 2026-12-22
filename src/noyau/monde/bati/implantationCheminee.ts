@@ -8,7 +8,7 @@ import { distanceAuDebattement, vantauxDePorte } from './charniere';
 import type { Conduit } from './cheminees';
 import {
   coteDuPalier, DEMI_PALIER_RAD, HAUTEUR_RAMPE, ligneDeFoulee, MARGE_SOUS_TOIT_M, SORTIE_DU_PALIER_M,
-  type EscalierDuBati,
+  type combleHabitable, type EscalierDuBati,
 } from './escaliersDuBati';
 import type { PorteDuBati } from './portesDuBati';
 import type { Souche } from './toiture';
@@ -121,7 +121,7 @@ export function passageEscalierDegage(escalier: EscalierDuBati, conduits: readon
 
 /** Projections sur les murs et aplombs voisins, sans rasteriser l'emprise. */
 export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly PorteDuBati[], escalier?: EscalierDuBati,
-  obstacles: readonly (readonly Point[])[] = [], fenetres: readonly Fenetre[] = [],
+  obstacles: readonly (readonly Point[])[] = [], fenetres: readonly Fenetre[] = [], comble?: ReturnType<typeof combleHabitable>,
   accepte?: (foyer: FoyerDuBati) => boolean): FoyerDuBati | undefined {
   const cible = { x: s.centre[0], y: s.centre[1] };
   const piece = plan.anneau.map(([x, y]) => ({ x, y }));
@@ -142,7 +142,6 @@ export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly
     });
     return b;
   });
-  const comble = escalier?.prolongement?.comble ?? escalier?.comble;
   const { cages, liaisons } = escalier ? cagesEtLiaisons(escalier) : { cages: [], liaisons: [] };
   axes.push(...liaisons);
   const reservations = cages.map((c) => {

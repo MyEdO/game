@@ -34,12 +34,7 @@ export interface EscalierDuBati {
   };
   contoursParNiveau?: Point[][];
   ronde?: { niveau: number; contours: Point[][]; voisines: string[] };
-  comble?: {
-    sol: number;
-    tours?: EscalierDeTour[];
-    hauteurLibre: (x: number, z: number) => number;
-    trajetDegage?: (de: Point, vers: Point, hauteur: number) => boolean;
-  };
+  comble?: { sol: number; tours?: EscalierDeTour[] };
 }
 
 export interface EscalierDeTour extends EscalierDuBati {
@@ -69,7 +64,12 @@ function trajetLibre(de: Point, vers: Point, bords: readonly Bord[], marge: numb
     && carreDeLaDistanceAuSegment(a, de, vers) >= r2 && carreDeLaDistanceAuSegment(b, de, vers) >= r2);
 }
 
-type Comble = NonNullable<EscalierDuBati['comble']>;
+/** Le comble où marcher : son sol, la hauteur libre au point du relevé, et la marche libre de `de` à `vers` sous `hauteur`. */
+interface Comble {
+  sol: number;
+  hauteurLibre: (x: number, z: number) => number;
+  trajetDegage?: (de: Point, vers: Point, hauteur: number) => boolean;
+}
 
 /** Anneaux en mètres du relevé. Sur les pans de fût au contact du toit, seule la partie au-dessus du versant est fermée. */
 function avecTourelles(comble: Comble, plan: Emprise3, tours: ReturnType<typeof interieurDeTourelle>[]): Comble {
@@ -145,6 +145,29 @@ function sousLeToit({ hauteurLibre, trajetDegage }: Comble, centre: Point, rayon
     if (libre(rayon, a) < HAUTEUR_RAMPE + 0.06 || libre(foulee, a) < tete - denivele * i / pas) return false;
   }
   return true;
+}
+
+/** Le comble de la maison `e`, si l'œil s'y tient debout sous le toit ou dans une tourelle. */
+export function combleHabitable(e: Emprise, scene: Scene): Comble | undefined {
+  const plan = emprisesDuBati({ ...scene, emprises: [e] }).get(e.id);
+  return plan && combleDuPlan(plan, lotDe(e, scene), interieursDesTourelles(e, scene));
+}
+
+const interieursDesTourelles = (e: Emprise, scene: Scene) =>
+  e.batisseur?.type === 'maisonMarchande' ? (e.batisseur.tourelles ?? []).map((t) => interieurDeTourelle(e, scene, t)) : [];
+
+function combleDuPlan(plan: Emprise3, { maison, repere, comble: toit }: ReturnType<typeof lotDe>, tours: ReturnType<typeof interieurDeTourelle>[]): Comble | undefined {
+  if (maison.rise < EYE_H + MARGE_SOUS_TOIT_M && !tours.some((t) => t.sommet >= EYE_H + MARGE_SOUS_TOIT_M)) return;
+  const rapport = maison.visExterieure?.rapportSommet ?? 1;
+  const ca = Math.cos(repere.a) / rapport, sa = Math.sin(repere.a) / rapport;
+  const comble: Comble = {
+    sol: plan.h,
+    hauteurLibre(x, z) {
+      const dx = x - repere.x, dz = z - repere.z;
+      return toit.hauteur(ca * dx + sa * dz, -sa * dx + ca * dz) - plan.h;
+    },
+  };
+  return tours.length ? avecTourelles(comble, plan, tours) : comble;
 }
 
 type Implantation = Pick<EscalierDuBati, 'x' | 'z' | 'angle' | 'rayon' | 'comble'>;
@@ -256,13 +279,13 @@ function implantation(plan: Emprise3, aveugles: readonly number[], portes: reado
   function atteindreLeComble(pose: Implantation, comble: Comble) {
     const centre = centreDe(pose), { rayon, angle } = pose;
     if (!sousLeToit(comble, centre, rayon, angle, denivele)) return;
-    if (!plateformes.length) return { ...pose, comble };
+    if (!plateformes.length) return { ...pose, comble: { sol: comble.sol } };
     const tours: EscalierDeTour[] = [];
     for (const plateforme of plateformes) {
       const tour = desservirTour(plateforme, pose, comble, tours, plan.id);
       if (tour) tours.push(tour);
     }
-    const desserte = { ...pose, comble: { ...comble, tours } };
+    const desserte = { ...pose, comble: { sol: comble.sol, tours } };
     if (tours.length === plateformes.length) return desserte;
     if (tours.length > (repli?.comble?.tours?.length ?? -1)) repli = desserte;
   }
@@ -515,7 +538,7 @@ function voleeDroite(plan: Emprise3, lot: ReturnType<typeof lotDe>, comble: Comb
             if (score <= note) continue;
             note = score;
             meilleure = {
-              emprise: plan.id, x: pied.x, z: pied.y, rayon: demiLargeur, angle, niveaux: 2, story: maison.story, marches, comble,
+              emprise: plan.id, x: pied.x, z: pied.y, rayon: demiLargeur, angle, niveaux: 2, story: maison.story, marches, comble: { sol: comble.sol },
               ...(niveau > 0 && { baseM }),
               droite: { demiLargeur, debutTremie, trajet: [sommet(entree, baseM), sommet(pied, baseM), sommet(haut, comble.sol), sommet(sortie, comble.sol)] },
             };
@@ -535,26 +558,17 @@ export function escaliersDuBati(scene: Scene, portes: readonly PorteDuBati[], de
     const b = e.batisseur, plan = plans.get(e.id);
     if (!plan || b?.type !== 'maisonMarchande') continue;
     const lot = lotDe(e, scene);
-    const { repere, comble: toit } = lot;
+    const { repere } = lot;
     const tour = b.visExterieure && profilDeTour(plan, repere, b);
     const vis = tour ? poserVis(dehors, tour, HAUTEUR_RAMPE) : poserEscalierDeBalcon(dehors, plan, e, b.story, HAUTEUR_RAMPE);
     const planHaut = tour ? { ...plan, anneau: tour.anneau(plan.h) } : plan;
     const sortie = (p: [number, number, number]) => ({ x: p[0], y: p[2] });
     const arrivee = vis && { a: sortie(vis.trajet[vis.trajet.length - 2]), b: sortie(vis.trajet[vis.trajet.length - 1]) };
-    const rapport = tour?.vis.rapportSommet ?? 1;
-    const ca = Math.cos(repere.a) / rapport, sa = Math.sin(repere.a) / rapport;
     const denivele = plan.h - (b.floors - 1) * b.story;
     const tours = b.tourelles ?? [];
-    const interieurs = tours.map((t) => interieurDeTourelle(e, scene, t));
+    const interieurs = interieursDesTourelles(e, scene);
     const plateformes = tours.map((t, i) => plateforme(e, scene, t, i)).filter((p): p is Plateforme => !!p);
-    let comble: Comble | undefined = b.rise >= EYE_H + MARGE_SOUS_TOIT_M || interieurs.some((t) => t.sommet >= EYE_H + MARGE_SOUS_TOIT_M) ? {
-      sol: plan.h,
-      hauteurLibre(x: number, z: number) {
-        const dx = x - repere.x, dz = z - repere.z;
-        return toit.hauteur(ca * dx + sa * dz, -sa * dx + ca * dz) - plan.h;
-      },
-    } : undefined;
-    if (comble && interieurs.length) comble = avecTourelles(comble, plan, interieurs);
+    const comble = combleDuPlan(plan, lot, interieurs);
     if (b.floors === 1 && !comble) continue;
     const entrees = portes.filter((p) => p.emprise === e.id || p.voisine?.emprise === e.id);
     const seuils = tour ? entrees.map((p) => {

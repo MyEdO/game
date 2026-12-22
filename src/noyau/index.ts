@@ -420,6 +420,7 @@ export {
   dessinsDesAretes,
   masqueDuRegard,
   murDeLApparence,
+  oeilsSousPlafond,
   paletteDeLApparence,
   plateauDeLaScene,
   regardDuJeu,
@@ -430,7 +431,7 @@ export {
   type Regard,
 } from './monde/aretes';
 export type { LotDeBati, PointDeBati } from './monde/bati/atelier';
-export { atelierDuMonde } from './monde/bati/atelierDuMonde';
+export { atelierDuMonde, decorsAuSol, sceneDuVolume } from './monde/bati/atelierDuMonde';
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {
@@ -438,6 +439,7 @@ export {
   trajetDeVis, verifierLargeurDesPortes,
 } from './monde/bati/tracerEmprise';
 export {
+  combleHabitable,
   coteDuPalier,
   DEMI_PALIER_RAD,
   ligneDeFoulee,
@@ -637,6 +639,7 @@ export {
   setStructureDown,
 } from './monde/scene';
 export { sceneMetresPerTile } from '../geometry/grid';
+export { EYE_H } from './monde/iso';
 export { isRoomZone } from './monde/rooms';
 export { sceneZoneTiles } from './monde/zones';
 export {

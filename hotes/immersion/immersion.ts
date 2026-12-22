@@ -12,16 +12,19 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
-  aretesDeLaScene, atelierDuMonde, carreDeLaDistanceAuSegment, casesDuGroupe, cleDInstance, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, passageEnVille, plateauDeLaScene, posesDesDecors, RAYON_DE_L_OEIL_M, sceneSun, toitsDuMonde, volumeDuMonde,
+  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, passageEnVille, posesDesDecors, RAYON_DE_L_OEIL_M, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
   type AreteDessinee, type JeuDuNoyau, type PoseDeDecor, type RoleDAnimation,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
 import { atmosphere, type InstantDuCiel } from './atmosphere';
+import { batiEnFond } from './batiEnFond';
 import { fumees } from './fumees';
 import type { EauDuPanorama } from './eau';
 import { piloterLePanorama, type Panorama } from './panorama';
+import { prechauffer } from './prechauffe';
 import { precipitations } from './precipitations';
+import { respiration } from './respiration';
 import { installerLesHabitants, type ServiceDeVisite } from './habitants';
 import { marcheEnVille } from './marcheEnVille';
 import { posesDesVehicules } from './vehicules';
@@ -34,6 +37,7 @@ import { poserLesPortes, type Passant } from './portes';
 import { passageAuPiedDesVis, suivreLesEscaliers } from './escaliers';
 import { hauteurDeLOeil, menerLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
 
+export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
 export type { AdresseDeVille } from './adresses';
 export type { Panorama } from './panorama';
@@ -116,15 +120,17 @@ async function chargerLaVille({ base, signal }: Ville, cat: JeuDuNoyau['catalogu
 
 /** Monte dans `racine` l'immersion de la scène de `etat`, ses textures et ses kits lus de `servis`, sous `reglages` ;
  *  rendue une fois tout chargé, l'ombre calculée sur le monde entier. */
-export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, servis: Servis, reglages: Reglages, ville?: Ville): Promise<ImmersionMontee> {
+export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}): Promise<ImmersionMontee> {
   ville?.signal.throwIfAborted();
   const scene3d = etat.scene!;
   const cat = etat.catalogue;
   const meteo = meteoDuLieu(etat);
   const instantFixe = ville ? undefined : { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteo, cat) };
-  const { sceneDuVolume, lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines } = atelierDuMonde(scene3d, cat);
-  const plateau = plateauDeLaScene(sceneDuVolume, meteo, casesDuGroupe(etat), 'immersion', cat);
-  const mpc = plateau.metresParCase;
+  const sceneDuVolume = sceneSansLeBati(scene3d);
+  const bati = batiEnFond(scene3d, cat, (part) => avancer(0.7 * part), ville?.signal);
+  const respirer = respiration(ville?.signal);
+  const mpc = sceneMetresPerTile(scene3d);
+  const plateau = { oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(sceneDuVolume, cat) };
   const scene = new Scene();
   const camera = new PerspectiveCamera(CHAMP_DE_L_OEIL, 1, PRES_DE_L_OEIL, LOIN_DE_L_OEIL);
   const chargeur = new TextureLoader();
@@ -132,6 +138,11 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   const releve = ville?.base ?? servis.releve;
   const rez = (scene3d.emprises ?? []).map(({ contour, batisseur: b }) =>
     b?.type === 'maisonMarchande' && b.retraitsDeNiveau?.length ? contourDuNiveau(contour, b.retraitsDeNiveau, 0, mpc) : contour);
+
+  const cadres = rez.map((contour) => {
+    const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  });
 
   const milieu = {
     atmosphere: atmosphere(),
@@ -143,12 +154,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   const matieres = new Map<string, Promise<Material>>();
   const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
   const monde = new Group();
-  const [aretes, { decors, decorsServis }, fond] = await Promise.all([
+  const [{ lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines }, aretes, { decors, decorsServis }, fond, panorama] = await Promise.all([
+    bati,
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     decorsPoses(posesDesDecors(sceneDuVolume, cat), currentSeason(etat.gameTime, cat), mpc, servis),
     ville && chargerLaVille(ville, cat, servis),
+    reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
-  ville?.signal.throwIfAborted();
+  await respirer();
   const { origine } = milieu;
   const ensemble = new Group();
   scene.add(ensemble);
@@ -185,7 +198,9 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   }
   const marche = fond && marcheEnVille([etendue.min.x + origine.x, etendue.min.z + origine.z, etendue.max.x + origine.x, etendue.max.z + origine.z],
     fond.eau ?? { river: [] }, origine, mpc, solsFluviaux, courtines);
+  await respirer();
   const volume = volumeDuMonde(sceneDuVolume, decorsServis, cat);
+  await respirer();
   await Promise.all([...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)].map(async (g) => {
     const { geometrie, matieres: noms } = geometrieDuMaillage(g);
     monde.add(new Mesh(geometrie, await Promise.all(noms.map(matiere))));
@@ -194,7 +209,10 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   monde.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
-  for (const o of await Promise.all(lots.map((lot) => maillageDuLot(lot, matiere)))) monde.add(o);
+  for (const lot of lots) {
+    monde.add(await maillageDuLot(lot, matiere));
+    await respirer();
+  }
   ensemble.add(monde);
   const fumer = fumees(scene, cheminees, milieu.origine);
 
@@ -252,12 +270,13 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
     rendu.shadowMap.needsUpdate = true;
     aDessiner = true;
   }
+  const instantDuCiel = () => ville ? ville.climat() : instantFixe!;
   function dessiner() {
     if (!visible() || !peindre || !oeil) return;
     aDessiner = false;
     if (ciel) {
       camera.updateMatrixWorld();
-      const instant = ville ? ville.climat() : instantFixe!;
+      const instant = instantDuCiel();
       ciel.actualiser(camera, instant);
       averses?.actualiser(camera, instant);
     }
@@ -274,9 +293,9 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
     rendu.toneMapping = COURBES[reglages.courbe];
     peindre = reglages.controle ? () => rendu.render(scene, camera) : lens(rendu, scene, camera, milieu.atmosphere, origine);
     const soleilA = (minute: number) => sceneSun(scene3d, minute, cat);
-    if (reglages.controle) scene.add(new HemisphereLight(0xffffff, 0xffffff, ENERGIE_EN_THREE));
+    if (!panorama) scene.add(new HemisphereLight(0xffffff, 0xffffff, ENERGIE_EN_THREE));
     else {
-      ciel = eclairer(scene, rendu, milieu.atmosphere, dessiner, origine, fond?.eau, soleilA);
+      ciel = eclairer(scene, rendu, milieu.atmosphere, panorama, origine, fond?.eau, soleilA);
       averses = precipitations(scene, rendu, ensemble, milieu.atmosphere);
       for (const m of refletantes) m.envMap = ciel.reflets;
     }
@@ -287,6 +306,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       const niveau = marche.sol(origine.x + x * mpc, origine.z + y * mpc, depuis);
       return niveau === null ? null : niveau + oeilM;
     };
+    await respirer();
     const passageDuRegard = passageDeLOeil(scene3d, cat, 0, plateau.oeilM, portes, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
     const passageAuRez = passageAuPiedDesVis(escaliers, origine, mpc, plateau.oeilM, passageDuRegard);
     const avecBattants = (passage: typeof passageDuRegard) => (de: VueDeLOeil['case'], vers: VueDeLOeil['case'], saufEmprise?: string, hauteurDeVueM?: number) =>
@@ -390,7 +410,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
     const libreEnMetres = (x: number, z: number) => placeLibre(enCases(x, z));
     function libreDansLaRue(x: number, z: number) {
       const p = enCases(x, z);
-      return placeLibre(p) && !rez.some((contour) => dansLeContour(p, contour));
+      return placeLibre(p) && !cadres.some((c, i) => p.x >= c.x0 && p.x <= c.x1 && p.y >= c.y0 && p.y <= c.y1 && dansLeContour(p, rez[i]));
     }
     /** Le point libre selon `libre` le plus proche de `x`, `z` (mètres du relevé), à 12 m au plus, cherché d'abord vers `lacet`. */
     function arriveeLibre(x: number, z: number, lacet?: number, libre = libreDansLaRue) {
@@ -409,6 +429,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       console.warn(`Arrivée sans point libre à 12 m : ${x}, ${z}.`);
       return { x, z };
     }
+    await respirer();
     const { adresses, acces } = adressesDevantLesSeuils(ville?.adresses ?? [], portes, libreDansLaRue);
     function poserAdresse({ x, z, lacet, tangage }: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil) {
       if (demonte) return;
@@ -455,6 +476,9 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
         if (!demonte) console.warn('Habitants indisponibles.', erreur);
       });
     }
+    await respirer();
+    ciel?.actualiser(camera, instantDuCiel());
+    await prechauffer(rendu, scene, ensemble, respirer, (part) => avancer(0.7 + 0.3 * part));
     taille.observe(racine);
     ajuster();
     accueillirLesHabitants();

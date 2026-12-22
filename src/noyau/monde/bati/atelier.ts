@@ -76,6 +76,18 @@ export function patine(c: number, k: number) {
   return canal(16) * 65536 + canal(8) * 256 + canal(0);
 }
 
+type Teinte = Pick<FaceDeBati, 'hex' | 'lin'>;
+const teintes = new Map<number, Teinte>();
+/** Les canaux linéaires de `c` et leur retour en `hex` : une ville reprend quelques centaines de couleurs. */
+function teinteDe(c: number): Teinte {
+  let teinte = teintes.get(c);
+  if (!teinte) {
+    const lin: Teinte['lin'] = [versLineaire(((c >> 16) & 255) / 255), versLineaire(((c >> 8) & 255) / 255), versLineaire((c & 255) / 255)];
+    teintes.set(c, (teinte = { hex: octet(lin[0]) * 65536 + octet(lin[1]) * 256 + octet(lin[2]), lin }));
+  }
+  return teinte;
+}
+
 const formeDe = (prim: PrimitiveDeBati): PieceDeBati['forme'] => (prim === 'face' || prim === 'panel' ? 'lame' : 'convexe');
 
 export function atelierDeBati(): AtelierDeBati {
@@ -104,8 +116,8 @@ export function atelierDeBati(): AtelierDeBati {
   const pt = (x: number, y: number, z: number): PointDeBati => [ox + ca * x - sa * z, y, oz + sa * x + ca * z];
 
   function face(mat: string, c: number, points: readonly PointDeBati[], u = 1, v = 1, s = 0, t = 0, uv: readonly UvDeBati[] | null = null, modeUv?: 'exacts') {
-    const lin: [number, number, number] = [versLineaire(((c >> 16) & 255) / 255), versLineaire(((c >> 8) & 255) / 255), versLineaire((c & 255) / 255)];
-    const f: FaceDeBati = { mat, hex: octet(lin[0]) * 65536 + octet(lin[1]) * 256 + octet(lin[2]), lin, pts: [], uv: [] };
+    const { hex, lin } = teinteDe(c);
+    const f: FaceDeBati = { mat, hex, lin, pts: [], uv: [] };
     const wood = !(uv && modeUv === 'exacts') && (mat === 'ash' || mat === 'worn' || mat === 'oak');
     let off = 0, turn = false;
     if (wood) {
@@ -199,24 +211,36 @@ function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number
 
 /** Les lots des pièces, par tranche et matière dans l'ordre d'émission. */
 export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: number }): LotDeBati[] {
-  const groupes = new Map<string, { tranche: number; mat: string; faces: FaceDeBati[] }>();
+  const lots: { tranche: number; mat: string; faces: FaceDeBati[] }[] = [];
+  const parTranche = new Map<number, Map<string, FaceDeBati[]>>();
   for (const p of pieces) for (const f of p.faces) {
-    const k = `${p.tranche}-${f.mat}`;
-    let g = groupes.get(k);
-    if (!g) groupes.set(k, (g = { tranche: p.tranche, mat: f.mat, faces: [] }));
-    g.faces.push(f);
+    let parMatiere = parTranche.get(p.tranche);
+    if (!parMatiere) parTranche.set(p.tranche, (parMatiere = new Map()));
+    let faces = parMatiere.get(f.mat);
+    if (!faces) {
+      parMatiere.set(f.mat, (faces = []));
+      lots.push({ tranche: p.tranche, mat: f.mat, faces });
+    }
+    faces.push(f);
   }
-  return [...groupes.values()].map(({ tranche, mat, faces }) => {
+  return lots.map(({ tranche, mat, faces }) => {
     const sommets = faces.reduce((n, f) => n + f.pts.length, 0);
     const positions = new Float32Array(sommets * 3), couleurs = new Float32Array(sommets * 3), uv = new Float32Array(sommets * 2);
     const indices: number[] = [];
+    const auSol = mat === 'street';
     let n = 0;
     for (const f of faces) {
-      f.pts.forEach(([x, y, z], i) => {
-        positions.set([x - origine.x, y, z - origine.z], (n + i) * 3);
-        couleurs.set(f.lin, (n + i) * 3);
-        uv.set(mat === 'street' ? [x - origine.x, z - origine.z] : f.uv[i], (n + i) * 2);
-      });
+      for (let i = 0; i < f.pts.length; i++) {
+        const [x, y, z] = f.pts[i], [r, v, b] = f.lin, j = (n + i) * 3, k = (n + i) * 2;
+        positions[j] = x - origine.x;
+        positions[j + 1] = y;
+        positions[j + 2] = z - origine.z;
+        couleurs[j] = r;
+        couleurs[j + 1] = v;
+        couleurs[j + 2] = b;
+        uv[k] = auSol ? x - origine.x : f.uv[i][0];
+        uv[k + 1] = auSol ? z - origine.z : f.uv[i][1];
+      }
       for (const tri of trianglesDeLaFace(f.pts)) indices.push(n + tri[0], n + tri[1], n + tri[2]);
       n += f.pts.length;
     }
@@ -233,11 +257,15 @@ function normales(p: Float32Array, idx: Uint32Array): Float32Array {
     const ux = p[c] - p[b], uy = p[c + 1] - p[b + 1], uz = p[c + 2] - p[b + 2];
     const vx = p[a] - p[b], vy = p[a + 1] - p[b + 1], vz = p[a + 2] - p[b + 2];
     const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
-    for (const s of [a, b, c]) {
-      n[s] += x;
-      n[s + 1] += y;
-      n[s + 2] += z;
-    }
+    n[a] += x;
+    n[a + 1] += y;
+    n[a + 2] += z;
+    n[b] += x;
+    n[b + 1] += y;
+    n[b + 2] += z;
+    n[c] += x;
+    n[c + 1] += y;
+    n[c + 2] += z;
   }
   for (let j = 0; j < n.length; j += 3) {
     const scale = 1 / (Math.sqrt(n[j] * n[j] + n[j + 1] * n[j + 1] + n[j + 2] * n[j + 2]) || 1);

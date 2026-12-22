@@ -96,16 +96,18 @@ export async function lireLaVille(base: string, signal: AbortSignal) {
 }
 
 /** La scène commune à la planche, aux visites de la carte et à l'aperçu d'un tracé de l'Atelier (`trace`). */
-export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe: keyof typeof COURBES, controle: boolean, signal: AbortSignal, planche: boolean, trace?: ApercuDuTrace) {
+export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe: keyof typeof COURBES, controle: boolean, signal: AbortSignal, planche: boolean, trace?: ApercuDuTrace, avancer?: (part: number) => void) {
   const { scenario: id, vue: nom } = visite;
   const apercu = trace !== undefined;
   const autonome = !!visite.ville && visite.releve === false;
-  const [cadrages, ressources, { monterLImmersion }, ville, donnees] = await Promise.all([
+  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
     visite.ville && !autonome && !apercu ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
   ]);
   signal.throwIfAborted();
+  const respirer = respiration(signal);
+  await respirer();
   const rue = ville ? document.createElement('div') : racine;
   if (ville) {
     rue.className = 'rue-de-la-ville';
@@ -114,6 +116,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const partie = donnees ? donnees.ouvrir() : partieDeLaVisite(id);
   try {
     const etat = partie.etat();
+    await respirer();
     const aspect = racine.clientWidth / Math.max(1, racine.clientHeight);
     const vues = trace ? vuesDuTrace(trace.cible, trace.repere, aspect)
       : cadrages ?? vuesDuPlan(etat.scene!, donnees!.depart, aspect);
@@ -125,8 +128,9 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
     if (apercu && visite.ville && !autonome) ressources.releve = dossierDuReleve(visite.ville);
     const immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && ciel && { base: ville.base, adresses: ville.adresses, signal, climat: ciel.climat, service: visite.service });
+      ville && ciel && { base: ville.base, adresses: ville.adresses, signal, climat: ciel.climat, service: visite.service }, avancer);
     try {
+      await respirer();
       signal.throwIfAborted();
       immersion.poser(vue);
       signal.addEventListener('abort', () => immersion.demonter(), { once: true });
@@ -141,8 +145,8 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   }
 }
 
-export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal): Promise<void> {
-  await ouvrirLaScene(racine, visite, 'aucune', false, signal, false);
+export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {
+  await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
 }
 
 export function proposerLesVues(liens: HTMLElement, { vues, immersion, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {

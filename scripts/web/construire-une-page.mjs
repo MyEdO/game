@@ -259,8 +259,10 @@ export async function deposerLesRessourcesDImmersion(sortie, villes = [], planLo
   await deposerLesModelesDImmersion(sortie, vehicules);
 }
 
-/** Les kits d’arête et les décors rigides, avec le listage de leurs GLB. */
+/** Les kits d’arête et les décors rigides, tirés du cache ou de la Release des modèles, avec le listage de leurs GLB. */
 export async function deposerLesModelesDImmersion(sortie, vehicules = new Set()) {
+  const { recupererModeles } = await chargerAssets([]);
+  await recupererModeles({ dossier: DOSSIER_DES_MODELES });
   const { fichiersDuModele } = await assetsDuListage();
   const servi = await listage(DOSSIER_DES_MODELES);
   const modeles = Object.entries(servi.manifestes).filter(([, m]) => (m.categorie === 'arete' && m.cle.kit)
@@ -298,7 +300,10 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   await build({
     ...optionsDeVite(racine),
+    base: './',
     plugins: [proseSource(), pointDEntree(resolve(racine, entree)), ...greffons],
+    // Un fil de fond ne garde du dépôt que ce que son module emploie. #7374
+    worker: { format: 'es', plugins: () => [proseSource()], rolldownOptions: { treeshake: { moduleSideEffects: false } } },
     build: {
       lib: { entry: { ...(facade && { noyau: join(racine, facade) }), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
       rolldownOptions: { preserveEntrySignatures: 'allow-extension' },

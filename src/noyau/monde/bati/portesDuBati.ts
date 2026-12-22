@@ -1,12 +1,10 @@
-import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { porteeEnCases } from '../../../engine/grid';
 import { carreDeLaDistanceAuSegment, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { dansLeContour } from '../../decorDeCarte';
-import { EYE_H } from '../iso';
 import type { Emprise, Scene } from '../scene';
-import { contourAuRez, contoursDesDecors, partsDesCases, RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
+import { contourAuRez, partsDesCases, RAYON_DE_L_OEIL_M, type ContourDeDecor } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, flush, type LotDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { battantDePorte, distanceAuDebattement, NB_PANS_CINTRE, vantauxDePorte } from './charniere';
@@ -39,8 +37,7 @@ interface Secteur {
 }
 
 /** Une grille par groupe de contours proches, sans rasteriser le vide entre les quartiers. */
-function rueDuPlateau(scene: Scene, cat: Catalogue, rez: Secteur['emprises']) {
-  const decors = contoursDesDecors(scene, cat, 0, EYE_H).map((contour) => ({ contour }));
+function rueDuPlateau(scene: Scene, decors: Secteur['emprises'], rez: Secteur['emprises']) {
   const { w, h } = scene.dimensions;
   const locaux: Secteur['emprises'] = [];
   const secteurs: Secteur[] = [{ x0: 0, y0: 0, x1: w, y1: h, emprises: locaux }];
@@ -229,12 +226,12 @@ function choisirLesGonds(portes: PorteDuBati[]) {
 }
 
 /** Les huisseries relevées, complétées d'un accès sur rue ou, pour une maison enclavée, d'une communication mitoyenne. */
-export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], cat: Catalogue): PorteDuBati[] {
+export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: readonly ContourDeDecor[]): PorteDuBati[] {
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
   if (!emprises.size) return [];
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
   const rez = scene.emprises!.map((e) => ({ id: e.id, contour: contourAuRez(e, mpc) }));
-  const rue = rueDuPlateau(scene, cat, rez);
+  const rue = rueDuPlateau(scene, decors.map((contour) => ({ contour })), rez);
   const surRue = ({ x, z, nx, nz }: Omit<PorteDuBati, 'id'>) => [0.58, 1].every((d) => rue(x + nx * d, z + nz * d));
   const pans = new Map([...emprises.values()].map((e) => [e.id, pansDe(planAuNiveau(e, 0))]));
   const murs = [...pans.values()].flat();

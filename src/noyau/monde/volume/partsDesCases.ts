@@ -89,7 +89,7 @@ export function obstaclesDeLaVolee(c: EscalierDuBati, oeilM: number): (de: Point
   return (de, vers, niveau) => toucheLeBati(niveau ? tremie : pied, RAYON_DE_L_OEIL_M ** 2, de, vers);
 }
 
-type ContourDeDecor = Point[] & { sommetM: number };
+export type ContourDeDecor = Point[] & { sommetM: number };
 
 /** Contours de la vue au sol, préparés une seule fois. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
 export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
@@ -155,6 +155,29 @@ export function passageEntreConduits(conduits: readonly Conduit[], sol: number, 
   return !conduits.some((c) => c.haut > sol && c.bas < sol + oeilM && toucheLeBati(c.contour, RAYON_DE_L_OEIL_M ** 2, de, vers));
 }
 
+type Battant = { p: PorteDuBati; ferme: Point[]; ouvert: Point[] };
+/** Une maison de la couche au pied : son contour quand il est plein, et ses murs, vantaux et conduits quand on y entre. */
+type MaisonAuPied = { emprise: string; plein?: Point[]; ouverte?: { points: Point[]; murs: Point[][]; battants: Battant[]; conduits: Conduit[] } };
+const maisonsRetenues = memoByRefDeps<Scene, MaisonAuPied[]>();
+
+/** Les maisons de `scene` sur la couche `z`, quelle que soit la hauteur de l'œil. */
+const maisonsAuPied = (scene: Scene, z: number, portes: readonly PorteDuBati[], conduits: readonly Conduit[], enCases: (p: { x: number; z: number }) => Point, mpc: number) =>
+  maisonsRetenues(scene, [z, portes, conduits], () => (scene.emprises ?? []).map((reference): MaisonAuPied => {
+    const emprise = reference.id;
+    const contour = z === 0 ? contourAuRez(reference, mpc) : reference.contour;
+    const e = contour === reference.contour ? reference : { ...reference, contour };
+    const seuils = z === 0 ? portes.filter((p) => p.emprise === e.id || p.voisine?.emprise === e.id) : [];
+    if (!seuils.length) return { emprise, plein: contour };
+    const entrees = seuils.filter((p) => !p.leveeM);
+    const plein = e.batisseur?.type === 'cloture' || !entrees.length;
+    const murs = plein ? [] : mursDeLaMaison(e, entrees, enCases, mpc);
+    const battants = seuils.filter((p) => p.emprise === e.id).flatMap((p) => vantauxDePorte(p).map((v) => ({
+      p, ferme: battantDePorte(v, 0).map(enCases), ouvert: battantDePorte(v, 1).map(enCases),
+    })));
+    const points = contour.concat(battants.flatMap(({ ouvert, ferme }) => [...ouvert, ...ferme]));
+    return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits: conduits.filter((c) => c.emprise === e.id) } };
+  }));
+
 /** Décors pleins, murs ajourés au rez-de-chaussée et vantaux dans leur position courante. */
 export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: number,
   portes: readonly PorteDuBati[], estOuverte: (porte: PorteDuBati) => boolean,
@@ -167,7 +190,7 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
     murs: Point[][];
     conduits: Conduit[];
     cage?: { emprise: string; droite: boolean; touche: ReturnType<typeof obstaclesDeLaVolee> };
-    battants: { p: PorteDuBati; ferme: Point[]; ouvert: Point[] }[];
+    battants: Battant[];
   };
   type Obstacle = {
     corps: Point[] | Maison;
@@ -204,20 +227,9 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
     if (!c.baseM) cages.set(c.emprise, { emprise: c.emprise, droite: !!c.droite, touche: obstaclesDeLaVolee(c, oeilM) });
   }
   for (const contour of contoursDesDecors(scene, cat, z, oeilM)) indexer(contour, contour, contour.sommetM);
-  for (const reference of scene.emprises ?? []) {
-    const contour = z === 0 ? contourAuRez(reference, mpc) : reference.contour;
-    const e = contour === reference.contour ? reference : { ...reference, contour };
-    const seuils = z === 0 ? portes.filter((p) => p.emprise === e.id || p.voisine?.emprise === e.id) : [];
-    if (!seuils.length) { indexer(e.contour); continue; }
-    const entrees = seuils.filter((p) => !p.leveeM);
-    const plein = e.batisseur?.type === 'cloture' || !entrees.length;
-    if (plein) indexer(e.contour);
-    const murs = plein ? [] : mursDeLaMaison(e, entrees, enCases, mpc);
-    const battants = seuils.filter((p) => p.emprise === e.id).flatMap((p) => vantauxDePorte(p).map((v) => ({
-      p, ferme: battantDePorte(v, 0).map(enCases), ouvert: battantDePorte(v, 1).map(enCases),
-    })));
-    const points = e.contour.concat(battants.flatMap(({ ouvert, ferme }) => [...ouvert, ...ferme]));
-    indexer(points, { murs, battants, cage: cages.get(e.id), conduits: conduits.filter((c) => c.emprise === e.id) });
+  for (const { emprise, plein, ouverte } of maisonsAuPied(scene, z, portes, conduits, enCases, mpc)) {
+    if (plein) indexer(plein);
+    if (ouverte) indexer(ouverte.points, { ...ouverte, cage: cages.get(emprise) });
   }
   const de = { x: 0, y: 0 }, vers = { x: 0, y: 0 };
   return (depart, arrivee, saufEmprise, hauteurDeVueM) => {

@@ -1,7 +1,7 @@
 /** Une seule atmosphère pour le décor, le ciel et les reflets, du sol à la vue en plan. */
 import {
   Color, DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, MathUtils, PCFShadowMap,
-  RepeatWrapping, SRGBColorSpace, TextureLoader, Vector3, type PerspectiveCamera, type Scene, type WebGLRenderer,
+  RepeatWrapping, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { type sceneSun, voilesDuLieu } from '../../src/noyau/index';
 import type { Atmosphere, InstantDuCiel } from './atmosphere';
@@ -13,7 +13,6 @@ export const ENERGIE_EN_THREE = Math.PI;
 /** Le plan proche et le plan lointain de l'œil, en mètres (caméra de `makeCity`, `city.js`). */
 export const PRES_DE_L_OEIL = 0.065;
 export const LOIN_DE_L_OEIL = 3980;
-const PANORAMA = 'textures/sky.png';
 
 /** Pas de l’ombre en mètres par texel, élargi par paliers pour éviter le scintillement au zoom. */
 function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction: Vector3) {
@@ -52,17 +51,12 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
   };
 }
 
-export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosphere, dessiner: () => void,
+/** `panorama` : l'image du ciel (`sky.png`), chargée. */
+export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosphere, panorama: Texture,
   origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>) {
-  let actif = true;
   rendu.shadowMap.enabled = true;
   rendu.shadowMap.type = PCFShadowMap;
   rendu.shadowMap.autoUpdate = false;
-  const panorama = new TextureLoader().load(PANORAMA, () => {
-    if (!actif) return;
-    reflets.needsUpdate = true;
-    dessiner();
-  });
   panorama.wrapS = panorama.wrapT = RepeatWrapping;
   panorama.anisotropy = Math.min(8, rendu.capabilities.getMaxAnisotropy());
   panorama.colorSpace = SRGBColorSpace;
@@ -147,7 +141,6 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
       if (surface) surface.densite.value = brume.density;
     },
     demonter() {
-      actif = false;
       surface?.demonter();
       ciel.demonter();
       scene.remove(soleil, soleil.target, hemi);

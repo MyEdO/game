@@ -9,6 +9,7 @@ export async function maillageDuLot(lot: LotDeBati, matiere: (nom: string) => Pr
   g.setAttribute('uv', new BufferAttribute(lot.uv, 2));
   g.setAttribute('color', new BufferAttribute(lot.couleurs, 3));
   g.setIndex(new BufferAttribute(lot.indices, 1));
+  g.computeBoundingSphere();
   const o = new Mesh(g, await matiere(lot.mat));
   o.castShadow = lot.mat !== 'lattice' && lot.mat !== 'street';
   o.receiveShadow = true;

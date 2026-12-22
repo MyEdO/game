@@ -1,7 +1,7 @@
 import type { PerspectiveCamera } from 'three';
 import { carreDeLaDistanceAuSegment, seCoupent } from '../../src/geometry/contour';
 import {
-  coteDuPalier, dansLeContour, DEMI_PALIER_RAD, ligneDeFoulee, MARGE_SOUS_TOIT_M, obstaclesDeLaVolee, RAYON_DE_L_OEIL_M, RETOUR_DE_POSE_M,
+  combleHabitable, coteDuPalier, dansLeContour, DEMI_PALIER_RAD, ligneDeFoulee, MARGE_SOUS_TOIT_M, obstaclesDeLaVolee, RAYON_DE_L_OEIL_M, RETOUR_DE_POSE_M,
   passageEntreConduits, SORTIE_DU_PALIER_M, type Conduit, type EscalierDuBati, type Scene,
 } from '../../src/noyau/index';
 
@@ -191,6 +191,11 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
     return cage;
   }
   const cages = escaliers.map((e) => preparerCage(e));
+  const combles = new Map<string, ReturnType<typeof combleHabitable>>();
+  function combleDe(id: string) {
+    if (!combles.has(id)) combles.set(id, combleHabitable(scene.emprises!.find((e) => e.id === id)!, scene));
+    return combles.get(id);
+  }
   const paliersAuNiveau = (c: Cage, i: number) => i === c.niveaux - 1 && c.paliersDuSommet ? c.paliersDuSommet : [c];
   for (const principale of cages) {
     const ronde = principale.ronde;
@@ -220,7 +225,7 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
       if (c !== maison && c.principale) continue;
       if (c.conduits.length && !passageEntreConduits(c.conduits, coteDuPalier(c, etage), oeilM, auReleve(de), auReleve(vers))) return false;
     }
-    const comble = combleAuNiveau(maison, etage);
+    const comble = combleAuNiveau(maison, etage) && combleDe(maison.emprise);
     if (comble?.trajetDegage) return comble.trajetDegage(auReleve(de), auReleve(vers), oeilM + MARGE_SOUS_TOIT_M);
     if (!dansLaPiece(maison, etage, de, vers)) return false;
     if (!comble) return true;

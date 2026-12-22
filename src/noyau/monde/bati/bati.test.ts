@@ -4,7 +4,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
 import type { Emprise } from '../scene';
 import { atelierDeBati } from './atelier';
-import { atelierDuMonde } from './atelierDuMonde';
+import { atelierDuMonde, decorsAuSol } from './atelierDuMonde';
 import { poserArchesFluviales } from './archesFluviales';
 import type { TraveeDeRonde } from './ronde';
 import { creerEmprise, modifierContour } from './tracerEmprise';
@@ -32,7 +32,8 @@ function batir(coteM: number, emprises: Emprise[]) {
     origineDuReleve: rep.origineDuReleve, heroStart: { x: 0, y: 0 },
   }, secteurs: [{ id: 'essai', emprises, decors: [] }] };
   let n = 0;
-  return atelierDuMonde(scenarioDeVille(ville).construire(() => `e${n++}`, cat).scene, cat);
+  const { scene } = scenarioDeVille(ville).construire(() => `e${n++}`, cat);
+  return atelierDuMonde(scene, decorsAuSol(scene, cat));
 }
 
 describe('escaliersDuBati', () => {
