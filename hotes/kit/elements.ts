@@ -161,15 +161,15 @@ const attenteDes = (champs: readonly Saisie[]): string | undefined => {
   return undefined;
 };
 
-/** Un formulaire : son libellé, ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue, fermée
- *  par son refus, ou, sans refus, par l'attente d'une saisie à choix requise (`data-attente` sur la plaque, que
- *  `ouvrirSelonLesSaisies` relit). */
-const formulaire = (f: Formulaire) => {
-  const attente = f.refus === null ? attenteDes(f.champs) : undefined;
-  const raison = f.refus ?? attente;
-  const attrs = `data-a="formulaire"${f.refus === null ? ' data-attente' : ''}`;
-  return `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), attrs, { armee: f.focus || f.principal, fermee: raison !== undefined && raison !== null, titre: esc(raison ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+/** La plaque qui joue le formulaire `f`, fermée par son refus, ou, sans refus, par l'attente d'une saisie à choix requise
+ *  (`data-attente`, que `ouvrirSelonLesSaisies` relit). */
+export const plaqueDuFormulaire = (f: Formulaire, { armee = false, icone }: { armee?: boolean; icone?: DessinDIcone } = {}): string => {
+  const raison = f.refus ?? attenteDes(f.champs);
+  return plaque(esc(f.libelle), `data-a="formulaire"${f.refus === null ? ' data-attente' : ''}`, { armee, fermee: raison !== undefined, titre: esc(raison ?? ''), ...(icone ? { icone } : {}) });
 };
+/** Un formulaire : ses saisies dans l'ordre des arguments de son verbe, puis la plaque qui le joue. */
+const formulaire = (f: Formulaire) =>
+  `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaqueDuFormulaire(f, { armee: f.focus || f.principal })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>
@@ -451,8 +451,8 @@ function valeurDe(place: HTMLElement): unknown {
   }
 }
 
-/** Les saisies posées directement dans `racine`, dans leur ordre. */
-const saisiesDe = (racine: HTMLElement): HTMLElement[] => [...racine.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.dataset.saisie !== undefined);
+/** Les saisies de `racine` qu'aucune autre ne tient, dans leur ordre, où que son écran les pose. */
+const saisiesDe = (racine: HTMLElement): HTMLElement[] => [...racine.querySelectorAll<HTMLElement>('[data-saisie]')].filter((c) => c.parentElement!.closest('[data-saisie], form') === racine);
 
 /** L'appel du formulaire `form` : son verbe sur ses saisies dans leur ordre ; une saisie optionnelle laissée vide clôt
  *  les arguments, une saisie requise laissée vide part `null`. */
@@ -478,7 +478,7 @@ function fermerLeBouton(b: HTMLButtonElement, ferme: boolean, classe: 'fermee' |
 /** La plaque du formulaire `form` qu'aucun refus ne ferme (`data-attente`), fermée comme `plaque` la ferme par l'attente
  *  de sa première saisie à choix requise sans valeur, ouverte quand chacune en a une. */
 function ouvrirSelonLesSaisies(form: HTMLElement): void {
-  const b = form.querySelector<HTMLButtonElement>(':scope > [data-a="formulaire"][data-attente]');
+  const b = form.querySelector<HTMLButtonElement>('[data-a="formulaire"][data-attente]');
   if (!b) return;
   const attente = [...form.querySelectorAll<HTMLElement>('[data-saisie="saisieChoix"][data-attente]')].find((p) => valeurDe(p) === undefined)?.dataset.attente;
   fermerLeBouton(b, attente !== undefined, 'fermee');

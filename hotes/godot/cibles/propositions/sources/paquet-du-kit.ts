@@ -4,6 +4,7 @@
 export { bandeauDuGroupe } from '../../../../kit/bandeau';
 export * from '../../../../kit/bustes';
 export { railDeLettres } from '../../../../kit/compendium';
+export { dessinDuTrajet, SEMIS } from '../../../../kit/dessinsDuTrajet';
 export { CADRES, PLACES, colonneAuxPlaces, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../../../kit/ecran';
 export { tracerLaFrise } from '../../../../kit/etapes';
 export { annoterLePlan, dessinerLesElements, ROSE } from '../../../../kit/elements';

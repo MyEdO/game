@@ -241,68 +241,17 @@
   const PICTO_DU_ROLE = {
     vigie: 'oeil', mousse: 'cordage', timonier: 'barre', navigateur: 'etoile', capitaine: 'couronne', artilleur: 'canon', cuisinier: 'marmite', chirurgien: 'soin', chansonnier: 'chant', repos: 'sommeil',
     aucune: 'sommeil', commerce: 'balance', cartographie: 'plume', entrainement: 'couronne', route: 'route',
-    tenez: 'bouclier', motivation: 'couronne', quais: 'ancre', temple: 'livre', caserne: 'bouclier', boire: 'chope', rumeurs: 'bulle', dormir: 'sommeil', soigner: 'soin', marchandage: 'balance',
-    jouer: 'des', flechettes: 'cible', 'bras-de-fer': 'poing', 'al-zahr': 'des',
+    tenez: 'bouclier', motivation: 'couronne', quais: 'ancre', temple: 'livre', caserne: 'bouclier', marchandage: 'balance',
   };
   const ditDe = (d) => ('attend' in d ? { html: Kit.etiquette({ texte: echapper(d.attend), teinte: d.sombre ? '' : 'or' }) }
     : d.mal ? { texte: echapper(d.texte), icone: 'goutte', mal: true } : { texte: echapper(d.texte), icone: PICTO_DU_ROLE[d.id] });
-  /* le groupe du bandeau ; ses bourses, quand le lieu les montre ; le titre de son ruban */
-  const bandeauDu = (groupe, html = () => '', titre = '') => bandeau(Object.fromEntries(groupe.map((h) => { const d = h.dit ? ditDe(h.dit) : {}; return [h.id, { ...d, choisi: !!h.choisi, html: `${d.html ?? ''}${html(h)}` }]; })),
-    { groupe: groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere), pv: h.blessures, max: h.max, bourse: h.bourse === undefined ? '' : prix(h.bourse) })), bourses: groupe.some((h) => h.bourse !== undefined), ruban: titre });
+  /* le groupe du bandeau ; ses bourses, quand le lieu les montre */
+  const bandeauDu = (groupe) => bandeau(Object.fromEntries(groupe.map((h) => { const d = h.dit ? ditDe(h.dit) : {}; return [h.id, { ...d, choisi: !!h.choisi, html: d.html ?? '' }]; })),
+    { groupe: groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere), pv: h.blessures, max: h.max, bourse: h.bourse === undefined ? '' : prix(h.bourse) })), bourses: groupe.some((h) => h.bourse !== undefined) });
   /* le jour d'un voyage, compté selon ce qu'on y fait */
   const NOM_DU_JOUR = { route: 'de route', fleuve: 'de descente', traversee: 'en mer', mer: 'en mer', bord: 'en mer' };
   const jourDe = (n, decor) => `${n === 1 ? '1ᵉʳ' : `${n}ᵉ`} jour ${NOM_DU_JOUR[decor]}`;
-  /* le titre d'un lieu : sa journée en voyage, ou son nom et ce qu'on y vit */
-  const titreDu = (t, decor) => ('jour' in t
-    ? temps({ teinte: t.lumiere, jour: echapper(t.jour), date: `${t.date.jour} ${echapper(t.date.mois)}${Kit.separateur()}${jourDe(t.jourDeVoyage, decor)}`, meteo: echapper(t.meteo.ciel), icone: PICTO_DU_TEMPS[t.meteo.temps] })
-    : Kit.cartouche({ icone: dessin('botte'), nom: echapper(t.nom), sous: echapper(t.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }));
-  /* la carte du trajet, et l'eau qui la traverse selon le décor */
-  const EAU_DU_DECOR = { route: 'fleuve', relais: 'fleuve', fleuve: 'fleuve-voie', traversee: 'mer', mer: 'mer' };
-  const trajetDu = (t, decor) => carteDuTrajet({ titre: echapper(t.titre), de: echapper(t.de), vers: echapper(t.vers), part: t.part, eau: EAU_DU_DECOR[decor] });
   const recitDu = (r) => `<div id="recit" data-piece="recit">${Kit.rubrique({ texte: echapper(r.rubrique) })}<p class="ombre" data-texte="recit">${echapper(r.texte)}</p></div>`;
-
-  /* la poursuite : qui poursuit, la Distance en jauge, ce que la manche joue, ce qui la clôt ; ou la sommation du navire */
-  /* le panneau de la poursuite : le poursuivant, la Distance et sa jauge sur une ligne quand la frise ne la montre pas
-     (`frise`), la manche, les issues en une rangée, la condition de chacune au survol ; la sommation */
-  const PANNEAUX = {
-    poursuite: (p, piece, frise) => Kit.cadre(Kit.colonneAuxPlaces(piece, { corps: `${Kit.ligne({ libelle: 'Poursuivant', valeur: echapper(p.poursuivant) })}
-      ${frise ? '' : Kit.ligne({ libelle: 'Distance', valeur: `${p.distance} / ${p.sur}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(p.distance / p.sur, { teinte: 'or', taille: 'forte' }) })}
-      ${Kit.ligne({ libelle: echapper(p.manche.libelle), ...('dr' in p.manche ? { valeur: Kit.avecSigne(p.manche.dr), format: 'nombre' } : { valeur: echapper(p.manche.test) }) })}
-      <div class="issues rubrique">${p.issues.map((i) => `<span>${echapper(i.issue)} à ${i.distance}${i.condition ? raison(echapper(i.condition), { survolee: false }) : ''}</span>`).join(Kit.separateur())}</div>`,
-    geste: p.abandon && Kit.plaque(echapper(p.abandon), '') }), { fond: 'bois', ruban: 'La poursuite', classe: 'bord', attrs: pose('panneau', { piece }) }),
-    sommation: (p, piece) => Kit.cadre(Kit.colonneAuxPlaces(piece, { corps: `${Kit.ligne({ libelle: 'Navire hostile', valeur: `${echapper(p.navire)}${Kit.separateur()}${p.forbans} forbans` })}
-      ${Kit.ligne({ libelle: 'Cargaison en cale', ...(p.cargaison === null ? { valeur: 'pillée' } : { valeur: `${p.cargaison} Enc`, format: 'nombre' }) })}${Kit.ligne({ libelle: 'Pillage, si soumission', valeur: `${p.pillage} %`, format: 'nombre' })}` }), { fond: 'bois', ruban: 'La sommation', classe: 'bord', attrs: pose('panneau', { piece }) }),
-  };
-  /* la frise, au-dessus du bandeau : la part faite tracée de `trace` depuis l'origine (`danger`, ce qu'on fuit), ses deux
-     bornes, le repère d'un départ, les nuits en croissants, le pointeur ; ce qui reste, en un chiffre */
-  const LONGUEUR_DE_FRISE = 900;
-  const frise = ({ part, bornes: [de, vers], trace, danger = false, repere = null, nuits = [], reste }) => {
-    const x1 = LONGUEUR_DE_FRISE, xi = x1 * part;
-    return `<div id="frise" data-piece="frise"><svg width="920" height="44" viewBox="-10 -24 920 44"><path d="M0 0H${xi}" stroke="${trace}" stroke-width="3"/><path d="M${xi} 0H${x1}" stroke="#c9b995" stroke-width="1.500" opacity=".8"/>
-      <circle cx="0" r="${danger ? 6 : 5}" fill="${danger ? '#b9412c' : '#f3dc93'}" stroke="#150d04" stroke-width="1.500"/><circle cx="${x1}" r="5" fill="#f3dc93" stroke="#150d04" stroke-width="1.500"/>
-      ${repere ? `<circle cx="${x1 * repere.part}" r="3" fill="#c9b995"/>` : ''}${nuits.map((n) => `<circle cx="${x1 * n}" r="3" fill="#f3dc93"/><path d="M${x1 * n + 3} -21a7 7 0 1 0 6 10 5.500 5.500 0 0 1-6-10z" fill="#e9dcc0"/>`).join('')}<path d="M${xi - 5} -13h10l-5 7z" fill="#e9dcc0"/>
-      <g font-family="Fell SC" font-size="11" letter-spacing="1.200" fill="#c9b995"><text x="-6" y="17">${de}</text>${repere ? `<text x="${x1 * repere.part}" y="17" text-anchor="middle">${repere.texte}</text>` : ''}<text x="${x1 + 6}" y="17" text-anchor="end">${vers}</text></g></svg>
-      <div class="reste rubrique ombre">${reste}</div></div>`;
-  };
-  /* la frise de la Distance, de « Rattrapés » à « Semés », le repère du départ, l'écart que la manche creuse */
-  const friseDu = (f) => frise({ part: f.distance / f.sur, bornes: ['Rattrapés · 0', `Semés · ${f.sur}`], trace: '#f3dc93', danger: true, repere: { part: f.depart / f.sur, texte: `Départ · ${f.depart}` },
-    reste: `Distance <b class="gothique">${f.distance}</b>${f.ecart ? `${Kit.separateur()}le navire creuse l’écart, ${Kit.avecSigne(f.ecart)}` : ''}` });
-  /* la frise du trajet : d'où, vers où, les nuits passées en route, ce qui reste */
-  const friseDuTrajet = (f) => frise({ part: f.part, bornes: [echapper(f.de), echapper(f.vers)], trace: '#b9412c', nuits: f.nuits, reste: `<b class="gothique">${f.reste}</b> ${f.unite} avant ${echapper(f.vers)}` });
-  /* la Chance qui reste à ceux qui ont lancé un jet, au pied de son billet (LDB 17 l.23-24) : l'étoile de la Chance, un
-     jeton par lanceur identifié par son portrait */
-  const chanceDu = (ids) => `<div class="pied"><div class="chance">${Kit.picto(dessin(PICTO_DE_LA_RESERVE.chance), 20, '', 1.8)}${Kit.reserves(ids.map(([valeur, id]) => ({ valeur, icone: portraitDuBuste(qui(id).buste, { taille: 'menu' }), nom: `Chance ${Kit.de(prenomDe(id))}` })))}</div></div>`;
-  /* l'aperçu du Test d'équipage joué : chaque poste, son DR, la somme ; la Chance de ceux qui l'ont lancé */
-  const apercuDuTest = (a) => `<div id="apercu-test">${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.test), vers: 'bas', corps: `${tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: `${echapper(qui(l.qui).nom)}, ${echapper(l.poste)}`, valeur: `${Kit.avecSigne(l.dr)} DR${l.double ? ' ×2' : ''}`, variante: 'tabulaire', format: 'nombre' })).join('')}
-    ${Kit.ligne({ libelle: 'Somme', valeur: `${Kit.avecSigne(a.lignes.reduce((t, l) => t + l.dr * (l.double ? 2 : 1), 0))} DR`, variante: 'tabulaire', format: 'nombre', etat: 'somme' })}`)}${a.chance ? chanceDu(a.chance.map((c) => [c.valeur, c.qui])) : ''}` })}</div>`;
-  const poursuite = (p) => [
-    titreDu(p.titre, p.decor), recitDu(p.recit),
-    ...(p.trajet ? [trajetDu(p.trajet, p.decor)] : []),
-    PANNEAUX[p.panneau.role](p.panneau, p.trajet ? 'colonne-droite-basse' : 'colonne-droite', !!p.frise),
-    ...(p.frise ? [friseDu(p.frise)] : []), ...(p.apercu ? [apercuDuTest(p.apercu)] : []),
-    ...(p.postes ? [Kit.ouvrir(echapper(p.postes), dessin('cordage'), 'data-piece="ouvrir-1"')] : []),
-    ...(p.fenetre ? [fenetre(p.fenetre)] : [bandeauDu(p.groupe)]), coinsHorsCombat(),
-  ];
 
   /* ───────── le voyage ───────── */
   /* l'état du navire : sa coque et le Moral en jauges, son eau douce, ses vivres, sur deux colonnes que la colonne
@@ -311,56 +260,14 @@
   const etatDuNavire = (n) => `<div class="etat-du-navire">${Kit.ligne({ libelle: 'Coque', valeur: `${n.coque.blessures} / ${n.coque.max}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(n.coque.blessures / n.coque.max, { teinte: 'or', taille: 'forte' }) })}
     ${Kit.ligne({ libelle: 'Moral', valeur: n.moral, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(n.moral / 100, { teinte: 'or', taille: 'forte' }) })}
     ${Kit.ligne({ libelle: 'Eau douce', valeur: `${milliers(n.eau)} L`, format: 'nombre' })}${Kit.ligne({ libelle: 'Vivres', valeur: pluriel(n.vivres, 'ration'), format: 'nombre' })}</div>`;
-  /* les écrans posés que la journée ouvre, sous le panneau du navire */
-  const PICTO_A_OUVRIR = { dossier: 'coque', postes: 'cordage' };
-  /* la cadence du voyage tenue, là où elle a un effet (`cadenceAUnEffet`, `src/noyau/voyageCadence.ts`), une plaque par cadence */
-  const CADENCES = [['jourParJour', 'Jour par jour'], ['commande', 'Sous vos ordres']];
-  const cadenceDu = (cadence) => `<div class="cadence"><span class="rubrique">Cadence du voyage</span><div>${CADENCES.map(([id, l]) => Kit.plaque(l, '', { armee: id === cadence, taille: 'petite' })).join('')}</div></div>`;
-  /* sous la carte du trajet : l'état du navire, qui défile, et la cadence tenue au pied ; sans navire, la cadence seule */
-  const voyageDu = (v) => Kit.cadre(Kit.colonneAuxPlaces('colonne-droite-basse', { corps: v.navire && etatDuNavire(v.navire.etat), geste: v.titre.cadence && cadenceDu(v.titre.cadence) }), { fond: 'bois', ruban: v.navire ? echapper(v.navire.nom) : 'Le voyage', classe: 'bord', attrs: pose('navire', { piece: 'colonne-droite-basse' }) });
-  /* le billet d'un jet tombé, au-dessus de la carte du héros qui l'a lancé : le seuil, le dé, le DR, ce qu'il vaut à la
-     vitesse, la Chance qui lui reste */
-  const billetDuJet = (a, groupe) => {
-    const k = groupe.findIndex((h) => h.id === a.qui), nom = prenomDe(a.qui);
-    return `<div id="billet-du-jet">${apercuSurvole({ nom: echapper(a.test), nature: `${nom}${a.poste ? `${Kit.separateur()}${echapper(a.poste)}` : ''}`, vers: 'bas', style: `left:calc(50% - 480px + ${240 * k + 24}px);bottom:236px;--pointe:60px`,
-      corps: `${tableDApercu(`${Kit.ligne({ libelle: 'Seuil', valeur: `${echapper(a.difficulte.nom)} (${Kit.avecSigne(a.difficulte.valeur)})${Kit.separateur()}${a.seuil}`, variante: 'tabulaire' })}${Kit.ligne({ libelle: 'Dé', valeur: d100(a.de), variante: 'tabulaire', format: 'nombre' })}
-        ${Kit.ligne({ libelle: a.de <= a.seuil ? 'Réussite' : 'Échec', valeur: `${Kit.avecSigne(a.dr)} DR`, variante: 'tabulaire', format: 'nombre' })}${a.effet ? Kit.ligne({ libelle: echapper(a.effet.nom), valeur: `${Kit.avecSigne(a.effet.vitesse)} % de vitesse`, variante: 'tabulaire' }) : ''}`)}${chanceDu([[a.chance, a.qui]])}` })}</div>`;
-  };
-  /* le carton d'un arrêt, chaque part à sa place (`PLACES`, `carton/*`) : la vignette, le titre et où il tombe, le texte
-     du livre, le dé tiré ; les cartes du choix qu'il ouvre (ou ses paies et les parts qu'elles règlent), son geste */
-  const cartonDe = (a, v) => {
-    const sous = [echapper(a.ou), a.marins && pluriel(a.marins, 'marin'), a.jour && jourDe(v.titre.jourDeVoyage, v.decor)].filter(Boolean).join(Kit.separateur());
-    const cartes = a.choix && a.choix.cartes.map(carteDe).join('');
-    return Kit.cadre(`${places('carton', {
-      vignette: `<div class="vignette"><svg viewBox="0 0 250 250">${VIGNETTES[a.vignette]()}</svg></div>`,
-      tete: `<div class="tete">${Kit.titre({ texte: echapper(a.titre), cle: "titre de l'événement" })}<span class="rubrique">${sous}</span></div>`,
-      texte: Kit.defile(`<p data-texte="texte du livre">${echapper(a.texte)}</p>`, { classe: 'suite' }),
-      choix: a.choix && !a.choix.parts && `<div class="choix">${cartes}</div>`,
-      paies: a.choix?.parts && `<div class="choix paies">${cartes}</div>`,
-      parts: a.choix?.parts && Kit.cadre(partsDu(a.choix.parts), { fond: 'bois', ferre: false }),
-      geste: a.choix && Kit.plaque(echapper(a.choix.geste.libelle), '', { armee: !!a.choix.geste.principal }),
-    })}${a.de ? `<span class="de">${Kit.d10(String(a.de), 'grand')}</span>` : ''}`, { fond: 'parchemin', ruban: echapper(a.ruban), attrs: pose('evenement', { piece: 'carton' }) });
-  };
-  /* une journée de route, de descente ou en mer : l'objet du temps, le récit, la carte du trajet, le navire et les écrans
-     qu'il ouvre, la frise, le billet du jet, le carton de l'arrêt ; le groupe, ou la fenêtre du Test */
-  const voyage = (v) => [
-    titreDu(v.titre, v.decor), ...(v.recit ? [recitDu(v.recit)] : []), trajetDu(v.trajet, v.decor),
-    ...(v.navire || v.titre.cadence ? [voyageDu(v)] : []),
-    ...(v.ouvrir ?? []).map((o, k) => Kit.ouvrir(echapper(o.libelle), dessin(PICTO_A_OUVRIR[o.id]), `data-piece="ouvrir-${k + 1}"`)),
-    ...(v.frise ? [friseDuTrajet(v.frise)] : []),
-    ...(v.apercu ? ['role' in v.apercu ? billetDuJet(v.apercu, v.groupe) : apercuDuTest(v.apercu)] : []),
-    ...(v.arret ? [cartonDe(v.arret, v)] : []),
-    ...(v.fenetre ? [fenetre(v.fenetre)] : [bandeauDu(v.groupe)]),
-    coinsHorsCombat(),
-  ];
   /* le décor de la journée : la route devant le pont effondré, le Reik et son barrage, la mer et la cogue (à vapeur, au
      loin) ; le haut assombri sous le récit, le tout sous l'arrêt */
   const peindreLeVoyage = (v) => {
     toile().innerHTML = v.decor === 'route' ? D.route({ pont: true })
-      : v.decor === 'fleuve' ? D.fleuve({ barrage: v.arret?.vignette === 'barrage' })
+      : v.decor === 'fleuve' ? D.fleuve({ barrage: !!v.barrage })
         : D.mer(v.vapeur ? { x: 1400, s: 0.42, cogue: { vapeur: true } } : { x: 690 });
     el(S, 'rect', { width: W, height: 520, fill: 'url(#haut)' });
-    if (v.arret) el(S, 'rect', { width: W, height: H, fill: '#080504', opacity: 0.58 });
+    if (document.querySelector('.trajet[data-arret]')) el(S, 'rect', { width: W, height: H, fill: '#080504', opacity: 0.58 });
     fermer();
   };
 
@@ -373,7 +280,7 @@
       ? [['Compétence', echapper(b.competence)], ['Test d’équipage', echapper(b.test)], ...(b.essentiel ? [['Ses DR', 'comptent double']] : [])]
       : [['À atteindre', `${b.aCumuler} DR en ${b.tentatives} tentatives`], ...b.issues.map((i) => [echapper(i.issue), echapper(i.effet)])];
     return `<div id="billet-du-bord">${apercuSurvole({ nom: echapper(p.nom), nature: b.role === 'etendu' ? 'Test étendu' : b.essentiel ? 'Rôle essentiel' : 'Rôle', vers: 'bas',
-      style: `left:${gauche}px;top:${y - 14}px;translate:0 -100%;--pointe:${cx - gauche - 8}px`, corps: tableDApercu(lignes.map(([l, v]) => Kit.ligne({ libelle: l, valeur: v, variante: 'tabulaire' })).join('')) })}</div>`;
+      style: `left:${gauche}px;top:${y - 14}px;translate:0 -100%;--pointe:${cx - gauche - 8}px`, corps: Kit.tableDApercu(lignes.map(([l, v]) => Kit.ligne({ libelle: l, valeur: v, variante: 'tabulaire' })).join('')) })}</div>`;
   };
   /* le bord, et en onglet la station du héros choisi */
   const panneauDuBord = (b, s) => Kit.cadre(Kit.colonneAuxPlaces('colonne-droite', { liste: !!s, corps: s ? `<div class="stations">${s.stations.map((n, k) => Kit.plaque(echapper(n), '', { armee: k === s.tenue, taille: 'petite' })).join('')}</div>
@@ -417,7 +324,7 @@
   const apercuDeLaScene = (a, scenes) => {
     const k = scenes.findIndex((sc) => sc.id === a.scene), [cx, y] = EMPLACEMENTS[k];
     return `<div id="apercu-scene">${apercuSurvole({ nom: echapper(scenes[k].nom), nature: 'Postés', vers: 'bas', style: `left:${cx - 90}px;top:${y - 8}px;translate:0 -100%;--pointe:90px`,
-      corps: tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: echapper(qui(l.qui).nom), valeur: echapper(l.comment), variante: 'tabulaire' })).join('')}${a.regles.map((r) => Kit.ligne({ libelle: echapper(r.libelle), valeur: echapper(r.texte), variante: 'tabulaire' })).join('')}`) })}</div>`;
+      corps: Kit.tableDApercu(`${a.lignes.map((l) => Kit.ligne({ libelle: echapper(qui(l.qui).nom), valeur: echapper(l.comment), variante: 'tabulaire' })).join('')}${a.regles.map((r) => Kit.ligne({ libelle: echapper(r.libelle), valeur: echapper(r.texte), variante: 'tabulaire' })).join('')}`) })}</div>`;
   };
   /* le carton : les deux armées de part et d'autre de ce qui les départage, ses gestes */
   const ost = (o, a, bonus, cote) => ('issue' in o
@@ -459,19 +366,8 @@
     negoce: 'ballot', chantier: 'marteau', recrutement: 'equipage', avitaillement: 'tonneau', entrepot: 'ballot', marins: 'equipage', avitailleur: 'tonneau',
   };
   const railDu = (r) => rail(echapper(r.titre), r.services.map((s) => [PICTO_DU_SERVICE[s.id], echapper(s.nom), s.id === r.ouvert]), echapper(r.pied));
-  /* les parts du groupe, réglables avant validation, et leur total */
-  const partsDu = (parts) => Kit.bourse({ icone: dessin('bourse'), parts: parts.map((p) => ({ nom: prenomDe(p.heros), part: prix(p.part), avoir: prix(p.avoir), ...('main' in etat ? {} : { reglage: REGLAGE }) })), total: prix(parts.reduce((t, p) => t + p.part, 0)) });
-  /* ───────── la nuit ───────── */
-  /* l'aubergiste, ses offres et ses avis, à gauche sous le cartouche */
-  const PICTO_DE_L_OFFRE = { commune: 'lit', privee: 'cle', grande: 'cle', repas: 'bol', ecurie: 'fer' };
-  const offreDeLHote = (h) => Kit.cadre(Kit.colonneAuxPlaces('colonne-gauche', { tete: Kit.cartouche({ icone: dessin(h.icone), nom: echapper(h.nom), sous: echapper(h.qualite) }),
-    corps: `<div class="dit">${echapper(h.dit)}</div>
-    <div class="grille">${h.offres.map((o) => `<span class="l rubrique">${Kit.picto(dessin(PICTO_DE_L_OFFRE[o.id]), 17)}${echapper(o.nom)}</span><span class="q rubrique">${o.lits ? `${o.lits} lits` : o.parBete ? 'par cheval' : 'par tête'}</span>${Kit.plaque('', '', { prix: prix(o.prix), armee: !!o.prise, taille: 'petite' })}`).join('')}</div>
-    ${(h.avis ?? []).map((a) => `<div class="avis">${Kit.picto(dessin('goutte'), 14)}<span class="rubrique">${echapper(a)}</span></div>`).join('')}` }), { fond: 'bois', ruban: 'La nuit et le repas', attrs: pose('hote-du-lieu', { piece: 'colonne-gauche' }) });
   /* les postes de la scène, chacun sur sa place du décor : son centre, son haut */
   const PLACES_DES_POSTES = {
-    auberge: { boire: [470, 290], rumeurs: [660, 390], jouer: [800, 250], soigner: [490, 430], dormir: [640, 40] },
-    taverne: { 'bras-de-fer': [530, 30], flechettes: [690, 30], brasseur: [470, 170], batelier: [690, 170], cocher: [690, 330], 'al-zahr': [480, 380] },
     /* le bord : les rôles autour du mât, la vigie en tête ; les Activités de la semaine */
     bord: {
       vigie: [600, 20], mousse: [600, 150], capitaine: [245, 290], timonier: [415, 290], navigateur: [585, 290], artilleur: [755, 290],
@@ -481,43 +377,6 @@
   };
   const postesDu = (postes, decor) => `<div>${postes.map((p) => { const [cx, y] = PLACES_DES_POSTES[decor][p.id];
     return poste(cx, y, { nom: `${echapper(p.nom)}${p.refus && p.survol ? raison(echapper(p.refus)) : ''}`, sous: `${echapper(p.sous)}${p.prix === undefined ? '' : `${Kit.separateur()}${prix(p.prix)}`}`, icone: PICTO_DU_ROLE[p.id], heros: p.tenants ?? [], plus: !!p.place, ferme: !!p.refus, vise: !!p.vise, piece: `poste ${p.id}` }); }).join('')}</div>`;
-  /* qui dort où : l'abri tenu (le Test d'un abri au survol) et ses places, ceux qui restent dehors, le sac de couchage ; le temps, ce que la nuit
-     jouera en une rangée (le jet de chacun, son nom au survol), la note, qui défilent au-dessus de l'action */
-  const PICTO_DE_LA_NUIT = { froid: 'flocon', repos: 'sommeil' };
-  const couche = (libelle, ids, places, fin = '') => `<div class="couche"><span class="lab rubrique">${libelle}</span><div class="places">${Array.from({ length: places }, (_, k) => portraitDuBuste(ids[k], { taille: 'petit' })).join('')}</div>${fin}</div>`;
-  const dortoirDu = (d, meteo) => Kit.cadre(Kit.colonneAuxPlaces('colonne-droite', { corps: `
-    ${d.abris ? `<div class="rang-c abri"><span class="lab rubrique">Abri</span>${Kit.segments(d.abris.map((a) => [echapper(a.nom), echapper(a.nom)]), echapper(d.abri.nom), '')}${raison(d.abris.filter((a) => a.test).map((a) => `${echapper(a.nom)} : Test ${Kit.de(echapper(a.test))}`).join(Kit.separateur()), { survolee: false })}</div>` : ''}
-    ${Kit.rubrique({ texte: 'Qui dort où' })}
-    ${couche(echapper(d.abri.nom), d.dedans, d.abri.places, `<i>${d.dedans.length} sur ${d.abri.places}</i>`)}
-    ${d.dehors.length ? couche('Dehors', d.dehors, d.dehors.length) : ''}
-    ${d.sac ? couche('Sac de couchage', d.sac.porteurs, d.sac.porteurs.length, `<i>${Kit.avecSigne(d.sac.bonus)} au froid</i>`) : ''}
-    ${d.temps ? `<div class="rang-c">${Kit.sceau(dessin(PICTO_DU_TEMPS[meteo.temps]))}<span class="v">${echapper(d.temps)}</span></div>` : ''}
-    ${Kit.filet({ fondu: true })}
-    ${d.jouera ? `<div class="rang-c nuit-jouera"><span class="lab rubrique">La nuit jouera</span>${d.jouera.map((n) => `<span class="jet">${Kit.rond(dessin(PICTO_DE_LA_NUIT[n.id]), echapper(n.nom), '', 'menu', { arme: true, marque: true })}${echapper(n.jet)}${raison(echapper(n.nom), { survolee: false })}</span>`).join('')}</div>` : ''}
-    ${d.parts ? partsDu(d.parts) : ''}`, geste: Kit.plaque(echapper(d.action), '', { armee: true, icone: dessin('lune') }) }), { fond: 'bois', ruban: 'La nuit', attrs: pose('dortoir', { piece: 'colonne-droite' }) });
-  /* la partie d'un jeu de taverne : le jeu et sa règle, les jeux de la maison, la table ; la mise au pied */
-  const PILE = `<svg width="38" height="34" viewBox="0 0 38 34">${[28, 23, 18, 13].map((y) => `<ellipse cx="15" cy="${y}" rx="12" ry="4.200" fill="#c9a44c" stroke="#5d4313" stroke-width="1"/>`).join('')}<ellipse cx="28" cy="27" rx="8" ry="3" fill="#c9a44c" stroke="#5d4313" stroke-width="1"/></svg>`;
-  const partieDu = (p) => Kit.cadre(`${Kit.colonneAuxPlaces('page', { tete: `${Kit.titre({ texte: echapper(p.jeu.nom), cle: 'jeu' })}${Kit.sousTitre({ texte: echapper(p.jeu.sous) })}`,
-    corps: `<p>${echapper(p.jeu.regle)}</p>
-    <div class="autres">${p.jeux.map((j) => Kit.plaque(echapper(j.nom), '', { armee: j.id === p.jeu.id, icone: dessin(PICTO_DU_ROLE[j.id]), taille: 'petite' })).join('')}</div>
-    ${Kit.filet()}${Kit.rubrique({ texte: 'À la table' })}
-    <div class="sieges">${p.table.map((s) => `<div class="siege">${portraitDuBuste(s.qui, { choisi: s.qui === p.mise.heros })}${Kit.nom({ texte: echapper(s.nom), taille: 'petit' })}<span class="rubrique">${echapper(s.role)}</span></div>`).join('')}</div>`,
-    pied: `<div class="mise">${Kit.rond(dessin('moins'), 'Moins', '', 'petit')}<div class="somme">${PILE}<b>${prix(p.mise.mise)}</b></div>${Kit.rond(dessin('plus'), 'Plus', '', 'petit')}
-      <table class="compte">${Kit.ligne({ libelle: `Le pot, à ${p.mise.joueurs}`, valeur: prix(p.mise.pot), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: `Bourse ${Kit.de(prenomDe(p.mise.heros))}`, valeur: prix(p.mise.avoir), variante: 'tabulaire', format: 'nombre' })}</table></div>`,
-    geste: Kit.plaque(echapper(p.action), '', { armee: true, icone: dessin('des') }) })}
-  `, { fond: 'parchemin', ruban: 'La partie', classe: 'page', attrs: pose('partie', { piece: 'page' }) });
-  /* la nuit : l'hôte ou le rail de la maison à gauche, les postes dans la scène, qui dort où ou la partie à droite ; à la
-     halte, le récit sous le cartouche et ce que chacun mange sur sa carte du bandeau */
-  const nuit = (n) => [
-    titreDuLieu(n.titre, n.decor === 'bivouac' ? 'lune' : 'lit'),
-    ...(n.recit ? [`<div id="recit" data-piece="recit">${Kit.rubrique({ texte: echapper(n.recit.lieu) })}<p class="ombre" data-texte="recit">${echapper(n.recit.texte)}</p></div>`] : []),
-    ...(n.hote ? [offreDeLHote(n.hote)] : []), ...(n.rail ? [railDu(n.rail)] : []),
-    ...(n.postes ? [postesDu(n.postes, n.decor)] : []),
-    ...(n.dortoir ? [dortoirDu(n.dortoir, n.titre.meteo)] : []), ...(n.partie ? [partieDu(n.partie)] : []),
-    bandeauDu(n.groupe, (h) => (h.nourriture ? `<div class="choix-h"><span class="rubrique">Nourriture</span>${h.nourriture.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { armee: k === h.nourriture.tenue, taille: 'petite' })).join('')}</div>` : '')),
-    Kit.retour(echapper(n.retour), dessin(n.decor === 'bivouac' ? 'route' : 'sortie'), 'data-piece="retour"'), coinsHorsCombat(),
-  ];
-
   /* ───────── les soins ───────── */
   /* les soins au kit ; le rail des services du quartier s'il en a un, peint entre le cartouche et le praticien */
   const soins = (s) => poserAuKit(s).map((p) => (s.rail ? p.replace(/(?=<\w+[^>]*data-piece="praticien")/, () => railDu(s.rail)) : p));
@@ -636,6 +495,12 @@
         corps: `<p><i>${echapper(e.apercu.texte)}</i></p><div class="source-du-renvoi rubrique">${echapper(e.apercu.pied)}${Kit.separateur()}clic : ouvrir</div>` }));
       return t.innerHTML;
     }
+    /* le Test tombé d'un héros du bandeau, en aperçu au-dessus de sa case */
+    if (e.type === 'entite' && b.dataset.apercu) {
+      const a = JSON.parse(b.dataset.apercu), k = [...t.content.querySelectorAll('.case-du-heros')].indexOf(b);
+      t.content.querySelector('.scene-fixe').insertAdjacentHTML('beforeend', `<div data-survol>${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.nature), vers: 'bas', corps: a.corps, style: `left:${160 + 240 * k + 24}px;bottom:166px;--pointe:60px` })}</div>`);
+      return t.innerHTML;
+    }
     if (e.type === 'entite') {
       const refus = e.elements.find((x) => x.refus)?.refus;
       if (refus) b.insertAdjacentHTML('beforeend', raison(echapper(refus)));
@@ -654,7 +519,7 @@
   /* un état au gabarit `kit` du kit, monté sur ses zones aux dessins des maquettes (`dessins`, ceux qu'un décor change),
      sous sa tenue (l'élément pressé ouvert, l'avis, l'élément survolé) : la bulle ouverte de l'élément survolé (`survole`) */
   const monterAuKit = (e, dessins = {}) => survole(Kit.monterLeGabarit(e.kit, e.zones,
-    { icone: (id) => Kit.ICON_DEFS[id], fond: globalThis.fondDuHeros, portrait: (id, taille = 'affiche', choisi = false) => portraitDuBuste(id, { taille, choisi }), table: Kit.tableDuLivre, ...dessins },
+    { icone: (id) => Kit.ICON_DEFS[id], fond: globalThis.fondDuHeros, portrait: e.combattants ? portraitDe : (id, taille = 'affiche', choisi = false) => portraitDuBuste(id, { taille, choisi }), table: Kit.tableDuLivre, paysage: (couches) => couches.map((id) => globalThis.ARCHES_DU_CIEL?.[id]?.() ?? '').join(''), ...dessins },
     { ...e.tenue, survol: e.survol, ...(e.tenue?.avis ? { avis: raison(echapper(e.tenue.avis)) } : {}) }), e.survol, e.zones);
   /* un état du kit hors combat : la fenêtre qui tient la main, posée par-dessus ses cadres ; les coins du hors-combat,
      sauf sur un écran qui les couvre (`coins`) */
@@ -746,12 +611,14 @@
   /* 4. Lieu et voyage : un décor par lieu, ses feuilles et ses scripts */
   const LIEU = { feuilles: ['lieux-et-nuit/commun.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js'] };
   const ROUTE = { feuilles: [...LIEU.feuilles, 'voyage/voyage.css', 'combat-suite/suite.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js', 'combat-suite/decors.js'] };
-  const VOYAGE = { ...ROUTE, scripts: [...LIEU.scripts, 'voyage/voyage.js'], poser: voyage, tracer: peindreLeVoyage };
-  const NUIT = { feuilles: [...LIEU.feuilles, 'lieux-et-nuit/nuit.css'], poser: nuit };
+  const VOYAGE = { ...ROUTE, feuilles: [...LIEU.feuilles, '../../../../kit/trajet.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js'], poser: (e) => poserAuKit(e), tracer: peindreLeVoyage };
+  /* la poursuite : la mer sous la chasse, ou la forêt, dont le décor suit la Distance (`combat-suite/decors.js`) */
+  const CHASSE = { feuilles: VOYAGE.feuilles, scripts: ROUTE.scripts, poser: VOYAGE.poser };
+  const NUIT = { feuilles: [...LIEU.feuilles, '../../../../kit/commerce.css', '../../../../kit/nuit.css'], poser: poserAuKit };
   const EXPLORER = { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: poserAuKit, tracer: peindreLExploration };
   const COMMERCE = { feuilles: [...LIEU.feuilles, '../../../../kit/commerce.css'], scripts: [...LIEU.scripts, 'commerce/commerce.js'], poser: poserAuKit, tracer: peindreLeCommerce };
   /* l'escale : la carte du port, ou le trajet qui part d'ici */
-  const ESCALE = { ...COMMERCE, feuilles: [...COMMERCE.feuilles, '../../../../kit/escale.css'], poser: (e) => poserAuKit({ ...e, tenue: { carte: e.trajet ? { ruban: echapper(e.trajet.titre), dessin: dessinDuTrajet({ ...e.trajet, eau: EAU_DU_DECOR[e.decor] }) } : { dessin: CARTE_DU_PORT } } }) };
+  const ESCALE = { ...COMMERCE, feuilles: [...COMMERCE.feuilles, '../../../../kit/escale.css'], poser: (e) => poserAuKit({ ...e, tenue: { carte: e.trajet ? { ruban: echapper(e.trajet.titre), dessin: Kit.dessinDuTrajet({ ...e.trajet, eau: 'fleuve' }) } : { dessin: CARTE_DU_PORT } } }) };
   const DECORS = {
     auberge: { ...NUIT, scripts: [...LIEU.scripts, 'lieux-et-nuit/auberge.js'] },
     taverne: { ...NUIT, scripts: [...LIEU.scripts, 'lieux-et-nuit/taverne.js'] },
@@ -763,9 +630,9 @@
     route: VOYAGE,
     fleuve: VOYAGE,
     traversee: VOYAGE,
-    bord: { ...VOYAGE, poser: leBord, tracer: peindreLeBord },
-    mer: { ...ROUTE, poser: poursuite },
-    foret: { ...ROUTE, poser: poursuite },
+    bord: { ...ROUTE, scripts: VOYAGE.scripts, poser: leBord, tracer: peindreLeBord },
+    mer: CHASSE,
+    foret: CHASSE,
     champ: { ...ROUTE, poser: bataille },
     ville: { feuilles: [...LIEU.feuilles, '../../../../kit/lieu.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/carte-de-la-ville.js'], poser: poserAuKit, tracer: () => nommerLaVille(document.querySelector('#carte svg')) },
     /* les soins entre héros, dans la salle qui recule derrière eux */

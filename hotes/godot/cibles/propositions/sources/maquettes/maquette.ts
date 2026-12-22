@@ -14,7 +14,7 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Escale | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | BatailleDeMasse | Interlude | Soins | Commerce | Escale | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
   | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
@@ -251,87 +251,12 @@ export interface HerosDuGroupe {
   choisi?: true;
 }
 
-/** Une journée en voyage : son nom, sa date, son rang dans le voyage, le temps ; `lumiere`, la teinte de l'arche ; la
- *  cadence du voyage tenue, là où elle a un effet. */
-export interface Journee {
-  jour: string;
-  date: { jour: number; mois: string };
-  jourDeVoyage: number;
-  meteo: { temps: 'beau' | 'vent'; ciel: string };
-  lumiere: 'jour' | 'soir' | 'gris';
-  cadence?: 'jourParJour' | 'commande';
-}
-
 /** Le trajet sur la carte : son titre, d'où, vers où, la part faite. */
 export interface Trajet {
   titre: string;
   de: string;
   vers: string;
   part: number;
-}
-
-/** Le Test d'équipage d'une journée en mer, en aperçu : son nom, son Test, chaque poste et son DR ; la Chance de ceux qui
- *  l'ont lancé. */
-export interface ApercuDuTest {
-  nom: string;
-  test: string;
-  lignes: { qui: string; poste: string; dr: number; double?: true }[];
-  chance?: ChanceDe[];
-}
-
-/** La Chance qui reste à un héros. */
-export interface ChanceDe {
-  qui: string;
-  valeur: number;
-}
-
-/** Une issue de la Distance : la Distance qui la déclenche, l'issue, la condition qui la pose. */
-export interface IssueDeDistance {
-  distance: number;
-  issue: string;
-  condition?: string;
-}
-
-/** Le panneau d'une poursuite : le poursuivant, la Distance sur ce qui sème, ce que la manche joue (un DR, un Test), les
- *  issues ; l'abandon qu'il offre. */
-export interface PanneauDePoursuite {
-  role: 'poursuite';
-  poursuivant: string;
-  distance: number;
-  sur: number;
-  manche: { libelle: string; dr: number } | { libelle: string; test: string };
-  issues: IssueDeDistance[];
-  abandon?: string;
-}
-
-/** La sommation d'un navire hostile : le navire, ses forbans, la cargaison en cale (`null`, pillée), la part pillée si
- *  l'on se soumet, valeur maison. */
-export interface Sommation {
-  role: 'sommation';
-  navire: string;
-  forbans: number;
-  cargaison: number | null;
-  pillage: number;
-}
-
-/** La poursuite, en mer ou à terre : le décor, le titre (une journée en mer, ou son nom et sa manche), le récit, le
- *  trajet, le panneau, la frise de Distance (la Distance sur ce qui sème, le départ, l'écart que la manche creuse),
- *  l'aperçu du Test d'équipage de la manche (chaque poste, son DR), les postes de bord à ouvrir, les combattants que la
- *  fenêtre nomme ; le groupe, ou la fenêtre qui prend sa place. */
-export interface Poursuite {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'mer' | 'foret';
-  titre: Journee | { nom: string; sous: string };
-  recit: { rubrique: string; texte: string };
-  trajet?: Trajet;
-  panneau: PanneauDePoursuite | Sommation;
-  frise?: { distance: number; sur: number; depart: number; ecart?: number };
-  apercu?: ApercuDuTest;
-  postes?: string;
-  combattants: Record<string, Combattant>;
-  groupe?: HerosDuGroupe[];
-  fenetre?: Fenetre;
 }
 
 /** L'état du navire en voyage : sa coque, le Moral de l'équipage, son eau douce en litres, ses vivres en rations. */
@@ -342,66 +267,13 @@ export interface EtatDuNavire {
   vivres: number;
 }
 
-/** La frise du trajet : d'où, vers où, la part faite, les nuits passées en route (leur part du trajet), ce qui reste et
- *  son unité. */
-export interface FriseDuTrajet {
-  de: string;
-  vers: string;
-  part: number;
-  nuits: number[];
-  reste: number;
-  unite: 'km' | 'milles';
-}
-
-/** Un jet tombé en route, en billet au-dessus du héros qui l'a lancé : son Test, le héros et le poste qu'il tient, la
- *  difficulté et le seuil, le dé, le DR, ce qu'il vaut à la vitesse du voyage, la Chance qui reste au héros. */
-export interface ApercuDuJet {
-  role: 'jet';
-  test: string;
-  qui: string;
-  poste?: string;
-  difficulte: { nom: string; valeur: number };
-  seuil: number;
-  de: number;
-  dr: number;
-  effet?: { nom: string; vitesse: number };
-  chance: number;
-}
-
-/** Un arrêt du voyage, en carton sur le décor assombri : son ruban, son titre, où il tombe (les marins du bord, le jour
- *  du voyage), le texte du livre, sa vignette, le dé tiré ; le choix qu'il ouvre (ses cartes, son geste, les parts des
- *  bourses qu'il règle). */
-export interface Arret {
-  ruban: string;
-  titre: string;
-  ou: string;
-  marins?: number;
-  jour?: true;
-  texte: string;
-  vignette: 'pont' | 'barrage' | 'port' | 'paie' | 'chaudiere';
-  de?: number;
-  choix?: { cartes: Carte[]; geste: Geste; parts?: Part[] };
-}
-
-/** Une journée de route, de descente ou en mer : le décor, la journée, le trajet, la vapeur du navire ; le récit, l'état
- *  du navire, les écrans à ouvrir (leur id, leur libellé), la frise, le billet du jet tombé ou du Test d'équipage, l'arrêt
- *  qui suspend la journée ; les combattants que la fenêtre nomme ; le groupe, ou la fenêtre qui prend sa place. */
-export interface Voyage {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
-  decor: 'route' | 'fleuve' | 'traversee';
-  titre: Journee;
-  trajet: Trajet;
+/** Une journée de route, de descente ou en mer au kit, ou une poursuite : le décor que peint la page, ceux que ses Tests
+ *  nomment quand un ennemi y est, la vapeur du navire, le barrage qui ferme le fleuve. */
+export interface Voyage extends EtatDuKit<'trajet', 'lieu-et-voyage'> {
+  decor: 'route' | 'fleuve' | 'traversee' | 'mer' | 'foret';
+  combattants?: Record<string, Combattant>;
   vapeur?: true;
-  recit?: { rubrique: string; texte: string };
-  navire?: { nom: string; etat: EtatDuNavire };
-  ouvrir?: { id: 'dossier' | 'postes'; libelle: string }[];
-  frise?: FriseDuTrajet;
-  apercu?: ApercuDuJet | ApercuDuTest;
-  arret?: Arret;
-  combattants: Record<string, Combattant>;
-  groupe?: HerosDuGroupe[];
-  fenetre?: Fenetre;
+  barrage?: true;
 }
 
 /** Ce que la journée jouera à bord : son id (son pictogramme), son nom, qui le lance (un héros, ou les tenants d'un
@@ -532,17 +404,6 @@ export interface TitreDuLieu {
   meteo?: { temps: 'gel' | 'beau'; ciel: string };
 }
 
-/** L'hôte d'un lieu : son buste (`BUSTES`, `hotes/kit/bustes.ts`) ou le pictogramme de son métier, son nom, sa qualité, sa
- *  compétence et son seuil, ce qu'il dit. */
-export interface HoteDuLieu {
-  buste?: string;
-  icone?: string;
-  nom: string;
-  qualite?: string;
-  competence?: { nom: string; seuil: number };
-  dit: string;
-}
-
 /** Le rail des services d'un lieu : son titre, chaque service (son id, son nom), celui qui est ouvert, ce qu'il dit au
  *  pied. */
 export interface Rail {
@@ -550,29 +411,6 @@ export interface Rail {
   services: { id: string; nom: string }[];
   ouvert: string;
   pied: string;
-}
-
-/** Ce qu'un héros règle sur la part commune : le héros, sa part, ce que sa bourse contient ; `reglee` : la part que le
- *  joueur règle, son −/+ montré sans survol. */
-export interface Part {
-  heros: string;
-  part: Sous;
-  avoir: Sous;
-  reglee?: true;
-}
-
-/* ───────── la nuit ───────── */
-
-/** Une offre de l'hôte d'une auberge : son id (son pictogramme), son nom, ses lits, son prix par tête ou par bête, son
- *  prix ; `prise`. */
-export interface OffreDeLAuberge {
-  id: 'commune' | 'privee' | 'grande' | 'repas' | 'ecurie';
-  nom: string;
-  lits?: number;
-  parTete?: true;
-  parBete?: true;
-  prix: Sous;
-  prise?: true;
 }
 
 /** Un poste de la scène où l'on pose un héros : son id (sa place sur le décor), son nom, ce qu'on y fait et son prix,
@@ -590,61 +428,12 @@ export interface PosteDuLieu {
   survol?: true;
 }
 
-/** Un abri pour la nuit : son id, son nom, ses places ; le Test qui le dresse. */
-export interface Abri {
-  id: 'chambre' | 'tente' | 'belle-etoile' | 'fortune';
-  nom: string;
-  places?: number;
-  test?: string;
-}
+/* ───────── la nuit ───────── */
 
-/** Qui dort où : l'abri tenu et ceux qu'on peut choisir à sa place, les héros dedans et ceux qui restent dehors, le sac
- *  de couchage (son bonus au froid, ceux qui en ont un), le temps, ce que la nuit jouera, les parts de la note,
- *  l'action. */
-export interface Dortoir {
-  abri: Abri;
-  abris?: Abri[];
-  dedans: string[];
-  dehors: string[];
-  sac?: { bonus: number; porteurs: string[] };
-  temps?: string;
-  jouera?: { id: 'froid' | 'repos'; nom: string; jet: string }[];
-  parts?: Part[];
-  action: string;
-}
-
-/** La partie d'un jeu de taverne : le jeu et sa règle, les jeux de la maison (leur id, leur nom), ceux qui sont à la
- *  table (leur id, ce qu'ils y sont), la mise du héros choisi, le pot, sa bourse, l'action. */
-export interface PartieDeTaverne {
-  jeu: { id: string; nom: string; sous: string; regle: string };
-  jeux: { id: string; nom: string }[];
-  table: { qui: string; nom: string; role: string }[];
-  mise: { heros: string; mise: Sous; pot: Sous; joueurs: number; avoir: Sous };
-  action: string;
-}
-
-/** Un héros de la nuit : celui du bandeau, et ce qu'il mangera à la halte. */
-export interface HerosDeLaNuit extends HerosDuGroupe {
-  nourriture?: { valeurs: string[]; tenue: number };
-}
-
-/** La nuit, écran unique de l'auberge et de la halte : le décor et la qualité de l'établissement (sa salle), le titre, le
- *  récit de la halte ; à gauche l'hôte, ses offres et ses avis, ou le rail des services de la maison ; les postes de la
- *  scène ; à droite qui dort où, ou la partie d'un jeu ; le retour, le groupe. */
-export interface Nuit {
-  nom: string;
-  gabarit: 'lieu-et-voyage';
+/** La nuit au kit, écran unique de l'auberge et de la halte ; la `qualite` de l'établissement, que montre sa salle. */
+export interface Nuit extends EtatDuKit<'nuit', 'lieu-et-voyage'> {
   decor: 'auberge' | 'taverne' | 'bivouac';
   qualite?: 'pietre' | 'normale' | 'grande';
-  titre: TitreDuLieu;
-  recit?: { lieu: string; texte: string };
-  hote?: HoteDuLieu & { offres: OffreDeLAuberge[]; avis?: string[] };
-  rail?: Rail;
-  postes?: PosteDuLieu[];
-  dortoir?: Dortoir;
-  partie?: PartieDeTaverne;
-  retour: string;
-  groupe: HerosDeLaNuit[];
 }
 
 /* ───────── les soins ───────── */

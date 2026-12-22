@@ -124,6 +124,17 @@
 #jet .enjeu table{margin-top:6px}
 #jet .enjeu td.valeur{white-space:normal;line-height:17px}
 /* la table tirée et la table de Tests, dans la place large : la tête fixe, le reste défile */
+/* une bande de Tests au large (`bande`, `tour.ts`) : ses lanceurs et ses lignes défilent sous sa tête */
+#verdict.tests{text-align:left;padding:0 6px}
+#verdict.tests .tete{display:flex;align-items:baseline;gap:12px}
+#verdict.tests table{margin-top:4px}
+#verdict.tests .lanceurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:6px}
+#verdict.tests .lanceur{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px;border:1px solid rgba(60,40,20,.35);border-radius:3px;background:none;color:#2a1d12;font:inherit;text-align:left}
+#verdict.tests .lanceur.courant{border:2px solid #a8842f;background:rgba(255,240,190,.5);padding:0 5px}
+#verdict.tests .lanceur>span{display:flex;flex-direction:column;min-width:0}
+#verdict.tests .lanceur b{font-size:17px;line-height:20px}
+#verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap}
+#verdict.tests .lanceur.courant :is(b,i){color:#7c1f14}
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
 #jet .place>#critique>.defile{flex:1}
 #jet #critique .defile p{margin-top:3px}

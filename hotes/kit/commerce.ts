@@ -164,13 +164,19 @@ function blocs(e: Entite, tenue: { choisi?: string; voie?: Bouton }, auJet: bool
   return rendus.map((b, k) => (b.sansFilet || rendus[k - 1]?.soude ? '' : filet()) + b.html).join('');
 }
 
-/** Les bourses du groupe au pied de la page : la part de chacun, celle qui se règle entre ses −/+, leur total. */
-function bourses(e: Entite, d: DessinsDeLHote): string {
-  const parts = e.elements.filter((x): x is Puce | Curseur => (x.type === 'puce' || x.type === 'curseur') && x.id.startsWith(PART));
+/** Ce que chacun paie parmi `elements` (`part/<héros>`, `part/total`) : sa part, celle qui se règle entre ses −/+, sur ce
+ *  que sa bourse contient ; leur total ; rien sans part. */
+export function partsDesBourses(elements: readonly Element[], d: DessinsDeLHote) {
+  const parts = elements.filter((x): x is Puce | Curseur => (x.type === 'puce' || x.type === 'curseur') && x.id.startsWith(PART));
   const total = parts.find((p) => p.id === PART + TOTAL);
   const lue = (p: Puce | Curseur) => esc((p.type === 'puce' ? p.valeur : p.texte) ?? '');
-  return parts.length ? rangeeDeBourses({ icone: d.icone('ressource/bourse'), total: total ? lue(total) : '',
-    parts: parts.filter((p) => p !== total).map((p) => ({ portrait: d.portrait(p.id.slice(PART.length), 'menu'), nom: esc(p.libelle), part: lue(p), avoir: esc((p.type === 'puce' ? p.detail : p.aide) ?? ''), ...(p.type === 'curseur' && p.refus === null ? { reglage: reglage(p, d) } : {}) })) }) : '';
+  return parts.length ? { icone: d.icone('ressource/bourse'), total: total ? lue(total) : '',
+    parts: parts.filter((p) => p !== total).map((p) => ({ heros: p.id.slice(PART.length), nom: esc(p.libelle), part: lue(p), avoir: esc((p.type === 'puce' ? p.detail : p.aide) ?? ''), ...(p.type === 'curseur' && p.refus === null ? { reglage: reglage(p, d) } : {}) })) } : null;
+}
+/** Les bourses du groupe au pied de la page. */
+function bourses(e: Entite, d: DessinsDeLHote): string {
+  const qui = partsDesBourses(e.elements, d);
+  return qui ? rangeeDeBourses({ ...qui, parts: qui.parts.map((p) => ({ ...p, portrait: d.portrait(p.heros, 'menu') })) }) : '';
 }
 
 /** La page `e` de ce que l'on compose ou traite : ses blocs, ses alertes et les bourses à son pied, ses gestes ; sa note,
@@ -191,6 +197,11 @@ function page(e: Entite, tenue: TenueDuCommerce, { auJet, ailleurs, avis }: { au
 }
 
 /* ───────── l'écran ───────── */
+
+/** Le rail des services d'un lieu, à gauche sous son `ruban` : une plaque chacun, la `note` du lieu à son pied (HTML). */
+export const railDesServices = (ruban: string, plaques: readonly string[], note: string): string =>
+  cadre(colonneAuxPlaces('colonne-gauche', { corps: plaques.join(''), note: glose({ texte: note }) }),
+    { fond: 'bois', ruban, classe: 'rail-des-services', attrs: `id="rail" data-piece="colonne-gauche" ${place(CADRES['colonne-gauche'])}` });
 
 /** Le commerce sur ses zones `z` ; la fenêtre qui tient la main (`fenetre.titre`) prend la place du groupe ; sans service, elle
  *  seule sur le décor (le prix d'un billet), vide sans elle. */
@@ -214,10 +225,8 @@ export function commerce(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', .
   const depliee = (e: Entite) => auJet || (!auLot && (!charges.length || e === objet));
   const hotes = montres.map((e) => hoteDuCommerce(e, choisi, d, { depliee: depliee(e), auJet })).join('');
 
-  const rail = services.length > 1 ? cadre(colonneAuxPlaces('colonne-gauche', {
-    corps: services.map((s) => plaque(esc(s.nom), s === ouvert ? 'aria-pressed="true"' : `${s.elements.length || s.page ? ouvre('service', s.id) : ''} aria-pressed="false"`, { ...(s.icone ? { icone: d.icone(s.icone) } : {}), armee: s === ouvert })).join(''),
-    note: glose({ texte: texte(lieu, 'pied') }),
-  }), { fond: 'bois', ruban: texte(lieu, 'services') || COMMERCE.cadres[0].ruban, attrs: `id="rail" data-piece="colonne-gauche" ${place(CADRES['colonne-gauche'])}` }) : '';
+  const rail = services.length > 1 ? railDesServices(texte(lieu, 'services') || COMMERCE.cadres[0].ruban,
+    services.map((s) => plaque(esc(s.nom), s === ouvert ? 'aria-pressed="true"' : `${s.elements.length || s.page ? ouvre('service', s.id) : ''} aria-pressed="false"`, { ...(s.icone ? { icone: d.icone(s.icone) } : {}), armee: s === ouvert })), texte(lieu, 'pied')) : '';
   const nouvelle = rumeurs.length && !main && !auJet ? `<div id="rumeur" class="parchemin" data-piece="note" ${place(CADRES.note)}><i class="clou"></i>${rumeurs.map((r) => `<div class="r">${esc(r.libelle)}</div><p data-texte="rumeur">${esc(r.valeur ?? '')}</p>`).join('')}</div>` : '';
   const tenant = main ? cadre(`${medaillon(d.icone('navigation/en-ligne'), { taille: 'moyen' })}<div>${nom({ texte: esc(main.nom), taille: 'grand', cle: 'main' })}<span class="rubrique">${auxSeparateurs(parmi(main.elements, 'ligne', 'sous')?.texte ?? '')}</span></div>`, { fond: 'bois', attrs: `id="main" data-piece="note" ${place(CADRES.note)}` }) : '';
   const fermer = de(z['fenetre.gestes'] ?? [], 'bouton').find((b) => b.id.startsWith('fenetreFermer'));

@@ -147,8 +147,6 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   /* ce qui suit ce qu'il désigne, hors de la table des cadres (`../rendu.js`) : `ancre` survol (aperçu, bulle de refus),
      scene (marque, pastille, poste) ou ancre (liste déroulée, fiche d'un combattant) */
   const mobile = (ancre) => ` data-mobile data-ancre="${ancre}"`;
-  /* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde */
-  const tableDApercu = (lignes) => Kit.defile(`<table>${lignes}</table>`, { classe: 'table' });
   /* l'aperçu du kit (`Kit.apercu`) de ce que le curseur survole, ouvert : il suit son ancre ; `vers` : le bord dont la
      pointe montre l'élément survolé ; `style` le place ; le reste, ce que l'aperçu montre */
   const apercuSurvole = ({ vers = 'gauche', style = '', ...a }) => Kit.apercu(a, { vers, attrs: `data-piece="apercu"${mobile('survol')}${style ? ` style="${style}"` : ''}` });
@@ -186,7 +184,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
 
   Object.assign(globalThis, {
     W, H, alea, melange, pose, AU_TITRE,
-    dessin, portraitDuBuste, places, ongletsAuxPlaces, apercuSurvole, tableDApercu,
+    dessin, portraitDuBuste, places, ongletsAuxPlaces, apercuSurvole,
     ouiNon, monter, coinsHorsCombat, REGLAGE, raison, mobile,
   });
 }

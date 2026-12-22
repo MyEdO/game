@@ -1,9 +1,9 @@
 /* Le commerce d'un lieu au kit (`commerce`, `commerce.ts`) : ce qui se pose dans la scène, la page de ce que l'on compose
    ou traite, le billet de rumeur, qui tient la main. MyEdO/game#7160, #4411 */
-.commerce #rail>.fond{padding:20px 12px 12px;display:flex;flex-direction:column;gap:7px}
-.commerce #rail .plaque{flex:none}
-.commerce #rail .plaque>div{justify-content:flex-start}
-.commerce #rail .glose{text-align:center;margin-top:3px}
+.rail-des-services>.fond{padding:20px 12px 12px;display:flex;flex-direction:column;gap:7px}
+.rail-des-services .plaque{flex:none}
+.rail-des-services .plaque>div{justify-content:flex-start}
+.rail-des-services .glose{text-align:center;margin-top:3px}
 
 /* les hôtes en colonne, chacun à la hauteur de son genre : l'enseigne (son nom seul), le porteur ou le navire et leurs
    mesures, l'offre dépliée, l'accueil ou le constructeur ; ils gardent leur largeur, la barre fine (10 px) défile à droite de

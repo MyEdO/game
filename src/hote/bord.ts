@@ -5,6 +5,8 @@ import { bouton, ligne, puce, type Element, type Entite, type Formulaire, type S
 import { NOM_DE_VERBE } from './verbes.generated';
 
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id: 'bord/' + id, nom, elements, ton: 'neutre' });
+/** Le Moral d'un équipage se compte sur cent. MDG 14 l.184-202 */
+const MORAL_ENTIER = 100;
 const fixe = (nom: string, valeur: string): Saisie => ({ type: 'fixe', nom, id: nom, valeur, optionnel: false });
 
 export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[] {
@@ -13,8 +15,8 @@ export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[]
   const navire = entite('navire', b.nom, [
     ...(jour === null ? [] : [puce('jour', t('ecran.bord.jour'), String(jour))]),
     puce('marins', t('ecran.bord.marins'), String(b.marins)),
-    puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`),
-    puce('moral', t('ecran.bord.moral'), String(b.moral)),
+    { ...puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`), part: b.coque.current / Math.max(1, b.coque.max) },
+    { ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER },
     ...(b.eau == null ? [] : [puce('eau', t('ecran.escale.reserve'), String(b.eau))]),
     ...(b.vivres == null ? [] : [puce('vivres', t('ecran.escale.rations'), String(b.vivres))]),
   ]);

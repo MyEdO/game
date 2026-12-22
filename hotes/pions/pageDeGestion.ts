@@ -27,8 +27,8 @@ import { lieuOuvert, type PagesDuLieu, type VoletDuLieu } from '../kit/lieuOuver
 import { sceau } from '../kit/marques';
 import { decorDuMarche } from '../kit/decorDuMarche';
 import { echoppe } from '../kit/echoppe';
-import { halteDeNuit } from '../kit/nuit';
-import { routeDeVoyage } from '../kit/route';
+import { nuitDuPanneau, type TenueDeLaNuit } from '../kit/nuit';
+import { trajetDuPanneau } from '../kit/trajet';
 import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { decisionEnScene, PAYSAGE_DU_SOIR } from '../kit/decision';
@@ -134,6 +134,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let escale: Extract<Vue, { type: 'panneau' }> | undefined;
   let postes = false;
   let marin = '';
+  // La table de jeu ouverte à la taverne et celui qui y joue.
+  let tableDeJeu: TenueDeLaNuit = {};
   let selection: { membre?: string; service?: string } = {};
   // Le soin demandé à l'infirmerie, que son jet attend.
   let soinAuJet = false;
@@ -230,6 +232,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       afficher(escale);
       return;
     }
+    const jeu = (ev.target as Element).closest<HTMLElement>('[data-nuit-table], [data-nuit-joueur]');
+    if (jeu && escale) {
+      const { nuitTable: table, nuitJoueur: joueur } = jeu.dataset;
+      tableDeJeu = table ? { table } : { ...tableDeJeu, joueur };
+      afficher(escale);
+      return;
+    }
     if (negoce) {
       const cible = (ev.target as Element).closest<HTMLElement>('[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
       if (!cible || cible.closest('[inert]')) return;
@@ -268,6 +277,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (!annonces) tableau = undefined;
     escale = v.type === 'panneau' ? v : undefined;
     if (escale?.disposition !== 'voyage') postes = false;
+    if (escale?.disposition !== 'jeuxDeTaverne') tableDeJeu = {};
     if (!escale) marin = '';
     if (!escale?.zones['fenetre.corps'].some((e) => e.type === 'jet' && e.resultat === null)) soinAuJet = false;
     if (v.type === 'onglets' || v.type === 'gestion') selection = {};
@@ -375,12 +385,16 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (v.type === 'panneau') {
         const disposition = postes ? 'postesDeBord' : v.disposition ?? '';
         const trajet = bordDuNavire(v.zones, dessins, disposition, message, marin)
-          || halteDeNuit(v.zones, dessins, v.disposition, message)
-          || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
+          || nuitDuPanneau(v.zones, dessins, v.disposition, message, tableDeJeu)
+          || trajetDuPanneau(v.zones, dessins, v.disposition ?? '', message);
         if (trajet) {
+          // Les couchages gardent leur défilement d'un réglage à l'autre.
+          const couchages = () => vue.querySelector<HTMLElement>('#dortoir [data-defile]');
+          const haut = couchages()?.scrollTop ?? 0;
           vue.innerHTML = trajet;
           poserLEcranPlein();
-          return vue.querySelector('.choix-de-nuit [aria-pressed=true]')?.scrollIntoView?.({ block: 'center' });
+          if (haut) couchages()?.scrollTo(0, haut);
+          return;
         }
         if (carnet.ouvert) {
           vue.innerHTML = message + monterLeGabarit('carnet', v.zones, dessins, { fermer: true, pressee: carnet.pressee });

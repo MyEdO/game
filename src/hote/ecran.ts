@@ -653,11 +653,21 @@ function surLesCartes(etat: Jeu, p: Projection): { restants: Element[]; parHeros
 function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (cle !== 'cascade' && cle !== 'voyage') return [];
   const mer = etat.travelPlan?.sea?.crisis;
-  if (mer?.kind === 'poursuite') return [jauge('poursuite/mer', mer.label, [mer.distance, mer.escapeAt])];
+  if (mer?.kind === 'poursuite') {
+    return [{ ...jauge('poursuite/mer', mer.label, [mer.distance, mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')] } }];
+  }
   const course = pursuitOf(etat);
   if (!course) return [];
-  const role = t(course.partyRole === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing');
-  return [jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: role }), [course.distance, course.escapeAt])];
+  const fuit = course.partyRole === 'fleeing';
+  const noms = course.foes.map((f) => f.label);
+  const nom = noms.flatMap((n, k) => {
+    const memes = noms.filter((m) => m === n).length;
+    return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
+  }).join(', ');
+  return [{
+    ...jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: t(fuit ? 'pursuit.openFleeing' : 'pursuit.openPursuing') }), [course.distance, course.escapeAt]),
+    course: { role: t(fuit ? 'pursuit.poursuivant' : 'pursuit.proie'), nom, issues: fuit ? [t('pursuit.rattrapes'), t('pursuit.semes')] : [t('pursuit.rejointe'), t('pursuit.echappee')] },
+  }];
 }
 
 /** Le corps de la fenêtre qui tient la main : sur l'étape d'attaque de la cascade, la fenêtre d'attaque
@@ -1036,9 +1046,16 @@ const choixDuDormeur = (id: string, c: Repos['dormeurs'][number]['pitance']): Ch
   valeurs: c.valeurs.map((v, i): Bouton => {
     const lit = 'chambre' in v ? (v as Repos['dormeurs'][number]['couchage']['valeurs'][number]).chambre : null;
     const detail = lit && lit.occupants.length ? t(lit.couchage === 'grande' ? 'rf.grandeChambre' : 'rf.chambre', { n: lit.numero, lits: lit.lits }) : null;
-    return { type: 'bouton', id: String(i), libelle: v.libelle, jeu: { type: v.geste.verbe, args: v.geste.args }, presse: v.choisie, focus: false, detail, touche: null, refus: v.refus };
+    const occupe = lit?.occupants.length ?? 0;
+    return {
+      type: 'bouton', id: String(i), libelle: v.libelle, jeu: { type: v.geste.verbe, args: v.geste.args }, presse: v.choisie, focus: false, detail, touche: null, refus: v.refus,
+      ...(lit && occupe ? { jauge: { type: 'jauge', id: 'lits', ton: 'neutre', libelle: t('rf.chambres'), courant: occupe, max: lit.lits, texte: t('rf.occupation', { n: occupe, lits: lit.lits }) } } : {}),
+    };
   }),
 });
+
+/** Le dessin de chaque offre de la maison. */
+const DESSIN_DE_L_OFFRE: Record<NonNullable<Repos['offres']>[number]['id'], IconId> = { commune: 'repos/lit', chambre: 'interface/cle', grande: 'interface/cle', repas: 'repos/ragout' };
 
 /** La nuit à régler (`Projection.repos`) : la tête de sa scène (`scene` : le paysage de la halte, le temps sous le ciel de
  *  nuit, la nuit et son lieu), le temps qu'il fait (en alerte quand il expose), puis la note, en alerte quand les bourses ne la couvrent
@@ -1050,8 +1067,11 @@ function nuitDuRepos(p: Projection, cle: string): Element[] {
   return [
     ...scene(p.temps, paysageDeLaHalte(r.toit, p.voyage), { ciel: 'arche-nuit', moment: momentDuRepos(r), meteo: null, jourDeRoute: null }),
     ...(r.toit === 'auberge' ? [ligne(`${cle}/qualite/${r.qualite}`, t('rf.auberge', { qualite: t(`rf.qualite.${r.qualite}`) }))] : []),
-    ...(r.offres ?? []).map((o) => puce(`${cle}/offre/${o.id}`, t(`rf.offre.${o.id}`, { lits: o.lits ?? 0 }),
-      formatMoney(o.prix), o.risque ? t('rf.risque', { n: o.risque }) : null, o.risque ? 'alerte' : 'neutre')),
+    ...(r.offres ?? []).map((o) => ({
+      ...puce(`${cle}/offre/${o.id}`, t(`rf.offre.${o.id}`, { lits: o.lits ?? 0 }), formatMoney(o.prix), o.risque ? t('rf.risque', { n: o.risque }) : null, o.risque ? 'alerte' : 'neutre'),
+      prise: r.dormeurs.some((h) => [...h.couchage.valeurs, ...h.pitance.valeurs].some((v) => v.choisie && ('chambre' in v && v.chambre ? (v as Repos['dormeurs'][number]['couchage']['valeurs'][number]).chambre?.couchage : v.valeur) === o.id)),
+      dessin: DESSIN_DE_L_OFFRE[o.id],
+    })),
     ...(temps ? [ligne(`${cle}/temps`, temps.texte, temps.alerte ? 'alerte' : 'neutre')] : []),
     ...(r.note ? [ligne(`${cle}/note`, t('rf.note', { cout: formatMoney(r.note.cout), bourse: formatMoney(r.note.bourse) }), r.note.couverte ? 'neutre' : 'alerte')] : []),
   ];
@@ -1110,7 +1130,7 @@ function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
   return evenements.flatMap((e, i) => {
     const id = `evenement/${i}`;
     const tirage = e.jet && t(e.jet.naturel === e.jet.effectif ? 'ecran.voyage.tirage' : 'ecran.voyage.tirageModifie', { de: formatDice(e.de), ...e.jet });
-    return [ligne(id, tirage ? [e.title, tirage].join(t('ecran.separateur')) : e.title, e.tone), ...(e.text ? [ligne(`${id}/texte`, e.text)] : [])];
+    return [{ ...ligne(id, tirage ? [e.title, tirage].join(t('ecran.separateur')) : e.title, e.tone), evenement: { titre: e.title, de: e.jet ? String(e.jet.effectif) : null } }, ...(e.text ? [ligne(`${id}/texte`, e.text)] : [])];
   });
 }
 

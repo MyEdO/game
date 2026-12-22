@@ -1,70 +1,76 @@
-/* La nuit, au bivouac et à l'auberge. MyEdO/game#5236, #6497. */
-.halte-de-nuit .ecran-plein.lieu { pointer-events:auto; background:var(--chene-nuit); }
-.halte-de-nuit .decor-de-nuit { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-.halte-de-nuit .decor-de-nuit > svg { width:100%; height:100%; display:block; }
-.halte-de-nuit .recit-du-soir { position:absolute; font-size:18px; font-style:italic; color:var(--ivoire); }
-.halte-de-nuit .place-cadre > .cadre.pan > .fond { overflow-wrap:anywhere; gap:8px; }
-.halte-de-nuit .etape-de-nuit .fond > * { flex:none; }
-.halte-de-nuit .etape-de-nuit .ruban { max-width:90%; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
-.halte-de-nuit .choix-de-nuit { min-height:0; overflow-y:auto; }
-.halte-de-nuit .choix-de-nuit > :not(:empty) { margin-bottom:9px; }
-/* la note de la nuit reste au pied des couchages, qui défilent dessous */
-.halte-de-nuit .choix-de-nuit > [data-id="repos/note"] { position:sticky; bottom:0; z-index:1; margin-bottom:0; background:var(--chene-nuit); }
-.halte-de-nuit .passer-la-nuit [data-zone="fenetre.gestes"] { display:grid; gap:6px; margin-top:auto; }
-.halte-de-nuit .passer-la-nuit .plaque,.halte-de-nuit .etape-de-nuit .plaque { height:auto; max-width:100%; }
-.halte-de-nuit .passer-la-nuit .plaque > div,.halte-de-nuit .etape-de-nuit .plaque > div { min-height:32px; white-space:normal; padding-block:6px; }
-.halte-de-nuit .passer-la-nuit .armee > div { min-height:42px; }
-.halte-de-nuit .couchage { display:grid; grid-template-columns:30% 1fr; gap:6px; align-items:center; padding:5px 2px; border-bottom:1px solid var(--filet-or-vif); }
-.halte-de-nuit .couchage > div { display:grid; gap:5px; min-width:0; }
-.halte-de-nuit .dormeur {
-  display:flex; align-items:center; justify-content:space-between; gap:5px; text-align:left; overflow-wrap:anywhere;
-  border:1px solid var(--filet-or); padding:4px 8px; background:var(--chene); color:var(--ivoire);
-  font:inherit; font-size:15px; min-height:32px;
+/* La nuit au kit (`nuit`, `nuit.ts`) : la carte de la maison, qui dort où, la partie d'un jeu de la salle, ce que chacun mange
+   au bandeau. MyEdO/game#7160, #4411, #6497 */
+.nuit #recit p{margin:0;font-style:italic;font-size:17px;line-height:25px;color:#efe4c8}
+.nuit #recit .rub{height:16px;margin-bottom:3px}
+@media (min-width:900px){.nuit #recit{position:absolute}}
+.nuit .poste .rubrique{white-space:nowrap}
+
+/* la carte de la maison : qui reçoit, ses offres et ses avis */
+#maison .dit{font-style:italic;font-size:13.5px;line-height:18px;color:#e6dabd}
+#maison .offres{display:grid;grid-template-columns:1fr auto 84px;gap:3px 12px;align-items:center}
+#maison .q{font-size:11.5px;color:var(--creme-2);white-space:nowrap}
+#maison .l{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#eadfc4;white-space:nowrap}
+#maison .avis{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#d98a6a}
+/* un prix se lit, celui de l'offre prise en or */
+#maison .prix-de-la-maison{height:26px;display:grid;place-items:center;border-radius:3px;font-weight:400;font-size:12.5px;color:var(--or);box-shadow:inset 0 0 0 1px rgba(226,192,106,.22)}
+#maison .prix-de-la-maison.prise{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre),inset 0 1px 0 var(--reflet-vif)}
+
+/* qui dort où : une rangée par couchage, ses places ; le temps, ce que la nuit jouera, la note */
+#dortoir .lab,.nuit .pitance .lab{font-size:12px;line-height:15px;color:var(--creme-2)}
+#dortoir .abri{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+#dortoir .abri .segments{display:flex}
+#dortoir .abri .segments>button{flex:1;text-align:center;letter-spacing:.4px;padding:3px 4px 4px}
+#dortoir .couche{display:flex;align-items:center;gap:6px}
+#dortoir .couche .lab{flex:none;width:90px}
+#dortoir .places{display:flex;flex-wrap:wrap;gap:5px}
+#dortoir .couche>i{margin-left:auto;font-size:12.5px;color:var(--creme-2);white-space:nowrap}
+.nuit .dormeur{display:flex;padding:0;border:0;background:none;border-radius:4px}
+.nuit .dormeur[aria-pressed=false] .portrait{filter:grayscale(.75) brightness(.55)}
+.nuit .dormeur:is(:hover,:focus-visible):enabled .portrait{filter:none;box-shadow:0 0 0 1px var(--contour),0 0 10px var(--halo-vif)}
+.nuit .dormeur:disabled .portrait{filter:grayscale(1) brightness(.35)}
+#dortoir .temps-de-la-nuit{display:flex;align-items:center;gap:10px;font-size:13.5px;line-height:17px;color:#eadfc4}
+#dortoir .jouera{display:flex;align-items:center;gap:10px}
+#dortoir .jouera .lab{flex:none;width:60px}
+#dortoir .jouera .jet{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#eadfc4;white-space:nowrap}
+#dortoir .qui-paie{color:#eadfc4}
+#dortoir .qui-paie .rubrique{font-size:12px;color:var(--creme-2)}
+/* la note reste au pied des couchages, qui défilent dessous */
+#dortoir .note-de-la-nuit{position:sticky;bottom:0;z-index:1;padding:5px 0 3px;border-top:1px solid var(--filet-or-vif);background:var(--chene-nuit);font-size:14px;color:var(--ivoire)}
+#dortoir .note-de-la-nuit[data-ton=alerte]{color:#e08a6a}
+
+/* ce que chacun mange, sur sa case du bandeau */
+.nuit .pitance{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:4px}
+.nuit .pitance .lab{flex:0 0 100%;font-size:9.5px;line-height:normal;letter-spacing:0}
+.nuit .pitance .plaque{flex:none}
+.nuit .pitance:has(.plaque:nth-of-type(3)) .plaque{flex:1 1 auto;min-width:0}
+.nuit .pitance:has(.plaque:nth-of-type(3)) .plaque>div{padding:0 4px;font-size:12px;letter-spacing:0}
+
+/* la partie d'un jeu de la salle, tenue par son formulaire */
+#partie form,#partie form>[data-saisie=saisieObjet]{display:contents}
+#partie p{margin:0}
+#partie .autres{display:flex;flex-wrap:wrap;gap:8px}
+#partie .autres .plaque{min-width:0;flex:1 1 30%}
+#partie .sieges{display:flex;flex-wrap:wrap;gap:10px}
+#partie .siege{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px;padding:0;border:0;background:none;color:inherit;font:inherit}
+#partie .siege .nom-propre{white-space:nowrap}
+#partie .siege .rubrique{font-size:11px;color:#5a2a12;white-space:nowrap}
+#partie .siege[aria-pressed=false]:hover .portrait{box-shadow:0 0 0 1px var(--contour),0 0 10px var(--halo-vif)}
+#partie .au-jeu{color:#5a2a12}
+#partie .enjeu,#partie .mise{display:flex;align-items:center;gap:14px}
+#partie .somme{display:flex;align-items:center;gap:10px;padding:5px 18px 5px 12px;border-radius:3px;border:1px solid rgba(60,40,20,.5);background:rgba(255,245,215,.3)}
+#partie .somme b{font-family:"Grenze Gotisch";font-weight:600;font-size:30px;line-height:38px;margin:-4px 0;color:#2a1d12;white-space:nowrap}
+#partie .compte{flex:1;min-width:0}
+#partie .compte{display:flex;flex-direction:column}
+#partie .compte>[data-saisie]{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+@media (max-width:899px){
+  .nuit .scene-fixe{display:flex;flex-direction:column;gap:12px}
+  .nuit .scene-fixe>*{flex:none;min-width:0;max-width:100%}
+  .nuit :is(#recit,#maison,#dortoir,#partie,#frise){position:relative;margin-inline:16px}
+  .nuit .scene-fixe>.poste{display:none}
+  .nuit .scene-fixe>#frise{height:64px!important;padding-top:20px}
+  .nuit #frise>svg{display:block;width:100%;height:44px}
+  .nuit #frise .reste{position:static;width:auto}
+  #partie .enjeu{flex-wrap:wrap}
+  .nuit>.ecran-plein .retour{order:9}
 }
-.halte-de-nuit .dormeur:disabled { opacity:.6; }
-.halte-de-nuit .dormeur:is(:hover:enabled,:focus-visible) { outline:2px solid var(--or-eclat); }
-.halte-de-nuit .dormeur[aria-pressed=true] { color:var(--or-eclat); border-color:currentColor; }
-.halte-de-nuit .dormeur[aria-pressed=true]::after { content:"✓"; }
-.halte-de-nuit .socle-compagnie > .fond { padding:5px 8px; }
-.halte-de-nuit .carte-du-soir .libelle-valeur.mesure { row-gap:1px; }
-.halte-de-nuit .carte-du-soir [data-element="liste"] { display:flex; align-items:center; gap:4px; }
-.halte-de-nuit .rang-heros .carte-du-soir { flex-flow:row wrap; align-content:flex-start; gap:1px 4px; overflow:auto; }
-.halte-de-nuit .carte-du-soir > * { flex:1 0 100%; min-width:0; }
-/* sous la pitance, ce qui l'attend et ses États */
-.halte-de-nuit .carte-du-soir .puces-en-ligne .etiquette { height:15px; padding:0 5px; font-size:10px; line-height:13px; letter-spacing:0; }
-.halte-de-nuit .carte-du-soir .carte { width:100%; height:auto; min-height:0; }
-.halte-de-nuit .carte-du-soir .carte > div { gap:8px; padding:2px 6px; }
-.halte-de-nuit .carte-du-soir .carte .portrait { width:44px; height:55px; }
-.halte-de-nuit .carte-du-soir :is(.defile,[data-element="choix"]) { display:flex; gap:4px; overflow:auto; }
-.halte-de-nuit .carte-du-soir .defile .plaque { flex:1 0 auto; }
-.halte-de-nuit .carte-du-soir .defile .plaque > div { padding:2px 6px; font-size:13px; }
-.halte-de-nuit .carte-du-soir [aria-pressed=true]:not(.carte) { outline:1px solid var(--or-eclat); outline-offset:-2px; color:var(--or-eclat); }
-.halte-de-nuit .carte-du-soir [data-element="liste"] > .rub { font-size:11px; line-height:13px; }
-/* dès trois pitances, ses valeurs la nomment et prennent sa place */
-.halte-de-nuit .carte-du-soir [data-element="liste"]:has(.plaque:nth-child(3)) > .rub { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-/* une carte serrée : son nom, sa jauge sans libellé, puis sa pitance sur une ligne, que ses valeurs nomment */
-.halte-de-nuit .rang-heros.serre .carte-du-soir { overflow:hidden auto; }
-.halte-de-nuit .socle-compagnie .rang-heros.serre .carte .portrait { width:40px; height:50px; }
-.halte-de-nuit .socle-compagnie .rang-heros.serre .carte.a-corps .n { font-size:13px; line-height:13px; }
-.halte-de-nuit .rang-heros.serre .carte .c { display:none; }
-.halte-de-nuit .rang-heros.serre .carte-du-soir > [data-element] > .rub { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.halte-de-nuit .rang-heros.serre .carte-du-soir .defile { gap:2px; }
-.halte-de-nuit .rang-heros.serre .carte-du-soir .defile .plaque > div { min-height:0; padding:0 3px; font-size:12px; line-height:13px; }
-.halte-de-nuit .socle-compagnie .rang-heros.serre .carte > div { padding:1px 4px; }
-.halte-de-nuit .socle-compagnie .rang-heros.serre .carte .etiquette { line-height:12px; }
-@media (max-width:899px) {
-  .halte-de-nuit .scene-fixe { display:flex; flex-direction:column; gap:8px; }
-  .halte-de-nuit .decor-de-nuit { position:fixed; }
-  .halte-de-nuit .recit-du-soir,.halte-de-nuit .retour { position:relative; margin:0 16px; }
-  .halte-de-nuit .place-cadre { min-width:0; }
-  .halte-de-nuit .choix-de-nuit,.halte-de-nuit .etape-de-nuit .fond { max-height:50vh; }
-  .halte-de-nuit .rang-heros .carte-du-soir { max-width:262px; }
-}
-.halte-de-nuit .moment-du-soir { color:var(--ivoire); font-size:17px; line-height:1.2; white-space:normal; }
-.halte-de-nuit .etape-de-nuit .trace-route { display:block; height:88px; background:var(--parchemin); }
-.halte-de-nuit .etape-de-nuit .fond { min-height:0; overflow:auto; }
-.halte-de-nuit .table-de-jeu summary { font-size:17px; color:var(--or-eclat); padding:5px; border-bottom:1px solid var(--filet-or-vif); }
-.halte-de-nuit .table-de-jeu form,.halte-de-nuit .table-de-jeu [data-element="saisieObjet"] { display:grid; gap:7px; min-width:0; }
-.halte-de-nuit .table-de-jeu form { margin-block:10px; }
-.halte-de-nuit .table-de-jeu .segments { display:flex; height:auto; gap:2px; }
-.halte-de-nuit .table-de-jeu .segments button { flex:auto; white-space:normal; }

@@ -6,33 +6,9 @@
 /* 4. Lieu : le cartouche 24 / 20, le récit 20 dessous, le panneau d'activité au coin haut-droit 24 / 20, le bandeau
    centré à 8 du bas */
 .paysage{width:100%;height:100%}
-.choix-h{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:4px;font-size:12.5px;color:#eadfc4}
-.choix-h .rubrique{flex:0 0 100%;font-size:9.5px;letter-spacing:0;color:var(--creme-2)}
-.choix-h b{font-weight:400}
-.choix-h .plaque{flex:none}
-
-/* 4. Lieu, la nuit : l'offre de l'hôte à gauche sous le cartouche, qui dort où en colonne de 360 au coin haut-droit, la
-   partie d'un jeu en grande page de 480 */
-
-/* 4. Lieu, la route : la carte du trajet au coin haut-droit, le panneau ou le navire dessous ; la frise au-dessus du
-   bandeau, l'aperçu du Test au-dessus du navire ; la fenêtre du bas prend la place du bandeau ; le carton d'un arrêt
-   au rect `carton` (`rendu.js`) */
-#apercu-test .apercu{left:576px;top:270px;--pointe:124px}
-/* les lignes du Test défilent entre sa tête et les gestes du pied */
-#verdict.tests{text-align:left;padding:0 6px;display:flex;flex-direction:column}
-#verdict.tests .tete{display:flex;align-items:baseline;gap:12px}
-#verdict.tests table{margin-top:4px}
-#verdict.tests .lanceurs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
-#verdict.tests .lanceur{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px;border:1px solid rgba(60,40,20,.35);border-radius:3px;color:#2a1d12}
-#verdict.tests .lanceur.courant{border:2px solid #a8842f;background:rgba(255,240,190,.5);padding:0 5px}
-#verdict.tests .lanceur>div{display:flex;flex-direction:column;min-width:0}
-#verdict.tests .lanceur b{font-size:17px;line-height:20px}
-#verdict.tests .lanceur span{font-size:11.5px;line-height:14px;white-space:nowrap;font-family:"Fell SC"}
-#verdict.tests .lanceur.courant :is(b,span){color:#7c1f14}
 
 /* 4. Lieu, la bataille : le panneau de la Puissance au coin haut-droit, les Scènes sur leurs emplacements du champ, le
    carton du Test de Puissance ou de l'issue au-dessus du bandeau (gabarit 7) */
-#panneau .issues{font-size:11.5px;color:var(--creme-2);white-space:nowrap}
 .poste.scene{width:230px}
 .scene .postes-de-scene{align-self:stretch;min-height:58px;display:flex;justify-content:center;align-items:center;gap:6px;z-index:1}
 .scene .et{width:100%;padding:8px 12px 9px}

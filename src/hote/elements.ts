@@ -66,6 +66,8 @@ export interface Ligne {
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
   /** Le gain que le texte dit dans sa phrase, signé. */
   gain?: ChampDuKit<string>;
+  /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */
+  evenement?: ChampDuKit<{ titre: string; de: string | null }>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
@@ -108,6 +110,12 @@ export interface Puce {
   apercu?: ChampDuKit<Apercu>;
   /** ce que `valeur` change, avant et après (le prix marchandé). */
   prix?: ChampDuKit<{ de: string; vers: string }>;
+  /** l'offre qu'elle dit est prise. */
+  prise?: ChampDuKit<boolean>;
+  /** le dessin de l'offre qu'elle dit. */
+  dessin?: ChampDuKit<string>;
+  /** ce que sa valeur tient de son plein, de 0 à 1 ; absent : elle ne se mesure pas. */
+  part?: ChampDuKit<number>;
 }
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
@@ -115,6 +123,8 @@ export interface Jauge {
   type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string;
   /** la charge d'une cale ou d'un porteur : ce que l'achat ou l'avitaillement en composition y ajoute. */
   ajout?: ChampDuKit<number>;
+  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum. */
+  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string] }>;
 }
 
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,

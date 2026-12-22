@@ -5,11 +5,14 @@
  * vient de l'appelant, chaque portrait et chaque bulle arrivent déjà dessinés. Le verdict et le réglage se rendent en
  * contenu des places de la fenêtre (`PLACES`). Chaînes HTML que dessine `jet.css`.
  */
-import type { Jet } from '../../src/hote/elements';
+import type { Entite, Jet, Puce } from '../../src/hote/elements';
 import { auxPlaces, PLACES, type AuxPlaces } from './ecran';
-import { moinsPlus, type Reglage } from './kit';
-import { d10, sceau } from './marques';
-import { etiquette, glose, nom, sousTitre } from './textes';
+import type { DessinsDeLHote } from './elements';
+import { esc, moinsPlus, picto, type Apercu, type Reglage } from './kit';
+import { separateur } from './listes';
+import { d10, reserves, sceau } from './marques';
+import { tableDApercu } from './pages';
+import { etiquette, glose, ligne, nom, sousTitre } from './textes';
 
 /** Le côté d'un camp de la fenêtre : à gauche (vide), en miroir à droite, ou à la place de ce que le choix vise. */
 export type CoteDuCamp = '' | 'droite' | 'cible';
@@ -47,6 +50,36 @@ export const campDuTesteur = ({ cote = '', portrait, nom: nomme, ligne, seuil, d
   rangee: `<div class="des${reglages ? ' regles' : ''}" data-primitive="campDuTesteur"><span class="seuil">${seuil}</span>${des.map((d, k) => (reglages ? `<div class="de-regle">${d10(d)}${moinsPlus('', reglages[k])}</div>` : d10(d))).join('')}${sceau(total ?? '', 'grand', { etat: total == null ? 'vide' : sens === 'echec' ? '' : sens })}</div>`,
   issue: total == null ? '' : `<div class="issue ${sens}" data-primitive="campDuTesteur">${sens === 'critique' ? etiquette({ texte: mot, teinte: 'or' }) : `<b>${mot}</b>`} ${dr}</div>`,
 });
+
+/** Ce que le kit écrit lui-même d'un Test joué. */
+const MOTS = { seuil: 'Seuil', de: 'Dé', somme: 'Somme' };
+/** L'aperçu du Test tombé `jet`, que porte la case de qui l'a lancé : son seuil et sa Difficulté, son dé, ses DR, ce que
+ *  son issue change (les puces de sa `page`) ; d'un Test à plusieurs, ce que chacun y met (une entité de la `page` par
+ *  rôle, sa puce `dr`) et leur `somme`. Au pied, la réserve qui reste à chacun de ceux qui l'ont lancé. */
+export function apercuDuTest(jet: Jet, d: DessinsDeLHote): Apercu {
+  const elements = jet.page?.elements ?? [];
+  const roles = elements.filter((e): e is Entite => e.type === 'entite');
+  const puces = elements.filter((e): e is Puce => e.type === 'puce');
+  const rangee = (libelle: string, valeur: string | null, nombre = true, etat?: 'somme') =>
+    ligne({ libelle: esc(libelle), valeur: valeur ?? '', variante: 'tabulaire', ...(nombre ? { format: 'nombre' } : {}), ...(etat ? { etat } : {}) });
+  const lignes = roles.length
+    ? [...roles.map((r) => rangee(r.nom, esc(r.elements.find((e): e is Puce => e.type === 'puce' && e.id === 'dr')?.valeur ?? ''))), rangee(MOTS.somme, esc(jet.dr ?? ''), true, 'somme')]
+    : [
+      ...(jet.cible === null ? [] : [rangee(MOTS.seuil, [...jet.modificateurs.map((m) => esc(m.valeur ? `${m.libelle} (${m.valeur})` : m.libelle)), esc(jet.cible)].join(separateur()), false)]),
+      rangee(MOTS.de, esc(jet.resultat ?? '')), ...(jet.verdict ? [rangee(jet.verdict, esc(jet.dr ?? ''))] : []),
+      ...puces.map((p) => rangee(p.libelle, esc(p.valeur ?? ''), false)),
+    ];
+  const lanceurs = roles.length ? roles.map((r) => ({ nom: r.nom, combattant: r.elements.find((e) => e.type === 'portrait')?.combattant ?? null, reserves: r.reserves }))
+    : [{ nom: jet.qui ?? '', combattant: jet.combattant, reserves: jet.reserves }];
+  const jetons = lanceurs.flatMap((l) => (l.reserves ?? []).slice(0, 1).map((p) => ({ p, l })));
+  const reserve = jetons[0]?.p.icone;
+  return {
+    nom: jet.libelle, nature: [jet.qui, jet.poste?.nom].filter(Boolean).join(' · '),
+    corps: tableDApercu(lignes.join('')) + (jetons.length ? `<div class="pied"><div class="chance">${reserve ? picto(d.icone(reserve), 20, '', 1.8) : ''}${reserves(jetons.map(({ p, l }) => ({
+      valeur: Number(p.valeur), icone: l.combattant ? d.portrait(l.combattant, 'menu') : '', nom: esc([p.libelle, l.nom].filter(Boolean).join(' · ')),
+    })))}</div></div>` : ''),
+  };
+}
 
 /** Le verdict d'un jet tombé, au centre : le cadre du centre et ses cinq places (`PLACES_DE_L_ISSUE`), les mêmes quelle
  *  que soit la situation : sur quoi il porte (`sous`) ; l'issue en un `mot`, de la couleur de son `sens` ; les

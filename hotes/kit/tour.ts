@@ -52,7 +52,7 @@ import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
 import { segments } from './saisies';
 import { etiquette, glose, ligne as regle, nom, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
 import { filet, ligneDeListe, mention, separateur } from './listes';
-import { cartesPaginees, defile } from './pages';
+import { cartesPaginees, defile, tableDApercu } from './pages';
 
 
 /** Les mots du gabarit de combat (au précédent de `MOTS`, `compendium.ts`), composés des champs décomposés de l'hôte
@@ -71,6 +71,8 @@ const MOTS = {
   confirmer: 'Un second clic confirme.',
   cible: 'Cible',
   attaque: 'Attaque',
+  aLancer: 'à lancer',
+  aVenir: 'à venir',
 } as const;
 
 /** Le chrome du combat, partagé par le tour (`combat`) et la fenêtre qui l'interrompt (`fenetreDeCombat`) : le round et
@@ -162,9 +164,6 @@ type OffreDeLaBarre = Bouton | Choix;
 /** La mesure `libelle` de `courant` sur `max`, sa jauge dessous, à la teinte `teinte`. */
 const mesure = (libelle: string, courant: number, max: number, teinte: 'cire' | 'or' = 'cire') =>
   regle({ libelle: esc(libelle), valeur: `${courant} / ${max}`, variante: 'mesure', format: 'nombre', dessous: jauge(courant / max, { teinte, taille: 'forte' }) });
-
-/** Une table d'aperçu, à hauteur fixe, qui défile si elle déborde. */
-const tableDApercu = (lignes: string) => defile(`<table>${lignes}</table>`, { classe: 'table' });
 
 /** Le corps d'un aperçu du tour (une cible, un sort), chaque part à sa place fixe : la ligne de jauge, vide sans elle,
  *  l'en-tête, la table, le pied. */
@@ -357,7 +356,7 @@ export const FENETRE_DE_COMBAT = {
         gauche: { zone: 'fenetre.corps', ids: ['heros/', 'jet', 'defense/jet', 'annonce'], rang: 0 },
         droite: { zone: 'fenetre.corps', ids: ['autre/', 'defense', 'attaque'], rang: 0 },
         centre: { zone: 'fenetre.corps', ids: ['consigne', 'consigne/', 'critique'] },
-        large: { zone: 'fenetre.corps', ids: ['table', 'tirage'] },
+        large: { zone: 'fenetre.corps', ids: ['table', 'tirage', 'bande'] },
         etape: { zone: 'fenetre.etape', ids: ['etape'] },
         sous: { zone: 'fenetre.corps', ids: ['fait', 'sujet', 'arme', 'degats', 'cible', 'nature', 'ni'] },
         sort: { zone: 'fenetre.corps', ids: ['sort'] },
@@ -576,6 +575,25 @@ const jetEnLigne = (e: Jet, d: DessinsDeLHote, issue = false): string => ligneDe
   attrs: issue ? designe('jet', e.id, e.ton, e.detail) : '',
 });
 
+/** Une bande de Tests au large : son nom et ce qui la joue (`sous`), une case par lanceur (une entité : son jet, sa fiche au
+ *  clic), celui qui joue (`alerte`) en lumière : son portrait, son seuil, ses DR ou ce qu'il attend ; qui, son poste, son
+ *  Test et son dé au survol. Sous elles, ce que ses lignes disent et ce que décide chaque issue (`enjeu/<k>`). */
+const bande = (e: Entite, d: DessinsDeLHote): string => {
+  const sous = e.elements.find((x) => x.type === 'ligne' && x.id === 'sous');
+  const cases = e.elements.flatMap((l) => {
+    const j = l.type === 'entite' && l.elements.find((x) => x.type === 'jet');
+    if (l.type !== 'entite' || !j) return [];
+    const fiche = l.elements.find((x): x is Bouton => x.type === 'bouton' && 'fiche' in x.jeu);
+    const courant = l.ton === 'alerte', balise = fiche ? 'button' : 'div';
+    const attend = j.dr ?? (j.resultat === null ? (courant ? MOTS.aLancer : MOTS.aVenir) : j.verdict ?? j.resultat);
+    const dits = [l.nom, j.poste?.nom, [j.libelle, j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
+    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${j.combattant ? d.portrait(j.combattant, 'menu') : ''}<span><b class="gothique">${esc(j.cible ?? '')}</b><i>${esc(attend)}</i></span></${balise}>`];
+  });
+  const lignes = e.elements.map((x) => (x.type === 'ligne' && x !== sous ? regle({ libelle: esc(x.texte), valeur: '', variante: 'tabulaire' })
+    : x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire' }) : ''));
+  return `<div id="verdict" class="tests"><div class="tete">${titreDuPanneau({ texte: esc(e.nom) })}${sous?.type === 'ligne' ? sousTitre({ texte: esc(sous.texte) }) : ''}</div>${defile(`<div class="lanceurs">${cases.join('')}</div><table>${lignes.join('')}</table>`)}</div>`;
+};
+
 /** Les autres rôles d'un Test d'équipage, chacun lancé à son tour : la règle qui les additionne en rubrique, puis
  *  chaque jet en ligne de liste. */
 const rangees = (els: readonly Element[], d: DessinsDeLHote): string => `<div class="rangees">${els.map((e) => (
@@ -631,7 +649,7 @@ const note = (e: Element, d: DessinsDeLHote): string =>
 /** Une valeur d'un choix sans dé en carte, armée quand elle est retenue, fermée de son refus : son nom, ce qu'elle
  *  désigne ouvert (`page`) : le portrait du combattant qu'elle nomme, ses lignes l'une sous l'autre (une puce, son
  *  libellé et sa valeur), sa `marque` ; funeste quand ce qu'elle désigne alerte. */
-function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
+export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
   const els = b.page?.elements ?? [];
   const visage = els.find((x) => x.type === 'portrait');
   const marque = els.find((x) => x.type === 'puce' && x.id === 'marque');
@@ -666,7 +684,7 @@ const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['pla
   gauche: (els, d) => els.map((e) => (e.type === 'jet' && e.resultat === null && e.page ? heros(e.page, d) : e.type === 'jet' && e.cible !== null ? testeur(e, d) : e.type === 'entite' ? (e.id === 'annonce' ? annonce(e) : heros(e, d)) : dessinerLesElements([e], d))),
   droite: (els, d) => els.map((e) => (e.type === 'jet' ? testeur(e, d, 'droite') : e.type === 'entite' ? autre(e, d) : dessinerLesElements([e], d))),
   centre: (els, d) => els.map((e) => (e.type === 'ligne' ? glose({ texte: esc(e.texte), variante: 'consigne', cle: 'consigne' }) : e.type === 'entite' ? critique(e) : dessinerLesElements([e], d))),
-  large: (els, d) => els.map((e) => (e.type === 'entite' ? (e.id === 'tirage' ? deSeul(e) : table(e)) : dessinerLesElements([e], d))),
+  large: (els, d) => els.map((e) => (e.type === 'entite' ? (e.id === 'tirage' ? deSeul(e) : e.id === 'bande' ? bande(e, d) : table(e)) : dessinerLesElements([e], d))),
   etape: textes(separateur()),
   sous: textes(separateur()),
   sorte: textes(''),
@@ -795,7 +813,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
     gauche: html('gauche'), droite: A_DROITE.map(html).join('') + restes, large: html('large'), testeurs: html('testeurs'),
     ...(html('pas')
       ? { centre: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
-      : (html('issue') || html('verdict') || tombe) && !z[reglages]?.length
+      : (html('issue') || html('verdict') || (tombe && !html('large'))) && !z[reglages]?.length
       ? issueDuJet(testeurALaPlace, {
         sous: [sous, html('relance')].filter(Boolean).join(separateur()), tranche: de('verdict')[0], consequences: html('consequences'), drNet: html('drNet'), cumul: de('cumul')[0], phrase: html('issue'),
       })

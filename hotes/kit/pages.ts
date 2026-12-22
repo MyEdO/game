@@ -10,6 +10,8 @@ import { releve } from './textes';
  *  liste longue par nature (`data-defile="liste"`), `cle` porte l'id stable de ce qu'il montre. */
 export const defile = (contenu: string, { classe = '', liste = false, cle = '' } = {}) =>
   `<div class="defile${classe ? ` ${classe}` : ''}" data-primitive="defile" data-emplacement="contenu" data-defile${liste ? '="liste"' : ''}${cle ? ` data-cle="${cle}"` : ''}>${contenu}</div>`;
+/** La table d'un aperçu, à hauteur fixe, qui défile si elle déborde : ses `lignes` (`ligne`, tabulaire). */
+export const tableDApercu = (lignes: string) => defile(`<table>${lignes}</table>`, { classe: 'table' });
 
 /** Le texte d'une ligne de prose, échappé, son gras (`**…**`) et son italique (`*…*`, `_…_`) rendus. */
 const enLigne = (texte: string) => esc(texte).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*|(?<![\p{L}\d])_([^_]+)_(?![\p{L}\d])/gu, (_, a, b) => `<i>${a ?? b}</i>`);

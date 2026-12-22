@@ -161,7 +161,7 @@ export const consequence = (genre: string, nom: string, valeur: string | null, t
   ({ ...puce(`consequence/${genre}`, nom, valeur, detail, ton), ...(icone ? { icone } : {}) });
 
 /** Un geste d'un jet : son libellé, le verbe du noyau qu'il joue. */
-type GesteDuJet = Geste & { verbe: string };
+export type GesteDuJet = Geste & { verbe: string };
 
 /** Un geste qui joue `verbe`, fermé de la raison `refus`, ouvert sans elle. */
 const ferme = (libelle: string, verbe: string, refus: string | null): GesteDuJet => ({ libelle, verbe, ...(refus ? { refus } : {}) });
