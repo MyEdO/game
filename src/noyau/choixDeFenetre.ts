@@ -46,7 +46,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsBenis, laisseLaBenedictionALEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon,
+  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -73,7 +73,7 @@ import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { LootGear } from './pendings';
-import type { PlaceService } from './worldMap';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
@@ -309,11 +309,12 @@ const BENEDICTION: CibleDeLaComposition<string> = {
   liste: (_h, _activite, _s, c, cat) => (c.batiment !== undefined && litLaBenediction(c.batiment, cat) ? benedictionsABatir(cat, c.dieu) : []),
   valeur: (id) => id, libelle: (id, cat) => garanti(entreeDe('spells', id, cat), id, 'Bénédiction').label,
 };
-/** Les établissements dont l'Activité vise la Bénédiction (`etablissementsBenis`). Lustria 88 l.27 */
-const ETABLISSEMENT: CibleDeLaComposition<PlaceService> = {
-  lue: laisseLaBenedictionALEtablissement,
-  liste: (_h, _activite, s, _c, cat) => etablissementsBenis({ ...s, catalogue: cat }),
-  valeur: (sv) => sv.id, libelle: (sv, cat) => sv.label ?? garanti(entreeDe('lieuxServices', sv.kind.id, cat), sv.kind.id, 'établissement').label,
+/** Les établissements que l'Activité peut viser (`etablissementsAViser`). Lustria 88 l.27 ; DSLF 061 l.11 */
+const ETABLISSEMENT: CibleDeLaComposition<EtablissementVise> = {
+  lue: viseUnEtablissement,
+  liste: (h, activite, s, _c, cat) => etablissementsAViser({ ...s, catalogue: cat }, h.id, activite),
+  valeur: ({ ref }) => cleDuNoeud(ref),
+  libelle: ({ service }, cat) => service.label ?? garanti(entreeDe('lieuxServices', service.kind.id, cat), service.kind.id, 'établissement').label,
 };
 /** Les bateaux que construit l'Activité (`navireAConstruire`). Lustria 88 l.33 */
 const VEHICULE: CibleDeLaComposition<string> = {

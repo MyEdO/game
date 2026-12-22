@@ -182,8 +182,8 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     expect(deciseurs, 'seul le porteur solvable décide').toEqual(['Q']);
     expect(toBrass(bourseOf(h('Q')))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 }) - prix);
     // Le modificateur posé par la branche du choix porte SA rangée (dédoublonnage, origine affichée).
-    expect(modificateursDeLActivite(s(), 'Q', bonus.activites[0])).toEqual([expect.objectContaining({ mod: bonus.mod, source: r.id })]);
-    expect(modificateursDeLActivite(s(), 'P', bonus.activites[0])).toEqual([]);
+    expect(modificateursDeLActivite(s(), 'Q', bonus.activites![0])).toEqual([expect.objectContaining({ mod: bonus.mod, source: r.id })]);
+    expect(modificateursDeLActivite(s(), 'P', bonus.activites![0])).toEqual([]);
   });
 
   it('choix refusé : la branche « non » joue (objet saisi perdu, CRB 047 l.69)', () => {
@@ -273,7 +273,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   it('coût d’une Activité modifié (CRB 046 l.53, l.65)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'coutDActivite' && o.delta < 0));
     const o = opDe(r, 'coutDActivite')!;
-    const def = activityById(o.activites[0])!;
+    const def = activityById(o.activites![0])!;
     const { s } = unHeros5e(r);
     expect(coutDeLActivite(s(), 'A', def)).toBe(Math.max(0, (def.endeavours ?? 1) + o.delta));
   });
@@ -297,25 +297,25 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: calme(PERSONNAGE) });
     applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4 }, { type: 'ops', on: 'heros', heroId: 'A', ops: [o] }], undefined, 'Lot', { heroId: 'A', source: 'rangee-sonde' });
     expect(banc.getState().pendingCascade, 'la chute rend la main').toBeTruthy();
-    expect(modificateursDeLActivite(s(), 'A', o.activites[0]), 'le reste du lot attend le dé').toEqual([]);
+    expect(modificateursDeLActivite(s(), 'A', o.activites![0]), 'le reste du lot attend le dé').toEqual([]);
     draineEtapes(banc.getState, 20, poseSurDeNonTombe(1));
-    expect(modificateursDeLActivite(s(), 'A', o.activites[0])).toEqual([expect.objectContaining({ source: 'rangee-sonde' })]);
+    expect(modificateursDeLActivite(s(), 'A', o.activites![0])).toEqual([expect.objectContaining({ source: 'rangee-sonde' })]);
   });
 
   it('modificateur d’Activité : +DR à l’Artisanat (CRB 046 l.29)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.dr !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { s } = unHeros5e(r);
-    expect(modificateursDeLActivite(s(), 'A', o.activites[0]).map((m) => m.dr)).toEqual([o.dr]);
+    expect(modificateursDeLActivite(s(), 'A', o.activites![0]).map((m) => m.dr)).toEqual([o.dr]);
   });
 
   it('prix du tuteur des Compétences martiales réduit, les autres au prix (CRB 046 l.13)', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.pctDuTuteur !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { s } = unHeros5e(r);
-    expect(pctDuTuteur(s(), 'A', o.activites[0], { skill: o.competences![0] })).toBe(o.pctDuTuteur);
-    expect(pctDuTuteur(s(), 'A', o.activites[0], { skill: 'charme' })).toBe(0);
-    expect(pctDuTuteur(s(), 'A', o.activites[0], { talent: o.talents![0] })).toBe(o.pctDuTuteur);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: o.competences![0] })).toBe(o.pctDuTuteur);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { skill: 'charme' })).toBe(0);
+    expect(pctDuTuteur(s(), 'A', o.activites![0], { talent: o.talents![0] })).toBe(o.pctDuTuteur);
   });
 
   it('Revenus comptés à un Standing plus haut (CRB 047 l.25)', () => {

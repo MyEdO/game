@@ -75,10 +75,17 @@ type DetailDeDonnee =
   /** Une Entreprise qui perd son dernier niveau, ou ses seuls avantages tant que sa dette court (`suspendu`). ADE3 09 l.11,
    *  l.79 */
   | { nature: 'niveauPerdu'; suspendu: boolean }
+  /** Une marque posée sur l'établissement d'un héros, à son compte quand elle en tient un, ou levée. DSLF 060 */
+  | { nature: 'marquePosee'; marque: PlayerText; compte?: number }
+  | { nature: 'marqueLevee'; marque: PlayerText }
+  /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
+   *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
+  | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
+  | { nature: 'quota'; nom: PlayerText; montant: number; paye: boolean }
   /** La dette d'une Entreprise réduite de `montant` sous de cuivre, `reste` dû. ADE3 09 l.79, l.95 */
   | { nature: 'detteReduite'; montant: number; reste: number }
   /** Une Entreprise rachetée, `montant` sous de cuivre partagés entre ses investisseurs. ADE3 09 l.139 */
-  | { nature: 'entrepriseRachetee'; montant: number }
+  | { nature: 'entrepriseRachetee'; montant: number; nom?: PlayerText }
   /** La dette d'une Entreprise vendue par `ancien` à `creancier`. ADE3 09 l.63 */
   | { nature: 'creancierChange'; ancien: string; creancier: string }
   /** Le Standing d'une Source de l'Entreprise (`source`), ou de toutes, changé de `standing`. ADE3 09 l.43, l.107, l.127 */
@@ -426,6 +433,7 @@ export type RaisonDuRefus =
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
   | { motif: 'sansNiveau'; sorte: { id: string } }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
+  | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
   | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
   | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
