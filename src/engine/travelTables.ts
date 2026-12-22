@@ -42,6 +42,3 @@ export function rollMountIncident(roll: number, cat: Catalogue = catalogueDuProc
 export function mountIncidentEffects(injuryId: string | undefined, cat: Catalogue = catalogueDuProcessus()): MountIncidentEffects | undefined {
   return entreeDe('incidentsMonture', injuryId, cat)?.mount;
 }
-export function rollVehicleProblem(roll: number, cat: Catalogue = catalogueDuProcessus()): ProblemeDeVehicule {
-  return findTableEntry(problemesDeVehiculeDe(cat).entries, roll);
-}

@@ -1358,6 +1358,23 @@
     }
   },
   {
+    "id": "route-probleme-vehicule",
+    "type": "stakes",
+    "label": "Problème de véhicule",
+    "cascade": "voyage",
+    "template": "Un tirage sur les Problèmes de véhicule : à cette allure, la plupart entraînent un Accident.",
+    "form": "descripteur",
+    "rule": {
+      "id": "conduite-d-attelage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.253 (Échec Stupéfiant du conducteur), l.255 et l.259-264 (tableau)"
+    }
+  },
+  {
     "id": "route-allure-forcee-controle",
     "type": "stakes",
     "label": "Attelage incontrôlable — reprendre le contrôle",

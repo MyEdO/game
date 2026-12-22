@@ -307,12 +307,12 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
       [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
       [{ id: 'mainEnsanglantee' }, campDe('dexterite', {}, 'accessible'), 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, réussite, il garde sa prise (DR +2).', 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, échec (DR +2).'],
       [{ id: 'ambitionAneantie' }, campDe('force-mentale'), 'Brawn — Ambition anéantie (Force Mentale) : 45/60, réussite, sans sombrer (DR +2).', 'Brawn — Ambition anéantie (Force Mentale) : 45/60, échec : il développe un Trauma psychologique, un Trait à choisir (DR +2).'],
-      [{ id: 'beteExtenuee' }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée (DR +2)."],
+      [{ id: 'beteExtenuee', etats: 1, blessures: 0 }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée (DR +2)."],
+      [{ id: 'beteExtenuee', etats: 2, blessures: 3 }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée ×2, 3 Blessures (DR +2)."],
       [{ id: 'calfatage' }, campDe('dexterite', {}, 'difficile'), "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, la voie d'eau est colmatée (DR +2).", "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, le calfatage ne tient pas (DR +2)."],
       [{ id: 'renflouage', encombrement: { bateau: 20, cargaison: 4 } }, campDe('force'), 'renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
       [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: { libelle: fixtureText('Rochers') } } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
-      [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
       [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR −1 (DR +2)."],
       [{ id: 'disponibilite', quantite: 3 }, campSansDr('Corde', 33, 70), 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
       [{ id: 'seuil', verdict: fixtureText('verdict') }, campSansDr('Péril', 33, 70), 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
@@ -1491,6 +1491,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
     ['repères sans signal (MDG 13 l.307-331)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
     ['changement de cap (MDG 13 l.322)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
       'Changement de cap (dérive bâbord) : Le navire pique.'],
+    ['Problème de véhicule (EDOC 07 l.259-264)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
+      `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],
   ])('%s', (_cas, detail, cible, texte) => {
     expect(redigerLEntree(entreeDeDonnee(cible, detail))).toEqual(texte);
   });

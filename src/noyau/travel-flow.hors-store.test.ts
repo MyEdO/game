@@ -77,9 +77,8 @@ import {
   cascadeDeTest,
   type ChoisitCle,
   type PoseDe,
-  lignesDeLApplier,
 } from './cascade.testkit';
-import { skillBaseValue, testValue } from '../engine/skills';
+import { refusPersonneNePeutTenter, skillBaseValue, testValue } from '../engine/skills';
 import { lignesDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
@@ -673,12 +672,10 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// #270 — Attelage FORCÉ (allure « galop », EDOC 07 l.229) : le Test de Conduite d'attelage au km était
-// roulé INLINE (aucune Chance offerte sur un jet répété qui peut se solder en Accident) — gate CONTRÔLEUR :
-// conducteur PILOTÉ PAR UN HUMAIN → chaîne d'étapes `rythmeForceATerre` (cascade `travelDay`, UNE cascade,
-// pas N modales) ; sinon → chemin synchrone historique (`forcedPaceDay`, inchangé).
+// #270 — Attelage FORCÉ (allure « galop », EDOC 07 l.229) : le Test de Conduite d'attelage au km est une chaîne
+// d'étapes `rythmeForceATerre` (cascade `travelDay`), que le siège du conducteur joue, ou que la journée joue d'office.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
+describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, tenue ou non par un humain', () => {
   function forcedRoute(km: number): WorldMap {
     return { id: 'c', label: 'c', places: [
       { id: lieuDeTest('pa'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
@@ -702,7 +699,7 @@ describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
     expect(first.result ?? null).toBeNull(); // pas encore roulé → influençable (Chance/Résilience)
   });
 
-  it('conducteur SANS pilote humain (aiControlled) → repli inline (aucune étape rythmeForceATerre), même formule', () => {
+  it('conducteur SANS pilote humain (aiControlled) → la journée joue la même chaîne, son jet et le retour au pas au journal', () => {
     reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const h = hero({ id: 'h', aiControlled: true, skills: [{ id: 'conduite-d-attelage', advances: 40 } as any] });
@@ -711,13 +708,12 @@ describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
     banc.setState({ gameTime: campaignStart() });
     creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 }); // passage de l'attelage (dépense de groupe)
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
-    // Résolu par le chemin synchrone historique : soit une cascade travelDay SANS étape rythmeForceATerre
-    // (postes/périls du jour, non liés à l'attelage), soit aucune cascade du tout.
     const pc = get().pendingCascade;
     if (pc) expect(pc.participants.some((s) => s.kind === 'rythmeForceATerre')).toBe(false);
-    const rangees = get().travelRecap!.days.flatMap((d) => d.entries ?? []).filter((e) => e.icon === 'voyage/charrette');
-    expect(rangees.map((e) => e.tone), 'le récap montre le km raté au pas de course').toContain('echec');
-    expect(get().journal.map((e) => texteDe(e)), 'et le retour au pas qui le suit').toContain(t('tf.marcheForceeRatee', { name: nomDe(h) }));
+    const auPas = expect.objectContaining({ sorte: 'geste', acteur: { id: 'h', nom: nomDe(h) }, geste: { verbe: 'repasserAuPas' } });
+    expect(get().journal, 'le jet que personne n’a vu').toContainEqual(jetDe({ skill: 'conduite-d-attelage' }, { nom: nomDe(h) }, { reussi: false }));
+    expect(get().journal, 'et le retour au pas qui le suit').toContainEqual(auPas);
+    expect(get().travelRecap!.days.flatMap((d) => d.lines), 'que le récap du jour montre aussi').toContainEqual({ entree: auPas, phase: 'route' });
   });
 
   it('aucun conducteur ne peut tenter la Conduite d’attelage (Inconscient) → la journée suit la cadence de base (LDB 16 l.113)', () => {
@@ -948,7 +944,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
    * du joueur — la cascade `rythmeForceATerre` — et non seulement depuis le résolveur pur. Le dé
    * des bêtes vit dans `battleRng` : on cherche la graine qui produit le cas, sans stub.
    */
-  function consequencesSurEchecDuConducteur(seed: number): EntreeDuJournal[] {
+  function consequencesSurEchecDuConducteur(seed: number): readonly EntreeDuJournal[] {
     seedBattleRng(seed);
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     // Échec SIMPLE (−1 DR) : pas de Problème de véhicule (l.253 côté conducteur), seules les bêtes jouent.
@@ -957,77 +953,114 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     return out?.applique ?? [];
   }
 
-  it('l.253 — Échec Impressionnant d’une bête : l’État Exténué SUPPLÉMENTAIRE est atteignable depuis la cascade', () => {
+  /** Les contextes des jets de bêtes ratés, à la première graine où `voulu` en tient un. */
+  function betesEprouvees(voulu: (c: { etats: number; blessures: number }) => boolean) {
     ouvreJournee();
-    let entrees: EntreeDuJournal[] = [];
-    let lignes: string[] = [];
-    for (let seed = 1; seed <= 300 && !lignes.some((l) => l.includes('supplémentaire')); seed++) {
-      entrees = consequencesSurEchecDuConducteur(seed);
-      lignes = entrees.map((e) => texteDe(e));
+    for (let seed = 1; seed <= 4000; seed++) {
+      const entrees = consequencesSurEchecDuConducteur(seed);
+      const contextes = entrees.flatMap((e) => (e.sorte === 'jet' && e.contexte?.id === 'beteExtenuee' ? [e.contexte] : []));
+      const contexte = contextes.find(voulu);
+      if (contexte) return { entrees, contexte };
     }
-    expect(entrees, 'la bête rate sa Résistance (l.229)').toContainEqual(jetDe({ skill: 'resistance' }, { nom: null }, { reussi: false, contexte: { id: 'beteExtenuee' } }));
-    expect(
-      lignes.some((l) => l.includes('Échec Impressionnant ou pire') && l.includes('supplémentaire')),
-      'l.253 : État Exténué supplémentaire, sur le chemin JOUEUR',
-    ).toBe(true);
+    return expect.fail('aucune graine ne produit le cas');
+  }
+
+  it('l.253 — Échec Impressionnant d’une bête : l’État Exténué SUPPLÉMENTAIRE est atteignable depuis la cascade', () => {
+    const { entrees } = betesEprouvees((c) => c.etats === 2 && c.blessures === 0);
+    expect(entrees[0], 'le retour au pas d’abord').toEqual({ sorte: 'geste', acteur: { id: 'lead', nom: 'Lead' }, geste: { verbe: 'repasserAuPas' } });
+    expect(entrees, 'la bête rate sa Résistance (l.229)').toContainEqual(jetDe({ skill: 'resistance' }, { nom: null }, { reussi: false, contexte: { id: 'beteExtenuee', etats: 2, blessures: 0 } }));
   });
 
   it('l.253 — Échec Stupéfiant d’une bête : les 1d10 Blessures (− Bonus d’Endurance) sont atteignables depuis la cascade', () => {
-    ouvreJournee();
-    let lignes: string[] = [];
-    for (let seed = 1; seed <= 4000 && !lignes.some((l) => l.includes('Blessures de plus')); seed++) {
-      lignes = consequencesSurEchecDuConducteur(seed).map((e) => texteDe(e));
-    }
-    const blessee = lignes.find((l) => l.includes('Blessures de plus'));
-    expect(blessee, 'l.253 : 1d10 Blessures à la bête, sur le chemin JOUEUR').toBeTruthy();
+    const { contexte } = betesEprouvees((c) => c.blessures > 0);
     // Cheval de trait E45 → BE 4 : 1d10 − 4, plancher 1 → 1..6.
-    const n = Number(/(\d+) Blessures/.exec(blessee!)![1]);
-    expect(n).toBeGreaterThanOrEqual(1);
-    expect(n).toBeLessThanOrEqual(6);
+    expect(contexte.etats).toBe(2);
+    expect(contexte.blessures).toBeLessThanOrEqual(6);
+  });
+
+  /** L'Échec Stupéfiant (−6 DR) du km ouvert : l'étape du tirage des Problèmes de véhicule, sa rangée `id` tirée. EDOC 07 l.253 */
+  function problemeTire(id: string) {
+    const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
+    const rate = { ...st, result: { roll: 99, target: st.target!, sl: -6, success: false } } as typeof st;
+    const [tirage, ...reste] = applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert ?? [];
+    expect(reste, 'le tirage est la seule étape insérée').toEqual([]);
+    expect(tirage).toMatchObject({ kind: 'rythmeForceATerreVehicule', actorId: 'lead', table: { tableId: 'problemes-vehicule' } });
+    return { ...tirage, table: { ...tirage.table!, result: { id, roll: 1, die: 1, lines: [] } } } as typeof st;
+  }
+  const jouerLeProbleme = (id: string) => {
+    const tiree = problemeTire(id);
+    return applierDe('rythmeForceATerreVehicule')!(get, set, tiree, get().party[0], { steps: [tiree], index: 0 });
+  };
+  const probleme = (id: string) => entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
+  const coque = () => get().travelPlan!.vehicle!;
+  const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
+
+  it('EDOC 07 l.253 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
+    ouvreJournee();
+    const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
+    const rate = { ...st, result: { roll: 99, target: st.target!, sl: -5, success: false } } as typeof st;
+    expect(applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert ?? []).toEqual([]);
   });
 
   it('EDOC 07 l.284 — plus personne ne peut tenir les rênes : l’attelage Incontrôlable devient un Accident, sans jet', () => {
     ouvreJournee();
-    const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
+    const tiree = problemeTire('incontrolable');
     // Le conducteur et son aide tombent Inconscients pendant le km (LDB 16 l.113).
     banc.setState({ party: get().party.map((h) => ({ ...h, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] })) });
-    const avant = banc.getState();
-    let lignes: string[] = [];
-    let insert: readonly unknown[] = [];
-    for (let seed = 1; seed <= 200 && !lignes.some((l) => l.includes('Incontrôlable')); seed++) {
-      banc.setState(avant);
-      seedBattleRng(seed);
-      const rate = { ...st, result: { roll: 99, target: st.target!, sl: -6, success: false } } as typeof st;
-      const out = applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
-      lignes = lignesDeLApplier(out);
-      insert = out?.insert ?? [];
-    }
-    expect(lignes.some((l) => l.includes('Incontrôlable')), 'le cas « Incontrôlable » est atteignable').toBe(true);
-    expect(insert, 'aucune reprise de contrôle à jouer').toEqual([]);
-    expect(lignes.some((l) => l.includes('tente de reprendre le contrôle')), 'aucun jet de reprise').toBe(false);
-    expect(lignes).toContain('Personne ne peut tenir les rênes : ACCIDENT !');
+    const intacte = coque().wounds.current;
+    const out = applierDe('rythmeForceATerreVehicule')!(get, set, tiree, get().party[0], { steps: [tiree], index: 0 });
+    expect(out?.insert ?? [], 'aucune reprise de contrôle à jouer').toEqual([]);
+    expect(out?.applique?.slice(0, 3)).toEqual([
+      probleme('incontrolable'),
+      { sorte: 'refus', raison: refusPersonneNePeutTenter({ skill: { id: 'conduite-d-attelage' } }) },
+      probleme('accident'),
+    ]);
+    expect(etatsDe(coque())).toContain('vehicule-hors-d-usage');
+    expect(coque().wounds.current).toBeLessThan(intacte);
+  });
+
+  it('EDOC 07 l.274 — « Endommagé » : la coque garde ses Blessures, ne roule plus qu’au pas, et nul n’est blessé', () => {
+    ouvreJournee();
+    const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
+    const out = jouerLeProbleme('endommage');
+    expect(out?.applique?.[0]).toEqual(probleme('endommage'));
+    expect(etatsDe(coque())).toEqual(['vehicule-endommage']);
+    expect([coque().wounds.current, get().party.map((h) => h.wounds.current)]).toEqual([intacte, indemnes]);
+  });
+
+  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : la coque hors d’usage, chaque occupant blessé', () => {
+    ouvreJournee();
+    const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
+    const out = jouerLeProbleme('casse');
+    expect(out?.applique?.slice(0, 2)).toEqual([probleme('casse'), probleme('accident')]);
+    expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
+    expect(coque().wounds.current).toBeLessThan(intacte);
+    get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
   });
 
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     const picked = testeurDOffice({ membres: get().party }, { skill: { id: 'conduite-d-attelage' } }, 'sansSiege')!;
-    // Échec STUPÉFIANT (−6 DR) : l'applier tire le Tableau des problèmes ; sur « Incontrôlable » il
-    // insère la reprise de contrôle. Les autres tirages n'en insèrent pas — on cherche la graine qui
-    // produit le cas, sans stub (le d100 vit dans `battleRng`).
-    let control: typeof st | undefined;
-    for (let seed = 1; seed <= 200 && !control; seed++) {
-      seedBattleRng(seed);
-      const rate = { ...st, result: { roll: 99, target: st.target!, sl: -6, success: false } } as typeof st;
-      const out = applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
-      control = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerreControle') as typeof st | undefined;
-    }
-    expect(control, 'le cas « Incontrôlable » est atteignable').toBeTruthy();
+    // Échec STUPÉFIANT (−6 DR), « Incontrôlable » tiré : l'étape du tirage insère la reprise de contrôle.
+    const out = jouerLeProbleme('incontrolable');
+    expect(out?.applique).toEqual([probleme('incontrolable')]);
+    const control = (out?.insert ?? []).find((s) => s.kind === 'rythmeForceATerreControle') as typeof st | undefined;
+    expect(control, 'la reprise de contrôle se joue').toBeTruthy();
     expect(control!.actorId).toBe(picked.actor.id);
     expect(control!.base).toBe(skillBaseValue(picked.actor, { skill: { id: 'conduite-d-attelage' } }));
     expect(soutienDe(control!), 'le Soutien s’applique aussi à la reprise (LDB 12 l.189)').toBe(picked.support.bonus);
     expect(control!.target, 'la cible NE dépend PAS de la surface : même valeur soutenue').toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(control!)).toBe(0);
+    // Ratée, l'attelage subit l'Accident (l.284) ; réussie, il ne subit rien.
+    const issue = (success: boolean) => {
+      const jouee = { ...control!, result: { roll: 50, target: control!.target!, sl: 0, success } } as typeof st;
+      return applierDe('rythmeForceATerreControle')!(get, set, jouee, get().party[0], { steps: [jouee], index: 0 })?.applique ?? [];
+    };
+    expect(issue(true)).toEqual([]);
+    expect(etatsDe(coque())).toEqual([]);
+    expect(issue(false)[0]).toEqual(probleme('accident'));
+    expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
   });
 });
 

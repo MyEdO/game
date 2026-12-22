@@ -1022,11 +1022,26 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       });
       const st = banc.getState();
       expect(etapes.some((e) => e.kind === 'rythmeForceATerre'), 'le km d’allure forcée pose son Test de Conduite d’attelage').toBe(true);
-      if (st.journal.some((l) => texteDe(l).includes('Problème de véhicule'))) problem = true;
+      if (st.journal.some((l) => l.sorte === 'donnee' && l.cible.category === 'problemesVehicule')) problem = true;
       // Fin de trajet propre : arrivé, ou dégradé à pied (véhicule hors d'usage), ou halte de nuit.
       while (banc.getState().pendingRest && banc.getState().travelPlan) sleepThroughHalt();
     }
     expect(problem).toBe(true);
+  });
+
+  it('attelage hors d’usage en route : le trajet continue à pied (EDOC 07 l.268, l.286)', () => {
+    reglerLaPartie('voyage-allures', true);
+    const horsDUsage = () => !!banc.getState().travelPlan?.vehicle?.conditions.some((e) => e.id === 'vehicule-hors-d-usage');
+    for (let seed = 1; seed <= 60 && !horsDUsage(); seed++) {
+      seedBattleRng(seed);
+      setup(map({ km: 200, modes: ['diligence'] }), [hero({ wounds: blessuresDeBase(80), items: [ration('r1'), ration('r2'), ration('r3')] })]);
+      creditBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
+      banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
+      drainCascade();
+    }
+    expect(horsDUsage()).toBe(true);
+    const plan = banc.getState().travelPlan!;
+    expect([plan.mode, plan.allure]).toEqual(['pied', undefined]);
   });
 
   it('attelage « Endommagé » : la coque du trajet porte l’État au camp du groupe, et le jour suivant roule à la cadence de base (EDOC 07 l.280)', () => {

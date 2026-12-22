@@ -17,11 +17,11 @@
 // `shipCrew.ts`, `encounterPsychFlow.ts`, `restFlow.ts`) ne produisent AUCUN offender ici (mesuré).
 // Comptes LATENTS mesurés au 2026-07-29 dans les fichiers encore couverts, qui deviendront visibles à
 // mesure que la phase 2 de #918 les retirera du stock : `combatFlow.ts` 21, `rollFlowSpecs.ts` 10,
-// `combat/turnHooks.ts` 1, `combatEffects.ts` 6, `riverVoyageFlow.ts` 3, `seaVoyageFlow.ts` 1,
-// `travelFlow.ts` 1.
+// `combat/turnHooks.ts` 1, `combatEffects.ts` 6, `riverVoyageFlow.ts` 3, `seaVoyageFlow.ts` 1.
 //
 // Entrées PROPRES à ce garde (au-delà de la whitelist sœur), portant leur dette #370 en propre :
-//  - `combatSlice.ts` (cf. ci-dessus).
+//  - `combatSlice.ts` (cf. ci-dessus) ;
+//  - `travelFlow.ts` : `resolveMountedDay` (#6408), sorti du stock direct (#6873).
 
 import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mjs';
 
@@ -29,6 +29,7 @@ import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mj
 export const BATTLE_RNG_ENGINE_LEAK_WHITELIST = new Set([
   ...ROLL_SEAM_FILE_WHITELIST,
   'src/noyau/combatSlice.ts',
+  'src/noyau/travelFlow.ts',
 ]);
 
 /** @param {string} rel @returns {boolean} */

@@ -67,8 +67,8 @@
       "src/noyau/billetFlow.ts"
     ],
     "etat": "partiel",
-    "ticket": "#298 (openRoll TER : fourche forcedPaceDay dupliquée, travelFlow.ts:368-381)",
-    "notes": "fourche forcée d'openRoll à dédupliquer."
+    "ticket": "#6408 (journée en selle résolue hors de la porte des jets, `resolveMountedDay`)",
+    "notes": "Le Test de Chevaucher et la fatigue des montures de la journée en selle se jouent encore sans étape."
   },
   {
     "id": "voyage-fluvial",

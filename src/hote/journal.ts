@@ -259,7 +259,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
@@ -671,9 +671,10 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: t(e.reussi ? 'eff.ambitionTenue' : 'eff.ambitionTrauma'),
     nomme: true, dr: true,
   }),
-  beteExtenuee: (_c, e) => ({
+  beteExtenuee: (c, e) => ({
     label: t('tf.beteLabel', { skill: nomDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'tf.beteTientBon' : 'tf.beteExtenuee'),
+    issue: e.reussi ? t('tf.beteTientBon')
+      : [t('tf.beteExtenuee', { n: c.etats > 1 ? ` ×${c.etats}` : '' }), ...(c.blessures ? [t('tf.beteBlessee', { n: c.blessures, s: pluriel(c.blessures) })] : [])].join(', '),
     nomme: false, dr: true,
   }),
   calfatage: (_c, e) => ({
@@ -700,11 +701,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
       nomme: false, dr: true,
     };
   },
-  repriseDeControle: (_c, e) => ({
-    label: t('tf.repriseDeControle', { name: e.camp.nom ?? '' }),
-    issue: t(e.reussi ? 'tf.controleTenu' : 'tf.controlePerdu'),
-    nomme: false, dr: false,
-  }),
   contreSort: (c, e) => ({
     label: t('contreSort.trace', { name: e.camp.nom ?? '' }),
     issue: e.reussi ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: avecSigne(c.net) }),
@@ -965,6 +961,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     }
     case 'disciplineApprise': return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle() });
     case 'beteEnFuite': return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
+    case 'problemeDeVehicule': return t('tf.problemeDeVehicule', { vehicule: detail.vehicule, label: libelle() });
     case 'sequelleDeMonte': return t('mt.incident', { mount: detail.animal, label: libelle() });
     case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
     case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
