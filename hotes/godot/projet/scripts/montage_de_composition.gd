@@ -50,7 +50,7 @@ const POIDS_RIGIDE := [1.0, 0.0, 0.0, 0.0]
 const CANAUX_LIBRES := [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]
 ## L'angle de fusion des normales en degrés de la génération des niveaux de détail (`poser_les_niveaux`) : celui de
 ## l'import de scène de l'éditeur, `lods/normal_merge_angle` à son défaut (`editor/import/3d/resource_importer_scene.cpp`
-## l.2273, Godot 4.7-stable).
+## l.2362, Godot 4.8-stable).
 const ANGLE_DE_FUSION_DES_NORMALES := 20.0
 
 ## La fusion porte la pile des couches reçue (`recevoir_la_pile`).
@@ -233,7 +233,7 @@ static func repere(declaration: Dictionary) -> Transform3D:
 
 ## Le duplicata du matériau actif de la surface `surface` de `piece`, posé en matériau de surface propre à `piece` et
 ## tenu dans `locaux`, ceux de son porteur, par id d'instance de pièce : un mesh libéré libère ses matériaux de surface
-## avant que le serveur de rendu ne relise son instance (`servers/rendering/renderer_scene_cull.cpp:4415` à 4.7), et le
+## avant que le serveur de rendu ne relise son instance (`servers/rendering/renderer_scene_cull.cpp:4442` à 4.8), et le
 ## porteur, dont les pièces meurent avant lui, les tient jusqu'à la création suivante qui suit leur mort ; `null` si ce
 ## matériau n'est pas un `BaseMaterial3D`.
 static func materiau_local(piece: MeshInstance3D, surface: int, locaux: Dictionary) -> BaseMaterial3D:
@@ -384,7 +384,7 @@ static func _paquet_lu(id: String, octets: PackedByteArray, recueil: Array[Strin
 ## se lisent pas. Chaque mesh y porte ses niveaux de détail (`poser_les_niveaux`). Chaque matière qui laisse voir
 ## (`opacity` de sa matière, #4471) s'y dessine à `PRIORITE_DE_CE_QUI_LAISSE_VOIR`. Chaque liaison d'un skin y porte le nom de son os (#3086, D4 ;
 ## `GLTFDocument.IMPORT_FLAG_USE_NAMED_SKIN_BINDS`, `modules/gltf/gltf_document.cpp` `_create_skins`,
-## `scene/3d/skeleton_3d.cpp` `NOTIFICATION_UPDATE_SKELETON`, Godot 4.7-stable).
+## `scene/3d/skeleton_3d.cpp` `NOTIFICATION_UPDATE_SKELETON`, Godot 4.8-stable).
 static func scene_lue(id: String, octets: PackedByteArray, recueil: Array[String]) -> Node3D:
 	var document := GLTFDocument.new()
 	var etat := GLTFState.new()
@@ -415,7 +415,7 @@ static func scene_lue(id: String, octets: PackedByteArray, recueil: Array[String
 ## (`cuire_les_formes`), la fusion (`refondre`) et la copie d'une pièce coupée d'un véhicule
 ## (`MontageDeVehicule._porter_la_hauteur`) y passent.
 static func poser_les_niveaux(maillage: ImporterMesh) -> void:
-	# normal_split_angle : ignoré par Godot 4.7 (doc de `ImporterMesh.generate_lods`).
+	# normal_split_angle : ignoré par Godot 4.8 (doc de `ImporterMesh.generate_lods`).
 	maillage.generate_lods(ANGLE_DE_FUSION_DES_NORMALES, 0.0, [])
 
 
@@ -479,7 +479,7 @@ func vider() -> void:
 ## La base `posee` retenue et, si `scene` (son GLB en scène) n'est pas nulle, posée sous ce nœud : ses matériaux
 ## (`MATERIAUX`) et ses meshes relevés, habillés de la palette de la composition, son squelette (`squelette-absent` aux
 ## erreurs sans lui), qui reçoit le modificateur du gabarit, et son lecteur de clips. Ses modificateurs ne jouent que
-## sur une pose changée (`MODIFIER_CALLBACK_MODE_PROCESS_MANUAL`, `Skeleton3D::_make_dirty`, Godot 4.7-stable) : à
+## sur une pose changée (`MODIFIER_CALLBACK_MODE_PROCESS_MANUAL`, `Skeleton3D::_make_dirty`, Godot 4.8-stable) : à
 ## chaque image (`PROCESS_IDLE`), le gabarit reposerait les os et le squelette remettrait chaque peau à jour, clip en
 ## pause compris.
 func poser_le_modele(posee: Dictionary, scene: Node3D) -> void:
@@ -541,8 +541,8 @@ func demonter(id: String) -> void:
 ## `skeleton`, et son skin se lie par NOM d'os : le GLB se charge avec le drapeau
 ## `GLTFDocument.IMPORT_FLAG_USE_NAMED_SKIN_BINDS` d'`append_from_buffer`, qui donne à chaque liaison le nom du nœud
 ## de son joint, sans indice d'os (`Skin.add_named_bind` ; `modules/gltf/gltf_document.cpp` `_create_skins`, Godot
-## 4.7-stable), et le squelette de la base résout une liaison nommée par le nom de ses os, avant tout indice
-## (`scene/3d/skeleton_3d.cpp`, `NOTIFICATION_UPDATE_SKELETON`, Godot 4.7-stable), quels que soient l'ordre des joints
+## 4.8-stable), et le squelette de la base résout une liaison nommée par le nom de ses os, avant tout indice
+## (`scene/3d/skeleton_3d.cpp`, `NOTIFICATION_UPDATE_SKELETON`, Godot 4.8-stable), quels que soient l'ordre des joints
 ## et celui des nœuds du GLB de l'élément. Sans ce drapeau, chaque liaison porterait l'indice de son os dans le
 ## squelette du GLB de l'élément, que l'import range par indice de nœud (`modules/gltf/skin_tool.cpp`
 ## `_create_skeletons`), et que rien ne relie aux os de la base. Un mesh à la racine, ni pendu à un os ni skinné,
@@ -1003,7 +1003,7 @@ func _suivi(point: String, attache: Dictionary, portages: Array[Node3D]) -> Dict
 	return suivi
 
 
-## Godot 4.7, Skeleton3D::_notification, NOTIFICATION_UPDATE_SKELETON, skeleton_updated, après les `BoneAttachment3D` :
+## Godot 4.8, Skeleton3D::_notification, NOTIFICATION_UPDATE_SKELETON, skeleton_updated, après les `BoneAttachment3D` :
 ## les `Portage` de chaque point suivi (`_suivis`) posés au mélange de ses `chaines` à leurs `poids`, chacune interpolée
 ## dans le mélange des précédentes à sa part du poids cumulé (`MiseEnPage.part_du_melange`).
 func _suivre_les_poids() -> void:
@@ -1526,7 +1526,7 @@ func poser_les_morphes() -> void:
 ## Le mesh de `mesh` remplacé par sa copie sans shape key, chacune cuite à son poids dans `morphes` (par nom de clé, 0 si
 ## absente, `MeshInstance3D.bake_mesh_from_current_blend_shape_mix`). Le rendu de compatibilité met à jour une surface à
 ## shape keys en une passe de base et une passe par clé non nulle, en plus de celle du squelette, à chaque image où le
-## squelette bouge (`drivers/gles3/storage/mesh_storage.cpp`, `update_mesh_instances`, Godot 4.7-stable) : cuite, seule
+## squelette bouge (`drivers/gles3/storage/mesh_storage.cpp`, `update_mesh_instances`, Godot 4.8-stable) : cuite, seule
 ## celle du squelette reste. Le mesh cuit porte ses niveaux de détail (`poser_les_niveaux`). Le mesh à shape keys est
 ## gardé en métadonnée `FORMES` et les poids cuits en `POIDS` ;
 ## des poids inchangés ne recuisent rien. Un mesh sans shape key garde son mesh.
@@ -1557,7 +1557,7 @@ static func cuire_les_formes(mesh: MeshInstance3D, morphes: Dictionary) -> void:
 ## @contrat Atelier 3D
 ## Les pièces d'un corps composé se dessinent fondues (#3868) : chaque surface et chaque mesh skinné coûte, sous le rendu
 ## de compatibilité, un appel de dessin par passe et une passe de skinning à chaque image où le squelette bouge
-## (`drivers/gles3/storage/mesh_storage.cpp`, `update_mesh_instances`, Godot 4.7-stable). Après tout montage, démontage,
+## (`drivers/gles3/storage/mesh_storage.cpp`, `update_mesh_instances`, Godot 4.8-stable). Après tout montage, démontage,
 ## masque des zones, habillage ou cuisson des formes, `MontageDeComposition.refondre` réunit, une fois à la fin de
 ## l'image où aucun montage n'est en vol ni aucune pile attendue (section « Pile des couches »), chaque mesh visible du
 ## modèle, de la base comme des éléments montés, en un seul `MeshInstance3D` skinné sous

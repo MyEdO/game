@@ -5,7 +5,7 @@ import type { PartieAuGroupe } from '../../src/hote/partie';
 import type { EcouteDeLaRencontre } from '../../src/hote/rencontre';
 import { flowFromEffects, placeDuHeros, type AdversaireDuCombat, type FlowDeScene, type ResultatDeLAppel } from '../../src/noyau';
 import { t } from '../../src/i18n';
-import { RENCONTRE_DE_LA_BATAILLE, ruines } from './ruines';
+import { RENCONTRE_DE_LA_BATAILLE, sceneDuPaquet } from './contenu';
 
 /** L'objectif principal, au groupe, à la victoire ; valeur de MyEdO/game#5201 § 7. CRB 076 l.137 */
 const PX_DE_LA_VICTOIRE: FlowDeScene = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: { bareme: 'objectifPrincipal', valeur: 50 } }] }]);
@@ -30,7 +30,7 @@ export type IssueDeLaBataille = IssueDuCombat & { chefAdverse: string };
  *  chef de la bande tel qu'il était à l'entrée ; la victoire rapportera l'objectif principal. */
 export function entrerEnBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat): { entree: ResultatDeLAppel; chefAdverse: string } {
   const chefAdverse = chefDe(o, adversaire);
-  return { entree: o.partie.entrer({ scene: ruines(), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] }, onVictory: PX_DE_LA_VICTOIRE } }), chefAdverse };
+  return { entree: o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] }, onVictory: PX_DE_LA_VICTOIRE } }), chefAdverse };
 }
 
 /** Le groupe de `o` entre en bataille contre la bande `adversaire` (`entrerEnBataille`) et l'y affronte jusqu'à

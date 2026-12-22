@@ -100,10 +100,11 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ses objets (le porteur de l'objet, lu dans l'état) et ses possessions (leur propriétaire, `siegeDe`) : le siège de
   // son propriétaire, `netOwnership.ROUTES` (#5287). ═══
   acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
+  fixerLAmbition: 'invité',
   changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', ecrireLHistorique: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
-  equiperLObjet: 'invité', rangerLObjet: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
+  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
   designerLeComposant: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',
   remiserLaPossession: 'invité', embarquer: 'invité', debarquer: 'invité', monterLaBete: 'invité', quitterLaSelle: 'invité',

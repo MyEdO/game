@@ -12,7 +12,6 @@ import { actionGate } from './actionRegistry';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { testScene } from '../scenes/test-fixture';
-import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -71,9 +70,9 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
       const s = banc.getState();
       expect(s[pending], 'le geste refusé est parti').toBeFalsy();
       expect(s.refus, 'le refus de l’invité s’affiche chez l’hôte').toBeNull();
-      expect(refus.mock.calls).toEqual([[t('refus.actionSpent')]]);
+      expect(refus.mock.calls).toEqual([[{ motif: 'actionSpent' }]]);
       const doc = s.battle!.combatants.find((c) => c.id === 'doc')!;
-      expect(actionGate(entree, { scene: banc.getState().scene, active: doc, battle: s.battle!, netMode: 'invite', gameTime: s.gameTime })).toEqual({ ok: false, reason: t('refus.actionSpent') });
+      expect(actionGate(entree, { scene: banc.getState().scene, active: doc, battle: s.battle!, netMode: 'invite', gameTime: s.gameTime })).toEqual({ ok: false, reason: { motif: 'actionSpent' } });
     });
 
     it(`${entree} (${verbe}) en partie locale, Action dépensée : refusé, et le bandeau le dit`, () => {
@@ -81,7 +80,7 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
       (banc.getState() as unknown as Record<string, (...a: unknown[]) => void>)[verbe](...args);
       const s = banc.getState();
       expect(s[pending]).toBeFalsy();
-      expect(s.refus?.texte).toBe(t('refus.actionSpent'));
+      expect(s.refus?.raison).toEqual({ motif: 'actionSpent' });
     });
   }
 
@@ -101,10 +100,10 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     appliquerLIntentionDUnSiege(banc.getState, 1, 'focaliserLeSort', [doc.id, 'arme-aethyrique'], refus);
     appliquerLIntentionDUnSiege(banc.getState, 1, 'incanterLeSort', [doc.id, 'arme-aethyrique'], refus);
     expect(refus.mock.calls).toEqual([
-      [t('refus.projectileSansCible', { sort: findSpellById('flechette')!.label })],
-      [humanizeRefus({ motif: 'spellNotFocusable' })],
-      [humanizeRefus({ motif: 'focusBlocked', par: dataLabel(vue.label) })],
-      [t('refus.incantationBloquee', { qui: nomDe(doc), par: 'Propos ésotériques' })],
+      [{ motif: 'projectileSansCible', sort: { id: 'flechette' } }],
+      [{ motif: 'spellNotFocusable' }],
+      [{ motif: 'focusBlocked', par: dataLabel(vue.label) }],
+      [{ motif: 'incantationBloquee', qui: 'Doc', par: 'Propos ésotériques' }],
     ]);
     expect(banc.getState().journal).toEqual([]);
     expect(banc.getState().pendingCast).toBeNull();

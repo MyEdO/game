@@ -48,7 +48,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
   it('héros : la fenêtre porte l’arme lâchée en puce, nommée, et le journal la dit une fois', () => {
     seedBattleRng(1);
     const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'w1', equipped: true }], loadouts: [{ id: 'l1', main: 'w1' }] as never, activeLoadoutId: 'l1', pos: { x: 0, y: 0 } });
-    banc.setState({ scene: emptyScene('scene-test') });
+    banc.setState({ scene: emptyScene('scene-test'), party: [heros] });
     recomputeLoadout(heros);
     const crit = resolveCritique('ldb', heros, 'brasD', seq(5), { overkill: 0 });
     const log: EntreeDuJournal[] = [];
@@ -70,6 +70,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
   it('État à valeur TIRÉE (Commotion cérébrale, Sonné 1d10) : la modale en porte le fait à sa valeur réelle', () => {
     seedBattleRng(3);
     const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', wounds: blessuresDeBase(12) });
+    banc.setState({ party: [heros] });
     const crit = resolveCritique('ldb', heros, 'tete', seq(78), { overkill: 0 });
     expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
     applyCriticalToTarget(heros, 'tete', 0, [], banc.setState, { prerolled: crit, get: banc.getState });

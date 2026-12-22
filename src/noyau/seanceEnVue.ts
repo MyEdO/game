@@ -1,7 +1,7 @@
 /** La fin de séance ouverte, lue pour l'écran. LDB 05 l.793-841 ; LDB 17 l.81 ; CRB 017 l.23-25, l.70 ; MyEdO/game#5295 */
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { pxDuBareme, type AxeDuGroupe, type AxeDuHerosDeLaSeance, type ChampDHistorique } from '../engine/modeleDeProgression';
+import { CASE_DU_CHAMP_D_HISTORIQUE, pxDuBareme, type AxeDuGroupe, type AxeDuHerosDeLaSeance, type ChampDHistorique } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
 import { champDHistoriqueOuvert, recompenseDeLaSeance } from '../engine/session';
 import { determinationDe, resolveMax } from '../engine/talentEffects';
@@ -13,12 +13,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { gainsDeLaSeance, herosDeLaSeance } from './partyFlow';
 import { garanti } from '../lib/garanti';
 
-/** Les cases que chaque champ d'historique du héros montre, l'accomplie en dernier. */
-const CASES_DU_CHAMP: Readonly<Record<ChampDHistorique, readonly AxeDuHerosDeLaSeance[]>> = {
-  motivation: ['motivation'],
-  ambitionShort: ['ambitionPersonnelleCourte'],
-  ambitionLong: ['ambitionPersonnelleProgres', 'ambitionPersonnelleLongue'],
-};
+/** Les champs d'historique dans l'ordre où l'écran les montre. */
+const CHAMPS_DU_HEROS: readonly ChampDHistorique[] = ['motivation', 'ambitionShort', 'ambitionLong'];
 const CASES_DU_GROUPE: readonly AxeDuGroupe[] = ['ambitionCourte', 'ambitionLongue'];
 
 /** Ce que la case `axe` rapporte à `h` : des PX, des Points de Destin ou de Détermination. */
@@ -49,8 +45,8 @@ export function seanceEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     heros: seance.map((h) => ({
       id: h.id, nom: nomDe(h), carriere: h.career ? careerLabelFor(h, cat) : null, gains: gainsDeLaSeance(s, h.id),
       determination: { courant: determinationDe(h), max: resolveMax(h, cat) },
-      champs: (Object.keys(CASES_DU_CHAMP) as ChampDHistorique[]).filter((champ) => champDHistoriqueOuvert(h, champ)).map((champ) => {
-        const cases = CASES_DU_CHAMP[champ].flatMap((axe) => caseEnVue(axe, h.id));
+      champs: CHAMPS_DU_HEROS.filter((champ) => champDHistoriqueOuvert(h, champ)).map((champ) => {
+        const cases = caseEnVue(CASE_DU_CHAMP_D_HISTORIQUE[champ], h.id);
         return {
           champ, ecrit: (champ === 'motivation' ? h.motivation : h.details?.[champ]) || null, cases,
           suivante: champ !== 'motivation' && cases[cases.length - 1]?.cochee ? { verbe: 'ecrireLHistorique', args: [h.id] } satisfies GesteDuNoyau : null,

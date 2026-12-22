@@ -14,7 +14,6 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { OFFRE_QUI_DEVELOPPE, placeServices, type WorldMap } from './worldMap';
 import { niveauDe, refusDeDevelopper } from './developpement';
-import { humanizeRefus } from './codex/refus';
 import { fixtureText } from '../i18n/fixtureText';
 import { refusDePrendreLOffre } from './lieuFlow';
 import { runFlow } from './combatEffects';
@@ -30,7 +29,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 
 const BOIS = 'bois-de-test';
 const SORTE = 'relais-de-test';
@@ -96,11 +94,11 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
   it('un prérequis faux refuse l’offre avant tout paiement ; vrai, le coût court en objets la refuse encore, tout ou rien', () => {
     const banc = monter(1);
     developper(banc);
-    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toBe(humanizeRefus({ motif: 'prerequisNonRempli' }));
+    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toEqual({ motif: 'prerequisNonRempli' });
     developper(banc);
     expect([niveauDe(banc.getState(), REF), bourse(banc), bois(banc)]).toEqual([1, 380, 1]);
     banc.setState((s) => ({ flags: { ...s.flags, [CHARTE]: true } }));
-    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toBe(t('eff.paiementEnObjetsRefuse', { item: 'Bois de test', n: 2, stock: 1 }));
+    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toEqual({ motif: 'paiementEnObjetsRefuse', objet: 'Bois de test', n: 2, stock: 1 });
     developper(banc);
     expect([niveauDe(banc.getState(), REF), bourse(banc), bois(banc)]).toEqual([1, 380, 1]);
   });
@@ -140,7 +138,7 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
   it('un prix qui nomme deux fois le même objet en exige la somme, tout ou rien', () => {
     const banc = monter(1);
     const prix = { montant: { brass: 100 }, objets: [{ objet: { id: BOIS }, count: 1 }, { objet: { id: BOIS }, count: 1 }], payeur: 'groupe' as const };
-    expect(refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), prix))).toBe(t('eff.paiementEnObjetsRefuse', { item: 'Bois de test', n: 2, stock: 1 }));
+    expect(refusDuPrix(banc.getState(), prixHorsChoix(banc.getState(), prix))).toEqual({ motif: 'paiementEnObjetsRefuse', objet: 'Bois de test', n: 2, stock: 1 });
   });
 
   it('le niveau se sauve ; la porte de sauvegarde refuse un niveau que la sorte ne déclare pas', () => {

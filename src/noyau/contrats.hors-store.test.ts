@@ -31,6 +31,9 @@ import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/
 import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
+import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import { offresDesObjets } from './lieuFlow';
+import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { GameOp } from '../engine/ops';
@@ -38,7 +41,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { entreeDePiste } from '../engine/journal';
 import type { IdDeCompagnie } from './designations';
 import type { Objective } from './etat';
@@ -92,11 +94,14 @@ const PRIME: OffreDEtablissement = {
     auSolde: { kind: 'effet', effet: { type: 'setFlag', flag: 'recompense', value: true } } } },
 };
 
+/** L'offre qui donne un objet. MyEdO/game#7312 */
+const DON: OffreDEtablissement = { id: 'don', label: 'Le don', flow: { kind: 'effet', effet: { type: 'giveTrapping', custom: 'Plan' } } };
+
 const CARTE: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
   places: [{
     id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' },
-    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER, BESOIN, PRIME] }],
+    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER, BESOIN, PRIME, DON] }],
   }, { id: HAMEAU, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-bourg' } }],
 };
 
@@ -132,7 +137,7 @@ const pile = (banc: Banc) => banc.getState().objectives.map((o) => [porteur(o), 
 const archive = (banc: Banc) => banc.getState().objectifsSoldes.map((o) => [porteur(o), o.id, o.issue ?? 'atteint']);
 const relire = (banc: Banc) => relireLesConditionsDEtat(banc.getState, banc.setState);
 const prendre = (banc: Banc, offre: string, compagnie?: IdDeCompagnie) => banc.getState().prendreLOffre(BUREAU, offre, compagnie);
-const refuse = (offre: string) => t('refus.offreAbsente', { action: offre });
+const refuse = (action: string) => ({ motif: 'offreAbsente', action });
 
 describe('la prise d’un contrat pose l’objectif chez son preneur', () => {
   it('la compagnie `bande` prend le contrat : son drapeau et son objectif sont les siens, la partie intacte', () => {
@@ -185,6 +190,23 @@ describe('le paiement au solde', () => {
     prendre(banc, 'livrer');
     relire(banc);
     expect(bourse(banc, 'a1')).toBe(BOURSE + MONTANT);
+  });
+
+  it('l’objet donné à une compagnie va à son membre, sans fenêtre de butin, le groupe sans rien (MyEdO/game#7312)', () => {
+    const { banc, bande } = ouvrir();
+    prendre(banc, 'don', bande);
+    expect(banc.getState().refus).toBeNull();
+    expect(banc.getState().pendingLoot).toBeNull();
+    const portent = ['a1', 'b1', 'c1'].filter((id) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros.items?.some((i) => i.label === 'Plan'));
+    expect(portent).toEqual(['b1']);
+  });
+
+  it('le don à une compagnie ne se refuse pas quand le groupe engagé est vide (MyEdO/game#7312)', () => {
+    const { banc, bande } = ouvrir();
+    banc.getState().mettreEnReserve('a1');
+    expect(banc.getState().party).toEqual([]);
+    prendre(banc, 'don', bande);
+    expect(banc.getState().refus).toBeNull();
   });
 
   it('le Test d’une prise par une compagnie se joue par son membre, aux dés du monde sans siège, et son objectif est le sien', () => {
@@ -265,7 +287,7 @@ describe('le poseur, une faction résolue au lieu du porteur', () => {
     jouerLesOps(banc, { op: 'deplacerCompagnie', vers: { lieu: { id: HAMEAU } } } as GameOp);
     expect(compagnieParId(banc.getState(), bande)?.position, 'prémisse : la bande reste au Bourg').toEqual({ lieu: BOURG });
     prendre(banc, 'exclusif', bande);
-    expect(banc.getState().refus?.texte).toBe(t('refus.poseurAbsent', { faction: 'La guilde' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'poseurAbsent', faction: { id: 'guilde-de-fixture' } });
     prendre(banc, 'contrat', bande);
     expect(compagnieParId(banc.getState(), bande)?.flags, 'le drapeau du contrat posé').toEqual({ pris: true });
     expect(pile(banc), 'aucun objectif sans poseur résolu').toEqual([]);
@@ -288,7 +310,7 @@ describe('exclusif ou ouvert : un refus dérivé de la pile', () => {
     prendre(banc, 'exclusif', bande);
     for (const compagnie of [autre, bande, undefined]) {
       prendre(banc, 'exclusif', compagnie);
-      expect(banc.getState().refus?.texte).toBe(refuse('exclusif'));
+      expect(banc.getState().refus?.raison).toEqual(refuse('Le contrat exclusif'));
     }
     expect(pile(banc)).toEqual([[bande, 'escorte']]);
     banc.getState().avancerLeTemps(120);
@@ -301,7 +323,7 @@ describe('exclusif ou ouvert : un refus dérivé de la pile', () => {
     const { banc, bande, autre } = ouvrir();
     prendre(banc, 'contrat', bande);
     prendre(banc, 'contrat', bande);
-    expect(banc.getState().refus?.texte).toBe(refuse('contrat'));
+    expect(banc.getState().refus?.raison).toEqual(refuse('Le contrat'));
     prendre(banc, 'contrat', autre);
     prendre(banc, 'contrat');
     expect(pile(banc)).toEqual([[bande, 'livraison'], [autre, 'livraison'], ['partie', 'livraison']]);
@@ -453,10 +475,10 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
   /** Les servants : au seul but `servir`. */
   const SERVANTS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { servir: 1 }, portee: 10 } };
 
-  function lancer(): PartieAuGroupe {
+  function lancer(worldMap = carteDuTour, narratif: Partial<NarratifBlock> = {}): PartieAuGroupe {
     const scenes = [BOURG, HAMEAU, 'route'].map((l) => sceneDu(l));
     return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, { ...jeu(REGLAGE), profilsDeCompagnie: { servants: SERVANTS } } as JeuOuvert,
-      () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+      () => lancementDuProjet({ scenes, worldMap, narratif: { ...emptyNarratif(), ...narratif } }, [], scenes[0].id, null), () => {});
   }
   const leFait = (o: PartieAuGroupe, genre: string) => o.partie.etat().faitsDuTour.filter(({ fait }) => fait.genre === genre).map(({ fait }) => fait);
 
@@ -479,6 +501,49 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
       expect(o.partie.etat().objectifsSoldes.map((x) => [porteur(x), x.id, x.issue ?? 'atteint'])).toEqual([[servants, 'mission', 'atteint']]);
       expect({ a1: bourseDe('a1'), s1: bourseDe('s1'), or: orDeLaPartie(o.partie.etat()) }).toEqual({ a1: avant.a1 - MONTANT, s1: avant.s1 + MONTANT, or: avant.or });
       expect(leFait(o, 'contrat-offert'), 'le contrat ouvert au groupe se dit une fois').toHaveLength(1);
+    } finally { o.partie.fermer(); }
+  }, 60_000);
+
+  /** L'objet que cherche un objectif, l'état qui le dit vendu et son prix. MyEdO/game#7312 */
+  const PLAN = 'plan-de-test';
+  const VENTE = 'vente-du-plan';
+  const PRIX = 20;
+  const NARRATIF = {
+    objets: [objetDeCampagne({ id: PLAN, label: 'Plan' }, CATALOGUE)],
+    etats: [{ id: VENTE, label: 'La vente du plan', maison: 'MyEdO/game#7312', forme: { kind: 'enum', valeurs: [{ id: 'vendu', label: 'Vendu' }] } }],
+  } satisfies Partial<NarratifBlock>;
+  /** Le contrat dont l'objectif demande de détenir le plan. */
+  const QUETE: OffreDEtablissement = {
+    ...MISSION, when: { kind: 'not', of: { kind: 'flag', expr: 'pris' } },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'hasItem', objet: { id: PLAN } } } }] },
+  };
+  /** Le plan, vendu une fois pour toute la partie. */
+  const ACHAT: OffreDEtablissement = {
+    id: 'achat', label: 'Acheter le plan', negoce: 'achat', prix: { montant: { brass: PRIX }, payeur: 'groupe' },
+    when: { kind: 'not', of: { kind: 'etat', etat: VENTE, value: 'vendu' } }, refus: { texte: 'Vendu.' },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'giveTrapping', objet: { id: PLAN } } }, { kind: 'effet', effet: { type: 'poserEtat', etat: VENTE, valeur: 'vendu' } }] },
+  };
+  const carteDuPlan: WorldMap = {
+    ...carteDuTour,
+    places: carteDuTour.places.map((p) => ({ ...p, services: [{ ...CARTE.places[0]!.services![0]!, offres: [p.id === BOURG ? QUETE : ACHAT] }] })),
+  };
+
+  it('un objectif lui demande un objet : elle marche au lieu dont une offre le donne, l’achète de sa bourse, solde l’objectif, et la vente se ferme à tous (MyEdO/game#7312)', () => {
+    const o = lancer(carteDuPlan, NARRATIF);
+    try {
+      const servants = poserSous(o, 'Servants', ['s1'], BOURG, null, 'servants');
+      o.partie.etat().recruterLeHeros(engage('a1'));
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 's1', ops: [{ op: 'money', montant: { brass: BOURSE } } as GameOp] } } });
+      o.partie.etat().ouvrirLeLieu();
+      const membre = () => garanti(placeDuHeros(o.partie.etat(), 's1'), 's1', 'héros placé').heros;
+      const avant = toBrass(bourseOf(membre()));
+      for (let i = 0; i < 4 && !o.partie.etat().objectifsSoldes.length; i++) resoudreLeTour(o);
+      expect(o.partie.etat().objectifsSoldes.map((x) => [porteur(x), x.id, x.issue ?? 'atteint'])).toEqual([[servants, 'quete', 'atteint']]);
+      expect(compagnieParId(o.partie.etat(), servants)?.position?.lieu).toBe(HAMEAU);
+      expect(membre().items?.some((i) => i.trappingId === PLAN)).toBe(true);
+      expect(toBrass(bourseOf(membre()))).toBeLessThan(avant);
+      expect(o.partie.etat().etats).toEqual({ [VENTE]: 'vendu' });
+      expect(offresDesObjets(o.partie.etat(), HAMEAU, servants, [PLAN]), 'vendu une fois, vendu pour tous').toEqual([]);
     } finally { o.partie.fermer(); }
   }, 60_000);
 });

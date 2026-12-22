@@ -10,7 +10,7 @@ import {
   withCareer,
   withSpecies,
   type ItemInstance,
-  type SaveGame,
+  type SaveGame, humanizeRefus,
 } from '../../../src/noyau';
 import { partie } from '../skeggi';
 
@@ -62,7 +62,7 @@ export function leGroupeALaTour(): Ouverte {
   const carriere = carriereSousLEdition('defricheur' as never, cat)!;
   const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
   const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
-  if ('refus' in brouillon) throw new Error(brouillon.refus);
+  if ('refus' in brouillon) throw new Error(humanizeRefus(brouillon.refus, cat));
   x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
   return rechargerAvec(x, (data) => {
     const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };

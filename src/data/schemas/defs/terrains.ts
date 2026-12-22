@@ -127,7 +127,7 @@ const doc = document(
     },
     appareil: {
       label: 'Appareil des flancs',
-      hint: 'L’apparence de structure (`structureAppearance.json`) dont l’hôte 2D dessine l’appareil sur les flancs d’une case levée de ce terrain : ses assises (`detail.courses`) à sa teinte de face. Une case crénelée prend celui de sa crénelure.',
+      hint: 'L’apparence de structure (`structureAppearance.json`) dont l’hôte 2D dessine l’appareil sur les flancs d’une case levée de ce terrain : ses assises (`detail.courses`) à sa teinte de face. Une case crénelée prend celui de sa crénelure. Celui de la coque d’un navire est aussi l’apparence des cloisons nues de ses ponts.',
     },
     kitDEscalier: {
       label: 'Famille du kit d’escalier',

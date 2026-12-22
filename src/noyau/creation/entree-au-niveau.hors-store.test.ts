@@ -12,19 +12,17 @@ import { carriereDeLEngagement, herosDeLEngagement, intentionDEngagement, niveau
 import { prixDAchat } from '../merchantFlow';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { careerLabelFor } from '../../data/schemas/catalogue/libelles';
 import { bourseOf } from '../../engine/bourse';
 import { fromBrass, toBrass } from '../../engine/money';
 import { gagesHebdo } from '../../engine/gages';
 import type { CleDeProgression } from '../../engine/modeleDeProgression';
 import type { Combatant } from '../../engine/types';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
-import { t } from '../../i18n';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { makeRNG } from '../../engine/dice';
-import { humanizeRefus, refusDit } from '../codex/refus';
+import type { RaisonDuRefus } from '../../engine/journal';
 
 const livre = livreDe(catalogueDuBanc());
 let banc: Banc;
@@ -39,7 +37,7 @@ const brouillon = (procedure: CleDeProgression, carriere: string): CreatorDraft 
 function recruter(d: CreatorDraft, niveau: number): Combatant {
   banc.getState().recruterLeHeros({ brouillon: d, id: 'n3', niveau });
   const h = banc.getState().party.find((x) => x.id === 'n3');
-  if (!h) throw new Error(banc.getState().refus?.texte);
+  if (!h) throw new Error(JSON.stringify(banc.getState().refus?.raison));
   return h;
 }
 
@@ -72,23 +70,23 @@ describe('entrée d’un héros au niveau N', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.refus?.texte).toBe(t('refus.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }, catalogue()), niveau }));
+    expect(s.refus?.raison).toEqual({ motif: 'niveauHorsCarriere', carriere: { id: 'chasseur' }, niveau });
   });
 
   it('un siège qui ne tient pas les décisions de groupe ne fait entrer qu’au niveau 1, sans consommer d’id', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
     const d = brouillon('4e', 'chasseur');
     const avant = banc.getState().prochainId;
-    const refus = refusDit(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState())));
+    const refus = withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState()));
     expect(refus).not.toBeNull();
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g4', niveau: 4 }]);
     expect(banc.getState().party.some((h) => h.id === 'g4')).toBe(false);
     expect(banc.getState().prochainId).toBe(avant);
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g1', niveau: 1 }]);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
-    let refusDuRemplacement: string | undefined;
+    let refusDuRemplacement: RaisonDuRefus | undefined;
     appliquerLIntentionDUnSiege(banc.getState, 1, 'remplacerLeHeros', ['g1', { brouillon: d, id: 'g1', niveau: 4 }], (texte) => { refusDuRemplacement = texte; });
-    expect(refusDuRemplacement).toBe(refus);
+    expect(refusDuRemplacement).toEqual(refus);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
   });
 });
@@ -131,15 +129,15 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.refus?.texte).toBe(humanizeRefus(refus, catalogue()));
+    expect(s.refus?.raison).toEqual(refus);
   });
 
   it('un budget relève de la décision de groupe', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
     const avant = banc.getState().prochainId;
-    let refus: string | undefined;
+    let refus: RaisonDuRefus | undefined;
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: brouillon('4e', 'chasseur'), id: 'g1', budget: budget(0) }], (texte) => { refus = texte; });
-    expect(refus).toBe(refusDit(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState()))));
+    expect(refus).toEqual(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState())));
     expect(banc.getState().party).toEqual([]);
     expect(banc.getState().prochainId).toBe(avant);
   });
@@ -150,7 +148,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.refus?.texte).toBe(t('refus.niveauEtBudget'));
+    expect(s.refus?.raison).toEqual({ motif: 'niveauEtBudget' });
   });
 
   it.each([
@@ -162,8 +160,8 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), budget: b });
     const s = banc.getState();
-    expect([s.party, s.prochainId, s.refus?.texte])
-      .toEqual([[], avant, t('refus.budgetInvalide', { px: b.px, or: b.argent.gold, argent: b.argent.silver, cuivre: b.argent.brass })]);
+    expect([s.party, s.prochainId, s.refus?.raison])
+      .toEqual([[], avant, { motif: 'budgetInvalide', ...b }]);
   });
 
   it('une recrue au budget paie ses gages au Statut du niveau atteint, lu sans consommer d’id ; elle reçoit la Richesse de ce niveau plus le reliquat de son argent (LDB 05 l.574-580)', () => {
@@ -178,7 +176,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros(engage, undefined, { aGages: true });
     expect(banc.getState().prochainId).toBe(avant);
-    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: cout }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout });
 
     banc.getState().recruterLeHeros(engage);
     const h = banc.getState().party.find((x) => x.id === 'n3')!;

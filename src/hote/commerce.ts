@@ -9,6 +9,7 @@ import {
   escaleEnVue,
   fenetreDuJeu,
   formatMoney,
+  humanizeRefus,
   marcheSousLaSequence,
   partsDuGroupe,
   type CompositionAQuai,
@@ -73,7 +74,7 @@ const NOTE_DU_LOT = { port: 'ecran.commerce.noteDuPort', marcheDeTerre: 'ecran.c
 const AIDE_DE_LA_BRADERIE = { port: 'ecran.commerce.braderAuPort', marcheDeTerre: 'ecran.commerce.braderALaHalle' } as const;
 
 /** L'offre `o` d'un négociant ; l'achat qui s'y compose à sa page. */
-function offre(cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, reglages: ZonesDeLEcran['fenetre.reglages']): Entite {
+function offre(cat: Catalogue, cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, reglages: ZonesDeLEcran['fenetre.reglages']): Entite {
   const { achat } = m;
   const compose = achat && o.acheter.compose ? achat : null;
   const sous = o.qualite ? t('ecran.commerce.vigneron', { qualite: o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom }) })
@@ -82,7 +83,7 @@ function offre(cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, reglages: ZonesDe
     ligne('sous', sous), ...(o.surplus ? [puce('marque', t('ecran.commerce.surplus'), null)] : []),
     puce('dispo', t('ecran.marche.dispo'), enc(o.dispo)), puce('prix', t('ecran.marche.prix'), t('ecran.marche.parEnc', { prix: formatMoney(o.prixParEnc) })),
     puce('estimation', t('ecran.commerce.estimation'), formatMoney(o.acheter.estimation)),
-    ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') })] : []),
+    ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') }, cat)] : []),
     boutonDeGeste('acheter', t('ecran.marche.acheter'), o.acheter.geste, null, o.acheter.compose),
   ]), o.icone);
   return compose ? { ...e, page: achatEnComposition(cle, m, o, compose, reglages) } : e;
@@ -114,20 +115,20 @@ function achatEnComposition(cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, a: N
 }
 
 /** Le lot `l` du porteur `p`, et ses voies à sa page : le vendre, le brader, le déplacer. */
-function lot(cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
+function lot(cat: Catalogue, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
   const { devis } = l;
   const [premier] = l.deplacer.vers;
   const base = formatMoney(l.prixDeBase);
   const voies: Bouton[] = [
-    { ...boutonDuNoyau('vendre', { ...l.vendre, libelle: t('ecran.marche.vendre') }), dessin: 'interface/balance', detail: t('ecran.commerce.vendre'),
+    { ...boutonDuNoyau('vendre', { ...l.vendre, libelle: t('ecran.marche.vendre') }, cat), dessin: 'interface/balance', detail: t('ecran.commerce.vendre'),
       ...(devis ? { exige: t(devis.ragot ? 'ecran.commerce.ragot' : 'ecran.commerce.acheteur', { cible: devis.cible }), prix: formatMoney(devis.estimation) } : {}) },
-    { ...boutonDuNoyau('brader', { ...l.brader, libelle: t('ecran.marche.brader') }), dessin: 'interface/partiel', detail: t(AIDE_DE_LA_BRADERIE[cle]), exige: t('ecran.commerce.sansTest'), ...(devis?.braderie ? { prix: formatMoney(devis.braderie) } : {}) },
-    ...(premier || l.deplacer.refus ? [{ ...boutonDuNoyau('deplacer', { ...l.deplacer, libelle: t('ecran.marche.deplacer') }), dessin: 'ressource/mouvement', detail: t('ecran.commerce.deplacer'),
+    { ...boutonDuNoyau('brader', { ...l.brader, libelle: t('ecran.marche.brader') }, cat), dessin: 'interface/partiel', detail: t(AIDE_DE_LA_BRADERIE[cle]), exige: t('ecran.commerce.sansTest'), ...(devis?.braderie ? { prix: formatMoney(devis.braderie) } : {}) },
+    ...(premier || l.deplacer.refus ? [{ ...boutonDuNoyau('deplacer', { ...l.deplacer, libelle: t('ecran.marche.deplacer') }, cat), dessin: 'ressource/mouvement', detail: t('ecran.commerce.deplacer'),
       ...(premier ? { exige: t('valeur.porteur', { nom: premier.nom, libre: premier.libre, capacite: premier.capacite }) } : {}),
       ...(l.deplacer.refus ? {} : { page: entite('deplacer', t('ecran.marche.deplacer'), [formulaireDuNoyau('deplacer', t('ecran.marche.deplacer'), { geste: { verbe: l.deplacer.geste.verbe, args: [l.uid] }, refus: null }, [
         saisieDeValeurs('vers', t('ecran.marche.vers'), l.deplacer.vers.map((v, i) => ({ libelle: t('valeur.porteur', { nom: v.nom, libre: v.libre, capacite: v.capacite }), valeur: v.id, refus: null, presse: i === 0 }))),
         { type: 'saisieNombre', id: 'encombrement', ton: 'neutre', nom: 'encombrement', optionnel: false, libelle: t('ecran.marche.aDeplacer'), valeur: l.deplacer.enc, min: 1, max: l.deplacer.max, pas: 1 },
-      ])]) }) }] : []),
+      ], cat)]) }) }] : []),
   ];
   return { ...avecIcone(entite(`lot/${l.uid}`, l.nom, [puce('quantite', t('ecran.marche.quantite'), enc(l.enc))]), l.icone), page: page(l.nom, t('ecran.commerce.leLot'), t('ecran.commerce.encSur', { enc: l.enc, porteur: p.nom }), [
     puce('base', t('ecran.marche.prix'), base, t('ecran.commerce.encA', { enc: l.enc, prix: formatMoney(l.prixParEnc) })),
@@ -137,13 +138,13 @@ function lot(cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
 }
 
 /** La scène du négoce : les offres, puis chaque porteur du groupe et ses lots, ce que l'achat `compose` y mettrait ; sa page sans achat ni lot. */
-function negoce(cle: FenetreDuMarche, m: MarcheEnVue, compose: MarcheEnVue['achat'], reglages: ZonesDeLEcran['fenetre.reglages']): Pick<Entite, 'elements' | 'page'> {
+function negoce(cat: Catalogue, cle: FenetreDuMarche, m: MarcheEnVue, compose: MarcheEnVue['achat'], reglages: ZonesDeLEcran['fenetre.reglages']): Pick<Entite, 'elements' | 'page'> {
   const charges = new Map(m.cargaison.map((c) => [c.id, c]));
   const porteurs = [...m.porteurs, ...m.cargaison.filter((c) => !m.porteurs.some((p) => p.id === c.id))];
   return {
-    elements: [...m.offres.map((o) => offre(cle, m, o, reglages)), ...porteurs.map((p) => avecIcone(entite(`porteur/${p.id}`, p.nom, [
+    elements: [...m.offres.map((o) => offre(cat, cle, m, o, reglages)), ...porteurs.map((p) => avecIcone(entite(`porteur/${p.id}`, p.nom, [
       ligne('sous', t(cle === 'port' && m.porteurs.includes(p) ? 'ecran.commerce.navireDuGroupe' : 'ecran.commerce.porteurDuGroupe')),
-      charge(p, compose?.porteur === p.id ? compose.enc : 0), ...(charges.get(p.id)?.lots ?? []).map((l) => lot(cle, p, l)),
+      charge(p, compose?.porteur === p.id ? compose.enc : 0), ...(charges.get(p.id)?.lots ?? []).map((l) => lot(cat, cle, p, l)),
     ]), p.icone ?? ICONE_DU_PORTEUR))],
     page: page(m.lieu, t('ecran.commerce.chargement'), t('ecran.marche.lieu'), [
       puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
@@ -159,6 +160,7 @@ const navire = (nom: string, mesures: Element[]): Entite => avecIcone(entite('na
 
 /** Le chantier : ce que le constructeur pose, l'état de la coque, le travail choisi et ce que chacun en paie. */
 function chantier(etat: Partie, { nom, chantier: c }: Escale, { choisi, voie }: TenueAuCommerce): Pick<Entite, 'elements' | 'page'> {
+  const cat = catalogueDu(etat);
   const pose = c.ameliorations.find((a) => `pose/${a.id}` === choisi) ?? c.ameliorations.find((a) => !a.refus) ?? c.ameliorations[0];
   const poser = pose ? { id: 'poser', nom: t('ecran.commerce.poser', { nom: pose.nom }), dessin: 'interface/ajouter', exige: pose.enc ? t('ecran.commerce.amelioration', { enc: enc(pose.enc) }) : t('ecran.commerce.ameliorationSansEnc'), detail: t('ecran.commerce.aidePoser'), prix: pose.prix, verbe: NOM_DE_VERBE.installerLAmelioration, args: [pose.id, 1], refus: pose.refus } : null;
   const travaux = [
@@ -172,12 +174,12 @@ function chantier(etat: Partie, { nom, chantier: c }: Escale, { choisi, voie }: 
     elements: [
       avecIcone(entite('constructeur', t('ecran.commerce.constructeur'), [ligne('sous', t('ecran.commerce.ameliorations')), ...c.ameliorations.map((a) => entite(`pose/${a.id}`, a.nom, [
         ...(a.enc ? [puce('enc', t('ecran.escale.enc'), enc(a.enc))] : []), ...(a.prix ? [puce('prix', t('ecran.escale.cout'), formatMoney(a.prix))] : []),
-        bouton('poser', a.nom, { type: NOM_DE_VERBE.installerLAmelioration, args: [a.id, 1] }, false, a.refus),
+        bouton('poser', a.nom, { type: NOM_DE_VERBE.installerLAmelioration, args: [a.id, 1] }, false, humanizeRefus(a.refus, cat)),
       ]))]), 'objet/marteau'),
       navire(nom, [jauge('coque', t('ecran.escale.coque'), [c.coque, c.max]), puce('salissures', t('ecran.escale.salissures'), t('ecran.commerce.niveau', { niveau: c.salissures }))]),
     ],
     page: page(nom, t('ecran.commerce.leChantier'), t('ecran.commerce.unTravail'), [
-      choix('voies', t('ecran.commerce.leTravail'), travaux.map((x): Bouton => ({ ...bouton(x.id, x.nom, { type: x.verbe, args: x.args }, x === pris, x.refus), dessin: x.dessin, exige: x.exige, detail: x.detail, ...(x.prix ? { prix: formatMoney(x.prix) } : {}) }))),
+      choix('voies', t('ecran.commerce.leTravail'), travaux.map((x): Bouton => ({ ...bouton(x.id, x.nom, { type: x.verbe, args: x.args }, x === pris, humanizeRefus(x.refus, cat)), dessin: x.dessin, exige: x.exige, detail: x.detail, ...(x.prix ? { prix: formatMoney(x.prix) } : {}) }))),
       ...(pris?.prix && !pris.refus ? parts(partsDuGroupe(etat, pris.prix), formatMoney(pris.prix)) : []),
     ], t('ecran.commerce.noteDuChantier')),
   };
@@ -185,6 +187,7 @@ function chantier(etat: Partie, { nom, chantier: c }: Escale, { choisi, voie }: 
 
 /** Le recrutement : les rôles du bord, celui que l'on embauche ou débarque, la solde qui en vient. */
 function recrutement(etat: Partie, tenue: TenueAuCommerce, bord: Escale): Pick<Entite, 'elements' | 'page'> {
+  const cat = catalogueDu(etat);
   const { equipage: e } = bord;
   const role = e.roles.find((r) => `role/${r.id}` === tenue.choisi) ?? e.roles[0];
   const max = role ? Math.max(1, e.places, role.inscrits) : 1, recrues = Math.min(tenue.recrues ?? 1, max);
@@ -202,8 +205,8 @@ function recrutement(etat: Partie, tenue: TenueAuCommerce, bord: Escale): Pick<E
         curseur('recrues', t('ecran.commerce.aEmbaucher', { role: role.nom }), [recrues, 1, max], { type: PREPARER, args: ['recrues'] }),
         puce('ajoutee', t('ecran.commerce.soldeAjoutee'), formatMoney(compte.ajoutee), t('ecran.commerce.nombreA', { n: recrues, prix: formatMoney(role.prix) })),
         puce('total', t('ecran.commerce.soldeDeLEquipage'), formatMoney(compte.total)),
-        bouton('embaucher', t('ecran.escale.embaucher'), { type: NOM_DE_VERBE.recruterLEquipage, args: [role.id, recrues] }, false, role.embaucher ?? (recrues > e.places ? t('ecran.commerce.places', { n: e.places }) : null)),
-        bouton('renvoyer', t('ecran.escale.renvoi'), { type: NOM_DE_VERBE.renvoyerLEquipage, args: [role.id, recrues] }, false, role.debarquer ?? (recrues > role.inscrits ? t('ecran.commerce.inscrits', { n: role.inscrits }) : null)),
+        bouton('embaucher', t('ecran.escale.embaucher'), { type: NOM_DE_VERBE.recruterLEquipage, args: [role.id, recrues] }, false, humanizeRefus(role.embaucher, cat) ?? (recrues > e.places ? t('ecran.commerce.places', { n: e.places }) : null)),
+        bouton('renvoyer', t('ecran.escale.renvoi'), { type: NOM_DE_VERBE.renvoyerLEquipage, args: [role.id, recrues] }, false, humanizeRefus(role.debarquer, cat) ?? (recrues > role.inscrits ? t('ecran.commerce.inscrits', { n: role.inscrits }) : null)),
       ] : []),
     ], t('ecran.commerce.noteDeLaSolde')),
   };
@@ -214,6 +217,7 @@ const PROVISIONS_AU_PLUS = 999;
 
 /** L'avitaillement : les vivres et l'eau que l'on prépare, leur devis, ce que chacun en paie. */
 function avitaillement(etat: Partie, tenue: TenueAuCommerce, bord: Escale, cale: Porteur | undefined): Pick<Entite, 'elements' | 'page'> {
+  const cat = catalogueDu(etat);
   const a = (escaleEnVue(etat, { vivres: tenue.vivres, tonneaux: tenue.tonneaux }) ?? bord).avitaillement;
   const { devis } = a, quantites: Readonly<Record<string, number | undefined>> = tenue.vivres ?? {};
   const provision = (id: string, nom: string, sous: string | null, prix: string, nombre: number, args: string[]) =>
@@ -231,7 +235,7 @@ function avitaillement(etat: Partie, tenue: TenueAuCommerce, bord: Escale, cale:
       ...devis.lignes.map((l) => puce(l.id, nomDe(l.id), formatMoney(l.montant), t('ecran.commerce.nombreA', { n: l.nombre, prix: formatMoney(l.prix) }))),
       ...(devis.eau ? [puce('eau', t('ecran.commerce.eau'), formatMoney(devis.eau.montant), t('ecran.commerce.nombreA', { n: devis.eau.nombre, prix: formatMoney(devis.eau.prix) }))] : []),
       puce('total', t('ecran.commerce.devis'), formatMoney(devis.total)), ...(devis.refus ? [] : parts(partsDuGroupe(etat, devis.total), formatMoney(devis.total))),
-      bouton('avitailler', t('ecran.escale.avitailler'), { type: NOM_DE_VERBE.avitaillerLeNavire, args: [quantites, tenue.tonneaux ?? 0] }, false, a.refus ?? devis.refus),
+      bouton('avitailler', t('ecran.escale.avitailler'), { type: NOM_DE_VERBE.avitaillerLeNavire, args: [quantites, tenue.tonneaux ?? 0] }, false, humanizeRefus(a.refus ?? devis.refus, cat)),
     ]),
   };
 }
@@ -246,7 +250,8 @@ const SERVICES_DU_PORT = { negoce: 'marchand/ballot', chantier: 'objet/marteau',
 export function zonesDuCommerce(etat: Partie, p: Projection, fenetre: FenetreADessiner | null, z: ZonesDeLEcran, tenue: TenueAuCommerce = {}): Partial<ZonesDeLEcran> | null {
   if (!fenetre) return null;
   const cleOuverte = fenetreDuJeu(etat)?.cle;
-  const sous = marcheSousLaSequence(etat, catalogueDu(etat));
+  const cat = catalogueDu(etat);
+  const sous = marcheSousLaSequence(etat, cat);
   const cle = cleOuverte === 'port' || cleOuverte === 'marcheDeTerre' ? cleOuverte : sous?.cle;
   const m = p.marche ?? sous?.marche;
   const duJet = etat.pendingCascade ? fenetreDuCombat(etat, p, fenetre, z, tenue.retenue ?? null) : null;
@@ -254,7 +259,7 @@ export function zonesDuCommerce(etat: Partie, p: Projection, fenetre: FenetreADe
   // Au jet, seul ce que traite son étape reste en scène.
   const objet = duJet && sous?.objet;
   const auLot = objet ? 'lot' in objet : tenue.choisi?.startsWith('lot/');
-  const auMarche = negoce(cle, m, auLot ? null : m.achat, z['fenetre.reglages']);
+  const auMarche = negoce(cat, cle, m, auLot ? null : m.achat, z['fenetre.reglages']);
   const traite = !objet ? auMarche.elements : auMarche.elements.flatMap((e): Element[] => (e.type !== 'entite' ? [] : 'offre' in objet ? (e.id === `offre/${objet.offre}` ? [e] : [])
     : e.elements.some((x) => x.id === `lot/${objet.lot}`) ? [{ ...e, elements: e.elements.filter((x) => x.type !== 'entite' || x.id === `lot/${objet.lot}`) }] : []));
   const ouvert = traite.length ? { ...auMarche, elements: traite } : auMarche;

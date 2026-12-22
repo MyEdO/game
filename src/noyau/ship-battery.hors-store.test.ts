@@ -17,7 +17,6 @@ import { propulsionDuNavire } from '../engine/shipBuild';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { t } from '../i18n';
 import { redigerLEntree } from '../hote/journal';
 import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -119,7 +118,7 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
     expect(rangeBandName(115, canon, sceneMetresPerTile(banc.getState().scene)), 'témoin : 230 m est hors de toute bande').toBeNull();
     banc.getState().ouvrirLaBordee('ship', 'target');
     expect(banc.getState().pendingShipBattery, 'aucune volée hors de portée').toBeNull();
-    expect(banc.getState().refus?.texte, 'et le refus se dit au point du geste').toBeTruthy();
+    expect(banc.getState().refus?.raison, 'et le refus se dit au point du geste').toBeTruthy();
   });
 });
 
@@ -379,7 +378,7 @@ describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 07 l.332-3
     banc.setState({ battle: { combatants: [firingShip(), gunnerPJ(), lourd({})], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
       party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, refus: null, scene: navScene() as never });
     banc.getState().ouvrirLaBordee('ship', 'target');
-    expect(banc.getState().pendingShipBattery, `refus : ${banc.getState().refus?.texte}`).not.toBeNull();
+    expect(banc.getState().pendingShipBattery, `refus : ${JSON.stringify(banc.getState().refus?.raison)}`).not.toBeNull();
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
     expect(() => banc.getState().jetValider('tirDeBatterie')).not.toThrow();
     const c = banc.getState().battle!.combatants.find((x) => x.id === 'target')!;
@@ -394,6 +393,6 @@ describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 07 l.332-3
       party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, refus: null, scene: navScene() as never });
     expect(() => banc.getState().ouvrirLaBordee('ship', 'target')).not.toThrow();
     expect(banc.getState().pendingShipBattery).toBeNull();
-    expect(banc.getState().refus?.texte).toBe(t('cs.bordeeSansNavire', { ship: 'Chariot lourd' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'bordeeSansNavire', navire: 'Chariot lourd' });
   });
 });

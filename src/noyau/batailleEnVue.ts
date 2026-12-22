@@ -6,6 +6,7 @@
  * Rounds le Rassemblement et le Round suivant ; l'issue de la bataille terminée. Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran.ts`).
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -29,7 +30,7 @@ import type { PlayerText } from '../i18n/playerText';
 
 /** Un geste de la bataille : son nom, le verbe qui le joue, pourquoi il ne se joue pas (`null` s'il se joue) ; l'id du
  *  `heros` qui le joue ; le `texte` de ce qu'il pose. */
-export interface GesteDeBataille { libelle: string; geste: GesteDuNoyau; refus: string | null; heros?: string; texte?: string }
+export interface GesteDeBataille { libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; heros?: string; texte?: string }
 
 type GesteDeLaFenetre =
   | { verbe: 'fenetreChoisir'; args: ['batailleDeMasse', AxeDe<'batailleDeMasse'>, unknown] }

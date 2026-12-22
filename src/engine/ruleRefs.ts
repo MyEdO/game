@@ -89,6 +89,7 @@ export type RuleId =
   | 'faim-et-soif'
   | 'encombrement'
   | 'combiner-les-difficultes'
+  | 'difficulte-et-modificateurs-du-personnage'
   | 'navigation-derive'
   | 'navigation-greement'
   | 'navigation-chavirage'
@@ -204,6 +205,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'commandant-d-equipe': { category: 'talents', id: 'commandant-d-equipe' },
   battement: { category: 'talents', id: 'battement' },
   'combiner-les-difficultes': { category: 'regles', id: 'combiner-les-difficultes' },
+  'difficulte-et-modificateurs-du-personnage': { category: 'regles', id: 'difficulte-et-modificateurs-du-personnage' },
   'navigation-derive': { category: 'regles', id: 'navigation-derive' },
   'navigation-greement': { category: 'regles', id: 'navigation-greement' },
   'navigation-chavirage': { category: 'regles', id: 'navigation-chavirage' },

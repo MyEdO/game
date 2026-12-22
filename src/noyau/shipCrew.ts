@@ -4,7 +4,15 @@
  * `CrewAssignment[]` que `resolveBattery`/la manœuvre attendent. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { entreeDeGeste, entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import {
+  entreeDeGeste,
+  entreeDeRefus,
+  entreeDeSansObjet,
+  ligneDeTexte,
+  type EntreeDuJournal,
+  type RaisonDuRefus,
+  type SourceDuFait,
+} from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -71,6 +79,7 @@ import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
+import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
@@ -230,9 +239,9 @@ export interface PorteurABord {
   porteur: PorteurDeMaladies;
   /** Sa rangée de Test de Résistance. */
   rangee: BandPorteur;
-  /** Sa rangée de Test de Contraction contre `diseaseId`, taguée de la menace `maladie` : celle du PJ porte en lignes
+  /** Sa rangée de Test de Contraction contre `diseaseId` (au `sujet` tiré, sinon celui qu'elle déclare), taguée de la menace `maladie` : celle du PJ porte en lignes
    *  nommées sur la cible les bonus d'effet scopés à cette maladie (`diseaseTestModLines`). LDB 10 l.1016-1020 ; LDB 20 l.25 */
-  contraction: (diseaseId: string) => BandPorteur;
+  contraction: (diseaseId: string, sujet?: SujetContextualise) => BandPorteur;
   /** Écrit l'état muté de `porteur` dans le jeu. */
   ecrire: () => void;
 }
@@ -263,7 +272,7 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat, sujet) }),
   ecrire,
 });
 
@@ -741,8 +750,8 @@ export function choixDePaieOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): strin
 
 /** Refus d'un choix de paie du Conseil : la bourse ne couvre pas ce choix ; `null` sinon. Lu par le choix de la paie
  *  (`OUVERTS_DU_CHOIX`), que `refusDuChoix` refuse d'abord à un invité. #229 */
-export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decision: string): string | null {
-  return choixDePaieOuverts(s).includes(decision) ? null : t('crew.paieHorsBourse');
+export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decision: string): RaisonDuRefus | null {
+  return choixDePaieOuverts(s).includes(decision) ? null : { motif: 'paieHorsBourse' };
 }
 
 /** Les chansons que réglage `chansonDeMarin.chanson` accepte : celles que le chanteur de `pendingShanty` connaît (`knownShanties`) et que

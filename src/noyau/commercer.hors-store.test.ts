@@ -28,7 +28,7 @@ import type { IdDeCompagnie } from './designations';
 import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -41,7 +41,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './combatEffects';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, enVilleSur, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { JeuOuvert } from '../hote/partie';
@@ -49,7 +49,6 @@ import type { GameOp } from '../engine/ops';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { ItemInstance } from '../engine/types';
-import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 
 const ARCHETYPE = 'marchand-de-test';
@@ -171,7 +170,7 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
     g().ouvrirLaBoutique(ECHOPPE, B);
     g().fenetreChoisir('marchand', 'ajouterALaVente', 'butin');
     expect(devisDeVente(g().merchant!, g(), objetDuNarratif(g().campaignNarratif, CATALOGUE), CATALOGUE).refus)
-      .toBe(t('mf.contrepartieInsolvable', { compagnie: 'Maisonnée', montant: formatMoney(fromBrass(240)) }));
+      .toEqual({ motif: 'contrepartieInsolvable', compagnie: 'Maisonnée', montant: fromBrass(240) });
     g().fenetreFermer('marchand');
     const avant = releve('b1', 'c1');
     vendre(B, 'butin');
@@ -361,19 +360,22 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
   const carteDuTour: WorldMap = {
     ...carte(true), routes: [{ id: ROUTE, a: { id: X }, b: { id: Y }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE }],
   } as never;
+  const enVille = enVilleSur(carteDuTour);
+  /** `carteDuTour`, ses deux lieux dans une même ville à plan (`marcheSurLeChamp`). */
+  const villeDuTour: WorldMap = { ...enVille, regions: enVille.regions!.map((r) => ({ ...r, plan: { pos: { x: 5, y: 0 } } })) };
   /** Les marchands : ils tiennent. Les vendeurs : au seul but `commercer`. Les gardiens : au seul but `defendre`. */
   const MARCHANDS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
   const VENDEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { commercer: 1 }, portee: 10 } };
   const jeuDuCommerce = { ...jeu(REGLAGE), profilsDeCompagnie: { marchands: MARCHANDS, vendeurs: VENDEURS, gardiens: MARCHANDS } } as JeuOuvert;
   /** L'Ambition de groupe dont l'étape, qui ne se solde pas, conduit à défendre le Hameau. */
   const GARDER_LE_HAMEAU: Ambition = {
-    id: 'garder-le-hameau', desc: 'Garder le Hameau.', groupe: 'ambitionLongue',
+    id: 'garder-le-hameau', titre: 'Garder le Hameau.', desc: 'Le récit.', groupe: 'ambitionLongue',
     etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
   };
 
-  function lancer(): PartieAuGroupe {
+  function lancer(worldMap: WorldMap = carteDuTour): PartieAuGroupe {
     const scenes = [X, Y, 'route'].map((l) => sceneDu(l));
-    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [GARDER_LE_HAMEAU] } }, [], scenes[0].id, null), () => {});
+    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap, narratif: { ...emptyNarratif(), ambitions: [GARDER_LE_HAMEAU] } }, [], scenes[0].id, null), () => {});
   }
   /** Pose les marchands de la guilde au Bourg, à 100 CO chacun, et les vendeurs, sous le profil `profil`, à `depuis`, la
    *  prise chez leur membre. */
@@ -435,9 +437,9 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
     } finally { o.partie.fermer(); }
   }, 60_000);
 
-  it('à l’étal de son lieu, une Ambition la fait partir défendre le Hameau : elle vend avant de partir, son motif celui de l’étape ; au profil qui ne pèse pas `commercer`, elle part sans vendre (MyEdO/game#7346)', () => {
-    for (const [profil, vendue] of [['vendeurs', true], ['gardiens', false]] as const) {
-      const o = lancer();
+  it('à l’étal de son lieu, une Ambition la fait partir défendre le Hameau : elle vend avant de partir, par la route comme à travers sa ville, son motif celui de l’étape ; au profil qui ne pèse pas `commercer`, elle part sans vendre (MyEdO/game#7346, MyEdO/game#7402)', () => {
+    for (const [profil, vendue, worldMap] of [['vendeurs', true, carteDuTour], ['gardiens', false, carteDuTour], ['vendeurs', true, villeDuTour], ['gardiens', false, villeDuTour]] as const) {
+      const o = lancer(worldMap);
       try {
         const vendeurs = poser(o, X, profil);
         expect(o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'poserAmbition', ambitionId: GARDER_LE_HAMEAU.id, heroId: 'v1' } } }).issue).toBe('appliquee');

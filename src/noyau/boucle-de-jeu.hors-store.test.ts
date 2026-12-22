@@ -46,7 +46,6 @@ import { ensureBourse, bourseInstanceOf, bourseOf, withBourseMoney } from '../en
 import { findTrappingById, talentConcrete } from '../data';
 import { baseWithTalents } from '../engine/talentEffects';
 import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
-import { t } from '../i18n';
 import { humanizeRefus } from './codex/refus';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -1281,7 +1280,7 @@ describe('Boucle de jeu (store)', () => {
     st = banc.getState();
     // Pas de NOUVELLE Esquive (l'Action est dépensée, LDB 15 l.49) : seule la Fuite, « coup dans le dos », reste
     // (LDB 15 l.49, l.61).
-    expect(st.pendingDisengage).toMatchObject({ refusEsquive: t('refus.actionSpent'), canFuir: true, canSacrifice: false });
+    expect(st.pendingDisengage).toMatchObject({ refusEsquive: { motif: 'actionSpent' }, canFuir: true, canSacrifice: false });
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(posBefore); // ni déplacement libre
   });
 
@@ -1841,7 +1840,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
     banc.setState({ scene: { ...scene, entities: scene.entities.map((e) => (e.id === 'coffre' ? { ...e, z: 1 } : e)) }, journal: [] });
     banc.getState().jouerAction('coffre', 'fouiller');
     expect(or(), 'aucun butin : le geste n’a pas été joué').toBe(0);
-    expect([banc.getState().journal, banc.getState().refus?.texte], 'le refus est dit, et lui seul').toEqual([[], t('jouerAction.refus.horsDePortee', { action: 'Fouiller' })]);
+    expect([banc.getState().journal, banc.getState().refus?.raison], 'le refus est dit, et lui seul').toEqual([[], { motif: 'actionHorsDePortee', action: 'Fouiller' }]);
     expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')], 'ni drapeau d’épuisement').toBeUndefined();
 
     // TÉMOIN — le MÊME ordre, le décor ramené de plain-pied : rien d'autre n'a changé.
@@ -1995,7 +1994,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect([line.effect!.detectTriedBy, line.effect!.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
     expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
-    expect(banc.getState().refus?.texte).toBe(t('mf.detectionDejaTentee', { label: line.label }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'detectionDejaTentee', objet: line.label });
   });
 
   it('Détection d’artefact (LDB 10 l.336) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {
@@ -2127,7 +2126,7 @@ describe('Utiliser un consommable en combat (store) — Action gratuite, LDB 13 
     banc.setState({ mode: 'battle', battle: mkBattle(h), refus: null });
     banc.getState().utiliserLObjet('p4');
     const b = banc.getState().battle!;
-    expect(banc.getState().refus?.texte).toBe(`${h.label} n’a aucun pion Exténué qui puisse être retiré. Potion de vitalité ne lui apporterait rien : l’objet est gardé.`);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'consommableSansObjet', qui: h.label, objet: 'Potion de vitalité', sansObjet: { op: 'removeCondition', etat: 'extenue' } });
     expect(b.combatants[0].items!.find((i) => i.uid === 'p4'), 'pas consommée').toBeTruthy();
     expect(b.acted, 'l’Action reste').toBe(false);
   });
@@ -3128,7 +3127,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     H.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }];
     expect(offerte('visee'), 'sans arme à distance, Viser n’est pas offert').toBe(false);
     banc.getState().prendreLaVisee();
-    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'noRangedWeapon' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'noRangedWeapon' });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBeFalsy();
     expect(banc.getState().battle!.acted, 'l’Action n’est pas dépensée').toBe(false);
   });
@@ -3137,7 +3136,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H } = archer();
     expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
     banc.getState().basculerLeModeDeTouche('repousse');
-    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'noPushbackWeapon' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'noPushbackWeapon' });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.modeDeTouche).toBeFalsy();
   });
 
@@ -3637,7 +3636,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
-    expect(banc.getState().refus?.texte).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'nonTentable', qui: null, quoi: { skill: { id: 'evaluation' } } });
   });
 
   it('l’Évaluation réussie identifie l’objet : le champ `identified` disparaît (LDB 59 l.41 ; #4880)', () => {

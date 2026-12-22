@@ -70,6 +70,7 @@ import {
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
+import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { rollVehicleProblem, mountIncidentEffects, vehicleProblemDie } from '../engine/travelTables';
 import { applyOps } from '../engine/ops';
 import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects';
@@ -91,7 +92,7 @@ import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours,
 import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
 import {
-  buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, etapesDuTrajet, groupeAuxAguets,
+  buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, etapesDuTrajet, groupeAuxAguets,
   suffixeDEtape, type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
@@ -149,7 +150,6 @@ import {
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hasCondition, poserLEtat } from '../engine/conditions';
-import { humanizeRefus } from './codex/refus';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -232,6 +232,8 @@ export interface TravelPlan {
   etapes?: number;
   /** Combien d'Étapes du trajet sont ouvertes (`etapesDuJour`). EDOC 08 l.9 */
   etapesOuvertes?: number;
+  /** Les vivres des voyageurs ont gâté (`gaterLesVivres`) : leur Faim se teste à la fin de chaque Étape. Lustria 83 l.119 */
+  vivresGates?: true;
   /** Cumul du Test ÉTENDU de cartographie (Établir des cartes, EDOC 8 l.161) — cf. `extendedTestStep`. */
   extendedProgress?: number;
   /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
@@ -430,6 +432,9 @@ export interface DevisDeTrajet {
   plan: TravelPlanCalc | null;
   /** Héros qui voyagent (vivants, dans la rencontre). */
   voyageurs: number;
+  /** Les jours que tient le voyageur le moins pourvu en vivres (`joursDeVivres`) ; `null` : la route a ses auberges, les
+   *  vivres sont assurés (`vivresAssuresParmi`), ou personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 */
+  vivres: number | null;
   /** Le nombre d'Étapes du trajet (`etapesDuTrajet`) sous la règle `voyage-etapes`. EDOC 08 l.23, l.25 */
   etapes?: number;
   /** Passage payant (EDO 01 l.142 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
@@ -484,9 +489,10 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
+  const vivres = route.inns || vivresAssuresParmi(passagers) ? Infinity : Math.min(...passagers.map((h) => joursDeVivres(h, cat)));
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   return {
-    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
+    hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, cost, cotisation) === null },
   };
 }
@@ -496,61 +502,61 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
  *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse ; hors mer, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
-export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
+export function refusDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  if (mode === 'monture' && !regle('voyage-allures', cat)) return t('tf.refusMode');
-  if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return t('tf.refusMonture');
-  if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return t('tf.refusMode');
+  if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
+  if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
+  if (!modeDesservi(route, mode) || (mode === 'mer') !== !!route.sea) return { motif: 'modeNonDesservi' };
   if (mode === 'mer') return null;
   const devis = devisDeTrajet(s, voyageurs, route, fromId, mode, opts);
-  if (!devis.coqueFluviale && devis.kmh <= 0) return t(marcheursDe(s, voyageurs).length ? 'wm.refusSurcharge' : 'tour.refus.sansMembreDebout');
-  if (devis.passage && !devis.passage.offre) return t('tf.refusSansTarif');
-  if (devis.passage?.cost && !devis.passage.abordable) return humanizeRefus({ motif: 'bourseInsuffisante', cout: devis.passage.cost });
+  if (!devis.coqueFluviale && devis.kmh <= 0) return { motif: marcheursDe(s, voyageurs).length ? 'groupeTropCharge' : 'sansMembreDebout' };
+  if (devis.passage && !devis.passage.offre) return { motif: 'passageSansTarif' };
+  if (devis.passage?.cost && !devis.passage.abordable) return { motif: 'bourseInsuffisante', cout: devis.passage.cost };
   return null;
 }
 
 /** Le trajet `routeId` au départ du lieu courant, ou la raison de son absence. */
-function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute; to: MapPlace } | string {
+function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute; to: MapPlace } | { refus: RaisonDuRefus } {
   const { worldMap } = s;
   const from = lieuDuGroupe(s);
-  if (!worldMap || !from) return t('wm.horsCarte');
+  if (!worldMap || !from) return { refus: { motif: 'lieuHorsCarte' } };
   const route = worldMap.routes.find((r) => r.id === routeId);
   const to = route && (route.a.id === from.id || route.b.id === from.id) ? placeById(worldMap, otherEnd(route, from.id)) : undefined;
-  if (!route || !to) return t('tf.refusRouteAbsente');
+  if (!route || !to) return { refus: { motif: 'routeAbsente' } };
   return { from, route, to };
 }
 
 /** Refus de partir sur `routeId` en `mode` (`null` : `partirEnVoyage` part, ou diffère à l'aube). Lu en tête
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
-export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): string | null {
-  if (s.battle) return t('tf.refusEnCombat');
-  if (s.tourDeCampagne) return t('tour.refus.voyage');
-  if (s.site?.lieu) return t('site.refus.dejaOuvert');
-  if (poursuitesEnVue(s).length) return t('site.refus.poursuite');
+export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): RaisonDuRefus | null {
+  if (s.battle) return { motif: 'departEnCombat' };
+  if (s.tourDeCampagne) return { motif: 'deplacementParOrdre' };
+  if (s.site?.lieu) return { motif: 'siteDejaOuvert' };
+  if (poursuitesEnVue(s).length) return { motif: 'poursuivantsASemer' };
   const trajet = trajetDIci(s, routeId);
-  if (typeof trajet === 'string') return trajet;
+  if ('refus' in trajet) return trajet.refus;
   const { from, route } = trajet;
-  if (route.from != null && route.from.id !== from.id) return t('tf.refusSensUnique');
+  if (route.from != null && route.from.id !== from.id) return { motif: 'routeASensUnique' };
   const ctx = condCtx(() => s);
   // #684
   const ferme = refusDAcces(route, ctx);
   if (ferme !== null) return ferme;
   // MyEdO/game#7023
-  if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return t('tf.refusBoutInconnu');
+  if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
   if (refus !== null || mode !== 'mer') return refus;
   // Lustria 87 l.75
-  if (s.blocus[from.id]) return t('tf.refusBlocus');
+  if (s.blocus[from.id]) return { motif: 'portBloque' };
   const { vessel } = s;
-  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return humanizeRefus({ motif: 'pasAQuai' }, catalogueDu(s));
+  if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return { motif: 'pasAQuai' };
   return refusDuDepartEnMer(() => s);
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
 export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): void {
   if (refuseSi(get, set, (s) => refusDeDepart(s, routeId, mode, opts))) return;
-  const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, string>;
+  const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, { refus: unknown }>;
   const { catalogue } = get();
   const devis = devisDeTrajet(get(), 'groupe', route, from.id, mode, opts);
 
@@ -1594,6 +1600,7 @@ export const TABLES = {
       const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), voyageurs, stage);
       return { applique, insert: [
         ...bande,
+        ...epreuvesDeFaimDeLEtape(get, voyageurs),
         ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, voyageurs, stage.index + 1, kmFin) : []),
       ] };
     },
