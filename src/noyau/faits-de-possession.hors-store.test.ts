@@ -4,7 +4,7 @@
  * fuir aucun champ de rencontre vers la copie du groupe. LDB 58 l.9 ; LDB 22 l.107
  */
 import { entreeDeFait } from '../engine/faits';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -101,7 +101,7 @@ describe('les sorties d’une op du monde (P1)', () => {
     set({ bank: [{ uid: 'a', heroId: 'p', kind: 'planque', brass: 99000, rate: 10 }, { uid: 'b', heroId: 'p', kind: 'planque', brass: 1000, rate: 10 }] });
     const pia = get().party[0];
     expect(ajoutees(() => applyEffects(get, set, [planque]))).toEqual([
-      entreeDeFait(pia, { genre: 'depot', cible: 'p', camp: 'groupe', depot: 'planque', montant: 100000, valeur: -1 }, { libelle: dataLabel('Mise à sac') }),
+      entreeDeFait(pia, { genre: 'depot', cible: 'p', camp: 'groupe', depot: 'planque', montant: 100000, valeur: -1 }, { libelle: fixtureText('Mise à sac') }),
     ]);
     expect(get().bank).toEqual([]);
   });

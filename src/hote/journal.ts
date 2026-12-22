@@ -1127,7 +1127,7 @@ export const libelleDuTraumatisme = (x: FaitDeSequelle['fiches'][number]): strin
   ('marque' in x ? x.marque : libelleDeSequelle(traumaFicheById(x.fiche)));
 
 /** La phrase d'une étape de convalescence. LDB 18 l.204, l.222, l.231 ; CRB 038 l.240 */
-function texteDeConvalescence(e: EtapeDeConvalescence, de: { name: string; label: string; loc: string }): string {
+function texteDeConvalescence(e: EtapeDeConvalescence, de: Record<'name' | 'label' | 'loc', string>): string {
   switch (e.etape) {
     case 'remission': return t(e.crb ? 'tra.remissionCrb' : 'tra.remission', de);
     case 'reduite': return t('tra.fractureSet', de);

@@ -28,6 +28,8 @@
 import { findTableEntry } from './tables';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { datasetDe } from '../data/schemas/datasets';
+import type * as steamBreakdown from '../data/schemas/defs/steam-breakdown';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from './testPolicy';
@@ -251,7 +253,8 @@ export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: 
 type SteamBreakdownEntry = Catalogue['steam-breakdown.json']['entries'][number];
 
 /** La table des Pannes de Vapeur : son dé, ses rangées et le plafond des Rounds de redémarrage. MDG 12 l.313-352 */
-export const pannesDeVapeur = (cat: Catalogue) => garanti(cat['steam-breakdown.json'], 'steam-breakdown', 'document steam-breakdown.json');
+export const pannesDeVapeur = (cat: Catalogue) =>
+  datasetDe<typeof steamBreakdown>(garanti(cat['steam-breakdown.json'], 'steam-breakdown', 'document steam-breakdown.json'));
 
 /** MDG 12 l.313-352 */
 export function steamBreakdownFor(roll: number, cat: Catalogue = catalogueDuProcessus()): SteamBreakdownEntry {

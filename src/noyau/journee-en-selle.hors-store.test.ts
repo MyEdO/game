@@ -65,9 +65,9 @@ const incident = (id: string, levee?: true): EntreeDuJournal =>
 
 /** L'étape `step` jouée avec son issue : ce qu'elle applique et les étapes de selle qu'elle insère. */
 function jouer(step: CascadeStep, champs: Partial<CascadeStep>) {
-  const jouee = { ...step, ...champs } as CascadeStep;
+  const jouee = Object.assign({ ...step }, champs);
   const out = applierDe(step.kind)!(banc.getState, banc.setState, jouee, banc.getState().party[0], { steps: [jouee], index: 0 });
-  return { applique: out?.applique ?? [], insert: [...(out?.insert ?? [])] as CascadeStep[] };
+  return { applique: out?.applique ?? [], insert: [...(out?.insert ?? [])] };
 }
 const tester = (step: CascadeStep, success: boolean) => jouer(step, { result: { roll: success ? 1 : 99, target: step.target!, sl: success ? 1 : -1, success } } as Partial<CascadeStep>);
 const tirer = (step: CascadeStep, id: string) => jouer(step, { table: { ...step.table!, result: { id, roll: 1, die: 1, lines: [] } } } as Partial<CascadeStep>);
