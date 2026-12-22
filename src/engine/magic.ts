@@ -46,7 +46,7 @@ import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ModLine
 import { testStatePenalty } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
-import { resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
+import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines } from './ops';
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
@@ -85,6 +85,7 @@ import {
   type ItemInstance,
   type LigneDeDR,
 } from './types';
+import { RULE_REF } from './ruleRefs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
@@ -560,8 +561,8 @@ export function talentTestSLBonus(
 }
 
 /** Les lignes de DR d'une réussite au LANCEMENT : une par Talent lié à la Compétence d'incantation (`matchApplies`, comme
- *  `talentTestSLBonus`), une pour les bonus de DR des autres porteurs (`skillDRBonus`, auras comprises), une hors de son
- *  terrain (`offTerrainTestDR`). Le casting n'a pas de vue de combat : les `when` ne s'appliquent pas.
+ *  `talentTestSLBonus`), une par autre porteur d'un bonus de DR (`skillDRBonusLines`, auras comprises), une par Trait hors
+ *  de son terrain (`offTerrainTestDRLines`). Le casting n'a pas de vue de combat : les `when` ne s'appliquent pas.
  *  LDB 10 l.19 ; MDG 16 l.17 */
 export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
   const talents = effectiveTalents(c, cat).flatMap((inst) => {
@@ -569,13 +570,7 @@ export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogu
     return talent?.test?.matches?.some((m) => matchApplies(m, inst, { skill }, () => false))
       ? [{ label: talent.label, dr: inst.times, famille: 'jet' as const, ref: { category: 'talents', id: talent.id } }] : [];
   });
-  const bonusDesPorteurs = skillDRBonus(c, skill, domaine, cat);
-  const horsTerrain = offTerrainTestDR(c, cat);
-  return [
-    ...talents,
-    ...(bonusDesPorteurs ? [{ label: t('roll.bonusDeDR'), dr: bonusDesPorteurs, famille: 'jet' as const }] : []),
-    ...(horsTerrain ? [{ label: t('incantation.dr.horsDeSonTerrain'), dr: horsTerrain, famille: 'circonstance' as const }] : []),
-  ];
+  return [...talents, ...skillDRBonusLines(c, skill, domaine, cat), ...offTerrainTestDRLines(c, cat)];
 }
 
 /**
@@ -876,12 +871,12 @@ export function lignesDuTestDeMagie(
     ? domainSeaFocalisationDR(spell, !!ctx.sea?.atSea, cat)
     : domainSeaIncantationDR(spell, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
   const vent = spell && kind !== 'dissipation' ? domainWindDR(spell, kind, ctx.wind ?? {}, cat) : 0;
-  const duDomaine = { famille: 'circonstance' as const, ...(spell?.domainId ? { ref: { category: 'domains', id: spell.domainId.id } } : {}) };
+  const domaine = spell?.domainId && { category: 'domains', id: spell.domainId.id };
   const nomDuVent = ventDuDomaine(spell?.domainId?.id, cat) ?? '';
   return [
-    ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const }] : []),
-    ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, ...duDomaine }] : []),
-    ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, ...duDomaine }] : []),
+    ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
+    ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
+    ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
     ...lieu,
   ];
 }

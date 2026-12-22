@@ -1,6 +1,12 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { skillDRBonus, incomingAttackLines, attackHasKeyword, incomingDamageNullified } from './ops';
+import { applyOps, skillDRBonus, skillDRBonusLines, incomingAttackLines, attackHasKeyword, incomingDamageNullified } from './ops';
+import { settleHealedCriticals } from './trauma';
+import { idsDeTest } from './idsDeTest.testkit';
+import { deFixe } from './dice.testkit';
+import { itemFromTrappingById } from './items';
+import { garanti } from '../lib/garanti';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bonus, effectiveChar } from './characteristics';
 import type { Combatant } from './types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -63,6 +69,47 @@ describe('skillDRBonus — Pisteur (LDB 85) : +Bonus d’Initiative au DR de Pis
     expect(skillDRBonus(c, { id: 'perception' }, undefined, cat)).toBe(0);
     expect(skillDRBonus(c, { id: 'discretion' }, undefined, cat)).toBe(0);
     expect(skillDRBonus(c, { id: 'natation' }, undefined, cat)).toBe(0);
+  });
+});
+
+describe('skillDRBonusLines — une ligne par porteur, à son nom, que somme skillDRBonus', () => {
+  /** Les lignes de `c` à `skill`, au catalogue livré ; leur somme est le nombre que lit le moteur. */
+  const lignes = (c: Combatant, skill: string) => {
+    const l = skillDRBonusLines(c, { id: skill });
+    expect(skillDRBonus(c, { id: skill })).toBe(l.reduce((s, x) => s + x.dr, 0));
+    return l.map((x) => [x.label, x.dr, x.famille, x.ref]);
+  };
+  const ctx = { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) };
+
+  it('Trait', () => {
+    expect(lignes(mk({ traits: [{ id: 'furtif' }] }), 'discretion')).toEqual([['Furtif', 4, 'jet', { category: 'traits', id: 'furtif' }]]);
+  });
+  it('séquelle', () => {
+    const c = mk({ criticalWounds: 1, conditions: [], traumas: [{ uid: 't', label: 'x', location: 'tete', onHealGrant: { scar: 'cicatrice-nez-casse', whenClear: ['hemorragique'] } }] });
+    settleHealedCriticals(c);
+    const { label } = garanti(c.traumas?.[0], 'cicatrice', 'séquelle octroyée');
+    expect(lignes(c, 'charme')).toEqual([[label, -1, 'jet', undefined]]);
+  });
+  it('objet, rangé comme porté', () => {
+    const it = garanti(itemFromTrappingById('boussole', idsDeTest), 'boussole', 'objet du catalogue');
+    expect(lignes(mk({ items: [it] }), 'orientation')).toEqual([[it.label, 1, 'jet', { category: 'trappings', id: 'boussole' }]]);
+  });
+  it('effet actif', () => {
+    const c = mk();
+    applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'pistage' }, bonus: 2 }], { ...ctx, label: 'Passe de la piste', source: { kind: 'sort', id: 'passe-de-la-piste' } });
+    expect(lignes(c, 'pistage')).toEqual([['Passe de la piste', 2, 'jet', { category: 'spells', id: 'passe-de-la-piste' }]]);
+  });
+  it('aura : au nom de son émetteur, ou de sa famille quand l’effet qui la projette n’a pas de source', () => {
+    const op = { op: 'skillDRBonus', skill: { id: 'calme' }, bonus: 1 } as const;
+    expect(lignes(mk({ auraMods: [{ op, src: { category: 'traits', id: 'perturbant' } }, { op }] }), 'calme')).toEqual([
+      ['Perturbant', 1, 'jet', { category: 'traits', id: 'perturbant' }],
+      ['Aura', 1, 'jet', undefined],
+    ]);
+  });
+  it('un bonus et un malus qui s’annulent restent deux lignes', () => {
+    const c = mk({ traits: [{ id: 'mauvais-oeil' }] });
+    applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'perception' }, bonus: -2 }], { ...ctx, label: 'Yeux de Volans', source: { kind: 'sort', id: 'yeux-de-volans' } });
+    expect(lignes(c, 'perception').map(([label, dr]) => [label, dr])).toEqual([[refLabel('traits', { id: 'mauvais-oeil' }, undefined, catalogueDuProcessus()), 2], ['Yeux de Volans', -2]]);
   });
 });
 

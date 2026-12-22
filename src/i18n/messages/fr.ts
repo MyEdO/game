@@ -2870,7 +2870,6 @@ export const fr = {
   'incantation.dr.mer': '{vent} en mer',
   'incantation.dr.vent': 'Vent : {vent}',
   'incantation.dr.saturation': 'Saturation : {palier}',
-  'incantation.dr.horsDeSonTerrain': 'Hors de son terrain',
   'incantation.dr.surReussite': '{ligne}, si le Test réussit',
   'incantation.ton.aVoixHaute': 'À voix haute',
   'incantation.ton.discretement': 'Discrètement',

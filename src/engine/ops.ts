@@ -130,6 +130,7 @@ import {
   poserLesSequelles,
   type SequelleNeuve,
 } from './trauma';
+import { traitPassiveMods } from './traits/dispatch';
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
 import {
@@ -195,6 +196,8 @@ import {
   type ConditionId,
   type ModLine,
   type LigneDeModificateur,
+  type LigneDeDR,
+  sommeDesModificateursDR,
   HitLocation,
   ItemInstance,
   WeaponEnchant,
@@ -476,33 +479,40 @@ function jetEspere(t: TermeDeJet): number {
  *  RÉUSSI (Discrétion de la Surprise, incantation, attaque, Test générique). Un bonus borné à un Domaine (`domaine`) ne vaut
  *  que pour le Test d'un sort de ce Domaine (`domaine` du Test). CRB 046 l.17 */
 export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return sommeDesModificateursDR(skillDRBonusLines(c, skill, domaine, cat));
+}
+
+/** Les lignes que somme `skillDRBonus`, une par passif ou effet qui donne le bonus, au nom de son porteur et liée à sa
+ *  fiche. LDB 10 l.19 ; CRB 046 l.17 */
+export function skillDRBonusLines(c: Combatant, skill: RefDesignee, domaine: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   const matches = (s?: RefDesignee, d?: string) => s != null && refCouvre(s, skill) && (d === undefined || d === domaine);
-  const domaineDe = (op: GameOp): string | undefined => ('domaine' in op ? op.domaine?.id : undefined);
-  let n = 0;
-  for (const t of c.traits ?? []) {
-    for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) {
-      if (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, domaineDe(op))) n += valeurSansTirage(op.bonus, c, cat);
-    }
-  }
-  // Séquelles (`c.traumas`) : leurs ops passives, `kind` = `passiveKind` de la fiche, sinon DÉRIVÉ par
-  // `traumaOpKind` — qui ne classe que maxWeaponHands/senseLoss/moveScale et rend `douleur` par défaut,
-  // donc annulable par Détermination/Insensible/prothèse. Les cicatrices sociales (LDB 18 l.61 et l.72)
-  // portent `passiveKind: "intrinseque"` : liste d'annulateurs VIDE, leur DR survit à la Détermination.
-  // Une séquelle à `skillDRBonus` SANS `passiveKind` tomberait, elle, en `douleur` (annulée par Insensible).
-  for (const m of traumaPassiveMods(c, cat)) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
-  // Auras — `aura.passive` projeté dans `auraMods` par `aurasDuCombat`. Sommé (le DR cumule),
-  // comme les passifs de trait.
-  for (const m of c.auraMods ?? []) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
-  // Effets ACTIFS temporisés (op `skillDRBonus` exécutée — chanson de marin « Jacques Bret », MDG 09 l.228).
-  for (const e of c.activeEffects ?? []) for (const b of e.drBonus ?? []) if ('skill' in b && matches(b.skill, b.domaine)) n += b.bonus;
-  // Objets POSSÉDÉS : leur `passive` skillDRBonus (Boussole : « Les Tests d'Orientation bénéficient de
-  // +1 DR avec l'aide d'une boussole », MDG 14 l.275) — NON gaté sur le port, comme `lockpicks`/`isRations`
-  // (l'outil se sort pour servir) ; les passifs de VALEUR d'objet (skillMod des Bésicles) restent, eux,
-  // gatés porté/tenu via `passiveMods`.
-  for (const it of c.items ?? []) {
-    for (const op of it.passive ?? []) if (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, domaineDe(op))) n += valeurSansTirage(op.bonus, c, cat);
-  }
-  return n;
+  const passifs: PassiveMod[] = [
+    ...traitPassiveMods(c.traits, cat),
+    // Séquelles (`c.traumas`) : leurs ops passives, `kind` = `passiveKind` de la fiche, sinon DÉRIVÉ par
+    // `traumaOpKind` — qui ne classe que maxWeaponHands/senseLoss/moveScale et rend `douleur` par défaut,
+    // donc annulable par Détermination/Insensible/prothèse. Les cicatrices sociales (LDB 18 l.61 et l.72)
+    // portent `passiveKind: "intrinseque"` : liste d'annulateurs VIDE, leur DR survit à la Détermination.
+    // Une séquelle à `skillDRBonus` SANS `passiveKind` tomberait, elle, en `douleur` (annulée par Insensible).
+    ...traumaPassiveMods(c, cat),
+    // Auras : `aura.passive` projeté par `aurasDuCombat`, cumulé comme les passifs de Trait. Un effet sans source
+    // émet la sienne sans `src` : elle se nomme par sa famille, comme dans `combatTestPenaltyParts`.
+    ...(c.auraMods ?? []).map((m): PassiveMod => (m.src ? m : { ...m, label: t('cond.natureAura') })),
+    // Objets POSSÉDÉS (Boussole, MDG 14 l.275) : NON gatés sur le port, comme `lockpicks`/`isRations` (l'outil se sort
+    // pour servir) ; les passifs de VALEUR d'objet (skillMod des Bésicles) sont gatés porté/tenu via `passiveMods`.
+    ...(c.items ?? []).flatMap((it) => (it.passive ?? []).map((op): PassiveMod => ({
+      op, label: it.label, ...(it.trappingId ? { src: { category: 'trappings', id: it.trappingId } } : {}),
+    }))),
+  ];
+  const desPassifs = passifs.flatMap((m) => {
+    if (m.op.op !== 'skillDRBonus' || !('skill' in m.op) || !matches(m.op.skill, 'domaine' in m.op ? m.op.domaine?.id : undefined)) return [];
+    const dr = valeurSansTirage(m.op.bonus, c, cat);
+    const { label, ref } = passivePartLine(m, dr, cat);
+    return dr ? [{ label, dr, famille: 'jet' as const, ref }] : [];
+  });
+  // Effets ACTIFS temporisés (op `skillDRBonus` exécutée, MDG 09 l.228).
+  const desEffets = (c.activeEffects ?? []).flatMap((e) => (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.bonus && matches(b.skill, b.domaine)
+    ? [{ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) }] : [])));
+  return [...desPassifs, ...desEffets];
 }
 
 /** Ops `offTerrainMod` PASSIVES du combattant (traits INHÉRENTS `c.traits`, lus PAR ID comme
@@ -544,10 +554,19 @@ export function offTerrainMoveCap(c: Combatant, cat: Catalogue = catalogueDuProc
 /** Malus de DR à TOUS les Tests hors de son terrain (op `offTerrainMod.testDR` — Créature marine :
  *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 16 l.17), gaté par `c.offTerrain`. Σ. Consommé
  *  aux épines de Test : attaque (`applyHit` via les sites `skillDRBonus` de combat.ts), Test générique
- *  (`rollFlowSpecs`), incantation (`magicTestSLBonus`). PUR. */
+ *  (`rollFlowSpecs`), incantation (`castTestTalentDR`). PUR. */
 export function offTerrainTestDR(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!c.offTerrain) return 0;
-  return offTerrainOps(c, cat).reduce((s, o) => s + (o.testDR ?? 0), 0);
+  return sommeDesModificateursDR(offTerrainTestDRLines(c, cat));
+}
+
+/** Les lignes que somme `offTerrainTestDR`, une par op, au nom du Trait qui la porte et liée à sa fiche. MDG 16 l.17 */
+export function offTerrainTestDRLines(c: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  if (!c.offTerrain) return [];
+  return traitPassiveMods(c.traits, cat).flatMap((m) => {
+    if (m.op.op !== 'offTerrainMod' || !m.op.testDR) return [];
+    const { label, ref } = passivePartLine(m, m.op.testDR, cat);
+    return [{ label, dr: m.op.testDR, famille: 'circonstance' as const, ref }];
+  });
 }
 
 /** Suffocation hors de son terrain (op `offTerrainMod.suffocates` — Créature marine : « doivent être

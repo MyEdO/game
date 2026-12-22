@@ -10,6 +10,9 @@ import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
+import { itemFromTrappingById } from '../engine/items';
+import { previewCast } from './combatFlow';
+import { actorIn } from './monde/combatants';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { applyOps } from '../engine/ops';
@@ -196,10 +199,27 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
       lignesDuTestDeMagie(c, 'incantation', part, { spell: SORT(sort), sea: TEMPETE, env: { ...ATTENUATION, saturationLevelId: 'basse' } })
         .map((l) => [l.label, l.dr, l.ref?.category, l.ref?.id]);
     const LIEU = [['Saturation : Basse', -1, 'arcanePhenomena', 'basse'], [expect.any(String), -2, 'arcanePhenomena', 'pierre-gardienne-attenuation']];
-    expect(lignes(ARME(), 'toujours', 'lumiere')).toEqual([['Armure', -PA, undefined, undefined], ['Vent : Hysh', -1, 'domains', 'lumiere'], ...LIEU]);
+    expect(lignes(ARME(), 'toujours', 'lumiere')).toEqual([['Armure', -PA, 'regles', 'repousser-les-vents'], ['Vent : Hysh', -1, 'domains', 'lumiere'], ...LIEU]);
     expect(lignes(NU(), 'toujours', 'cieux')).toEqual([['Azyr en mer', 1, 'domains', 'cieux'], ...LIEU]);
     expect(lignes(DICTION(), 'reussite', 'feu')).toEqual([['Diction instinctive', 2, 'talents', 'diction-instinctive']]);
     retablirLaPartie('magie-vdm-environnementale');
+  });
+
+  it('la fenêtre d’incantation d’un sorcier en armure, porteur d’un objet et sous une aura, donne trois lignes liées', () => {
+    const op = { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 } as const;
+    const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), passive: [op] };
+    const sorcier = mage({ talents: [], items: [...(mk('A').items ?? []), medaille] });
+    const allie = { ...mk('B'), pos: { x: 1, y: 0 } } as Combatant;
+    applyOps(allie, [{ op: 'aura', affects: 'allies', rangeChar: 'force-mentale', passive: [op] }],
+      { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Waaagh', source: { kind: 'sort', id: 'waaagh' } });
+    banc.setState({ scene: null, battle: { combatants: [sorcier, allie, mk('E', 'ennemi')], log: [], order: ['M', 'B', 'E'], turn: 0, round: 1 } } as never);
+    const lu = (id: string) => garanti(actorIn(banc.getState(), id), id, 'combattant');
+    const sort = garanti(findSpellById(SPELL_ID), SPELL_ID, 'sort');
+    expect(previewCast(lu('M'), sort, { ctx: { s: banc.getState(), target: lu('E') } }).modsDR?.map((l) => [l.label, l.dr, l.ref])).toEqual([
+      ['Armure', -PA, { category: 'regles', id: 'repousser-les-vents' }],
+      [`${garanti(findSpellById('waaagh'), 'waaagh', 'sort').label}, si le Test réussit`, 1, { category: 'spells', id: 'waaagh' }],
+      [`${medaille.label}, si le Test réussit`, 1, { category: 'trappings', id: 'medaille-magique' }],
+    ]);
   });
 
   it('+DR de Domaine pour la prochaine aventure (CRB 046 l.17) : l’Incantation et la Focalisation du seul Domaine visé', () => {

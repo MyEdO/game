@@ -107,7 +107,9 @@ export type RuleId =
   /** MSRC 7 l.109-111 */
   | 'reparer-des-bateaux'
   /** LDB 22 l.5 */
-  | 'evenements-d-intermede';
+  | 'evenements-d-intermede'
+  /** LDB 46 l.150-152 ; CRB 070 l.143 */
+  | 'repousser-les-vents';
 
 /**
  * Les règles CHIFFRÉES et les rangées que le moteur lit de leur fiche (`regles.json`, champ `rangees`) :
@@ -216,4 +218,5 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },
   'reparer-des-bateaux': { category: 'regles', id: 'reparer-des-bateaux' },
   'evenements-d-intermede': { category: 'regles', id: 'evenements-d-intermede' },
+  'repousser-les-vents': { category: 'regles', id: 'repousser-les-vents' },
 } satisfies Record<Exclude<RuleId, RegleChiffree>, RenvoiCodex | RenvoiCodexSansEspace>); // #2097
