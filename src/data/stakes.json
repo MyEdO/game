@@ -357,6 +357,23 @@
     }
   },
   {
+    "id": "maladie-epreuve-tiree",
+    "type": "stakes",
+    "label": "Accoutumance à la maladie",
+    "cascade": "nuit",
+    "template": "Every week a Character spends in Lustria, they should Test to avoid Thought Fog again, if they succeed they are not subject to it unless they spend time away from Lustria, and then return.",
+    "form": "verbatim",
+    "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.126"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
+      "type": "regle"
+    }
+  },
+  {
     "id": "maladie-fin-de-symptome",
     "type": "stakes",
     "label": "Fin de symptôme",

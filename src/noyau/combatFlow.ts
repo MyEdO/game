@@ -580,7 +580,16 @@ import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironment
 import { decayZones, discTiles, entreeDeZone, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
-import { expositionDue, applyContraction, symptomeALaCapacite, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
+import {
+  expositionDue,
+  applyContraction,
+  symptomeALaCapacite,
+  diseaseDefs,
+  epreuveDeContraction,
+  sujetDeContraction,
+  type EpreuveDeMaladie,
+  type PorteurDeMaladies,
+} from '../engine/disease';
 import {
   resolveCritique,
   jeuDeCritique,
@@ -8628,7 +8637,7 @@ export function castContextMods(
 export type ContractionEntry = 'infection' | 'contagion' | 'chirurgie';
 
 /** LDB 18 l.298 ; LDB 20 l.25, l.51, l.90 ; EDO App.2 l.228-230 */
-interface CombatEndDiseaseTest { entry: ContractionEntry; disease: string; difficulty: Difficulty; label: PlayerText; instant?: boolean }
+interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntry; disease: string; label: PlayerText; instant?: boolean }
 
 /**
  * DÉCIDE et CONSOMME les Tests de fin de combat DUS pour le porteur `c` retenu par `ouvrirLaFinDeRencontre`
@@ -8648,39 +8657,42 @@ function decideCombatEndHeroTests(
   if (c.tookCriticalThisFight && entreeOfferteDe('maladies', 'infection-mineure', cat)) {
     const dressed = c.woundDressed;
     if (!c.dead && !dressed && dm === 'full' && expositionDue(c, 'infection-mineure', jour, cat))
-      diseases.push({ entry: 'infection', disease: 'infection-mineure', difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
+      diseases.push({ entry: 'infection', disease: 'infection-mineure', sujet: sujetDeContraction('infection-mineure', cat), difficulty: 'tresFacile', label: stepPrecision(refLabel('maladies', { id: 'infection-mineure' }, undefined, cat), tr('step.blessureCritique')) });
   }
   c.tookCriticalThisFight = false; // consommé (idempotent)
   c.woundDressed = false;
   // Exposition aux Maladies (LDB 20 l.25/51 ; LDB 85 l.187/225) — SOURCE UNIQUE `diseaseExposure` (Infecté/
-  // Rongeur/Maladie/munition/Contagieux exposent via l'op `exposeDisease`). Difficulté = celle de la
-  // maladie (`def.contractDifficulty`), décalée des crans de l'exposition (Contagieux, EDO App.2
+  // Rongeur/Maladie/munition/Contagieux exposent via l'op `exposeDisease`). Épreuve = celle de la
+  // maladie (`epreuveDeContraction`), décalée des crans de l'exposition (Contagieux, EDO App.2
   // l.228-230 : « 2 niveaux plus difficile » → shift −2 ; « incubation “Instantanée” » → `instant`).
   // 'off' : aucune contraction.
-  if (!c.dead) diseases.push(...contagionsDues(c, c.diseaseExposure ?? [], jour, cat));
+  if (!c.dead) diseases.push(...contagionsDues(c, c.diseaseExposure ?? [], jour, battleRng(), cat));
   c.diseaseExposure = undefined;
   return { diseases, corruption: !c.dead && recoitLaCorruption(c, cat) ? worstCorruption : null };
 }
 
-/** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` : la
- *  difficulté de la maladie (`def.contractDifficulty`), décalée des crans de l'exposition. PUR. LDB 20 l.25/51 ;
- *  EDO App.2 l.228-230 ; CRB 039 l.29 */
-export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, cat: Catalogue = catalogueDuProcessus()): CombatEndDiseaseTest[] {
+/** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` :
+ *  l'épreuve de la maladie (`epreuveDeContraction`), sa Difficulté décalée des crans de l'exposition. LDB 20 l.25/51 ;
+ *  EDO App.2 l.228-230 ; CRB 039 l.29 ; Lustria 79 l.111-126 */
+export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, rng: RNG, cat: Catalogue): CombatEndDiseaseTest[] {
   if (regle('maladie-mode', cat) === 'off') return [];
   return expositions.flatMap((exp) => {
     const def = diseaseDefs(cat)[exp.disease];
-    return def && expositionDue(porteur, def.id, jour, cat) ? [{
+    if (!def || !expositionDue(porteur, def.id, jour, cat)) return [];
+    const { sujet, difficulty } = epreuveDeContraction(def.id, rng, cat);
+    return [{
       entry: 'contagion' as const,
       disease: def.id,
-      difficulty: easeDifficulty(def.contractDifficulty, exp.difficultyShift ?? 0),
+      sujet,
+      difficulty: easeDifficulty(difficulty, exp.difficultyShift ?? 0),
       label: stepPrecision(tr('step.contagion'), refLabel('maladies', { id: def.id }, undefined, cat)),
       ...(exp.instant ? { instant: true } : {}),
-    }] : [];
+    }];
   });
 }
 
 /** HORS COMBAT, les expositions des porteurs `ids` (`porteurParId` : héros, réserve, bête qui suit le groupe ; op
- *  `exposeDisease`) se résolvent tout de suite : une bande de Tests de Contraction par maladie et difficulté, même
+ *  `exposeDisease`) se résolvent tout de suite : une bande de Tests de Contraction par maladie et épreuve, même
  *  applier que le bilan de combat ; les marqueurs sont consommés. LDB 20 l.25/51 ; Lustria 87 l.51 */
 export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]): void {
   const exposes = ids.flatMap((id) => {
@@ -8690,8 +8702,8 @@ export function ouvrirLesContagions(get: Get, set: SetFn, ids: readonly string[]
   if (!exposes.length) return;
   const bandes = new Map<string, { test: CombatEndDiseaseTest; porteurs: Combatant[] }>();
   for (const h of exposes) {
-    for (const d of h.dead ? [] : contagionsDues(h, h.diseaseExposure ?? [], dayIndex(get().gameTime), get().catalogue)) {
-      const cle = `${d.disease}|${d.difficulty}|${d.instant ? 'instant' : ''}`;
+    for (const d of h.dead ? [] : contagionsDues(h, h.diseaseExposure ?? [], dayIndex(get().gameTime), battleRng(), get().catalogue)) {
+      const cle = `${d.disease}|${JSON.stringify(d.sujet)}|${d.difficulty}|${d.instant ? 'instant' : ''}`;
       const bande = bandes.get(cle) ?? { test: d, porteurs: [] };
       bande.porteurs.push(h);
       bandes.set(cle, bande);
@@ -8810,7 +8822,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       const step = monoStep({
         id: `maladieDeFinDeCombat-${c.id}-${d.entry}-${d.disease}`, kind: 'maladieDeFinDeCombat', actor: c, icon: 'medical/infection',
         difficulty: d.difficulty,
-        ligne: { ...ligneDeContraction(c, d.disease, get().catalogue), combat: { kind: 'test' } },
+        ligne: { ...ligneDeContraction(c, d.disease, get().catalogue, d.sujet), combat: { kind: 'test' } },
         label: d.label, meta: { entry: d.entry, disease: d.disease, ...(d.instant ? { instant: true } : {}) },
         stake: combatStakeRef('combat-fin-maladie', { entryId: d.disease }, get().catalogue),
         menace: 'maladie', // Test de Contraction = « résister à la Maladie » (Résistance (Menace), LDB 10)
@@ -8907,20 +8919,20 @@ export function faitsPrevusDeLaRangee(s: JeuAvecCatalogue, band: CascadeStep, ro
 
 /** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.184 */
 export function openContractionCascade(get: Get, set: SetFn, patient: Combatant, disease: string, difficulty: Difficulty, title: string): void {
-  ouvrirLaBandeDeContraction(get, set, [patient], { entry: 'chirurgie', disease, difficulty }, title);
+  ouvrirLaBandeDeContraction(get, set, [patient], { entry: 'chirurgie', disease, sujet: sujetDeContraction(disease, get().catalogue), difficulty }, title);
 }
 
 /** Ouvre HORS COMBAT une bande de Tests de Contraction de `disease` pour `porteurs` (applier `maladieDeFinDeCombat`). */
 function ouvrirLaBandeDeContraction(
-  get: Get, set: SetFn, porteurs: readonly Combatant[], test: Pick<CombatEndDiseaseTest, 'entry' | 'disease' | 'difficulty' | 'instant'>, title: string,
+  get: Get, set: SetFn, porteurs: readonly Combatant[], test: Pick<CombatEndDiseaseTest, 'entry' | 'disease' | 'sujet' | 'difficulty' | 'instant'>, title: string,
 ): void {
-  const { entry, disease, difficulty, instant } = test;
+  const { entry, disease, sujet, difficulty, instant } = test;
   openBand(get, set, {
     id: `infection-${porteurs.map((p) => p.id).join('-')}-${entry}-${disease}`, kind: 'maladieDeFinDeCombat', icon: 'medical/infection',
     label: dataLabel(title), menace: 'maladie', meta: { entry, disease, ...(instant ? { instant: true } : {}) },
     stake: combatStakeRef('combat-fin-maladie', { entryId: disease }, get().catalogue),
     difficulty,
-    porteurs: porteurs.map((p) => ({ actor: p, ligne: ligneDeContraction(p, disease, get().catalogue), menace: 'maladie' })),
+    porteurs: porteurs.map((p) => ({ actor: p, ligne: ligneDeContraction(p, disease, get().catalogue, sujet), menace: 'maladie' })),
     title, purpose: 'test',
   });
 }

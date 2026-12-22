@@ -1,5 +1,5 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { expositionDue, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
+import { difficulteDeContraction, expositionDue, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
@@ -214,7 +214,7 @@ function preparerLePasDExposition(
       if (bilan.nombre > 0) tests.push({
         porteurId,
         diseaseName: maladieId,
-        difficulty: entreeDe('maladies', maladieId, catalogue)?.contractDifficulty ?? 'accessible',
+        difficulty: difficulteDeContraction(maladieId, catalogue),
         nombre: bilan.nombre,
         jour,
       });

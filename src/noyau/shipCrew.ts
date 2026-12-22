@@ -71,6 +71,7 @@ import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
+import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
@@ -230,9 +231,9 @@ export interface PorteurABord {
   porteur: PorteurDeMaladies;
   /** Sa rangée de Test de Résistance. */
   rangee: BandPorteur;
-  /** Sa rangée de Test de Contraction contre `diseaseId`, taguée de la menace `maladie` : celle du PJ porte en lignes
+  /** Sa rangée de Test de Contraction contre `diseaseId` (au `sujet` tiré, sinon celui qu'elle déclare), taguée de la menace `maladie` : celle du PJ porte en lignes
    *  nommées sur la cible les bonus d'effet scopés à cette maladie (`diseaseTestModLines`). LDB 10 l.1016-1020 ; LDB 20 l.25 */
-  contraction: (diseaseId: string) => BandPorteur;
+  contraction: (diseaseId: string, sujet?: SujetContextualise) => BandPorteur;
   /** Écrit l'état muté de `porteur` dans le jeu. */
   ecrire: () => void;
 }
@@ -263,7 +264,7 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat, sujet) }),
   ecrire,
 });
 

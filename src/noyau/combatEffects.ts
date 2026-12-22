@@ -1406,13 +1406,13 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
 /** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.161 */
 function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositions: readonly DiseaseExposure[]): void {
   const cat = get().catalogue;
-  for (const d of contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), cat)) {
+  for (const d of contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), battleRng(), cat)) {
     openBand(get, set, {
       id: `${MALADIE_DE_L_EQUIPAGE}-${d.disease}`, kind: MALADIE_DE_L_EQUIPAGE, icon: 'medical/infection',
       label: d.label, menace: 'maladie', meta: { disease: d.disease, ...(d.instant ? { instant: true } : {}) },
       stake: combatStakeRef('combat-fin-maladie', { entryId: d.disease }, cat),
       difficulty: d.difficulty,
-      porteurs: [equipage.contraction(d.disease)],
+      porteurs: [equipage.contraction(d.disease, d.sujet)],
       title: d.label, purpose: 'test',
     });
   }

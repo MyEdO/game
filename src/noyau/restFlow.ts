@@ -58,6 +58,7 @@ import {
   protegerDeLaMaladie,
   compterLaPerteLocalisee,
   differerLeTestDeFin,
+  difficulteDeContraction,
   localiserLaMaladie,
   tirageDeDureeDeLInfection,
   infectionsActives,
@@ -499,7 +500,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
   if (!dz) return { applique };
   const suivant: DeferredUpkeepTest[] = [];
-  differerLeTestDeFin(hero, dz, differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat), cat);
+  differerLeTestDeFin(hero, dz, battleRng(), differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat), cat);
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
@@ -516,7 +517,7 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'plaie-ouverte': 'medical/infection', 'infection-plaie': 'medical/infection',
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-perte-localisee': 'medical/infection',
   'localisation-de-maladie': 'medical/infection', 'maladie-persistance': 'medical/infection',
-  'maladie-fin-de-duree': 'medical/infection', 'maladie-fin-de-symptome': 'medical/infection', 'protection-du-soignant': 'medical/infection',
+  'maladie-fin-de-duree': 'medical/infection', 'maladie-epreuve-tiree': 'medical/infection', 'maladie-fin-de-symptome': 'medical/infection', 'protection-du-soignant': 'medical/infection',
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
@@ -1091,7 +1092,7 @@ export function contagionsDesCouchages(
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
   return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && expositionDue(h, maladie, jour, cat)
-    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: entreeDe('maladies', maladie, cat)?.contractDifficulty ?? 'accessible', nombre: 1, jour }]
+    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, cat), nombre: 1, jour }]
     : []));
 }
 
@@ -1319,7 +1320,7 @@ export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
   'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
-  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
+  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1507,6 +1508,7 @@ export const TABLES = {
     },
     'maladie-persistance': appliquerLaFinDeDuree,
     'maladie-fin-de-duree': appliquerLaFinDeDuree,
+    'maladie-epreuve-tiree': appliquerLaFinDeDuree,
     // LDB 09 l.265 ; CRB 039 l.201
     'protection-du-soignant': bandeDeNuit((get, set, _band, row, hero) => {
       if (!row.result!.success) return {};

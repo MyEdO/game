@@ -210,8 +210,9 @@ const NOMMES = [
   'fortune|fate|determination|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
-  // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.127-129 ; CRB 039 l.29
-  'immunite|testQuotidienAvecAvantage',
+  // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.127-129 ; CRB 039 l.29 ;
+  // Lustria 79 l.126
+  'immunite|accoutumance|testQuotidienAvecAvantage',
   'floor|ceil',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',

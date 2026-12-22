@@ -220,10 +220,10 @@ import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
   expositionDue,
-  marquerLaSurvie,
   diseaseDefs,
   diseaseHasCapability,
   maladieDeclaree,
+  difficulteDeContraction,
 } from '../engine/disease';
 import {
   DIFFICULTE_PAR_DEFAUT,
@@ -1852,7 +1852,7 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
     const bande = buildBand(get, {
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
       stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
-      difficulty: garanti(maladies[diseaseId], diseaseId, 'maladie').contractDifficulty,
+      difficulty: difficulteDeContraction(diseaseId, catalogue),
       porteurs: aBord.filter(({ porteur }) => expositionDue(porteur, diseaseId, dayIndex(get().gameTime), catalogue)).map((p) => p.contraction(diseaseId)),
     });
     return bande ? [bande] : [];
@@ -1883,7 +1883,7 @@ function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[
   const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => buildBand(get, {
     id, kind: 'mer-mal-de-mer', label,
     stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
-    difficulty: garanti(diseaseDefs(catalogue)[diseaseId], diseaseId, 'maladie').contractDifficulty,
+    difficulty: difficulteDeContraction(diseaseId, catalogue),
     meta: { diseaseId },
     porteurs: party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue))
       .map((h) => ({ actor: h, ligne: ligneDeContraction(h, diseaseId, catalogue), menace: 'maladie' })),
@@ -3308,8 +3308,7 @@ export const TABLES = {
       }
       return { applique: lignes };
     },
-    /** Mal de mer (MDG 14 l.217-220) : échec → la maladie de la bande (`meta.diseaseId`) est contractée ; réussite →
-     *  l'immunité qu'elle pose, s'il y en a une (le premier voyage est fait). */
+    /** Mal de mer : le Test de Contraction de la maladie de la bande (`meta.diseaseId`). MDG 14 l.217-220 */
     'mer-mal-de-mer': (get, set, step) => {
       const lignes: EntreeDuJournal[] = [];
       const { catalogue } = get();
@@ -3319,8 +3318,7 @@ export const TABLES = {
       for (const row of step.participants ?? []) {
         const hero = porteurParId(get(), row.id);
         if (!hero || !row.result) continue;
-        if (row.result.success) marquerLaSurvie(hero, diseaseId, catalogue);
-        else lignes.push(...applyContraction(hero, diseaseId, false, battleRng(), dayIndex(get().gameTime), undefined, catalogue));
+        lignes.push(...applyContraction(hero, diseaseId, row.result.success, battleRng(), dayIndex(get().gameTime), undefined, catalogue));
       }
       touchParty(get, set);
       return { applique: lignes };

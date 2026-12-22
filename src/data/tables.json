@@ -11411,7 +11411,14 @@
             }
           ]
         },
-        "ops": [],
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "brouillard-des-pensees"
+            }
+          }
+        ],
         "consequence": {
           "kind": "test",
           "test": {
