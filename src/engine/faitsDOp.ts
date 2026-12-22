@@ -143,15 +143,19 @@ export const estOpDeLEntreprise = (o: GameOp): o is OpDeLEntreprise => (OPS_DE_L
 const OPS_DE_LA_JUSTICE = ['delit', 'delitSolde', 'horsLaLoi', 'emprisonner', 'liberer', 'mandat'] as const satisfies readonly GameOp['op'][];
 export type OpDeLaJustice = Extract<GameOp, { op: (typeof OPS_DE_LA_JUSTICE)[number] }>;
 export const estOpDeLaJustice = (o: GameOp): o is OpDeLaJustice => (OPS_DE_LA_JUSTICE as readonly string[]).includes(o.op);
+/** L'op de la PISTE : la chasse de la compagnie de chaque héros visé avance d'un pas (`noyau/chasse.ts`) ; inerte dans `applyOps`. */
+export const estOpDePiste = (o: GameOp): o is Extract<GameOp, { op: 'pister' }> => o.op === 'pister';
+/** L'op de la LEVÉE : des compagnies d'une faction, levées par le tour de campagne (`noyau/tourDeCampagne.ts`) ; inerte dans `applyOps`. */
+export const estOpDeLevee = (o: GameOp): o is Extract<GameOp, { op: 'leverDesCompagnies' }> => o.op === 'leverDesCompagnies';
 /** L'op de la RANGÉE LUE : une rangée de table lue par une valeur, jouée pour chaque héros visé ; inerte dans `applyOps`. */
 export const estOpDeRangeeDeTable = (o: GameOp): o is Extract<GameOp, { op: 'rangeeDeTable' }> => o.op === 'rangeeDeTable';
 /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
 const OPS_DU_TRAJET_DES_HEROS = ['testDExposition'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède, de la bête, des PX, du trajet, de l'Entreprise, de la justice et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
+ *  de l'intermède, de la bête, des PX, du trajet, de l'Entreprise, de la justice, de la piste et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
  *  `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
@@ -169,11 +173,11 @@ export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 /** L'op `o` est-elle une op du trajet terrestre en cours ? Seul prédicat de la famille. */
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
- *  le déplacement, le marché, le paiement en objets, l’apport de fret, l’échange de ravitaillement et les ops des lieux au
+ *  le déplacement, la levée, le marché, le paiement en objets, l’apport de fret, l’échange de ravitaillement et les ops des lieux au
  *  lieu du groupe, le dieu tiré, le tirage commun, la dépense
  *  d’Activités du groupe et celles du trajet ;
  *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'leverDesCompagnies', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */

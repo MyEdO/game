@@ -756,6 +756,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'horsLaLoi': return t('codex.op.horsLaLoi');
     case 'liberer': return t(o.auTerme ? 'codex.op.liberer.auTerme' : 'codex.op.liberer');
     case 'mandat': return t(o.mort ? 'codex.op.mandat.mortOuVif' : 'codex.op.mandat', { vivant: humanizeFormula(o.vivant.brass, cat), mort: o.mort ? humanizeFormula(o.mort.brass, cat) : '' });
+    case 'pister': return t('codex.op.pister');
+    case 'leverDesCompagnies': return t(o.countPerSL ? 'codex.op.leverDesCompagnies.parDR' : 'codex.op.leverDesCompagnies', { n: o.count, faction: refLabel('factions', o.faction, undefined, cat) });
     case 'rangeeDeTable': return t('codex.op.rangeeDeTable', { valeur: o.valeur, table: refLabel('effectTables', o.table, undefined, cat) });
     case 'emprisonner': return t(`codex.op.emprisonner.${o.geole}`) + (o.terme === undefined ? '' : 'jours' in o.terme
       ? t('codex.op.emprisonner.jours', { jours: humanizeFormula(o.terme.jours, cat), ops: o.terme.puis.map((op) => humanizeOp(op, cat)).join(' ; ') })

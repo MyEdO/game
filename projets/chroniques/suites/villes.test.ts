@@ -37,10 +37,10 @@ const releve = (s: Jeu) => new Map(s.compagnies.filter((c) => c.pilotage).flatMa
 }] as const)));
 
 describe('les villes de Chroniques et leurs établissements', () => {
-  it('un lieu de taille 2 ou plus résout auberge et taverne, la taverne ouvrant la tavernière ; une ville de taille 3 ou plus, aussi le forgeron et le poste du Guet ; Altdorf, sa prison', () => {
+  it('un lieu de taille 2 ou plus résout auberge et taverne, la taverne ouvrant la tavernière ; une ville de taille 3 ou plus, aussi le forgeron, le poste du Guet et le tableau d’annonces ; Altdorf, sa prison', () => {
     const carte = o.partie.etat().worldMap!;
     const cat = o.partie.etat().catalogue;
-    const attendu = (taille: number | undefined) => [...((taille ?? 0) >= 2 ? ['auberge', 'taverne'] : []), ...((taille ?? 0) >= 3 ? ['forgeron', 'poste-du-guet'] : [])];
+    const attendu = (taille: number | undefined) => [...((taille ?? 0) >= 2 ? ['auberge', 'taverne'] : []), ...((taille ?? 0) >= 3 ? ['forgeron', 'poste-du-guet', 'tableau-d-annonces'] : [])];
     expect(carte.places.map((p) => [p.id, placeServices(p, undefined, cat).map((s) => s.kind)]))
       .toEqual(carte.places.map((p) => [p.id, [...attendu(p.taille), ...(p.id === 'altdorf' ? ['prison'] : [])]]));
     const taverne = placeServices(carte.places.find((p) => p.taille === 2)!, undefined, cat).find((s) => s.kind === 'taverne');

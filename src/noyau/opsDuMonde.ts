@@ -30,6 +30,8 @@ import {
   estOpDesLieux,
   estOpDeTirageCommun,
   estOpDeLaJustice,
+  estOpDePiste,
+  estOpDeLevee,
   estOpDeRangeeDeTable,
   resolveFormula,
   type DemandeDe,
@@ -57,10 +59,10 @@ import { acquitterLeQuota, adherer } from './adhesions';
 import { etablissementDe } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
-import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
+import { applyEffects, cloturer, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { valeurSansTirage, type Referent } from '../engine/formule';
+import { slBonus, valeurSansTirage, type Referent } from '../engine/formule';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
@@ -82,6 +84,7 @@ import { rabaisserLaFaveur } from './favorFlow';
 import { refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { avancerLaPiste } from './chasse';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep } from './rollSeam';
 import { pushStep } from './cascade';
@@ -288,6 +291,15 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));
+  if (estOpDePiste(o)) {
+    for (const id of ctx.heros()) avancerLaPiste(get, set, id);
+    return [];
+  }
+  if (estOpDeLevee(o)) {
+    const lieu = lieuDuHeros(get(), garanti(ctx.heros()[0], o.op, 'héros de la levée'))?.lieu;
+    if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countPerSL), entour: lieu }]);
+    return [];
+  }
   if (estOpDeRangeeDeTable(o)) {
     const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
     return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');

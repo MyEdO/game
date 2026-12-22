@@ -17604,6 +17604,313 @@
     ]
   },
   {
+    "id": "mandat-du-tribunal",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Un mandat du tribunal",
+    "maison": "Les conditions de la récompense, tirées au D10 du livre ; les deux dernières rangées, un chef de hors-la-loi et un roi des bandits, demandent une bande, et le tirage se fait au D8. Le délit d’un recherché à interroger, ou pris pour l’exemple, que le livre ne classe pas, est Modéré, celui que sa prime de cinq couronnes paie ailleurs (MyEdO/game#7467).",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 109,
+      "note": "DSLF 104 l.67-90"
+    },
+    "die": {
+      "n": 1,
+      "sides": 8
+    },
+    "entries": [
+      {
+        "id": "mandat-interroge",
+        "min": 1,
+        "max": 1,
+        "label": "À interroger",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "modere"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 1200
+            }
+          }
+        ]
+      },
+      {
+        "id": "mandat-pour-l-exemple",
+        "min": 2,
+        "max": 2,
+        "label": "Pour l’exemple",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "modere"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 1200
+            },
+            "mort": {
+              "brass": 1200
+            }
+          }
+        ]
+      },
+      {
+        "id": "mandat-juge-pour-un-delit-modere",
+        "min": 3,
+        "max": 3,
+        "label": "Fuit la justice, délit Modéré",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "modere"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 1200
+            }
+          }
+        ]
+      },
+      {
+        "id": "mandat-juge-pour-un-delit-grave",
+        "min": 4,
+        "max": 4,
+        "label": "Fuit la justice, délit Grave",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "grave"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 1920
+            }
+          }
+        ]
+      },
+      {
+        "id": "mandat-juge-pour-un-delit-odieux",
+        "min": 5,
+        "max": 5,
+        "label": "Fuit la justice, délit Odieux",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "odieux"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 2400
+            }
+          }
+        ]
+      },
+      {
+        "id": "mandat-evade-pour-un-delit-modere",
+        "min": 6,
+        "max": 6,
+        "label": "Évadé, délit Modéré",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "modere"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 1920
+            },
+            "mort": {
+              "brass": 1920
+            }
+          }
+        ]
+      },
+      {
+        "id": "mandat-evade-pour-un-delit-grave",
+        "min": 7,
+        "max": 7,
+        "label": "Évadé, délit Grave",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "grave"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 2400
+            },
+            "mort": {
+              "brass": 2400
+            }
+          }
+        ]
+      },
+      {
+        "id": "mandat-evade-pour-un-delit-odieux",
+        "min": 8,
+        "max": 8,
+        "label": "Évadé, délit Odieux",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "odieux"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 3600
+            },
+            "mort": {
+              "brass": 3600
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "piste-d-un-recherche",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "La piste d’un recherché",
+    "maison": "Le livre nomme le Ragot, puis le Pistage, sans Difficulté ni nombre de Tests. Un acte se joue par tour de campagne, au nom de la compagnie. Le renseignement se prend au lieu du mandat : Ragot Intermédiaire (+0) à DR +2, que l’argent rend plus sûr ; délier les langues coûte 2D10 sous, le pot-de-vin d’un habitant de Bronze 1, à chaque renseignement, sans tirer l’intégrité de l’informateur. La cachette se trouve par un Test de Pistage Intermédiaire (+0), ou de Perception Très difficile (−30) ; rien ne s’y oppose, la cible n’ayant pas couvert ses traces (MyEdO/game#7467).",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 l.7-13 ; DSLF 096 l.9 ; LDB 09 l.411"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "se-renseigner",
+        "min": 1,
+        "max": 1,
+        "label": "Se renseigner",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Délier les langues à prix d’argent ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "ragot"
+              },
+              "difficulty": "intermediaire",
+              "requireSL": 2,
+              "bonusSL": 2
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "pister"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          },
+          "non": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "ragot"
+              },
+              "difficulty": "intermediaire",
+              "requireSL": 2
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "pister"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        }
+      },
+      {
+        "id": "suivre-la-piste",
+        "min": 2,
+        "max": null,
+        "label": "Suivre la piste",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "pistage"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "tresDifficile"
+              }
+            ],
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "pister"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "meurtre-d-un-recherche",
     "type": "tables",
     "kind": "parValeur",

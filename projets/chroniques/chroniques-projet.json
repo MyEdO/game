@@ -43440,6 +43440,13 @@
       "label": "Poste du Guet"
      },
      {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
+     },
+     {
       "id": "donjon-mundsen",
       "kind": {
        "id": "prison"
@@ -43451,7 +43458,8 @@
      "service-imperial-des-patrouilleurs-routiers",
      "patrouille-fluviale-imperiale",
      "repurgateurs",
-     "main-pourpre"
+     "main-pourpre",
+     "chasseurs-de-primes"
     ],
     "compagnies": [
      {
@@ -43502,6 +43510,13 @@
       "faction": {
        "id": "main-pourpre"
       }
+     },
+     {
+      "label": "Chasseurs de primes d'Altdorf",
+      "profil": "chasseurs-de-primes",
+      "faction": {
+       "id": "chasseurs-de-primes"
+      }
      }
     ],
     "presenceDuGuet": 1
@@ -43542,6 +43557,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43582,6 +43604,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43622,6 +43651,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43698,6 +43734,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43738,6 +43781,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43790,6 +43840,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43842,6 +43899,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43894,6 +43958,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43946,6 +44017,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43986,6 +44064,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -44026,6 +44111,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -44066,6 +44158,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44118,6 +44217,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44170,6 +44276,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44222,6 +44335,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44290,10 +44410,18 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
-     "patrouille-fluviale-imperiale"
+     "patrouille-fluviale-imperiale",
+     "chasseurs-de-primes"
     ],
     "compagnies": [
      {
@@ -44342,6 +44470,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -45539,6 +45674,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -45699,6 +45841,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -45739,6 +45888,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0

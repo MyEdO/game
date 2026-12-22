@@ -14,6 +14,7 @@ import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { formatMoney, fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { compagnieDeLaPlace, compagnieParId, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { etablissementDuLieu } from './justiceFlow';
@@ -62,12 +63,19 @@ export function chasseEncore(s: EtatDesMandats, o: Objective): boolean {
   return !estUneChasse(o) || (vise !== undefined && !vise.cible.dead);
 }
 
-/** Les lieux où se tient, ou vers lesquels marche, la cible de l'objectif `o` ; `undefined` sans mandat. Lus par la conduite
- *  de l'IA (`ordreDeLIA`). */
+/** Le lieu où la chasse `c` se joue ce tour : celui où se tient sa cible ; cachée (`Compagnie.cachee`), celui du mandat tant
+ *  que le chasseur n'en a pas la piste (`Objective.mandat.piste`) ; `undefined` en route. DSLF 104 l.7-13 */
+export function lieuDeLaTraque(s: Pick<Jeu, 'compagnies'>, { objectif: { mandat }, vise }: Chasse): IdDeLieu | undefined {
+  const sienne = compagnieParId(s, vise.compagnie);
+  return sienne?.cachee && !mandat.piste ? mandat.lieu : sienne?.position?.lieu;
+}
+
+/** Les lieux où se joue la chasse de l'objectif `o` (`lieuDeLaTraque`), et celui vers lequel marche sa cible ; `undefined`
+ *  sans mandat. Lus par la conduite de l'IA (`ordreDeLIA`). */
 export function lieuxDeLaCible(s: EtatDesMandats & Pick<Jeu, 'tourDeCampagne'>, o: Objective): IdDeLieu[] | undefined {
   if (!estUneChasse(o)) return undefined;
-  const compagnie = mandatVise(s, o)?.compagnie;
-  return compagnie === undefined ? [] : [compagnieParId(s, compagnie)?.position?.lieu, s.tourDeCampagne?.trajets[compagnie]?.vers.lieu].filter((l) => l !== undefined);
+  const vise = mandatVise(s, o);
+  return vise === undefined ? [] : [lieuDeLaTraque(s, { objectif: o, vise }), s.tourDeCampagne?.trajets[vise.compagnie]?.vers.lieu].filter((l) => l !== undefined);
 }
 
 /** Les compagnies que la compagnie `compagnie` tient à combattre : celles d'une cible qui a refusé de se rendre à elle
@@ -80,14 +88,17 @@ export const lieuxDesMandats = (s: EtatDesMandats & Pick<Jeu, 'worldMap'> & Part
   [...new Set(mandatsOuverts(s).map(({ mandat }) => mandat.lieu))].filter((l) => etablissementDuLieu(s, l, (sorte) => sorte.affiche === true) !== undefined);
 
 /** L'offre du mandat `m` : un contrat qui pose l'objectif de la chasse, sa prime vivant au solde. Sa mise à prix se lit au
- *  récit, avec le lieu où sa cible fut vue. DSLF 102 l.9 ; MyEdO/game#7467 */
+ *  récit, avec la compagnie de sa cible et le lieu où elle fut vue, sauf si elle se cache (`Compagnie.cachee`).
+ *  DSLF 102 l.9 ; MyEdO/game#7467 */
 function offreDuMandat(s: EtatDesMandats & Pick<Jeu, 'worldMap'>, { cible, compagnie, mandat }: MandatDuMonde): OffreDEtablissement {
   const id = `mandat-${mandat.lieu}-${cible.id}`;
-  const titre = t('mandat.prime', { nom: nomDe(cible) });
+  const nom = nomDe(cible);
+  const titre = t('mandat.prime', { nom });
   const [vivant, mort] = [mandat.vivant, mandat.mort ?? 0].map((prime) => formatMoney(fromBrass(prime)));
-  const vu = compagnieParId(s, compagnie)?.position?.lieu;
+  const { cachee, position } = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie du recherché');
+  const vu = cachee ? undefined : position?.lieu;
   const desc = t('mandat.recit', {
-    nom: nomDe(cible), compagnie: designeLaCompagnie(s, compagnie).nom, lieu: designeLeLieu(s.worldMap, mandat.lieu).nom,
+    qui: cachee ? nom : t('mandat.deLaCompagnie', { nom, compagnie: designeLaCompagnie(s, compagnie).nom }), lieu: designeLeLieu(s.worldMap, mandat.lieu).nom,
     motif: mandat.gravite ? t('mandat.motif.delit', { gravite: libelleDeValeur(graviteSchema, mandat.gravite).toLowerCase() }) : t('mandat.motif.poseur'),
     prime: mandat.mort === undefined ? t('mandat.prime.vivant', { montant: vivant }) : t('mandat.prime.mortOuVif', { montant: vivant, mort }),
   }) + (vu === undefined ? '' : t('mandat.vu', { lieu: designeLeLieu(s.worldMap, vu).nom }));

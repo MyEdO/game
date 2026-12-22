@@ -35,7 +35,7 @@
 
 **Source :** DSLF 097 l.3-17
 
-*Deft Steps, Light Fingers* (DSLF) est un livre VO, autorisé comme source d'un système absent de la VF ; ses citations restent en anglais, sans traduction. La section ouvre au folio 99, dans le chapitre *Laws, Outlaws, and Bounty Hunters* (folio 90, DSLF 081 l.3).
+*Deft Steps, Light Fingers* (DSLF) est un livre VO, autorisé comme source d'un système absent de la VF ; ses citations restent en anglais, sans traduction. La section ouvre au folio 99, dans le chapitre *Laws, Outlaws, and Bounty Hunters* (folio 90, DSLF 082 l.3).
 
 **Qui est hors-la-loi.** Fuir une accusation ou s'échapper après une condamnation suffit ; impôts et dettes impayés aussi (DSLF 097 l.5) :
 

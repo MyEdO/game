@@ -41807,7 +41807,54 @@
       "kind": {
        "id": "administration"
       },
-      "label": "L’Hôtel de Ville"
+      "label": "L’Hôtel de Ville",
+      "offres": [
+       {
+        "id": "trainer-au-tribunal",
+        "label": "Traîner au tribunal en quête de mandats",
+        "temps": {
+         "minutes": 480
+        },
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "ragot"
+          },
+          "difficulty": "intermediaire",
+          "label": "Traîner au tribunal",
+          "stake": {
+           "authored": "Apprendre d’un clerc ou d’un huissier qui la justice recherche ; raté, la journée est perdue."
+          }
+         },
+         "reussite": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "leverDesCompagnies",
+             "faction": {
+              "id": "recherches"
+             },
+             "count": 1,
+             "countPerSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+             }
+            }
+           ]
+          }
+         },
+         "echec": {
+          "kind": "sequence",
+          "etapes": []
+         }
+        }
+       }
+      ]
      },
      {
       "id": "sprichstumpf",

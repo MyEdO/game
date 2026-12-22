@@ -8,7 +8,7 @@
  * n'attend. Une marche dans une même ville à plan se fait à l'ordre, sans prendre le tour (`marcheSurLeChamp`,
  * MyEdO/game#7024). Une partie neuve pose les compagnies de départ de sa
  * carte (`poserLesCompagniesDeDepart`, plan § 3.12) ; la clôture d'un tour lève les compagnies échues de chaque faction
- * (`leverLesCompagnies`, MyEdO/game#5959). Un seul écrivain de la position : l'op `deplacerCompagnie`.
+ * (`leverDesCompagnies`, MyEdO/game#5959). Un seul écrivain de la position : l'op `deplacerCompagnie`.
  */
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
@@ -116,18 +116,19 @@ import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
 import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
-import { delitsDe, impunite, lieuxAPatrouiller, jouerLeGesteDeJustice, jugerLeTour } from './justiceDuTour';
-import { reprendreLesDetenus } from './justiceFlow';
+import { delitsDe, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
+import { appliquerLesOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
+import { reprendreLesDetenus, tableauLePlusProche } from './justiceFlow';
 import { chasserLeTour, jugerLaChasse, remplirAuCombat } from './chasse';
 import { chassesDe, compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts } from './mandats';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
-import { WORLD_STEP_OWNER } from './pendings';
+import { WORLD_STEP_OWNER, type Cloture, type Suite } from './pendings';
 import { listeEt, t } from '../i18n';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { fluxDerive, makeRNG } from '../engine/dice';
+import { fluxDerive, makeRNG, tirerUn } from '../engine/dice';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
@@ -184,8 +185,8 @@ export interface TourDeCampagne {
 
 /** La levée d'une faction : le profil (`profil`) et le libellé (`label`) de la compagnie qu'elle lève, son rythme, en jours ou
  *  en semaines du calendrier (`rythme`, `DureeEnJours`), et le plafond des compagnies de la faction (`plafond`) ; `puis`, les ops jouées sur son premier
- *  membre. MyEdO/game#5959 ; MyEdO/game#7467 */
-export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number; puis?: readonly GameOp[] }
+ *  membre ; `cachee`, elle se cache (`Compagnie.cachee`), là où le sort la pose. MyEdO/game#5959 ; MyEdO/game#7467 */
+export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number; puis?: readonly GameOp[]; cachee?: true }
 
 /** La réponse à un grief : le profil (`profil`) et le libellé (`label`) de la compagnie que lève sa puissance lésée.
  *  MyEdO/game#6501 */
@@ -662,7 +663,7 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
 }
 
 /** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : sans `ordres`, hors carte ou sans membre
- *  debout (`aUnMembreDebout`), tenir, sans motif ; retenue au travail (`retenueAuTravail`) sans être vaincue,
+ *  debout (`aUnMembreDebout`), ou cachée (`Compagnie.cachee`), tenir, sans motif ; retenue au travail (`retenueAuTravail`) sans être vaincue,
  *  travailler, sans motif ; sinon chaque lieu candidat d'un but (`CANDIDATS`) atteint par les routes ouvertes (`distancesDepuis`) vaut
  *  `poids × valeur ÷ (1 + km ÷ portee)`, sa valeur celle du but à ce lieu (`VALEURS`), et la plus grande utilité
  *  positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
@@ -693,7 +694,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
   const ordres = profil?.ordres;
   const depart = c?.position?.lieu;
-  if (depart === undefined || !aUnMembreDebout(s, id)) return { ordre: TENIR };
+  if (depart === undefined || c!.cachee || !aUnMembreDebout(s, id)) return { ordre: TENIR };
   /** Travailler, si l'ordre est recevable (`refusDOrdonner`) ; sinon tenir. */
   const auTravail = (motif?: MotifDeLIA): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } =>
     ({ ordre: refusDOrdonner(s, id, TRAVAILLER) === null ? TRAVAILLER : TENIR, ...(motif ? { motif } : {}) });
@@ -1460,15 +1461,15 @@ function aRentre(s: Jeu, c: Compagnie): boolean {
 }
 
 /** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), ou
- *  sans plus un membre et qui ne tient rien (`tientAuMonde`), à un lieu ou en marche, sinon rentrée (`rentree`), sinon que le jeu oublie (`oubliee`), où qu'elle soit, clôt son logement
+ *  sans plus un membre, née cachée (`LeveeDeFaction.cachee`) ou qui ne tient rien (`tientAuMonde`) sous un réglage sans oubli (`ReglageDuTour.oubli`), à un lieu ou en marche, sinon rentrée (`rentree`), sinon que le jeu oublie (`oubliee`), où qu'elle soit, clôt son logement
  *  (`quitterLeLogement`) et sort de l'état, son trajet, son expédition et les possessions de ses membres avec elle. Vidée
  *  par la mort : fait `dissolution` au journal, où elle se tenait (son lieu, ou la route de son trajet), et, en
  *  expédition, fait `expedition-perdue` à l'origine de son départ. Rentrée : fait `reponse-rentree` à son lieu. Oubliée :
  *  fait `oubli`, ses membres vivants et où elle se tenait, sur la carte. Sa faction
  *  sans plus aucune compagnie ni levée au réglage (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne
  *  (`tenantDeLaCompagnie`) perd son tenant ; ses établissements gardent le leur. Ses détenus passent à une autre compagnie
- *  de sa faction, sans elle quittent le jeu (`reprendreLesDetenus`).
- *  MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7022, MyEdO/game#7129, MyEdO/game#7224 */
+ *  de sa faction, sans elle, ou d'une compagnie née cachée, quittent le jeu (`reprendreLesDetenus`) ; celle-ci sort sans un fait.
+ *  MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7022, MyEdO/game#7129, MyEdO/game#7224, MyEdO/game#7467 */
 function dissoudreLesCompagnies(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -1476,7 +1477,8 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
     const { numero } = s.tourDeCampagne!;
     const trajet = s.tourDeCampagne!.trajets[id];
     const ou: OuDeLaRencontre | null = c.position ? { lieu: c.position } : trajet ? { route: trajet.route } : null;
-    const videe = ou !== null && (videeParLaMort(s, id) || (!effectifDeLaCompagnie(s, id).length && !tientAuMonde(s)(c)));
+    const neeCachee = c.faction !== undefined && s.reglageDuTour!.levees?.[c.faction]?.cachee === true;
+    const videe = ou !== null && (videeParLaMort(s, id) || (!effectifDeLaCompagnie(s, id).length && (neeCachee || (s.reglageDuTour!.oubli === undefined && !tientAuMonde(s)(c)))));
     const rentree = !videe && c.pilotage !== undefined && aRentre(s, c);
     if (!c.pilotage || (!videe && !rentree && !oubliee(s, c))) continue;
     quitterLeLogement(get, set, id);
@@ -1486,7 +1488,7 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
     else if (!videe) {
       const membres = effectifDeLaCompagnie(s, id).flatMap((h) => (h.dead ? [] : [{ id: h.id, nom: nomDe(h) }]));
       journaliser(get, { genre: 'oubli', numero, compagnie, membres, ...(ou ? designeOu(s, ou) : {}) });
-    } else {
+    } else if (!neeCachee) {
       journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou!) });
       if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s.worldMap, expedition.site), origine: expedition.fait });
     }
@@ -1498,7 +1500,7 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
       tenants: { ...etat.tenants, ...Object.fromEntries(liberes) },
     }));
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([x]) => x !== id)) }));
-    reprendreLesDetenus(set, c);
+    reprendreLesDetenus(set, neeCachee ? { id } : c);
   }
 }
 
@@ -1519,27 +1521,47 @@ function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'facti
   return choisi?.lieu;
 }
 
-/** Les levées, à la clôture du tour : la levée de chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
- *  lève autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme,
- *  chacune sous son plafond (les compagnies de la faction) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), chacune
- *  son fait `levee` au journal ; sans lieu, aucune de plus. Ses seuls dés sont les tirages de création de ses recrues, par
- *  la porte (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 ; #7009 */
-function leverLesCompagnies(get: Get, set: Set): void {
-  for (const [faction, { profil, label, rythme, plafond, puis }] of leveesDu(get().reglageDuTour!)) {
-    const periode = dureeEnJours(rythme, catalogueDu(get())) * MINUTES_PER_DAY;
-    const { gameTime, tourDeCampagne } = get();
-    const echues = Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode);
-    for (let n = 0; n < echues; n++) {
-      const s = get();
-      if (s.compagnies.filter((c) => c.faction === faction).length >= plafond) break;
-      const lieu = lieuDeLaLevee(s, faction);
-      if (lieu === undefined) break;
-      const id = poserUneCompagnie(get, set, label, profil, faction, lieu);
-      const [premier] = effectifDeLaCompagnie(get(), id);
-      if (puis && premier) nePeutPasDifferer(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: premier.id, ops: [...puis] }], undefined, undefined, { heroId: premier.id }), 'ops de la levée');
-      journaliser(get, { genre: 'levee', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, lieu) });
-    }
-  }
+/** Un lieu au hasard où se cache un recherché : l'un de ceux dont le tableau d'annonces le plus proche (`tableauLePlusProche`)
+ *  est celui du lieu `entour`, sans lui l'un de ceux qui en ont un ; `undefined` sans tel lieu. DSLF 104 l.7 ;
+ *  MyEdO/game#7467 (maison) */
+function cachette(s: Jeu & CatalogueDeLaPartie, entour: IdDeLieu | undefined): IdDeLieu | undefined {
+  const tableauDe = (lieu: IdDeLieu) => tableauLePlusProche(s, { lieu })?.lieu;
+  const tableau = entour && tableauDe(entour);
+  return tirerUn((s.worldMap?.places ?? []).map((p) => p.id).filter((l) => {
+    const sien = tableauDe(l);
+    return sien !== undefined && (entour === undefined || sien === tableau);
+  }), battleRng());
+}
+
+/** Les levées échues à la clôture du tour : pour chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
+ *  autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme.
+ *  MyEdO/game#5959 */
+function leveesEchues({ gameTime, tourDeCampagne, reglageDuTour, catalogue }: Jeu & CatalogueDeLaPartie): Extract<Cloture, { verbe: 'leverDesCompagnies' }>[] {
+  return leveesDu(reglageDuTour!).map(([faction, { rythme }]) => {
+    const periode = dureeEnJours(rythme, catalogue) * MINUTES_PER_DAY;
+    return { verbe: 'leverDesCompagnies', faction, nombre: Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode) };
+  });
+}
+
+/** Lève `nombre` compagnies de la faction `faction` à sa levée du réglage (`ReglageDuTour.levees`), l'une après l'autre,
+ *  chacune sous son plafond (les compagnies de la faction) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), son fait
+ *  `levee` au journal ; cachée (`LeveeDeFaction.cachee`), à une cachette (`cachette`, à l'entour de `entour`), sans fait. Les
+ *  ops `puis` de la levée se jouent sur son premier membre (`jouerLesOpsDuTour`), et les suivantes sont confiées à leur suite.
+ *  Rien sans levée ni lieu. Ses recrues se tirent par la porte (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 ; #7009 ;
+ *  MyEdO/game#7467 */
+function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omit<Extract<Cloture, { verbe: 'leverDesCompagnies' }>, 'verbe'>): void {
+  const s = get();
+  const levee = s.reglageDuTour?.levees?.[faction];
+  if (nombre <= 0 || !levee || s.compagnies.filter((c) => c.faction === faction).length >= levee.plafond) return;
+  const lieu = levee.cachee ? cachette(s, entour) : lieuDeLaLevee(s, faction);
+  if (lieu === undefined) return;
+  const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu);
+  if (levee.cachee) set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, cachee: true })) }));
+  else journaliser(get, { genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, lieu) });
+  const [premier] = effectifDeLaCompagnie(get(), id);
+  const suite: Suite = [{ verbe: 'leverDesCompagnies', faction, nombre: nombre - 1, ...(entour === undefined ? {} : { entour }) }];
+  if (levee.puis && premier) jouerLesOpsDuTour(get, set, { heros: premier.id, label: levee.label, ops: levee.puis }, suite);
+  else cloturer(get, set, undefined, suite);
 }
 
 /** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui désigne une puissance lésée
@@ -1579,14 +1601,18 @@ function leverLesReponses(get: Get, set: Set): void {
 
 /** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
  *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
- *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), puis les levées échues (`leverLesCompagnies`) et les
- *  réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du
- *  tirage. */
+ *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), puis les levées échues
+ *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 function cloreLeTour(get: Get, set: Set): void {
   if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
   daterLesCompagniesLibres(get, set);
   dissoudreLesCompagnies(get, set);
-  leverLesCompagnies(get, set);
+  cloturer(get, set, undefined, [...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
+}
+
+/** Le tour suivant : les réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine
+ *  de reprise du tirage. */
+function passerAuTourSuivant(get: Get, set: Set): void {
   leverLesReponses(get, set);
   const numero = get().tourDeCampagne!.numero;
   avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
@@ -1984,7 +2010,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'chasse', 'gesteDeJustice'] as const;
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'chasse', 'opsDuTour'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -2040,13 +2066,17 @@ export const TABLES = {
     },
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     chasse: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
-    /** Un geste de la justice du tour (`jugerLeTour`). MyEdO/game#7420 */
-    gesteDeJustice: (get, set, step) => jouerLeGesteDeJustice(get, set, step),
+    /** Les ops d'un héros au tour (`jouerLesOpsDuTour`). MyEdO/game#7420 */
+    opsDuTour: (get, set, step) => appliquerLesOpsDuTour(get, set, step),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de
      *  CLÔTURE (#1508) : tant qu'une séquence attend, elle s'y confie. MyEdO/game#7191 ; MyEdO/game#7420 */
     cloreLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : cloreLeTour(get, set)),
+    /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
+    leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),
+    /** Le tour suivant après les levées du tour — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
+    passerAuTourSuivant: (get, set) => passerAuTourSuivant(get, set),
     /** Les chasses du tour avant sa justice (`noyau/chasse.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend,
      *  elles s'y confient. MyEdO/game#7467 */
     chasserLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : chasserLeTour(get, set, fin.chasseurs)),

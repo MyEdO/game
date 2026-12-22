@@ -1,7 +1,8 @@
 /**
  * LA CHASSE À L'HOMME (MyEdO/game#7467) : le mandat d'un recherché s'affiche au tableau d'annonces le plus proche, s'y prend
  * en contrat, et à la clôture du tour la compagnie au lieu de sa cible la somme : elle se rend, fuit ou se bat ; prise ou
- * tuée, la prime due se touche au lieu du mandat. DSLF 102 ; DSLF 104 l.15-29 ; LDB 12 l.160.
+ * tuée, la prime due se touche au lieu du mandat. Cachée, il faut d'abord se renseigner au lieu du mandat, puis la pister à
+ * sa cachette ; la levée d'un tribunal fait naître de tels recherchés. DSLF 102 ; DSLF 104 l.7-29, l.67-90 ; LDB 12 l.160.
  *
  * Carte (`tourDeCampagne.testkit.ts`), sorte d'établissement et factions DÉCLARÉES ; l'issue des Tests posée par le
  * modulateur des jets, qui fixe le d100 de chacun.
@@ -21,17 +22,18 @@ import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { poserLesDes } from '../engine/desDesTests.testkit';
 import { garanti } from '../lib/garanti';
+import { draineCascade } from './cascade.testkit';
 import { chasserLeTour, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
-import { compagnieParId, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros } from './compagnies';
+import { avecLaPosition, compagnieParId, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
-import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts } from './mandats';
+import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts, offresDesMandats } from './mandats';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { lireSave, snapshotSave } from './persistance/save';
-import { partieDeLaRencontre, premierTour } from './tourDeCampagne';
+import { ordreDeLIA, partieDeLaRencontre, premierTour } from './tourDeCampagne';
 import {
   A,
   B,
@@ -113,7 +115,12 @@ function traque(mandat: Partial<Extract<GameOp, { op: 'mandat' }>> = {}, gravite
   const issues = () => entrees.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'chasse' ? [e.fait] : [])).map((f: Extract<FaitDuTour, { genre: 'chasse' }>) => f.issue);
   return { banc, larrons, limiers, payeurs, issues };
 }
-const jouerLeTour = (banc: Banc) => chasserLeTour(banc.getState, banc.setState);
+const drainer = (banc: Banc) => draineCascade(banc.getState, 200, undefined, () => 'oui');
+/** Les chasses d'un tour, jouées jusqu'au dernier dé, un « oui » à chaque choix. */
+const jouerLeTour = (banc: Banc) => {
+  chasserLeTour(banc.getState, banc.setState);
+  drainer(banc);
+};
 
 describe('le mandat et son affiche', () => {
   it('s’affiche au tableau le plus proche du recherché, à la gravité de son délit ; un seul par lieu, le mieux payé', () => {
@@ -238,6 +245,75 @@ describe('la sommation', () => {
     remplirAuCombat(banc.getState, banc.setState, [limiers], [ID_DE_LA_COMPAGNIE_DU_GROUPE], new Set());
     expect(chasses(banc, limiers)).toMatchObject([{ mandat: { cible: 'g1' } }]);
     expect(heros(banc, 'g1').casier?.mandats).toHaveLength(1);
+  });
+});
+
+describe('le recherché caché', () => {
+  const cacher = (banc: Banc, id: IdDeCompagnie) => banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, cachee: true as const } : c)) }));
+  /** La traque d'un `r1` caché en A, son mandat affiché en B, où attendent les limiers. */
+  const traqueCachee = () => {
+    const cachee = traque();
+    cacher(cachee.banc, cachee.larrons);
+    placer(cachee.banc, cachee.limiers, B);
+    return cachee;
+  };
+
+  it('n’est pas en lice, nul ne le rejoint, il ne reçoit aucun ordre ; son avis tait sa compagnie et son lieu ; il se montre en marchant', () => {
+    const { banc, larrons, payeurs } = traqueCachee();
+    const s = banc.getState();
+    placer(banc, payeurs, A);
+    expect([enLice(s, compagnieParId(s, larrons)!), refusAutreLieu(banc.getState(), payeurs, larrons)?.motif]).toEqual([false, 'compagnieAilleurs']);
+    expect(ordreDeLIA(s as never, larrons)).toEqual({ ordre: { verbe: 'tenir' } });
+    const avis = () => JSON.stringify(offresDesMandats(banc.getState(), B, payeurs));
+    const cache = avis();
+    banc.setState((etat) => avecLaPosition(etat, { lieu: A }, larrons));
+    expect(compagnieParId(banc.getState(), larrons)).not.toHaveProperty('cachee');
+    expect(avis().length, 'l’avis d’un recherché en vue en dit plus').toBeGreaterThan(cache.length);
+  });
+
+  it('sans piste, se cherche au lieu du mandat ; pistée, à sa cachette ; débusqué, il est sommé au tour suivant', () => {
+    const { banc, larrons, limiers, issues } = traqueCachee();
+    const lieux = () => lieuxDeLaCible(banc.getState(), chasses(banc, limiers)[0]);
+    const jets = poserLesDes({ ragot: [99, 1], perception: [99, 1], intimidation: [1], calme: [99] });
+    expect(lieux()).toEqual([B]);
+    jouerLeTour(banc);
+    expect([[...jets], issues()]).toEqual([['ragot'], []]);
+    jouerLeTour(banc);
+    expect([issues(), lieux()]).toEqual([['piste'], [A]]);
+    jouerLeTour(banc);
+    expect(jets, 'plus rien à apprendre en B').toHaveLength(2);
+    placer(banc, limiers, A);
+    jouerLeTour(banc);
+    expect(compagnieParId(banc.getState(), larrons)?.cachee, 'piste perdue').toBe(true);
+    jouerLeTour(banc);
+    expect([issues(), compagnieParId(banc.getState(), larrons)?.cachee]).toEqual([['piste', 'debusque'], undefined]);
+    jouerLeTour(banc);
+    expect(issues()).toEqual(['piste', 'debusque', 'pris']);
+  });
+
+  it('se garde caché à la sauvegarde, avec sa piste', () => {
+    const { banc, larrons } = traqueCachee();
+    poserLesDes({ ragot: [1] });
+    jouerLeTour(banc);
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), DATE)), null, CATALOGUE);
+    const { data } = lue as { data: { objectives: unknown[]; compagnies: { id: string }[] } };
+    expect(data.objectives).toMatchObject([{ mandat: { piste: true } }]);
+    expect(data.compagnies.find((c) => c.id === larrons)).toMatchObject({ cachee: true });
+  });
+
+  it('se lève sous un plafond, caché à l’entour du tableau, sous un mandat tiré, sans un fait', () => {
+    const { banc } = ouvrir(carteAPanneaux(B));
+    banc.getState().recruterLeHeros(engage('g1'));
+    placer(banc, ID_DE_LA_COMPAGNIE_DU_GROUPE, A);
+    const levees = { [LARRONS]: { profil: 'troupe', label: 'Recherché', rythme: 1, plafond: 2, cachee: true, puis: [{ op: 'tirageCommun', table: { id: 'mandat-du-tribunal' }, cible: 'heros' }] } };
+    banc.setState((s) => ({ reglageDuTour: { ...s.reglageDuTour!, levees: levees as never } }));
+    const entrees = capterLesEntrees(banc);
+    jouer(banc, 'g1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count: 3 });
+    drainer(banc);
+    const leves = banc.getState().compagnies.filter((c) => c.faction === LARRONS);
+    expect(leves.map((c) => c.cachee)).toEqual([true, true]);
+    expect(mandatsOuverts(banc.getState()).map((m) => [m.compagnie, m.mandat.lieu])).toEqual(leves.map((c) => [c.id, B]));
+    expect(entrees.filter((e) => e.sorte === 'tour')).toEqual([]);
   });
 });
 

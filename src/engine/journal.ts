@@ -279,11 +279,12 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
   | { genre: 'reponse-rentree'; compagnie: Designe; lieu: Designe }
   | { genre: 'delit'; acte: Designe; lieu: Designe; auteur?: Designe }
-  /** La chasse de la compagnie `chasseur` au recherché `cible` (`noyau/chasse.ts`) : il est pris ; tué, la prime
+  /** La chasse de la compagnie `chasseur` au recherché `cible` (`noyau/chasse.ts`) : sa cachette est connue ; il en est
+   *  débusqué ; il est pris ; tué, la prime
    *  due ; tué quand il était dû vivant ; enfui ; ou il se battra. `justice` : pris, il en répond à la justice ; perdu, son
    *  meurtrier.
-   *  DSLF 102 l.21-25 ; DSLF 104 l.15-29 */
-  | { genre: 'chasse'; chasseur: Designe; cible: Designe; issue: 'pris' | 'mort' | 'perdu' | 'fuite' | 'refus'; justice?: true }
+   *  DSLF 102 l.21-25 ; DSLF 104 l.7-29 */
+  | { genre: 'chasse'; chasseur: Designe; cible: Designe; issue: 'piste' | 'debusque' | 'pris' | 'mort' | 'perdu' | 'fuite' | 'refus'; justice?: true }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

@@ -77,6 +77,10 @@ function etablissementLePlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLi
   return lieux.map((l) => etablissementDuLieu(s, l, admet)).find((ref) => ref !== undefined);
 }
 
+/** Le tableau d'annonces le plus proche de `depuis` (`etablissementLePlusProche`). DSLF 102 l.9 */
+export const tableauLePlusProche = (s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu): Required<RefDeLieu> | undefined =>
+  etablissementLePlusProche(s, depuis, (sorte) => sorte.affiche === true);
+
 /** La geôle `geole` la plus proche de `depuis` (`etablissementLePlusProche`) ; à défaut de prison, un poste ; à défaut,
  *  `depuis`. DSLF 085 l.11 */
 function geoleLaPlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, geole: Geole): RefDeLieu {
@@ -170,14 +174,14 @@ export function remettreALaCompagnie(get: Get, set: SetFn, id: string, compagnie
 }
 
 /** L'op `mandat` `o` contre le héros de la place `place` : sous un `poseur`, ou pour le délit dont il répond, un mandat de
- *  plus à son casier (`avecLeMandat`), au tableau d'annonces le plus proche (`etablissementLePlusProche`). DSLF 102 ;
+ *  plus à son casier (`avecLeMandat`), au tableau d'annonces le plus proche (`tableauLePlusProche`). DSLF 102 ;
  *  DSLF 104 l.67-90 ; MyEdO/game#7467 */
 function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'mandat' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
   const gravite = o.poseur ? undefined : heros.casier?.gravite;
-  const tableau = ici && etablissementLePlusProche(s, ici, (sorte) => sorte.affiche === true);
+  const tableau = ici && tableauLePlusProche(s, ici);
   if (!tableau || (!o.poseur && !gravite)) return [];
   const prime = (f: typeof o.vivant) => valeurSansTirage(f.brass, heros, catalogueDu(s));
   const vivant = prime(o.vivant);
@@ -192,16 +196,17 @@ export const ecrireLeCasier = (get: Get, set: SetFn, heros: Combatant, changer: 
   set(ecrireActeur(get(), heros.id, (h) => ({ ...h, casier: changer(h.casier) })));
 
 /** Le délit de l'op `o`, dont répond le héros de la place `place` : au tour de campagne, un fait du tour, qui ne nomme sa
- *  compagnie que commis au grand jour. DSLF 084 l.37-41 */
+ *  compagnie que commis au grand jour ; aucun pour une compagnie cachée (`Compagnie.cachee`). DSLF 084 l.37-41 */
 function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
   ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, o.gravite, o.flagrant));
   const lieu = lieuDeLaPlace(s, place);
-  if (!s.tourDeCampagne || !ctx.source || !lieu) return [];
+  const compagnie = compagnieDeLaPlace(s, place);
+  if (!s.tourDeCampagne || !ctx.source || !lieu || compagnieParId(s, compagnie)?.cachee) return [];
   const acte: Designe = { id: ctx.source, nom: dataLabel(refLabel('effectTableRows', { id: ctx.source }, undefined, catalogueDu(s))) };
   return [{ sorte: 'tour', fait: {
     genre: 'delit', numero: s.tourDeCampagne.numero, acte, lieu: designeLeLieu(s.worldMap, lieu.lieu),
-    ...(o.flagrant ? { auteur: designeLaCompagnie(s, compagnieDeLaPlace(s, place)) } : {}),
+    ...(o.flagrant ? { auteur: designeLaCompagnie(s, compagnie) } : {}),
   } }];
 }
 
@@ -236,7 +241,7 @@ export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, hero
 
 /** Les détenus de la compagnie dissoute `dissoute` passent à la première autre compagnie de sa faction ; sans elle, ils
  *  quittent le jeu avec leurs possessions. */
-export function reprendreLesDetenus(set: SetFn, dissoute: Compagnie): void {
+export function reprendreLesDetenus(set: SetFn, dissoute: Pick<Compagnie, 'id' | 'faction'>): void {
   set((s) => {
     const siens = new Set(s.detenus.filter((d) => d.compagnie === dissoute.id).map((d) => d.heros.id));
     if (!siens.size) return {};
