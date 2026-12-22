@@ -16,6 +16,7 @@ import {
   availabilitySchema,
   consumableDurationSchema,
   periodeDeDoseSchema,
+  rechargeSchema,
   contenantSchema,
   entrainementDeProtheseSchema,
   enumNomme,
@@ -289,6 +290,8 @@ const doc = document(
     dose: periodeDeDoseSchema.optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
+    /** ADE II 04 l.465-468 */
+    recharge: rechargeSchema.optional(),
     container: contenantSchema.optional(),
     /** VDM 02 l.165 */
     niPerGram: z.number().optional(),
@@ -393,6 +396,7 @@ const doc = document(
     },
     dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
+    recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {
       label: 'NI par gramme',

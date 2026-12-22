@@ -1647,6 +1647,15 @@ export const periodeDeDoseSchema = enumNomme({
   blessureCritique: 'Une par Blessure Critique',
 });
 
+/** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 */
+export const rechargeSchema = nommerChamps(z.strictObject({
+  usages: z.int().min(1).optional(),
+  heures: z.int().min(1),
+}), {
+  usages: { label: 'Usages', hint: 'Nombre d’usages par période ; un seul par défaut' },
+  heures: { label: 'Période (heures)', hint: 'Durée que met un usage à se récupérer' },
+});
+
 /** `FormuleSansTirage` (`src/engine/ops.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone
  *  d'un Sort, bonus de DR, modificateur de Test affiché) : la grammaire de `formulaSchema` sans ses
  *  termes de jet, refusés nominativement. */
