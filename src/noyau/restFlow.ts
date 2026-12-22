@@ -113,7 +113,7 @@ import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
-import { appliquerLEchecDExposition } from './echecDExposition';
+import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
 import { tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
@@ -486,14 +486,18 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const vagues = Number(band.meta?.waves ?? 1);
   const restantes = vagues - Number(band.meta?.wave ?? 0) - 1;
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
-  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, [], ecoulees);
-}, (get, _set, band, _ctx, drops) => {
-  // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
-  if (!drops.length) return nextExposureWave(get, band);
-  const last = drops[drops.length - 1];
+  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, ecoulees);
+}, (get, _set, band, _ctx, suites) => suitesPuisVague(get, band, suites));
+
+/** Les étapes `suites` qu'ouvre un échec d'Exposition (délestage, dé de la défaillance), puis la vague suivante de `band` :
+ *  elle se construit après elles, la dernière la déclenche (`meta.nextWaveOf`). */
+function suitesPuisVague(get: Get, band: CascadeStep | undefined, suites: readonly BuiltCascadeStep[]): BuiltCascadeStep[] {
+  if (!band) return [...suites];
+  if (!suites.length) return nextExposureWave(get, band);
+  const last = suites[suites.length - 1];
   last.meta = { ...last.meta, nextWaveOf: String(band.id) };
-  return [...drops];
-});
+  return [...suites];
+}
 
 /** Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
  *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Une Durée encore écoulée
@@ -1338,7 +1342,7 @@ const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
+  ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'expositionDe', 'marche-forcee', 'faim',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
   'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
   'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
@@ -1397,7 +1401,13 @@ export const TABLES = {
       const applique: Applique = [];
       if (step.chosen === 'jeter') dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
       const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature);
-      return { ...sortie, insert: band ? nextExposureWave(get, band) : [] };
+      return { ...sortie, insert: suitesPuisVague(get, band, 'insert' in sortie ? sortie.insert ?? [] : []) };
+    },
+    expositionDe: (get, set, step, hero, ctx) => {
+      if (!step.de?.result) return;
+      const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
+      const sortie = hero && !hero.dead ? appliquerLeDeDExposition(get, set, step, hero) : { applique: [] };
+      return { ...sortie, insert: suitesPuisVague(get, band, []) };
     },
     // LDB 09 l.554 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {

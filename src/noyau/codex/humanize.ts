@@ -601,7 +601,10 @@ const montantEnSous = (brass: Formula, cat: Catalogue): string =>
 export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
     case 'wounds': return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat) })}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
-    case 'heal': return t('codex.op.soin', { n: humanizeFormula(o.amount, cat) });
+    case 'heal': {
+      const n = humanizeFormula(o.amount, cat);
+      return o.perdues ? t('codex.op.soin.exposition', { n, volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n });
+    }
     case 'guerisonComplete': return t('codex.op.guerisonComplete');
     case 'healCaster': return t('codex.op.soinDuLanceur', { n: humanizeFormula(o.amount, cat) });
     case 'condition': {
@@ -674,6 +677,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         ...retraitsDits(o, cat),
         ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
         ...(o.passive?.length ? [t('op.frag.passifDArme')] : []),
+        ...(o.durationRounds != null ? [t('codex.op.armeAugmentee.duree', { n: humanizeFormula(o.durationRounds, cat) })] : []),
       ];
       return t('codex.op.armeAugmentee', { pieces: pieces.length ? ` (${pieces.join(', ')})` : '' });
     }
@@ -1168,7 +1172,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'cureCriticalWound': return t('op.sansCritiqueAGuerir', { name });
     case 'reduceDiseaseDays': return t('rest.noDiseaseToBless', { name, ciblee: r.ciblee ? t('rest.fragTargeted') : '', benie: r.benie ? t('rest.fragAlreadyBlessed') : '' });
     case 'aideMedicale': return t('op.sansAideMedicaleAttendue', { name });
-    case 'heal': return t('op.sansSoinAApporter', { name });
+    case 'heal': return r.perdues ? t('op.sansSoinAApporter.exposition', { name, volet: t(`step.${r.perdues}`) }) : t('op.sansSoinAApporter', { name });
     case 'suppressSymptom': return t('op.sansInfectionATraiter', { name });
     case 'preventInfection': return t('op.sansCritiqueAPanser', { name });
     case 'leverLEffetDurable': return 'origine' in r

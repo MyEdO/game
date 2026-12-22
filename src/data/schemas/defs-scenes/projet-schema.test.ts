@@ -13,7 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import type { GameOp } from '../../../engine/ops';
 import { projetSchema, projetDoc } from './projet';
-import { PENTE_TOIT_DEG } from './scene';
+import { PENTE_TOIT_DEG } from '../grammaire/bati';
 import { narratifSchema } from './narratif';
 import { schema as catalogueDesObjets } from '../defs/trappings';
 import { schema as bestiaire } from '../defs/creatures';

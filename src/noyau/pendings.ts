@@ -250,9 +250,11 @@ export interface PendingTest extends CibleMesuree {
   psychMod?: number;
   /** Libellé lisible du malus psy social (« Animosité −20 envers Elfe ») pour la modale de Test. */
   psychDetail?: string;
-  /** CONTEXTE du Test que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre,
-   *  ACE 12 l.60-62) — lu par l'inversion (LDB 12 l.42). */
+  /** CONTEXTE du Test : celui que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre,
+   *  ACE 12 l.60-62), sinon celui de la donnée (`FlowTest.contexte`) — lu par l'inversion (LDB 12 l.42) et l'Avantage. */
   contexte?: ContexteDeTest;
+  /** Menace à laquelle le Test résiste (`FlowTest.menace`). CRB 021 l.105 */
+  menace?: MenaceId;
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
@@ -1563,6 +1565,8 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
+  | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
@@ -1696,6 +1700,10 @@ export interface CascadeStepMeta {
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
    *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
   temperature?: Id<'temperature'>;
+  /** Le volet de l'échec d'Exposition que joue le dé de l'étape `expositionDe` (`appliquerLeDeDExposition`), et les
+   *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
+  volet?: import('../engine/exposure').ExposureKind;
+  minutesEcoulees?: number;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */

@@ -107,6 +107,7 @@ import {
   type EchecSansJet,
   type JetDeTest,
   type TestResult,
+  contexteDuJet,
 } from '../engine/tests';
 import { battleRng } from './battleRng';
 import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
@@ -121,6 +122,7 @@ import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { KINDS_HORS_ORDRES, noterAuProcesVerbal } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
+import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
 
 /**
  * Conséquence d'une étape, appliquée à la VALIDATION. Mute le héros (via get/set), renvoie ce qu'il a
@@ -651,17 +653,12 @@ export function lireDeEtape(roll: number, target: number, evaluation?: StepEvalu
 
 /** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE) et ce qu'elle teste. */
 export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
-  return { porteur: st.actorId ?? null, teste: st.teste, ...sujetDuJet(st) };
+  return { porteur: st.actorId ?? null, teste: st.teste, ...contexteDuJet(st) };
 }
 
 /** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE) et ce qu'elle teste. */
 export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
-  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...sujetDuJet(p) };
-}
-
-/** Le contexte et le Trait Psychologique résisté que porte une étape ou une rangée, pour son jet. */
-function sujetDuJet(p: Pick<JetDeTest, 'contexte' | 'psych'>): Pick<JetDeTest, 'contexte' | 'psych'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}) };
+  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...contexteDuJet(p) };
 }
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
@@ -1725,12 +1722,13 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
- *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
+ *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`), celle que l'infirmerie
+ *  d'un Round a mise de côté, à sa fermeture (`infirmerieDuRound`). Lue par la clôture de
  *  cascade (`dispatchCascadeDone`), par la sortie d'hôte (`sortirDeLHote`) et par le pilote immédiat qui vient de
  *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
   if (enSortieDHote.has(get)) return;
-  if (!get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  if (!get().battle && !get().pendingCascade && !infirmerieDuRound(get())) resumeSuspendedCascade(get, set);
   libererLesPnjsHeberges(get, set);
 }
 
@@ -1831,17 +1829,28 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
 }
 
 /**
- * L'ANNULATION DE L'ÉTAPE COURANTE avant son dé (`CascadeStep.annulable`, l'`onCancel` du flux `cascade`) : comme la
- * sortie d'hôte au curseur (`sortirDeLHote`), l'étape se marque validée sans jet (`rendreLHoteAuCurseur`), ses
- * étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son commit (`avancerDepuis`), puis la
- * séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend (`reprendreLaPile`).
+ * L'ÉTAPE COURANTE SE PASSE SANS JET : comme la sortie d'hôte au curseur (`sortirDeLHote`), elle se marque validée
+ * (`rendreLHoteAuCurseur`), ses étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son
+ * commit (`avancerDepuis`), puis la séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend
+ * (`reprendreLaPile`).
  */
+export function passerLEtapeCourante(get: Get, set: Set, remplacement: readonly CascadeStep[] = []): void {
+  const { purpose } = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape passée');
+  rendreLHoteAuCurseur(set, {});
+  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, purpose)) : undefined));
+  reprendreLaPile(get, set);
+}
+
+/** L'État quitté, son Test de sortie est sans objet : il se passe sans jet, sa suite se joue. MyEdO/game#7415 */
+export function passerLeTestSansObjet(get: Get, set: Set): void {
+  if (testDeSortie(get())?.porte === false) passerLEtapeCourante(get, set);
+}
+
+/** L'annulation de l'étape courante avant son dé (`CascadeStep.annulable`, l'`onCancel` du flux `cascade`) :
+ *  `passerLEtapeCourante`, ses étapes de remplacement derrière elle. */
 export function annulerLEtapeCourante(get: Get, set: Set): void {
   const p = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape annulée');
-  const { remplacement = [] } = garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable');
-  rendreLHoteAuCurseur(set, {});
-  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, p.purpose)) : undefined));
-  reprendreLaPile(get, set);
+  passerLEtapeCourante(get, set, garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable').remplacement);
 }
 
 /**
@@ -1913,7 +1922,7 @@ export function porteursDeLEtape(st: CascadeStep): string[] {
  * TABLE **ET** JET (#1479) : une étape MONO qu'aucun humain ne tient bloquait la séquence net — aucune
  * fenêtre ne la lançait, `stepReady` la refusait, `jetValider('cascade')` restait fermé pour toujours. Les BANDES
  * n'en sont pas (leurs rangées naissent déjà témoins-roulées, `rollSeam.surfaceRow`), les CHOIX non plus
- * (une décision ne se tire pas : `runCascadeImmediate` exige un défaut authoré).
+ * (une décision ne se tire pas : `choixSansSiege`).
  */
 function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   if (!st) return false;
@@ -1921,6 +1930,13 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
   return !surfaceOf(get, porteurDe(st));
+}
+
+/** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
+ *  (`rollSeam.openChoice`) ; `undefined` : il se tranche dans sa fenêtre. MyEdO/game#7452 */
+function choixSansSiege(get: Get, st: CascadeStep | undefined): string | undefined {
+  if (!st || st.chosen != null || stepInteraction(st) !== 'choix' || tenuParUnHumain(get(), porteurDe(st))) return undefined;
+  return st.defaultChoice;
 }
 
 /**
@@ -1978,8 +1994,8 @@ function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
  *
  * EXCEPTION UNIQUE, et elle n'est pas une exception au porteur : AUCUN siège humain ne tient l'étape
  * (`tirageSansSiege`, donc `rollSeam.surfaceOf`) — cadence déférée à un automate, héros conduit par l'IA,
- * ennemi sans siège MJ, porteur introuvable. Le socle tire l'étape ICI — TABLE comme JET (#1479) — et
- * `advanceCascade` la FRANCHIT dans le même geste.
+ * ennemi sans siège MJ, porteur introuvable. Le socle tire l'étape ICI — TABLE comme JET (#1479) —, prend le défaut
+ * d'un CHOIX (`choixSansSiege`), et `advanceCascade` la FRANCHIT dans le même geste.
  *
  * Résolveur et composition sont ceux de la modale (`liveTableDecl` + `rollTableStep` +
  * `tableStepResolved`, calque `runCascadeImmediate` ; `roulerDeEtape` pour un jet) : le dé est consommé
@@ -1988,6 +2004,9 @@ function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
 function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCascade {
   const pose = arrivee ? annoncerALArrivee(get, franchirLesHotesOrphelins(get, p)) : p;
   const st = pose.participants[pose.cursor];
+  const remplacee = (etape: CascadeStep): PendingCascade => ({ ...pose, participants: pose.participants.map((x, k) => (k === pose.cursor ? etape : x)) });
+  const chosen = choixSansSiege(get, st);
+  if (chosen !== undefined) return remplacee({ ...st, chosen });
   if (!tirageSansSiege(get, st)) return pose;
   let resolue: CascadeStep;
   const interaction = stepInteraction(st);
@@ -2000,7 +2019,7 @@ function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): PendingCas
   } else if (st.target != null) {
     resolue = { ...st, result: roulerDeEtape(st, battleRng()) };
   } else return pose;
-  return { ...pose, participants: pose.participants.map((x, k) => (k === pose.cursor ? resolue : x)) };
+  return remplacee(resolue);
 }
 
 /**

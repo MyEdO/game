@@ -41356,7 +41356,7 @@
      {
       "id": "magasin-de-reiniger",
       "kind": {
-       "id": "boutique"
+       "id": "uniformes"
       },
       "label": "Le Magasin de Vêtements de Reiniger"
      },
@@ -41461,7 +41461,7 @@
      {
       "id": "charcuterie-de-satrioli",
       "kind": {
-       "id": "boutique"
+       "id": "charcuterie"
       },
       "label": "La Charcuterie de Satrioli"
      },
@@ -41488,18 +41488,27 @@
      "x": 44.3,
      "y": 42.2
     },
-    "taille": 2,
+    "taille": 3,
+    "richesse": 4,
+    "market": {
+     "produits": [
+      "armement",
+      "commerce-terre",
+      "metal"
+     ]
+    },
+    "amarrage": "cale-seche",
     "motif": "lieu/port",
     "scene": {
      "id": "rencontre-teubrucke"
     },
     "services": [
      {
-      "id": "quais",
+      "id": "pains-de-voyage",
       "kind": {
-       "id": "port"
+       "id": "boulangerie"
       },
-      "label": "Les quais"
+      "label": "Pains de voyage"
      },
      {
       "id": "guilde-des-bateliers",
@@ -41537,7 +41546,7 @@
      {
       "id": "constructeurs-de-bateaux",
       "kind": {
-       "id": "chantier"
+       "id": "boutique"
       },
       "label": "La Guilde des Constructeurs de Bateaux et des Accastilleurs"
      },
@@ -41558,7 +41567,7 @@
      {
       "id": "strohmann-markt",
       "kind": {
-       "id": "marche"
+       "id": "etals-de-marche"
       },
       "label": "Le Strohmann Markt"
      },
@@ -41703,7 +41712,7 @@
      {
       "id": "nordwander-et-fils",
       "kind": {
-       "id": "boutique"
+       "id": "fournitures-d-expedition"
       },
       "label": "Les Fournitures d’Expédition Nordwander & Fils"
      }
@@ -41725,7 +41734,7 @@
      {
       "id": "marktplatz",
       "kind": {
-       "id": "marche"
+       "id": "etals-de-marche"
       },
       "label": "La Marktplatz"
      },
@@ -41826,7 +41835,7 @@
      {
       "id": "bourse-aux-grains",
       "kind": {
-       "id": "marche"
+       "id": "marche-couvert"
       },
       "label": "La Bourse aux Grains de Furlisdottir"
      },
@@ -41854,7 +41863,7 @@
      {
       "id": "boulangerie-des-deux-soeurs",
       "kind": {
-       "id": "boutique"
+       "id": "boulangerie"
       },
       "label": "La Boulangerie des Deux Sœurs"
      },
@@ -41956,7 +41965,7 @@
      {
       "id": "luigi-et-salvatore",
       "kind": {
-       "id": "boutique"
+       "id": "magasin-de-luxe"
       },
       "label": "Le Magasin Luigi & Salvatore"
      },
@@ -41970,7 +41979,7 @@
      {
       "id": "chez-madame-beaumarteau",
       "kind": {
-       "id": "boutique"
+       "id": "costumier"
       },
       "label": "Chez Madame Beaumarteau"
      },
@@ -41999,7 +42008,7 @@
      {
       "id": "marche-aux-bestiaux",
       "kind": {
-       "id": "marche"
+       "id": "marche-aux-bestiaux"
       },
       "label": "Le Marché aux Bestiaux"
      }

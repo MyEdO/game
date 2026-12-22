@@ -32,7 +32,8 @@ import {
   deleteSel,
   patchZone,
 } from './sceneEdit';
-import { sceneEntitySchema, PENTE_TOIT_DEG, type Terrain } from '../data/schemas/defs-scenes/scene';
+import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { sceneEntitySchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { buildingRoofMaterial } from './monde/buildings';
 import { encloseRect } from './sceneEdit.testkit';
 import type { ActionAuthoree, SceneEntity } from './monde/scene';

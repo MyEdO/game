@@ -5,7 +5,7 @@
 // `resolveTavernRound` (`src/engine/tavernGame.ts`) sont PURS (`TestResult, TestResult → issue`, jamais de
 // rng en paramètre) : `portFlow.ts` et `tavernFlow.ts` ne matchent aucun site et n'y figurent pas.
 //
-// Deux entrées AU-DELÀ de la whitelist sœur. `combatSlice.ts` (recensé par le scan #370 — cœur de
+// Trois entrées AU-DELÀ de la whitelist sœur. `combatSlice.ts` (recensé par le scan #370 — cœur de
 // la boucle de combat, même régime que `combatFlow.ts`/`combatManeuvers.ts` déjà listés, mais
 // n'appelle jamais `rollTest(`/`d100(` EN DIRECT — seulement via des résolveurs `resolve*` du moteur
 // combat, RNG-capables pour de vrai (`resolveAttack`, `resolveMagicMissile`, `resolveCasting`,
@@ -23,6 +23,8 @@
 //  - `combatSlice.ts` (cf. ci-dessus).
 //  - `riverVoyageFlow.ts` : `resolveRiverImpact` de `heurterLePeril`, la percée et l'échouage d'un péril tirés dans
 //    l'applier, comptés à `ENGINE_DELEGATED_ROLL_STOCK` -> #1508 T5.
+//  - `medicFlow.ts` : la clôture du soin `appliquerLeSoin`, venue de `combatSlice.ts` avec son
+//    `resolveWoundsHeal` (#7415) ; dette C -> #1508 T5.
 
 import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mjs';
 
@@ -31,6 +33,7 @@ export const BATTLE_RNG_ENGINE_LEAK_WHITELIST = new Set([
   ...ROLL_SEAM_FILE_WHITELIST,
   'src/noyau/combatSlice.ts',
   'src/noyau/riverVoyageFlow.ts',
+  'src/noyau/medicFlow.ts',
 ]);
 
 /** @param {string} rel @returns {boolean} */

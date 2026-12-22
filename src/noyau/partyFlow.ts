@@ -493,11 +493,10 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
 /** `c` reçoit-il en propre les récompenses de la séance : vivant, et pas Homme de main. LDB 75 l.11 ; CRB 101 l.17 */
 const recoitEnPropre = (c: Combatant): boolean => !c.dead && c.patron === undefined;
 
-/** SEUL crédit de PX : chaque héros `ids` vivant et sans patron reçoit `montant` lu sur lui (arrondi), et chacun de ses
- *  Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; un fait `px` par héros crédité, sous
- *  `source`. LDB 75 l.11 ; CRB 101 l.17 */
-export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montant: (patron: Combatant) => number, source?: SourceDuFait): EntreeDuJournal[] {
-  const s = get();
+/** Ce que chaque héros gagne quand les héros `ids` reçoivent `montant` PX, par héros crédité : chaque héros `ids` vivant
+ *  et sans patron, `montant` lu sur lui (arrondi), et chacun de ses Hommes de main vivants, la moitié arrondie à
+ *  l'inférieur de chaque gain. LDB 75 l.11 ; CRB 101 l.17 */
+function gainsDePx(s: Jeu, ids: readonly string[], montant: (patron: Combatant) => number): Map<string, { heros: Combatant; n: number }> {
   const gains = new Map<string, { heros: Combatant; n: number }>();
   for (const id of ids) {
     const patron = membreParId(s, id);
@@ -512,6 +511,12 @@ export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montan
       if (homme && !homme.dead) gains.set(homme.id, { heros: homme, n: part });
     }
   }
+  return gains;
+}
+
+/** SEUL crédit de PX : chaque gain de `gainsDePx`, un fait `px` par héros crédité, sous `source`. */
+export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montant: (patron: Combatant) => number, source?: SourceDuFait): EntreeDuJournal[] {
+  const gains = gainsDePx(get(), ids, montant);
   if (!gains.size) return [];
   set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));
   return [...gains.values()].map(({ heros, n }) => entreeDeFait(heros, faitDePx(heros, n), source));
@@ -1053,21 +1058,27 @@ export function passerLaSeance(get: Get, set: Set): void {
   else terminerLaSeance(get, set);
 }
 
+/** Les PX que la récompense `r` rapporte au héros `h`. */
+const pxDeLaRecompense = (h: Combatant, r: RecompenseDeSeance | null): number => (r && 'bareme' in r ? pxDuBareme(h, r) : 0);
+
+/** Le Point de Destin que `r` rapporte à `h`, s'il reçoit en propre (`recoitEnPropre`), ou les Points de Détermination
+ *  qu'elle lui rend ; `null` sans l'un ni l'autre. */
+function reserveDeLaRecompense(h: Combatant, r: RecompenseDeSeance | null): { champ: 'fate' | 'determination'; n: number } | null {
+  if (!r || 'bareme' in r) return null;
+  if ('determination' in r) return { champ: 'determination', n: regainDetermination(h, r.determination) - determinationDe(h) };
+  return recoitEnPropre(h) ? { champ: 'fate', n: r.destin } : null;
+}
+
 /** Donne à chaque héros `ids` la récompense `recompense` lue sur lui : des PX par `crediterLesPx`, un Point de Destin à qui
  *  reçoit en propre (`recoitEnPropre`), ou des Points de Détermination regagnés ; une ligne au journal par héros, sous
  *  `source`. LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 */
 function recompenser(get: Get, set: Set, ids: readonly string[], recompense: (h: Combatant) => RecompenseDeSeance | null, source: SourceDuFait): void {
-  const lignes = crediterLesPx(get, set, ids, (h) => {
-    const r = recompense(h);
-    return r && 'bareme' in r ? pxDuBareme(h, r) : 0;
-  }, source);
+  const lignes = crediterLesPx(get, set, ids, (h) => pxDeLaRecompense(h, recompense(h)), source);
   set((s) => ecrireActeur(s, [...ids], (h) => {
-    const r = recompense(h);
-    if (!r || 'bareme' in r || ('destin' in r && !recoitEnPropre(h))) return h;
+    const gain = reserveDeLaRecompense(h, recompense(h));
+    if (!gain) return h;
     const clone: Combatant = structuredClone(h);
-    const fait = 'destin' in r
-      ? varierLaReserve(clone, 'fate', r.destin)
-      : varierLaReserve(clone, 'determination', regainDetermination(clone, r.determination) - determinationDe(clone));
+    const fait = varierLaReserve(clone, gain.champ, gain.n);
     if (fait) lignes.push(entreeDeFait(clone, fait, source));
     return clone;
   }));
@@ -1091,6 +1102,42 @@ export function franchirLEtape(get: Get, set: Set, { id, porteur }: Pick<Objecti
     { entite: AMBITION_EN_ETAPES, libelle: t(groupe ? 'verbe.finDeSeance.ambitionLongue' : 'verbe.finDeSeance.ambitionPersonnelleLongue') });
 }
 
+/** Une case de la fin de séance, du groupe ou d'un héros. */
+type CaseDeLaSeance = AxeDuGroupe | AxeDuHerosDeLaSeance;
+
+/** Les héros pour qui la séance s'achève : ceux de sa fenêtre (`herosDeLaSeance`), sans elle toute la compagnie du groupe,
+ *  réserve comprise. MyEdO/game#7315 */
+const herosDeLaCloture = (s: Jeu): Combatant[] => (s.finDeSeance ? herosDeLaSeance(s) : membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros'));
+
+/** Les cases tenues de la séance qui s'achève, cochées ou constatées par le jeu, à la partie ou chez le héros, sous son
+ *  modèle (`casesConstatees`), chacune avec les héros qui la portent. */
+function casesDeLaSeance(s: Jeu): { axe: CaseDeLaSeance; constatee: boolean; qui: string[] }[] {
+  const { heros, groupe } = s.finDeSeance ?? { heros: {}, groupe: {} };
+  const porteurs: { axe: CaseDeLaSeance; constatee: boolean; qui: string[] }[] = [];
+  for (const h of herosDeLaCloture(s)) {
+    const constatees = { ...casesConstatees(s, undefined, modeleDe(h)), ...casesConstatees(s, { heros: h.id }, modeleDe(h)) };
+    for (const [axe, oui] of Object.entries({ ...groupe, ...heros[h.id], ...constatees }) as [CaseDeLaSeance, boolean][]) {
+      if (!oui) continue;
+      const deja = porteurs.find((p) => p.axe === axe && p.constatee === axe in constatees);
+      if (deja) deja.qui.push(h.id);
+      else porteurs.push({ axe, constatee: axe in constatees, qui: [h.id] });
+    }
+  }
+  return porteurs;
+}
+
+/** Ce que la fin de séance ouverte vaut au héros `pid`, ses cases tenues lues comme `terminerLaSeance` les solde. */
+export function gainsDeLaSeance(s: Jeu, pid: string): { px: number; destin: number; determination: number } {
+  const gains = { px: 0, destin: 0, determination: 0 };
+  for (const { axe, qui } of casesDeLaSeance(s)) {
+    gains.px += gainsDePx(s, qui, (h) => pxDeLaRecompense(h, recompenseDeLaSeance(h, axe))).get(pid)?.n ?? 0;
+    const h = qui.includes(pid) ? membreParId(s, pid) : undefined;
+    const reserve = h ? reserveDeLaRecompense(h, recompenseDeLaSeance(h, axe)) : null;
+    if (reserve) gains[reserve.champ === 'fate' ? 'destin' : 'determination'] += reserve.n;
+  }
+  return gains;
+}
+
 /**
  * Fin de séance de jeu : chaque case cochée à la fenêtre (`Jeu.finDeSeance`), du héros ou du groupe, ou constatée par le
  * jeu, à la partie ou chez le héros, sous son modèle (`casesConstatees`), rapporte à chaque héros qui la porte ce que son
@@ -1102,23 +1149,8 @@ export function franchirLEtape(get: Get, set: Set, { id, porteur }: Pick<Objecti
  * MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315
  */
 export function terminerLaSeance(get: Get, set: Set): void {
-  const fenetre = get().finDeSeance;
-  const { heros, groupe } = fenetre ?? { heros: {}, groupe: {} };
-  const seance = fenetre ? herosDeLaSeance(get()) : membresDeLaCompagnieDuGroupe(get()).filter((h) => h.kind === 'heros');
-  const ids = seance.map((h) => h.id);
-  const porteurs: { axe: AxeDuGroupe | AxeDuHerosDeLaSeance; constatee: boolean; qui: string[] }[] = [];
-  const porter = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, constatee: boolean, id: string) => {
-    const deja = porteurs.find((p) => p.axe === axe && p.constatee === constatee);
-    if (deja) deja.qui.push(id);
-    else porteurs.push({ axe, constatee, qui: [id] });
-  };
-  for (const h of seance) {
-    const constatees = { ...casesConstatees(get(), undefined, modeleDe(h)), ...casesConstatees(get(), { heros: h.id }, modeleDe(h)) };
-    for (const [axe, oui] of Object.entries({ ...groupe, ...heros[h.id], ...constatees }) as [AxeDuGroupe | AxeDuHerosDeLaSeance, boolean][]) {
-      if (oui) porter(axe, axe in constatees, h.id);
-    }
-  }
-  for (const { axe, constatee, qui } of porteurs) {
+  const ids = herosDeLaCloture(get()).map((h) => h.id);
+  for (const { axe, constatee, qui } of casesDeLaSeance(get())) {
     const libelle = t(`verbe.finDeSeance.${axe}`);
     recompenser(get, set, qui, (h) => recompenseDeLaSeance(h, axe), constatee ? { entite: AMBITION_EN_ETAPES, libelle } : { libelle });
   }

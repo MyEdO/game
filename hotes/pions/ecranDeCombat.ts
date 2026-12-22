@@ -36,6 +36,7 @@ import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { TH, TW } from '../../src/geometry/iso';
 import {
   calqueDEffets,
+  densiteDeLEcran,
   mouvementReduit,
   PROJECTILES,
   secouer,
@@ -733,7 +734,7 @@ const aLaMesure = (s: number) => 1.8 * s;
 /** La finesse des calques de l'écran de combat ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
 function finesseDuCalque(): number {
   const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
-  return Math.min(4096 / plateau!.cadrage.largeur, k * Math.min(2, window.devicePixelRatio || 1));
+  return Math.min(4096 / plateau!.cadrage.largeur, k * densiteDeLEcran(window.devicePixelRatio));
 }
 
 /** Le calque des effets de l'écran de combat ouvert, posé sur le plateau à la finesse de son échelle à l'écran. */
