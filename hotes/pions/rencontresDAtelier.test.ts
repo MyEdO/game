@@ -101,8 +101,8 @@ describe('les dialogues', () => {
   const ouvrir = (d: DialogueDesRencontres) => { document.body.innerHTML = dialogue(dialogueDesRencontres(d)); return document.querySelector<HTMLElement>('.dialogue')!; };
 
   it('le tirage dit la valeur visée et d’où elle vient', () => {
-    const d: DialogueDesRencontres = { sorte: 'tirage', lieux: { entrees: [{ cle: 'foret', nom: 'Forêt' }] }, lieu: 'foret', dangers: [['facile', 'Facile'], ['mortelle', 'Mortelle']], danger: 'mortelle', vise: '6 570' };
-    expect(ouvrir({ ...d, allies: '4 380' }).querySelector('.corps')!.textContent).toContain('Valeur visée : 6 570, car vos alliés valent 4 380.');
+    const d: DialogueDesRencontres = { sorte: 'tirage', lieux: { entrees: [{ cle: 'foret', nom: 'Forêt' }] }, lieu: 'foret', dangers: [['facile', 'Facile'], ['mortelle', 'Mortelle']], danger: 'mortelle', part: '150 %', vise: '6 570' };
+    expect(ouvrir({ ...d, allies: '4 380' }).querySelector('.corps')!.textContent).toContain('Valeur visée : 6 570, soit 150 % de ce que valent vos alliés (4 380).');
     const neuf = ouvrir(d);
     expect(neuf.textContent).toContain('quatre personnages joueurs neufs, faute d’allié');
     expect(neuf.querySelector('[aria-pressed="true"]')!.textContent).toBe('Mortelle');

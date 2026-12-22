@@ -155,7 +155,7 @@ export function changerDeCamp(r: RencontreGardee, id: string, camp: Equipe): Res
   return { rencontre: { ...r, scene: sceneEditee(session) }, refus: [] };
 }
 
-/** `r` sur le terrain `terrain`, ses lignes reposées, les alliés d'abord. */
+/** `r` sur le terrain `terrain`, ses lignes reposées, les alliés d'abord ; `r` telle quelle si aucune n'y tient. */
 export function changerDeTerrain(r: RencontreGardee, terrain: Omit<RencontreGardee, 'nom'>): Resultat {
   let rencontre: RencontreGardee = { nom: r.nom, ...terrain };
   const refus: string[] = [];
@@ -164,6 +164,7 @@ export function changerDeTerrain(r: RencontreGardee, terrain: Omit<RencontreGard
     rencontre = posee.rencontre;
     refus.push(...posee.refus);
   }
+  if (membresDe(r).length && !membresDe(rencontre).length) return { rencontre: r, refus: ['Personne ne tient sur ce terrain : la rencontre garde le sien.'] };
   return { rencontre, refus };
 }
 

@@ -18,7 +18,6 @@ export interface SaisieDAtelier {
   ref?: string;
   id?: string;
   carriere?: string;
-  rencontre?: string;
 }
 
 export interface SourceDeListe { carriere?: string; aide: boolean; codex?: string }
@@ -30,7 +29,6 @@ interface Gestes {
   dialogueOuvert: () => boolean;
   options: (ouvert: boolean) => void;
   reserve: (liste: string, ouvert: boolean) => void;
-  poser: () => void;
   importer: (texte: string) => void;
   convertir: (texte: string) => void;
   erreur: (texte: string) => void;
@@ -45,11 +43,11 @@ function lire(el: HTMLElement): SaisieDAtelier {
     cochee: champ?.checked ?? false, nombre: champ?.type === 'number',
     montants: d.a === 'bourse' ? Object.fromEntries([...el.closest('.bloc')!.querySelectorAll<HTMLInputElement>('[data-a="bourse"]')].map((x) => [x.dataset.k!, x.value])) : undefined,
     i: Number(d.i), rang: Number(ligne?.rang), sorte: ligne?.sorte ?? d.sorte,
-    k: d.k, champ: d.champ, cle: d.cle, ref: d.ref, id: d.id, carriere: d.carriere, rencontre: d.rencontre,
+    k: d.k, champ: d.champ, cle: d.cle, ref: d.ref, id: d.id, carriere: d.carriere,
   };
 }
 
-export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElement, g: Gestes): void {
+export function brancherLesGestesDAtelier(racine: HTMLElement, g: Gestes): void {
   installerLesListesAChoisir({ fiche: (liste, cle) => {
     const lu = (nom: string) => new RegExp(`data-${nom}="([^"]*)"`).exec(liste.dataset.attrs!)?.[1];
     const fiche = g.fiche({ carriere: lu('carriere-du-niveau'), aide: lu('a') === 'aide', codex: lu('codex') }, cle);
@@ -59,13 +57,10 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     const [categorie, id] = el.dataset.renvoi!.split(':');
     g.consulter(categorie, id);
   };
-  editeur.addEventListener('click', (ev) => {
-    if ((ev.target as Element).closest('.editeur-de-la-rencontre .plateau')) g.poser();
-  });
   racine.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
-    if (cible.closest('.editeur-de-la-rencontre, .plateaux-a-choisir')) return;
+    if (cible.closest('.placement')) return;
     if (cible.classList.contains('voile-du-dialogue')) return g.saisir('fermerDialogue', lire(cible));
     const terme = cible.closest<HTMLElement>('[data-renvoi]');
     if (terme) return consulter(terme);
@@ -78,7 +73,7 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
   });
   racine.addEventListener('change', (ev) => {
     const el = ev.target as HTMLElement;
-    if (el.closest('.editeur-de-la-rencontre, .plateaux-a-choisir')) return;
+    if (el.closest('.placement')) return;
     if (el instanceof HTMLInputElement && (el.dataset.a === 'importer' || el.dataset.a === 'convertir')) {
       const lireLeFichier = el.dataset.a === 'importer' ? g.importer : g.convertir;
       const fichier = el.files?.[0];

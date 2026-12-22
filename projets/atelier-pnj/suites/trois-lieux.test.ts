@@ -205,7 +205,7 @@ describe('chaque geste à sa seule place', () => {
       tete: ['lieu', 'importerFichier', 'exporterTout', 'convertirFichier'],
       fichiers: ['importer', 'convertir'],
       liste: ['auHasard', 'creer pnj', 'creer pj', 'partirDeRien', 'choisirPlusieurs', 'ouvrir', 'quelPnj'],
-      fiche: ['liste', 'modifier', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe', 'supprimer'],
+      fiche: ['liste', 'modifier', 'dansUneRencontre', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe', 'supprimer'],
       options: ['apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', 'descriptionDe', 'longueur'],
     });
     const vus: string[] = Object.values(zones).flat();

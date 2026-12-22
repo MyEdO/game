@@ -92,7 +92,6 @@ import {
   niveauxDeLaCarriere,
   nomme,
   nomTire,
-  mesurerLaRencontre,
   parcoursDuPersonnage,
   partieDeCreation,
   personnageDuProfil,
@@ -121,8 +120,6 @@ import {
   type AidesChoisies,
   type CharKey,
   type CleDuProfil,
-  type Equipe,
-  type MesureDeLaRencontre,
   type FicheDuPorteur,
   type Money,
   type PossessionDuPersonnage,
@@ -171,13 +168,12 @@ import {
   garderMesPnj,
   identiteDuBrouillon,
   lireLeDocument,
-  rencontreNeuve,
   type Cadenas,
   type PnjGarde,
   type Lecture,
   type RencontreGardee,
 } from './mesPnj';
-import { gestesDesRencontres, refusDeLancer } from './gestesDesRencontres';
+import { gestesDesRencontres } from './gestesDesRencontres';
 import { membresDe, numerote } from './rencontres';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
@@ -263,10 +259,9 @@ interface Etat {
   tri: Tri;
   /** Ce que « Garder en troupe » garde (MyEdO/game#5817). */
   troupe: { nombre: number; nomsDifferents: boolean; varies: boolean };
-  /** Ce que dit le dernier combat ou la dernière mesure de chaque rencontre, par son nom (MyEdO/game#5817,
-   *  MyEdO/game#6541, MyEdO/game#6546). */
+  /** Ce que dit le dernier combat de chaque rencontre, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
   bilans: Map<string, string>;
-  /** Les ennemis d'une rencontre jouée se tiennent aussi à la main (MyEdO/game#6541). */
+  /** Les adversaires d'une rencontre jouée se tiennent aussi à la main (MyEdO/game#6541). */
   ennemisALaMain: boolean;
   /** Les rangs choisis dans Mes personnages, absents hors de la sélection. */
   choisis?: Set<number>;
@@ -291,19 +286,6 @@ const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’
 
 /** Le nombre de personnages gardés à partir duquel leur liste se filtre et se trie. */
 const SEUIL_DU_FILTRE = 8;
-
-/** Combien de combats « Mesurer » joue d'un trait depuis le plateau. MyEdO/game#6546 */
-const COMBATS_MESURES = 10;
-
-/** Ce que dit la mesure `m` d'une rencontre : ses issues pour le camp allié, et les pertes de chaque camp. MyEdO/game#6546 */
-function suiteDeLaMesure(m: MesureDeLaRencontre): string {
-  const fois = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
-  const pertes = (camp: Equipe) => {
-    const p = m.parCamp[camp];
-    return `${fois(p.horsDeCombat, 'hors de combat', 'hors de combat')} et ${fois(p.morts, 'mort', 'morts')} sur ${p.engages} engagés`;
-  };
-  return `Sur ${m.combats} combats : ${fois(m.victoires, 'victoire alliée', 'victoires alliées')}, ${fois(m.defaites, 'défaite', 'défaites')}, ${fois(m.impasses, 'impasse', 'impasses')}. Alliés : ${pertes('allie')}. Adversaires : ${pertes('ennemi')}.`;
-}
 
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
 const parcoursDe = parcoursDuPersonnage;
@@ -342,7 +324,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 
 
 /** Le projet de l'atelier, chaque graine tirée par `tirerUneGraine`. */
-export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier & { pageDesRencontres: ReturnType<typeof gestesDesRencontres> } => {
+export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier => {
   const premier = profilsDuBestiaire()[0].id;
   const offreDePnj = arbreDesPnj();
   const lu = chargerMesPnj();
@@ -715,8 +697,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier &
 
   /** Le sous-titre de `p` dans Mes personnages : le sien, sinon celui d'office. */
   const sousTitreDe = (p: PnjGarde): string => p.sousTitre || sousTitreDOffice(p.entite);
-  /** Les noms des rencontres du document, dans l'ordre alphabétique. */
-  const rencontres = (): string[] => e.rencontres.map((r) => r.nom).sort((a, b) => a.localeCompare(b));
   /** Ce qu'une ligne de Mes personnages dit de `p` : son nom, son sous-titre et sa valeur. Un réglage enregistré
    *  remplace l'objet, donc le recalcule. */
   const presenter = memoParIdentite((p: PnjGarde) => {
@@ -740,37 +720,15 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier &
     return montres.sort((x, y) => x[cle].localeCompare(y[cle]));
   }
 
-  /** La rencontre dans la liste et en tête de sa composition. MyEdO/game#6541, MyEdO/game#6546, MyEdO/game#6549 */
-  const resumeDeLaRencontre = (r: RencontreGardee) => ({
-    nom: r.nom, plateau: r.scene.label ?? r.scene.id, enroles: membresDe(r).length, bilan: e.bilans.get(r.nom),
-  });
-
-  /** La rencontre opère sur son document. L'hôte monte la scène et pilote le choix du plateau. */
+  /** La scène de la rencontre `nom`, que l'hôte monte dans l'éditeur du plateau, et ce que ses gestes en écrivent. */
   function rencontre(nom: string): ReturnType<ProjetDAtelier['rencontre']> {
     const r = e.rencontres.find((x) => x.nom === nom)!;
-    let aPoser: number | undefined;
     let sceneRendue: Scene;
     return {
-      donnees: () => ({
-        ...resumeDeLaRencontre(r), combat: r.combat, refus: refusDeLancer(r), message: e.message, ennemisALaMain: e.ennemisALaMain, combats: COMBATS_MESURES,
-        aPoser: e.mes.map((p, rang) => ({ nom: presenter(p).nom, rang, choisi: aPoser === rang })),
-      }),
+      combat: () => r.combat,
       edition() {
         sceneRendue = r.scene;
         return editionDeLaRencontre(r.nom, r.scene);
-      },
-      remplacer(scene) {
-        const { scene: plateau, combat } = scene ? { scene, combat: null } : rencontreNeuve(r.nom);
-        Object.assign(r, { scene: plateau, combat });
-        pageDesRencontres.effacer(r.nom);
-        enregistrer();
-      },
-      choisir(rang) { aPoser = aPoser === rang ? undefined : rang; },
-      poser() {
-        if (aPoser === undefined) return;
-        const { entite } = e.mes[aPoser];
-        aPoser = undefined;
-        return entite;
       },
       editer(s: SessionDEdition) {
         const scene = sceneEditee(s);
@@ -785,11 +743,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier &
         const neuve = scene.entities.find((x) => x.id === sel && x.kind === 'personnage' && !avant.entities.some((a) => a.id === x.id));
         if (neuve && !membresDe(r).some((m) => m.entite.id === neuve.id)) return { rencontre: r.combat, enrole: true };
       },
-      ennemisALaMain() { e.ennemisALaMain = !e.ennemisALaMain; },
-      mesurer() {
-        for (const m of mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES)) e.bilans.set(r.nom, suiteDeLaMesure(m));
-      },
-      jouer: () => pageDesRencontres.jouer(r),
     };
   }
 
@@ -1219,7 +1172,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier &
   /** Garde les personnages et les rencontres lus, une rencontre d'un nom déjà pris laissée, et dit `compte`, ce que la
    *  lecture dit, puis chaque rencontre laissée. Le personnage ouvert, remplacé, se rouvre ; neuf, il cède son id. */
   function garderLaLecture(lu: Lecture, compte: string): void {
-    const prises = lu.rencontres.filter((r) => rencontres().includes(r.nom));
+    const prises = lu.rencontres.filter((r) => e.rencontres.some((x) => x.nom === r.nom));
     e.rencontres.push(...lu.rencontres.filter((r) => !prises.includes(r)));
     const neuf = rangOuvert() < 0;
     garder(lu.pnj);
@@ -1281,7 +1234,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier &
       filtre: e.mes.length < SEUIL_DU_FILTRE ? undefined : { recherche: e.recherche, tris: TRIS, tri: e.tri },
     }),
     aSupprimer: (choisies) => vises(choisies).map((p) => nomDe(p.entite)),
-    rencontres: () => rencontres().map((nom) => resumeDeLaRencontre(e.rencontres.find((r) => r.nom === nom)!)),
     troupe: () => e.troupe,
     creation(sorte) {
       const graine = tirerUneGraine();

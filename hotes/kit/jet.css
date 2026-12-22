@@ -180,9 +180,9 @@
 
 /* sous 900 px, la fenêtre du bas passe dans le flux de sa scène fixe : ses deux camps côte à côte, ce qui les départage
    dessous sur toute la largeur, les cartes d'un choix à la ligne, puis la réserve et ses plaques, la rangée collée au pied de
-   ce qui défile ; la fin du tour, fermée pendant une décision, laisse sa place au champ */
+   ce qui défile ; la fin du tour, fermée pendant une décision, laisse sa place au champ ; celle du combat se presse toujours */
 @media (max-width:899px){
-  .scene-fixe:has(>#jet)>#fin{display:none}
+  .scene-fixe:has(>#jet):not(:has(>.issue-du-combat))>#fin{display:none}
   .scene-fixe:has(>#jet){align-self:stretch;padding-top:22px}
   .scene-fixe>#jet{margin:0 8px}
   .scene-fixe>#jet>.fond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:20px 10px 0}

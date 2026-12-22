@@ -44,7 +44,7 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .grilles > table + table th:first-child { display: none; }
 .atelier .traits-du-pnj .ligne-de-liste > .champ:first-of-type { width: 120px; }
 .atelier .competences-du-pnj .ligne-de-liste > em.chiffres, .atelier .talents-du-pnj .ligne-de-liste > em.chiffres { width: 40px; text-align: center; }
-.atelier .ligne-de-liste > :is(.plaque, .sans-retrait) { flex: none; width: 40px; }
+.atelier .ligne-de-liste > :is(.plaque[aria-label], .sans-retrait) { flex: none; width: 40px; }
 .atelier .bloc > :is(.ligne-de-liste, .tete-de-lignes) + .ligne-de-liste { margin-top: 0; }
 .atelier .tete-de-lignes { display: flex; justify-content: flex-end; gap: 8px; padding: 0 58px 0 10px; }
 .atelier .tete-de-lignes > .rub { flex: none; width: 40px; text-align: center; }
@@ -63,18 +63,16 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .mes-personnages .case-a-cocher { padding-left: 8px; }
 .atelier .compte-de-la-selection { align-self: center; }
 .atelier .bilan { margin-top: 8px; }
-.atelier .une-rencontre + .une-rencontre { margin-top: 14px; }
 /* les dialogues */
 .dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .dialogues .dialogue { width: min(760px, 100%); }
 .dialogues .dialogue [role="status"] { overflow-wrap: anywhere; }
-/* La galerie reste au-dessus du plateau et de son écran de placement. MyEdO/game#6787 */
-.plateaux-a-choisir .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
-.plateaux-a-choisir .dialogue { width: min(1420px, 100%); }
-.plateaux-a-choisir .dialogue > .corps { overscroll-behavior: contain; }
-.plateaux-a-choisir .dialogue > .corps > .titre { display: none; }
-.plateaux-a-choisir .dialogue .projet-des-plateaux { margin-top: 26px; }
-.plateaux-a-choisir .plateau-de-projet { max-width: 100%; }
+/* la galerie des terrains */
+.dialogues .dialogue:has(.projet-des-plateaux) { width: min(1420px, 100%); }
+.dialogues .dialogue:has(.projet-des-plateaux) > .corps { overscroll-behavior: contain; }
+.dialogues .dialogue:has(.projet-des-plateaux) > .corps > .titre { display: none; }
+.dialogues .projet-des-plateaux { margin-top: 26px; }
+.dialogues :is(.plateau-de-projet, .plateau-de-projet > .vue) { max-width: 100%; }
 @media (max-width: 899px) {
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }

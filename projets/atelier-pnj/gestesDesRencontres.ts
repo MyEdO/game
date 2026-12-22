@@ -30,7 +30,7 @@ const nombreLu = (n: number): string => Math.round(n).toLocaleString('fr-FR');
 
 /** Pourquoi la rencontre `r` ne se lance pas, `undefined` si elle se lance : chaque camp a au moins un membre.
  *  MyEdO/game#6549 */
-export function refusDeLancer(r: RencontreGardee): string | undefined {
+function refusDeLancer(r: RencontreGardee): string | undefined {
   const membres = membresDe(r);
   const vides = CAMPS.filter(([camp]) => !membres.some((m) => campDe(m) === camp)).map(([, titre]) => titre.toLowerCase());
   return vides.length ? `Ajoutez au moins un personnage ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
@@ -242,8 +242,9 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
       return mesure.enCours;
     },
 
-    /** Ouvre le combat de `r`, la rencontre ouverte sans elle ; sa `fin` en garde le bilan. */
-    jouer(r: RencontreGardee = courante()) {
+    /** Ouvre le combat de la rencontre ouverte ; sa `fin` en garde le bilan. */
+    jouer() {
+      const r = courante();
       effacer(r.nom);
       const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.ennemisALaMain);
       return {
@@ -301,7 +302,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
           const allies = lireLaRencontre(courante()).allie.valeur;
           return {
             sorte: 'tirage', lieux: arbre(milieuxATirer()), lieu: lieuDuTirage(), dangers: DANGERS.map((x) => [x.id, x.libelle] as const), danger,
-            vise: nombreLu(valeur), allies: source === 'campDEnFace' ? nombreLu(allies) : undefined,
+            part: `${Math.round(DANGERS.find((x) => x.id === danger)!.part * 100)} %`, vise: nombreLu(valeur), allies: source === 'campDEnFace' ? nombreLu(allies) : undefined,
           } as const;
         }
         case 'terrain': return { sorte: 'terrain' } as const;

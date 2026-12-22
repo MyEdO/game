@@ -8,7 +8,7 @@ import { menuDeGestes } from '../kit/ecran';
 import { esc, plaque } from '../kit/kit';
 import { filet, ligneDeListe } from '../kit/listes';
 import { caseACocher, champ, segments } from '../kit/saisies';
-import { glose, pluriel, rubrique } from '../kit/textes';
+import { glose, rubrique } from '../kit/textes';
 import { ficheDuCatalogue, ficheEnHtml, type FicheDuCatalogue } from './ficheDePnj';
 import {
   baseDeCreation, bloc, choix, choixDuDieu, COCHE, entreesDuStatbloc, fautesDeSaisie, identiteDeCreation,
@@ -47,13 +47,10 @@ export type DialogueDAtelier =
 export const encadreDAtelier = (f: EncadreDAtelier) => 'fautes' in f
   ? fautesDeSaisie(f.fautes) : ficheEnHtml(f.fiche, f.habillage, f.complements);
 
-/** Le dialogue ouvert `d`, et sous lui `message`, ce que l'atelier vient de dire. */
-export function dialogueDAtelier(d: DialogueDAtelier | undefined, message: string): dialogues.Dialogue | undefined {
-  if (!d) return undefined;
-  const ouvert = dialogueOuvert(d);
-  return { ...ouvert, corps: `${ouvert.corps}<p class="message" role="status"${message ? '' : ' hidden'}>${esc(message)}</p>` };
-}
-function dialogueOuvert(d: DialogueDAtelier): dialogues.Dialogue {
+/** Le dialogue `d`, et sous son corps `message`, ce que l'atelier vient de dire. */
+export const avecLeMessage = (d: dialogues.Dialogue, message: string): dialogues.Dialogue =>
+  ({ ...d, corps: `${d.corps}<p class="message" role="status"${message ? '' : ' hidden'}>${esc(message)}</p>` });
+export function dialogueDAtelier(d: DialogueDAtelier): dialogues.Dialogue {
   switch (d.sorte) {
     case 'supprimer': return dialogues.dialogueDeSuppression(d.noms, d.cible);
     case 'troupe': return dialogues.dialogueDeTroupe(d.troupe);
@@ -131,7 +128,7 @@ function selection({ choisis: n = 0, lignes }: PersonnagesDAtelier): string {
   const fermee = { ...petite, fermee: !n };
   return `<div class="barre">${lignes.every((l) => l.choisi) ? plaque('Tout laisser', 'data-a="aucunChoisir"', petite) : plaque('Tout choisir', 'data-a="toutChoisir"', petite)
     }<span class="compte-de-la-selection">${n} choisi${n > 1 ? 's' : ''}</span></div><div class="barre">${
-    plaque('Imprimer', 'data-a="imprimerLaSelection"', fermee)}${plaque('Exporter', 'data-a="exporterLaSelection"', { ...fermee, titre: 'Un fichier à rouvrir par « Importer un fichier »' })}${
+    plaque('Dans une rencontre', 'data-a="dansUneRencontre" data-k="selection"', fermee)}${plaque('Imprimer', 'data-a="imprimerLaSelection"', fermee)}${plaque('Exporter', 'data-a="exporterLaSelection"', { ...fermee, titre: 'Un fichier à rouvrir par « Importer un fichier »' })}${
     n ? menuDeGestes('Autres gestes sur les choisis', plaque('Copier le texte', 'data-a="copierTexteLaSelection"') + plaque('Copier pour Word', 'data-a="copierPourWordLaSelection"') + plaque('Supprimer', 'data-a="supprimerLaSelection"')) : ''}</div>`;
 }
 
@@ -146,34 +143,18 @@ function personnagesDAtelier(v: PersonnagesDAtelier): string {
     enSelection ? selection(v) : ''}<div class="mes-personnages">${lignesDesPersonnages(v)}</div></section>`;
 }
 
-export interface RencontreDAtelier {
-  nom: string;
-  plateau: string;
-  enroles: number;
-  bilan?: string;
-}
-
-function rencontresDAtelier(rencontres: readonly RencontreDAtelier[]): string {
-  const corps = rencontres.map(({ nom, plateau, enroles, bilan }) =>
-    `<section class="une-rencontre" data-rencontre="${esc(nom)}">${rubrique({ texte: esc(nom), note: esc(plateau), fin: plaque('Ouvrir', `data-a="ouvrirLaRencontre" data-rencontre="${esc(nom)}"`, petite) })}${
-      glose({ texte: pluriel(enroles, 'enrôlé') })}${bilan ? `<p class="message bilan">${esc(bilan)}</p>` : ''}</section>`).join('');
-  return `<section class="bloc">${rubrique({ texte: `Mes rencontres (${rencontres.length})` })}${corps || glose({ texte: 'Aucune rencontre.', variante: 'vide' })}</section>`;
-}
-
 /** Le personnage ouvert : `neuve`, il n'est pas gardé ; `modifiee`, il a changé depuis l'ouverture de ses réglages. */
 interface FicheOuverte { id: string; nom: string; neuve: boolean; duHasard: boolean; modifiee: boolean; encadre: EncadreDAtelier; options: Omit<OptionsDAtelier, 'ouvertes'> }
 export interface DonneesDAtelier { personnages: number; rencontres: number; message: string; fiche?: FicheOuverte }
 export type LieuDAtelier = 'personnages' | 'rencontres';
 
-/** Ce que montre la gauche : la liste d'un lieu, ou les réglages du personnage ouvert, sur un de leurs onglets ;
+/** Ce que montre la gauche de Personnages : la liste, ou les réglages du personnage ouvert, sur un de leurs onglets ;
  *  `ficheMontree` : sur une seule colonne, la fiche prend la place de la liste. */
 type GaucheDAtelier =
-  | { lieu: 'personnages'; personnages: PersonnagesDAtelier; ficheMontree: boolean }
-  | { lieu: 'personnages'; onglets: readonly [OngletDAtelier['onglet'], string][]; saisie: OngletDAtelier }
-  | { lieu: 'rencontres'; rencontres: readonly RencontreDAtelier[] };
+  | { personnages: PersonnagesDAtelier; ficheMontree: boolean }
+  | { onglets: readonly [OngletDAtelier['onglet'], string][]; saisie: OngletDAtelier };
 
 function gaucheDAtelier(g: GaucheDAtelier, fiche?: FicheOuverte): VueDeLAtelier['gauche'] {
-  if ('rencontres' in g) return { corps: { cle: 'rencontres', html: rencontresDAtelier(g.rencontres) } };
   if ('personnages' in g) return { corps: { cle: 'personnages', html: personnagesDAtelier(g.personnages) } };
   const { nom, modifiee, id } = fiche!;
   return {
@@ -192,6 +173,7 @@ function gestesDeLaFiche({ neuve, duHasard }: FicheOuverte): Pick<VueDeLAtelier[
     neuve && { a: 'garder', libelle: 'Garder', armee: true, titre: 'L’ajoute à Mes personnages' },
     duHasard && { a: 'unAutre', libelle: 'Un autre', titre: 'Retire au hasard ; un cadenas, dans Modifier, garde un trait' },
     { a: 'modifier', libelle: 'Modifier', armee: !neuve },
+    !neuve && { a: 'dansUneRencontre', k: 'fiche', libelle: 'Dans une rencontre' },
   ];
   const autres: (GesteDeLAtelier | false)[] = [
     { a: 'imprimer', libelle: 'Imprimer' }, { a: 'copierTexte', libelle: 'Copier le texte' }, { a: 'copierMarkdown', libelle: 'Copier en Markdown' },
@@ -202,9 +184,6 @@ function gestesDeLaFiche({ neuve, duHasard }: FicheOuverte): Pick<VueDeLAtelier[
 }
 
 function droiteDAtelier(g: GaucheDAtelier, fiche: FicheOuverte | undefined, optionsOuvertes: boolean): VueDeLAtelier['droite'] {
-  if ('rencontres' in g) {
-    return { corps: { cle: 'rencontres', html: g.rencontres.length ? glose({ texte: 'Ouvrez une rencontre : ses camps se posent sur un plateau, elle se mesure et se joue.', variante: 'vide' }) : '' } };
-  }
   if (!fiche) return { corps: { cle: '', html: glose({ texte: 'Cherchez un PNJ, tirez-en un au hasard ou ouvrez un de vos personnages : sa fiche se lira ici.', variante: 'vide' }) } };
   return {
     ...('personnages' in g ? gestesDeLaFiche(fiche) : {}),
@@ -212,21 +191,27 @@ function droiteDAtelier(g: GaucheDAtelier, fiche: FicheOuverte | undefined, opti
   };
 }
 
-/** La vue de l'atelier pour le gabarit du kit. */
-export function vueDAtelier({ personnages, rencontres, fiche }: DonneesDAtelier, g: GaucheDAtelier, optionsOuvertes: boolean): VueDeLAtelier {
+/** Les cadres d'un lieu, sous la barre. */
+type CadresDAtelier = Pick<VueDeLAtelier, 'montre' | 'gauche' | 'droite'>;
+
+/** Ce que Personnages montre sous la barre de l'atelier. */
+export const cadresDesPersonnages = (fiche: FicheOuverte | undefined, g: GaucheDAtelier, optionsOuvertes: boolean): CadresDAtelier => ({
+  montre: 'ficheMontree' in g && g.ficheMontree ? 'droite' : 'gauche', gauche: gaucheDAtelier(g, fiche), droite: droiteDAtelier(g, fiche, optionsOuvertes),
+});
+
+/** La vue de l'atelier pour le gabarit du kit : sa barre, et les cadres du lieu ouvert. */
+export function vueDAtelier({ personnages, rencontres }: DonneesDAtelier, lieu: LieuDAtelier, cadres: CadresDAtelier): VueDeLAtelier {
   return {
     titre: 'Atelier',
     lieux: [
-      { id: 'personnages', nom: 'Personnages', compte: personnages, ouvert: g.lieu === 'personnages' },
-      { id: 'rencontres', nom: 'Rencontres', compte: rencontres, ouvert: g.lieu === 'rencontres' },
+      { id: 'personnages', nom: 'Personnages', compte: personnages, ouvert: lieu === 'personnages' },
+      { id: 'rencontres', nom: 'Rencontres', compte: rencontres, ouvert: lieu === 'rencontres' },
     ],
     fichiers: { nom: 'Fichiers', gestes: [
       { a: 'importerFichier', libelle: 'Importer un fichier', titre: 'Ajoute les personnages et les rencontres d’un export de l’atelier' },
       { a: 'exporterTout', libelle: 'Exporter tout', fermee: !personnages && !rencontres, titre: 'Tout est gardé dans ce navigateur seulement : un export le retrouve ailleurs' },
       { a: 'convertirFichier', libelle: 'Convertir un export v1', titre: 'Un fichier de l’ancien atelier' },
     ] },
-    montre: 'ficheMontree' in g && g.ficheMontree ? 'droite' : 'gauche',
-    gauche: gaucheDAtelier(g, fiche),
-    droite: droiteDAtelier(g, fiche, optionsOuvertes),
+    ...cadres,
   };
 }

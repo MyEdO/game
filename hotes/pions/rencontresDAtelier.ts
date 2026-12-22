@@ -30,7 +30,7 @@ export interface RencontreOuverte {
 export interface PageDesRencontres { liste: readonly LigneDesRencontres[]; ouverte?: RencontreOuverte }
 
 export type DialogueDesRencontres =
-  | { sorte: 'tirage'; lieux: ListeDAtelier; lieu: string; dangers: readonly (readonly [string, string])[]; danger: string; vise: string; allies?: string }
+  | { sorte: 'tirage'; lieux: ListeDAtelier; lieu: string; dangers: readonly (readonly [string, string])[]; danger: string; part: string; vise: string; allies?: string }
   | { sorte: 'terrain' }
   | { sorte: 'supprimer'; nom: string }
   | { sorte: 'fiche'; id: string; nom: string; nombre: number; camp: Camp; fiche: EncadreDAtelier }
@@ -58,7 +58,7 @@ function camp({ camp: c, titre, valeur, lignes }: RencontreOuverte['camps'][numb
   const auHasard = c === 'ennemi' ? `<div class="barre">${plaque('Tirer au hasard…', 'data-a="tirerUneBande"', petite)}${
     tirage ? plaque('Tirer à nouveau', 'data-a="tirerANouveau"', { ...petite, titre: 'Remplace les adversaires tirés auxquels vous n’avez pas touché' }) : ''}</div>${tirage ? glose({ texte: esc(tirage) }) : ''}` : '';
   return `<section class="bloc" data-camp="${c}">${filet()}${ligne({ libelle: titre, valeur: `valeur <b class="chiffres">${valeur}</b>` })}${lesLignes}${
-    choix('', `data-a="ajouterALaRencontre" data-sorte="${c}" data-codex="pnj" aria-label="Ajouter : ${titre.toLowerCase()}"`, offre, undefined, 'Ajouter un de vos personnages, un profil…')}${auHasard}</section>`;
+    choix('', `data-a="ajouterALaRencontre" data-sorte="${c}" data-codex="pnj" aria-label="Ajouter : ${titre.toLowerCase()}"`, offre, undefined, 'Ajouter un personnage, un profil…')}${auHasard}</section>`;
 }
 
 /** La mesure, et le geste qui la joue ou l'arrête ; le bilan du dernier combat. */
@@ -85,7 +85,7 @@ export function rencontresDAtelier({ liste: rencontres, ouverte: r }: PageDesRen
     montre: 'droite', gauche,
     droite: {
       retour: { a: 'quitterLaRencontre', libelle: 'Liste' },
-      gestes: [{ a: 'jouerLaRencontre', libelle: 'Jouer', armee: !r.refus, fermee: !!r.refus, titre: r.refus }, { a: 'placerSurLePlateau', k: r.nom, libelle: 'Placer sur le plateau' }],
+      gestes: [{ a: 'jouerLaRencontre', libelle: 'Jouer', armee: !r.refus, fermee: !!r.refus, titre: r.refus }, { a: 'placerSurLePlateau', k: r.nom, libelle: 'Placer', titre: 'Placer les personnages sur le plateau' }],
       menu: { nom: 'Autres gestes', gestes: [{ a: 'exporterLaRencontre', libelle: 'Exporter', titre: 'Un fichier à rouvrir par « Importer un fichier »' }, { a: 'supprimerLaRencontre', libelle: 'Supprimer' }] },
       corps: { cle: r.nom, html: corps(r) },
       ...(r.refus ? { pied: { texte: r.refus } } : {}),
@@ -102,10 +102,10 @@ export function dialogueDesRencontres(d: DialogueDesRencontres): Parameters<type
     case 'tirage': return {
       titre: 'Tirer des adversaires au hasard', fermer,
       corps: `${choix('Lieu', 'data-a="lieuDuTirage"', d.lieux, d.lieu)}${rubrique({ texte: 'Danger' })}${segments(d.dangers.map(([k, n]) => [k, esc(n)] as const), d.danger, 'data-a="dangerDuTirage"')}<p>Valeur visée : <b>${
-        d.vise}</b>, car ${d.allies ? `vos alliés valent ${d.allies}` : 'la rencontre est comptée pour quatre personnages joueurs neufs, faute d’allié'}.</p>`,
+        d.vise}</b>, soit ${d.part} de ce que valent ${d.allies ? `vos alliés (${d.allies})` : 'quatre personnages joueurs neufs, faute d’allié'}.</p>`,
       pied: plaque('Annuler', fermer) + plaque('Tirer', 'data-a="tirerLaBande"', { armee: true }),
     };
-    case 'terrain': return { titre: 'Choisir un terrain', fermer, corps: glose({ texte: 'Les terrains se chargent…' }), pied: plaque('Terrain vide', 'data-a="terrainVide"') };
+    case 'terrain': return { titre: 'Choisir un terrain', fermer, corps: '', pied: plaque('Terrain vide', 'data-a="terrainVide"') };
     case 'supprimer': return {
       titre: `Supprimer ${d.nom} ?`, fermer, corps: '<p>Rien ne le défait. Vos personnages gardés restent dans Personnages.</p>',
       pied: plaque('Annuler', fermer) + plaque('Supprimer', 'data-a="oublierLaRencontre"', { armee: true }),
