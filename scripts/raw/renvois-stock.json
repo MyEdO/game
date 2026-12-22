@@ -155,6 +155,158 @@
     },
     {
       "famille": "ambigu",
+      "fichier": "Source/Dwarf Player's Guide/19 - Dwarf origins.md",
+      "ref": "longbeards#1 :: p.133 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Dwarf Player's Guide/29 - Skycraft.md",
+      "ref": "what-s-mine-is-mine#1 :: p.80 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/09 - Crossing the Demst.md",
+      "ref": "crossing-the-demst#1 :: p.22 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/22 - Journey to Forstfast.md",
+      "ref": "into-the-woods#1 :: p.41 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/23 - Crossing the Demst.md",
+      "ref": "rafts-and-bridges#1 :: p.40 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/24 - Searching for moonflower.md",
+      "ref": "forest-fire#1 :: p.16 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/38 - 9. Vesterrup.md",
+      "ref": "type-small-village#1 :: p.9 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/39 - 10. Ammenvale.md",
+      "ref": "c-hall-of-the-sun-the-entrance-is-locked-secure-door#1 :: p.31 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/45 - Distributing False Cures.md",
+      "ref": "distributing-false-cures#1 :: p.10 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Forest of Hate/52 - Spites.md",
+      "ref": "zelebhorn#1 :: p.10 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/High Elf Player's Guide/09 - Armoury of the High Elves.md",
+      "ref": "weapons#1 :: p.68 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/High Elf Player's Guide/25 - High Elf Careers.md",
+      "ref": "seafaring-asur#1 :: p.63 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/High Elf Player's Guide/28 - Swordmaster.md",
+      "ref": "bladelord-gold-2#1 :: p.84 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/High Elf Player's Guide/35 - Asur Magehood.md",
+      "ref": "ready-at-last#1 :: p.81 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/High Elf Player's Guide/47 - Loremaster of Hoeth.md",
+      "ref": "max-3#1 :: p.47 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/High Elf Player's Guide/47 - Loremaster of Hoeth.md",
+      "ref": "target-special#1 :: p.81 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lords of Stone and Steel/36 - Delving Endeavours.md",
+      "ref": "map-the-route#1 :: p.52 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lords of Stone and Steel/42 - New Endeavours.md",
+      "ref": "brew-batch#1 :: p.60 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Lords of Stone and Steel/43 - Chapter 5- Dwarf-focused Campaigns.md",
+      "ref": "related-themes#3 :: p.30 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
       "fichier": "Source/Lustria/53 - High Magic.md",
       "ref": "overcasting#3 :: p.189 :: rang 1",
       "occurrence": 1,
@@ -208,6 +360,246 @@
       "occurrence": 1,
       "lot": "#5224",
       "date": "2026-11-29"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/20 - Castle Salzenmund.md",
+      "ref": "below-ground#1 :: p.95 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/27 - Holzermarkt.md",
+      "ref": "silversmiths-guildhouse#1 :: p.28 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/57 - Gazetteer of the Principality of Salzenmund.md",
+      "ref": "gazetteer-of-the-grand-barony-of-nordland#1 :: p.71 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/69 - Smuggling.md",
+      "ref": "by-land-and-water#1 :: p.73 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/69 - Smuggling.md",
+      "ref": "by-land-and-water#1 :: p.99 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/73 - Nordlander Characters.md",
+      "ref": "nordlander-characters#1 :: p.36 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "developing-intrigues#1 :: p.26 :: rang 3",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Skarok and a Hard Place/16 - Into the forest.md",
+      "ref": "into-the-forest#1 :: p.19 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Skarok and a Hard Place/21 - A Deal with A Green Devil.md",
+      "ref": "a-deal-with-a-green-devil#1 :: p.19 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Spirit of Mondstille/20 - First Haunting- Poltergeist Activity.md",
+      "ref": "mondstille-blessing#1 :: p.14 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Sylvania - The Cursed County/09 - Backwoods Roads and Major Thoroughfares.md",
+      "ref": "sunk-cost#1 :: p.79 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Sylvania - The Cursed County/24 - Templehof.md",
+      "ref": "pay-your-dues#1 :: p.87 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Taverns of the Old World/26 - Example Brass Tier Venue.md",
+      "ref": "description-genteel-poverty#1 :: p.14 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Taverns of the Old World/27 - Example Silver Tier Venue.md",
+      "ref": "quirks-unusual-pet-a-crow#1 :: p.14 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/10 - Getting aboard.md",
+      "ref": "boarding-the-ark#1 :: p.58 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/10 - Getting aboard.md",
+      "ref": "temple-of-spite-encounters#1 :: p.50 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/15 - Mounts and Warbeasts.md",
+      "ref": "cold-ones#1 :: p.59 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/17 - Doomfire Warlocks.md",
+      "ref": "hag#2 :: p.59 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/17 - Doomfire Warlocks.md",
+      "ref": "witch-elf#2 :: p.59 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/34 - Khaine's Eyes.md",
+      "ref": "hard-encounter#1 :: p.124 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/38 - Knives of Khaine.md",
+      "ref": "trappings#1 :: p.59 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/38 - Knives of Khaine.md",
+      "ref": "trappings#2 :: p.59 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Temple of Spite/38 - Knives of Khaine.md",
+      "ref": "trappings#2 :: p.59 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/The Emperor's Wrath/11 - Swamp Things.md",
+      "ref": "no-time-for-introductions#1 :: p.9 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/The Emperor's Wrath/13 - The Battle of Schattenlas.md",
+      "ref": "from-the-north-or-south#1 :: p.9 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/The Emperor's Wrath/17 - Steam Tank Mishaps.md",
+      "ref": "steam-tank-mishaps#1 :: p.22 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/The Emperor's Wrath/20 - Main Weapon Modifications.md",
+      "ref": "main-weapon-modifications#1 :: p.25 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/The Emperor's Wrath/20 - Main Weapon Modifications.md",
+      "ref": "remove-turret#1 :: p.21 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/The Night Parade/17 - Old Jasper.md",
+      "ref": "old-jasper-s-corpse-cart#1 :: p.19 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "ambigu",
+      "fichier": "Source/Ubersreik Adventures III/12 - Part Two- An Investigation Into Matters Most Foul.md",
+      "ref": "a-work-concerning-daemonkind#1 :: p.34 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
     },
     {
       "famille": "ambigu",
@@ -1067,6 +1459,798 @@
     },
     {
       "famille": "introuvable",
+      "fichier": "Source/Dwarf Player's Guide/19 - Dwarf origins.md",
+      "ref": "dwarf-random-class-and-career-table#2 :: p.201 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Feast of Blood/08 - Into the Woods.md",
+      "ref": "into-the-woods#1 :: p.191 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Feast of Blood/12 - A Forest Pool.md",
+      "ref": "a-forest-pool#1 :: p.315 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/18 - Searching for Medicine.md",
+      "ref": "fake-cures#1 :: p.20 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/19 - Moonflower and Lornalim Trees.md",
+      "ref": "nightshade#1 :: p.307 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/23 - Crossing the Demst.md",
+      "ref": "encounter-crossing-the-demst#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/24 - Searching for moonflower.md",
+      "ref": "elven-patrols#1 :: p.311 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/24 - Searching for moonflower.md",
+      "ref": "forest-fire#1 :: p.166 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/27 - guardians of ammenvale.md",
+      "ref": "at-ammenvale#1 :: p.29 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/33 - 4. Ruined Bridge.md",
+      "ref": "plague-status-none#1 :: p.166 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/33 - 4. Ruined Bridge.md",
+      "ref": "plague-status-none#1 :: p.254 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/34 - 5. Golden Wood.md",
+      "ref": "plague-status-none#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/36 - 7. Auld Troldved.md",
+      "ref": "plague-status-none#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/36 - 7. Auld Troldved.md",
+      "ref": "plague-status-none#1 :: p.317 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/36 - 7. Auld Troldved.md",
+      "ref": "plague-status-none#1 :: p.326 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/36 - 7. Auld Troldved.md",
+      "ref": "plague-status-none#1 :: p.326 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/36 - 7. Auld Troldved.md",
+      "ref": "snakebite-yelloweye-boss#1 :: p.326 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/38 - 9. Vesterrup.md",
+      "ref": "herr-kochler-s-apiary-brewery#1 :: p.333 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/39 - 10. Ammenvale.md",
+      "ref": "b-pyramid-hall-the-entrance-is-locked-secure-door#1 :: p.327 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/39 - 10. Ammenvale.md",
+      "ref": "c-hall-of-the-sun-the-entrance-is-locked-secure-door#1 :: p.315 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/42 - Defeating the Nurgle Cult.md",
+      "ref": "defeating-the-nurgle-cult#1 :: p.200 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/46 - Spreading Diseases.md",
+      "ref": "spreading-diseases#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/48 - Appendix I.md",
+      "ref": "duration-1d10-4-days#1 :: p.188 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Forest of Hate/52 - Spites.md",
+      "ref": "selling-medicine#1 :: p.195 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/11 - Focus on the Characters.md",
+      "ref": "everyone-has-a-history#1 :: p.34 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/19 - Tracking Advantage.md",
+      "ref": "combats#1 :: p.342 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/20 - Removing Advantage.md",
+      "ref": "weapon-trait#1 :: p.164 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/22 - Survival at a Cost.md",
+      "ref": "survival-at-a-cost#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/22 - Survival at a Cost.md",
+      "ref": "survival-at-a-cost#1 :: p.191 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/25 - Between Adventures.md",
+      "ref": "interpreting-a-dooming#1 :: p.136 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/27 - Motivations.md",
+      "ref": "motivations#1 :: p.34 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/29 - Changing Motivations.md",
+      "ref": "changing-motivations#1 :: p.172 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/30 - Example Motivations.md",
+      "ref": "options-ruinous-motivations#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/31 - Social Status and Standing.md",
+      "ref": "standing#1 :: p.49 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/32 - Costs of Living.md",
+      "ref": "costs-of-living#1 :: p.289 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/32 - Costs of Living.md",
+      "ref": "costs-of-living#1 :: p.51 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/33 - Changing Status.md",
+      "ref": "status#1 :: p.51 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/33 - Changing Status.md",
+      "ref": "we-don-t-serve-your-kind#1 :: p.137 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/GM Screen Booklet/33 - Changing Status.md",
+      "ref": "we-don-t-serve-your-kind#1 :: p.190 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/19 - Blood of Aenarion.md",
+      "ref": "new-talent-blood-of-aenarion#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/30 - Way of the Sword.md",
+      "ref": "sl-1#3 :: p.147 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/30 - Way of the Sword.md",
+      "ref": "sword-dancing-tests#1 :: p.160 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/37 - Elven Arcane Spells.md",
+      "ref": "range-you#3 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/39 - Casting High Magic.md",
+      "ref": "casting-high-magic#1 :: p.238 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/41 - High Magic Questions and Answers.md",
+      "ref": "are-qhaysh-power-stones-possible#1 :: p.152 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/42 - The Lore of High Magic.md",
+      "ref": "duration-willpower-bonus-minutes#1 :: p.192 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/42 - The Lore of High Magic.md",
+      "ref": "duration-willpower-bonus-minutes#1 :: p.194 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/42 - The Lore of High Magic.md",
+      "ref": "duration-willpower-bonus-rounds#1 :: p.339 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/42 - The Lore of High Magic.md",
+      "ref": "overcasting#2 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/42 - The Lore of High Magic.md",
+      "ref": "overcasting#2 :: p.236 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/42 - The Lore of High Magic.md",
+      "ref": "overcasting#5 :: p.340 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/44 - High Elf Religion.md",
+      "ref": "cults-and-temples#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/45 - Smith-priest of Vaul.md",
+      "ref": "sacrifice-blindness#3 :: p.248 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/45 - Smith-priest of Vaul.md",
+      "ref": "sacrifice-blindness#3 :: p.249 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/45 - Smith-priest of Vaul.md",
+      "ref": "sacrifice-blindness#3 :: p.250 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/46 - Storm Weaver.md",
+      "ref": "duration-fellowship-bonus-rounds#1 :: p.145 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/46 - Storm Weaver.md",
+      "ref": "duration-fellowship-bonus-rounds#1 :: p.162 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/46 - Storm Weaver.md",
+      "ref": "duration-willpower-bonus-rounds#1 :: p.145 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/46 - Storm Weaver.md",
+      "ref": "max-3#1 :: p.169 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/46 - Storm Weaver.md",
+      "ref": "overcasting#3 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/46 - Storm Weaver.md",
+      "ref": "priest-of-mathlann-on-board#1 :: p.130 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/High Elf Player's Guide/48 - The Pleasure Cults.md",
+      "ref": "dark-deals-with-slaanesh#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/02 - Hirelings of the Old World.md",
+      "ref": "hirelings-of-the-old-world-introduction#1 :: p.309 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/02 - Hirelings of the Old World.md",
+      "ref": "how-shall-i-use-this#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/03 - Captain Frisal and The Gull Maraz.md",
+      "ref": "the-gull-maraz#1 :: p.33 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/03 - Captain Frisal and The Gull Maraz.md",
+      "ref": "the-gull-maraz#1 :: p.64 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/03 - Captain Frisal and The Gull Maraz.md",
+      "ref": "the-gull-maraz#1 :: p.66 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/03 - Captain Frisal and The Gull Maraz.md",
+      "ref": "the-gull-maraz#1 :: p.66 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/06 - A Gut Feeling.md",
+      "ref": "aftermath#1 :: p.309 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/09 - For Hire- I Spy with My Elf Eye.md",
+      "ref": "for-hire-i-spy-with-my-elf-eye#1 :: p.201 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/14 - For Hire- Life Below Stairs.md",
+      "ref": "for-hire-life-below-stairs#1 :: p.309 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/15 - Beyond Reproach.md",
+      "ref": "henrietta-s-medicine#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/18 - Walk in My Footsteps.md",
+      "ref": "walk-in-my-footsteps#1 :: p.129 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/18 - Walk in My Footsteps.md",
+      "ref": "walk-in-my-footsteps#1 :: p.131 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/18 - Walk in My Footsteps.md",
+      "ref": "walk-in-my-footsteps#1 :: p.199 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Hirelings of the Old World/19 - Red in Tooth and Claw.md",
+      "ref": "aftermath#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/09 - Kazador Thunderhorn.md",
+      "ref": "motivation-family#1 :: p.106 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/32 - The Underdeep.md",
+      "ref": "bronzebeard-cannon#1 :: p.99 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/36 - Delving Endeavours.md",
+      "ref": "delving-endeavours#1 :: p.195 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/36 - Delving Endeavours.md",
+      "ref": "make-camp#1 :: p.123 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/36 - Delving Endeavours.md",
+      "ref": "recuperate#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/37 - Delving Encounters.md",
+      "ref": "delving-encounters#1 :: p.263 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/37 - Delving Encounters.md",
+      "ref": "delving-encounters-table#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/38 - Underground Combat.md",
+      "ref": "distant-light#1 :: p.141 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/38 - Underground Combat.md",
+      "ref": "pitch-black#1 :: p.141 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/38 - Underground Combat.md",
+      "ref": "ratholes#1 :: p.145 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/38 - Underground Combat.md",
+      "ref": "ratholes#1 :: p.161 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/38 - Underground Combat.md",
+      "ref": "ratholes#1 :: p.169 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/38 - Underground Combat.md",
+      "ref": "visibility#1 :: p.180 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/41 - Karak Events.md",
+      "ref": "56-58-dark-days#1 :: p.141 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/41 - Karak Events.md",
+      "ref": "61-63-respect-your-elders#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/41 - Karak Events.md",
+      "ref": "karak-events#1 :: p.193 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/42 - New Endeavours.md",
+      "ref": "age-wealth-and-skill#1 :: p.201 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/42 - New Endeavours.md",
+      "ref": "concoct-drakefire#1 :: p.135 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/42 - New Endeavours.md",
+      "ref": "forge-rune#1 :: p.123 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/42 - New Endeavours.md",
+      "ref": "take-the-slayer-oath#1 :: p.114 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/44 - Dwarf Campaigns.md",
+      "ref": "karak-eight-peaks#1 :: p.104 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/44 - Dwarf Campaigns.md",
+      "ref": "karak-norn#1 :: p.213 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Lords of Stone and Steel/50 - Slayers.md",
+      "ref": "outcasts#1 :: p.195 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
       "fichier": "Source/Lustria/39 - Lokhir Fellheart.md",
       "ref": "magic-items#1 :: p.341 :: rang 1",
       "occurrence": 1,
@@ -1147,6 +2331,966 @@
     },
     {
       "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/04 - Patrons of the Old World.md",
+      "ref": "a-study-in-skaven#1 :: p.201 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/04 - Patrons of the Old World.md",
+      "ref": "blacker-lotus#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/04 - Patrons of the Old World.md",
+      "ref": "how-shall-i-use-this#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/04 - Patrons of the Old World.md",
+      "ref": "how-shall-i-use-this#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/04 - Patrons of the Old World.md",
+      "ref": "skills-above-100#1 :: p.151 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/05 - Farforian Whiteshore.md",
+      "ref": "only-the-best#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/06 - Guttra Morbinssniz.md",
+      "ref": "the-null-hypothesis#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/07 - Angela Hedamme.md",
+      "ref": "endeavour-bear-witness#1 :: p.201 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/07 - Angela Hedamme.md",
+      "ref": "endeavour-bear-witness#1 :: p.211 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/07 - Angela Hedamme.md",
+      "ref": "endeavour-hedge-school#1 :: p.199 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/07 - Angela Hedamme.md",
+      "ref": "endeavour-hedge-school#1 :: p.199 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/07 - Angela Hedamme.md",
+      "ref": "endeavour-no-use-for-visionaries#1 :: p.200 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/19 - Come Drown With me.md",
+      "ref": "10-parlour#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/19 - Come Drown With me.md",
+      "ref": "11-bedroom#1 :: p.187 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/19 - Come Drown With me.md",
+      "ref": "11-bedroom#1 :: p.189 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/19 - Come Drown With me.md",
+      "ref": "4-the-office#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/19 - Come Drown With me.md",
+      "ref": "part-one-a-long-goodbye#1 :: p.169 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/19 - Come Drown With me.md",
+      "ref": "part-one-a-long-goodbye#1 :: p.328 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/19 - Come Drown With me.md",
+      "ref": "part-three-descent-into-darkness#1 :: p.166 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/20 - The Lock In.md",
+      "ref": "a-job-well-done#1 :: p.335 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/20 - The Lock In.md",
+      "ref": "npcs#1 :: p.311 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/20 - The Lock In.md",
+      "ref": "part-three-maybe-the-witch-hunter-has-a-point#1 :: p.256 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "a-bloody-reunion#1 :: p.331 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "npcs#1 :: p.311 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "part-two-the-siege-of-walen-temple#1 :: p.178 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "spells-and-tactices#1 :: p.243 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "spells-and-tactices#1 :: p.245 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "spells-and-tactices#1 :: p.246 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "spells-and-tactices#1 :: p.257 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "taking-stock#1 :: p.295 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "taking-stock#1 :: p.332 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/21 - The Siege of Walen Temple.md",
+      "ref": "we-fight-to-the-bitter-end#1 :: p.332 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/22 - Curd your Enthusiasm.md",
+      "ref": "harzert-s-cellar#1 :: p.144 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/22 - Curd your Enthusiasm.md",
+      "ref": "harzert-s-cellar#1 :: p.183 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/22 - Curd your Enthusiasm.md",
+      "ref": "npcs#1 :: p.311 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/22 - Curd your Enthusiasm.md",
+      "ref": "sleep-be-edam-ned-gustav-klosch#1 :: p.339 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/22 - Curd your Enthusiasm.md",
+      "ref": "squitshank-stormvermin-of-clan-skab#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/23 - A Sheep in Wolf's Clothing.md",
+      "ref": "npcs#1 :: p.311 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/27 - Von Plotzkanal's Horological Tower.md",
+      "ref": "touched-by-the-mind-of-tzeentch#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/29 - The Paranoth Column.md",
+      "ref": "beltran-s-grimoire#1 :: p.249 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/29 - The Paranoth Column.md",
+      "ref": "the-secret#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/31 - The Steinplatz Shrine.md",
+      "ref": "d100-results#1 :: p.211 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/31 - The Steinplatz Shrine.md",
+      "ref": "d100-results#1 :: p.221 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/32 - The Shrine of Uathach.md",
+      "ref": "d100-results#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/32 - The Shrine of Uathach.md",
+      "ref": "skeletal-horse#1 :: p.165 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/34 - The Abandoned Shrine of Lowengen.md",
+      "ref": "d100-results#1 :: p.326 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/35 - The Sumpftor Shrine.md",
+      "ref": "d100-results#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/35 - The Sumpftor Shrine.md",
+      "ref": "d100-results#1 :: p.185 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/35 - The Sumpftor Shrine.md",
+      "ref": "d100-results#1 :: p.185 :: rang 3",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/35 - The Sumpftor Shrine.md",
+      "ref": "d100-results#1 :: p.188 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/37 - The Lore of Beasts.md",
+      "ref": "target-1#1 :: p.338 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/37 - The Lore of Beasts.md",
+      "ref": "the-lore-of-beasts#1 :: p.190 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/39 - The Lore of Fire.md",
+      "ref": "duration-willpower-bonus-hours#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/44 - The Lore of Shadows.md",
+      "ref": "duration-willpower-bonus-minutes#1 :: p.288 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "bonesetter#1 :: p.179 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "bonesnapper#1 :: p.179 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "bonesnapper#1 :: p.295 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "cleanslate#1 :: p.237 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "nameless-summons-table#1 :: p.256 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "nameless-summons-table#1 :: p.329 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "pactbind#1 :: p.237 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Reikland Miscellanea/48 - The Lore of Hedgecraft.md",
+      "ref": "tasks#2 :: p.203 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/17 - Entering the City.md",
+      "ref": "where-to-stay#1 :: p.302 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/56 - Dieter Helsnicht.md",
+      "ref": "dieter-helsnicht-necromancer-lord#1 :: p.323 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/59 - Spites.md",
+      "ref": "attendant-spites#1 :: p.309 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/65 - Mining for Fun & Profit.md",
+      "ref": "getting-dirty-getting-rich#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/67 - Da Big Up-Down.md",
+      "ref": "dis-is-my-bangstick#1 :: p.295 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/67 - Da Big Up-Down.md",
+      "ref": "snotlings#1 :: p.326 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/71 - The Business of Illegal Business.md",
+      "ref": "smuggled-goods-generator#1 :: p.288 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Salzenmund - City Of Salt & Silver/71 - The Business of Illegal Business.md",
+      "ref": "the-short-way#1 :: p.198 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/02 - The Kingdom of Cothique.md",
+      "ref": "the-shifting-isles#2 :: p.103 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "courtly-intrigues#1 :: p.121 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "hot-tea-hot-blood#1 :: p.307 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "mirkwine#1 :: p.190 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "monuments#1 :: p.197 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "statue-of-mathlann#1 :: p.193 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "thauma-ataractic-gems#1 :: p.144 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "thauma-ataractic-gems#1 :: p.241 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "trade-and-commerce#1 :: p.135 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "upgrades#1 :: p.97 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/04 - A Poisonous Plot.md",
+      "ref": "dark-venom#1 :: p.187 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/04 - A Poisonous Plot.md",
+      "ref": "heart-of-woe#1 :: p.295 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/05 - Charioteering.md",
+      "ref": "fighting-platforms#1 :: p.162 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/05 - Charioteering.md",
+      "ref": "fighting-platforms#1 :: p.341 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/06 - Wild Beasts of Ulthuan.md",
+      "ref": "frostheart-phoenix#2 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/06 - Wild Beasts of Ulthuan.md",
+      "ref": "frostheart-phoenix#2 :: p.181 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/06 - Wild Beasts of Ulthuan.md",
+      "ref": "the-swirling-winds-and-phoenixes#1 :: p.238 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/07 - Intrigue and Adventure.md",
+      "ref": "intrigue-and-trade#1 :: p.135 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sea Wardens of Cothique/07 - Intrigue and Adventure.md",
+      "ref": "intrigue-and-trade#1 :: p.291 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/06 - Brother Ammenhai.md",
+      "ref": "brother-ammenhai-initiate-of-morr-brass-2#1 :: p.217 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/06 - Brother Ammenhai.md",
+      "ref": "brother-ammenhai-initiate-of-morr-brass-2#1 :: p.218 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/06 - Brother Ammenhai.md",
+      "ref": "brother-ammenhai-initiate-of-morr-brass-2#1 :: p.220 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/08 - All Aboard!.md",
+      "ref": "all-aboard#1 :: p.223 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/20 - The Rudder Incident.md",
+      "ref": "the-rudder-incident#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/20 - The Rudder Incident.md",
+      "ref": "the-rudder-incident#1 :: p.221 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/22 - Black Sails Ahead.md",
+      "ref": "parlay-with-the-pirate-lord#1 :: p.136 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/22 - Black Sails Ahead.md",
+      "ref": "parlay-with-the-pirate-lord#1 :: p.182 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/23 - Conclusion.md",
+      "ref": "weapon-enc-range-damage-qualities-and#1 :: p.185 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Skeleton Crew/23 - Conclusion.md",
+      "ref": "weapon-enc-range-damage-qualities-and#1 :: p.252 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Sylvania - The Cursed County/26 - Vanhaldenschlosse.md",
+      "ref": "the-undercroft#1 :: p.175 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Taverns of the Old World/17 - Poor Quality Food and Drink.md",
+      "ref": "and-drink#1 :: p.187 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Taverns of the Old World/18 - Board.md",
+      "ref": "poor-quality-board#1 :: p.187 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Temple of Spite/15 - Mounts and Warbeasts.md",
+      "ref": "kharibdyss#1 :: p.144 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Temple of Spite/21 - Poisons, Potions and Draughts.md",
+      "ref": "poisons-potions-and-draughts#1 :: p.181 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/16 - The Raptor's Talon.md",
+      "ref": "the-raptor-s-talon#1 :: p.100 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/18 - Sorceress Rakaria Dran.md",
+      "ref": "rakaria-dran-dark-elf-sorceress#1 :: p.81 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/19 - Beastmaster Corvian Sabeth.md",
+      "ref": "warhounds#1 :: p.315 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/22 - Games on Deck.md",
+      "ref": "medium-encounter#1 :: p.165 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/22 - Games on Deck.md",
+      "ref": "medium-encounter#1 :: p.306 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/24 - Sea Raider Traits and Talents Summary.md",
+      "ref": "chief-mate#1 :: p.297 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/24 - Sea Raider Traits and Talents Summary.md",
+      "ref": "corsair#1 :: p.297 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Corsairs of Captain Flariel/24 - Sea Raider Traits and Talents Summary.md",
+      "ref": "reaver-captain#1 :: p.297 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Emperor's Wrath/11 - Swamp Things.md",
+      "ref": "no-time-for-introductions#1 :: p.319 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Emperor's Wrath/11 - Swamp Things.md",
+      "ref": "no-time-for-introductions#1 :: p.328 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Emperor's Wrath/18 - Tank Combat.md",
+      "ref": "combat-movement#1 :: p.341 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Emperor's Wrath/20 - Main Weapon Modifications.md",
+      "ref": "bazalgette-gun-ring#1 :: p.295 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Night Parade/04 - Getting Started.md",
+      "ref": "getting-started#1 :: p.327 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Night Parade/04 - Getting Started.md",
+      "ref": "getting-started#1 :: p.327 :: rang 2",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Night Parade/11 - Basic Skeletons and Zombies.md",
+      "ref": "basic-skeletons-and-zombies#1 :: p.327 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/The Night Parade/11 - Basic Skeletons and Zombies.md",
+      "ref": "basic-skeletons-and-zombies#1 :: p.328 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
+    },
+    {
+      "famille": "introuvable",
       "fichier": "Source/Tribes and Tribulations/03 - Introduction.md",
       "ref": "how-to-use-templates#1 :: p.310 :: rang 1",
       "occurrence": 1,
@@ -1200,6 +3344,14 @@
       "occurrence": 1,
       "lot": "#6016",
       "date": "2026-12-05"
+    },
+    {
+      "famille": "introuvable",
+      "fichier": "Source/Ubersreik Adventures III/13 - Part Three- A Feast of Frenzy.md",
+      "ref": "the-daemon#1 :: p.335 :: rang 1",
+      "occurrence": 1,
+      "lot": "#5400",
+      "date": "2026-12-22"
     }
   ]
 }

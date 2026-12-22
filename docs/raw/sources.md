@@ -51,6 +51,26 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **DSLF** | *Deft Steps, Light Fingers* — **VO** (système manquant, #5064) | `Deft Steps Light Fingers/` | Crime organisé : diriger un gang, guerre des gangs |
 | **Lustria** | *Lustria* — **VO** (système manquant, #5064) | `Lustria/` | Campagne en Lustrie : exploration et pillage des cités-temples, colonies |
 | **TT** | *Tribes and Tribulations* — **VO** (système manquant, #6005) | `Tribes and Tribulations/` | Orcs, Gobelins, Ogres et Trolls : gabarits de créature (Soldat, Tirailleur, Élite, Chef, Seigneur de guerre, Chaman), montures, tribus, magie Waaagh!, Némésis |
+| **HEPG** | *High Elf Player's Guide* — **VO** (#5400) | `High Elf Player's Guide/` | Haute Magie, prêtres elfes, yenlui, obsessions et rêves, elfes anciens, danse de l'épée, intrigue ; carrières, origines, armurerie, navires |
+| **DPG** | *Dwarf Player's Guide* — **VO** (#5400) | `Dwarf Player's Guide/` | forge runique, Rancunes, carrières et origines naines, artillerie, engins à vapeur, aéronefs, submersibles |
+| **Salzenmund** | *Salzenmund: City of Salt & Silver* — **VO** (#5400) | `Salzenmund - City Of Salt & Silver/` | mine, contrebande, carrière de contrebandier, esprits du Laurelorn |
+| **LSS** | *Lords of Stone and Steel* — **VO** (#5400) | `Lords of Stone and Steel/` | exploration souterraine, état des tunnels, combat souterrain, Activités naines, tatouages |
+| **TOS** | *Temple of Spite* — **VO** (#5400) | `Temple of Spite/` | magie noire elfique, Dons de Khaine, navires tirés par une bête ; bestiaire et équipement elfes noirs |
+| **SWC** | *Sea Wardens of Cothique* — **VO** (#5400) | `Sea Wardens of Cothique/` | char de guerre en combat ; bestiaire d'Ulthuan |
+| **TAV** | *Taverns of the Old World* — **VO** (#5400) | `Taverns of the Old World/` | générateur de taverne |
+| **HOW** | *Hirelings of the Old World* — **VO** (#5400) | `Hirelings of the Old World/` | Activité confiée à un mercenaire, tarifs, profils |
+| **GMB** | *GM Screen Booklet* — **VO** (#5400) | `GM Screen Booklet/` | Statut d'un lieu, mort héroïque, Motivations |
+| **EW** | *The Emperor's Wrath* — **VO** (#5400) | `The Emperor's Wrath/` | tank à vapeur |
+| **SYL** | *Sylvania: The Cursed County* — **VO** (#5400) | `Sylvania - The Cursed County/` | donnée seule : créatures, armes, bateaux, tables de voyage |
+| **FOH** | *Forest of Hate* — **VO** (#5400) | `Forest of Hate/` | donnée seule : créatures, herbes, maladie |
+| **CCF** | *The Corsairs of Captain Flariel* — **VO** (#5400) | `The Corsairs of Captain Flariel/` | donnée seule : créatures et objets |
+| **TNP** | *The Night Parade* — **VO** (#5400) | `The Night Parade/` | donnée seule : créatures et objets |
+| **AU3** | *Ubersreik Adventures III* — **VO** (#5400) | `Ubersreik Adventures III/` | scénarios ; donnée par passage |
+| **FOB** | *Feast of Blood* — **VO** (#5400) | `Feast of Blood/` | scénario ; donnée par passage |
+| **SHP** | *Skarok and a Hard Place* — **VO** (#5400) | `Skarok and a Hard Place/` | scénario ; donnée par passage |
+| **SKC** | *Skeleton Crew* — **VO** (#5400) | `Skeleton Crew/` | scénario ; donnée par passage |
+| **SOM** | *Spirit of Mondstille* — **VO** (#5400) | `Spirit of Mondstille/` | scénario ; donnée par passage |
+| **RM** | *Reikland Miscellanea* — **VO** (#5400) | `Reikland Miscellanea/` | recueil de livrets déjà au registre : aucune donnée ne le cite |
 
 > **Règle 1 du projet** : toute règle vient de ces livres ; en cas de doute, **lire le `.md` et citer**.
 > Les tomes/suppléments sont des **sources de règles** (leur donnée mécanique = RAW) ; seule leur prose
