@@ -179,4 +179,22 @@ describe('portesDuDedans', () => {
       expect(porte).toMatchObject({ id: 'essai|galerie', baseM: 3, epaisseurM: 0.25, nz: -1 });
     }
   });
+
+  it('ouvre une porte de cloison dans la pièce qui a le moins de passages, de quelque côté qu’elle soit', () => {
+    const couloirA = (x: number, z: number, piece: string): Batiment => ({
+      id: 'essai', emprises: ['maison'],
+      pieces: [
+        { id: 'ouest', label: 'Ouest', niveau: 0, contour: releve(0, 0, 5, 8) },
+        { id: 'est', label: 'Est', niveau: 0, contour: releve(5, 0, 10, 4) },
+        { id: 'sud', label: 'Sud', niveau: 0, contour: releve(5, 4, 10, 8) },
+      ],
+      passages: [
+        { type: 'baie', id: 'commune', niveau: 0, x: 5, z: 2, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+        { type: 'baie', id: piece, niveau: 0, x, z, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+      ],
+    });
+    const commune = (b: Batiment) => portesDuDedans(planDuBatiment(b, [niveau(0)]), 'maison').find((p) => p.id === 'essai|commune')!;
+    expect(commune(couloirA(5, 6, 'sud-ouest')).nx, 'l’ouest a deux portes : elle s’ouvre à l’est').toBeCloseTo(-1);
+    expect(commune(couloirA(7.5, 4, 'sud-est')).nx, 'l’est a deux portes : elle s’ouvre à l’ouest').toBeCloseTo(1);
+  });
 });

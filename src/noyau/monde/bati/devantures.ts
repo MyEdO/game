@@ -397,7 +397,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       if (militaire || type === 'villas' || type === 'dawi') {
         const villa = type === 'villas', dwarf = type === 'dawi', tint = villa ? 0xebd4b0 : dwarf ? 0x888684 : 0x9d958c;
         box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, 'stone', tint);
-        box(0, h - 0.19, 0, longueur(floors - 1) + 0.32, 0.37, 0.57, 'brick', tint);
+        box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, 'brick', tint);
         montants((l, y, hauteur) => box(l / 2, y, 0.016, 0.41, hauteur, 0.47, 'stone', tint));
         for (let f = 1; f < floors; f++) box(0, story * f, 0.087, longueur(f) + 0.21, 0.184, 0.31, 'brick', tint);
         const travees = (l: number) => {

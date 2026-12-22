@@ -25,12 +25,13 @@ function maison(id: string, points: number[][], ajouts?: Emprise['ajouts']): Emp
   return ajouts ? { ...e, ajouts } : e;
 }
 
-function batir(coteM: number, emprises: Emprise[], decors: Parameters<typeof scenarioDeVille>[0]['secteurs'][number]['decors'] = []) {
+type Secteur = Parameters<typeof scenarioDeVille>[0]['secteurs'][number];
+function batir(coteM: number, emprises: Emprise[], decors: Secteur['decors'] = [], batiments?: Secteur['batiments']) {
   const cote = Math.ceil(coteM / m);
   const ville = { type: 'ville' as const, id: 'essai', label: 'Essai', maison: 'Ville d’essai.', scene: {
     id: 'essai', label: 'Essai', desc: 'Essai du bâti.', dimensions: { w: cote, h: cote }, terrain: semence.terrain.id, ambiance: semence.ambiance, northDeg: 0,
     origineDuReleve: rep.origineDuReleve, heroStart: { x: 0, y: 0 },
-  }, secteurs: [{ id: 'essai', emprises, decors }] };
+  }, secteurs: [{ id: 'essai', emprises, decors, ...(batiments && { batiments }) }] };
   let n = 0;
   const { scene } = scenarioDeVille(ville).construire(() => `e${n++}`, cat);
   return atelierDuMonde(scene, decorsDuBati(scene, cat));
@@ -51,6 +52,17 @@ describe('les escaliers des maisons', () => {
     const { batiments, escaliers } = batir(40, [tour]);
     expect(batiments).toEqual([]);
     expect(escaliers.map((s) => s.emprise)).toEqual(['tour']);
+  });
+});
+
+describe('le dedans des façades', () => {
+  it('prend la matière des cloisons du bâtiment, et de pierre, ses sols aussi', () => {
+    const aire = (matiere: 'mortar' | 'stone', lot: string) => batir(30, [maison('salle', rectangle(10, 10, 20, 18))], [],
+      [{ id: 'salle', emprises: ['salle'], cloison: { matiere, epaisseurM: 0.3 }, pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: rectangle(10, 10, 20, 18).map(([x, z]) => ({ x, z })) }] }])
+      .lots.filter((l) => l.mat === lot).reduce((s, l) => s + l.positions.length, 0);
+    expect(aire('mortar', 'mortar')).toBeGreaterThan(aire('stone', 'mortar'));
+    for (const lot of ['worn', 'oak', 'ash']) expect(aire('mortar', lot), lot).toBeGreaterThan(aire('stone', lot));
+    expect(aire('stone', 'stone')).toBeGreaterThan(aire('mortar', 'stone'));
   });
 });
 
