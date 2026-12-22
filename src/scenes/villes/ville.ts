@@ -26,9 +26,6 @@ export function lireVille(brut: unknown, cat: Catalogue) {
   return ville;
 }
 
-/** Ce qu'un scénario de ville présente, quelle que soit la ville. */
-export const PRESENTATION_DE_VILLE = { category: 'rendu', icon: 'scenario/village', partyNote: 'Soldat seul, dans la rue.' } as const satisfies Partial<TestScenario>;
-
 export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: string): TestScenario {
   const zone = secteur === undefined ? undefined : ville.secteurs.find((s) => s.id === secteur);
   if (secteur !== undefined && !zone) throw new Error('Secteur de ville inconnu : ' + secteur);
@@ -36,7 +33,9 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
   return {
     id: ville.scene.id,
     order: 0,
-    ...PRESENTATION_DE_VILLE,
+    category: 'rendu',
+    icon: 'scenario/village',
+    partyNote: 'Soldat seul, dans la rue.',
     title: ville.label,
     tests: ville.scene.desc,
     construire(idNeuf, cat) {
