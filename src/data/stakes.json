@@ -2646,6 +2646,35 @@
     }
   },
   {
+    "id": "critique-localisation",
+    "type": "stakes",
+    "label": "Localisation d’une Blessure critique",
+    "cascade": "combat",
+    "template": "Un d100 tire la Localisation de la Blessure critique, puis un d100 sa ligne du Tableau des Critiques.",
+    "form": "descripteur",
+    "rule": {
+      "id": "blessures-critiques",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 174,
+      "note": "LDB 18 l.53"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 169,
+          "note": "CRB 037 l.45"
+        }
+      }
+    ]
+  },
+  {
     "id": "critique-severite",
     "type": "stakes",
     "label": "Sévérité d’une Blessure critique",

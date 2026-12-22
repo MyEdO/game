@@ -1,4 +1,4 @@
-import type { Checker } from 'typescript/unstable/sync';
+import type { Checker } from 'typescript/sync';
 import type { CorpusFile } from './sourceCorpus.mjs';
 export interface Finding {
   line: number;
@@ -49,4 +49,4 @@ export function scanDesHorsPorte(
   sourceFile?: SourceFile,
   checker?: Checker,
 ): { line: number; name: string }[];
-import type { SourceFile } from 'typescript/unstable/ast';
+import type { SourceFile } from 'typescript/ast';

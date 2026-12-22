@@ -35,6 +35,7 @@ export {
   isOutOfAction,
   refusDeDetermination,
   objectifsDeLaPartie,
+  rationCount,
   refusDeMettreEnReserve,
   reserveDuGroupe,
   refusEmplacementDeMain,

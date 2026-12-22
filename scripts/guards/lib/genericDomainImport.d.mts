@@ -1,5 +1,5 @@
-import type { SourceFile } from 'typescript/unstable/ast';
-import type { Diagnostic } from 'typescript/unstable/sync';
+import type { SourceFile } from 'typescript/ast';
+import type { Diagnostic } from 'typescript/sync';
 import type { Arc } from './importGraph.mjs';
 
 export interface Systeme {

@@ -1738,6 +1738,17 @@ export function reprendreLePilote(get: Get, set: Set, p: SequenceDuPilote): void
   if (done) clotureDeCascade(done);
 }
 
+/** La séquence que l'applier d'un pilote immédiat laisse au slot, qu'aucun siège ne tient jusqu'à son terme
+ *  (`surfaceDesEtapes`), se joue par ce même pilote, sous la loi de son ouverture (`rollSeam.openSequence`) ; tenue, elle
+ *  garde le slot. MyEdO/game#6612 */
+function conduireLaSequenceSansSiege(get: Get, set: Set): void {
+  const p = get().pendingCascade;
+  const restantes = p?.participants.slice(p.cursor) ?? [];
+  if (!p || !restantes.length || surfaceDesEtapes(get, restantes) !== 'I') return;
+  set({ pendingCascade: null });
+  reprendreLePilote(get, set, { ...p, piloteImmediat: { arret: 'tenues' } });
+}
+
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
  *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
@@ -2561,6 +2572,7 @@ function piloteImmediat(
     // lui rend le slot s'il est libre ; à sa clôture, le pilote reprend au curseur qu'il a parqué.
     if (ctx && !combatALEntree && r.aOuvertOuEtendu) {
       parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx.title));
+      conduireLaSequenceSansSiege(get, set);
       reprendreLaPile(get, set);
       return undefined;
     }

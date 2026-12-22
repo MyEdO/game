@@ -296,8 +296,8 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
       const { journal } = partie.jouerLeTour(x);
       const apres = x.partie.etat();
       expect(apres.compagnies.find((c) => c.id === preneur)?.position?.lieu, 'restée au Stockade').toBe('stockade');
-      expect(apres.objectifsSoldes.map((y) => [y.id, y.issue ?? 'atteint'])).toEqual([['garde-du-stockade', 'atteint']]);
-      expect(journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'objectif-rempli' ? [e.fait] : []))).toMatchObject([{ objectif: { id: 'garde-du-stockade' }, paye: 2 * PA_PER_CO, enEntier: true }]);
+      expect(apres.objectifsSoldes.filter((y) => y.id === 'garde-du-stockade').map((y) => y.issue ?? 'atteint')).toEqual(['atteint']);
+      expect(journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'objectif-rempli' && e.fait.objectif.id === 'garde-du-stockade' ? [e.fait] : []))).toMatchObject([{ objectif: { id: 'garde-du-stockade' }, paye: 2 * PA_PER_CO, enEntier: true }]);
       expect(contratsOuverts(apres, idDeLieuSchema.parse('stockade'), preneur), 'renforcée une fois : la garde se ferme pour elle').toEqual([]);
     } finally {
       x.partie.fermer();

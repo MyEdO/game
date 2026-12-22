@@ -272,7 +272,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     ouverte.fermer();
     const partie = creerPartie(etat, { graine: 4, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
     try {
-      const demande = { giveHeroId: etat.party[0].id, giveTrappingId: 'corde', getStockId: 'hallebarde', getCount: 1 };
+      const demande = { giveHeroId: etat.party[0].id, giveArticle: 'corde', getStockId: 'hallebarde', getCount: 1 };
       const texte = 'Troc : il faut 5 × Corde à céder (1 disponible(s)).';
       expect(devisDeTroc(etat.merchant, etat, demande, findTrappingById).refus).toBe(texte);
       for (const args of choixDuTroc(etat, demande)) partie.envoyer({ type: 'fenetreChoisir', args });

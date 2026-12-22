@@ -20,7 +20,7 @@
 .parchemin .pas>i{background:linear-gradient(135deg,#6a3d1c,#2a160a);box-shadow:0 0 0 1px #1a1005,0 1px 2px rgba(0,0,0,.5)}
 .parchemin .pas>i.vide{background:rgba(255,245,215,.3);box-shadow:0 0 0 1px rgba(60,40,20,.6)}
 .pas.petit>i{width:11px;height:11px}
-.pas.cire>i:not(.vide){background:linear-gradient(135deg,#d2553a,#7c1f14)}
+.pas.cire>i:not(.vide){background:linear-gradient(135deg,#d2553a,var(--sang))}
 .pas.clous{flex-wrap:wrap;align-content:center;gap:3px;max-width:121px}
 .pas.clous>i{width:9px;height:9px;transform:none;border-radius:50%;border:1px solid var(--laiton-ombre);background:radial-gradient(circle at 36% 30%,var(--or-eclat),var(--or-moyen) 70%);box-shadow:0 1px 2px var(--brou)}
 .pas.clous>i.vide{border-color:var(--trait-encre);background:rgba(60,40,20,.08);box-shadow:none}
@@ -42,5 +42,8 @@
 .reglette::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:var(--filet-encre);box-shadow:inset 0 1px 1px var(--ombre)}
 .reglette u{position:absolute;left:0;top:8px;height:3px;border-radius:2px;background:var(--sang)}
 .reglette i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:linear-gradient(135deg,var(--or-eclat),var(--laiton));box-shadow:0 0 0 1px var(--encre),0 1px 3px var(--ombre)}
+/* la prise : le champ qui la règle, étendu à sa hauteur, que son dessin montre à sa place */
+.reglette>input{position:absolute;inset:0 -6px;z-index:1;width:calc(100% + 12px);height:100%;margin:0;opacity:0;cursor:pointer}
+.reglette>input:focus-visible~i{outline:2px solid var(--or-eclat);outline-offset:3px}
 .fond.bois .reglette::before{background:var(--lit);box-shadow:0 0 0 1px var(--filet-or)}
 .fond.bois .reglette u{background:linear-gradient(180deg,var(--cire-clair),var(--sang))}

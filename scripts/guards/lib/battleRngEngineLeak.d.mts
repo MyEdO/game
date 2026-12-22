@@ -1,4 +1,4 @@
-import type { Checker } from 'typescript/unstable/sync';
+import type { Checker } from 'typescript/sync';
 export interface EngineLeakFinding {
   line: number;
   name: string;
@@ -11,4 +11,4 @@ export interface ContexteDeScanRng {
 }
 export function contexteDeScanRng(): ContexteDeScanRng;
 export function scanBattleRngEngineLeak(relPath: string, contenu: string, ctx?: ContexteDeScanRng, sourceFile?: SourceFile, checker?: Checker): EngineLeakFinding[];
-import type { SourceFile } from 'typescript/unstable/ast';
+import type { SourceFile } from 'typescript/ast';

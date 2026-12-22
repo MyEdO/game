@@ -53,6 +53,10 @@ export interface GestionDeCompagnie {
   apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
 }
 
+/** Les deux réponses à l'avis d'une partie gardée (`avisDeRemplacement`), sous l'id de leur bouton : `accepte`, la partie
+ *  neuve s'ouvre ; sinon l'écran titre revient. */
+const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', accepte: false }] as const;
+
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
@@ -85,6 +89,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   let accueil = true;
   // La partie ouverte a déjà pris l'emplacement automatique : une partie neuve ne le prend qu'au premier geste qui la change.
   let engagee = false;
+  // Tant qu'une partie automatique est gardée, une partie neuve attend que le joueur accepte de la remplacer.
+  let accepte = false;
   let panneau: PanneauDeLHote = null;
   let onglet = 'partie';
   let fonder = config.fondation(o.partie.etat());
@@ -97,7 +103,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const etat = o.partie.etat();
     if (sauvegardes) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, accueil ? null : etat), confirmation, refus });
     if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
-    const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu);
+    const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
       const { lieu, zones, disposition, monde } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, monde, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
@@ -111,10 +117,12 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const titres = z['groupe.titre'].map((e) => ({
         ...e, nom, elements: e.elements.map((x) => x.type === 'ligne' ? { ...x, texte: aide } : x),
       }));
+      const avis = engagee || accepte ? null : avisDeRemplacement(stockage, config.jeu);
       return afficher({
-        type: 'gestion', refus, avis: engagee ? null : avisDeRemplacement(stockage, config.jeu), menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
-        raccourcis: bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
-        zones: { ...z, 'groupe.titre': titres },
+        type: 'gestion', refus, avis: avis?.texte, menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
+        raccourcis: avis ? [{ id: 'remplacer', libelle: avis.remplacer, refus: null }, { id: 'annuler', libelle: t('verbe.annuler'), refus: null }]
+          : bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
+        zones: { ...z, 'groupe.titre': titres, ...(avis ? { 'groupe.gestes': [] } : {}) },
       });
     }
     const courante = vue();
@@ -127,11 +135,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     const formation = etat.creation ? [] : zones['groupe.heros'].flatMap((h) => {
       const heros = etat.party.find((c) => h.id === 'heros/' + c.id && !c.dead);
       if (!heros) return [];
-      const rangs = (['devant', 'derriere'] as const).map((rang) => {
-        const presse = heros.rangDeCombat === rang;
-        return bouton(`rang/${heros.id}/${rang}`, t(`formation.${rang}`),
-          { type: NOM_DE_VERBE.affecterAuRang, args: [heros.id, presse ? null : rang] }, presse);
-      });
+      const rangs = (['devant', 'derriere'] as const).map((rang) => bouton(`rang/${heros.id}/${rang}`, t(`formation.${rang}`),
+        { type: NOM_DE_VERBE.affecterAuRang, args: [heros.id, rang] }, rang === (heros.rangDeCombat ?? 'devant')));
       return [{ nom: h.nom, rang: choix(`rang/${heros.id}`, t('formation.rang'), rangs) }];
     });
     zones['groupe.heros'] = zones['groupe.heros'].map((h) => {
@@ -196,7 +201,13 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     });
   };
   brancher((jeu) => {
-    if ('accueil' in jeu) return tenter(() => { accueil = false; }, false);
+    if ('accueil' in jeu) return tenter(() => { accueil = accepte = false; }, false);
+    if ('quitter' in jeu) return tenter(() => {
+      const neuve = config.ouvrir(graineDEntropie());
+      remplacer(neuve, config.candidats(neuve));
+      accueil = true;
+      engagee = accepte = false;
+    }, false);
     if ('sauvegardes' in jeu) return tenter(() => { sauvegardes = jeu.sauvegardes; }, false);
     if ('sauvegarder' in jeu) return tenter(() => {
       garder(jeu.sauvegarder);
@@ -231,6 +242,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   ecouter({
     onglet: (id) => { onglet = id; rendre(); },
     geste: (id) => tenter(() => {
+      const reponse = REPONSES_A_L_AVIS.find((r) => r.id === id);
+      if (reponse) { accepte = reponse.accepte; accueil = !accepte; return; }
       if (id === config.bataille.id) return livrer();
       if (id === config.composer.id && fonder && !o.partie.etat().creation && !config.bande(o.partie.etat()).membres.length) {
         lignes.push(...config.composer.jouer(o));

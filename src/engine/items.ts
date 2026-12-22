@@ -89,6 +89,7 @@ import { toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability } from './capabilities';
+import { sujetDeLObjet } from './remedesDuCommerce';
 import {
   loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, chambrePleine, isWeaponActive, type WeaponLoadState,
 } from './weaponLoad';
@@ -573,12 +574,17 @@ export function gabaritDObjet(
  *  sinon, le lot (« Épingles (6) ») étant un seul objet. LDB 62 l.115 ; LDB 65 l.19 */
 const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): number => (kindOf(t.categorie) === 'ammo' ? (t.packSize ?? 1) : 1);
 
-/** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`ItemInstance.price`), sinon le prix de
+/** Le prix de fiche de l'objet `i` de fiche `t` : celui que sa spécialisation lui fixe (`sujetDeLObjet`), sinon celui
+ *  de sa fiche. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 */
+export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
+  sujetDeLObjet(t, i.spec, cat)?.prix ?? t.price;
+
+/** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`ItemInstance.valeurDeMarche`), sinon le prix de
  *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) ; 0 sans prix. LDB 60 l.11,
  *  l.42 ; ADE II 02 l.751 ; CRB 087 l.56 */
-export function prixListeDeLObjet(i: Pick<ItemInstance, 'price' | 'qualities' | 'trappingId' | 'sizeFor'>, t: Pick<TrappingData, 'price'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  if (i.price) return toBrass(i.price);
-  const prix = t && prixDeLaFiche({ price: t.price, qualities: i.qualities }, facteurDePrixDeLObjet(i, cat), cat);
+export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  if (i.valeurDeMarche) return toBrass(i.valeurDeMarche);
+  const prix = t && prixDeLaFiche({ price: prixDeFicheDeLObjet(i, t, cat), qualities: i.qualities }, facteurDePrixDeLObjet(i, cat), cat);
   return prix ? toBrass(prix) : 0;
 }
 
@@ -751,7 +757,7 @@ export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'item
  *  0 sans prix. LDB 62 l.115 */
 export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   const fiche = entreeDe('trappings', i.trappingId, cat);
-  if (i.price || !fiche) return prixListeDeLObjet(i, fiche, cat);
+  if (i.valeurDeMarche || !fiche) return prixListeDeLObjet(i, fiche, cat);
   return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
@@ -852,7 +858,7 @@ function gabaritDuDon(
   const it = (give.trappingId ? gabaritSpecialise({ id: give.trappingId, spec: give.spec }, resolveTrapping, cat) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
   if (give.teinte) it.teinte = give.teinte.id;
-  if (give.price) it.price = give.price;
+  if (give.price) it.valeurDeMarche = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
   return deciderALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);
 }
@@ -2231,7 +2237,8 @@ export function preparerLesObjetsDuCatalogue(
 }
 
 function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
-  const comptes = refs.filter(estDotationDObjet).map((dotation) => ({
+  // Une spécialisation au choix laissée sans choix ne fait naître aucun objet. CRB 018 l.1385
+  const comptes = refs.filter(estDotationDObjet).filter((dotation) => !dotation.choix).map((dotation) => ({
     dotation,
     ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
   }));
@@ -2243,7 +2250,7 @@ function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): Dot
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
- *  valeur tirée de chaque objet (`ItemInstance.price`). */
+ *  valeur tirée de chaque objet (`ItemInstance.valeurDeMarche`). */
 export interface DotationResolue {
   ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities' | 'apparence'>;
   n?: number;
@@ -2264,7 +2271,7 @@ export function inventaireDesDotations(
   for (const { ref, n, valeur } of dotations) {
     const objet = (): ItemInstance | null => {
       const g = gabaritDeLaRef(ref, resolveTrapping, contexte, cat);
-      return g ? { ...instanceDuGabarit(g, idNeuf('it')), ...(valeur ? { price: { ...valeur } } : {}) } : null;
+      return g ? { ...instanceDuGabarit(g, idNeuf('it')), ...(valeur ? { valeurDeMarche: { ...valeur } } : {}) } : null;
     };
     const it = objet();
     if (!it) continue;

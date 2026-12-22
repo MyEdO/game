@@ -7,6 +7,7 @@ import { careersForSpecies, especesOffertes, newDraft } from '../../../src/noyau
 import {
   brouillonRepris,
   brouillonSuiviNeuf,
+  carrieresOuvertes,
   choixDuBrouillon,
   divinitesOffertes,
   diviniteDuSuivi,
@@ -54,6 +55,13 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
     expect(new Set(GRAINES.map((g) => tirageDuHasard(g, { espece, carriere }).divinite)).size).toBeGreaterThan(1);
     const [dieu] = divinitesOffertes(carriere);
     expect(GRAINES.map((g) => tirageDuHasard(g, { espece, carriere, divinite: dieu.id }).divinite)).toEqual(GRAINES.map(() => dieu.id));
+  });
+
+  it('« PNJ au hasard » tire une carrière ouverte à son espèce, tirée ou figée (#7160)', () => {
+    const [{ espece }] = AUX_DIEUX;
+    const tires = GRAINES.flatMap((g) => [tirageDuHasard(g, {}), tirageDuHasard(g, { espece })]);
+    expect(tires.filter((x) => !carrieresOuvertes(x.espece, false).some((c) => c.id === x.carriere))).toEqual([]);
+    expect(new Set(tires.map((x) => x.carriere)).size).toBeGreaterThan(1);
   });
 
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : sur l’id d’aperçu constant, la fiche au Niveau 3 suit sa divinité, Invocation comprise, et plus d’un dieu sort (sonde B)', (_c, { espece, carriere }) => {

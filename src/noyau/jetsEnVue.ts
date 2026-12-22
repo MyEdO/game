@@ -730,6 +730,7 @@ const TESTS_FIXES = {
   dexterite: testFixeDeCaracteristique('dexterite'),
   initiative: testFixeDeCaracteristique('initiative'),
   oups: { libelle: () => 'Tableau des Oups !', reference: null },
+  incidentDeTir: { libelle: () => 'Incident de Tir', reference: null },
 } as const;
 export type TestFixe = keyof typeof TESTS_FIXES;
 
@@ -1052,7 +1053,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const m = maladresseCourante(s.pendingCascade);
     if (!m) return null;
     const r = m.maladresse.result;
-    return vue('maladresse', [{ genre: 'table', qui: m.actorId ?? null, table: libelleDeTest('oups', cat), jet: r ? { d100: r.roll, effectif: r.roll, ligne: r.label } : null,
+    return vue('maladresse', [{ genre: 'table', qui: m.actorId ?? null, table: libelleDeTest(m.maladresse.tableau, cat), jet: r ? { d100: r.roll, effectif: r.roll, ligne: r.label } : null,
       ...faitsPublies(s, m, faitsDeLEtape(s, m)) }]);
   },
   cascadeEnBande: (s, cat) => {

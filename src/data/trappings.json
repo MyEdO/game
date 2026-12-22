@@ -23206,6 +23206,15 @@
                 "every": 1,
                 "amount": 1,
                 "onFailure": true
+              },
+              "carried": true,
+              "durationHours": {
+                "times": {
+                  "of": {
+                    "sl": true
+                  },
+                  "factor": -1
+                }
               }
             }
           ]
@@ -23567,6 +23576,7 @@
     "damage": null,
     "qualities": [],
     "price": null,
+    "specsSource": "remedes",
     "source": {
       "book": "core-rulebook-5e",
       "page": 314,
@@ -23591,11 +23601,6 @@
         "when": {
           "coeur": "5e"
         },
-        "price": {
-          "gold": 0,
-          "silver": 2,
-          "brass": 0
-        },
         "dose": "jour",
         "consumableDuration": {
           "hours": 24
@@ -23606,8 +23611,7 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "accessible",
-            "label": "Remède (Infection)"
+            "argDifficulty": true
           },
           "reussite": {
             "kind": "effet",
@@ -23617,7 +23621,7 @@
                 {
                   "op": "suppressSymptom",
                   "symptom": {
-                    "id": "blesse"
+                    "id": "$arg"
                   }
                 }
               ]

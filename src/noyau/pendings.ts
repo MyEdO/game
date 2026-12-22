@@ -37,7 +37,7 @@ import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQu
 import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
-import type { OupsResolved } from '../engine/oups';
+import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
 import type { StakeRef, SpellData } from '../data';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
@@ -2245,13 +2245,13 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  de Déviation Critique du fuyard) ; une fois le Critique tranché, l'applier `mouvementDeFuite` complète la
    *  fuite (États Brisés + libération des Engagements + budget de Course) — jamais avant. */
   fuite?: { moverId: string; foeId: string; broken: number };
-  /** Étape-JET « Maladresse » (LDB 14, Tableau des Oups !) : SOURCE UNIQUE de la maladresse — l'arme
-   *  utilisée + le résultat tiré vivent ICI (l'acteur est `actorId`). Plus de `pendingFumble` top-level
+  /** Étape-JET « Maladresse » (LDB 14, Tableau des Oups ! ; CRB 036 l.102) : SOURCE UNIQUE de la maladresse — l'arme
+   *  utilisée, sa table (`tableau`) et le résultat tiré vivent ICI (l'acteur est `actorId`). Plus de `pendingFumble` top-level
    *  parallèle à désynchroniser : si l'étape existe la donnée existe, si la cascade ferme la maladresse
    *  s'en va — orphelin structurellement impossible. Flux : `jetLancer('maladresse')` (rollOups → result),
    *  `jetValider('maladresse')` (applyOups). `coup` = la queue du coup dont cette Maladresse est un temps
    *  d'après-coup : `jetValider('maladresse')` la reprend une fois la Maladresse appliquée. */
-  maladresse?: { weapon: Weapon; result: OupsResolved | null; coup?: QueueDuCoup };
+  maladresse?: { weapon: Weapon; tableau: TableauDeMaladresse; result: OupsResolved | null; coup?: QueueDuCoup };
   /** DÉCLARATION d'une BANDE de Psychologie À LA RENCONTRE (LDB 21) : l'entrée de règle mise en jeu
    *  — type psy + source + cible + Indice — face à laquelle les héros appelés à l'entrée de scène sont
    *  les RANGÉES (`participants`, `aggregate:'none'`). L'applier 'psychologieDeRencontre' pose le `psychState`

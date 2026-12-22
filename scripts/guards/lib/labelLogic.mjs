@@ -8,7 +8,7 @@ import { ast, analyserCorpus, declarationQuiPorte } from './dialecte.mjs';
 // (`scanLabelLogicFichier`, en fin de fichier) et des volets sans stock (`clesInterditesAuStock`),
 // pour que les deux consommateurs ne divergent jamais.
 import { parUnitesDeCode } from './lister.mjs';
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 
 // Liaison LOCALE de l'API du compilateur — même FAIT mesuré qu'en tête de `sceneMutation.mjs`
 // (2026-08-23) : sous Vitest, un `ts.x` de visiteur AST se relit sur l'objet d'import de vite-node.
@@ -344,7 +344,7 @@ function regexDecisionOf(node) {
 
 /** Déclare DÉRIVÉS les paramètres d'un callback passé à une méthode appelée sur une expression qui
  *  lit un champ de donnée (`(c.traits ?? []).map(f).find((s) => …)`) : `s` porte alors du texte
- *  d'entité. @param {import('typescript/unstable/ast').SignatureDeclaration} fn */
+ *  d'entité. @param {import('typescript/ast').SignatureDeclaration} fn */
 function declareDerivedParams(fn, scopes) {
   const call = fn.parent;
   if (!call || !ts.isCallExpression(call) || !call.arguments.includes(fn)) return;

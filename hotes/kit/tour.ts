@@ -30,7 +30,7 @@ import {
   type CoteDuCamp,
   type Localisation,
 } from './jet';
-import { apercu, cadre, esc, jauge, moinsPlus, onglets as ongletsDuKit, outil, picto, plaque, rond, type Reglage } from './kit';
+import { apercu, bulle, cadre, esc, jauge, moinsPlus, onglets as ongletsDuKit, outil, picto, plaque, rond, type Reglage } from './kit';
 import { carte, rang } from './figures';
 import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
 import { segments } from './saisies';
@@ -59,11 +59,11 @@ const MOTS = {
 
 /** Le chrome du combat, partagé par le tour (`combat`) et la fenêtre qui l'interrompt (`fenetreDeCombat`) : le round et
  *  le tour, l'ordre du tour, le journal et la fin du tour. */
-export const CHROME = { role: 'ordre', ruban: '', zones: ['combat.tour', 'combat.ordre', 'journal.titre', 'journal.lignes', 'combat.offres'] } as const satisfies CadreDuGabarit;
+export const CHROME = { role: 'ordre', ruban: '', zones: ['combat.tour', 'combat.ordre', 'journal.titre', 'journal.lignes', 'combat.offres', 'combat.avis'] } as const satisfies CadreDuGabarit;
 
 /** Le tour de l'actif (`tourDeCombat`) : la barre de l'actif et ce qui s'y pose, sur le chrome du combat. */
 export const TOUR = {
-  cadres: [{ role: 'socle', ruban: '', zones: ['combat.actif', 'combat.rapides', 'combat.offres', 'combat.avis', 'combat.apercu'] }, CHROME],
+  cadres: [{ role: 'socle', ruban: '', zones: ['combat.actif', 'combat.rapides', 'combat.offres', 'combat.apercu'] }, CHROME],
   socle: [],
 } as const satisfies Gabarit;
 
@@ -98,7 +98,7 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
  *  l'ordre du tour quand il a un rang, de haut en bas (le round suivant en fantômes au-delà de sa borne, sans borne sans
  *  eux, ceux qui restent à jouer, l'actif à sa place au pied ; ceux que sa place ne tient pas y défilent, `defile`), chaque rang désigné par son entité ; le journal (pressé, `pressee` vaut son id : il s'ouvre entier,
  *  une rubrique par round, et son coin se vide ; `cede`, le rect du journal pris par ce qui s'y pose), la fin du tour,
- *  fermée de son refus. Rien hors combat. */
+ *  fermée de son refus, sous la bulle qui la dit armée (`combat.avis`). Rien hors combat. */
 export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, cede = false }: { pressee?: string; cede?: boolean } = {}): string {
   const tour = z['combat.tour']?.[0]?.tour;
   const ordre = z['combat.ordre'] ?? [];
@@ -125,11 +125,12 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
     `, { fond: 'parchemin', ruban: esc(titre.nom), attrs: `id="journal-entier" data-piece="journal-entier" ${place(CADRES['journal-entier'])}` }) : '';
   const fin = finDesOffres(z);
   const aide = fin?.refus ?? fin?.detail;
+  const armee = z['combat.avis']?.find((l) => l.id === 'finDeTourArmee');
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
-    fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: gesteDuBouton(fin) + (aide ? ` title="${esc(aide)}"` : ''), ferme: fin.refus !== null }) : '',
+    fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: gesteDuBouton(fin), ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',
     entier,
   ].join('');
 }
@@ -221,11 +222,32 @@ function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: D
   return `${blessures}\n      ${mouvement(true)}\n      ${jetonDeLAction}\n      ${jetonDeLAvantage}\n      <div class="tiers">${determination}\n      ${etats}</div>`;
 }
 
+/** Les `noms` côte à côte, chacun sans les premiers mots qu'un autre porte aussi, son dernier mot gardé :
+ *  « Bénédiction de Courage » près de « Bénédiction de Vigueur » se lit « Courage ». */
+const sansDebutCommun = (noms: readonly string[]) => noms.map((nom, i) => {
+  const mots = nom.split(' ');
+  const communs = noms.filter((_, k) => k !== i).map((autre) => {
+    const siens = autre.split(' ');
+    const ecart = mots.findIndex((m, n) => m !== siens[n]);
+    return ecart < 0 ? 0 : ecart;
+  });
+  return mots.slice(Math.max(0, ...communs)).join(' ');
+});
+
+/** Deux noms voisins se touchent au-delà de ces lettres à eux deux (pas de 51 px, 6,5 px par lettre) : ils se coupent
+ *  alors à leur case ; sinon le plus long déborde sur la place que l'autre laisse. */
+const LETTRES_DE_DEUX_VOISINS = 15;
+const serre = (noms: readonly string[], k: number) =>
+  [k - 1, k + 1].some((v) => noms[v] !== undefined && noms[v].length + noms[k].length > LETTRES_DE_DEUX_VOISINS);
+
 /** Les emplacements rapides, toujours en vue à gauche de la barre : la touche, le dessin de ce qui l'occupe ou libre,
- *  son nom dessous ; l'armé pressé, le refusé fermé, son refus en bulle. */
-const rapidesDuTour = (cases: readonly (Bouton | Ligne)[], d: DessinsDeLHote) => `<div id="rapides">${cases.map((e, k) => `<div class="case-r">${e.type === 'bouton'
-  ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, titre: esc(e.refus ?? '') })
-  : plaque('', '', { numero: String(k + 1), fermee: true })}<span class="rubrique">${esc(e.type === 'bouton' ? e.libelle : e.texte)}</span></div>`).join('')}</div>`;
+ *  son nom dessous, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle. */
+function rapidesDuTour(cases: readonly (Bouton | Ligne)[], d: DessinsDeLHote): string {
+  const noms = sansDebutCommun(cases.map((e) => (e.type === 'bouton' ? e.libelle : e.texte)));
+  return `<div id="rapides">${cases.map((e, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}">${e.type === 'bouton'
+    ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, titre: esc(e.refus ?? '') })
+    : plaque('', '', { numero: String(k + 1), fermee: true })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
+}
 
 /** Le tour de l'actif (`combat`, MyEdO/game#7160) sur son chrome (`chromeDuCombat`) : la barre de l'actif (ses
  *  valeurs, ses emplacements rapides, ses offres rangées par place sous l'onglet ouvert, les outils du tour), son
@@ -313,15 +335,15 @@ export const FENETRE_DE_COMBAT = {
   titre: { zone: 'fenetre.titre', icone: '' },
   cadres: [
     { role: 'fenetre', ruban: '', zones: ['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes', 'combat.actif'] },
-    { role: 'socle', ruban: '', zones: ['combat.avis', 'combat.apercu', 'combat.offres', 'combat.rapides'] },
+    { role: 'socle', ruban: '', zones: ['combat.apercu', 'combat.offres', 'combat.rapides'] },
     {
       role: 'fenetre', ruban: '', places: {
         gauche: { zone: 'fenetre.corps', ids: ['heros/', 'jet', 'defense/jet', 'annonce'], rang: 0 },
         droite: { zone: 'fenetre.corps', ids: ['autre/', 'defense', 'attaque'], rang: 0 },
         centre: { zone: 'fenetre.corps', ids: ['consigne', 'consigne/', 'critique'] },
-        large: { zone: 'fenetre.corps', ids: ['table'] },
+        large: { zone: 'fenetre.corps', ids: ['table', 'tirage'] },
         etape: { zone: 'fenetre.etape', ids: ['etape'] },
-        sous: { zone: 'fenetre.corps', ids: ['fait', 'sujet', 'arme', 'cible', 'nature', 'ni'] },
+        sous: { zone: 'fenetre.corps', ids: ['fait', 'sujet', 'arme', 'degats', 'cible', 'nature', 'ni'] },
         sort: { zone: 'fenetre.corps', ids: ['sort'] },
         consigneDuSort: { zone: 'fenetre.corps', ids: ['cibles'] },
         pas: { zone: 'fenetre.corps', ids: ['surincantation'] },
@@ -340,7 +362,7 @@ export const FENETRE_DE_COMBAT = {
         phrase: { zone: 'fenetre.corps', ids: ['phrase', 'modificateur/'] },
         rangees: { zone: 'fenetre.corps', ids: ['rangees', 'rangee/'] },
         enjeu: { zone: 'fenetre.corps', ids: ['enjeu'] },
-        notes: { zone: 'fenetre.corps', ids: ['note', 'degats', 'sansEquipe', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
+        notes: { zone: 'fenetre.corps', ids: ['note', 'sansEquipe', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
         relance: { zone: 'fenetre.corps', ids: ['relance'] },
         consequences: { zone: 'fenetre.corps', ids: ['consequence/'] },
         drNet: { zone: 'fenetre.corps', ids: ['drNet'] },
@@ -357,8 +379,9 @@ export const FENETRE_DE_COMBAT = {
   socle: [],
 } as const satisfies Gabarit;
 
-/** Les places de chaque ligne du réglage d'un jet au centre (`reglage`), dans leur ordre. */
-const LIGNES_DU_REGLAGE = [['reglages', 'equipage', 'notes'], ['localisation', 'parade'], ['bascules', 'reponse', 'sociale']] as const;
+/** Les places de chaque ligne du réglage d'un jet au centre (`reglage`), dans leur ordre ; ses notes ouvrent la première,
+ *  ou suivent la sorte du Test quand un choix y tient. */
+const LIGNES_DU_REGLAGE = [['reglages', 'equipage'], ['localisation', 'parade'], ['bascules', 'reponse', 'sociale']] as const;
 /** Les places à droite de la fenêtre, dans leur ordre. */
 const A_DROITE = ['droite', 'rangees', 'ciblesDuSort', 'enjeu'] as const;
 
@@ -442,6 +465,13 @@ function autre(e: Entite, d: DessinsDeLHote, cote: CoteDuCamp = 'droite'): strin
 const critique = (e: Entite): string =>
   `<div id="critique">${titreDuPanneau({ texte: esc(e.nom) })}<p data-texte="texte du critique">${e.elements.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : [])).join(' ')}</p></div>`;
 
+/** Un dé nu qui ne vise aucun seuil : le dé, vide avant le jet, ce qu'il lit (`lu`) et ce que l'étape en dit. */
+function deSeul(e: Entite): string {
+  const de = e.elements.find((x) => x.type === 'puce');
+  const dits = e.elements.flatMap((x) => (x.type !== 'ligne' ? [] : [x.id === 'lu' ? nom({ texte: esc(x.texte) }) : glose({ texte: esc(x.texte) })]));
+  return `<div class="de-seul">${d10(esc(de?.valeur ?? ''), 'grand')}${dits.length ? `<div>${dits.join('')}</div>` : ''}</div>`;
+}
+
 /** La table qu'un jet impose : son nom en titre ; le jet qui la tire, son dé (vide avant le jet), son libellé et les
  *  lignes qui le suivent, l'une sous l'autre ; sa dernière ligne, le texte, qui défile. */
 function table(e: Entite): string {
@@ -508,15 +538,19 @@ function basculeDuChoix(c: Choix): string {
 const carteDuChoix = (detail: 'sous' | 'titre') => (b: Bouton): string =>
   carte({ nom: esc(b.libelle), sous: '', [detail]: esc(b.detail ?? ''), attrs: gesteDuBouton(b), courte: true, armee: b.presse, fermee: b.refus !== null });
 
+/** Un jet parmi d'autres, en ligne de liste : son portrait, qui jette, son poste et son Test (sans personne, son Test seul), son
+ *  seuil, son résultat ; `issue` : ses modificateurs, son verdict et ses DR sous son nom. */
+const jetEnLigne = (e: Jet, d: DessinsDeLHote, issue = false): string => ligneDeListe({
+  marque: e.combattant ? d.portrait(e.combattant, 'menu') : '', nom: nom({ texte: esc(e.qui ?? e.libelle), taille: 'petit' }), apercu: e.apercu,
+  precision: [e.poste?.nom, e.qui === null ? null : e.libelle, ...(issue ? [...e.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')), e.verdict === e.resultat ? null : e.verdict, e.dr] : [])].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()),
+  fin: `${e.cible === null ? '' : `<span class="seuil">${esc(e.cible)}</span>`}${e.resultat === null ? '' : e.cible === null ? d10(esc(e.resultat)) : sceau(esc(e.resultat), 'menu', { etat: e.ton === 'reussite' ? 'reussite' : '' })}`,
+  attrs: issue ? designe('jet', e.id, e.ton, e.detail) : '',
+});
+
 /** Les autres rôles d'un Test d'équipage, chacun lancé à son tour : la règle qui les additionne en rubrique, puis
- *  chaque jet en ligne de liste, son portrait, son nom, son poste et son Test, son seuil. */
+ *  chaque jet en ligne de liste. */
 const rangees = (els: readonly Element[], d: DessinsDeLHote): string => `<div class="rangees">${els.map((e) => (
-  e.type === 'ligne' ? rubrique({ texte: esc(e.texte) })
-    : e.type === 'jet' ? ligneDeListe({
-      marque: e.combattant ? d.portrait(e.combattant, 'menu') : '', nom: nom({ texte: esc(e.qui ?? ''), taille: 'petit' }),
-      precision: [e.poste?.nom, e.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), fin: `<span class="seuil">${esc(e.cible ?? '')}</span>${e.resultat === null ? '' : sceau(esc(e.resultat), 'menu', { etat: e.ton === 'reussite' ? 'reussite' : '' })}`,
-    })
-      : dessinerLesElements([e], d))).join('')}</div>`;
+  e.type === 'ligne' ? rubrique({ texte: esc(e.texte) }) : e.type === 'jet' ? jetEnLigne(e, d) : dessinerLesElements([e], d))).join('')}</div>`;
 
 /** Un axe de la Surincantation : son nom ; sans objet, sa raison ; sinon ses pas alloués sur ce qu'il en reçoit, l'effet
  *  de la valeur pressée (`detail`), son −/+ qui joue la valeur voisine. */
@@ -583,9 +617,9 @@ function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
 const parChoix = (piece: (c: Choix, d: DessinsDeLHote) => string) => (els: readonly Element[], d: DessinsDeLHote): string[] =>
   els.map((e) => (e.type === 'choix' ? piece(e, d) : dessinerLesElements([e], d)));
 
-/** Ce qu'une place dit en texte : ses lignes, jointes par `entre`. */
+/** Ce qu'une place dit en texte : ses lignes, et ses puces par leur libellé et leur valeur, joints par `entre`. */
 const textes = (entre: string) => (els: readonly Element[]): string[] => {
-  const dits = els.flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : []));
+  const dits = els.flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : e.type === 'puce' ? [esc([e.libelle, e.valeur].filter(Boolean).join(' '))] : []));
   return dits.length ? [dits.join(entre)] : [];
 };
 
@@ -602,7 +636,7 @@ const PIECES_DE_LA_FENETRE: Record<keyof typeof FENETRE_DE_COMBAT.cadres[2]['pla
   gauche: (els, d) => els.map((e) => (e.type === 'jet' && e.resultat === null && e.page ? heros(e.page, d) : e.type === 'jet' && e.cible !== null ? testeur(e, d) : e.type === 'entite' ? (e.id === 'annonce' ? annonce(e) : heros(e, d)) : dessinerLesElements([e], d))),
   droite: (els, d) => els.map((e) => (e.type === 'jet' ? testeur(e, d, 'droite') : e.type === 'entite' ? autre(e, d) : dessinerLesElements([e], d))),
   centre: (els, d) => els.map((e) => (e.type === 'ligne' ? glose({ texte: esc(e.texte), variante: 'consigne', cle: 'consigne' }) : e.type === 'entite' ? critique(e) : dessinerLesElements([e], d))),
-  large: (els, d) => els.map((e) => (e.type === 'entite' ? table(e) : dessinerLesElements([e], d))),
+  large: (els, d) => els.map((e) => (e.type === 'entite' ? (e.id === 'tirage' ? deSeul(e) : table(e)) : dessinerLesElements([e], d))),
   etape: textes(separateur()),
   sous: textes(separateur()),
   sorte: textes(''),
@@ -729,7 +763,8 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
       })
       : sous || html('figure') || html('sorte')
       ? reglage({
-        sous, mot: html('sorte'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol], lignes: LIGNES_DU_REGLAGE.map((l) => l.map(html).join('')),
+        sous, mot: html('sorte'), notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol],
+        lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })
       : { centre: html('centre') }),
@@ -749,7 +784,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
 }
 
 /** La fenêtre d'un jet ou d'une décision hors du combat (la route, la halle, la création), que `fenetreAuRole` pose : chaque jet garde sa
- *  zone (`bandeauDeJet`), chaque décision son Jeu ; sans dé, elle tient les deux panneaux de côté. */
+ *  zone (`bandeauDeJet`), chaque décision son Jeu ; les jets qui ne se répondent pas en liste ; sans dé, elle tient les deux panneaux de côté. */
 export function fenetreEnBandeau(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote): string {
   const [{ zones: [etape, corps, reglages, gestes, qui] }] = FENETRE_DE_COMBAT.cadres;
   const titre = z[FENETRE_DE_COMBAT.titre.zone]?.map((l) => esc(l.texte)).join('') ?? '';
@@ -774,8 +809,16 @@ export function fenetreEnBandeau(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: 
     return panneau([etape, corps, reglages, gestes].map((cle) => partie(cle)).join(''), titre);
   }
   const [premier, ...suite] = jets;
-  const contexte = partie(etape) + partie(corps, contenu.filter((e) => e.type !== 'jet'));
+  // L'étape que le jet nomme déjà ne se redit pas.
+  const etapes = (z[etape] ?? []).filter((e) => e.type !== 'ligne' || !jets.some((j) => j.libelle.startsWith(e.texte)));
+  const contexte = partie(etape, etapes) + partie(corps, contenu.filter((e) => e.type !== 'jet'));
   const options = zone(reglages, reglagesDuJet(z[reglages] ?? [], d));
+  // Des jets qui ne se répondent pas se lisent en liste ; deux camps, seulement pour une opposition.
+  if (suite.length && !jets.some((e) => e.id.endsWith('/fige'))) {
+    const liste = zone(corps, defile(jets.map((e) => jetEnLigne(e, d, true)).join(''), { classe: 'jets-en-liste', liste: true }));
+    const places = contexte || options ? { gauche: contexte + options, large: liste } : { toute: liste };
+    return `<div class="barre-du-tour fenetre-du-tour">${fenetreDuBas(titre, places, [dessinerLesElements(z[gestes] ?? [], d)], { classe: 'duel bande' })}</div>`;
+  }
   const panneau = bandeauDeJet(d, {
     titre, premier, suite, gestes: dessinerLesElements(z[gestes] ?? [], d),
     centre: contexte + (suite.length ? options : ''),

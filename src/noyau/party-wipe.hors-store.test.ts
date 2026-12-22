@@ -54,6 +54,17 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     expect(banc.getState().partyWiped).toBe(false);
   });
 
+  it('le groupe aux gages d’une autre compagnie : il tient tant qu’un des siens y vit, mort avec le dernier (MyEdO/game#7024)', () => {
+    const groupe = banc.getState().compagnieDuGroupe;
+    const juger = (mort: boolean, party: Combatant[]) => {
+      banc.setState({ partyWiped: false, party, compagnies: [{ id: 'employeur', reserve: [{ heros: hero({ id: 'h2', dead: mort, gages: { detacheDe: groupe } } as never) }] }] as never });
+      return checkPartyWiped(banc.getState, banc.setState);
+    };
+    expect([juger(false, []), juger(false, [hero({ dead: true })]), juger(true, [])]).toEqual([false, false, true]);
+    banc.setState({ partyWiped: false, party: [], compagnies: [] });
+    expect(checkPartyWiped(banc.getState, banc.setState), 'une partie sans héros').toBe(false);
+  });
+
   it('EN COMBAT : no-op (la défaite reste gérée par checkBattleOver via `battle`)', () => {
     banc.setState({
       party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', dead: true })],

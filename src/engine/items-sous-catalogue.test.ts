@@ -53,7 +53,7 @@ describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () =
   const plusPrecieux = (items: ReturnType<typeof objet>[]) => objetLePlusPrecieux(combattantDeTest({ kind: 'heros', items }), cat);
 
   it('le prix d’instance compte : une possession sans prix de fiche, valuée à sa naissance, est retenue', () => {
-    const bijou = { ...objet('possession-sans-prix-de-fixture'), price: { gold: 2, silver: 0, brass: 0 } };
+    const bijou = { ...objet('possession-sans-prix-de-fixture'), valeurDeMarche: { gold: 2, silver: 0, brass: 0 } };
     const couronne = objet('possession-a-une-couronne');
     expect(plusPrecieux([couronne, bijou])).toBe(bijou);
   });

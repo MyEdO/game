@@ -6,7 +6,9 @@
 @keyframes flamme { to { transform: scaleY(1.12) scaleX(.94); } }
 .pions { position: absolute; left: 0; top: 0; }
 .pion, .repere { position: absolute; width: 100px; height: 150px; transform: scale(var(--s, 1)); transform-origin: 50px 130px; } /* `PIED_DU_PION`, `plateau.ts` */
-.pion { transition: left .45s ease, top .45s ease; }
+.pion { transition: left .45s ease, top .45s ease; pointer-events: none; }
+/* un pion prend le clic sur ce qu'il peint, jamais sur le vide de son cadre : celui qu'il cache à demi se vise */
+.pion .figurine > :is(.halo, .socle, .corps) { pointer-events: auto; }
 .plateau-sol [data-navire].glisse { transition: transform .45s ease; } /* `glisserLesNavires`, `ecranDeCombat.ts` */
 .repere { pointer-events: none; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
@@ -32,8 +34,6 @@
 .annonce-du-coup { position: absolute; top: 16px; left: 50%; z-index: 3; }
 .coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; }
 .combat-tete .coin-de-partie { top: 0; right: 0; }
-.reglages-du-son { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 12px; align-items: end; }
-.reglages-du-son .champ > input { height: 30px; font-size: 15px; }
 .plateau-cadre { position: relative; flex: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect; }
@@ -80,6 +80,7 @@
 }
 /* le héros qui jette pendant le tour d'un autre, sa défense (`rattraper`) */
 .chrome-du-combat #ordre .au-jet .nom { color: var(--or-eclat); }
+.chrome-du-combat #ordre [data-jeu]:hover { filter: brightness(1.25); }
 @media (max-height: 540px) {
   .combat-ecran > .main:has(#jet) { max-height: calc(100% - 66px); overscroll-behavior: contain; }
 }
@@ -95,7 +96,8 @@
 .pion.esquive .figurine { animation: esquive .4s ease-out; }
 @keyframes esquive { 40% { transform: translate(calc(var(--ux) * var(--reaction)), calc(var(--uy) * var(--reaction) + 2px)) scale(1, .96); } }
 .flottant { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 100; white-space: nowrap; pointer-events: none; animation: monte 1.4s ease-out forwards;
-  font: 700 22px "Chiffres", sans-serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
+  font: 600 22px "Grenze Gotisch", serif; text-shadow: 0 2px 2px #000, 0 0 8px #000; }
+.flottant.chiffres { font: 700 22px "Chiffres", sans-serif; }
 .flottant.critique { font-size: 28px; }
 .flottant.sur-allie { top: -2%; font: 600 20px "Grenze Gotisch", serif; color: #ff9a3a; }
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }

@@ -1,17 +1,19 @@
 /**
- * Le crochet de la perte hors coup de l'op `wounds` (`OpsCtx.onPerteHorsCoup`), que tout site qui bâtit un `OpsCtx` à
- * effets étale — l'orchestrateur de séquence compris, qui ne connaît aucun module de domaine (patron `campAdvantageHooks`,
- * `./advantagePool`). CRB 038 l.9
+ * Les crochets de Blessure d'un `OpsCtx`, que tout site qui en bâtit un à effets étale — l'orchestrateur de séquence
+ * compris, qui ne connaît aucun module de domaine (patron `campAdvantageHooks`, `./advantagePool`) : la perte hors coup,
+ * la Blessure critique qu'une règle impose, et le Test qu'une op impose. CRB 038 l.9 ; CRB 037 l.45
  */
 import type { OpsCtx } from '../../engine/ops';
 import { loseWounds } from '../../engine/conditions';
 import { jeuDeCritique, REGIMES_DE_CRITIQUE } from '../../engine/critical';
+import { battleRng } from '../battleRng';
 import type { Get, Set } from '../flowTypes';
-import { instantaneAvantLeCoup, perdreDesBlessures } from '../combatFlow';
+import { instantaneAvantLeCoup, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
+import { routeTriggeredTest } from './triggeredTest';
 
 /** Sous un régime de Critiques qui compte la perte hors coup, `perdreDesBlessures` sur le porteur tel qu'avant elle ;
  *  sinon la perte seule. CRB 038 l.9 */
-export function crochetDePerteHorsCoup(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup'>> {
+export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onTestImpose'>> {
   return {
     onPerteHorsCoup: (cible, perte, sortie) => {
       const cat = get().catalogue;
@@ -19,5 +21,7 @@ export function crochetDePerteHorsCoup(get: Get, set: Set): Required<Pick<OpsCtx
         ? perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))
         : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source);
     },
+    onBlessureCritique: (cible, lieu, sortie) => subirUneBlessureCritique(get, set, cible, lieu, sortie),
+    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
   };
 }

@@ -84,6 +84,7 @@ const KIND_JET = cleDeFixture('sonde-1479-jet');
 const KIND_OUVRE_FLOW = cleDeFixture('sonde-4006-ouvre-flow');
 const KIND_REVELE = cleDeFixture('sonde-4006-revele');
 const KIND_REVELE_A_PART = cleDeFixture('sonde-4006-revele-a-part');
+const KIND_REVELE_UN_AUTOMATE = cleDeFixture('sonde-6612-revele-un-automate');
 const KIND_OUVRE_FLOW_PUIS_REVELE = cleDeFixture('sonde-4006-ouvre-flow-puis-revele');
 const KIND_OUVRE_FLOW_PUIS_COMBAT = cleDeFixture('sonde-4006-ouvre-flow-puis-combat');
 const KIND_OUVRE_FLOW_PUIS_QUITTE = cleDeFixture('sonde-4006-ouvre-flow-puis-quitte');
@@ -123,6 +124,7 @@ beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND_
   return {};
 }, [KIND_REVELE]: (g, s) => { apples++; reveler(s, false); slotsSousRevelation.push(g().pendingCascade?.purpose); return {}; },
 [KIND_REVELE_A_PART]: (_g, s) => { apples++; reveler(s, true); return {}; },
+[KIND_REVELE_UN_AUTOMATE]: (g, s) => { apples++; pushReveal(s, { kind: 'effet', title: fixtureText('Révélation'), subjectId: g().party[1].id, lines: [] }, { own: true }); return {}; },
 [KIND_OUVRE_FLOW_PUIS_REVELE]: (g, s) => { apples++; runFlow(g, s, flowOuvert); reveler(s, true); return {}; },
 [KIND_OUVRE_FLOW_PUIS_COMBAT]: (g, s) => {
   apples++;
@@ -456,6 +458,11 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     expect(resolues?.map((s) => s.id), 'la journée est rendue résolue').toEqual(['j1', 'j2']);
     expect(get().suspendedCascades).toEqual([]);
     expect(get().pendingCascade).toBeNull();
+  });
+
+  it('l’applier ouvre une révélation qu’aucun siège ne tient : elle se joue d’office, puis la journée, une fois, rien n’attend (#6612)', () => {
+    piloter(KIND_REVELE_UN_AUTOMATE);
+    expect([apples, denouements, get().pendingCascade, pile()]).toEqual([2, ['Révélation', 'Journée'], null, []]);
   });
 
   it('slot vivant et append : la séquence étendue garde le slot, puis la journée reprend une fois', () => {

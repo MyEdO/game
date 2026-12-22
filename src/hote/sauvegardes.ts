@@ -28,7 +28,7 @@ import { t, type MsgKey } from '../i18n';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
-import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
+import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne, type ZoneDuKit } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
 
@@ -79,13 +79,7 @@ export function prendreLesRetraitsDeSauvegardes(stockage: Stockage | null, jeu: 
 /** Écrit `save` à l'emplacement `slot` du jeu `jeu` dans `stockage` ; `true` si la relecture la confirme (quota plein →
  *  `false`). */
 export function ecrireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot, save: SaveGame): boolean {
-  if (!stockage) return false;
-  try {
-    stockage.setItem(cleDEmplacement(jeu, slot), JSON.stringify(save));
-    return stockage.getItem(cleDEmplacement(jeu, slot)) != null;
-  } catch {
-    return false;
-  }
+  return ecrireLeTexte(stockage, cleDEmplacement(jeu, slot), JSON.stringify(save));
 }
 
 /** La save de l'emplacement `slot` du jeu `jeu` dans `stockage`, au `FORMAT_SAVE` et au format du contenu du jeu, lue
@@ -102,9 +96,9 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
 }
 
 /** Ce qu'une partie neuve du jeu `jeu` annonce avant son premier geste : la sauvegarde automatique de `stockage` qu'il
- *  remplacera, `null` sans elle. */
-export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): string | null =>
-  lireLaSauvegarde(stockage, jeu, AUTO_SLOT) ? t('saveload.slot.auto.remplacee') : null;
+ *  remplacera (`texte`) et le geste qui l'accepte (`remplacer`), `null` sans elle. */
+export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes) => (lireLaSauvegarde(stockage, jeu, AUTO_SLOT)
+  ? { texte: t('saveload.slot.auto.remplacee'), remplacer: t('saveload.slot.auto.remplacer') } : null);
 
 /** Vide l'emplacement `slot` du jeu `jeu` dans `stockage`. */
 export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot): void {
@@ -115,7 +109,7 @@ export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauveg
 export const nomDEmplacement = (slot: AnySlot): string => (slot === AUTO_SLOT ? t('saveload.slot.auto.nom') : t('saveload.slot.label', { n: slot }));
 
 /** Le message d'une sauvegarde refusée, par raison. */
-export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', invite: 'store.saveInvite' } as const satisfies Record<RefusDeSauvegarde, MsgKey>;
+export const MESSAGE_DU_REFUS = { combat: 'store.saveInBattle', aneanti: 'store.saveAneanti', invite: 'store.saveInvite' } as const satisfies Record<RefusDeSauvegarde, MsgKey>;
 
 /** Le message d'une sauvegarde retirée à la lecture, par cause : l'autre format et le contenu illisible ne se disent
  *  pas d'un même mot. */
@@ -137,7 +131,7 @@ export interface ZonesDesSauvegardes {
    * et son heure (`heure`) de jeu, le moment réel où elle fut écrite (`le`) ; « Charger » s'il porte une sauvegarde, dont le `jeu` `{ charger }` porte
    * l'emplacement que la méthode `charger` reçoit, au focus sur la sauvegarde la plus récente ; « Sauvegarder » sur un emplacement manuel quand une partie est
    * ouverte, dont le `jeu` `{ sauvegarder }` porte l'emplacement que la méthode `sauvegarder` reçoit, refusé avec la
-   * raison du noyau (`refusDeSauvegarde` : en combat, siège invité).
+   * raison du noyau (`refusDeSauvegarde` : en combat, groupe anéanti, siège invité).
    */
   'sauvegardes.emplacements': Entite[];
   /** une ligne par sauvegarde retirée du stockage à cette lecture (autre format, contenu du jeu d'un autre format, illisible, scène invalide), dite une fois. */

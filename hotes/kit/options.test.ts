@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { jouerUnReglage, zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
 import { OPTIONAL_RULES, PREFERENCES } from '../../src/noyau/index';
 import { CADRES } from './ecran';
-import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { feuilletDuClic, jeuDeLaReglette, pageDuClic, repartirLesRegles } from './options';
+import { feuilletDuClic, pageDuClic, repartirLesRegles } from './options';
 
 const DESSINS: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -32,17 +32,25 @@ describe('le gabarit des options (#4411, #7160)', () => {
     expect(jeuDuClic(page.querySelector('[data-piece="fermer"]'))).toEqual({ reglages: false });
   });
 
-  it('une préférence se règle au clic de sa valeur, un volume au clic de sa réglette, en pour cent arrondi à son pas', () => {
+  it('une préférence se règle au clic de sa valeur, un volume à la prise de sa réglette, dont la poignée suit, une liste à ses deux pas ; tout au clavier', () => {
     const page = monter();
     const rapide = jeuDuClic(page.querySelector('[data-id="preference/combat-cadence/rapide"]'));
     expect(rapide).toEqual({ type: 'preference', args: ['combat-cadence', 'rapide'] });
-    const barre = page.querySelector<HTMLElement>('[data-id="preference/volume-musique"] .reglette')!;
-    barre.getBoundingClientRect = () => ({ left: 100, width: 200 }) as DOMRect;
-    const jeu = jeuDeLaReglette(barre, 163);
+    const jeux: unknown[] = [];
+    const racine = document.createElement('div');
+    racine.append(...page.childNodes);
+    brancherLesElements(racine, (j) => jeux.push(j));
+    const prise = racine.querySelector<HTMLInputElement>('[data-id="preference/volume-musique"] .reglette > input[type="range"]')!;
+    prise.value = '30';
+    prise.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(prise.parentElement!.querySelector('i')!.style.left, 'la poignée suit').toBe('30%');
+    expect(jeux, 'tirer ne règle rien').toEqual([]);
+    prise.dispatchEvent(new Event('change', { bubbles: true }));
+    const [jeu] = jeux;
     expect(jeu).toEqual({ type: 'pourcent', args: ['volume-musique', 30] });
     jouerUnReglage(null, {}, jeu as { type: unknown; args: unknown }, null);
     expect(monter().querySelector('[data-id="preference/volume-musique"] .val')!.textContent).toBe('30 %');
-    expect(jeuDeLaReglette(page.querySelector('.pref b'), 163)).toBeNull();
+    expect(document.querySelectorAll('.pas-a-pas .pas:not(button)'), 'un pas est un bouton').toHaveLength(0);
   });
 
   it('un signet par domaine, chacun ouvrant son premier feuillet ; le registre ouvre le premier domaine, puis le feuillet pressé', () => {

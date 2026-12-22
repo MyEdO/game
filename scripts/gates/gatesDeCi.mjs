@@ -25,7 +25,7 @@ export const COMMANDE_RECUPERER_MODELES = 'node hotes/godot/asset/recuperer-mode
 export const COMMANDE_RENDU_LOGICIEL =
   'sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri mesa-vulkan-drivers libxcursor1 libxinerama1 libxrandr2 libxi6'
 
-/** Commande EXACTE du step de `ci.yml` qui installe le navigateur épinglé de `roguelite:recette` (#5010) et de `lustrie:recette` : le Chromium que
+/** Commande EXACTE du step de `ci.yml` qui installe le navigateur épinglé de `roguelite:recette` (#5010), de `malepierre:recette` et de `lustrie:recette` : le Chromium que
  *  le Playwright des devDependencies nomme (`EPINGLE`, scripts/recette/navigateur.mjs). */
 export const COMMANDE_NAVIGATEUR_EPINGLE = 'npx playwright install chromium'
 
@@ -55,7 +55,7 @@ export const CI_SEULEMENT = {
   [COMMANDE_ZONE_DU_PUSH]:
     'pose la zone du push dans l’environnement de la tranche — localement, la variable absente joue la suite entière',
   [COMMANDE_NAVIGATEUR_EPINGLE]:
-    'installe sur le runner le Chromium épinglé de `roguelite:recette` et de `lustrie:recette` — localement, `lancerLeNavigateurEpingle` refuse ' +
+    'installe sur le runner le Chromium épinglé de `roguelite:recette`, de `malepierre:recette` et de `lustrie:recette` — localement, `lancerLeNavigateurEpingle` refuse ' +
     'tout autre navigateur et nomme celui qu’il attend',
 }
 
@@ -150,7 +150,7 @@ export const LANE_LOCALE_DE_JOB = {
     lane: 'types',
     raison:
       '`roguelite:construire` et `roguelite:recette` (#4929) ont leur job pour raccourcir le chemin critique de la CI ' +
-      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205), `atelier-pnj:construire` (#5705) et `ubersreik:construire` (#5994) y partagent la construction commune d’une page ; le rejeu local tient ' +
+      '(#5037), et `chroniques:construire` (#5584), `malepierre:construire` (#5205) et sa recette, `atelier-pnj:construire` (#5705) et `ubersreik:construire` (#5994) y partagent la construction commune d’une page ; le rejeu local tient ' +
       '`PLAFOND_LANES` lanes, et `types` les porte',
   },
   'lustrie-recette': {

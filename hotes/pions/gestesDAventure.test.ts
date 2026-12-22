@@ -14,7 +14,7 @@ function page() {
     provision: jouer, sort: jouer, utiliser: jouer, prier: jouer, larmes: jouer, client: jouer, plan: jouer, niveau: jouer,
     relever: jouer, congedier: jouer, 'congedier-ok': jouer, preparer: jouer, choisir: jouer, soigneur: jouer, tenter: jouer,
     chronique: jouer, 'ouvrir-depart': jouer, 'fermer-panneau': jouer, 'congedier-non': jouer, partir: jouer, avancer: jouer,
-    revoir: jouer, rentrer: jouer, attendre: jouer, fermer: jouer, relire: jouer, reset: jouer, reglages: jouer,
+    revoir: jouer, rentrer: jouer, attendre: jouer, fermer: jouer, relire: jouer, reset: jouer,
     'passer-tutoriel': jouer, 'reset-ok': jouer,
   };
   return { agir: gestesDAventure(catalogue, gestes), jouer };

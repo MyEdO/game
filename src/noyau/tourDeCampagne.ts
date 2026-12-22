@@ -61,6 +61,7 @@ import {
   type EtatDesCompagnies,
   membresARefaire,
 } from './compagnies';
+import { checkPartyWiped } from './partyWipe';
 import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   arcsDesRoutes,
@@ -1529,11 +1530,13 @@ function leverLesReponses(get: Get, set: Set): void {
   }
 }
 
-/** Étape 6, la clôture du tour : les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
+/** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
+ *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
  *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), puis les levées échues (`leverLesCompagnies`) et les
  *  réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du
  *  tirage. */
 function cloreLeTour(get: Get, set: Set): void {
+  if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
   daterLesCompagniesLibres(get, set);
   dissoudreLesCompagnies(get, set);
   leverLesCompagnies(get, set);

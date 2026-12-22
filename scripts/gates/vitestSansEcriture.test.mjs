@@ -47,7 +47,7 @@ test('Vitest installe la garde avant import, transmet aux enfants et restaure en
     writeFileSync(join(racine, '.gitignore'), 'cache-vitest\n')
     const setup = join(racine, 'setup.mjs')
     writeFileSync(setup, `import { protegerSuiteVitest } from ${JSON.stringify(SETUP)}; await protegerSuiteVitest(${JSON.stringify(racine)});`)
-    writeFileSync(join(racine, 'vitest.config.mjs'), `export default {cacheDir:${JSON.stringify(cache)},resolve:{alias:[{find:/^vitest$/,replacement:${JSON.stringify(ENTREE)}}]},test:{include:['scripts/map/*.test.ts','src/*.test.ts'],setupFiles:[${JSON.stringify(setup)}],pool:'forks',maxWorkers:1,isolate:false}};`)
+    writeFileSync(join(racine, 'vitest.config.mjs'), `export default {cacheDir:${JSON.stringify(cache)},resolve:{alias:[{find:/^vitest$/,replacement:${JSON.stringify(ENTREE)}}]},test:{include:['scripts/map/*.test.ts','src/*.test.ts'],setupFiles:[${JSON.stringify(setup)}],pool:'forks',maxWorkers:1,isolate:false,fsModuleCache:false}};`)
     const fichier = join(racine, 'scripts/map/banc.test.ts')
     const jouer = (source) => {
       writeFileSync(fichier, source)

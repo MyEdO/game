@@ -29,6 +29,7 @@ sys.path.insert(0, str(ICI))
 import bpy  # noqa: E402
 import habillage  # noqa: E402
 from entrees import CATEGORIES_DES_FAMILLES, modeles  # noqa: E402
+from glb import exporter_glb  # noqa: E402
 from production import MODELES, dossier_de_sortie, ecrire_le_dossier  # noqa: E402
 
 LICENCES = {"LICENSE-CC0-1.0.txt": MODELES / "LICENSE-CC0-1.0-f6089cba01cb570a.txt"}
@@ -39,8 +40,8 @@ def identifiant(categorie, cle):
 
 
 def exporter(chemin, avec_uv):
-    bpy.ops.export_scene.gltf(
-        filepath=str(chemin), export_format="GLB", export_yup=True, export_apply=True, export_animations=True,
+    exporter_glb(
+        chemin, export_yup=True, export_apply=True, export_animations=True,
         export_animation_mode="NLA_TRACKS", export_optimize_animation_keep_anim_object=True,
         export_skins=False, export_morph=False, export_texcoords=avec_uv, export_normals=True,
         export_materials="EXPORT", export_cameras=False, export_lights=False, export_extras=False, use_selection=False,

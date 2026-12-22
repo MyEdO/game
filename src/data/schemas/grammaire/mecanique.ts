@@ -104,6 +104,7 @@ import {
   mainSchema,
   messageDeTermeDeJet,
   maisonSchema,
+  moneySchema,
   meteoImposeeSchema,
   statutSchema,
   ouReserve,
@@ -200,12 +201,12 @@ export const fenetreDeDeterminationSchema = z.union([
 
 /** Champs de l'op `condition` qu'un État PORTÉ (#1695) ne peut PAS tenir — LISTE CLOSE, alignée sur ce
  *  que la branche `carried` d'`applyOps` transporte réellement (`id`/`value`/`resolveWindow`, et la
- *  durée en Rounds de l'op, que l'effet porteur prend) : la durée d'HORLOGE, que la réconciliation ne sait
- *  pas dire au journal, la récurrence (l'effet porteur la tient), les VERROUS
+ *  durée de l'op, en Rounds ou d'horloge, que l'effet porteur prend) : la fin de rencontre, la récurrence
+ *  (l'effet porteur la tient), les VERROUS
  *  (la source EST le verrou), et les champs de LUTTE, figés par `poserLEtat` à la pose — que la
  *  réconciliation appelle NU. */
 export const CHAMPS_EXCLUS_DE_CARRIED = [
-  'durationMinutes', 'durationHours', 'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
+  'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
   'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulte', 'argDifficulty', 'grapple',
 ] as const;
 
@@ -230,7 +231,7 @@ function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: s
         code: 'custom',
         path: [champ],
         message: `État « ${id} » : « carried » (porté par l'effet actif de la source, #1695) est EXCLUSIF de « ${champ} » `
-          + "— un État porté ne tient ni durée d'horloge, ni récurrence, ni verrou, ni champ de lutte en propre : sa durée devient celle de l'effet porteur "
+          + "— un État porté ne tient ni fin de rencontre, ni récurrence, ni verrou, ni champ de lutte en propre : sa durée est celle de l'effet porteur "
           + '(`durationFromOp`), sa source EST son verrou (un `unlockBy` y serait inerte, `releaseConditionLocks`), et le canal '
           + 'passif ne transporte que `id`/`value`/`resolveWindow` — le reste serait PERDU à la pose. Retirer l’un des deux champs.',
       });
@@ -345,7 +346,7 @@ export type TirageDeCible = z.infer<typeof tirageDeCibleSchema>;
  * la clé `<op>.<champ>` dans la famille qui construit le payload.
  */
 class ChampAChoixDeclare<T extends TypeEntite = TypeEntite> {
-  private declare readonly marqueNominale: true;
+  protected declare readonly marqueNominale: true;
   constructor(readonly cible: T) {}
 
   ouvrir(regime: RegimeDePorteur) {
@@ -367,7 +368,7 @@ export function aChoix<T extends TypeEntite>(cible: T): ChampAChoixDeclare<T> {
  * même clé `<op>.<champ>` calculée depuis la POSITION de la déclaration.
  */
 class ChampReserveDeclare<N extends z.ZodOptional = z.ZodOptional> {
-  private declare readonly marqueReserve: true;
+  protected declare readonly marqueReserve: true;
   constructor(readonly noeud: N) {}
 }
 
@@ -702,7 +703,7 @@ export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
  *  tout catalogue. #5753 */
 export const compagnieDeLaPartieSchema = ref(z.string());
 
-/** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `withArg` (`noyau/triggeredEffects`). */
+/** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
 /**
@@ -773,6 +774,11 @@ const DECLARATIONS_D_OPS = {
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
   }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" } }),
+  /** CRB 037 l.45 */
+  blessureCritique: nommerChamps(z.strictObject({
+    op: z.literal('blessureCritique'),
+    lieu: enumNomme({ jambe: 'à la jambe', aleatoire: 'à une Localisation aléatoire' }),
+  }), { op: { label: "opération" }, lieu: { label: "Localisation" } }),
   cureDisease: nommerChamps(z.strictObject({
     op: z.literal('cureDisease'),
     count: z.number().optional(),
@@ -1718,7 +1724,7 @@ const DECLARATIONS_D_OPS = {
     daysPerSL: perSLSchema.optional(),
   }), { op: { label: "opération"  }, days: { label: "jours" }, dice: { label: "dés" }, disease: { label: "maladie", texte: { regime: "technique"} }, oncePerDisease: { label: "une fois par maladie" }, daysPerSL: { label: "jours par DR" } }),
   diseaseTestMod: nommerChamps(z.strictObject({ op: z.literal('diseaseTestMod'), diseases: refs('maladie').optional(), amount: z.number() }), { op: { label: "opération"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, amount: { label: "quantité" } }),
-  suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref('symptome') }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
+  suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref(ouReserve(idDe('symptome', undefined, { nue: true }), ARG_TEMPLATE)) }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
   giveTrapping: nommerChamps(avecApparenceDObjetDonne(z.strictObject({
     op: z.literal('giveTrapping'),
     apparence: ref('apparence').optional(),
@@ -2654,6 +2660,19 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
 }), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
 
+/** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
+ *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
+ *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
+export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string(),
+  prix: moneySchema,
+  difficulte: difficultySchema,
+}), {
+  id: { label: 'Identifiant', texte: { regime: 'technique' } },
+  prix: { label: 'Prix d’un remède' },
+  difficulte: { label: 'Difficulté du remède' },
+}), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
+
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
  *  document (le résolveur reste la seule porte du texte). Les `values` des trous sont CALCULÉES par le
@@ -2884,8 +2903,8 @@ function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
 }
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
- *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg`
- *  (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
+ *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `avecLArgument`
+ *  (`engine/flowCore.ts`) remplace AVANT elle. */
 const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(),
   /** Les DR que le jeteur ajoute à son Test, opposé ou non. LDB 62 l.280 ; CRB 086 l.272 */
@@ -3424,6 +3443,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reduceDiseaseDays: 'Raccourcir une maladie',
   preventInfection: 'Empêcher l’infection',
   aideMedicale: 'Aide Médicale',
+  blessureCritique: 'Subir une Blessure critique',
   cureCriticalWound: 'Guérir une Blessure critique',
   amputer: 'Amputer (plaie + séquelles permanentes)',
   diseaseTestMod: 'Modif. aux Tests d’une maladie',
@@ -3763,7 +3783,7 @@ type ChampDuFlow<V, E, T, C, D> =
           : V extends typeof COUT_DU_FLOW ? C
             : V extends typeof CONDITION_DU_FLOW ? D
               : V;
-type FermerFlow<S, E, T, C, D> = { [K in keyof S]: ChampDuFlow<S[K], E, T, C, D> };
+type FermerFlow<S, out E, out T, out C, out D> = { [K in keyof S]: ChampDuFlow<S[K], E, T, C, D> };
 
 /** La sortie de la grammaire de Flow compose la feuille, le Test, le coût de choix et la Condition. */
 export type ArbreDeFlow<E, T, C, D = Condition> = FermerFlow<FormesDeFlow, E, T, C, D>;
@@ -3886,7 +3906,7 @@ function construire<R extends Regimes>(regimes: R) {
   const effectOp = effetDOperations(gameOp, regimes);
 
   // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/indiceDeLInstance::INDICE_TEMPLATE`) — accepté AU PARSE
-  // seulement : `withArg` (`noyau/triggeredEffects`) le remplace par l'Indice de l'instance porteuse.
+  // seulement : `avecLArgument` (`engine/flowCore`) le remplace par l'Indice de l'instance porteuse.
   // Le Test de flux de la famille, `chacun` seulement là où `runFlow` la joue : la sortie de l'arbre est la plus large.
   const testDeFlux: z.ZodType<z.output<typeof flowTestDeSceneSchema>> = joueParRunFlow(regimes) ? flowTestDeSceneSchema : flowTestSchema;
   const flow = arbreDeFlow(effectOp, condition, ouReserve(z.number(), INDICE_TEMPLATE), testDeFlux);

@@ -173,6 +173,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // dispatché par `noyau/triggeredEffects` (pas ici).
 import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
 import { dosageDe, type SizeCategory } from './size';
+import type { FlowTestNode } from './flowCore';
 import {
   type ActiveEffect,
   effectRef,
@@ -214,7 +215,6 @@ export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
 export {
   cleDeDe,
-  D10_CHUTE,
   demandesDeDes,
   demandesDeDesDuMonde,
   estNomDAttaquesSubies,
@@ -897,10 +897,16 @@ export interface OpsCtx {
   /** Gain de Corruption de `cible` AVEC seuil → mutation (`noyau/corruptionFlow.crochetsDeCorruption`) ;
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
   onCorruption?: (cible: Combatant, n: number, align?: ChaosAlign) => Applique;
-  /** Perte de Blessures de l'op `wounds` hors d'un coup (`noyau/combatFlow.crochetDePerteHorsCoup`), suivie de ses Blessures
+  /** Perte de Blessures de l'op `wounds` hors d'un coup (`noyau/combat/perteHorsCoup.crochetsDeBlessure`), suivie de ses Blessures
    *  critiques sous un régime de Critiques qui la compte ; rend les Blessures perdues. Sans crochet (moteur pur), la perte
    *  seule. CRB 038 l.9 */
   onPerteHorsCoup?: (cible: Combatant, perte: PerteHorsCoup, sortie: Applique) => number;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : INFLIGE la Blessure critique de l'op
+   *  `blessureCritique`. Sans crochet (moteur pur), l'op reste inerte. CRB 037 l.45 */
+  onBlessureCritique?: (cible: Combatant, lieu: Extract<GameOp, { op: 'blessureCritique' }>['lieu'], sortie: Applique) => void;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
+   *  `source` impose à `cible`. CRB 037 l.45 */
+  onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
    *  `campGain` : seul point de gain en combat, AA 11 l.11-13, LDB 10 l.364). Absent : `engine/elan.gagnerLElan`. */
   onGainAdvantage?: (c: Combatant, n: number) => void;
@@ -1138,7 +1144,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2023,6 +2029,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat);
         break;
       }
+      case 'blessureCritique': ctx.onBlessureCritique?.(target, o.lieu, sortie); break;
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countPerSL));
         absorber(cureCriticalWounds(target, n, cat));
@@ -2532,7 +2539,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'fall': {
         const { hauteur, table } = hauteurDeChute(o, target, ctx);
-        // Les DEUX dés de la chute (hauteur MDG 13 l.684, Dégâts LDB 15 l.80) passent par la porte quand
+        // Les dés de la chute (hauteur MDG 13 l.684, Dégâts `degatsDeChute`) passent par la porte quand
         // un applier les y a ouverts (`demandesDeDes` → étape à dé nu → `ctx.des`) : le dé POSÉ remplace
         // le tirage, sans consommer de rng. Sans canal (pilote headless), l'op tire aux mêmes points.
         const declares = desDeclaresDe(o, target, ctx);
@@ -2541,12 +2548,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const metres = declares.some((d) => d.champ === 'hauteur')
           ? de('hauteur')
           : formuleDuCtx(hauteur, sujets, ctx);
-        const d10Chute = de('degats');
-        // Le fait de la chute, puis ceux que `applyFall` émet (LDB 15 l.80, l.84).
-        const chute: Applique = [];
-        applyFall(target, metres, d10Chute, chute, cat);
+        const pertes: Applique = [];
+        const suite = applyFall(target, metres, declares.some((d) => d.champ === 'degats') ? de('degats') : 0, (blessures, mitigation) => {
+          if (ctx.onPerteHorsCoup) ctx.onPerteHorsCoup(target, { blessures, lieu: 'corps', auteur: null, mitigation }, pertes);
+          else loseWounds(target, blessures, null, pertes, mitigation, cat);
+        }, cat);
         emettre(target, faitDeChute(target, metres, table));
-        absorber(chute);
+        absorber(pertes);
+        if (suite?.ops) absorber(applyOps(target, suite.ops, imbrique()));
+        if (suite?.test && !target.dead) garanti(ctx.onTestImpose, 'fall', 'porte du Test qu’impose la chute')(target, suite.test, { kind: 'regle', id: 'chute' });
         break;
       }
       case 'zone': {
@@ -3059,7 +3069,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Toute op qui bouge un fait SOURCE d'État dérivé passe par ici (`aggravateSymptom`/`attenuateSymptom`/
   // `grantSymptom`/`contractDisease`/`suppressSymptom`…) : la réconciliation clôt l'application, une fois,
   // au lieu d'être recopiée sur chaque case. IDEMPOTENTE — les descentes imbriquées n'écrivent rien de plus.
-  absorber(syncDerivedConditions(target, cat));
+  absorber(syncDerivedConditions(target, cat, ctx.now));
   reconcilierLesBlessures(target, sortie, cat);
   return sortie;
 }

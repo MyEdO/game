@@ -398,7 +398,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   it('planque pillée sous le seuil : l’objet le plus précieux est volé (LDB 22 l.107)', () => {
     const r = rangee(LDB, (x) => x.ops.some((o) => o.op === 'planquePillee' && o.objetSousLeButin !== undefined));
     const q = heros('Q', '4e');
-    const precieux = { ...customTrapping('Possession valuée de fixture', idsDeTest), price: { gold: 1000, silver: 0, brass: 0 } };
+    const precieux = { ...customTrapping('Possession valuée de fixture', idsDeTest), valeurDeMarche: { gold: 1000, silver: 0, brass: 0 } };
     q.items = [...(q.items ?? []), precieux];
     expect(objetLePlusPrecieux(q)).toBe(precieux);
     const { h } = intermede([q], { [ev('Q')]: jetDe(r) });

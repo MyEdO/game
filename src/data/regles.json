@@ -3925,6 +3925,61 @@
     ]
   },
   {
+    "id": "remedes-du-commerce",
+    "type": "regles",
+    "label": "Remèdes du commerce",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cures-and-tonics",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "effect-of-pre-prepared-cures",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "e9efb46a60393049"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 182,
+      "note": "CRB 039 l.205-215 ; CRB 097 l.15-17"
+    },
+    "groupesDeSymptomes": [
+      {
+        "id": "groupe-1",
+        "prix": {
+          "gold": 0,
+          "silver": 2,
+          "brass": 0
+        },
+        "difficulte": "accessible"
+      },
+      {
+        "id": "groupe-2",
+        "prix": {
+          "gold": 0,
+          "silver": 3,
+          "brass": 0
+        },
+        "difficulte": "complexe"
+      },
+      {
+        "id": "groupe-3",
+        "prix": {
+          "gold": 0,
+          "silver": 4,
+          "brass": 0
+        },
+        "difficulte": "difficile"
+      }
+    ]
+  },
+  {
     "id": "mouvement",
     "type": "regles",
     "label": "Mouvement au cours d'un Combat",
@@ -4223,6 +4278,24 @@
         "amount": 1
       }
     },
+    "degatsDeChute": {
+      "parMetre": 3,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "auDelaDuBE": {
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ]
+      }
+    },
     "variants": [
       {
         "when": {
@@ -4245,7 +4318,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 157,
-          "note": "CRB 032 l.41-43"
+          "note": "CRB 032 l.41-43 ; CRB 037 l.45"
         },
         "tests": [
           {
@@ -4270,6 +4343,70 @@
             "every": 1,
             "amount": 1,
             "apresLePremier": true
+          }
+        },
+        "degatsDeChute": {
+          "parMetre": 3,
+          "auDelaDuBE": {
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          },
+                          "value": 1
+                        },
+                        {
+                          "op": "blessureCritique",
+                          "lieu": "jambe"
+                        }
+                      ],
+                      "on": "target"
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -5
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "blessureCritique",
+                            "lieu": "aleatoire"
+                          }
+                        ],
+                        "on": "target"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
       }
