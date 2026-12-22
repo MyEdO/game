@@ -2140,6 +2140,9 @@ type WaterExposureMode = Extract<Effect, { type: 'waterExposure' }>['mode'];
 const creatureSemee = (cat: Catalogue): string =>
   premierOffert(collectionDuCatalogue('creatures', cat), 'Créature semée par un effet neuf');
 
+const gardeSemee = (cat: Catalogue) =>
+  premierOffert(collectionDuCatalogue('activities', cat).filter((a) => a.defense || a.poursuite), 'Garde semée par un effet neuf');
+
 const enjeuDuTestEtendu = (cat: Catalogue) => ({ key: stakeRef('flux', 'test-etendu', undefined, cat).key });
 
 /** Mappe chaque `type` d'Effet à son handler narrowé — garantit l'EXHAUSTIVITÉ (tsc échoue si un type
@@ -2758,6 +2761,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'leverLeBlocus', lieu: { id: LIEU_NEUF } }),
     refusDOuverture: sansRefus,
     apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id)); },
+  },
+
+  franchirLaGarde: {
+    group: 'Navigation', label: libelleEffet('franchirLaGarde'), icon: 'action/attaquer',
+    make: (cat) => ({ type: 'franchirLaGarde', activite: { id: gardeSemee(cat) } }),
+    refusDOuverture: sansRefus,
+    apply: (e, env) => { env.get().franchirLaGarde(e.activite.id); },
   },
 
   // ── Afflictions ────────────────────────────────────────────────────────
