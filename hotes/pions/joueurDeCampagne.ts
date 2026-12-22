@@ -7,6 +7,7 @@ import { jouerLeJeu, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { coeurARouvrir } from '../../src/hote/groupe';
 import { ouvrirLaPartieJoueur } from '../../src/hote/joueurDeCampagne';
+import { recitDeLaFenetre } from '../../src/hote/recit';
 import { affaireEnAttente } from '../../src/hote/tour';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
@@ -83,14 +84,15 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const ici = joueur.ici();
       // En route, ou tant que le tour déroule une séquence, la carte du monde, la fenêtre qui tient la main posée dessus.
       tourOuvert &&= calculDu || !!s.pendingCascade;
-      const sequence = tourOuvert;
+      const recit = recitDeLaFenetre(s);
+      const sequence = tourOuvert || !!recit;
       route.hidden = !(commencee && monde && !panneau && (sequence || (!ici && !disposition)));
       if (!route.hidden) {
         barre.innerHTML = '';
         modele = surLaCarte(monde!, vue['groupe.heros'], sequence);
         if (carte) carte.redessiner({ anime: true });
         else carte = ouvrirLEcranDeLaCarte(route, () => modele!, s.compagnieDuGroupe);
-        return afficher(sequence && !calculDu ? {
+        return afficher(recit ? { type: 'recit', refus, zones: recit } : sequence && !calculDu ? {
           type: 'panneau', refus, disposition, monde: null, surLaCarte: true,
           zones: { ...vue, 'journal.lignes': [], 'groupe.heros': [], 'groupe.gestes': [], 'exploration.gestes': [] },
         } : { type: 'repos', refus: null });
@@ -132,11 +134,18 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const { derivee, recus, rendre: clore } = r;
       ouvrirLeCombat(combat, { partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage, recus, fin: ({ issue }) => tenter(() => poserLeCoup(clore(issue, panneau))) });
     };
+    /** Ferme la partie joueur et rend la page à l'observation. */
+    const quitter = () => {
+      afficher({ type: 'repos', refus: null });
+      o.partie.fermer();
+      retour();
+    };
     /** Joue `agir` et ce qui le suit sans le joueur : les fenêtres que personne ne tient, le combat ouvert, la rencontre
      *  due (`calculer`, puis de nouveau cette suite), puis sauve et dessine. MyEdO/game#7392 */
     const jouer = (agir: () => void) => {
       try {
         agir();
+        if (commencee && etat().screen === 'menu') return quitter();
         poserLeCoup(joueur.sansJoueur(panneau));
         if (etat().battle) ouvrirLeCombat(combat, { partie: o, dessins, stockage, recus: [], fin: () => tenter(() => {}) });
         if (combatOuvert()) return;
@@ -184,11 +193,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           + plaque('Continuer la préparation', 'data-continuer') + plaque('Abandonner', 'data-abandonner');
         return;
       }
-      if (cible.closest('[data-observer]:enabled, [data-abandonner]')) {
-        afficher({ type: 'repos', refus: null });
-        o.partie.fermer();
-        return retour();
-      }
+      if (cible.closest('[data-observer]:enabled, [data-abandonner]')) return quitter();
       if (cible.closest('[data-geste="commencer"]:enabled')) return tenter(() => {
         joueur.commencer(poserLeCoup);
         commencee = true;
