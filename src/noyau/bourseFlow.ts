@@ -11,7 +11,7 @@ import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from 
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
-import type { Jeu } from './etat';
+import type { Detenu, Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
@@ -87,6 +87,10 @@ export function cotisationDeLaCompagnie(s: EtatDesCompagniesEtPlaces, compagnie:
  *  et par son débit (`payerUnHerosDeLaCompagnie`). LDB 75 l.5 ; MyEdO/game#7018 */
 export const cotisationQuiPaieLeHeros = (s: EtatDesCompagniesEtPlaces, compagnie: IdDeCompagnie, heroId: string | undefined): Cotisation =>
   ({ heros: porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).filter((h) => h.id !== heroId).map((h) => h.id) });
+
+/** Qui paie l'amende du détenu `d` : lui, puis l'effectif de sa compagnie. DSLF 090 l.9, l.29 */
+export const payeursDeLAmende = (s: EtatDesCompagniesEtPlaces, { heros, compagnie }: Pick<Detenu, 'heros' | 'compagnie'>): Extract<Cotisation, { heros: unknown }> =>
+  ({ heros: [heros.id, ...effectifDeLaCompagnie(s, compagnie).map((h) => h.id)] });
 
 /** Somme des bourses d'un groupe donné (forme PURE de `partyMoneyTotal`, pour un verdict sur un état). */
 export function totalDesBourses(party: readonly Combatant[]): Money {
@@ -231,7 +235,8 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
  *  (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de lieu
  *  (`MondeEnLecture.lieuEvalue`), sauf pendant l'Événement d'un établissement (`InterludeState.bienEnJeu`), dont le lieu
- *  l'est, et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
+ *  l'est, et celui de la contenance à flot (`contenanceAFlot`) ; le Contact dont l'évolution se joue
+ *  (`InterludeState.contactEnJeu`) ; les Faveurs dues de la
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
  *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), et les héros que leur devoir retient (`elfDuty`), et l'Étape
@@ -260,6 +265,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
     continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
+    ...(s.interlude?.contactEnJeu ? { contactEnJeu: s.interlude.contactEnJeu } : {}),
     villeDuLieu: (lieu) => villeDe(s.worldMap?.regions ?? [], regionDe(s.worldMap, { lieu }))?.id,
     detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {

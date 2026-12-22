@@ -131,6 +131,9 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   bienDeHeros: z.literal(true).optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
+  /** Une prison notoire : la table des issues de l'évasion (`ActivityDef.evasion.table`) qui y remplace celle de l'Activité.
+   *  DSLF 095 l.19-27 */
+  evasion: ref('table', undefined, 'parValeur').optional(),
   ...champsDAcces,
 }).superRefine((service, ctx) => {
   refuserLAccesMuet(service, ctx, 'un établissement');
@@ -145,7 +148,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -253,7 +256,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   croissance: ref('croissance').optional(),
   site: siteDuLieuSchema.optional(),
   /** Ce que le lieu ajoute à la présence du Guet : sa ville, son quartier, son mauvais renom ; absent : aucun délit ne s'y
-   *  commet. DSLF 084 l.13-22 */
+   *  commet. DSLF 082 l.9 ; DSLF 084 l.13-22 */
   presenceDuGuet: z.number().int().min(-5).max(3).optional(),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)

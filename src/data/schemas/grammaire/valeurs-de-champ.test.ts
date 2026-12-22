@@ -296,6 +296,7 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
+  'ailleurs|perdu',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',
@@ -303,7 +304,9 @@ const NOMMES = [
   // CRB 036 l.203.
   'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
+  'execrable|mediocre|correct|superieur|excellent',
   'fixed|perDR|perHit|perKill',
+  'froide|incertaine|moyenne|bonne|solide',
   'generalDown|intervention|noIntervention|combatWon|combatLost',
   'gold|silver|brass',
   'groupe|individu',
@@ -477,7 +480,7 @@ const NOMMES = [
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
-  'conquerir|defendre|chasser|explorer|commercer|servir|sevir',
+  'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser',
   'ambitionCourte|ambitionLongue',
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',

@@ -48,6 +48,8 @@ const doc = document(
     /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
      *  DSLF 099 l.23-41 */
     suiteDesRevenus: sceneFlowSchema.optional(),
+    /** DSLF 094 l.7 */
+    enGeole: z.literal(true).optional(),
   },
   {
     class: { label: 'Classe', inverseCodex: true },
@@ -73,6 +75,7 @@ const doc = document(
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',
     },
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
+    enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },
   {
     codex: { keys: ['careers'] },

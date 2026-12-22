@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
+import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
@@ -171,6 +171,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sinistreDesCoques': return { op: 'sinistreDesCoques', chance: 50 };
     case 'annoncerLaRuine': return { op: 'annoncerLaRuine' };
     case 'bloquerLePort': return { op: 'bloquerLePort' };
+    case 'renforcerLeGuet': return { op: 'renforcerLeGuet' };
     case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
     case 'defricher': return { op: 'defricher' };
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
@@ -179,6 +180,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'delit': return { op: 'delit', gravite: 'mineur' };
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
     case 'horsLaLoi': return { op: 'horsLaLoi' };
+    case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
+    case 'contactEvolue': return { op: 'contactEvolue', relation: 1 };
     case 'liberer': return { op: 'liberer' };
     case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
     case 'pister': return { op: 'pister' };

@@ -86,7 +86,7 @@ chef ; un `chef-de-hors-la-loi-dslf` et quatre `hors-la-loi-dslf` pour le roi. A
 - P38. La bourse prise est celle des voyageurs, non un tirage à la table des bourses : ils en ont une au jeu (DSLF 099 l.19).
 - P39. Le délit suit la valeur prise, objets compris : Grave jusqu'à une couronne, Odieux au-delà, flagrant, au dossier de qui a menacé (DSLF 091 l.59-61).
 - P40. Contre un joueur, la Peur suit l'Indice d'Intimider en combat de l'édition (`intimider-en-combat`), puis le combat s'engage (DSLF 099 l.21).
-- P41. Le combat gagné par la bande de l'IA lui vaut la bourse, sans objet de plus ; jamais celle d'un joueur, que la défaite éprouve déjà.
+- P41. Le combat gagné par la bande lui vaut la bourse, sans objet de plus ; jamais celle d'un joueur, que la défaite éprouve déjà.
 - P42. La sommation à la bourse, comme celle des chasseurs, est un Test de groupe ; les Tests d'embuscade se font seuls, au meilleur contre le pire (DSLF 099 l.9).
 - P43. L'escorte d'un chef de bande et d'un roi des bandits : la bande et le fief au plus petit effectif du livre (DSLF 099 l.43 ; DSLF 100 l.5).
 - P44. Le délit d'un chef et d'un roi, que le livre ne classe pas, est Odieux (DSLF 104 l.89-90).

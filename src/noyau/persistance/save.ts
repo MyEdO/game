@@ -25,6 +25,8 @@ import { combattantsReecrits } from '../combattantsDeLEtat';
 import { refusDeLEntrepriseDeDepart } from '../entreprises';
 import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
+import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
+import { memeContact } from '../../engine/contacts';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { sequenceRelue } from '../tavernFlow';
 import { FORMAT_SAVE } from './formats.generated';
@@ -48,7 +50,7 @@ import {
   niveauAtteintSchema,
 } from '../../data/schemas/defs-scenes/worldmap';
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
-import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
+import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
@@ -419,8 +421,8 @@ const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotDuFretSchema`) dont le catalogue porte la marchandise, un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée ou un blocus autre que `true`, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
- *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 */
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
+ *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
   if ((data.favors ?? []).some((f) => f.lieu !== undefined && !lieux.some((p) => p.id === f.lieu))) return true;
@@ -431,6 +433,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.mecenes, (m) => meceneDuLieuSchema.safeParse(m).success && (data.favors ?? []).some((f) => f.id === m.faveur && f.sens === 'due'))
     || refuse(data.ruinesAnnoncees, (v) => v === true)
     || refuse(data.blocus, (v) => v === true)
+    || refuse(data.guetRenforce, (v) => v === true)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
@@ -495,16 +498,21 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
   return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!entrepriseDeDepartSchema.safeParse(e).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
 }
 
-const bienDInterludeSchema = z.strictObject({ bienEnJeu: refDeLieuEtatSchema.optional(), biensTires: z.array(z.string()).optional() });
+const bienDInterludeSchema = z.strictObject({
+  bienEnJeu: refDeLieuEtatSchema.optional(), biensTires: z.array(z.string()).optional(),
+  contactEnJeu: z.strictObject({ sorte: z.string(), lieu: z.string() }).optional(), contactsTires: z.array(z.string()).optional(),
+});
 
 /** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
  *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table ; et le héros qui a inversé son jet cet
  *  interlude (`InterludeState.inversion`), un héros de l'intermède ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
- *  les clés de ceux qui en ont tiré un (`biensTires`). Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 060 l.5 */
+ *  les clés de ceux qui en ont tiré un (`biensTires`), de même des Contacts (`contactEnJeu`, `contactsTires`). Lustria 86
+ *  l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 053 l.9 ; DSLF 060 l.5 */
 function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const inversion = data.interlude?.inversion;
   if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(data.interlude?.perHero ?? {}, inversion)) return true;
-  if (!bienDInterludeSchema.safeParse({ bienEnJeu: data.interlude?.bienEnJeu, biensTires: data.interlude?.biensTires }).success) return true;
+  const { bienEnJeu, biensTires, contactEnJeu, contactsTires } = data.interlude ?? {};
+  if (!bienDInterludeSchema.safeParse({ bienEnJeu, biensTires, contactEnJeu, contactsTires }).success) return true;
   return Object.values(data.interlude?.perHero ?? {}).some((st) => {
     const ev = st?.evenement;
     if (!ev) return false;
@@ -577,7 +585,7 @@ const tourDeCampagneSchema = z.strictObject({
 
 /** Les détenus (`EtatDeJeu.detenus`) à la frontière de la save. MyEdO/game#7420 */
 const detenusSchema = z.array(z.strictObject({
-  heros: z.looseObject({ id: z.string() }), compagnie: z.string(), lieu: refDeLieuEtatSchema, depuis: z.number(),
+  heros: z.looseObject({ id: z.string() }), compagnie: z.string(), lieu: refDeLieuEtatSchema, geole: geoleSchema, gravite: graviteSchema, depuis: z.number(),
   terme: z.number().optional(), amende: z.int().positive().optional(),
   ensuite: z.array(z.strictObject({ geole: geoleSchema, jours: z.int().positive().optional(), amende: z.int().positive().optional(), puis: z.array(z.looseObject({ op: z.string() })).optional() })).optional(),
 }).refine((d) => d.terme === undefined || d.amende === undefined));
@@ -587,6 +595,22 @@ const casierSchema = z.strictObject({
   gravite: graviteSchema.optional(), flagrant: z.literal(true).optional(), condamnations: z.int().positive().optional(), horsLaLoi: z.array(z.string()).optional(),
   mandats: z.array(z.strictObject({ lieu: z.string(), vivant: z.int().positive(), mort: z.int().positive().optional(), gravite: graviteSchema.optional(), poseur: z.string().optional() })).optional(),
 });
+
+/** Les Contacts d'un héros (`Combatant.contacts`) à la frontière de la save. MyEdO/game#7420 */
+const contactsSchema = z.array(z.strictObject({
+  sorte: z.string(), lieu: idDeLieuSchema, service: serviceDuContactSchema, relation: relationDuContactSchema, absentJusqua: z.number().optional(), suiviJusqua: z.number(),
+  recel: z.strictObject({ mois: z.int(), brass: z.int().min(1) }).optional(),
+}));
+
+/** Les Contacts d'un héros placé de `data` sont-ils refusés : leur forme, une sorte que le catalogue ne porte pas, un lieu
+ *  absent de la carte de l'état (`resolu`), ou deux de la même sorte au même lieu ? MyEdO/game#7420 */
+function contactsRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, cat: Catalogue): boolean {
+  return herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [], detenus: data.detenus }).some((h) => {
+    if (h.contacts === undefined) return false;
+    const lus = contactsSchema.safeParse(h.contacts);
+    return !lus.success || lus.data.some((c, i) => !entreeDe('contacts', c.sorte, cat) || !resolu({ lieu: c.lieu }) || lus.data.findIndex((x) => memeContact(x, c)) !== i);
+  });
+}
 
 /** L'archive des faits du tour (`EtatDeJeu.faitsDuTour`) à la frontière de la save : chaque fait à son rang entier, d'un genre
  *  de `FaitDuTour`, à son numéro de tour, à une `origine` entière sur un départ, une arrivée, une issue et
@@ -679,7 +703,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
  *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
- *  (`tourRefuse`), les détenus (`detenusRefuses`), les états d'Étape (`etatsDEtapeRefuses`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
+ *  (`tourRefuse`), les détenus (`detenusRefuses`), les Contacts d'un héros (`contactsRefuses`), les états d'Étape (`etatsDEtapeRefuses`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
  *  (`evenementsDInterludeRefuses`), les Entreprises (`entreprisesRefusees`), l'Entreprise de départ d'un combattant
  *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
  *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), sa
@@ -722,7 +746,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const heros = new Set(herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [], detenus: data.detenus }).map((h) => h.id));
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
-  if (detenusRefuses(data, resolu)) return true;
+  if (detenusRefuses(data, resolu) || contactsRefuses(data, resolu, cat)) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
   const mandatSchema = z.strictObject({ cible: z.string(), lieu: z.string(), piste: z.literal(true).optional(), refus: z.literal(true).optional() }).optional();

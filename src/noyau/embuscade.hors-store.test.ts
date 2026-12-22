@@ -29,7 +29,20 @@ import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ordreDeLIA, rapportDeLaRencontre, refusDOrdonner, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne';
-import { BATAILLE_DE_FIXTURE, COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, enVilleSur, faitsDuTour, jeu, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import {
+  BATAILLE_DE_FIXTURE,
+  COMBAT_DE_ROUTE,
+  CONQUERANTS,
+  ENTREES,
+  REGLAGE,
+  enVilleSur,
+  faitsDuTour,
+  jeu,
+  jouerLesOps,
+  ordonnerAuSiege,
+  poserSous,
+  sceneDu,
+} from './tourDeCampagne.testkit';
 import type { GameOp } from '../engine/ops';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';

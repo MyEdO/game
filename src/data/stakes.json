@@ -2937,6 +2937,23 @@
     }
   },
   {
+    "id": "interlude-evolution-de-contact",
+    "type": "stakes",
+    "label": "Ce que devient un Contact",
+    "cascade": "combat",
+    "template": "Ce qui est arrivé à votre Contact pendant la période : son service, votre relation, une absence ou son départ.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evolution-des-contacts",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 53,
+      "note": "DSLF 053 l.9"
+    }
+  },
+  {
     "id": "interlude-rangee-test",
     "type": "stakes",
     "label": "Test d'un événement de la période",

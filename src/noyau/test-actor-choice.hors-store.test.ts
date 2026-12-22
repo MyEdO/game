@@ -228,6 +228,13 @@ describe('composerLeJet — au cœur 5e', () => {
     expect('aidants' in jet && jet.aidants?.map((a) => a.id)).toEqual(['c']);
     expect('support' in jet && jet.support).toBeFalsy();
   });
+
+  // DSLF 093 l.15
+  it('au Test étendu, les modificateurs du Test pèsent sur le jet de chaque aidant comme sur celui du meneur', () => {
+    const surLeDR = [{ label: 'x' as never, dr: -1, famille: 'circonstance' as const }];
+    const g = candidatsDuTest({ membres: groupe, etendu: true }, { characteristic: 'force' }, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, CAT_5E)!;
+    expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([-1, -1, -1]);
+  });
 });
 
 /** Test ÉTENDU de l'Effet `extendedTest` : le réglage `testEtendu.participants` avant le premier Round. LDB 12 l.170-200 ; #6561 */

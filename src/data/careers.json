@@ -11,7 +11,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 53
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "artisan",
@@ -391,7 +392,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 75
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "tueur",
@@ -807,7 +809,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 94
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "debardeur",
@@ -910,7 +913,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 101
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "entremetteur",
@@ -988,7 +992,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 105
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "receleur",
@@ -1002,7 +1007,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 106
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "sorcier-dissident",
@@ -1034,7 +1040,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 108
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "bailli",
@@ -1981,7 +1988,8 @@
         "quote": "Agitator"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "enGeole": true
   },
   {
     "id": "apothicaire-5e",
@@ -2397,7 +2405,8 @@
         "quote": "Charlatan"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "enGeole": true
   },
   {
     "id": "cocher-5e",
@@ -2682,7 +2691,8 @@
         "quote": "Fence"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "enGeole": true
   },
   {
     "id": "flagellant-5e",
@@ -3751,7 +3761,8 @@
         "quote": "Protagonist"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "enGeole": true
   },
   {
     "id": "ranconneur-5e",
@@ -3797,7 +3808,8 @@
         "quote": "Racketeer"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "enGeole": true
   },
   {
     "id": "ratier-5e",
@@ -4246,7 +4258,8 @@
         "quote": "Smuggler"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "enGeole": true
   },
   {
     "id": "soldat-5e",
@@ -4431,7 +4444,8 @@
         "quote": "Thief"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "enGeole": true
   },
   {
     "id": "bourgeois-5e",
@@ -5058,7 +5072,8 @@
       "book": "deft-steps-light-fingers",
       "page": 44,
       "note": "DSLF 041 l.3"
-    }
+    },
+    "enGeole": true
   },
   {
     "id": "pretre-rodeur",

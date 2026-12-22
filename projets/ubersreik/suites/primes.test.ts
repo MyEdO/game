@@ -38,7 +38,7 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
     const sienne = c.id === bande.id ? { ...c, reserve } : c;
     return parLeJoueur && (c.id === chasseurs || c.id === bande.id) ? tenueParLeJoueur(sienne) : sienne;
   });
-  save.data.detenus = [{ heros: { ...heros, casier: { gravite: 'grave' } }, compagnie: bande.id, lieu: { lieu: 'bastion', etablissement: 'caserne-du-guet' } as never, depuis: gameTime, terme: gameTime + 1 }];
+  save.data.detenus = [{ heros: { ...heros, casier: { gravite: 'grave' } }, compagnie: bande.id, lieu: { lieu: 'bastion', etablissement: 'caserne-du-guet' } as never, geole: 'poste', gravite: 'grave', depuis: gameTime, terme: gameTime + 1 }];
   save.data.scheduledEffects = [...scheduledEffects ?? [], { executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: heros.id, ops: [
     { op: 'rangeeDeTable', table: { id: 'avis-de-recherche' }, valeur: 1 }, { op: 'delitSolde', issue: 'ignore' }, { op: 'horsLaLoi' }, { op: 'liberer' },
   ] } } }];

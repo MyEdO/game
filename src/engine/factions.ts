@@ -8,9 +8,10 @@ import { attitudeSchema, type Attitude, type Tenant, type TenantDAuteur } from '
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
 import type { VueDesFaveurs } from './favor';
+import type { RefDeContact } from './contacts';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -20,7 +21,7 @@ export interface NoeudTenu {
 
 /** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly presenceDuGuet?: number; readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
@@ -58,6 +59,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
+  /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */
+  readonly contactEnJeu?: RefDeContact;
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
 }
@@ -92,6 +95,13 @@ const tenuParUnHeros = (monde: VilleEnLecture, ref: RefDeLieu, heroIds: readonly
  *  (`memeVille`), ou sur toute la carte sans lui. DSLF 059 l.5, l.29 ; DSLF 099 l.43 */
 export const etablissementsDesHeros = (monde: VilleEnLecture, heroIds: readonly string[], sortes: readonly string[], lieu?: IdDeLieu): RefDeLieu[] =>
   batisDeLaCarte(monde, sortes, lieu).map(({ ref }) => ref).filter((ref) => tenuParUnHeros(monde, ref, heroIds));
+
+/** Les établissements bâtis, dans la ville du lieu `lieu`, ou sur toute la carte sans lui, que le héros `heroId` tient, ou
+ *  dont il est membre sans devoir le quota au mois `mois` (`rangDuMois`) : ceux dont il a les avantages. PUR. DSLF 061 l.5,
+ *  l.11 ; DSLF 066 l.27-35 */
+export const etablissementsDesSiens = (monde: VilleEnLecture, heroId: string, mois: number, lieu?: IdDeLieu): { ref: RefDeLieu; service: EtablissementCompte }[] =>
+  batisDeLaCarte(monde, collectionDuCatalogue('lieuxServices', monde.cat).filter((s) => s.niveaux).map((s) => s.id), lieu)
+    .filter(({ ref, service }) => tenuParUnHeros(monde, ref, [heroId]) || !!service.membres?.some((m) => m.id === heroId && m.quota >= mois));
 
 /** Ce que l'adhésion d'un héros à un établissement lui ouvre : le rejoindre, ou y travailler pour un quota resté dû. */
 export type Adhesion = 'aRejoindre' | 'enDette';

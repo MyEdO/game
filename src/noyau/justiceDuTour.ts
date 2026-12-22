@@ -18,8 +18,8 @@ import { patrouilleAuLieu, solderLesPeines } from './justiceFlow';
 import { jouerLesOpsDuTour } from './opsDuTour';
 import { placeById } from './worldMap';
 
-/** Un geste de la justice du tour : l'op du monde `op` jouée sur le héros `heros`. */
-export interface GesteDeJustice { heros: string; op: Extract<GameOp, { op: 'tirageCommun' | 'rangeeDeTable' }> & { table: { id: Id<'table'> } } }
+/** Un geste de la justice : l'op du monde `op` jouée sur le héros `heros`, `detenu` s'il se joue dans sa geôle. */
+export interface GesteDeJustice { heros: string; detenu?: true; op: Extract<GameOp, { op: 'tirageCommun' | 'rangeeDeTable' }> & { table: { id: Id<'table'> } } }
 
 /** La table par laquelle un hors-la-loi se fait reconnaître. DSLF 097 l.17 */
 const TABLE_DU_HORS_LA_LOI = 'hors-la-loi-reconnu';
@@ -60,8 +60,8 @@ const auteurDuDelit = (s: Jeu, c: Compagnie): Combatant | undefined => {
   return debout[s.tourDeCampagne!.numero % debout.length];
 };
 
-/** Les vaincus du tour qu'une faction de justice (`factions.justice`) arrête : les membres vivants de chaque compagnie à
- *  délits (`delitsDe`) d'un camp battu par une de ses compagnies, lus des faits du tour. DSLF 085 l.5, l.11 */
+/** Les vaincus du tour qu'une faction de justice (`factions.justice`) arrête : les membres vivants de chaque compagnie de
+ *  l'IA à délits (`delitsDe`), ou du joueur, d'un camp battu par une de ses compagnies, lus des faits du tour. DSLF 085 l.5, l.11 */
 function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
   const { numero } = s.tourDeCampagne!;
   return s.faitsDuTour.flatMap(({ fait }) => {
@@ -73,7 +73,7 @@ function gestesDArrestation(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
     if (!table) return [];
     return rencontre.camps.flat().filter(({ id }) => !vainqueurs.some((v) => v.id === id)).flatMap(({ id }) => {
       const c = compagnieParId(s, id);
-      if (!c?.pilotage || !delitsDe(s, c)) return [];
+      if (!c || (c.pilotage && !delitsDe(s, c))) return [];
       const debout = new Set(membresDebout(s, id).map((h) => h.id));
       return effectifDeLaCompagnie(s, id).filter((h) => !h.dead)
         .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table, valeur: debout.has(h.id) ? 2 : 1 } }));
@@ -95,15 +95,15 @@ function gestesDesChasses(s: Jeu): GesteDeJustice[] {
  *  délit de chaque compagnie de l'IA que son but `sevir` tient à sa cible, sans y être vaincue ni cachée, par l'auteur de ce tour (`auteurDuDelit`). DSLF 084 ;
  *  DSLF 085 ; DSLF 097 l.17 */
 function gestesDuTour(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
-  const pilotees = s.compagnies.filter((c) => c.pilotage && c.position && !c.vaincue && !c.cachee);
+  const enPlace = s.compagnies.filter((c) => c.position && !c.vaincue && !c.cachee);
   const chasses = gestesDesChasses(s);
   return [
     ...chasses,
     ...gestesDArrestation(s).filter(({ heros }) => !chasses.some((g) => g.heros === heros)),
-    ...pilotees.flatMap((c) => membresDebout(s, c.id).filter((h) => h.casier?.horsLaLoi?.includes(c.position!.lieu))
+    ...enPlace.flatMap((c) => membresDebout(s, c.id).filter((h) => h.casier?.horsLaLoi?.includes(c.position!.lieu))
       .map((h): GesteDeJustice => ({ heros: h.id, op: { op: 'rangeeDeTable', table: { id: TABLE_DU_HORS_LA_LOI }, valeur: 1 } }))),
-    ...pilotees.flatMap((c) => {
-      const { motif } = c.pilotage!;
+    ...enPlace.flatMap((c) => {
+      const motif = c.pilotage?.motif;
       const table = motif?.but === 'sevir' && motif.cible.lieu === c.position!.lieu ? delitsDe(s, c) : undefined;
       const auteur = table && auteurDuDelit(s, c);
       return auteur ? [{ heros: auteur.id, op: { op: 'tirageCommun', table, cible: 'heros' } } satisfies GesteDeJustice] : [];
@@ -115,9 +115,9 @@ function gestesDuTour(s: Jeu & CatalogueDeLaPartie): GesteDeJustice[] {
  *  suivants à sa suite (`jouerLesOpsDuTour`) ; quand il n'en reste aucun, l'IA paie ses amendes
  *  (`solderLesPeines`). */
 export function jugerLeTour(get: Get, set: SetFn, gestes: readonly GesteDeJustice[] = gestesDuTour(get())): void {
-  const [geste, ...reste] = gestes;
+  const [geste, ...reste] = structuredClone(gestes); // #2097
   if (!geste) return solderLesPeines(get, set);
   const cat = catalogueDu(get());
   const label = garanti(entreeDe('effectTables', geste.op.table.id, cat), geste.op.table.id, 'table de la justice').label;
-  jouerLesOpsDuTour(get, set, { heros: geste.heros, label, ops: [geste.op] }, [{ verbe: 'jugerLeTour', gestes: reste }]);
+  jouerLesOpsDuTour(get, set, { heros: geste.heros, label, ops: [geste.op], detenu: geste.detenu }, [{ verbe: 'jugerLeTour', gestes: reste }]);
 }

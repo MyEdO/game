@@ -32,14 +32,17 @@ import {
   compagnieDeLaPlace,
   compagnieParId,
   designeLaCompagnie,
-  effectifDeLaCompagnie,
   membresDebout,
   placeDuHeros,
   type PlaceDuHeros,
 } from './compagnies';
-import { faitsDuMouvement, payFromGroup } from './bourseFlow';
+import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
-import { arcsDesRoutes, designeLeLieu, distancesDepuis, placeById, routesFrom } from './worldMap';
+import {
+  designeLeLieu,
+  placeById,
+  lieuxParDistance,
+} from './worldMap';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */
@@ -69,12 +72,9 @@ export function etablissementDuLieu(s: Pick<Jeu, 'worldMap'> & Partial<Catalogue
 }
 
 /** L'établissement d'une sorte qu'admet `admet` le plus proche de `depuis` par les routes de la carte
- *  (`distancesDepuis`), à égalité par id de lieu ; `undefined` sans lui. */
+ *  (`lieuxParDistance`) ; `undefined` sans lui. */
 function etablissementLePlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, admet: Parameters<typeof etablissementDuLieu>[2]): Required<RefDeLieu> | undefined {
-  const carte = garanti(s.worldMap, depuis.lieu, 'carte du lieu');
-  const { distance } = distancesDepuis(depuis.lieu, (l) => arcsDesRoutes(routesFrom(carte, l), l, (r) => r.km));
-  const lieux = [...distance].sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
-  return lieux.map((l) => etablissementDuLieu(s, l, admet)).find((ref) => ref !== undefined);
+  return lieuxParDistance(garanti(s.worldMap, depuis.lieu, 'carte du lieu'), depuis.lieu).map((l) => etablissementDuLieu(s, l, admet)).find((ref) => ref !== undefined);
 }
 
 /** Le tableau d'annonces le plus proche de `depuis` (`etablissementLePlusProche`). DSLF 102 l.9 */
@@ -82,10 +82,13 @@ export const tableauLePlusProche = (s: Jeu & CatalogueDeLaPartie, depuis: RefDeL
   etablissementLePlusProche(s, depuis, (sorte) => sorte.affiche === true);
 
 /** La geôle `geole` la plus proche de `depuis` (`etablissementLePlusProche`) ; à défaut de prison, un poste ; à défaut,
- *  `depuis`. DSLF 085 l.11 */
-function geoleLaPlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, geole: Geole): RefDeLieu {
-  const trouvee = (g: Geole) => etablissementLePlusProche(s, depuis, (sorte) => sorte.geole === g);
-  return trouvee(geole) ?? (geole === 'prison' ? trouvee('poste') : undefined) ?? depuis;
+ *  une cellule à `depuis`. DSLF 085 l.11 */
+function geoleLaPlusProche(s: Jeu & CatalogueDeLaPartie, depuis: RefDeLieu, geole: Geole): Pick<Detenu, 'lieu' | 'geole'> {
+  const trouvee = (g: Geole) => {
+    const lieu = etablissementLePlusProche(s, depuis, (sorte) => sorte.geole === g);
+    return lieu && { lieu, geole: g };
+  };
+  return trouvee(geole) ?? (geole === 'prison' ? trouvee('poste') : undefined) ?? { lieu: depuis, geole: 'poste' };
 }
 
 /** L'état sans le héros `id` à aucune place, ni l'effet programmé de son terme (`ScheduledEffect.detenu`). */
@@ -112,7 +115,8 @@ function detenir(get: Get, set: SetFn, place: PlaceDuHeros, ici: RefDeLieu, pein
   const { heros } = place;
   const terme = peine.jours === undefined ? undefined : s.gameTime + peine.jours * MINUTES_PER_DAY;
   const detenu: Detenu = {
-    heros, compagnie: compagnieDeLaPlace(s, place), lieu: geoleLaPlusProche(s, ici, peine.geole), depuis: s.gameTime,
+    heros, compagnie: compagnieDeLaPlace(s, place), ...geoleLaPlusProche(s, ici, peine.geole), depuis: s.gameTime,
+    gravite: heros.casier?.gravite ?? s.detenus.find((d) => d.heros.id === heros.id)?.gravite ?? 'mineur',
     ...(terme === undefined ? {} : { terme }), ...(peine.amende === undefined ? {} : { amende: peine.amende }), ...(ensuite?.length ? { ensuite } : {}),
   };
   const sans = sansSaPlace(s, heros.id);
@@ -156,13 +160,14 @@ function acheverLaPeine(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[]
 }
 
 /** Rend le détenu `detenu` à sa compagnie : au groupe engagé quand il en vient et qu'il y a place ou nulle réserve, sinon à
- *  la réserve de sa compagnie, sans logement. DSLF 095 l.15 */
+ *  la réserve de sa compagnie, sans logement ni place à l'interlude ouvert. DSLF 095 l.15 */
 export function liberer(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[] {
   const s = get();
   const { heros, compagnie } = detenu;
   const sans = sansSaPlace(s, heros.id);
   const auGroupe = compagnie === s.compagnieDuGroupe && (!s.tientUneReserve || s.party.length < s.tailleDuGroupe);
-  set({ ...sans, ...(auGroupe ? { party: [...sans.party, heros] } : { compagnies: avecLaReserve(sans.compagnies, compagnie, (r) => [...r, { heros, lieu: null }]) }) });
+  const { [heros.id]: _sien, ...perHero } = s.interlude?.perHero ?? {};
+  set({ ...sans, ...(s.interlude && !auGroupe ? { interlude: { ...s.interlude, perHero } } : {}), ...(auGroupe ? { party: [...sans.party, heros] } : { compagnies: avecLaReserve(sans.compagnies, compagnie, (r) => [...r, { heros, lieu: null }]) }) });
   return heros.dead ? [] : [entree({ nature: 'liberation', nom: nomDe(heros), lieu: designeLeLieu(s.worldMap, detenu.lieu.lieu).nom })];
 }
 
@@ -195,6 +200,13 @@ function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'manda
 export const ecrireLeCasier = (get: Get, set: SetFn, heros: Combatant, changer: (c: Casier | undefined) => Casier): void =>
   set(ecrireActeur(get(), heros.id, (h) => ({ ...h, casier: changer(h.casier) })));
 
+/** L'acte que nomme un délit : la rangée de table ou l'Activité qui le commet. */
+function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: ContexteDuMonde): Designe | undefined {
+  const cat = catalogueDu(s);
+  if (source !== undefined) return { id: source, nom: dataLabel(refLabel('effectTableRows', { id: source }, undefined, cat)) };
+  return activite === undefined ? undefined : { id: activite, nom: dataLabel(refLabel('activities', { id: activite }, undefined, cat)) };
+}
+
 /** Le délit de l'op `o`, dont répond le héros de la place `place` : au tour de campagne, un fait du tour, qui ne nomme sa
  *  compagnie que commis au grand jour ; aucun pour une compagnie cachée (`Compagnie.cachee`). DSLF 084 l.37-41 */
 function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
@@ -202,8 +214,8 @@ function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit'
   ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, o.gravite, o.flagrant));
   const lieu = lieuDeLaPlace(s, place);
   const compagnie = compagnieDeLaPlace(s, place);
-  if (!s.tourDeCampagne || !ctx.source || !lieu || compagnieParId(s, compagnie)?.cachee) return [];
-  const acte: Designe = { id: ctx.source, nom: dataLabel(refLabel('effectTableRows', { id: ctx.source }, undefined, catalogueDu(s))) };
+  const acte = acteDuDelit(s, ctx);
+  if (!s.tourDeCampagne || !acte || !lieu || compagnieParId(s, compagnie)?.cachee) return [];
   return [{ sorte: 'tour', fait: {
     genre: 'delit', numero: s.tourDeCampagne.numero, acte, lieu: designeLeLieu(s.worldMap, lieu.lieu),
     ...(o.flagrant ? { auteur: designeLaCompagnie(s, compagnie) } : {}),
@@ -254,15 +266,20 @@ export function reprendreLesDetenus(set: SetFn, dissoute: Pick<Compagnie, 'id' |
   });
 }
 
-/** Rend les détenus morts à leur compagnie (`liberer`), et achève la peine (`acheverLaPeine`) de chaque détenu de l'IA dont sa
- *  bourse puis celles de sa compagnie couvrent l'amende (`payFromGroup`). DSLF 090 l.9, l.29 */
+/** Paie l'amende du détenu `heroId` de sa bourse, puis de celles de sa compagnie (`payeursDeLAmende`), et achève sa peine
+ *  (`acheverLaPeine`) ; rien sans amende, ni quand elles ne la couvrent pas. DSLF 090 l.9, l.29 */
+export function payerLAmende(get: Get, set: SetFn, heroId: string): void {
+  const detenu = garanti(get().detenus.find((d) => d.heros.id === heroId), heroId, 'détenu à l’amende');
+  if (detenu.amende === undefined) return;
+  const debits = payFromGroup(get, set, fromBrass(detenu.amende), { motif: 'amende' }, payeursDeLAmende(get(), detenu));
+  if (!debits) return;
+  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t('justice.amende') }), ...acheverLaPeine(get, set, garanti(get().detenus.find((d) => d.heros.id === heroId), heroId, 'détenu à l’amende'))]);
+}
+
+/** Rend les détenus morts à leur compagnie (`liberer`), et paie les amendes (`payerLAmende`) des détenus de l'IA. */
 export function solderLesPeines(get: Get, set: SetFn): void {
   for (const detenu of get().detenus) {
-    const { heros: { id, dead }, compagnie, amende } = detenu;
-    if (dead) liberer(get, set, detenu);
-    if (dead || amende === undefined || !compagnieParId(get(), compagnie)?.pilotage) continue;
-    const debits = payFromGroup(get, set, fromBrass(amende), { motif: 'amende' }, { heros: [id, ...effectifDeLaCompagnie(get(), compagnie).map((h) => h.id)] });
-    if (!debits) continue;
-    get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t('justice.amende') }), ...acheverLaPeine(get, set, get().detenus.find((d) => d.heros.id === id)!)]);
+    if (detenu.heros.dead) liberer(get, set, detenu);
+    else if (compagnieParId(get(), detenu.compagnie)?.pilotage) payerLAmende(get, set, detenu.heros.id);
   }
 }
