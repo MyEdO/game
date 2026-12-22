@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { calqueDEffets, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS, type Dessin } from './effets';
+import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS, type Dessin } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
 import { toileEnregistree } from './toileEnregistree.testkit';
 
@@ -253,5 +253,18 @@ describe('les marques posées sur un porteur', () => {
     expect(appels.some((a) => a.startsWith('fill('))).toBe(true);
     expect(images).toHaveLength(0);
     expect(noms()).toHaveLength(2);
+  });
+});
+
+describe('la densité d’une toile à l’écran', () => {
+  it('sans aire, suit la densité de l’écran, 1 sans elle, jusqu’à 2', () => {
+    expect([1, 1.5, 2, 3, 0].map((d) => densiteDeLEcran(d))).toEqual([1, 1.5, 2, 2, 1]);
+  });
+
+  it('borne une toile de `aire` pixels CSS à 5,65 millions de pixels peints, sans autre borne', () => {
+    expect(densiteDeLEcran(2, 1440 * 900)).toBe(2);
+    expect(densiteDeLEcran(3, 800 * 600)).toBe(3);
+    expect(densiteDeLEcran(2, 1920 * 1080)).toBeCloseTo(Math.sqrt(5.65e6 / (1920 * 1080)), 12);
+    expect(densiteDeLEcran(1, 1920 * 1080)).toBe(1);
   });
 });

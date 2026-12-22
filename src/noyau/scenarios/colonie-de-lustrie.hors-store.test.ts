@@ -39,7 +39,7 @@ describe('colonie-de-lustrie — les Activités de la colonie', () => {
   it('la Construction navale se joue en quatre gestes (Activité, bateau, Bois, pratiquer) : le bateau est au soldat, au lieu, payé de sa bourse', () => {
     const avant = toBrass(bourseOf(get().party[0]));
     get().fenetreChoisir('interlude', 'activite', 'construction-navale', 'soldat-de-test');
-    get().fenetreChoisir('interlude', 'vehicule', 'barque-fluviale', 'soldat-de-test');
+    get().fenetreChoisir('interlude', 'possession', 'barque-fluviale', 'soldat-de-test');
     get().fenetreChoisir('interlude', 'montant', 0, 'soldat-de-test');
     get().fenetreChoisir('interlude', 'pratiquer', true, 'soldat-de-test');
     const navire = get().possessions.find((p) => p.nature === 'navire');

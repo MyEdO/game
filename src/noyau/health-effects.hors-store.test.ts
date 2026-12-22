@@ -6,7 +6,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyEffects } from './combatEffects';
+import { applyEffects, runFlow } from './combatEffects';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applierDe } from './cascade';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findVehicleById } from '../data';
@@ -14,7 +15,8 @@ import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
 import type { ItemInstance } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
+import { redigerLEntree } from '../hote/journal';
+import { entreeDeGeste } from '../engine/journal';
 import { faitsDe, nomDeSource } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
@@ -253,7 +255,7 @@ describe('Effet setVessel (navire de campagne, MDG 13-15)', () => {
     expect(v?.vehicleId).toBe('cogue');
     expect(v?.morale.score).toBe(75); // moraleBase() (nouvel équipage)
     expect(v?.wounds).toBeUndefined(); // coque intacte (aucun hullMax authoré)
-    expect(banc.getState().journal.map((e) => texteDe(e)).some((l) => /navire|cogue/i.test(l))).toBe(true);
+    expect(banc.getState().journal).toEqual([entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: v!.uid, nom: 'Cogue' } })]);
   });
 
   it('Moral et coque INITIAUX authorés sont appliqués', () => {
@@ -287,25 +289,28 @@ describe('Effet setVessel (navire de campagne, MDG 13-15)', () => {
     banc.setState({ journal: [] });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'cogue' }, label: 'Le Cormoran' }]);
     expect(banc.getState().vessel?.label).toBe('Le Cormoran');
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('Le Cormoran'))).toBe(true);
+    expect(banc.getState().journal.map((l) => redigerLEntree(l))).toEqual([expect.stringContaining('Le Cormoran')]);
   });
 
   it('#230 — sans nom d\'instance : name absent, le journal porte le label du TYPE', () => {
     banc.setState({ journal: [] });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'cogue' } }]);
     expect(banc.getState().vessel?.label).toBeUndefined();
-    expect(banc.getState().journal.some((l) => texteDe(l).includes(findVehicleById('cogue')!.label))).toBe(true);
+    expect(banc.getState().journal.map((l) => redigerLEntree(l))).toEqual([expect.stringContaining(findVehicleById('cogue')!.label)]);
   });
 });
 
 describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ setVessel)', () => {
   beforeEach(() => banc.setState({ vessel: undefined }));
 
-  it('aucun champ fourni → no-op journalisé, navire intact', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
-    applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel' }]);
-    expect(banc.getState().vessel?.morale.score).toBe(75);
-    expect(banc.getState().vessel?.saboteurDR).toBe(-2);
+  it('le nom et le sabotage changés se disent au nom d’avant, chacun par son fait ; inchangés, ils se taisent (#6861)', () => {
+    banc.setState({ journal: [], vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'Le Cormoran', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
+    const ajuster = () => applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', label: 'La Sirène', saboteurDR: 0 }]);
+    ajuster();
+    ajuster();
+    expect(banc.getState().journal.map((e) => redigerLEntree(e))).toEqual([
+      'Le Cormoran s’appelle désormais « La Sirène ».', 'La Sirène : sabotage des Tests d’équipage +2 DR (0) (Ajuster le navire).',
+    ]);
   });
 
   it('patch d\'un SEUL champ (saboteurDR) → Humeur de Manann/coque/Moral/nom/équipage INTACTS', () => {
@@ -444,5 +449,15 @@ describe('Effet openTavernGames (NADJ 16)', () => {
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2), tavernGames: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'openTavernGames' }]);
     expect(banc.getState().tavernGames).toBeNull();
+  });
+});
+
+describe('la source d’un fait posé par une feuille (#4574)', () => {
+  const soin = (label?: string): Effect => ({ type: 'ops', on: 'groupe', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1 }], ...(label ? { label } : {}) });
+
+  it('est la feuille qui se nomme, sinon le Flow qui la joue', () => {
+    banc.setState({ journal: [], party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) });
+    for (const effet of [soin(), soin('Autel')]) runFlow(banc.getState, banc.setState, { kind: 'effet', effet }, 'Prière du soir');
+    expect(new Set(banc.getState().journal.flatMap((e) => (e.sorte === 'fait' ? [e.source?.libelle] : [])))).toEqual(new Set(['Prière du soir', 'Autel']));
   });
 });

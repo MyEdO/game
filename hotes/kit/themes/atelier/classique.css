@@ -13,6 +13,7 @@
   .vue.atelier .cadre:is(.saisie, .encadre-du-pnj), .vue.atelier .cadre.encadre-du-pnj > .fond {
     padding: 0; background: none; box-shadow: none; border: 0; margin: 0;
   }
+  .vue.atelier > .cadre.saisie { margin-bottom: 16px; }
   .vue.atelier .cadre:is(.saisie, .encadre-du-pnj) > .ferrure { display: none; }
   .vue.atelier .saisie > .fond { border: 1px solid var(--ligne-atelier); border-radius: 6px; padding: 14px; box-shadow: none; }
   .vue.atelier .saisie > .onglets { flex-wrap: wrap; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--ligne-atelier); }

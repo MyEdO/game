@@ -18,8 +18,8 @@ import type { ItemInstance } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
 import { choixDuTroc } from './marchand.testkit';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
-import {
-  catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
+import { catalogEntryOf } from '../engine/articles';
+import { contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
 } from './merchantFlow';
 import { composerLeJeu } from '../hote/catalogue';
 

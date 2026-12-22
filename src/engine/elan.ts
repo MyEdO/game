@@ -122,7 +122,6 @@ const LIBELLES_DE_L_ELAN = {
   faitToutPerdu: { avantage: 'op.avantageDepense', momentum: 'op.momentumDepense' },
   reglageDeSacrifice: { avantage: 'reglage.desengagement.sacrifier', momentum: 'elan.reglage.sacrifier.momentum' },
   reglageDeDepense: { avantage: 'reglage.cascade.avantage', momentum: 'elan.reglage.depense.momentum' },
-  reserveAdverseAlimentee: { avantage: 'turn.redoutableOpposingFeed', momentum: 'turn.redoutableOpposingFeedMomentum' },
 } as const satisfies Record<string, Record<UniteDElan, MsgKey>>;
 
 /** Une sorte de libellé de l'élan (`LIBELLES_DE_L_ELAN`). */

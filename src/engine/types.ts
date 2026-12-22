@@ -17,7 +17,7 @@ import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue, ModeDeTouche, NatureDeMention, PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
@@ -655,9 +655,9 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
- *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 */
+ *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 */
 export interface LigneDeSource extends Omit<ModLine, 'value' | 'by'> {
-  sens: SensDuJeton;
+  sens: SensDuJeton | 'unites';
   cause: string;
 }
 
@@ -668,7 +668,7 @@ export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in 
 
 /** Le nombre que porte une ligne, dans sa colonne ; une source n'en porte aucun, et LÈVE. */
 export function montantDe(l: LigneDeModificateur): number {
-  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source d'${l.sens} ne porte aucun montant.`);
+  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source (${l.sens}) ne porte aucun montant.`);
   if ('dr' in l) return l.dr;
   if ('value' in l) return l.value;
   const jamais: never = l;
@@ -728,6 +728,8 @@ export interface EffectSource {
   kind: EffectSourceKind;
   /** id STABLE de l'entité source, tel qu'il vit dans son catalogue (`src/data/*.json`). */
   id: string;
+  /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
+  preparation?: PreparationId;
 }
 
 /**
@@ -1463,10 +1465,25 @@ export type RaisonDuRetrait =
   | 'firstBlood'
   /** MDG 15 l.143 ; #215 */
   | 'repousse'
-  /** MSRC 14 l.163-165 ; LDB 13 l.19 */
+  /** MSRC 14 l.163-165 ; LDB 13 l.19 ; CRB 033 l.19 */
   | 'fuite'
   /** LDB 46 l.93 ; LDB 47 l.29 */
-  | 'finDInvocation';
+  | 'finDInvocation'
+  /** LDB 19 l.87-89 */
+  | 'damnation'
+  /** MDG 15 l.161-164 */
+  | 'retourABord';
+
+/** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
+export type RaisonDeLEntree =
+  /** LDB 50 l.43 */
+  | 'invocation'
+  /** Middenheim 04 p.115 */
+  | 'reconstitution'
+  /** MDG 15 l.150, l.171 */
+  | 'renfort'
+  /** MDG 15 l.161-164 */
+  | 'assailli';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
  *  payé sur sa richesse de départ, en sous de cuivre, et le créancier qui prête le reste du coût. ADE3 06 l.20, l.24 */
@@ -1804,8 +1821,7 @@ export interface Combatant {
   /** Mutations subies (LDB 19, Tableaux p.184-185) — DONNÉE persistée ; les effets (caracs
    *  permanentes, Mouvement, PA naturels, mods de Tests, Traits) sont lus à la volée. */
   mutations?: import('./corruption').Mutation[];
-  /** Damné (LDB 19 l.87) : plus de mutations physiques que BE ou mentales que BFM — l'âme
-   *  appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort, affiché « Damné »). */
+  /** Damné : il sort de la rencontre (`sortirDeLaRencontre`), puis du groupe (`emporterLesDamnes`). LDB 19 l.87-89 */
   damned?: boolean;
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
@@ -1816,6 +1832,11 @@ export interface Combatant {
   infectionsDePlaie?: number;
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
+  /** Les jours (`dayIndex`) que l'Étape de voyage où il a pris soin de lui compte pour lui en repos : `du` son ouverture,
+   *  `au` son dernier jour, absent tant qu'elle dure (`journeeDeRepos`). EDOC 08 l.176 */
+  etapeDeRepos?: { du: number; au?: number };
+  /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */
+  blessuresDExposition?: Partial<Record<import('./exposure').ExposureKind, number>>;
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
    *  donnée (`symptoms.json`) lus par `diseasePassiveOps` (fièvre…) / `rest.ts` (Malaise→Exténué, Blessé). */
   diseases?: import('./disease').Disease[];
@@ -2101,8 +2122,9 @@ export function isNightTestKind(k: string): k is NightTestKind {
 export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
- *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
+ *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
+ *  `tempeteEnMer` CRB 021 l.562 ; amateurs ACE 12 l.60-62. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'premierJourEnMer' | 'tempeteEnMer' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

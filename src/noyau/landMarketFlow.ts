@@ -9,6 +9,7 @@
  * groupe (`bulkCarriers`, #327). Marchandage : MSRC 13 l.127, l.158 (`negoceDeCargaison`).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeCompagnie } from './designations';
 import { battleRng } from './battleRng';
 import { commerceDuLieu, lieuDuGroupe, marcheDuLieu, visiblePlaces } from './worldMap';
 import { testValue } from '../engine/skills';
@@ -75,7 +76,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDePiste, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Une offre d'achat générée à l'étape (l.36-42) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
@@ -195,20 +196,22 @@ function apresHalle(get: Get, set: Set): void {
 
 const LAND_GOSSIP_KIND = 'marche-rumeur';
 
-/** Génère une RUMEUR CROSS-LIEU (MSRC 13 l.180) : tire un AUTRE Lieu à `market` de la carte que la compagnie du groupe
- *  connaît (`visiblePlaces`), puis une rumeur (Tableau des rumeurs) désignant les biens qui s'y vendent au double. Ajoutée
- *  au board persistant `store.tradeRumours`, portée par la compagnie du groupe (`TradeRumour.porteur`), dédupliquée par
- *  porteur : même Lieu + mêmes biens ne s'empile pas. MSRC 13 l.180 ; MyEdO/game#7023.
- *  EXPORTÉ : générateur commercial UNIQUE, réutilisé tel quel par le Ragot d'auberge du hub de ville
- *  (#352, `innFlow.ts`) — zéro prose de rumeur dupliquée. */
-export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu | null, rng: import('../engine/dice').RNG): void {
-  const { worldMap: map, catalogue: cat, compagnieDuGroupe: porteur } = get();
-  const targets = (map ? visiblePlaces(map, conditionCtxDe(get())) : []).filter((p) => p.market && p.id !== currentPlaceId);
-  if (targets.length === 0) return; // pas d'autre Lieu de commerce connu → aucune rumeur à raccrocher
+/** Génère une RUMEUR CROSS-LIEU (MSRC 13 l.180) qu'entend `auteur` : tire un AUTRE Lieu à `market` de la carte que la
+ *  compagnie `porteur` connaît (`visiblePlaces`), puis une rumeur (Tableau des rumeurs) désignant les biens qui s'y vendent
+ *  au double. Ajoutée au board persistant `store.tradeRumours`, dédupliquée par porteur : même Lieu + mêmes biens ne
+ *  s'empile pas. Rend la piste, ou le constat qu'aucune rumeur neuve ne circule. Générateur commercial UNIQUE de la halle,
+ *  du Ragot d'auberge et de la route. MSRC 13 l.180 ; EDOC 08 l.153 ; MyEdO/game#7023 */
+export function generateTradeRumour(
+  get: Get, set: Set, { auteur, porteur }: { auteur: Combatant; porteur: IdDeCompagnie }, currentPlaceId: IdDeLieu | null, rng: RNG,
+): Applique {
+  const { worldMap: map, catalogue: cat } = get();
+  const sansRumeur: Applique = [entreeDeSansObjet(nomDe(auteur), { motif: 'sansRumeurNeuve' })];
+  const targets = (map ? visiblePlaces(map, conditionCtxDe(get(), porteur)) : []).filter((p) => p.market && p.id !== currentPlaceId);
+  if (targets.length === 0) return sansRumeur;
   const target = targets[rng.int(0, targets.length - 1)];
   const row = rollTradeRumour(rng, cat);
   const board = get().tradeRumours ?? [];
-  if (board.some((r) => r.porteur === porteur && r.placeId === target.id && r.biens.join(',') === row.biens.join(','))) return; // doublon
+  if (board.some((r) => r.porteur === porteur && r.placeId === target.id && r.biens.join(',') === row.biens.join(','))) return sansRumeur;
   const rumour: TradeRumour = {
     porteur,
     placeId: target.id,
@@ -218,7 +221,7 @@ export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu
     heardDay: dayIndex(get().gameTime),
   };
   set({ tradeRumours: [...board, rumour] });
-  log(get, set, [entreeDePiste({ genre: 'rumeur', biens: rumour.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: target.id, nom: dataLabel(target.label) } })]);
+  return [entreeDePiste({ genre: 'rumeur', biens: rumour.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: target.id, nom: dataLabel(target.label) } })];
 }
 
 /** Refus d'évaluer le lot `cargoId` (MSRC 13 l.95) : hors de la halle, offre absente, lot qui n'est pas du vin, vin déjà évalué, personne qui puisse tenter l'Évaluation (`appraiseRefus`) ; `null` sinon.
@@ -611,10 +614,9 @@ export const GENRES_D_ETAPE = [
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    [LAND_GOSSIP_KIND]: (get, set, step) => {
-      if (!step.result?.success) return {};
-      generateTradeRumour(get, set, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale'), battleRng());
-      return {};
+    [LAND_GOSSIP_KIND]: (get, set, step, hero) => {
+      if (!step.result?.success || !hero) return {};
+      return { applique: generateTradeRumour(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale'), battleRng()) };
     },
     [LAND_WINE_EVAL_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
@@ -638,10 +640,9 @@ export const TABLES = {
       const st = s.landMarket;
       const lot = lotDeCargaison(s, lotId, s.catalogue)?.lot;
       if (!st || !lot) return {};
-      const label = findCargoById(lot.cargoId, s.catalogue)?.label ?? lot.cargoId;
       if (step.result.success) {
         chainStep(get, () => ouvrirLeMarchandageDeVente(get, set, lotId, sellEnc));
-        return attempt === 2 ? { applique: [ligneDeTexte(t('lm.moitieTrouvePreneur', { label, enc: sellEnc }))] } : {};
+        return {};
       }
       if (attempt === 1 && retryHalf) {
         chainStep(get, () => ouvrirLEtape(get, set, etapeDeLaMoitie(get(), LAND_SELL_HALF_KIND, lotId, Math.max(1, Math.floor(lot.enc / 2))), t('port.buyerSearch')));

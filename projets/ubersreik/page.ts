@@ -2,7 +2,13 @@
 import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
 import { contenu } from './contenu';
 import { partie } from './partie';
+import panoramas from './panoramas.json';
+import { accueil, visites } from './visites';
 
-export const demarrer = pageDeCampagne({ partie, joueur: contenu, titre: 'Ubersreik', adresse: import.meta.url });
+export const demarrer = pageDeCampagne({
+  partie, joueur: contenu, titre: 'Ubersreik', adresse: import.meta.url,
+  visites,
+  survol: { accueil, vues: panoramas.map((vue) => vue.id) },
+});
 
 if (import.meta.main) demarrer();

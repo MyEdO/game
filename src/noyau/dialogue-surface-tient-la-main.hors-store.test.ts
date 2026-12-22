@@ -10,13 +10,14 @@
  */
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import { conversationRepond } from './dialogue';
 import { withActingSeat } from './netOwnership';
 import type { Dialogue } from './monde/scene';
+import { fixtureText } from '../i18n/fixtureText';
 
 const catalogue = catalogueDeTest({});
 let banc: Banc;
@@ -93,7 +94,7 @@ describe('conversationRepond — une surface qui tient la main suspend la conver
   });
 
   it('file de journal ou commande d’interlude en souffrance : aucune surface, elle répond', () => {
-    temoin({ pendingLogQueue: [{ entree: ligneDeTexte('x') }], pendingOrders: [{ genre: 'commande', heroId: 'h', trappingId: 't' }] });
+    temoin({ pendingLogQueue: [{ entree: entreeDeNarration(fixtureText('x')) }], pendingOrders: [{ genre: 'commande', heroId: 'h', articleId: 't' }] });
     expect(repond()).toBe(true);
   });
 });

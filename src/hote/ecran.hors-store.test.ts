@@ -14,7 +14,7 @@ import {
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
-  ligneDeTexte,
+  entreeDeNarration,
   type Jeu,
   type LigneDuJournal,
 } from '../noyau/index';
@@ -83,9 +83,9 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       const jour = dayIndex(etat.gameTime);
       const heure = etat.gameTime;
       const combat = (kind: Extract<LigneDuJournal, { de: 'combat' }>['evenement']['kind'], text: string, actorId?: string, targetId?: string, h = heure): LigneDuJournal =>
-        ({ de: 'combat', evenement: ev(kind, ligneDeTexte(text), actorId, targetId), heure: h });
+        ({ de: 'combat', evenement: ev(kind, entreeDeNarration(fixtureText(text)), actorId, targetId), heure: h });
       const { lignes, jour: dernier } = lignesDuJournal(etat, 3, [
-        { de: 'journal', entree: ligneDeTexte('Vous entrez.'), heure },
+        { de: 'journal', entree: entreeDeNarration(fixtureText('Vous entrez.')), heure },
         combat('round', 'Round 2'),
         combat('attaque', 'Coup porté.', heros.id, ennemi.id),
         combat('detail', 'Tête, 4 Blessures'),
@@ -104,7 +104,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       expect(dernier, 'le jour de la dernière ligne').toBe(jour);
       expect(lignesDuJournal(etat, 0, [combat('detail', 'Seule')], jour).lignes, 'une sous-ligne sans ligne avant elle dans l’appel reste une ligne').toMatchObject([{ texte: 'Seule', detail: null }]);
       const lendemain = heure + MINUTES_PER_DAY;
-      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: ligneDeTexte('Premier mot.'), heure }, { de: 'journal', entree: ligneDeTexte('Au matin.'), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
+      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: entreeDeNarration(fixtureText('Premier mot.')), heure }, { de: 'journal', entree: entreeDeNarration(fixtureText('Au matin.')), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
         lignes: [
           { id: `journal/jour/${jour}`, ton: 'alerte', texte: formatJourImperial(heure) },
           { id: 'journal/0', texte: 'Premier mot.' },
@@ -474,7 +474,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       : [e.id, ...(e.type === 'ligne' ? [e.texte, e.ton] : [e.type])]);
   };
   const base = { depart: lieuDeTest('pa'), arrivee: lieuDeTest('pb'), route: 'r1', mode: 'pied' } as const;
-  const jour = { kmFrom: 0, kmTo: 11.7, hours: 5.6, lines: [{ entree: ligneDeTexte('Une ornière casse l’allure.', { ton: 'echec' }) }, { entree: ligneDeTexte('La route est calme.') }] };
+  const jour = { kmFrom: 0, kmTo: 11.7, hours: 5.6, lines: [{ entree: { sorte: 'mefiance' as const, marchand: fixtureText('Rolf') } }, { entree: entreeDeNarration(fixtureText('La route est calme.')) }] };
 
   it('l’événement du jour arrivé conserve son texte, son ton et le tirage modifié', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
@@ -533,7 +533,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     expect(recit({ ...base, status: 'interrupted', km: 12, kmDone: 11.7, days: [jour] })).toEqual([
       ['recit/issue', 'Voyage interrompu !', 'alerte'],
       ['recit/route', 'Parti d’Altdorf pour Bourg B · 12 km, à pied · aux portes de Bourg B', 'neutre'],
-      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [['Une ornière casse l’allure.', 'echec'], ['La route est calme.', 'neutre']]],
+      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [[t('mefiance.marchand', { marchand: 'Rolf' }), 'echec'], ['La route est calme.', 'neutre']]],
       ['recit/suite', 'Le voyage pourra reprendre depuis la carte du monde.', 'neutre'],
     ]);
   });
@@ -551,7 +551,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     expect(recit({ ...base, status: 'interrupted', km: 24, kmDone: 11.7, days: [jour], then })).toEqual([
       ['recit/issue', 'Embuscade en chemin !', 'echec'],
       ['recit/route', 'Parti d’Altdorf pour Bourg B · 24 km, à pied · 12 km restants', 'neutre'],
-      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [['Une ornière casse l’allure.', 'echec'], ['La route est calme.', 'neutre']]],
+      ['recit/jour/0', 'Jour 1 — 12 km en 6 h de route', [[t('mefiance.marchand', { marchand: 'Rolf' }), 'echec'], ['La route est calme.', 'neutre']]],
       ['recit/suite', 'Impossible de poursuivre : il faut faire face. Le voyage pourra reprendre ensuite depuis la carte.', 'neutre'],
     ]);
   });
@@ -867,7 +867,7 @@ describe('les lignes du journal sur deux combats d’une partie (`journal.lignes
     try {
       const etat = partie.etat();
       const heure = etat.gameTime;
-      const combat = (kind: 'round' | 'attaque', text: string): LigneDuJournal => ({ de: 'combat', evenement: ev(kind, ligneDeTexte(text)), heure });
+      const combat = (kind: 'round' | 'attaque', text: string): LigneDuJournal => ({ de: 'combat', evenement: ev(kind, entreeDeNarration(fixtureText(text))), heure });
       const unCombat = [combat('round', 'Round 1'), combat('attaque', 'Coup porté.'), combat('round', 'Round 2'), combat('attaque', 'Coup porté.')];
       const premier = lignesDuJournal(etat, 0, unCombat, null);
       const second = lignesDuJournal(etat, unCombat.length, unCombat, premier.jour);

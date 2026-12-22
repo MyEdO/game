@@ -16,7 +16,7 @@ import { ProjetRefuse } from './worldMap';
 import { EVT, type TestJete } from './bus';
 import type { Combatant } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { nomDe } from '../engine/nom';
 
@@ -55,7 +55,7 @@ function testsJetes(partie: Partie, ...resultats: ResultatDeLAppel[]): TestJete[
 }
 
 /** Les lignes écrites au journal par `resultat`. */
-const lignesDuJournal = (resultat: ResultatDeLAppel): string[] => resultat.journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
+const lignesDuJournal = (resultat: ResultatDeLAppel): string[] => resultat.journal.flatMap((l) => (l.de === 'journal' ? [texteRedige(l.entree)] : []));
 
 describe('tenterLeTest : un Test de Compétence par un verbe public', () => {
   it.each(['auto', 'manuel'] as const)('cadence %s : le héros désigné jette, son issue est l’événement du Test', (cadence) => {

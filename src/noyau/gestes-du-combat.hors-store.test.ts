@@ -18,10 +18,11 @@ import { deDeCombat, franchirLeRound } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, EffectSource } from '../engine/types';
+import { fixtureText } from '../i18n/fixtureText';
 
 /** Les fixtures du catalogue : une action de libération, un trait qui fait perdre son tour à l'échec d'un Test
  *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche, un trait qui
@@ -101,7 +102,7 @@ function duel(): { H: Combatant; E: Combatant } {
 describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur', () => {
   it('la sortie d’une action du joueur (`finishPlayerAction`) nomme son action', () => {
     poser(banc, [combattant({ id: 'h' })], 'h');
-    finishPlayerAction(g, banc.setState, { auteur: 'h', action: 'aspersion' }, [ligneDeTexte('Geste.')], 'detail');
+    finishPlayerAction(g, banc.setState, { auteur: 'h', action: 'aspersion' }, [entreeDeNarration(fixtureText('Geste.'))], 'detail');
     expect(gestes()).toEqual([['h', action('aspersion')]]);
   });
 

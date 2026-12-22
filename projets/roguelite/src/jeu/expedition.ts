@@ -399,7 +399,7 @@ const titreDuCombat = (type: TypeDeSalle): string => (type === 'boss' ? 'Le cœu
 /** La solde du combat de la salle courante, depuis l'issue du combat : le groupe vainqueur reprend ce qu'il a laissé au
  *  sol (`ramassageDesLots`), chacun revient tel que le noyau le laisse, les morts sont enterrés et la salle est franchie,
  *  son récit fait de ce qu'ils laissent, sous le titre de son épreuve pour une salle à choix, sinon sous celui de son
- *  combat avec son butin ; une défaite ramène le groupe au hameau en déroute ; le récit porte le combat. */
+ *  combat avec son butin ; une défaite ou une fuite ramène le groupe au hameau en déroute ; le récit porte le combat. */
 function soldeDuCombat(e: PartieDuRoguelite): CombatDeSalle['solder'] {
   const ramasser = ramassageDesLots(e.session);
   const x = e.expedition!;
@@ -411,7 +411,7 @@ function soldeDuCombat(e: PartieDuRoguelite): CombatDeSalle['solder'] {
     ramasser(combat);
     const refusDeSejour = installerLesResidents(e);
     if (refusDeSejour) noter(e, refusDeSejour);
-    if (combat.issue === 'defaite') return { titre: 'Déroute', fin: 'defaite', lignes: terminerEnDeroute(e, combat), combat };
+    if (combat.issue === 'defaite' || combat.issue === 'fuite') return { titre: 'Déroute', fin: 'defaite', lignes: terminerEnDeroute(e, combat), combat };
     return { ...apres(releverLesMorts(e)), combat };
   };
 }
@@ -533,19 +533,21 @@ function releverLesMorts(e: PartieDuRoguelite, annoncer = true): string[] {
 }
 
 /** Déroute : le butin est perdu. Chaque héros encore en vie fait face à la mort (op `kill`), sauf celui que le Destin a
- *  déjà mis hors de la rencontre (sortie `destin`) ; les perdus enterrés (`enterrer`), le groupe rend le gain de
+ *  déjà mis hors de la rencontre (sortie `destin`) et celui qui a fui (sortie `fuite`) ; les perdus enterrés (`enterrer`), le groupe rend le gain de
  *  l'expédition (`gainDeLExpedition`). LDB 17 l.31-33 */
-function terminerEnDeroute(e: PartieDuRoguelite, issue: Pick<IssueDuCombat, 'destinDepense' | 'sorties'>): string[] {
-  const lignes = ['Le groupe est submergé. Le butin de l’expédition est perdu.'];
+function terminerEnDeroute(e: PartieDuRoguelite, issue: Pick<IssueDuCombat, 'issue' | 'destinDepense' | 'sorties'>): string[] {
+  const lignes = [issue.issue === 'fuite' ? 'Le groupe a fui. Le butin de l’expédition est perdu.' : 'Le groupe est submergé. Le butin de l’expédition est perdu.'];
   const groupe = herosDuGroupe(e);
   const tombes = groupe.filter((h) => h.c.dead);
   const sauves = groupe.filter((h) => !h.c.dead && issue.sorties[h.c.id] === 'destin');
-  const laisses = groupe.filter((h) => !tombes.includes(h) && !sauves.includes(h));
+  const enfuis = groupe.filter((h) => !h.c.dead && issue.sorties[h.c.id] === 'fuite');
+  const laisses = groupe.filter((h) => !tombes.includes(h) && !sauves.includes(h) && !enfuis.includes(h));
   const label = destinationCourante(e)!.nom;
   for (const h of laisses) auComptoir(e, opsSurLeGroupe([{ op: 'kill' }], h.c.id), label);
   for (const h of groupe) {
     const brule = (issue.destinDepense[h.c.id] ?? 0) + (laisses.includes(h) ? 1 : 0);
     if (tombes.includes(h)) lignes.push(`${h.c.label} ne revient pas.`);
+    else if (enfuis.includes(h)) lignes.push(`${h.c.label} a fui le combat.`);
     else if (sauves.includes(h)) lignes.push(`${h.c.label} a échappé à la mort pendant le combat (Destin −${brule}, reste ${h.c.fate}).`);
     else if (e.heros(h.c.id)?.c.dead) lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`);
     else lignes.push(`${h.c.label} échappe de peu à la mort et rampe jusqu’au hameau (Destin −${brule}, reste ${h.c.fate}).`);

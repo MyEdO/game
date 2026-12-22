@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-ronde-2-bancs.glb",
+  "model_sha256": "4c081617e888b51a8bee122224b127c60444e4a138ff85d3c78f90c70e115517",
+  "importe_le": "2026-12-19",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -183,7 +183,7 @@ function appliquerLaPrivation(
       continue;
     }
     etat.failures++;
-    const degats = etat.failures > 1 ? degatsDePrivation(be, rng) : 0;
+    const degats = etat.failures > 1 ? degatsDePrivation(be, d10(rng)) : 0;
     damage += degats;
     const consequences: Applique = [];
     reconcilierLesBlessures(c, consequences, cat);

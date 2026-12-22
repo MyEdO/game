@@ -11,7 +11,7 @@ import type { CascadeStep } from './pendings';
 import { setCadence } from '../engine/cadence';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -25,7 +25,7 @@ describe('Cadence Rapide — auto-résolution des cascades par le driver', () =>
   const applied: string[] = [];
   beforeEach(() => {
     applied.length = 0;
-    avecLesTables({ appliers: { ...tablesDuJeu().appliers, tally: spyApplier(applied, (step) => step.id, (step) => ({ applique: [ligneDeTexte(step.id)] })) } });
+    avecLesTables({ appliers: { ...tablesDuJeu().appliers, tally: spyApplier(applied, (step) => step.id, (step) => ({ applique: [entreeDeNarration(fixtureText(step.id))] })) } });
   });
 
   function hero() {

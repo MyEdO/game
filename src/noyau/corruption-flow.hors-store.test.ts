@@ -277,9 +277,9 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
 
   it('au-delà du seuil → MODALE de Test de Résistance (kind seuil) ; échec acquitté → mutation + révélation 🧬', () => {
     const { a, party } = party2();
-    a.characteristics.endurance = 1; // BE 0
+    a.characteristics.endurance = 10; // BE 1
     a.characteristics['force-mentale'] = 30; // BFM 3
-    a.corruption = 4; // seuil = BFM(3) + BE(0) = 3 → dépassé au prochain gain
+    a.corruption = 4; // seuil = BFM(3) + BE(1) = 4 → dépassé au prochain gain
     a.resilience = 0; // sans Résilience, pas de « Je te renie ! » (LDB 17 l.67) → mutation directe
     banc.setState({ party });
     // L'Endurance abaissée déplace le maximum des Blessures : l'écriture a copié le héros, il se relit par son id.
@@ -329,7 +329,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
 
   it('align de la SOURCE → la mutation est tirée sur la table EDOC alignée (l\'éditeur de niveau le pose)', () => {
     const { a, party } = party2();
-    a.characteristics.endurance = 1; // BE 0
+    a.characteristics.endurance = 10; // BE 1
     a.characteristics['force-mentale'] = 30; // BFM 3
     a.corruption = 4; // seuil dépassé au prochain gain
     a.resilience = 0; // mutation directe
@@ -367,7 +367,7 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     expect([entrees, banc.getState().pendingRenounce], 'la rangée de la fenêtre a dit le verdict ; contenue, rien ne suit').toEqual([[], null]);
   });
 
-  it('limites dépassées → damné + hors-jeu (dead)', () => {
+  it('limites dépassées : damné, il quitte le groupe vivant, dit par son fait (LDB 19 l.87-89)', () => {
     const { a, party } = party2();
     a.characteristics.endurance = 1; // BE 0 → 1 mutation physique suffit
     a.characteristics['force-mentale'] = 1; // BFM 0 → 1 mutation mentale suffit ; perte de Corruption = 0
@@ -381,10 +381,11 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     expect(banc.getState().pendingRenounce).toBeTruthy();
     banc.getState().fenetreChoisir('renier', 'renier', false); // subir la mutation
     draineCascade(banc.getState);
-    const after = banc.getState().party.find((h) => h.id === a.id)!;
-    expect(after.mutations?.length).toBe(1);
-    expect(after.damned).toBe(true);
-    expect(after.dead).toBe(true);
+    const s = banc.getState();
+    expect(s.party.map((h) => h.id)).toEqual(party.slice(1).map((h) => h.id));
+    expect(faitsDe(s.journal).filter((f) => f.genre === 'mutation' || f.genre === 'presence' || f.genre === 'mort').map((f) => [f.genre, f.cible, 'raison' in f && f.raison]))
+      .toEqual([['mutation', a.id, false], ['presence', a.id, 'damnation']]);
+    expect(s.partyWiped).toBe(false);
   });
 
   it('PNJ (pas de modale) : seuil auto-résolu — la mutation tombe sans pendingCorruption', () => {
@@ -393,6 +394,9 @@ describe('gainCorruption : seuil → mutation → limites (l.80-95)', () => {
     banc.setState({ party, battle: { combatants: [npc], log: [] } as never });
     gainCorruption(banc.getState, banc.setState, npc, 1);
     expect(banc.getState().pendingCorruption).toBeNull();
+    draineCascade(banc.getState);
+    const [lui] = banc.getState().battle!.combatants;
+    expect([lui.mutations?.length, lui.damned, lui.outOfRencontre], 'sans place au groupe, il mute sans quitter la rencontre (LDB 19 l.87-89)').toEqual([1, undefined, undefined]);
   });
 });
 
@@ -465,7 +469,7 @@ describe('Effet ops { op: corruption } (gain direct via ops generiques)', () => 
 
   it('align voyage jusqu\'a gainCorruption : seuil declenche la table EDOC nurgle', () => {
     const { a, party } = party2();
-    a.characteristics.endurance = 1; // BE 0
+    a.characteristics.endurance = 10; // BE 1
     a.characteristics['force-mentale'] = 30; // BFM 3
     a.corruption = 4; // seuil depasse au prochain gain
     a.resilience = 0; // mutation directe

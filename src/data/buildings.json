@@ -30,6 +30,15 @@
     ]
   },
   {
+    "id": "entrepot",
+    "type": "buildings",
+    "label": "Entrepôt",
+    "maison": "magasin de marchandises : la couverture d’ardoise de l’entrepôt d’Oldenhaller (BDR 05 l.28) ; aucun ornement d’identité, sa porte de chargement suffit à le dire.",
+    "roofMaterial": {
+      "id": "toit-ardoise"
+    }
+  },
+  {
     "id": "forge",
     "type": "buildings",
     "label": "Forge",
@@ -48,18 +57,49 @@
     "id": "maison",
     "type": "buildings",
     "label": "Maison à colombages",
-    "maison": "logis ordinaire de l’Empire, l’étalon du catalogue : une couverture de tuile, et aucun ornement d’identité.",
+    "maison": "logis ordinaire de l’Empire, l’étalon du catalogue : une couverture de tuile, et aucun ornement d’identité. Étages, hauteur d’étage, apparences et pente du toit d’une emprise : valeurs d’adaptation de la ville d’Ubersreik.",
     "roofMaterial": {
       "id": "tuile"
+    },
+    "etages": {
+      "min": 3,
+      "max": 4
+    },
+    "hauteurDEtageM": 3.01,
+    "apparenceDuRez": {
+      "id": "mur-en-pierre-de-ville"
+    },
+    "apparencesDesEtages": [
+      "mur-a-ossature-en-bois-de-ville",
+      "mur-enduit-de-ville"
+    ],
+    "pitchDeg": {
+      "min": 42.6,
+      "max": 54.8
     }
   },
   {
     "id": "manoir",
     "type": "buildings",
     "label": "Manoir",
-    "maison": "demeure de notable : une couverture d’ardoise, marque de fortune ; aucun ornement, la masse du bâti suffit à le dire.",
+    "maison": "demeure de notable : une couverture d’ardoise, marque de fortune ; aucun ornement, la masse du bâti suffit à le dire. Étages, hauteur d’étage, apparences, pente du toit et couverture d’une emprise : valeurs d’adaptation de la ville d’Ubersreik.",
     "roofMaterial": {
-      "id": "toit-ardoise"
+      "id": "toit-ardoise-de-ville"
+    },
+    "etages": {
+      "min": 2,
+      "max": 3
+    },
+    "hauteurDEtageM": 3.77,
+    "apparenceDuRez": {
+      "id": "mur-enduit-a-la-chaux-de-ville"
+    },
+    "apparencesDesEtages": [
+      "mur-enduit-a-la-chaux-de-ville"
+    ],
+    "pitchDeg": {
+      "min": 46.7,
+      "max": 57.3
     }
   },
   {

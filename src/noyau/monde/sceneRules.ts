@@ -28,7 +28,7 @@ export const propIsSolid = (ref: string | undefined, cat: Catalogue = catalogueD
  *  Décor : la porte est l'interaction ou la solidité, l'empreinte dérivée ne fournit que l'ÉTENDUE des cases (une
  *  cheminée, une enseigne NON solides ne murent pas leur case). « Interactif » = les actions AUTHORÉES de l'instance,
  *  sans drapeau d'épuisement : un coffre vidé bloque toujours sa case. */
-function aUnCorpsSolide(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, e: SceneEntity, cat: Catalogue): boolean {
+export function aUnCorpsSolide(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, e: SceneEntity, cat: Catalogue): boolean {
   if (e.kind === 'prop') return actionsAuthorees(e).length > 0 || propIsSolid(e.decor?.id, cat);
   return estCoqueTerrestrePosee(scene, e, cat);
 }
