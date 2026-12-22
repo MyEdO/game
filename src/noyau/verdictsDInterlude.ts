@@ -847,10 +847,14 @@ const figerLaTaille = <T>(v: T, taille: number): T => {
 const litLaTaille = (v: unknown): boolean =>
   Array.isArray(v) ? v.some(litLaTaille) : !!v && typeof v === 'object' && ('tailleDuLieu' in v || Object.values(v).some(litLaTaille));
 
-/** La Condition `c` dont chaque `soutien` ne lit que les Contacts de la sorte `contact`. Immuable. DSLF 066 l.32 */
-const avecLeContactChoisi = (c: Condition, contact: IdDeSorteDeContact): Condition =>
-  c.kind === 'all' || c.kind === 'any' ? { ...c, of: c.of.map((x) => avecLeContactChoisi(x, contact)) }
-    : c.kind === 'soutien' && c.contacts ? { ...c, contacts: c.contacts.filter((x) => x === contact) } : c;
+/** `v` où chaque Condition `soutien` ne lit que les Contacts de la sorte `contact`. Immuable. DSLF 066 l.32 */
+const avecLeContactChoisi = <T>(v: T, contact: IdDeSorteDeContact): T => {
+  if (Array.isArray(v)) return v.map((x) => avecLeContactChoisi(x, contact)) as T;
+  if (!v || typeof v !== 'object') return v;
+  const { kind, contacts } = v as Partial<Extract<Condition, { kind: 'soutien' }>>;
+  if (kind === 'soutien' && contacts) return { ...v, contacts: contacts.filter((x) => x === contact) };
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, avecLeContactChoisi(x, contact)])) as T;
+};
 
 /** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise`, `specialisation` et les choix `choix` :
  *  chaque feuille d'ops passée par `opsCiblees`, la Bénédiction et sa divinité nommant le sort qu'elle laisse à
@@ -870,7 +874,7 @@ export function flowDeLActivite(
   return reecrireFlow(def.flow, (n) => {
     if (n.kind === 'test') {
       const enjeue = poserEnjeu(n.test, enjeu);
-      const test = contact === undefined || !enjeue.difficultyBy ? enjeue : { ...enjeue, difficultyBy: enjeue.difficultyBy.map((d) => ({ ...d, cond: avecLeContactChoisi(d.cond, contact) })) };
+      const test = contact === undefined ? enjeue : avecLeContactChoisi(enjeue, contact);
       const lus = (test.modificateurs ?? []).flatMap((m) => (!litLaTaille(m.mod) ? [m] : taille === undefined ? [] : [figerLaTaille(m, taille)]));
       const modificateurs = [...lus, ...situation];
       const { modificateurs: _, ...sans } = test;
