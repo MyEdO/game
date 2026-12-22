@@ -10,10 +10,10 @@ import { auxSeparateurs } from './listes';
 import { defile } from './pages';
 import { nom, rubrique } from './textes';
 
-/** Ce que la scène raconte, sous le cartouche : sa rubrique `sur` et ses `textes` ; `avis` de l'hôte (HTML rendu) en
+/** Ce que la scène raconte, sous le cartouche : sa rubrique `sur`, dont une vide garde la ligne, et ses `textes` ; `avis` de l'hôte (HTML rendu) en
  *  tête ; `lieu`, la description d'un lieu, plus serrée ; rien à dire, rien de posé. */
-export const recitDeLaScene = ({ sur = '', textes = [], avis = '', lieu = false }: { sur?: string; textes?: readonly string[]; avis?: string; lieu?: boolean }): string => (textes.length || avis
-  ? `<div id="recit"${lieu ? ' class="lieu"' : ''} data-piece="recit" ${place(CADRES.recit)}>${avis}${textes.length ? `${sur ? rubrique({ texte: auxSeparateurs(sur) }) : ''}${textes.map((t) => `<p class="ombre" data-texte="recit">${esc(t)}</p>`).join('')}` : ''}</div>`
+export const recitDeLaScene = ({ sur, textes = [], avis = '', lieu = false }: { sur?: string; textes?: readonly string[]; avis?: string; lieu?: boolean }): string => (textes.length || avis
+  ? `<div id="recit"${lieu ? ' class="lieu"' : ''} data-piece="recit" ${place(CADRES.recit)}>${avis}${textes.length ? `${sur === undefined ? '' : rubrique({ texte: auxSeparateurs(sur) })}${textes.map((t) => `<p class="ombre" data-texte="recit">${esc(t)}</p>`).join('')}` : ''}</div>`
   : '');
 
 /** Le poste de la scène où l'on se tient : ses `tenants` (portraits rendus), sinon le dessin de ce qu'on y fait ; `plus`,

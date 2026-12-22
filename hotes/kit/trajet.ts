@@ -219,12 +219,12 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
   return cadre(`${auxPlaces('carton', {
     vignette: `<div class="vignette"><svg aria-hidden="true" viewBox="0 0 250 250">${a.vignette}</svg></div>`,
     tete: `<div class="tete">${titre({ texte: esc(a.titre), cle: "titre de l'événement" })}<span class="rubrique">${auxSeparateurs(a.ou)}</span></div>`,
-    texte: defile(texte, { classe: 'suite' }),
+    [valeurs.length ? 'texte-du-choix' : 'texte']: defile(texte),
     ...(valeurs.length ? { [parts ? 'paies' : 'choix']: paies } : {}),
     parts: parts && cadre(bourse(parts), { fond: 'bois', ferre: false }),
     [autres.length > 1 ? 'gestes' : 'geste']: gestes,
   }, 'cartonDeLArret')}${a.de ? `<span class="de">${d10(esc(a.de), 'grand')}</span>` : ''}`,
-  { fond: 'parchemin', ruban: esc(a.ruban), classe: valeurs.length ? 'a-choix' : '', attrs: `id="evenement" data-piece="carton" ${place(CADRES.carton)}` });
+  { fond: 'parchemin', ruban: esc(a.ruban), attrs: `id="evenement" data-piece="carton" ${place(CADRES.carton)}` });
 }
 
 /** Un héros et le Test qu'il porte, avec les gestes de ce Test. */

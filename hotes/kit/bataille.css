@@ -7,6 +7,8 @@
 /* les Scènes sur le champ : une rangée à hauteur d'homme, ou deux qui prennent la place du récit */
 .champ-des-scenes{position:absolute;left:35px;top:280px;width:870px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 0;justify-items:center;align-items:start}
 .champ-des-scenes.en-rangees{top:124px;max-height:368px;overflow-y:auto;scrollbar-width:none}
+/* le récit s'arrête avant l'aperçu de la première Scène */
+@media (min-width:900px){.bataille-de-masse #recit p{max-width:280px}}
 .champ-des-scenes .poste{position:relative;translate:none;width:230px;min-width:0}
 .champ-des-scenes .tenants{min-height:58px}
 .champ-des-scenes .poste .et{padding:8px 12px 9px}

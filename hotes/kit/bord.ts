@@ -57,7 +57,7 @@ function auPont(b: Bouton, [x, y]: readonly [number, number], tenants: readonly 
   const geste = ferme ? `${designe('bouton', b.id)}${apercuDe(b.apercu)} aria-disabled="true" data-bulle="${esc(b.refus)}"` : gesteDuBouton(b);
   return poste({
     nom: esc(b.libelle), sous: esc(b.exige ?? ''), icone: d.icone(b.dessin ?? 'navigation/repos'), ferme, vise: b.presse,
-    tenants: tenants.map((h) => d.portrait(h.id.slice(HEROS.length), 'moyen', b.presse)), ...(b.presse || ferme ? {} : { plus: d.icone('interface/ajouter') }),
+    tenants: tenants.map((h) => d.portrait(h.id.slice(HEROS.length), 'moyen', b.presse)), ...(b.presse || ferme || !tenants.length ? {} : { plus: d.icone('interface/ajouter') }),
     attrs: `role="button" tabindex="0" ${geste}${b.presse ? ' aria-current="true"' : ''} data-mobile style="left:${x}px;top:${y}px"`,
   });
 }

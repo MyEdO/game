@@ -13,7 +13,7 @@ const NOMS = { mira: 'Mira Vogel', bjorn: 'Bjorn Ek' };
 const heros = Object.entries(NOMS).map(([id, nom]): Entite => ({ type: 'entite', id: `heros/${id}`, nom, ton: 'neutre', elements: [] }));
 const jet: Jet = { type: 'jet', id: 'choc', ton: 'reussite', qui: null, combattant: null, libelle: 'Puissance', cible: '≤ 50', resultat: '12', dr: '+4 DR', verdict: 'Réussite', modificateurs: [puce('bonus', 'Bonus', '+10')], detail: null };
 const armee = (camp: 'allie' | 'ennemi', nom: string, puissance: number, choc?: { jet: Jet; ote: string }): Entite => ({
-  type: 'entite', id: `armee/${camp}`, nom, ton: 'neutre', elements: [jauge('puissance', 'Puissance', [puissance, 100], `${puissance} · départ 60`)], ...(choc ? { choc } : {}) });
+  type: 'entite', id: `armee/${camp}`, nom, ton: 'neutre', elements: [{ ...jauge('puissance', 'Puissance', [puissance, 100]), texte: `${puissance} · départ 60` }], ...(choc ? { choc } : {}) });
 const poster = (scene: string, id: keyof typeof NOMS, presse: boolean): Bouton => ({ ...bouton(id, NOMS[id], { type: 'fenetreChoisir', args: ['batailleDeMasse', presse ? 'retirerDuPoste' : 'ajouterAuPoste', scene, id] }, presse), sur: id, exige: 'Commandement · ≤ 42' });
 const engager = (scene: string) => ({ type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', scene] });
 const scene = (id: string, nom: string, postes: Element[] = [], resolue = false): Entite => ({

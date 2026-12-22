@@ -180,7 +180,7 @@
 .relance s{text-decoration-thickness:1.5px}
 /* la réserve du testeur, ses pas sous lui */
 .camp .points{margin-top:14px;width:196px}
-.points .pas{margin-left:5px}
+.camp .points .pas{margin-left:5px}
 #verdict.sort .dr{font-size:32px}
 #jet .visee .pv{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;height:100%}
 #jet .visee .pv b{font-weight:400;font-size:13.5px;white-space:nowrap}

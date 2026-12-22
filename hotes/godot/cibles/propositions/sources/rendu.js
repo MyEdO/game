@@ -267,7 +267,7 @@
     /* le Test tombé d'un héros du bandeau, en aperçu au-dessus de sa case */
     if (b.matches('.case-du-heros') && b.dataset.apercu) {
       const a = JSON.parse(b.dataset.apercu), k = [...t.content.querySelectorAll('.case-du-heros')].indexOf(b);
-      t.content.querySelector('.scene-fixe').insertAdjacentHTML('beforeend', `<div data-survol>${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.nature), vers: 'bas', corps: a.corps, style: `left:${160 + 240 * k + 24}px;bottom:166px;--pointe:60px` })}</div>`);
+      t.content.querySelector('.scene-fixe').insertAdjacentHTML('beforeend', `<div data-survol>${apercuSurvole({ nom: echapper(a.nom), nature: echapper(a.nature), vers: 'bas', corps: a.corps, style: `left:${160 + 240 * k + 24}px;bottom:220px;--pointe:60px` })}</div>`);
       return t.innerHTML;
     }
     /* ce que demande un poste de la scène, en aperçu au-dessus de lui */
