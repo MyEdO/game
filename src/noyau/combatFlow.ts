@@ -301,7 +301,6 @@ import {
 } from '../engine/traits/dispatch';
 import {
   toucheParLIncantation,
-  type IncantationDuProjectile,
   isMagicMissile,
   uniteDeLaColere,
   ciblesDejaPriees,
@@ -568,7 +567,7 @@ import {
   souffleDuType,
   selfManeuversOf,
   type AttackKind,
-  type CreatureAttack,
+  type ManoeuvreComposee,
 } from '../engine/creatureAttacks';
 import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
@@ -936,7 +935,6 @@ import {
   refusDuPrixDeLEmpoignade,
   OFFRE_D_EMPOIGNADE_PAR_TENTACULE,
   MELEE_MANEUVER_KINDS,
-  rollManeuverAttacker,
   maneuverAttackerDifficulty,
   resolveManeuver,
   appliquerLaManoeuvreSurCible,
@@ -988,6 +986,7 @@ import type {
   SauvegardeSuite,
   CoupALocaliser,
   CritiqueSansTouche,
+  SouffleDeSort,
   SortSurLaCible,
   SuiteDeCoup,
   ToucheDeProjectile,
@@ -1013,6 +1012,7 @@ import {
   pushTableDone,
   pushTable,
   pushChoice,
+  pushMono,
   gardeDeDeuxJets,
   plusBas,
   choiceStep,
@@ -6070,17 +6070,21 @@ function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatan
   return foes.reduce<Combatant | undefined>((p, t) => (!p || distanceDeContact(scene, c, t, cat) < distanceDeContact(scene, c, p, cat) ? t : p), undefined);
 }
 
-// ── Manœuvres résolues sans étape d'attaquant (jet d'attaquant + RÉSOLVEUR GÉNÉRIQUE + clôture) : le sort
-//    Souffle et le Hurlement (`lancerLAttaqueDeZone`). L'étape `manoeuvre` appelle le MÊME `resolveManeuver`. ──
+/** Le Souffle qu'un Sort délivre, composé avec son Type. LDB 47 l.509 ; LDB 51 l.17 */
+const souffleDuSort = (type: SouffleDeSort['type'], cat: Catalogue): ManoeuvreComposee =>
+  souffleDuType(garanti(entreeDe('maneuvers', 'souffle', cat), 'souffle', 'manœuvre du Trait Souffle'), type, undefined, cat);
 
-/** Attaque de Souffle d'un Sort : roule le jet d'attaquant puis résout la zone via le RÉSOLVEUR GÉNÉRIQUE, centrée sur
- *  `centerOverride`, chaque victime subissant les Dégâts du Projectile magique `projectile`. Clôt par `checkBattleOver`.
- *  LDB 47 l.509 ; LDB 51 l.17 */
-export function applyAreaAttack(get: Get, set: SetFn, attacker: Combatant, a: CreatureAttack, centerOverride?: Combatant, projectile?: IncantationDuProjectile): boolean {
-  const atk = rollManeuverAttacker(attacker, a.stat ?? 'capacite-de-tir', battleRng(), maneuverAttackerDifficulty(a.kind), get().catalogue);
-  const suspended = resolveManeuver(get, set, attacker, a.def, a.indice, atk, a.avantage, centerOverride, projectile);
-  if (!suspended) checkBattleOver(get, set); // la cascade de défense (héros) porte son propre checkBattleOver à la fermeture
-  return suspended;
+/** Pousse le Test de CT du lanceur `lanceur` d'un Sort Souffle, dont l'applier `souffleDeSort` joue la zone.
+ *  LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318 */
+function pousserLeSouffle(get: Get, set: SetFn, lanceur: Combatant, souffle: SouffleDeSort): void {
+  const cat = get().catalogue;
+  const def = souffleDuSort(souffle.type, cat);
+  const source = { kind: 'manoeuvre', id: def.id } as const;
+  pushMono(set, (index) => ({
+    id: `souffleDeSort-${lanceur.id}-${index}`, kind: 'souffleDeSort', label: dataLabel(def.label), actor: lanceur,
+    ligne: { combat: { kind: 'distance' } }, teste: attackTestOf(lanceur, undefined, 'distance', { cat }), difficulty: maneuverAttackerDifficulty('souffle'),
+    stake: derivedStake(source, cat), meta: { source, souffleDeSort: souffle },
+  }), cat);
 }
 
 /** Conséquence POST-TOUCHE de la Langue préhensile, lue par `applyManeuverEffects` (table `apresToucheDeManoeuvre`) sur
@@ -7046,7 +7050,7 @@ export type PlacingZone = { source: ZoneEnPose['source']; label: string; casterI
  *  Ici se projettent libellé, ancre (`casterId`) et portée. Tout consommateur de `ZoneEnPose['source']`
  *  est TOTAL (`switch` fermé par `satisfies never`, ou table `satisfies Record<…['source'], …>`) :
  *  une source neuve fait nommer par le compilateur chaque site à compléter. Souffle et
- *  Vomissement n'en sont pas : LDB 85, `applyAreaAttack`. */
+ *  Vomissement n'en sont pas : LDB 85, `resolveManeuver`. */
 export function placingZoneOf(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | 'battle' | 'scene'>, cat: Catalogue = catalogueDuProcessus()): PlacingZone | null {
   const zp = zoneEnPose(s);
   switch (zp?.source) {
@@ -8206,13 +8210,10 @@ export function applyCast(
       if (spec.breathAttack && ancre) {
         if (battle && caster.pos) {
           const type = spec.breathType?.id ?? domainBreathType(caster, get().catalogue);
-          const sDef = souffleDuType(entreeDe('maneuvers', 'souffle', get().catalogue)!, type, undefined, get().catalogue);
-          const indice = bonus(effectiveChar(caster, 'endurance', get().catalogue));
           journaliser(get, set, logLines.splice(0), 'sort', { actorId: caster.id });
-          applyAreaAttack(get, set, caster, {
-            cle: sDef.id, kind: 'souffle', label: sDef.label, bonus: indice, indice, def: sDef,
-            trigger: 'free', avantage: 0, aoe: true, magic: true, ...(type ? { type } : {}),
-          }, ancre, { ...portee, sort: { id: spell.id }, overcastDamageSteps, source: overcastSourceOf(spell) });
+          pousserLeSouffle(get, set, caster, {
+            cible: ancre.id, projectile: { ...portee, sort: { id: spell.id }, overcastDamageSteps, source: overcastSourceOf(spell) }, ...(type ? { type } : {}),
+          });
           if (!type) logLines.push(entreeDeSansObjet(nomDe(caster), { motif: 'souffleSansType' }));
         } else {
           logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));
@@ -11676,7 +11677,7 @@ const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -11796,6 +11797,18 @@ export const TABLES = {
       const apres = inBattleId(get().battle, attaquant.id);
       if (apres && a.trigger === 'free') apres.freeAttacksThisTurn = { ...apres.freeAttacksThisTurn, [a.kind]: (apres.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
       set({ battle: { ...get().battle!, acted: a.trigger === 'action' ? true : prevActed } });
+      checkBattleOver(get, set);
+      return {};
+    },
+    // LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318
+    souffleDeSort: (get, set, step) => {
+      const souffle = step.meta?.souffleDeSort;
+      if (!souffle || !estJete(step.result)) return {};
+      const cat = get().catalogue;
+      const battle = garanti(get().battle, step.id, 'combat du Sort Souffle');
+      const lanceur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'lanceur du Sort Souffle');
+      const indice = bonus(effectiveChar(lanceur, 'endurance', cat));
+      resolveManeuver(get, set, lanceur, souffleDuSort(souffle.type, cat), indice, hydrateTR(step.result, cat), 0, inBattleId(battle, souffle.cible), souffle.projectile);
       checkBattleOver(get, set);
       return {};
     },

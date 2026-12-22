@@ -20,13 +20,10 @@ import { entreeDeFait, sourceDuLot } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
-import { bonus, effectiveChar } from '../engine/characteristics';
-import { souffleDuType } from '../engine/creatureAttacks';
-import { overcastSourceOf } from '../engine/overcast';
 import { effectRef, type ActiveEffect, type Combatant } from '../engine/types';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import type { SpellData } from '../data';
-import { applyAreaAttack, useSpellComponent } from './combatFlow';
+import { useSpellComponent } from './combatFlow';
 import { applyEffects } from './combatEffects';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import type { PendingCast } from './pendings';
@@ -380,22 +377,16 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     expect(entrees).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), { sorte: 'sansObjet', nom: dataLabel(sortDe(SB).label), raison: { motif: 'zoneSansPlace' } }]);
   });
 
-  it('C14 : l\'incantation se dit avant la manœuvre qu\'elle lance ; sans Type de Souffle, la manœuvre se joue sans Type, et le lanceur reste sans objet', () => {
-    const lanceurEtCible = (): [Combatant, Combatant] => {
-      const H = pion('h', 'heros', 0, [LANCEUR]);
-      const X = pion('e', 'ennemi', 3);
-      combat([H, X, pion('f', 'ennemi', 11)]);
-      return [H, X];
-    };
-    const [h0, x0] = lanceurEtCible();
-    const sDef = souffleDuType(entreeDe('maneuvers', 'souffle', CAT)!, undefined, undefined, CAT);
-    const indice = bonus(effectiveChar(h0, 'endurance', CAT));
-    const t = tranche(() => applyAreaAttack(get, banc.setState, h0, {
-      cle: sDef.id, kind: 'souffle', label: sDef.label, bonus: indice, indice, def: sDef, trigger: 'free', avantage: 0, aoe: true, magic: true,
-    } as never, x0, { sl: drFixe(4), niRequired: 2, zoneTalentMod: 0, cibles: [x0.id], sort: { id: SB }, overcastDamageSteps: 0, source: overcastSourceOf(sortDe(SB)) }));
-    bancNeuf();
-    const [H, X] = lanceurEtCible();
-    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), ...t, SO_(H, { motif: 'souffleSansType' })]);
+  it('C14 : l\'incantation se dit, et l\'absence de Type de Souffle, puis le Test de CT du lanceur s\'ouvre à l\'étape', () => {
+    const H = pion('h', 'heros', 0, [LANCEUR]);
+    const X = pion('e', 'ennemi', 3);
+    combat([H, X, pion('f', 'ennemi', 11)]);
+    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
+    const etape = get().pendingCascade!.participants[0]!;
+    expect(etape).toMatchObject({ kind: 'souffleDeSort', actorId: H.id, meta: { souffleDeSort: { cible: X.id, projectile: { sort: { id: SB } } } } });
+    expect(etape.result ?? null, 'le dé reste à jeter').toBeNull();
+    const suite = tranche(() => { get().jetLancer('cascade', etape.id); get().jetValider('cascade'); });
+    expect(suite.some((e) => e.sorte === 'geste' && e.acteur?.id === H.id), 'la manœuvre se joue à la validation').toBe(true);
   });
 });
 
