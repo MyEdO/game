@@ -392,5 +392,11 @@
     "label": "Évasion et prisons notoires",
     "ticket": "#7420",
     "bloque": "Lot 2 : aucun verbe d’évasion."
+  },
+  {
+    "id": "4e/hors-la-loi#rejoindre-une-bande-de-hors-la-loi",
+    "type": "raw.manifest",
+    "label": "Rejoindre une bande de hors-la-loi",
+    "ticket": "#7467"
   }
 ]
