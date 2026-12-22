@@ -143,6 +143,9 @@ export const TYPES = {
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
   // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
   saisonDeMeteo: { espace: 'weather.json#seasons', catalogue: 'saisons de météo' },
+  // VDM 14 l.7-24 ; EER p.149 : l'état magique d'un lieu, son palier de Saturation et ses phénomènes.
+  palierDeSaturation: { espace: 'arcane-phenomena.json#saturationLevels', catalogue: 'paliers de Saturation' },
+  phenomeneArcanique: { espace: 'arcane-phenomena.json#phenomena', catalogue: 'phénomènes arcaniques' },
   // APPARENCE d'objet (#2948) : `trappings.json › shape`/`formChoices` résolvent AU PARSE contre les
   // racines du catalogue, une variante nomme sa racine et ses étiquettes de naissance.
   apparence: { espace: 'apparences.json', catalogue: 'apparences' },

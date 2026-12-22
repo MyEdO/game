@@ -8,7 +8,7 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { environmentTestDR, environmentWidensCrit, modDR } from './magicEnvironment';
+import { environmentNIMods, environmentTestDR, environmentWidensCrit, lignesDuLieu, modDR } from './magicEnvironment';
 import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
@@ -21,6 +21,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 
 const RULE = 'magie-vdm-environnementale';
+const gatedByRule = { id: RULE } as const;
 const source = { book: 'vents-de-la-magie', page: 190 } as const;
 const incantation = ['incantation'] as const;
 const focalisation = ['focalisation'] as const;
@@ -30,10 +31,10 @@ const mod = (tests: readonly PhenomenonTest[], dr: number, extra: Partial<Phenom
   ({ tests: [...tests], dr, source, desc: '', ...extra });
 
 const niveau = (id: string, order: number, testMods: PhenomenonTestMod[], details: Partial<SaturationLevel> = {}): SaturationLevel =>
-  ({ id, label: id, order, effectsMin: 0, effectsMax: 0, testMods, source, desc: '', ...details });
+  ({ id, label: id, order, gatedByRule, effectsMin: 0, effectsMax: 0, testMods, source, desc: '', ...details });
 
 const phenomene = (id: string, kind: ArcanePhenomenon['kind'], testMods: PhenomenonTestMod[], details: Partial<ArcanePhenomenon> = {}): ArcanePhenomenon =>
-  ({ id, label: id, kind, testMods, source, desc: '', ...details });
+  ({ id, label: id, kind, gatedByRule, testMods, source, desc: '', ...details });
 
 const colleges = ['feu', 'lumiere', 'mort', 'vie', 'cieux', 'metal', 'ombres', 'bete'] satisfies NonNullable<NonNullable<PhenomenonTestMod['scope']>['domains']>;
 const drDie = { faces: 10, divide: 2, perRound: true };
@@ -77,6 +78,13 @@ const TEMOIN: ArcaneData = {
       mod(focalisation, -2, { scope: { domains: ['metal'] } }),
     ]),
     phenomene('taverne-d-uli', 'site', [mod(lesDeux, 1, { drMax: 3, scope: { domains: ['feu'] }, maison: 'Borne basse du banc.' })]),
+    phenomene('site-sans-regle', 'site', [
+      mod(incantation, 1, { surReussite: true, scope: { domains: ['bete'] } }),
+      mod(incantation, 1, { surReussite: true, scope: { chaosMagic: true } }),
+      mod(['incantation', 'dissipation'], -3),
+      mod(incantation, -3, { scope: { domains: ['necromancie'] } }),
+    ], { gatedByRule: undefined, critOnTens: true, niMods: [{ delta: 1, source, desc: '' }] }),
+    phenomene('site-gate', 'site', [mod(incantation, 5)], { critOnTens: true, niMods: [{ delta: 2, source, desc: '' }] }),
     phenomene('pierres-de-barbaneagra', 'site', [mod(lesDeux, 2, { scope: { domains: ['ombres'] } })]),
   ],
 };
@@ -91,6 +99,36 @@ describe('option du catalogue', () => {
   it('DÉSACTIVÉE : aucun modificateur, même dans une zone en Saturation Extrême', () => {
     expect(environmentTestDR(spell('feu'), 'incantation', { saturationLevelId: 'extreme', dominantWinds: ['feu'] }, undefined, OFF)).toBe(0);
     expect(environmentWidensCrit({ phenomena: [{ id: 'jonction-saturee' }] }, OFF)).toBe(false);
+  });
+
+  it('chaque lecteur (DR, NI, Critique) ne ferme que le phénomène que sa donnée soumet à la règle', () => {
+    const lit = (id: string, cat: typeof OFF) => {
+      const env = { phenomena: [{ id }] };
+      return [environmentTestDR(spell('feu'), 'incantation', env, undefined, cat), environmentNIMods(env, cat).map((m) => m.delta), environmentWidensCrit(env, cat)];
+    };
+    expect(lit('site-sans-regle', OFF)).toEqual([-3, [1], true]);
+    expect(lit('site-gate', OFF)).toEqual([0, [], false]);
+    expect(lit('site-gate', ON)).toEqual([5, [2], true]);
+  });
+});
+
+describe('lignes du lieu', () => {
+  const env = { phenomena: [{ id: 'site-sans-regle' }, { id: 'ligne-de-force-naturelle' }] };
+  const lignes = (part: 'toujours' | 'reussite', s: Parameters<typeof lignesDuLieu>[0] = spell('bete')) =>
+    lignesDuLieu(s, 'incantation', part, env, undefined, ON).map((l) => [l.label, l.dr, l.ref?.category, l.ref?.id]);
+
+  it('une ligne par phénomène, à sa fiche ; la part « réussite » n’entre pas dans « toujours »', () => {
+    expect(lignes('toujours', spell('necromancie'))).toEqual([
+      ['site-sans-regle', -6, 'arcanePhenomena', 'site-sans-regle'],
+      ['ligne-de-force-naturelle', 1, 'arcanePhenomena', 'ligne-de-force-naturelle'],
+    ]);
+    expect(lignes('reussite')).toEqual([['site-sans-regle', 1, 'arcanePhenomena', 'site-sans-regle']]);
+    expect(lignes('reussite', spell('feu'))).toEqual([]);
+  });
+
+  it('Magie du Chaos : la famille du sort suffit, sans Talent du lanceur', () => {
+    expect(lignes('reussite', { family: 'chaos' })).toEqual([['site-sans-regle', 1, 'arcanePhenomena', 'site-sans-regle']]);
+    expect(lignes('reussite', { family: 'arcane' })).toEqual([]);
   });
 });
 

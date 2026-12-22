@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { OPTIONAL_RULES, ruleDef } from '../engine/policy';
-import { rollArcaneTable } from '../engine/magicEnvironment';
+import { environmentTestDR, rollArcaneTable, type PhenomenonTest } from '../engine/magicEnvironment';
+import type { Combatant } from '../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import {
   arcanePhenomena, saturationLevels, windSaturationEffects, arcaneTables,
   findArcanePhenomenonById, findSaturationLevelById, findArcaneTableById, findWindSaturationEffects,
 } from './arcanePhenomena';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { datasetObject, setObjectDataset } from './overrides';
 
 const RULE = 'magie-vdm-environnementale';
@@ -23,9 +26,14 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
     expect(findWindSaturationEffects('sorcellerie')).toBeUndefined();
   });
 
-  it('chaque entrée cite son folio du livre des Vents de Magie', () => {
-    const entries = [...saturationLevels, ...windSaturationEffects, ...arcanePhenomena, ...arcaneTables];
-    for (const e of entries) {
+  it('les entrées des Vents de Magie, et elles seules, se soumettent à leur règle optionnelle ; chacune cite son folio', () => {
+    const soumises = [...saturationLevels, ...arcanePhenomena].filter((e) => e.gatedByRule);
+    expect(soumises.map((e) => e.gatedByRule!.id)).toEqual(Array.from({ length: 30 }, () => RULE));
+    expect([...saturationLevels, ...arcanePhenomena].filter((e) => !e.gatedByRule).map((e) => [e.id, e.source.book, e.source.page])).toEqual([
+      ['empreint-de-ghur', 149], ['empreint-d-ulgu', 150], ['empreint-de-chamon', 152], ['empreint-d-azyr', 153], ['empreint-de-shyish', 154],
+      ['empreint-d-aqshy', 155], ['empreint-d-hysh', 156], ['empreint-de-ghyran', 158], ['empreint-de-dhar', 159], ['chateau-reiksguard', 69],
+    ].map(([id, page]) => [id, 'empire-en-ruine', page]));
+    for (const e of [...soumises, ...windSaturationEffects, ...arcaneTables]) {
       expect(e.source.book).toBe('vents-de-la-magie');
       expect(e.source.page).toBeGreaterThanOrEqual(189);
       expect(e.source.page).toBeLessThanOrEqual(207);
@@ -124,4 +132,62 @@ describe('champs du chapitre VDM 14 livrés avec les lecteurs', () => {
     expect(findArcanePhenomenonById('grand-vortex')?.saturation?.levelsPerYear).toBe(-1);
     expect(findSaturationLevelById('corrompue')?.corrupts).toBe(true);
   });
+});
+
+describe('lieux magiques sous les règles de base (EER p.69, p.149-159) — #7422', () => {
+  const CAT = catalogueDuProcessus();
+  const VDM = catalogueDeTest({ ...livreDe(CAT), regles: { ...CAT.composition.regles, [RULE]: true } });
+  const lanceur = (talentId?: string, spec?: string): Combatant =>
+    ({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] }) as unknown as Combatant;
+  const sort = (id: string) => entreeDe('spells', id, CAT)!;
+  const auDomaine = (id: string) => ({ domainId: { id } });
+  const dr = (id: string, s: Parameters<typeof environmentTestDR>[0], test: PhenomenonTest, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>
+    environmentTestDR(s, test, { phenomena: [{ id }] }, c, cat, part);
+  const TESTS = ['incantation', 'focalisation', 'dissipation'] as const;
+
+  it('option des Vents de Magie inactive : aucune de ses 30 entrées ne joue', () => {
+    const domaines = CAT['domains.json']!.map((d) => d.id);
+    const envs = [
+      ...saturationLevels.map((l) => ({ saturationLevelId: l.id, dominantWinds: ['feu'] })),
+      ...arcanePhenomena.filter((p) => p.gatedByRule).map((p) => ({ phenomena: [{ id: p.id }] })),
+    ];
+    const joue = (cat: typeof CAT) => envs.filter((env) => domaines.some((d) => TESTS.some((test) =>
+      environmentTestDR({ ...auDomaine(d), family: 'chaos' }, test, env, undefined, cat) !== 0))).length;
+    expect([envs.length, joue(CAT)]).toEqual([30, 0]);
+    expect(joue(VDM)).toBeGreaterThan(15);
+  });
+
+  it.each([
+    ['empreint-de-ghur', 'bete'], ['empreint-d-ulgu', 'ombres'], ['empreint-de-chamon', 'metal'], ['empreint-d-azyr', 'cieux'],
+    ['empreint-de-shyish', 'mort'], ['empreint-d-aqshy', 'feu'], ['empreint-d-hysh', 'lumiere'], ['empreint-de-ghyran', 'vie'],
+  ])('%s : +1 DR à l’Incantation réussie d’un sort du Domaine %s, à lui seul', (id, domaine) => {
+    const domaines = CAT['domains.json']!.map((d) => d.id as string);
+    expect(domaines.filter((d) => dr(id, auDomaine(d), 'incantation', 'reussite') !== 0)).toEqual([domaine]);
+    expect(TESTS.map((test) => dr(id, auDomaine(domaine), test, 'reussite'))).toEqual([1, 0, 0]);
+    expect(TESTS.map((test) => dr(id, auDomaine(domaine), test))).toEqual([0, 0, 0]);
+  });
+
+  it('un Sort d’Arcane commun y compte au Domaine de son lanceur (LDB 47 l.309)', () => {
+    const lance = (spec: string) => dr('empreint-de-ghur', sort('arme-aethyrique'), 'incantation', 'reussite', lanceur('magie-des-arcanes', spec));
+    expect([lance('bete'), lance('feu')]).toEqual([1, 0]);
+  });
+
+  it('caverne de Dhar : Magie noire et Magie du Chaos, pas la Sorcellerie', () => {
+    const lance = (s: Parameters<typeof environmentTestDR>[0], c = lanceur()) => dr('empreint-de-dhar', s, 'incantation', 'reussite', c);
+    expect(['crane-hurlant', 'detection-de-demon', 'decharge-de-corruption', 'degradation', 'cauteriser'].map((id) => lance(sort(id)))).toEqual([1, 1, 1, 0, 0]);
+    expect(lance(sort('cauteriser'), lanceur('magie-du-chaos', 'tzeentch'))).toBe(1);
+  });
+
+  it('château Reiksguard : −3 DR partout, −6 DR pour lancer Sorcellerie, Magie noire ou Magie du Chaos', () => {
+    const tests = (id: string) => TESTS.map((test) => dr('chateau-reiksguard', sort(id), test));
+    expect(tests('cauteriser')).toEqual([-3, -3, -3]);
+    for (const id of ['crane-hurlant', 'detection-de-demon', 'degradation', 'decharge-de-corruption']) expect(tests(id), id).toEqual([-6, -6, -3]);
+  });
+
+  it.each([['ligne-de-dhar', 1, 0], ['reserve-de-dhar', 2, 0], ['corruption-necromantique', 1, 1]])(
+    '%s : la Magie noire est la Nécromancie et la Démonologie (LDB 50 l.3-5)', (id, incantation, focalisation) => {
+      for (const s of [sort('crane-hurlant'), sort('detection-de-demon'), auDomaine('dhar')])
+        expect(TESTS.map((test) => dr(id, s, test, 'toujours', lanceur(), VDM))).toEqual([incantation, focalisation, 0]);
+      expect(dr(id, sort('cauteriser'), 'incantation', 'toujours', lanceur(), VDM)).toBe(0);
+    });
 });

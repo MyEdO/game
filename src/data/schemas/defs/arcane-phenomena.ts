@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
-/** VDM 14. */
+/** VDM 14 ; EER p.69, p.149-159. */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import { ref, refs, type PorteeLocale } from '../grammaire/ref';
@@ -21,8 +21,7 @@ const scope = nommerChamps(z.strictObject({
   domains: refs('domain', { min: 1 }).optional(),
 
   domainsExcept: refs('domain', { min: 1 }).optional(),
-  /** Magie du Chaos — résolue sur `Combatant.chaosDomain` (même seam que la Condition
-   *  `casterChaosDomain`, `src/engine/flowCore.ts`). */
+  /** Magie du Chaos, du sort ou de son lanceur (`estMagieDuChaos`, `src/engine/combatFeatures/dispatch.ts`). */
   chaosMagic: z.boolean().optional(),
 
   dominantWinds: z.boolean().optional(),
@@ -51,6 +50,8 @@ const testMod = nommerChamps(z.strictObject({
   scope: scope.optional(),
   /** VDM 14. */
   windRestricted: z.boolean().optional(),
+  /** Ne compte que sur un Test réussi. EER p.149 */
+  surReussite: z.literal(true).optional(),
   /** Valeur maison ÉDITABLE portant sa justification, quand le RAW ne chiffre qu'une fourchette sans
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
@@ -64,6 +65,7 @@ const testMod = nommerChamps(z.strictObject({
   drDie: { label: 'dé de DR' },
   scope: { label: 'portée' },
   windRestricted: { label: 'Vent restreint' },
+  surReussite: { label: 'si le Test réussit' },
   maison: { label: 'arbitrage maison' },
   source: { label: 'source' },
   desc: { label: 'texte' },
@@ -127,12 +129,13 @@ const doc = document(
   'arcane-phenomena',
   famille,
   {
-  saturationLevels: z.array(
+  saturationLevels: listeCle(
     nommerChamps(z.strictObject({
       id: z.string(),
       label: z.string(),
       /** Rang du palier (1 = Basse … 5 = Corrompue) — l'ORDRE est une donnée, pas l'index du tableau. */
       order: z.number(),
+      gatedByRule: ref('regleOptionnelle').optional(),
 
       effectsMin: z.number(),
       effectsMax: z.number(),
@@ -145,6 +148,7 @@ const doc = document(
       id: { label: 'identifiant' },
       label: { label: 'libellé' },
       order: { label: 'ordre' },
+      gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le palier ne joue que si cette règle optionnelle est active' },
       effectsMin: { label: 'nombre minimal d’effets' },
       effectsMax: { label: 'nombre maximal d’effets' },
       corrupts: { label: 'corruption' },
@@ -152,6 +156,8 @@ const doc = document(
       source: { label: 'source' },
       desc: { label: 'texte' },
     }),
+    'id',
+    { espace: {} },
   ),
   windSaturationEffects: z.array(
     nommerChamps(z.strictObject({
@@ -177,12 +183,13 @@ const doc = document(
       source: { label: 'source' },
     }),
   ),
-  phenomena: z.array(
+  phenomena: listeCle(
     nommerChamps(z.strictObject({
       id: z.string(),
       label: z.string(),
 
       kind: phenomenonKindSchema,
+      gatedByRule: ref('regleOptionnelle').optional(),
       testMods: z.array(testMod).optional(),
       /** VDM 14 l.353. */
       niMods: z.array(castingNumberModSchema).optional(),
@@ -228,6 +235,7 @@ const doc = document(
       id: { label: 'identifiant' },
       label: { label: 'libellé' },
       kind: { label: 'type' },
+      gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le phénomène ne joue que si cette règle optionnelle est active' },
       testMods: { label: 'modificateurs de Test' },
       niMods: { label: 'modificateurs du NI' },
       saturation: { label: 'saturation' },
@@ -246,6 +254,8 @@ const doc = document(
       source: { label: 'source' },
       desc: { label: 'texte' },
     }),
+    'id',
+    { espace: {} },
   ),
   tables: listeCle(
     tableTiree(

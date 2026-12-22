@@ -7,6 +7,9 @@
       "id": "basse",
       "label": "Basse",
       "order": 1,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 0,
       "effectsMax": 0,
       "testMods": [
@@ -33,6 +36,9 @@
       "id": "normale",
       "label": "Normale",
       "order": 2,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 0,
       "effectsMax": 0,
       "source": {
@@ -45,6 +51,9 @@
       "id": "elevee",
       "label": "Élevée",
       "order": 3,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 1,
       "effectsMax": 2,
       "testMods": [
@@ -74,6 +83,9 @@
       "id": "extreme",
       "label": "Extrême",
       "order": 4,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 3,
       "effectsMax": 4,
       "testMods": [
@@ -116,6 +128,9 @@
       "id": "corrompue",
       "label": "Corrompue",
       "order": 5,
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "effectsMin": 0,
       "effectsMax": 0,
       "corrupts": true,
@@ -458,6 +473,9 @@
       "id": "ligne-de-force-naturelle",
       "label": "Ligne de force naturelle",
       "kind": "ligne-de-force",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 193
@@ -489,6 +507,9 @@
       "id": "ligne-de-force-artificielle",
       "label": "Ligne de force artificielle",
       "kind": "ligne-de-force",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 193
@@ -520,6 +541,9 @@
       "id": "pierre-gardienne-attraction",
       "label": "Pierre gardienne d'attraction",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -530,6 +554,9 @@
       "id": "pierre-gardienne-refraction",
       "label": "Pierre gardienne de réfraction",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -596,6 +623,9 @@
       "id": "pierre-gardienne-attenuation",
       "label": "Pierre gardienne d'atténuation",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -638,6 +668,9 @@
       "id": "pierre-gardienne-isolation",
       "label": "Pierre gardienne d'isolation",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -656,6 +689,9 @@
       "id": "pierre-gardienne-amplification",
       "label": "Pierre gardienne d'amplification",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 194
@@ -688,6 +724,9 @@
       "id": "cercle-d-oghams",
       "label": "Cercle d'oghams",
       "kind": "pierre-gardienne",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 195
@@ -726,6 +765,9 @@
       "id": "grand-vortex",
       "label": "Grand Vortex",
       "kind": "vortex",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 196
@@ -744,6 +786,9 @@
       "id": "ligne-de-dhar",
       "label": "Ligne de *Dhar*",
       "kind": "ligne-de-force",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 197
@@ -758,7 +803,9 @@
           "scope": {
             "domains": [
               "sorcellerie",
-              "dhar"
+              "dhar",
+              "necromancie",
+              "demonologie"
             ],
             "chaosMagic": true
           },
@@ -775,6 +822,9 @@
       "id": "jonction-tellurique",
       "label": "Jonction tellurique",
       "kind": "nexus",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 197
@@ -799,6 +849,9 @@
       "id": "nexus-toile-geomantique",
       "label": "Nexus de la Toile Géomantique",
       "kind": "nexus",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 197
@@ -822,6 +875,9 @@
       "id": "jonction-saturee",
       "label": "Jonction saturée",
       "kind": "appui-arcanique",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -856,6 +912,9 @@
       "id": "faille-du-warp",
       "label": "Faille du Warp",
       "kind": "appui-arcanique",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -895,6 +954,9 @@
       "id": "portail-magique",
       "label": "Portail magique",
       "kind": "appui-arcanique",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -933,6 +995,9 @@
       "id": "reserve-de-dhar",
       "label": "Réserve de *Dhar*",
       "kind": "nexus",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 198
@@ -947,7 +1012,9 @@
           "scope": {
             "domains": [
               "sorcellerie",
-              "dhar"
+              "dhar",
+              "necromancie",
+              "demonologie"
             ],
             "chaosMagic": true
           },
@@ -967,6 +1034,9 @@
       "id": "tempete-de-magie",
       "label": "Tempête de Magie",
       "kind": "tempete",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 192
@@ -1020,6 +1090,9 @@
       "id": "corruption-chaotique",
       "label": "Corruption chaotique",
       "kind": "corruption",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 191
@@ -1051,6 +1124,9 @@
       "id": "corruption-necromantique",
       "label": "Corruption nécromantique",
       "kind": "corruption",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 191
@@ -1069,7 +1145,9 @@
           "dr": 1,
           "scope": {
             "domains": [
-              "dhar"
+              "dhar",
+              "necromancie",
+              "demonologie"
             ]
           },
           "source": {
@@ -1084,6 +1162,9 @@
       "id": "forge-d-henoth",
       "label": "Forge d'Henoth",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 200
@@ -1128,6 +1209,9 @@
       "id": "taverne-d-uli",
       "label": "Taverne d'Uli",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 201
@@ -1174,6 +1258,9 @@
       "id": "pierres-de-barbaneagra",
       "label": "Pierres de Barbaneagra",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 204
@@ -1203,6 +1290,9 @@
       "id": "haute-loge",
       "label": "Haute Loge",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 205
@@ -1234,6 +1324,9 @@
       "id": "caverne-de-l-attache",
       "label": "Caverne de l'Attache",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 205
@@ -1263,6 +1356,9 @@
       "id": "complexe-cairnapan",
       "label": "Complexe Cairnapan",
       "kind": "site",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 207
@@ -1287,6 +1383,315 @@
           "desc": "**Effets :** les sorciers qui manipulent le Domaine de la Vie trouvent qu'il est plus facile d'accomplir des rituels dans la région. Le NI des Rituels qui utilisent *Ghyran* est réduit de moitié, arrondi à l'inférieur."
         }
       ]
+    },
+    {
+      "id": "empreint-de-ghur",
+      "label": "Empreint de *Ghur*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 149
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "bete"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 149
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Bête dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint de *Ghur* :** cette zone est baignée par le Vent de Magie d'Ambre. Toute tentative réussie de lancement d'un sort du Domaine de la Bête dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Ghur*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-d-ulgu",
+      "label": "Empreint d'*Ulgu*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 150
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "ombres"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 150
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine des Ombres dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint d'*Ulgu* :** cette zone est baignée par le Vent de Magie gris. Toute tentative réussie de lancement d'un sort du Domaine des Ombres dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Ulgu*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-de-chamon",
+      "label": "Empreint de *Chamon*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 152
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "metal"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 152
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine du Métal dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint de *Chamon* :** cette zone est baignée par le Vent de Magie doré. Toute tentative réussie de lancement d'un sort du Domaine du Métal dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Chamon*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-d-azyr",
+      "label": "Empreint d'*Azyr*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 153
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "cieux"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 153
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine des Cieux dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint d'*Azyr* :** cette zone est baignée par le Vent de Magie bleu. Toute tentative réussie de lancement d'un sort du Domaine des Cieux dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Azyr*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-de-shyish",
+      "label": "Empreint de *Shyish*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 154
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "mort"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 154
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Mort dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint de *Shyish* :** cette zone est baignée par le Vent de Magie améthyste. Toute tentative réussie de lancement d'un sort du Domaine de la Mort dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Shyish*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-d-aqshy",
+      "label": "Empreint d'*Aqshy*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 155
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "feu"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 155
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine du Feu dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint d'*Aqshy* :** cette zone est baignée par le Vent de Magie flamboyant. Toute tentative réussie de lancement d'un sort du Domaine du Feu dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Aqshy*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-d-hysh",
+      "label": "Empreint d'*Hysh*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 156
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "lumiere"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 156
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Lumière dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint d'*Hysh* :** cette zone est baignée par le Vent de Magie blanc. Toute tentative réussie de lancement d'un sort du Domaine de la Lumière dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Hysh*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-de-ghyran",
+      "label": "Empreint de *Ghyran*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 158
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "vie"
+            ]
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 158
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Vie dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint de *Ghyran* :** cette zone est baignée par le Vent de Magie de Jade. Toute tentative réussie de lancement d'un sort du Domaine de la Vie dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Ghyran*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "empreint-de-dhar",
+      "label": "Empreint de *Dhar*",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 159
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation"
+          ],
+          "dr": 1,
+          "surReussite": true,
+          "scope": {
+            "domains": [
+              "dhar",
+              "necromancie",
+              "demonologie"
+            ],
+            "chaosMagic": true
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 159
+          },
+          "desc": "Toute tentative réussie de lancement d'un sort de Magie noire ou de Magie du Chaos dans ce lieu bénéficie de +1 DR."
+        }
+      ],
+      "desc": "**Empreint de *Dhar* :** cette zone est baignée de Magie noire. Toute tentative réussie de lancement d'un sort de Magie noire ou de Magie du Chaos dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Dhar*, il ne reçoit pas de bonus supplémentaire."
+    },
+    {
+      "id": "chateau-reiksguard",
+      "label": "Château Reiksguard",
+      "kind": "site",
+      "source": {
+        "book": "empire-en-ruine",
+        "page": 69
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation",
+            "dissipation"
+          ],
+          "dr": -3,
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 69
+          },
+          "desc": "Entre les murs du château Reiksguard, tous les Tests de **Langue (Magick)** et de **Focalisation** subissent une pénalité de –3 DR."
+        },
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": -3,
+          "scope": {
+            "domains": [
+              "sorcellerie",
+              "necromancie",
+              "demonologie"
+            ],
+            "chaosMagic": true
+          },
+          "source": {
+            "book": "empire-en-ruine",
+            "page": 69
+          },
+          "desc": "Les Tests effectués pour lancer des sorts des Domaines de la Sorcellerie, de la Nécromancie, de la Démonologie et toute forme de Magie du Chaos subissent une pénalité de –6 DR."
+        }
+      ],
+      "desc": "Entre les murs du château Reiksguard, tous les Tests de **Langue (Magick)** et de **Focalisation** subissent une pénalité de –3 DR. Les Tests effectués pour lancer des sorts des Domaines de la Sorcellerie, de la Nécromancie, de la Démonologie et toute forme de Magie du Chaos subissent une pénalité de –6 DR. Lancer un sort ici est considéré comme très maladroit politiquement."
     }
   ],
   "tables": [
