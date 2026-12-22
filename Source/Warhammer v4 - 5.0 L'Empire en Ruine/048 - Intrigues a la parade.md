@@ -1,0 +1,42 @@
+*Pages PDF 82-83*
+
+## <span id="page-81-0" data-folio="78"></span>**INTRIGUES À LA PARADE**
+
+Pendant le défilé, plusieurs parties travaillent à leurs propres buts.
+
+## **Intrigue 1 – La doublure**
+
+La doublure est là pour donner l'impression que Karl Franz est sain de corps et d'esprit, prêt pour l'alliance heureuse entre deux des plus grandes familles de l'Empire. Malheureusement pour lui, c'est la première fois qu'il se retrouve face à Emmanuelle et à Boris, qui pourraient détecter la supercherie et s'en offenser. Les Personnages pourraient découvrir qu'il ne s'agit pas du véritable Empereur, et peut-être se demander pourquoi Karl Franz est absent.
+
+## **Intrigue 2 – De l'huile sur le feu**
+
+Zuntermein voit la parade comme l'occasion idéale de semer la discorde et de rendre la guerre civile plus probable. Il est subtil, mais travaille soigneusement à augmenter l'hostilité entre les factions. Les Personnages pourraient sentir que Zuntermein manipule la situation et soupçonner ses motivations.
+
+## **Intrigue 3 – Je ne demande qu'une armée**
+
+Le colonel Sievers a été invité au défilé en tant que subordonné de confiance de l'Empereur. Il espère profiter de l'occasion pour persuader Karl Franz d'intervenir rapidement contre les orcs dans les Badlands. Mais le soldat n'est pas du tout dans son élément et il préfère largement traquer les peaux-vertes dans les montagnes que gérer les méandres politiques de la capitale. Les Personnages font la connaissance de Sievers et peuvent l'aider à parler avec « l'Empereur ».
+
+## **Intrigue 4 – La monnaie d'échange politique**
+
+La comtesse Emmanuelle von Liebwitz cherche à obtenir de nouveaux avantages politiques et à négocier du soutien pour sa revendication sur le Sudenland. Elle veut discuter avec Immanuel-Ferrand Holswig Schliestein, car elle suppose que, comme il était en faveur de l'annexion d'Ubersreik, il sera probablement un allié. Elle compte lui signaler qu'elle a compris la ruse du faux Empereur pour l'y inciter. Les Personnages pourraient aider Emmanuelle et gagner sa gratitude ou simplement en apprendre plus sur la situation dans le Sud.
+
+## **Intrigue 5 – Une farce porcine**
+
+Ce rassemblement de la crème de la classe dirigeante est l'occasion parfaite pour qu'une prêtresse de Ranald sème le chaos. Petra Schneller a peint trois grosses truies aux couleurs d'Altdorf (bleu et rouge), de Middenheim (bleu et blanc) et de Nuln (noir avec un lion jaune rudimentaire). Elle leur a fait ingérer de la bière et une dose de Délice de Ranald. Elle compte les libérer dans le pavillon au moment opportun. Les Personnages peuvent régler la pagaille et impressionner tout le monde en maîtrisant rapidement les animaux.
+
+### <span id="page-82-0" data-folio="79"></span>**LES FORMATIONS DU DÉFILÉ**
+
+Même si une grande partie de la parade militaire ne fait que servir de décor à l'intrigue et aux évènements dans le pavillon, il est important que les Personnages sachent ce qui se passe sur le terrain. En apparence, c'est une démonstration combinée des forces du Reikland, et de Middenheim, mais ces dernières avaient peu de régiments à distance de marche de la cité quand l'ordre a été transmis et elles sont extrêmement sous-représentées (ce qui est volontaire). Chaque régiment porte sa bannière et ils effectuent tous le salut militaire en direction du pavillon en passant devant.
+
+| Heure         | Évènement                                                    |
+|---------------|--------------------------------------------------------------|
+| 14h – 14h20   | Le haut commandement – Le reikmarshall Kurt Helborg mène la parade, brandissant son croc runique à la tête de la section du commandement. Il est accompagné de porte-étendards montés arborant les couleurs de l’Empereur, du Reikland, de Middenheim, du graf Todbringer, d’Altdorf, de la comtesse von Liebwitz et de Nuln, dans cet ordre. Plusieurs hérauts soufflent dans des trompettes de fanfare et marchent fièrement à leurs côtés. |
+| 14h20 – 14h40 | Ordres de chevalerie et pistolkorps – La Reiksguard passe en premier, avec le cercle intérieur à l’avant, suivi par les commandeurs et plusieurs « bannières » de chevaliers, dont les armures d’acier reluisent au soleil. Un régiment de Chevaliers Panthères suit, dont beaucoup de membres du chapitre de Middenheim. Les Chevaliers du Soleil Flamboyant ont envoyé assez de membres pour remplir leur devoir envers l’Empereur, mais pas un de plus. Trois régiments de pistoliers suivent, venant de Nuln, de Middenheim et du Reikland. Plusieurs Reiklanders tirent en l’air, effrayant les chevaux de Middenheim, mais les cavaliers les maîtrisent. Régiments de fantassins – Les Joueurs d’épée de Carroburg mènent l’infanterie, portant leur zweihänder sur leur épaule. Ils arborent à la fois leur propre bannière et le « cadeau nuptial » de Middenheim (si les Personnages l’ont remis au Prince Héritier). |
+| 14h40 – 15h30 | Garde Teutogen – Les gardes du corps personnels d’Ar-Ulric lancent des regards noirs à la foule en défilant. Ils saluent le pavillon avec le signe du loup ulricain. Joueurs d’épée de Nuln – La garde d’honneur personnelle de la Comtesse l’a accompagnée à Altdorf. Elle fait un clin d’œil aux soldats lorsqu’ils passent devant elle. Garde du Palais Impérial – Des chevaliers à pied de la Reiksguard, dont un groupe de Grands Heaumes. |
+| 15h30 – 16h10 | Régiments des provinces – Un bataillon entier des Hallebardiers d’Altdorf passe en premier, venant des baraquements d’Hammerpfad et mené par les célèbres Fils du Reik, avec à sa tête le capitaine Otto von Helstein. Plusieurs compagnies des Hallebardiers du Reikland suivent. Ceux qui les observent attentivement remarquent des absences notables, car les forces concernées sont en train d’occuper Ubersreik. Middenheim n’est représentée que par les Épées d’Ulric, qui marchent la tête haute et n’essaient pas de serrer les rangs. Artillerie – Un grand fracas de métal annonce l’arrivée du Tank à vapeur le Conquérant avec un ingénieur impérial sortant la tête par l’écoutille. La foule l’applaudit avec enthousiasme. Une batterie de Grands canons suit, tirés par des attelages de forts chevaux de trait et accompagnés par leurs artilleurs. |
+| 16h10 – 17h   | Série hétéroclite de Canons à répétition feu d’enfer, de Canons Feu d’enfer et de plusieurs autres armes expérimentales – Une petite compagnie d’ingénieurs impériaux les accompagnent et ont l’air presque aussi excentriques que leurs inventions. Un autre Tank à vapeur suit, l’Indomptable. Son système de direction a des problèmes, ce qui cause un sérieux incident (voir 16h40 en page 82). Un régiment de Cavaliers impériaux arrive au trot après le chaos causé par le Tank à vapeur. Une autre batterie de Grands canons suit et s’arrête pour que les artilleurs bien entraînés puissent rapidement dételer les armes qui sont déjà prêtes pour la démonstration d’artillerie. |
+| 17h – 17h45   | Démonstration d’artillerie – Le premier tir fait s’envoler tous les oiseaux dans un rayon de 2 milles. Régiments de fantassins – Plusieurs compagnies d’Arquebusiers d’Altdorf et du Reikland. Leurs armes sont polies jusqu’à briller de manière impressionnante. Elles sont suivies par des régiments d’Arbalétriers comptant un unique contingent de Middenheim dans une mer de livrées d’Altdorf et du Reikland. |
+| 17h45 – 18h15 | Les Lances d’Altdorf poursuivent la marche, un peu moins disciplinées que les autres soldats. Certains de leurs membres font des signes de la main à des parents et à des amis dans le public. Les Coqs de combat sont une compagnie de halflings rattachée au Piquet d’Altdorf. Ils désiraient ardemment participer à la parade. Ils se pavanent en formation dispersée, débordant de fierté. |
+| 18h15 – 18h30 | Répit – Une brève pause dans la procession pendant que les intendants préparent le « champ de bataille » de la bataille simulée. |
+| 18h30 – 19h   | Bataille simulée – Une démonstration prévue lors de laquelle les épéistes d’Altdorf et de Middenheim s’affrontent en combat d’entraînement pour montrer leurs talents de guerrier. Au début, les soldats y vont doucement, mais les choses dégénèrent plus tard. |
+| 19h – 19h20   | Parade de clôture – Les Chevaliers Griffons sont menés par le grand maître Bacham, qui a pris ombrage de leur place dans le défilé. La parade se termine par une autre compagnie de la Reiksguard, dont le dernier rang porte de nouveau les couleurs de l’Empereur. |

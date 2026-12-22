@@ -33,6 +33,8 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **PDTP** | T3 — Prétirés | `Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Pretires/` | Deux prétirés (Erina Eberhauer, Golthog) |
 | **LRC** | T4 — Le Rat Cornu | `Warhammer v4 - 4.0 Le Rat Cornu/` | Scénario (L'Ennemi Intérieur, tome 4) |
 | **LRCC** | T4 — Compagnon | `Warhammer v4 - 4.0 Le Rat Cornu Compagnon/` | Skavens (histoire, clans, arsenal, magie, bestiaire), carrière Brise-fer, Croc Jaune, Montagnes du Milieu, aventures |
+| **EER** | T5 — L'Empire en Ruine | `Warhammer v4 - 5.0 L'Empire en Ruine/` | Scénario (L'Ennemi Intérieur, tome 5) ; par passage : créatures et profils génériques, Traits, objets, runes, sorts, dirigeable, *Le Carroburg* |
+| **EERC** | T5 — Compagnon | `Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/` | Clan Jabo'fou, Ostlanders impériaux, Nordland, Changelin, aventures ; par passage : créatures, Traits, objets, sorts |
 | **ACE** | Aldorf, la Couronne de l'Empire | `Warhammer v4 - Aldorf la Couronne de l'Empire/` | Objets magiques, gangs, règles de cadre |
 | **AU1** | Aventures à Ubersreik | `Warhammer v4 - Aventures a Ubersreik/` | Contenu de cadre (peu de règles de combat) |
 | **AU2** | Aventures à Ubersreik II | `Warhammer v4 - Aventures a Ubersreik II/` | Scénario (aventures à Ubersreik), duché de Roche noire |

@@ -389,7 +389,10 @@
     "type": "books",
     "label": "Empire en Ruine – Compagnon",
     "abbr": "EERC",
+    "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon",
+    "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine Compagnon.pdf",
     "language": "VF",
+    "teneur": "mixte",
     "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
@@ -627,6 +630,8 @@
     "type": "books",
     "label": "Empire en Ruine",
     "abbr": "EER",
+    "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine",
+    "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine.pdf",
     "language": "VF",
     "teneur": "scenario",
     "folder": "Scénario"
