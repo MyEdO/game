@@ -21832,7 +21832,7 @@
     "passive": [
       {
         "op": "blessuresContreDR",
-        "max": 3
+        "plafond": 3
       }
     ],
     "recharge": {
@@ -21855,7 +21855,7 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "Parmi les nombreux artefacts qui servent aux sorciers à lier un sort à un objet, les parchemins sont les plus courants et les plus éphémères. Ils sont généralement produits pour qu'un lecteur, même s'il n'est pas sorcier, puisse lancer un sort sans avoir à passer par l'étape dangereuse de la focalisation des Vents de Magie. Des sceaux et des diagrammes contiennent l'énergie magique sur le parchemin, et pour lancer le sort il faut simplement lire les mots de commande écrits dessus.\n\nSi un Personnage trouve un parchemin, effectuez deux lancers de dés. Dans le tableau qui suit, le premier lancer détermine le Domaine auquel appartient le Sort et le second détermine son Niveau d'Incantation maximum. Le MJ doit choisir un Sort du Domaine approprié dont le NI reste inférieur ou égal, mais proche, à celui obtenu avec le lancer. Si pour n'importe quel Sort du Domaine, le NI obtenu est trop bas, choisissez celui qui a le plus petit NI.\n\nL'utilisation d'un parchemin qui produit un Sort du Domaine de la Sorcellerie est considérée comme une source d'Exposition Mineure à la Corruption. Ceux qui provoquent un Sort du Domaine de la Démonologie, de la Nécromancie ou de la Magie du Chaos équivalent à une source d'Exposition Modérée à la Corruption. Voir **WFJDR**, page 182 pour plus d'information sur la Corruption.\n\nAfin de se servir d'un parchemin, le Personnage doit lire les mots de commande. Ceux-ci sont généralement écrits en Magick, mais, si l'utilisateur ne le parle pas, il arrive qu'ils soient traduits phonétiquement dans une autre langue. Pour lancer le Sort, il doit brandir le parchemin, lire les mots de commande et réussir un Test de **Langue (Magick) Intermédiaire (+0)**.\n\nSi le parchemin n'est pas destiné aux sorciers, l'utilisateur doit réussir un Test de **Langue Difficile (−20)**, de la langue dans laquelle il est écrit, quelle qu'elle soit.\n\nCe Test est une Action. S'il est réussi, le Sort est lancé et le parchemin détruit. Si c'est un échec, rien ne se passe et un nouvel essai pourra être tenté lors des Rounds suivants.\n\nLors de ces lancements de sorts, des Incantations Imparfaites peuvent survenir, mais comme les parchemins sont créés dans des conditions optimales, les Sorts qu'ils contiennent sont toujours considérés comme étant lancés avec des Composants (**WFJDR**, page 236).",
+    "desc": "Parmi les nombreux artefacts qui servent aux sorciers à lier un sort à un objet, les parchemins sont les plus courants et les plus éphémères. Ils sont généralement produits pour qu'un lecteur, même s'il n'est pas sorcier, puisse lancer un sort sans avoir à passer par l'étape dangereuse de la focalisation des Vents de Magie. Des sceaux et des diagrammes contiennent l'énergie magique sur le parchemin, et pour lancer le sort il faut simplement lire les mots de commande écrits dessus.\n\nSi un Personnage trouve un parchemin, effectuez deux lancers de dés. Dans le tableau qui suit, le premier lancer détermine le Domaine auquel appartient le Sort et le second détermine son Niveau d'Incantation maximum. Le MJ doit choisir un Sort du Domaine approprié dont le NI reste inférieur ou égal, mais proche, à celui obtenu avec le lancer. Si pour n'importe quel Sort du Domaine, le NI obtenu est trop bas, choisissez celui qui a le plus petit NI.\n\nL'utilisation d'un parchemin qui produit un Sort du Domaine de la Sorcellerie est considérée comme une source d'Exposition Mineure à la Corruption. Ceux qui provoquent un Sort du Domaine de la Démonologie, de la Nécromancie ou de la Magie du Chaos équivalent à une source d'Exposition Modérée à la Corruption. Voir **WFJDR**, page 182 pour plus d'information sur la Corruption.\n\nAfin de se servir d'un parchemin, le Personnage doit lire les mots de commande. Ceux-ci sont généralement écrits en Magick, mais, si l'utilisateur ne le parle pas, il arrive qu'ils soient traduits phonétiquement dans une autre langue. Pour lancer le Sort, il doit brandir le parchemin, lire les mots de commande et réussir un Test de **Langue (Magick) Intermédiaire (+0)**.\n\nSi le parchemin n'est pas destiné aux sorciers, l'utilisateur doit réussir un Test de **Langue Difficile (−20)**, de la langue dans laquelle il est écrit, quelle qu'elle soit.\n\nCe Test est une Action. S'il est réussi, le Sort est lancé et le parchemin détruit. Si c'est un échec, rien ne se passe et un nouvel essai pourra être tenté lors des Rounds suivants.\n\nLors de ces lancements de sorts, des Incantations Imparfaites peuvent survenir, mais comme les parchemins sont créés dans des conditions optimales, les Sorts qu'ils contiennent sont toujours considérés comme étant lancés avec des Composants (**WFJDR**, page 236).\n\n**Écrire des parchemins**\n\nIl est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -21923,6 +21923,31 @@
     "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire.",
     "artefact": {
       "id": "parchemin"
+    },
+    "ecriture": {
+      "talent": {
+        "id": "lire-ecrire"
+      },
+      "outil": {
+        "id": "necessaire-d-ecriture"
+      },
+      "supports": [
+        {
+          "id": "parchemin"
+        },
+        {
+          "id": "velin"
+        }
+      ],
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "magie"
+        },
+        "difficulty": "intermediaire"
+      },
+      "drCible": 20,
+      "minutesParTest": 1
     }
   },
   {

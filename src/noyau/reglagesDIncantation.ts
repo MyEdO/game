@@ -85,7 +85,7 @@ export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>
   if (!pc?.result || !sort || !lanceur || castInfoIsPrayer(sort)) return undefined;
   const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime);
   if (!charge || !('ni' in issueDuJetDIncantation(sort, pc.result))) return undefined;
-  const max = Math.min(charge.op.max, lanceur.wounds.current);
+  const max = Math.min(charge.op.plafond, lanceur.wounds.current);
   return max > 0 ? { ...charge, max } : undefined;
 }
 

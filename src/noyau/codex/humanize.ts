@@ -879,7 +879,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'incomingAdvantage': return libelleDElan('subi', { n: o.amount }, cat);
     case 'multiplieLesSorts': return t(o.axe === 'portee' ? 'codex.op.multiplieLesSorts.portee' : 'codex.op.multiplieLesSorts.duree', { n: o.facteur });
     case 'imparfaiteMineureIgnoree': return t('codex.op.imparfaiteMineureIgnoree');
-    case 'blessuresContreDR': return t('codex.op.blessuresContreDR', { n: o.max });
+    case 'blessuresContreDR': return t('codex.op.blessuresContreDR', { n: o.plafond });
     case 'castingNumberMod': return t('codex.op.modificateurDeNiveauDIncantation', { mod: humanizeNiMod(o.modificateur, cat) });
     // LDB 10 l.1026 ; LDB 85 l.302
     case 'incomingSpellDRMod': return typeof o.amount === 'number' && o.amount < 0

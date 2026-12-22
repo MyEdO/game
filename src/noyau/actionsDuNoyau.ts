@@ -257,6 +257,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
   /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
+  /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
+   *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
+  ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;

@@ -775,11 +775,13 @@ export interface RebondDeChaine {
   res: CastResult & Partial<MissileResult>;
 }
 
-/** Un Sort tel qu'un lancer le joue : son entrée, et la lecture du parchemin qui le porte. */
-export type SortJoue = SpellData & Pick<SpellLike, 'lecture'>;
+/** Un Sort tel qu'un lancer le joue : son entrée, la lecture du parchemin qui le porte, et l'écrit (`inscription`, son
+ *  uid) où il s'inscrit au lieu d'être lancé. VDM 12 l.79 */
+export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & { inscription?: string };
 
-/** L'objet porté où un Sort est lu : le grimoire d'un Sort non mémorisé (LDB 47 l.21), ou un parchemin (ADE II 04 l.420). */
-export type SupportDuSort = { uid: string; grimoire: true } | LectureDeSort;
+/** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin (ADE II 04
+ *  l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
+export type SupportDuSort = { uid: string; grimoire: boolean; inscription?: true } | LectureDeSort;
 
 /**
  * LA TOUCHE d'un Projectile magique, en DONNÉE (#1508) — tout ce que l'application d'une touche de sort

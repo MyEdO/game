@@ -1226,6 +1226,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Spécialisation de Langue dans laquelle CET exemplaire est écrit ; absente : celle de sa fiche (`TrappingData.lecture`).
    *  ADE II 04 l.420 ; VDM 12 l.63-65 */
   langue?: string;
+  /** Écrit dont le Sort (`spec`) reste à lancer pour s’y inscrire : il ne se lit pas encore. VDM 12 l.79 */
+  ebauche?: true;
   label: string;
   kind: ItemKind;
   damage?: WeaponDamageSpec; // armes

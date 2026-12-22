@@ -40,6 +40,7 @@ import {
   validationsDeBatailleDeMasse,
 } from './massBattleFlow';
 import { creerActionsDesFaveurs } from './favorFlow';
+import { creerActionsDeLEcriture } from './ecritureDeParchemin';
 import { choixDeLaFinDeSeance, creerActionsDuGroupe, sortiesDuGroupe, validationsDuGroupe } from './partyFlow';
 import {
   choixDeLaCreation, creerActionsDeLaCreation, creerLaLevee, creerSuiteDesBrouillons, sortiesDeLaCreation, validationsDeLaCreation,
@@ -484,6 +485,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuRepos(get, set),
     ...creerActionsDeLEquipage(get, set),
     ...creerActionsDesTestsDeScene(get, set),
+    ...creerActionsDeLEcriture(get, set),
     ...creerActionsDuJournal(get, set),
     ...creerActionsDuReseau(get, set),
     ...creerActionsDuContenuDuProjet(get, set),

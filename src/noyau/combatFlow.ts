@@ -420,7 +420,8 @@ import { critTableSchema } from '../data/schemas/defs/criticals';
 import { critiqueDie, critiqueDoc, type JeuDeCritique } from '../data/schemas/catalogue/criticals';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { auDomaineDuLancement, canCastFromGrimoire, GRIMOIRE_NI_MODS } from '../engine/grimoire';
-import { effetsDeLaLecture, lectureDe } from '../engine/lecture';
+import { effetsDeLaLecture, lectureDe, refusDeLier } from '../engine/lecture';
+import { refusDInventaire } from './verrousDeFiche';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
 import {
@@ -6690,13 +6691,17 @@ function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): Ra
 }
 
 /** L'objet `uid` de `lanceur` où il lit `spell`, ou ce qui l'en empêche : son grimoire (`canCastFromGrimoire`,
- *  LDB 47 l.21), ou un parchemin (`lectureDe`, ADE II 04 l.420). */
+ *  LDB 47 l.21), un parchemin (`lectureDe`, ADE II 04 l.420), ou l'écrit à achever où il l'inscrit (VDM 12 l.75-79). */
 export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const item = lanceur.items?.find((i) => i.uid === uid && !i.destroyed);
   if (!item || itemCapability(item, 'isGrimoire')) {
     return item && canCastFromGrimoire(lanceur, spell, cat)
       ? { support: { uid, grimoire: true } } : { refus: { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: spell.id } } };
+  }
+  if (item.ebauche && item.spec === spell.id) {
+    const refus = refusDInventaire(s) ?? refusDeLier(lanceur, spell.id, cat);
+    return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
   }
   const lue = lectureDe(lanceur, item, spell.id, objetDuNarratif(s.campaignNarratif, cat), cat);
   return 'refus' in lue ? lue : { support: lue.lecture };
@@ -6718,7 +6723,7 @@ function poseDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData
 export function sortElu(s: JeuAvecCatalogue, active: Combatant): SortJoue | undefined {
   const cat = catalogueDu(s);
   const spell = s.battle?.selectedSpellId ? entreeDe('spells', s.battle.selectedSpellId, cat) : undefined;
-  return spell && effectiveSpellOf({ spellId: spell.id, ...poseDuSupport(s, active, spell, s.battle?.selectedSupportUid) }, cat);
+  return spell && sortAuSupport(s, active, spell, s.battle?.selectedSupportUid);
 }
 
 /** Refus de lancer `spell` de `lanceur` sur `cible` : `refusDIncanter`, puis l'objet où il le lit (`refusDuSupport`), puis la cible hors d'atteinte (`castTargetBlock`) — ou `null`. Verdict UNIQUE de `castSpell` et de l'incantation hors combat (`refusDIncantation`, `combatSlice.ts`). */
@@ -6726,9 +6731,13 @@ export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Co
   const cat = catalogueDu(s);
   return refusDIncanter(lanceur, spell, cat)
     ?? refusDuSupport(s, lanceur, spell, supportUid)
-    ?? castTargetBlock(() => s, lanceur, spell, cible)?.refus
+    ?? castTargetBlock(() => s, lanceur, sortAuSupport(s, lanceur, spell, supportUid), cible)?.refus
     ?? null;
 }
+
+/** Le Sort `spell` tel que `lanceur` le joue sur l'objet `uid` (`effectiveSpellOf`). */
+const sortAuSupport = (s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): SortJoue =>
+  effectiveSpellOf({ spellId: spell.id, ...poseDuSupport(s, lanceur, spell, uid) }, catalogueDu(s)) ?? spell;
 
 /** Ouvre la modale d'incantation (jet différé, façon attaque) : pose `pendingCast` sans lancer. */
 export function castSpell(
@@ -6751,7 +6760,7 @@ export function castSpell(
   }
   set({
     pendingCast: {
-      casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(spell),
+      casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(sortAuSupport(get(), caster, spell, supportUid)),
       result: null, ...poseDuSupport(get(), caster, spell, supportUid),
     },
   });
@@ -7424,17 +7433,23 @@ function choixDuLanceur<S extends Pick<SortJoue, 'effects'>>(spell: S, choix: Pi
   return effects === e ? spell : { ...spell, effects };
 }
 
+/** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, durée ni effet. VDM 12 l.79 */
+const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
+  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: { kind: 'self' }, target: { kind: 'self' }, duration: null,
+});
+
 /** Sort effectif d'un pendingCast : sous les choix du lanceur (`choixDuLanceur`), NI DOUBLÉ pour une lecture au grimoire
- *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`), lu sur son parchemin (ADE II 04 l.420). */
+ *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`), lu sur son parchemin (ADE II 04 l.420), sans
+ *  cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
 export function effectiveSpellOf(
   pc: Pick<PendingCast, 'spellId' | 'support'> & Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'>, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {
   const lu = entreeDe('spells', pc.spellId, cat);
   if (!lu) return lu;
-  const spell = choixDuLanceur(lu, pc);
   const { support } = pc;
-  if (support && !('grimoire' in support)) return { ...spell, lecture: support };
-  if (!support || spell.cn == null) return spell;
+  if (support && !('grimoire' in support)) return { ...choixDuLanceur(lu, pc), lecture: support };
+  const spell = support?.inscription ? sortInscrit(lu, support.uid) : choixDuLanceur(lu, pc);
+  if (!support?.grimoire || spell.cn == null) return spell;
   const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
   return { ...spell, cn: effectiveCastingNumber(spell.cn, subject, GRIMOIRE_NI_MODS) };
 }
@@ -8106,8 +8121,11 @@ export function applyCast(
   /** Contrecoup de CE lancement : les cibles de l'incantation reçoivent les `targetOps` de la ligne
    *  tirée (« vos cibles », LDB 40 l.64), sous la divinité de la Prière (`diviniteDeLaPriere`, #6733). */
   const divinite = diviniteDeLaPriere(caster, spell.id, get().catalogue);
-  const contrecoup = (severity: MiscastSeverity, opts: Parameters<typeof applyMiscast>[4] = {}): EntreeDuJournal[] =>
-    applyMiscast(get, set, caster, severity, { ...opts, targetIds: targets.map((t) => t.id), ...(divinite ? { divinite } : {}) });
+  let imparfaite = false;
+  const contrecoup = (severity: MiscastSeverity, opts: Parameters<typeof applyMiscast>[4] = {}): EntreeDuJournal[] => {
+    imparfaite = true;
+    return applyMiscast(get, set, caster, severity, { ...opts, targetIds: targets.map((t) => t.id), ...(divinite ? { divinite } : {}) });
+  };
   /** Options du contrecoup d'un SORT (composant, Sorcellerie, Domaine). */
   const optsDuSort = { componentDowngrade: componentUsed && !sorcery, sorceryCorruption: sorcery, domainId: spell.domainId?.id };
   /** Imparfaite ADDITIONNELLE due aux Influences malfaisantes / à la Sorcellerie, appliquée UNE fois après le Sort. */
@@ -8250,9 +8268,10 @@ export function applyCast(
     if (battle && ancre) bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: ancre.id, result: res, kind: 'spell', projectile: false, spell: spell.id, defense: 'aucune' });
   }
 
+  if (spell.inscription) conclureLInscription(caster, spell, spell.inscription, res.cast && !imparfaite, logLines, get().catalogue);
   // Attributs de Domaine (LDB 48 — L14) : riders post-lancement d'un Sort « issu du Domaine », celui où le lanceur
   // le lance (LRCC 23 l.105).
-  if (res.cast) {
+  else if (res.cast) {
     const sortDuDomaine = auDomaineDuLancement(caster, spell, get().catalogue);
     // Ops post-incantation au LANCEUR (Bête → Peur 1) — paramètre en données (DomainData.casterOps).
     logLines.push(...domainCasterOps(caster, sortDuDomaine, battleRng(), get().forgerUnId, get().catalogue));
@@ -8289,6 +8308,14 @@ export function applyCast(
   // battle absent, runCombatHooks('onCastResolved') est un no-op (aucune machinerie abonnée).
   emitCombatEvent('onCastResolved', { get, set, battle: battle!, self: caster, targets: res.cast && !res.dispelled ? ciblesDuLancer : undefined, sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}), rng: battleRng() } });
   finishPlayerAction(get, set, { auteur: caster.id }, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
+}
+
+/** L'écrit à achever `uid` porte le Sort lancé sans Incantation Imparfaite, ou il est détruit. VDM 12 l.79 */
+function conclureLInscription(caster: Combatant, spell: SortJoue, uid: string, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
+  const ecrit = garanti(caster.items?.find((i) => i.uid === uid), uid, 'écrit à achever');
+  if (!reussie) return retirerLesUnites(caster, { [uid]: 1 }, a, { entite: { kind: 'sort', id: spell.id } }, cat);
+  delete ecrit.ebauche;
+  a.push(entreeDeGeste({ id: caster.id, nom: nomDe(caster) }, { verbe: 'inscrire', sort: { id: spell.id }, objet: objetTenu(ecrit) }));
 }
 
 /** Le centre de la ZdE d'un sort sans placeur, relevé AVANT que son Flow ne joue : le lanceur ou la cible qui l'ancre ; un

@@ -1,6 +1,6 @@
 /**
  * Lecture d'un parchemin de sort (`TrappingData.lecture`) : le Test que le lecteur y joue et ce que son usage lui fait.
- * ADE II 04 l.418-424 ; VDM 12 l.61-69
+ * ADE II 04 l.418-424 ; VDM 12 l.61-69. Et son écriture en cours de partie (`TrappingData.ecriture`) : VDM 12 l.71-79
  */
 import type { Combatant, Difficulty, ItemInstance } from './types';
 import type { Flow } from './flowCore';
@@ -18,6 +18,8 @@ import { argumentDeLObjet } from './argumentDeLObjet';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { hasTalent } from './magic';
 import { possesses, refusNePeutTenter } from './skills';
+import { canCastFromGrimoire } from './grimoire';
+import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
 
 /** Le parchemin (`uid`) que lit un lanceur : la spécialisation de Langue de ses mots de commande et la Difficulté de leur Test. */
@@ -27,12 +29,13 @@ export interface LectureDeSort {
   difficulte: Difficulty;
 }
 
-/** La fiche de lecture de l'objet `item` et le Sort qu'il porte ; `null` s'il n'est pas un parchemin écrit. */
+/** La fiche de lecture de l'objet `item` et le Sort qu'il porte ; `null` s'il n'est pas un parchemin écrit, ou s'il reste
+ *  à achever (`ebauche`). */
 export function parcheminDe(
-  item: Pick<ItemInstance, 'trappingId' | 'spec'>, resoudre: TrappingResolver,
+  item: Pick<ItemInstance, 'trappingId' | 'spec' | 'ebauche'>, resoudre: TrappingResolver,
 ): { sort: string; lecture: NonNullable<TrappingData['lecture']> } | null {
   const lecture = ficheDObjetPorte(item, resoudre)?.lecture;
-  return lecture && item.spec !== undefined ? { sort: item.spec, lecture } : null;
+  return lecture && item.spec !== undefined && !item.ebauche ? { sort: item.spec, lecture } : null;
 }
 
 /** Un parchemin porté et le Sort qu'il porte. */
@@ -63,6 +66,34 @@ export function lectureDe(
 export function effetsDeLaLecture(item: ItemInstance, resoudre: TrappingResolver, cat: Catalogue): Flow | undefined {
   const fiche = ficheDObjetPorte(item, resoudre);
   return fiche?.lecture?.effets && avecLArgument(fiche.lecture.effets, argumentDeLObjet(item, fiche, cat));
+}
+
+/** Les Sorts que `c` peut lier à un objet : ceux qu'il connaît ou lit à son grimoire, hors des Rituels. VDM 12 l.75 ;
+ *  ADE II 04 l.400 */
+export function sortsLiables(c: Combatant, cat: Catalogue): EntreeDuDataset<'spells'>[] {
+  const connus = new Set(sortsConnus(c, cat));
+  return collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual && (connus.has(s.id) || canCastFromGrimoire(c, s, cat)));
+}
+
+/** Le refus de lier `sort` par `c` (`sortsLiables`), ou `null`. */
+export const refusDeLier = (c: Combatant, sort: string, cat: Catalogue): RaisonDuRefus | null =>
+  (sortsLiables(c, cat).some((s) => s.id === sort) ? null : { motif: 'spellUnknown', qui: nomDe(c), sort: { id: sort } });
+
+/** Ce qui s'écrit sur le support vierge `item` : l'objet du catalogue et son écriture ; `null` si rien ne s'y écrit. VDM 12 l.76 */
+export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>, cat: Catalogue): { ecrit: EntreeDuDataset<'trappings'>; ecriture: NonNullable<TrappingData['ecriture']> } | null {
+  if (!item.trappingId || item.destroyed) return null;
+  for (const ecrit of collectionDuCatalogue('trappings', cat)) {
+    if (ecrit.ecriture?.supports.some((x) => x.id === item.trappingId)) return { ecrit, ecriture: ecrit.ecriture };
+  }
+  return null;
+}
+
+/** Le refus d'écrire par `c` ce que porte `ecriture`, et, `sort` nommé, d'y lier ce Sort ; ou `null`. VDM 12 l.75-78 */
+export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+  if (!hasTalent(c, talent.id, cat)) return { motif: 'talentManquant', qui: nomDe(c), talent };
+  if (!c.items?.some((i) => i.trappingId === outil.id && !i.destroyed)) return { motif: 'outilManquant', qui: nomDe(c), objet: outil };
+  if (!possesses(c, skill, cat)) return refusNePeutTenter(c, { skill });
+  return sort === undefined ? null : refusDeLier(c, sort, cat);
 }
 
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;

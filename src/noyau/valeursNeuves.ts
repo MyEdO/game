@@ -151,7 +151,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
     case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
-    case 'blessuresContreDR': return { op: 'blessuresContreDR', max: 1 };
+    case 'blessuresContreDR': return { op: 'blessuresContreDR', plafond: 1 };
     case 'incomingSpellDRMod': return { op: 'incomingSpellDRMod', amount: -1 };
     case 'charMod': return { op: 'charMod', characteristic: 'force', mod: -10 };
     case 'ap': return { op: 'ap', amount: 1 };

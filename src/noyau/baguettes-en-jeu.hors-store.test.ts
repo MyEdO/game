@@ -27,7 +27,7 @@ const CAT = catalogueAvec({
   'spells.json': [{ ...SORT_COMMUN, id: SORT, label: 'Sort sur soi', cn: NI, range: { kind: 'self' }, target: { kind: 'self' }, effects: { kind: 'sequence', etapes: [] } } as never],
   'trappings.json': [
     objet('tellurique', { passive: [{ op: 'imparfaiteMineureIgnoree' }] }),
-    objet('interdit', { passive: [{ op: 'blessuresContreDR', max: 3 }] }),
+    objet('interdit', { passive: [{ op: 'blessuresContreDR', plafond: 3 }] }),
     objet('des-vents', { consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'effetDurable', effet: EFFET, durationRounds: { dice: { n: 1, sides: 10 } } }] } } }),
   ],
 });

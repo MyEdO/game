@@ -259,7 +259,6 @@ import {
   removeActiveEffects,
 } from '../engine/conditions';
 import { applyActiveEffect } from '../engine/effetsActifs';
-import { applyOps } from '../engine/ops';
 import { decharger } from '../engine/recharge';
 import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -458,7 +457,7 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle) ?? refusDuSupport(s, lanceur, spell, supportUid) ?? deMemoire;
   }
-  if (isMagicMissile(spell)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
+  if (isMagicMissile(spell) && !lanceur.items?.some((i) => i.uid === supportUid && i.ebauche)) return { motif: 'projectileSansCible', sort: { id: spell.id } };
   if (deMemoire) return deMemoire;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
   return cible ? refusDuLancer(s, lanceur, cible, spell, supportUid) : { motif: 'cibleAbsente', id: cibleId! };
@@ -2799,10 +2798,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const { objet, pouvoir } = garanti(blessuresContreDREnAttente(get()), pc.spellId, 'Blessures contre DR');
         if (pouvoir) decharger(objet, pouvoir, get().gameTime);
         const suite = incantationAvecDR(get(), pc, lanceur, n);
-        const lignes = applyOps(lanceur, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], {
-          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: lanceur.id, catalogue: get().catalogue,
-          ...(pouvoir ? { source: pouvoir.src } : {}), ...crochetsDeBlessure(get, set),
-        });
+        const lignes: EntreeDuJournal[] = [];
+        crochetsDeBlessure(get, set).onPerteHorsCoup(lanceur, { blessures: n, lieu: 'corps', auteur: lanceur.id, mitigation: 'sans', ...(pouvoir ? { source: { entite: pouvoir.src } } : {}) }, lignes);
         set({ ...touchActors(get()), pendingCast: { ...pc, ...suite } });
         journaliser(get, set, lignes, 'etat', { actorId: lanceur.id });
       },

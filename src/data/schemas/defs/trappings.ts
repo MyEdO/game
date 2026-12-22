@@ -38,6 +38,7 @@ import { estObjet } from '../../../lib/objet.mjs';
 import {
   effetsDArmeDe,
   flowDeConsommableSchema,
+  ecritureDeSortSchema,
   lectureDeSortSchema,
   mecaniqueDe,
   passifsDe,
@@ -197,6 +198,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   gatedByRule?: { id: string };
   specsSource?: string;
   lecture?: object;
+  ecriture?: object;
   remplace?: readonly string[];
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
@@ -334,6 +336,7 @@ const doc = document(
     specsSource: specsSourceDObjetSchema.optional(),
     /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
     lecture: lectureDeSortSchema.optional(),
+    ecriture: ecritureDeSortSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -442,6 +445,7 @@ const doc = document(
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte ; réussi, il détruit l’objet' },
+    ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
@@ -488,6 +492,8 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
           if (e.lecture && e.specsSource !== 'sorts')
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : un objet se lit quand sa spécialisation désigne un Sort (\`specsSource\` « sorts »)` });
+          if (e.ecriture && !e.lecture)
+            ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
           affinerLesQualites(e, e, ctx);
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,

@@ -27,7 +27,7 @@ import { relationSchema, tenantDeFactionSchema } from './faction';
 import { refDeLieuSchema } from './lieu';
 import { ptSchema } from '../defs-scenes/communs';
 import { declarerEnfants, defDe } from './descente';
-import { controlerSousPortee, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
+import { controlerSousPortee, listeCle, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { marquerProduit } from './interne/produits';
 import { structureDuDomaine } from './interne/domaine';
@@ -1817,7 +1817,7 @@ const DECLARATIONS_D_OPS = {
   imparfaiteMineureIgnoree: nommerChamps(z.strictObject({ op: z.literal('imparfaiteMineureIgnoree') }), { op: { label: "opération" } }),
   /** Le lanceur d'un Sort échoué perd jusqu'à `max` Blessures, une par DR ajouté à son Test (réglage d'incantation du même nom).
    *  ADE II 04 l.452 */
-  blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), max: z.number().int().min(1) }), { op: { label: "opération" }, max: { label: "Blessures au plus" } }),
+  blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), plafond: z.number().int().min(1) }), { op: { label: "opération" }, plafond: { label: "Blessures au plus" } }),
   incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   castPenalty: nommerChamps(z.strictObject({
     op: z.literal('castPenalty'),
@@ -4328,6 +4328,22 @@ export const lectureDeSortSchema = nommerChamps(z.strictObject({
   difficulte: { label: 'Difficulté du Test' },
   difficulteDesAutresLangues: { label: 'Difficulté dans une autre langue', hint: 'Quand l’exemplaire est écrit dans une autre langue' },
   effets: { label: 'Effets à l’usage réussi' },
+});
+/** VDM 12 l.75-79 */
+export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+  talent: ref('talent'),
+  outil: ref('trapping'),
+  supports: listeCle(ref('trapping'), 'id', { min: { taille: 1, message: 'l’objet s’écrit sur au moins un support' } }),
+  test: testFixeSchema,
+  ...cibleEtendueSchema.shape,
+  minutesParTest: z.number().int().positive(),
+}), 'skill', 'difficulty'), {
+  talent: { label: 'Talent requis', hint: 'Talent sans lequel personne n’écrit l’objet' },
+  outil: { label: 'Outil requis' },
+  supports: { label: 'Supports vierges', hint: 'Les objets sur lesquels l’objet s’écrit ; un exemplaire est employé' },
+  test: { label: 'Test étendu' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+  minutesParTest: { label: 'Durée de chaque Test, en minutes' },
 });
 /** La feuille `ops` de scène : les GameOp ciblées, ops du monde, de navire et attaques subies comprises. #5650 #5663 */
 export const effectOpDeSceneSchema = DE_SCENE.effectOp;

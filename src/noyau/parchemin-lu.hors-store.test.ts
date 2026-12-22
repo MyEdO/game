@@ -82,7 +82,7 @@ const expositions = () => {
 };
 
 describe('lire un parchemin', () => {
-  it('réussi, lance le Sort sans que son NI compte et détruit le parchemin (l.422)', () => {
+  it('réussi, lance le Sort sans que son NI compte et détruit le parchemin (ADE II 04 l.422)', () => {
     const p = parchemin(SORT);
     const h = lecteur(p, { magick: 10 });
     const { res, fenetre } = lire(h, p, 6);
@@ -91,13 +91,13 @@ describe('lire un parchemin', () => {
     expect(porte(h, p.uid)).toBe(false);
     expect(expositions(), 'un Sort d’Arcane commun n’expose pas').toEqual([]);
   });
-  it('raté, ne lance rien et garde le parchemin (l.422)', () => {
+  it('raté, ne lance rien et garde le parchemin (ADE II 04 l.422)', () => {
     const p = parchemin(SORT);
     const h = lecteur(p, { magick: 1 });
     expect(lire(h, p, 98).res.cast).toBe(false);
     expect(porte(h, p.uid)).toBe(true);
   });
-  it('expose à la Corruption selon le Domaine, une fois le Sort lancé seulement (l.418)', () => {
+  it('expose à la Corruption selon le Domaine, une fois le Sort lancé seulement (ADE II 04 l.418)', () => {
     const rate = parchemin(SORT_NOIR);
     lire(lecteur(rate), rate, 98);
     expect(expositions()).toEqual([]);
@@ -105,7 +105,7 @@ describe('lire un parchemin', () => {
     lire(lecteur(reussi), reussi, 6);
     expect(expositions()).toEqual(['moderee']);
   });
-  it('n’use d’aucun composant du lecteur : le Sort compte comme lancé avec (l.424)', () => {
+  it('n’use d’aucun composant du lecteur : le Sort compte comme lancé avec (ADE II 04 l.424)', () => {
     const p = parchemin(SORT);
     const h = lecteur(p);
     const composant = objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: SORT });
@@ -115,7 +115,7 @@ describe('lire un parchemin', () => {
   });
 });
 
-describe('la langue du parchemin (l.420 ; VDM l.63-65)', () => {
+describe('la langue du parchemin (ADE II 04 l.420 ; VDM 12 l.63-65)', () => {
   it('en Magick, Test Intermédiaire ; dans une autre langue, Difficile, et tout Personnage parle reikspiel', () => {
     const enMagick = parchemin(SORT);
     expect(lire(lecteur(enMagick), enMagick, 6).fenetre.ligne.difficulty).toBe('intermediaire');

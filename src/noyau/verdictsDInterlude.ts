@@ -81,8 +81,8 @@ import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
-import { canCastFromGrimoire, learnableSpells } from '../engine/grimoire';
-import { sortsConnus } from '../engine/sortsDuPnj';
+import { learnableSpells } from '../engine/grimoire';
+import { sortsLiables } from '../engine/lecture';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import type { PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
@@ -522,13 +522,11 @@ export const creeUnArtefact = (h: Combatant, c: Pick<CompositionDActivite, 'ouvr
 export const sortDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeSort | undefined =>
   (porteUnSort(entreeDe('trappings', c.ouvrage, cat)) ? c.cibles.spellId : undefined);
 
-/** Les Sorts que `h`, ou l'associé `associe`, peut lier à un ouvrage : ceux que connaît ou lit au grimoire qui tient le
- *  Savoir (Magie) de l'artefact, hors des Rituels. VDM 12 l.71-73 ; ADE II 04 l.400 */
+/** Les Sorts que `h`, ou l'associé `associe`, peut lier à un ouvrage : ceux de qui tient le Savoir (Magie) de l'artefact
+ *  (`sortsLiables`). VDM 12 l.71-73 ; ADE II 04 l.400 */
 export function sortsALier(h: Combatant, associe: Combatant | undefined, cat: Catalogue): EntreeDuDataset<'spells'>[] {
-  const savants = [h, ...(associe && associe.id !== h.id ? [associe] : [])].filter((x) => refusDuSavoir(x, cat) === null)
-    .map((x) => ({ x, connus: new Set(sortsConnus(x, cat)) }));
-  return collectionDuCatalogue('spells', cat).filter((s) => s.cn !== null && !s.isRitual
-    && savants.some(({ x, connus }) => connus.has(s.id) || canCastFromGrimoire(x, s, cat)));
+  const savants = [h, ...(associe && associe.id !== h.id ? [associe] : [])].filter((x) => refusDuSavoir(x, cat) === null);
+  return [...new Set(savants.flatMap((x) => sortsLiables(x, cat)))];
 }
 
 /** Refus du Sort que porte l'ouvrage composé `c` par `h` : à choisir quand la composition se conclut, puis hors de

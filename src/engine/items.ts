@@ -902,10 +902,11 @@ export function giveTrappingLabel(
  *  pour les objets du narratif et les objets personnalisés. SOURCE UNIQUE de l'affichage
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
  *  son champ `label` a dérivé (save ancienne, donnée fautive). */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType'>, cat: Catalogue = catalogueDuProcessus()): string {
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche'>, cat: Catalogue = catalogueDuProcessus()): string {
   if (!it.trappingId) return it.label;
   const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
-  return refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
+  const nom = refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
+  return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 
 /** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
