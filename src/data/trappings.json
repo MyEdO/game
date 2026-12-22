@@ -8039,16 +8039,13 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "langue"
+          "id": "perception"
         },
         "mod": 20
       },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "perception"
-        },
-        "mod": 20
+        "op": "narrative",
+        "text": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible."
       }
     ],
     "desc": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible. Les Tests de Perception pour chercher des détails précis, tels qu'une porte ou un compartiment secret reçoivent aussi un bonus de +20.",
@@ -8071,14 +8068,21 @@
           "page": 310,
           "note": "CRB 091 l.21"
         },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "091",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tools-and-kits",
+              "secOcc": 1,
+              "b0": 8,
+              "b1": 8,
+              "sum": "42d27b1e7cf37449"
+            }
+          ]
+        },
         "passive": [
-          {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "langue"
-            },
-            "bonus": 2
-          },
           {
             "op": "skillDRBonus",
             "skill": {

@@ -319,7 +319,6 @@ import {
   durationClockMinutes,
   castInfo,
   castingValue,
-  castingBaseValue,
   castPenaltyLine,
   castingCharKey,
   incantationArcane,
@@ -340,15 +339,12 @@ import {
   prendUnComposant,
   castInfoIsPrayer,
   incantationCritique,
-  focusDRExpectation,
-  niRestantAFocaliser,
   castLandProbability,
   malevolentInfluenceSeverity,
   malepierreItemOf,
   consumeMalepierre,
   sorceryMandatoryMiscast,
   castOvercastBudget,
-  castingNumberOf,
   focalisationAboutie,
   niSansFocalisation,
   reserveDeFocalisation,
@@ -485,7 +481,7 @@ import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantatio
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
-import { progresDeDissipation, progresDeFocalisation, progresDeRecharge } from './progresEtendu';
+import { progresDeDissipation, progresDeFocalisation, progresDeRecharge, roundsDeFocalisationAttendus } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
@@ -551,7 +547,6 @@ import {
   sortirDeLaRencontre,
   sourceDeLEtat,
   poserLEtat,
-  testStatePenaltyParts,
   armeTientUnPion,
 } from '../engine/conditions';
 import {
@@ -1025,7 +1020,7 @@ import { revealToStep } from './revealStep';
 import { ouvrirLeCritique, cloreLeCritique } from '../engine/suiviDesCritiques';
 import type { Cloture, PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
-import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
+import { zoneEnPose, zoneNonPosee, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
   campDuJet,
@@ -1967,46 +1962,21 @@ export function ligneDeDefense(
   };
 }
 
-/** Pré-jet d'INCANTATION pour le panneau de jet (même rôle que previewAttack/previewDefense) : valeur
- *  du Test = compétence nue + Avantage (LDB 46 l.123-125) / Contrecoup actif en chips = cible. La fenêtre
- *  d'incantation ne fait que poser cette ligne `pending` (pas de calcul inline). */
+/** Pré-jet d'INCANTATION (même rôle que previewAttack/previewDefense) : la ligne du jet `p` de `lanceur` sur `cible`, montée
+ *  par le monteur canonique sur le contexte que le jet lit (`jetNaturelDIncantation`). Avant le dé (`jete` faux), les Vents
+ *  Tourbillonnants n'y entrent que révélés. LDB 46 l.123-125, l.179-190 */
 export function previewCast(
-  caster: Combatant,
-  spell: SpellData,
-  opts: {
-    missile?: boolean;
-    /** Le jet est tombé : les Vents Tourbillonnants s'y lisent, révélés ou non (`ventsAnnonces`). */
-    jete?: boolean;
-    /** CONTEXTE du jet (état + cible visée) : l'aperçu annonce alors la CIBLE RÉELLE — protection de
-     *  la victime, attribut et environnement de Domaine (`castContextMods`) compris. Absent (aucune
-     *  cible désignée) : aperçu de la seule valeur du lanceur. */
-    ctx?: { s: Jeu; target: Combatant; skipWard?: boolean };
-  } | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): { label: string; base: number; target: number; mods: ModLine[] } {
+  s: Jeu, p: Pick<PendingCast, 'zone' | 'missile' | 'discreet'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, jete: boolean, cat: Catalogue,
+): Pick<RollLineParts, 'base' | 'mods' | 'difficulty' | 'target' | 'clamped'> {
   const ci = castInfo(spell);
-  const target = castingValue(caster, ci, cat);
-  const advLine = advantageModLine(caster, cat); // Tests d'Incantation
-  const penLine = castPenaltyLine(caster, ci.skill.id, ci.sort, cat); // contrecoups actifs (Imparfaite/Colère), sort ouvert
-  const windsLine = opts?.ctx ? ventsAnnonces(opts.ctx.s.battle, !!opts.jete) : null;
-  const windsMod = windsLine?.value ?? 0;
-  const isPrayer = !ci.requireNI; // la branche de résolution, pas un proxy sur `cn`
-  const ni = castingNumberOf(spell, {}, [], caster, cat);
-  const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
-  const mods: ModLine[] = [
-    // LDB 16 l.13
-    ...testStatePenaltyParts(caster, ci.skill.id, { characteristic: castingCharKey(caster, ci, cat) }, cat),
-    ...(advLine ? [advLine] : []),
-    ...(penLine ? [penLine] : []),
-    ...(ctx?.mods ?? []),
-    ...(windsLine ? [windsLine] : []),
-  ];
-  return {
-    label: isPrayer ? tr('cf.libelleDeLaPriere') : tr('cf.libelleDuSort', { ni }), // le test reste Langue (Magick) — « Projectile magique » ne change QUE Localisation/Dégâts après réussite (LDB 46 l.101)
-    base: castingBaseValue(caster, ci, cat),
-    target: target + windsMod + (ctx?.total ?? 0),
-    mods,
-  };
+  const jet = jetNaturelDIncantation(s, p, lanceur, cible, spell, cat, jete);
+  const { base, mods, difficulty, target, clamped } = rollLine({
+    actor: lanceur, test: { skill: ci.skill, characteristic: castingCharKey(lanceur, ci, cat) }, difficulty: jet.difficulty,
+    valeur: castingValue(lanceur, ci, cat),
+    dansLaValeur: [advantageModLine(lanceur, cat), castPenaltyLine(lanceur, ci.skill.id, ci.sort, cat)].filter((l): l is ModLine => l !== null),
+    surLaCible: jet.mods,
+  }, cat);
+  return { base, mods, difficulty, target, ...(clamped ? { clamped } : {}) };
 }
 
 /** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
@@ -6581,19 +6551,25 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   set({ pendingAttack: { ...pa, result: r.res, victimId: r.victim?.id, weapon: r.weapon, distanceTiles, defenseEnv: r.defenseEnv } });
 }
 
-/** Le contexte du jet naturel d'Incantation `p` de `lanceur` sur `cible` : sa Difficulté, son modificateur (`castContextMods`
- *  et Vents Tourbillonnants), et sa résolution en Projectile (`missile`). Une ZdE
+/** Le contexte du jet naturel d'Incantation `p` de `lanceur` sur `cible` : sa Difficulté, son modificateur et ses lignes
+ *  (`castContextMods` et Vents Tourbillonnants), la mer, et sa résolution en Projectile (`missile`). Une ZdE
  *  non posée n'a ni cible désignée (aucun ward individuel) ni Projectile : ses Dégâts se dérivent du même jet à la pose
- *  (`evaluateMissile`). Lu par `lancerLIncantation` et le flux `incantation` (relance, dé saisi, Résilience, +1 DR).
+ *  (`evaluateMissile`). Lu par `lancerLIncantation` et le flux `incantation` (relance, dé saisi, Résilience, +1 DR), et
+ *  avant le dé (`jete` faux : les seuls Vents révélés, `ventsAnnonces`) par l'aperçu (`previewCast`) et l'estimation de
+ *  l'IA (`buildAiInput`).
  *  LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; LDB 47 l.28 ; CRB 024 l.58-63 */
 export function jetNaturelDIncantation(
-  s: Jeu, p: PendingCast, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue,
-): { difficulty: Difficulty; ward: number; missile: boolean } {
-  const zoneNonPosee = !!p.zone && !p.zone.center;
-  const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: zoneNonPosee }, cat);
-  const missile = p.missile && !zoneNonPosee;
+  s: Jeu, p: Pick<PendingCast, 'zone' | 'missile' | 'discreet'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
+): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; missile: boolean } {
+  const sansCible = zoneNonPosee(p);
+  const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible }, cat);
+  const vents = ventsAnnonces(s.battle, jete);
+  const missile = p.missile && !sansCible;
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
-  return { difficulty: missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet), ward: ctx.total + windsMagicModOf(s.battle), missile };
+  return {
+    difficulty: missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet), sea: seaMagicContext(s), missile,
+    extraMod: ctx.total + (vents?.value ?? 0), mods: vents ? [...ctx.mods, vents] : ctx.mods,
+  };
 }
 
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
@@ -6604,10 +6580,10 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
   const target = actorIn(get(), pc.targetId);
   const spell = effectiveSpellOf(pc, get().catalogue); // NI ×2 si lecture au grimoire (LDB 47 l.21)
   if (!caster || !target || !spell) return;
-  const { difficulty, ward, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
+  const { difficulty, extraMod, sea, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
   const res = missile
-    ? resolveMagicMissile(caster, target, spell, battleRng(), ward, seaMagicContext(get()), undefined, undefined, get().catalogue)
-    : resolveCasting(caster, spell, battleRng(), difficulty, ward, seaMagicContext(get()), undefined, undefined, undefined, get().catalogue);
+    ? resolveMagicMissile(caster, target, spell, battleRng(), extraMod, sea, undefined, undefined, get().catalogue)
+    : resolveCasting(caster, spell, battleRng(), difficulty, extraMod, sea, undefined, undefined, undefined, get().catalogue);
   // Lanceur conduit par le moteur : sa Surincantation se planifie (`aiOvercastPlan`). LDB 47 l.13-17 ; LDB 41 l.21-27 ; LDB 42 l.9-13
   // Lanceur CONDUIT PAR LE MOTEUR (IA, cadence auto) : il n'a pas de modale pour trancher son
   // Incantation Critique — sa politique (`defaultCritChoice`) est son CHOIX, et elle s'ÉCRIT ici
@@ -6725,7 +6701,7 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combata
   const spell = effectiveSpellOf(pc, cat);
   if (!caster || !target || !spell) return [];
   if (!isDispellableCast(pc, spell, cat)) return [];
-  return counterspellCandidates(battle, scene, caster, pc.zone && !pc.zone.center ? caster : target, cat);
+  return counterspellCandidates(battle, scene, caster, zoneNonPosee(pc) ? caster : target, cat);
 }
 
 /** Le Test de Contre-sort de chaque contre-lanceur : Langue (Magick) sur sa Caractéristique d'incantation. LDB 46 l.156 ;
@@ -6877,7 +6853,7 @@ export function openCastOppositionStep(get: Get, set: SetFn): boolean {
   // RECONSTRUISAIT participants NEUFS : les Tests déjà opposés étaient perdus. Ici : rien n'est touché,
   // et l'application reste DIFFÉRÉE (la fenêtre due est toujours là).
   if (get().pendingCastOpposition) return true;
-  if (pc.zone && !pc.zone.center) return false;
+  if (zoneNonPosee(pc)) return false;
   const caster = actorIn(get(), pc.casterId);
   const target = actorIn(get(), pc.targetId);
   const spell = effectiveSpellOf(pc, get().catalogue);
@@ -7173,10 +7149,20 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const spells: CastableSpell[] = [];
   for (const id of sortsDisponibles(enemy, get().catalogue)) {
     const data = resolveSpell(id, get().catalogue);
-    if (!data) continue;
+    if (!data || refusDIncanter(enemy, data, get().catalogue)) continue;
     const cn = data.cn ?? 0;
     const ready = focalisationAboutie(enemy, data, get().catalogue);
-    const landProb = castLandProbability(enemy, data, undefined, undefined, undefined, get().catalogue);
+    const missile = toucheParLIncantation(data);
+    const chancesContre = (lanceur: Combatant): CastableSpell['landProb'] => {
+      const parModificateur = new Map<number, number>();
+      return (cible) => {
+        const { difficulty, extraMod, sea } = jetNaturelDIncantation(get(), cible ? { missile } : { missile, zone: { center: null } }, lanceur, cible ?? lanceur, data, get().catalogue, false);
+        const chance = parModificateur.get(extraMod) ?? castLandProbability(lanceur, data, { difficulty, extraMod, sea }, get().catalogue);
+        parModificateur.set(extraMod, chance);
+        return chance;
+      };
+    };
+    const landProb = chancesContre(enemy);
     // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' (et JAMAIS
     // 'focusable' : on ne focalise pas une invocation, on la LANCE) AVANT toute logique de zone — la machinerie
     // `castArea` = zone de DÉGÂTS (centre sur un paquet d'ennemis) ne convient pas (un summon sans ennemi dans
@@ -7184,9 +7170,10 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
-    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue) : null;
+    const rounds = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue)
+      ? roundsDeFocalisationAttendus(enemy, data, jetNaturelDeFocalisation(get(), enemy, data, get().catalogue), get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
-      : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }, data, undefined, undefined, undefined, get().catalogue) }
+      : rounds !== null ? { rounds, landProbNI0: chancesContre({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }) }
         : 'none';
     const forme = hasAllySummon || ancreDeLaZdE(data) === 'target' ? null : formeDeLaZdE(data, enemy, SANS_PALIER, sceneMetresPerTile(scene), get().catalogue);
     const shape: CastableSpell['shape'] = hasAllySummon ? 'self'
@@ -8603,7 +8590,7 @@ export function castWardLine(s: JeuAvecCatalogue, target: Combatant, spell: Spel
 }
 /**
  * Modificateurs de CONTEXTE d'un Test d'Incantation, NOMMÉS et chiffrés — SOURCE UNIQUE de la somme
- * que le jet applique et que l'aperçu annonce : l'aura anti-Sort sur la CIBLE (`castWardLine`,
+ * que le jet applique et que l'aperçu annonce, et de celle d'un Test de Focalisation, sans l'aura : l'aura anti-Sort sur la CIBLE (`castWardLine`,
  * LDB 43 l.139-145), l'attribut de Domaine (Aqshy, LDB 48 l.203) et le bonus d'ENVIRONNEMENT de
  * Domaine (Ghyran, LDB 48 l.690). Les Vents Tourbillonnants restent HORS de cette somme : leur
  * révélation (Seconde vue) décide de leur présence dans l'APERÇU, pas dans le jet.
@@ -10485,8 +10472,22 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   return [...lignes, ...payerLesActions(get, set, [String(step.meta?.lanceur), ...participantsDuJet(step)], step.meta?.source)];
 }
 
+/** Le contexte du jet naturel de Focalisation de `spell` par `lanceur`, avant le dé : la mer, les lignes annoncées et leur
+ *  somme (`castContextMods` sans cible, Vents Tourbillonnants révélés), et les Vents tus que le seul jet compte. Lu par
+ *  l'étape (`etapeDeFocalisation`) et l'estimation de l'IA (`buildAiInput`). LDB 48 l.203, l.690 ; LDB 46 l.179-190 */
+function jetNaturelDeFocalisation(
+  s: Jeu, lanceur: Combatant, spell: SpellLike, cat: Catalogue,
+): { sea: ReturnType<typeof seaMagicContext>; mods: ModLine[]; extraMod: number; ventsTus: number } {
+  const ctx = castContextMods(s, lanceur, lanceur, spell, { skipWard: true }, cat);
+  const vents = ventsAnnonces(s.battle, false);
+  return {
+    sea: seaMagicContext(s), mods: vents ? [...ctx.mods, vents] : ctx.mods, extraMod: ctx.total + (vents?.value ?? 0),
+    ventsTus: windsMagicModOf(s.battle) - (vents?.value ?? 0),
+  };
+}
+
 /** L'étape d'un Round de Test étendu de Focalisation de `spell` par `lanceur`, vers le NI du Sort sans sa réserve
- *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), les Vents Tourbillonnants, et au DR les modificateurs de
+ *  (`niSansFocalisation`) : sa valeur (`focalisationValue`), son contexte (`jetNaturelDeFocalisation`), et au DR les modificateurs de
  *  tout jet (`castTestDRModsInconditionnels`) et d'une réussite (`castTestDRModsSurReussite`). `undefined` quand
  *  la porte des jets la refuse (`monoStep`). Lue par `focaliserLeSort` après le verdict `refusDeFocalisation`, et par le tour
  *  de l'IA. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; CRB 024 l.58-63 */
@@ -10495,12 +10496,13 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const cat = s.catalogue;
   const skill = garanti(focalisationTestee(lanceur, spell), lanceur.id, 'Compétence Focalisation du lanceur');
   const ni = niSansFocalisation(spell, lanceur, cat);
-  const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
+  const { sea, mods, ventsTus } = jetNaturelDeFocalisation(s, lanceur, spell, cat);
+  const ctx = { spell, sea };
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
-  const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, false)].filter((l): l is ModLine => l !== null);
+  const contrecoups = castPenaltyLine(lanceur, 'focalisation', undefined, cat);
   return monoStep({
     id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
-    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), valeurEtrangere: true, dansLaValeur: nommees },
+    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + ventsTus, dansLaValeur: contrecoups ? [contrecoups] : [], surLaCible: mods, ...(ventsTus ? { valeurEtrangere: true as const } : {}) },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),
     extendedDrTarget: ni,

@@ -153,7 +153,7 @@ import { campOf } from '../engine/relations';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
-import { champAttendSaFenetre } from './targetingHolder';
+import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
 import { hasFreeWeaponAttack, sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
   mountMovement,
@@ -3287,7 +3287,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // l'UNIQUE sortie d'une ZdE non posée (héros comme IA), exactement la même pour tous. Seul l'éventuel
       // « clic » de pose change de SOURCE (souris du héros / décision de l'IA), comme l'auto-combat fournit
       // déjà ses jets.
-      if (pc.zone && !pc.zone.center) {
+      if (zoneNonPosee(pc)) {
         const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
         const spell = garanti(effectiveSpellOf(pc, get().catalogue), pc.spellId, 'sort');
         const castable = castAfterCrit(lance, pc.critChoice);

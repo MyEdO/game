@@ -28,7 +28,7 @@ function spellData(over: Partial<SpellData> = {}): SpellData {
 }
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? 1, focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
@@ -196,13 +196,13 @@ describe('GOLDEN parité Lot 2 — cœur discrétionnaire (enumerate → score �
   it('sort FOCALISABLE (peu fiable d’un jet) et rien de faisable → focus', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
     const h = mk('h', 'heros', { x: 5, y: 9 });
-    expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: 0.1, focusState: { rounds: 2, landProbNI0: 0.9 } })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
+    expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: { rounds: 2, landProbNI0: () => 0.9 } })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
   });
 
   it('focalisable MAIS adversaire au contact + arme de mêlée → ne focalise pas (risque d’interruption, LDB 46 l.144)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [MELEE] });
     const adj = mk('adj', 'heros', { x: 5, y: 6 });
-    expect(chooseEnemyAction(input(e, [adj], { spells: [castable({ id: 'vortex-d-ames', landProb: 0.1, focusState: { rounds: 2, landProbNI0: 0.9 } })] })).kind).not.toBe('focalisation');
+    expect(chooseEnemyAction(input(e, [adj], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: { rounds: 2, landProbNI0: () => 0.9 } })] })).kind).not.toBe('focalisation');
   });
 
   it('ZdE : ≥2 héros groupés → castArea couvrant le paquet', () => {
@@ -267,7 +267,7 @@ describe('GOLDEN — extensions op-driven (attaquer prime / pas de move parasite
   it('lanceur AU CONTACT + sort jouable à portée → LANCE (n’abandonne pas son tour pour un repli)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], movement: 4 });
     const h = mk('h', 'heros', { x: 5, y: 6 }); // au contact (d=1)
-    const a = chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'carreau', range: 4, landProb: 0.3 })] }));
+    const a = chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'carreau', range: 4, landProb: () => 0.3 })] }));
     expect(a.kind).toBe('incantation');
     expect(tidOf(a)).toBe('h');
   });

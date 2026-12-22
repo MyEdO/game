@@ -42,7 +42,7 @@ type OpsDeSort = Extract<NonNullable<SpellData['effects']>, { kind: 'effet' }>['
 const doOps = (ops: OpsDeSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
   const data = over.data ?? spellData({ id: idDeFixture('spell', over.id ?? 'sp'), missile: true, damage: 8 });
-  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? 1, focusState: over.focusState ?? 'none', active: over.active ?? false };
+  return { id: over.id ?? data.id, data, cn: over.cn ?? data.cn ?? 0, range: over.range ?? null, shape: over.shape ?? 'single', landProb: over.landProb ?? (() => 1), focusState: over.focusState ?? 'none', active: over.active ?? false };
 }
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -127,17 +127,17 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
   });
 
-  const PLAN = { rounds: 2, landProbNI0: 0.9 };
+  const PLAN = { rounds: 2, landProbNI0: () => 0.9 };
   it('sort FOCALISABLE (peu fiable d’un jet) hors contact → focus (au lieu de rater en boucle)', () => {
     const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
     const h = mk('h', 'heros', { x: 5, y: 9 });
-    expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: 0.1, focusState: PLAN })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
+    expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: PLAN })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
   });
 
   // #4821 : la Focalisation entre dans l'argmax, à sa valeur répartie sur ses Rounds (LDB 46 l.128-132).
   describe('Focalisation contre un sort mineur lançable d’un jet', () => {
-    const flechette = castable({ id: 'flechette', range: 20, landProb: 0.4, data: spellData({ id: idDeFixture('spell', 'flechette'), missile: true, damage: 3 }) });
-    const voie = castable({ id: 'boule', range: 20, landProb: 0.1, focusState: { rounds: 1, landProbNI0: 0.95 }, data: spellData({ id: idDeFixture('spell', 'boule'), missile: true, damage: 12 }) });
+    const flechette = castable({ id: 'flechette', range: 20, landProb: () => 0.4, data: spellData({ id: idDeFixture('spell', 'flechette'), missile: true, damage: 3 }) });
+    const voie = castable({ id: 'boule', range: 20, landProb: () => 0.1, focusState: { rounds: 1, landProbNI0: () => 0.95 }, data: spellData({ id: idDeFixture('spell', 'boule'), missile: true, damage: 12 }) });
     const choix = (blessures: number) => chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] }), [mk('h', 'heros', { x: 5, y: 9 }, { wounds: blessuresDeBase(20, blessures) })], { spells: [flechette, voie] }));
 
     it('cible robuste : le sort de voie se focalise', () => {
@@ -145,13 +145,13 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
     });
 
     it('Focalisation longue : le sort de voie se lance d’un jet', () => {
-      const long = castable({ ...voie, landProb: 0.4, focusState: { rounds: 6, landProbNI0: 0.95 } });
+      const long = castable({ ...voie, landProb: () => 0.4, focusState: { rounds: 6, landProbNI0: () => 0.95 } });
       expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] }), [mk('h', 'heros', { x: 5, y: 9 }, { wounds: blessuresDeBase(20) })], { spells: [flechette, long] })))
         .toEqual({ kind: 'incantation', targetId: 'h', spell: 'boule' });
     });
 
     it('un sort qui n’aboutit jamais d’un jet ne s’incante pas', () => {
-      const vain = castable({ ...voie, landProb: 0, focusState: 'none' });
+      const vain = castable({ ...voie, landProb: () => 0, focusState: 'none' });
       expect(chooseEnemyAction(input(mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] }), [mk('h', 'heros', { x: 5, y: 9 })], { spells: [vain] })).kind).not.toBe('incantation');
     });
 
