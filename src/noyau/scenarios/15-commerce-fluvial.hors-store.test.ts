@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { acheterAuMarche } from '../cargaison.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { catalogueDuBanc, capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { jetDe } from '../../engine/journal.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
@@ -23,6 +23,7 @@ import { carrierFreeEnc } from '../../engine/cargo';
 import { REIK_INDEX } from '../../scenes/test-scenarios/_reik-index';
 import type { VoyageCadence } from '../voyageCadence';
 import { positionDuGroupe } from '../compagnies';
+import { capterLeJournal } from '../../hote/journal.testkit';
 
 const CAT = catalogueDuBanc();
 

@@ -92,10 +92,12 @@ import { choixDeLaSpec, choixDeLaFeuilleDId, creatureSemee, findCreatureById, se
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs';
 import { optionalEntrySchema } from '../../data/schemas/defs/creatures';
 import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
+import { ajoutDEmpriseSchema } from '../../data/schemas/grammaire/bati';
 import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditionSchema } from '../../data/schemas/defs-scenes/scene';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { nommerChamps } from '../../data/schemas/grammaire/meta';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -302,6 +304,28 @@ describe('la valeur neuve d’un nœud', () => {
     expect(valeurNeuveDe(schema)).toEqual({ n: 0, borne: 3, t: '', b: false, l: [], e: 'a' });
     expect(valeurNeuveDe(flowTestSchema), 'un Test n’exige aucun champ').toEqual({});
     expect(valeurNeuveDe(refOuSpec('skill'))).toEqual({ id: choixDeLaFeuilleDId({ type: 'skill' })[0].id });
+  });
+
+  it('d’un nombre à borne exclue, un nombre que ses bornes admettent', () => {
+    const noeuds = [
+      z.number().positive(), z.number().gt(0).lte(0.5), z.number().gt(0).lt(1), z.number().min(-0.5).lt(0), z.number().negative(),
+      z.number().int().positive(), z.number().int().gt(3), z.number().int().negative(),
+    ];
+    for (const noeud of noeuds) expect(noeud.safeParse(valeurNeuveDe(noeud)).success).toBe(true);
+    expect(noeuds.map((n) => valeurNeuveDe(n))).toEqual([1, 0.25, 0.5, -0.25, -1, 1, 4, -1]);
+  });
+
+  it('d’un champ exigé dont la méta déclare une valeur de départ, celle-ci ; absent, il reste refusé', () => {
+    const schema = nommerChamps(z.strictObject({ w: z.number().positive(), o: z.number().optional() }), { w: { label: 'largeur', neuve: 1.41 }, o: { label: 'autre', neuve: 2 } });
+    expect(valeurNeuveDe(schema)).toEqual({ w: 1.41 });
+    expect(valeurNeuveDe(schema.optional())).toEqual({ w: 1.41 });
+    expect(schema.safeParse({}).success).toBe(false);
+  });
+
+  it('de chaque variante d’ajout d’une emprise, un ajout que son schéma admet', () => {
+    const variantes = variantesAChoisir(ajoutDEmpriseSchema, undefined, CAT)!;
+    expect(variantes.length).toBeGreaterThan(0);
+    for (const v of variantes) expect(parserSousCatalogue(ajoutDEmpriseSchema, v.valeur, CAT).error?.issues, v.cle).toBeUndefined();
   });
 });
 
@@ -857,6 +881,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
   objets: [objetDeCampagne({}, CAT)],
   ambitions: [{ id: 'vengeance', titre: 'Se venger.', desc: 'Le récit.', etapes: [{ id: 'premier', desc: 'Le premier.', quand: { kind: 'flag', expr: 'premier' } }] }],
+  clotures: [{ id: 'fin', when: { kind: 'flag', expr: 'fini' }, titre: 'Fin' }],
   ecart: [{ entree: 'EDO-01#x', motif: 'm' }],
   narratif: [NARRATIF_VIDE],
 };
@@ -1130,13 +1155,14 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
       .toEqual([{ sorte: 'indices', id: 'ind-lettre' }, { sorte: 'ecart', id: 'EDO-01#x' }]);
   });
 
-  it('chaque entrée offre les champs de son schéma hors de son identifiant ; un indice, ses stades par rang ; un écart, son motif ; le narratif, son ouverture et sa clôture', () => {
+  it('chaque entrée offre les champs de son schéma hors de son identifiant ; un indice, ses stades par rang ; un écart, son motif ; une fin, sa condition, sa tenue et ses titres ; le narratif, son ouverture', () => {
     expect(cles(formulaireDe('affaires', NARRATIF.affaires[0], cadre))).toEqual(['titre', 'desc']);
     expect(cles(formulaireDe('documents', NARRATIF.documents[0], cadre))).toEqual(['titre', 'prose', 'source']);
     expect(cles(formulaireDe('indices', lettre, cadre))).toEqual(['affaireId', 'kind', 'titre', 'refs', 'ambitionId', 'couvre', 'stades']);
     expect(cles(formulaireDe('etats', NARRATIF.etats[0], cadre))).toEqual(['label', 'source', 'maison', 'forme']);
     expect(cles(formulaireDe('ecart', NARRATIF.ecartes![0], cadre))).toEqual(['motif']);
-    expect(cles(formulaireDe('narratif', NARRATIF, cadre))).toEqual(['ouverture', 'cloture']);
+    expect(cles(formulaireDe('clotures', { id: 'fin', when: { kind: 'always' }, titre: 'Fin' }, cadre))).toEqual(['when', 'pendantJours', 'titre', 'sousTitre']);
+    expect(cles(formulaireDe('narratif', NARRATIF, cadre))).toEqual(['ouverture']);
     expect([['stades', 1, 'prose'], ['stades', 1, 'documentId'], ['stades', 1, 'id'], ['stades']].map((c) => avecLaValeurDuPorteur('indices', lettre, c as Segment[], c[2] === 'documentId' ? 'doc-affiche' : 'z', cadre).ok))
       .toEqual([true, true, false, false]);
   });
@@ -1224,8 +1250,7 @@ describe('une sous-référence se choisit parmi les sous-entrées de l’entrée
   const avecEffet = (effet: object): Declencheur => ({ ...declencheur(), flow: { kind: 'effet', effet } }) as Declencheur;
 
   it('la valeur comparée de la clôture, la valeur posée d’un effet et la valeur d’une condition de déclencheur : les valeurs déclarées de l’état désigné', () => {
-    const narratif = { ...NARRATIF, cloture: { when: { kind: 'etat', etat: 'humeur' }, titre: '' } } as typeof NARRATIF;
-    expect(choixDuChamp('narratif', narratif, ['cloture', 'when', 'value'], CADRE)).toEqual(VALEURS);
+    expect(choixDuChamp('clotures', { id: 'fin', when: { kind: 'etat', etat: 'humeur' }, titre: '' }, ['when', 'value'], CADRE)).toEqual(VALEURS);
     expect(choixDuChamp('declencheur', avecEffet({ type: 'poserEtat', etat: 'humeur', valeur: 'calme' }), ['flow', 'effet', 'valeur'], CADRE)).toEqual(VALEURS);
     expect(choixDuChamp('declencheur', declencheur({ kind: 'etat', etat: 'humeur' } as Condition), ['when', 'value'], CADRE)).toEqual(VALEURS);
   });

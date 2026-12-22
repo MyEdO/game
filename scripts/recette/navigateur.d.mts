@@ -1,0 +1,28 @@
+// Types du navigateur épinglé : mêmes signatures que navigateur.mjs.
+import type { Browser, LaunchOptions, Page } from 'playwright';
+
+export const EPINGLE: Readonly<{ playwright: string; chrome: string }>;
+
+export function refusDuNavigateur(navigateur: string, plateforme: { plateforme: string; architecture: string }): string | null;
+
+export function lancerLeNavigateurEpingle(options?: LaunchOptions): Promise<Browser>;
+
+export function lancerSousLesPolices(options?: LaunchOptions): Promise<Browser>;
+
+export function pageServie(
+  navigateur: Browser,
+  options: {
+    sortie?: string;
+    origine: string;
+    erreurs: string[];
+    echecs?: string[];
+    chemin?: string;
+    densite?: number;
+    reponses?: Record<string, string>;
+  },
+  vue: [number, number],
+  entrees: Record<string, string>,
+  attendre: string,
+): Promise<Page>;
+
+export function polices(p: Page): Promise<void>;

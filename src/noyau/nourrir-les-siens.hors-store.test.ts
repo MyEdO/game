@@ -19,7 +19,6 @@ import { itemFromTrappingById } from '../engine/items';
 import { projeterLesEtats } from '../engine/conditions';
 import { feedFromMeal, rationCount } from '../engine/provisions';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { texteDe } from '../engine/journal.testkit';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition, avecLaReserve, avecLaRouteFinie } from './compagnies';
@@ -108,10 +107,12 @@ function banc(voyageurs: Voyageur[], { coeur = '4e', ou = { route: 'sentier' }, 
 function journee(voyageurs: Voyageur[], options: Journee = {}) {
   const b = banc(voyageurs, options);
   const differes: DeferredUpkeepTest[] = [];
-  const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: (x) => differes.push(x), onContagion: () => {} }).map(({ entree }) => texteDe(entree)).filter((l) => l.includes('sans entamer'));
+  const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: (x) => differes.push(x), onContagion: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
   const { party } = b.getState();
   return { rations: party.map((h) => rationCount(h)), faim: party.filter((h) => (h.hunger?.days ?? 0) > 0).map((h) => h.id), dit };
 }
+/** L'entrée du bilan où `porteur` nourrit `siens`. */
+const repas = (porteur: string, nourri: boolean, ...siens: string[]) => ({ sorte: 'repasDuTalent', porteur, nourri, siens });
 const chasseur = (over: Partial<Voyageur> = {}): Voyageur => ({ id: 'Hans', talent: CHASSEUR, outil: ARC, rations: 2, ...over });
 const pecheur = (over: Partial<Voyageur> = {}): Voyageur => ({ id: 'Greta', talent: PECHEUR, outil: CANNE, rations: 2, ...over });
 const bouche = (id: string, rations: number): Voyageur => ({ id, rations });
@@ -119,7 +120,7 @@ const bouche = (id: string, rations: number): Voyageur => ({ id, rations });
 describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
   it('en route dans son terrain, le chasseur et un compagnon par niveau mangent, rations intactes ; le bilan le dit', () => {
     const niveau1 = journee([chasseur(), bouche('Bert', 2), bouche('Carl', 3)]);
-    expect(niveau1).toEqual({ rations: [2, 2, 2], faim: [], dit: ['Hans trouve de quoi manger, et nourrit Bert, sans entamer les rations'] });
+    expect(niveau1).toEqual({ rations: [2, 2, 2], faim: [], dit: [repas('Hans', true, 'Bert')] });
     expect(journee([chasseur({ niveau: 2 }), bouche('Bert', 2), bouche('Carl', 3)]).rations).toEqual([2, 2, 3]);
   });
 
@@ -166,12 +167,12 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
   it('deux porteurs se nourrissent chacun et ajoutent leurs places', () => {
     const bouches = [bouche('Bert', 1), bouche('Carl', 1), bouche('Dora', 1)];
     const { rations, dit } = journee([chasseur(), chasseur({ id: 'Ilse' }), ...bouches]);
-    expect([rations, dit]).toEqual([[2, 2, 1, 1, 0], ['Hans trouve de quoi manger, et nourrit Bert, sans entamer les rations', 'Ilse trouve de quoi manger, et nourrit Carl, sans entamer les rations']]);
+    expect([rations, dit]).toEqual([[2, 2, 1, 1, 0], [repas('Hans', true, 'Bert'), repas('Ilse', true, 'Carl')]]);
   });
 
   it('le bilan nomme le porteur seul, ou les siens seuls quand il a déjà mangé', () => {
-    expect(journee([chasseur()]).dit).toEqual(['Hans trouve de quoi manger, sans entamer les rations']);
-    expect(journee([chasseur(), bouche('Bert', 1)], { changer: ([hans]) => { feedFromMeal(hans); } }).dit).toEqual(['Hans nourrit Bert, sans entamer les rations']);
+    expect(journee([chasseur()]).dit).toEqual([repas('Hans', true)]);
+    expect(journee([chasseur(), bouche('Bert', 1)], { changer: ([hans]) => { feedFromMeal(hans); } }).dit).toEqual([repas('Hans', false, 'Bert')]);
   });
 
   it('au groupe dont les vivres sont assurés, le porteur nourrit un réserviste non logé de sa compagnie (Lustria 88 l.68)', () => {
@@ -179,10 +180,10 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
       greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }];
     } });
     b.setState((s) => ({ compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, () => [{ heros: voyageur(bouche('Rolf', 1), '4e'), lieu: null }]) }));
-    const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => texteDe(entree)).filter((l) => l.includes('sans entamer'));
+    const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
     const { party, compagnies } = b.getState();
     expect([...party, ...compagnies.flatMap((c) => c.reserve.map(({ heros }) => heros))].map((h) => [h.id, rationCount(h), h.hunger?.days ?? 0])).toEqual([['Greta', 0, 0], ['Bert', 0, 0], ['Rolf', 1, 0]]);
-    expect(dit).toEqual(['Greta nourrit Rolf, sans entamer les rations']);
+    expect(dit).toEqual([repas('Greta', false, 'Rolf')]);
   });
 
   it('qui a déjà mangé ne prend aucune place', () => {

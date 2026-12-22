@@ -32,9 +32,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { depotEnVue } from './interludeEnVue';
 import { createHero } from '../engine/character';
 import { fromBrass } from '../engine/money';
-import { applyShipManeuver, rollShipManeuver } from './shipManeuver';
 import { psychologiesEclipsees, type PsychAffliction } from '../engine/psychology';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDIndividu } from './monde/sceneNpc';
 import { applyZoneCrossings } from './combatPlacement';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
@@ -208,7 +206,7 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
   function attenteDeLaDefense(enVue: boolean): { attente: string | null; nom: string } {
     const s = siege();
     s.banc.getState().fenetreValider('debutDuRound');
-    draineEtLit(s.banc.getState);
+    draineCascade(s.banc.getState);
     const etat = s.banc.getState() as unknown as Jeu;
     const b = etat.battle!;
     const armes = b.combatants.filter((c) => c.kind === 'ennemi' && !isStructure(c) && c.weapons.some((w) => w.type === 'melee'));
@@ -233,35 +231,6 @@ describe('fenetreDAttaque.attente — l’attente de la Défense nomme sa cible 
   it('en vue : son nom', () => {
     const { attente, nom } = attenteDeLaDefense(true);
     expect(attente).toBe(t('defense.awaiting', { cible: nom }));
-  });
-});
-
-describe('ManeuverResult.helmsman — l’échec de manœuvre d’un navire ennemi (l’IA navale, `maneuverShip`)', () => {
-  /** Le journal d’une barre qu’un navire ennemi, mis à l’eau à la case de `c` et imposé à sa propre barre, ne peut pas tenir. */
-  function journalDeLaBarre(c: Combatant, banc: ReturnType<typeof siege>['banc']): { lignes: string[]; navire: Combatant } {
-    const navire = combattantDeTest({ id: 'navire', label: 'Barge', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', pos: { ...c.pos! }, conditions: [], weapons: [] });
-    const b = banc.getState().battle!;
-    banc.setState({ battle: { ...b, combatants: [...b.combatants, navire] } });
-    expect(combattantEnVue(banc.getState() as unknown as Jeu, navire), 'le navire garde la vue de sa case').toBe(combattantEnVue(banc.getState() as unknown as Jeu, c));
-    const avant = banc.getState().journal.length;
-    applyShipManeuver(banc.getState, banc.setState, navire.id, rollShipManeuver(banc.getState, navire.id, navire.id)!, 2);
-    return { lignes: banc.getState().journal.slice(avant).map((e) => texteOuNomDe(e)), navire };
-  }
-  const tete = (nom: string) => t('shipManv.failLine', { helmsman: nom, ship: nom, dr: 0 }).split(' (DR')[0];
-
-  it('hors de vue : le barreur et le navire se disent « Inconnu »', () => {
-    const { banc, cache } = siege();
-    const { lignes, navire } = journalDeLaBarre(cache, banc);
-    expect(lignes.some((l) => l.startsWith(tete(INCONNU))), lignes.join('\n')).toBe(true);
-    expect(lignes.some((l) => l.includes(navire.label)), lignes.join('\n')).toBe(false);
-  });
-
-  it('en vue : leur nom', () => {
-    const { banc } = siege();
-    const etat = banc.getState() as unknown as Jeu;
-    const vu = etat.battle!.combatants.find((c) => c.kind === 'heros' && c.pos)!;
-    const { lignes, navire } = journalDeLaBarre(vu, banc);
-    expect(lignes.some((l) => l.startsWith(tete(navire.label))), lignes.join('\n')).toBe(true);
   });
 });
 

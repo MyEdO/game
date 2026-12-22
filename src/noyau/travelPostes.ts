@@ -18,9 +18,21 @@
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import {
-  travelActivitySpec, aggregateActivityOutcomes, activityById, activitiesFor, competencesAPratiquer,
-  defaultTravelRole, posteEpingle, refusCandidatActivite, stageAssignmentFromRoles, viseUnGibier, voiesDuGibier,
-  type ActivityDef, type StagePosting, type TravelActivityResult,
+  travelActivitySpec,
+  aggregateActivityOutcomes,
+  activityById,
+  activitiesFor,
+  competencesAPratiquer,
+  defaultTravelRole,
+  posteEpingle,
+  refusCandidatActivite,
+  stageAssignmentFromRoles,
+  viseUnGibier,
+  voiesDuGibier,
+  type ActivityDef,
+  type StagePosting,
+  type TravelActivityResult,
+  type StageOutcome,
 } from '../engine/activities';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -42,6 +54,7 @@ import {
   entreeDeGeste,
   entreeDeRefus,
   type RaisonDuRefus,
+  entreeDeSansObjet,
 } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { drDeReussiteDuTest } from './rollFlowSpecs';
@@ -58,6 +71,7 @@ import { weatherTestMods } from '../engine/weatherTestMod';
 import { partyHasTent, exposureFirstFailChars } from '../engine/exposure';
 import { donnerLesRations, estNourriParLeFourrage, joursDeVivres, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
+import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { SourceDuFait } from '../engine/journal';
 import { deferredUpkeepSteps } from './restFlow';
@@ -95,6 +109,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { ouSeTient, profilDeVoyageDeLaRoute, type OuSurLaCarte } from './worldMap';
+import { generateTradeRumour } from './landMarketFlow';
 import { etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 
@@ -222,7 +237,7 @@ function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, gibier:
 
 /**
  * Ouvre l'Étape de rang `index` (EDOC 8) du trajet des `voyageurs` : pose l'Étape en cours (`StageContext`), que sa fin
- * lit avec ou sans poste (EDOC 08 l.90), puis construit la bande des postes (`bandeDePostes`), chaque
+ * lit avec ou sans poste (EDOC 08 l.90), clôt l'Étape de repos de la précédente (`etapeDeRepos`), puis construit la bande des postes (`bandeDePostes`), chaque
  * héros à son `posteDuMoment`, et le pas d'agrégation
  * `etapeBilan` (fourrage cumulé, camp, cartes, Rencontre) ; aucun pas sans poste. Sa fin vient à l'ouverture de la
  * suivante ou à l'arrivée. Ne consomme AUCUN RNG.
@@ -231,7 +246,10 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   const { catalogue: cat } = get();
   const plan = trajetDEtape(get(), voyageurs);
   if (!plan) return [];
-  const livingIds = voyageursEnRoute(get(), voyageurs).map((h) => h.id);
+  const enRoute = voyageursEnRoute(get(), voyageurs);
+  // EDOC 08 l.176
+  for (const h of enRoute) cloreLEtapeDeRepos(h, dayIndex(get().gameTime) - 1);
+  const livingIds = enRoute.map((h) => h.id);
   const stage: StageContext = { index, weather, season, livingIds, results: [], relevesDuCamp: [], ravitailles: {} };
   ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage }));
   const { postes: tenus } = plan;
@@ -436,9 +454,22 @@ function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: read
 
 // ── APPLIERS des étapes de l'Étape (purpose `travelDay`) : conséquence RAW par `kind`, moteur PUR ──
 
+/** Ce qu'une issue d'Étape individuelle donne à son titulaire `hero`, des `voyageurs` : son Étape de repos
+ *  (`etapeDeRepos`), ou la rumeur qui circule, gardée par sa compagnie (`generateTradeRumour`). EDOC 08 l.153, l.176 */
+function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, issue: StageOutcome | undefined): Applique {
+  if (issue === 'countsAsRest') {
+    hero.etapeDeRepos = { du: dayIndex(get().gameTime) };
+    return [entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'seMenager' })];
+  }
+  if (issue !== 'gatherInfo') return [];
+  return generateTradeRumour(get, set, { auteur: hero, porteur: voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie }, null, battleRng());
+}
+
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
- *  contexte d'Étape (l'agrégation `etapeBilan` la relira). Partagé par le pas d'affichage
- *  (`etapePoste`, sans Test) et le pas BATCH (`etapePosteEnBande`, avec Test). */
+ *  contexte d'Étape (l'agrégation `etapeBilan` la relira), puis ce qu'elle donne à son titulaire
+ *  (`donnerLIssueIndividuelle`) ; sans effet pour qui a souffert d'un État Exténué pendant l'Étape, si l'Activité s'y
+ *  ferme (`unavailableIfExtenue`). Partagé par le pas d'affichage (`etapePoste`, sans Test) et le pas BATCH
+ *  (`etapePosteEnBande`, avec Test). EDOC 08 l.176 */
 function applyPoste(
   get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, def: ActivityDef, posting: StagePosting,
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
@@ -448,7 +479,11 @@ function applyPoste(
     freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, get().catalogue), stages: plan ? etapesDuPlan(plan) : undefined,
   }, get().catalogue);
   if (!spec) return [];
+  if (def.unavailableIfExtenue && plan?.stage && aSouffertDExtenue(hero, plan.stage)) {
+    return [entreeDeSansObjet(nomDe(hero), { motif: 'extenuePendantLEtape', activite: dataLabel(def.label) })];
+  }
   const { result, applique } = appliquerIssueActivite(get, hero, def, spec, roll);
+  if (result.success) applique.push(...donnerLIssueIndividuelle(get, set, voyageurs, hero, result.stageOutcome));
   const stage = trajetDEtape(get(), voyageurs)?.stage;
   if (stage) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, results: [...stage.results, { ...result, ...(posting.gibier === undefined ? {} : { gibier: posting.gibier }) }] } }));
   return applique;

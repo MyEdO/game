@@ -1,0 +1,56 @@
+/* La planche de l'immersion (`../immersion.ts`) : la vue 3D plein écran, la liste des vues en surimpression. */
+body:has(> #immersion) { margin: 0; background: var(--chene-nuit); color: var(--ivoire); overflow: hidden; }
+#immersion { position: fixed; inset: 0; }
+#immersion canvas { display: block; }
+.vues-de-l-immersion { position: absolute; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.scenarios-de-l-immersion { padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; }
+.rue-de-la-ville { position: absolute; inset: 0; overflow: hidden; }
+.commandes-de-ville {
+  position: absolute; top: 16px; right: 16px; z-index: 3;
+  display: flex; align-items: stretch; gap: 6px; max-width: calc(100% - 32px);
+}
+.commandes-de-ville select {
+  min-width: 0; width: min(33vw, 270px); padding: 4px 8px; text-overflow: ellipsis;
+  font: 16px "Fell", serif; background: var(--chene-nuit); color: var(--ivoire);
+  border: 1px solid var(--or-moyen); border-radius: 3px; cursor: pointer;
+}
+.commandes-de-ville select:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.commandes-de-ville .plaque { flex-shrink: 0; }
+@media (min-width: 641px) {
+  .vue-de-la-visite .commandes-de-ville { max-width: calc(100% - 210px); }
+}
+.commandes-de-ville [data-horloge] { font-variant-numeric: tabular-nums; }
+.climat-de-ville {
+  position: absolute; top: calc(100% + 8px); right: 0; width: min(282px, calc(100vw - 16px));
+  box-sizing: border-box; padding: 12px 14px; max-height: calc(100dvh - 110px); overflow: auto;
+  background: var(--chene-nuit); color: var(--ivoire); border: 1px solid var(--or-moyen); border-radius: 4px;
+  box-shadow: 0 6px 22px #0007; font: 16px/1.3 "Alegreya Sans", sans-serif; color-scheme: dark;
+}
+.climat-de-ville:not([hidden]) { display: grid; gap: 12px; }
+.climat-de-ville > :is(header, label) { display: flex; align-items: center; gap: 8px; }
+.climat-de-ville > header { justify-content: space-between; color: var(--or); font: 18px "Fell", serif; }
+.climat-de-ville input { accent-color: var(--or); margin: 0; }
+.climat-de-ville input[type="time"], .commandes-de-ville .climat-de-ville select {
+  width: auto; margin-left: auto; color: var(--ivoire); border: 1px solid var(--or-moyen);
+  background: #0003; border-radius: 3px; font: inherit; padding: 4px 7px;
+}
+.climat-de-ville select option { background: var(--chene-nuit); }
+.climat-de-ville input[type="range"] { width: 100%; }
+.etat-de-ville {
+  position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); z-index: 3;
+  padding: 8px 14px; background: var(--chene-nuit); width: max-content; max-width: 90%; text-align: center;
+}
+.etat-de-ville .glose { color: var(--ivoire); }
+.sans-commandes > .commandes-de-ville,
+.sans-commandes > .rue-de-la-ville > :not(canvas) { display: none; }
+@media (max-width: 640px) {
+  .commandes-de-ville { top: 8px; right: 8px; max-width: calc(100% - 16px); gap: 4px; }
+  .commandes-de-ville > select { width: min(48vw, 220px); font-size: 15px; }
+  .commandes-de-ville .plaque > div { padding-inline: 5px; }
+}
+@media (max-width: 425px) {
+  .commandes-de-ville { flex-wrap: wrap; justify-content: flex-end; }
+  .commandes-de-ville > select { flex-basis: 100%; }
+}
+.erreur-de-planche { margin: 5vh auto; width: min(90%, 54rem); max-height: 85vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.erreur-de-planche a { display: block; margin-top: 1em; color: var(--or); }

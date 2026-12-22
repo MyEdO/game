@@ -4138,7 +4138,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "course"
         }
       }
     ]
@@ -4310,7 +4311,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "accessible"
+          "difficulty": "accessible",
+          "contexte": "saut"
         }
       },
       {
@@ -4325,7 +4327,8 @@
           "skill": {
             "id": "athletisme"
           },
-          "difficulty": "intermediaire"
+          "difficulty": "intermediaire",
+          "contexte": "saut"
         }
       }
     ]

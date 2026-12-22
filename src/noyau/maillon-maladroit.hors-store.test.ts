@@ -14,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +66,7 @@ describe('le maillon maladroit d’un PNJ qui balaie (#5590)', () => {
     expect(auCurseur(), 'la défense au curseur est celle du maillon').toEqual(['defense', h2.id]);
     get().jetLancer('defense');
     get().jetValider('defense');
-    const journal = get().battle!.log.map((l) => texteDe(l.entree));
+    const journal = get().battle!.log.map((l) => texteRedige(l.entree));
     expect(journal.filter((l) => l.startsWith('Loup — Maladresse')), journal.join(' | ')).toHaveLength(1);
     draineCascade(get);
     expect([get().pendingDefense, get().pendingCascade, get().suspendedCascades], 'la séquence est allée au bout').toEqual([null, null, []]);

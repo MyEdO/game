@@ -10,14 +10,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { t } from '../i18n';
 import { fenetreDuSoin } from './soin';
 import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { draineCascade } from './cascade.testkit';
 import { poserInconscientDeSaignement, stacks } from '../engine/conditions';
 import { dayIndex } from '../engine/clock';
-import { texteDe } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
+import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -88,7 +87,7 @@ describe('le repos sur une scène générée récupère, ou dit pourquoi', () =>
     surLArene([heros('a', { traumas: [fracture] as Combatant['traumas'], criticalWounds: 1 })], { maison: true });
     dormir();
     expect(g().party[0].criticalWounds).toBe(0);
-    expect(g().journal.map((e) => texteDe(e)).some((l) => l === t('tra.fractureHealed', { name: 'a', label: fracture.label }) || l === t('tra.fractureSequela', { name: 'a', label: fracture.label }))).toBe(true);
+    expect(faitsDe(g().journal)).toContainEqual({ genre: 'sequelle', cible: 'a', camp: 'groupe', fiches: [{ marque: fracture.label }], localisation: 'brasD', valeur: -1 });
   });
 });
 

@@ -3463,5 +3463,95 @@
     "seulement": [
       "ogre"
     ]
+  },
+  {
+    "id": "enseigne-animee",
+    "type": "creatureTemplates",
+    "label": "Enseigne animée",
+    "desc": "Les créatures pourraient conserver la même taille que la peinture ou la sculpture d'origine ou elles pourraient grandir (ou rétrécir, selon les cas) jusqu'à atteindre leur taille naturelle. Leur profil est le même que celui de la créature d'origine, avec les modifications suivantes : **Caractéristiques :** Intelligence, Force Mentale et Sociabilité sont toutes de 0.\n\n**Traits :** ajoutez Corruption (Mineure), Fabriqué, Immunité (Critiques), Immunité Psychologique, Instable. Les statues animées ajoutent Armure 3 (si elles sont en métal) ou Armure 4 (si elles sont en pierre).",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 23
+    },
+    "caracteristiques": {},
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      }
+    ],
+    "exclusif": "signe-des-temps"
+  },
+  {
+    "id": "statue-animee-en-metal",
+    "type": "creatureTemplates",
+    "label": "Statue animée en métal",
+    "desc": "Les créatures pourraient conserver la même taille que la peinture ou la sculpture d'origine ou elles pourraient grandir (ou rétrécir, selon les cas) jusqu'à atteindre leur taille naturelle. Leur profil est le même que celui de la créature d'origine, avec les modifications suivantes : **Caractéristiques :** Intelligence, Force Mentale et Sociabilité sont toutes de 0.\n\n**Traits :** ajoutez Corruption (Mineure), Fabriqué, Immunité (Critiques), Immunité Psychologique, Instable. Les statues animées ajoutent Armure 3 (si elles sont en métal) ou Armure 4 (si elles sont en pierre).",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 23
+    },
+    "caracteristiques": {},
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "metal"
+      }
+    ],
+    "exclusif": "signe-des-temps"
+  },
+  {
+    "id": "statue-animee-en-pierre",
+    "type": "creatureTemplates",
+    "label": "Statue animée en pierre",
+    "desc": "Les créatures pourraient conserver la même taille que la peinture ou la sculpture d'origine ou elles pourraient grandir (ou rétrécir, selon les cas) jusqu'à atteindre leur taille naturelle. Leur profil est le même que celui de la créature d'origine, avec les modifications suivantes : **Caractéristiques :** Intelligence, Force Mentale et Sociabilité sont toutes de 0.\n\n**Traits :** ajoutez Corruption (Mineure), Fabriqué, Immunité (Critiques), Immunité Psychologique, Instable. Les statues animées ajoutent Armure 3 (si elles sont en métal) ou Armure 4 (si elles sont en pierre).",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 23
+    },
+    "caracteristiques": {},
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "armure",
+        "value": 4
+      }
+    ],
+    "exclusif": "signe-des-temps"
   }
 ]

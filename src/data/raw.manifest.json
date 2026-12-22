@@ -327,5 +327,23 @@
     "label": "Braconnage : tolérance, gangs et peines",
     "ticket": "#7466",
     "bloque": "La peine du braconnier (DSLF 132 l.87) n'est lue nulle part ; elle attend les crimes et l'arrestation de #7420."
+  },
+  {
+    "id": "4e/familiers#naissance-d-un-familier-cree",
+    "type": "raw.manifest",
+    "label": "Naissance d'un familier créé",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#comportement-et-communication",
+    "type": "raw.manifest",
+    "label": "Comportement et communication",
+    "ticket": "#7465"
+  },
+  {
+    "id": "4e/familiers#corruption-et-mort-d-un-familier",
+    "type": "raw.manifest",
+    "label": "Corruption et mort d'un familier",
+    "ticket": "#7465"
   }
 ]

@@ -100,3 +100,16 @@ describe('vivres de cale jugés sous catalogue', () => {
     }
   });
 });
+
+describe('un ajustement du navire porte au moins un champ (#6861)', () => {
+  const parse = (valeur: object) => parserSousCatalogue(effectSchema, { ...ajustement, ...valeur }, catalogueAvecCale());
+
+  it.each([{}, { label: '  ' }, { crew: [] }])('vide, il est refusé : %o', (valeur) => {
+    const r = parse(valeur);
+    expect(r.success ? [] : r.error.issues.map(({ message }) => message)).toEqual(['Un ajustement du navire porte au moins un champ à ajuster.']);
+  });
+
+  it.each([{ label: 'La Sirène' }, { morale: 0 }, { saboteurDR: 0 }])('avec un champ, il est admis : %o', (valeur) => {
+    expect(parse(valeur).success).toBe(true);
+  });
+});

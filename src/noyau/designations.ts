@@ -16,7 +16,10 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
-import { itemLabel } from '../engine/items';
+import { ficheDObjetPorte, itemLabel } from '../engine/items';
+import { preparationsDe } from '../engine/consumables';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../engine/croissances';
@@ -40,7 +43,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
-import { traitsPsyChoisissables } from './verdictsDInterlude';
+import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
@@ -49,7 +52,8 @@ import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
 import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
-import { catalogEntryOf, libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
+import { catalogEntryOf } from '../engine/articles';
+import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
@@ -123,7 +127,7 @@ export type IdDIntention = string;
 /** Une offre du registre des actions qui intimide (`run: tenterDIntimider`, `actions.json`), par son `id`. LDB 09 l.204,
  *  l.273 */
 export type IdDIntimidation = ActionId;
-/** Un article du stock du marchand ouvert, par sa clé : l'id de son entrée de catalogue (`catalogEntryOf`, `merchantFlow.ts`)
+/** Un article du stock du marchand ouvert, ou que l'interlude permet de commander (`articlesACommander`), par sa clé : l'id de son entrée de catalogue (`catalogEntryOf`, `articles.ts`)
  *  et sa spécialisation, `refKey` (`engine/careerSlots.ts`). CRB 097 l.15-17 */
 export type IdDArticle = string;
 /** Un article visé par le geste d’achat de l’échoppe ouverte (`lignesDAchat`). */
@@ -143,6 +147,8 @@ export type IdDOffreDeCargaison = string;
 export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
+/** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
+export type IdDePreparation = PreparationId;
 /** Un set d'armes d'un combattant (`WeaponLoadout.id`). */
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
@@ -163,8 +169,8 @@ export type IdDObjetDuCatalogue = string;
 export type IdDeSorteDEtablissement = string;
 /** La clé du nœud d'un établissement (`cleDuNoeud`), que son seul id ne désigne que dans son lieu. */
 export type CleDEtablissement = string;
-/** Un véhicule du catalogue (`vehicles.json`). */
-export type IdDeVehicule = string;
+/** Une possession que le catalogue décrit : une créature (`creatures.json`) ou un véhicule (`vehicles.json`). */
+export type IdDePossessionDuCatalogue = string;
 /** Un dieu du catalogue (`gods.json`). */
 export type IdDeDieu = string;
 /** Un créancier que suggère une sorte d'établissement (`creanciers`, `lieux-services.json`), par son nom. ADE3 07 l.7 */
@@ -373,6 +379,11 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
+  IdDePreparation: {
+    mot: 'id de préparation',
+    lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => preparationsDe(ficheDObjetPorte(i, objetDe)))); },
+    nom: (_s) => (id) => libelleDeValeur(preparationSchema, id),
+  },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {
@@ -417,7 +428,7 @@ export const DESIGNATIONS = {
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterDIntimider')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
-  IdDArticle: { mot: 'id d’article', lire: (s) => ids(s.merchant?.stock ?? []), nom: (_s) => nomDArticle },
+  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? s.party.flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : [])], nom: (_s) => nomDArticle },
   IdDArticleAAcheter: {
     mot: 'id d’article à acheter',
     lire: (s) => s.merchant ? ids(lignesDAchat(s, s.merchant)) : [],
@@ -475,7 +486,11 @@ export const DESIGNATIONS = {
     nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
-  IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
+  IdDePossessionDuCatalogue: {
+    mot: 'id de possession du catalogue',
+    lire: (s) => [...ids(collectionDuCatalogue('creatures', catalogueDu(s))), ...ids(collectionDuCatalogue('vehicles', catalogueDu(s)))],
+    nom: (s) => { const cat = catalogueDu(s); return (id) => (entreeDe('creatures', id, cat) ?? entreeDe('vehicles', id, cat))?.label ?? null; },
+  },
   IdDeDieu: { mot: 'id de dieu', ...designationDeCollection('gods') },
   IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },
   IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => sansDoublon(ids(lesSources(s))), nom: (s) => parLabel(lesSources(s)) },

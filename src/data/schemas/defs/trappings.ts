@@ -9,13 +9,15 @@ import { tableTotale } from '../../../lib/tableTotale';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { restreindreSousPortee } from '../grammaire/collection-cle';
+import { listeCle, restreindreSousPortee } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   ammoRangeModSchema,
   availabilitySchema,
   consumableDurationSchema,
   periodeDeDoseSchema,
+  preparationSchema,
+  type PreparationId,
   contenantSchema,
   entrainementDeProtheseSchema,
   enumNomme,
@@ -34,7 +36,16 @@ import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
 import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
-import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  effetsDArmeDe,
+  flowDeConsommableSchema,
+  mecaniqueDe,
+  passifsDe,
+  portesSansDuree,
+  REGIMES_DES_EFFETS_DECLENCHES,
+  triggeredEffectSchema,
+  preparationDObjetSchema,
+} from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
   gibierSchema,
@@ -57,7 +68,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -197,7 +208,10 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   gibier?: unknown;
   milieux?: unknown;
   consumable?: unknown;
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
+  consumableDuration?: unknown;
+  preparation?: PreparationId;
+  preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
 function affinerLesQualites(
@@ -291,6 +305,8 @@ const doc = document(
     consumableDuration: consumableDurationSchema.optional(),
     /** LDB 72 l.22-30 ; #4839 */
     dose: periodeDeDoseSchema.optional(),
+    preparation: preparationSchema.optional(),
+    preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
     container: contenantSchema.optional(),
@@ -397,6 +413,8 @@ const doc = document(
       hint: 'Durée (minutes/heures/jours) de l’effet une fois l’objet consommé',
     },
     dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet' },
+    preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
+    preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {
@@ -482,6 +500,13 @@ const doc = document(
           }, ctx, ['variants', i]));
           if (e.gibier && (!e.milieux || e.consumable))
             ctx.addIssue({ code: 'custom', path: ['gibier'], message: `${e.id} : un gibier vit dans un milieu (\`milieux\`), et son seul usage est son dépeçage (sans \`consumable\`)` });
+          // #6723
+          for (const [forme, chemin] of [[e, []], ...(e.variants ?? []).map((variante, i) => [{ ...e, ...variante }, ['variants', i]] as const)] as const) {
+            for (const usage of [forme, ...(forme.preparations ?? [])]) if (usage.consumableDuration === undefined)
+              for (const message of portesSansDuree(usage.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
+            if (forme.preparations && (!forme.consumable || !forme.preparation || forme.preparations.some((p) => p.id === forme.preparation)))
+              ctx.addIssue({ code: 'custom', path: ['preparations'], message: `${e.id} : d'autres préparations exigent un usage par défaut (\`consumable\`) et sa préparation (\`preparation\`), que la liste ne répète pas` });
+          }
           const remplaceHorsDArmure = (r: unknown, categorie: string | undefined) => r !== undefined && (e.gatedByRule === undefined || categorie !== 'armor');
           if (remplaceHorsDArmure(e.remplace, e.categorie) || e.variants?.some((v) => remplaceHorsDArmure(v.remplace, v.categorie ?? e.categorie)))
             ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });

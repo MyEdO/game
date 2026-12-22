@@ -25,15 +25,14 @@
  * Blessures par réparation, puis Test d'Endurance par jour de voyage et à chaque Manœuvre — chaque
  * échec inflige 1d10−4 Dégâts. Lissage : réparation +50 % sinon perte du bénéfice (ch.12 l.295).
  */
-import { deDeLaTableTiree, findTableEntry, type PorteurDeDe } from './tables';
-import { rollDice, tirer, type RNG } from './dice';
+import { findTableEntry } from './tables';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { datasetDe } from '../data/schemas/datasets';
+import type * as steamBreakdown from '../data/schemas/defs/steam-breakdown';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { rollTest, type JetDeTest } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ProfilDePropulsion } from '../data/schemas/grammaire/valeurs';
 import type { NavalTraitRef, VehicleData } from './types';
@@ -227,8 +226,6 @@ export function installCost(install: NavalInstall, coque: CoqueAEquiper | number
 
 // ── Réparations (MDG 13 l.639-651) ────────────────────────────────────────────────────────────
 
-export interface RepairTick { roll: number; target: number; success: boolean; wounds: number; hours: number; costGold: number }
-
 /** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.295 */
 const facteurDeLissage = (lissage: boolean, cat: Catalogue): number =>
   lissage ? 1 + reparationMaritime(cat).lissageRepairSurcoutPct / 100 : 1;
@@ -251,37 +248,17 @@ export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: 
   return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));
 }
 
-/** UNE passe de réparation au PORT : Test de Métier (Constructeur de navires) à `skillValue`, ou de Métier
- *  (Charpentier) déjà pénalisé par l'appelant. MDG 13 l.641-643 ; MDG 12 l.295. PUR (RNG injecté). */
-export function rollPortRepair(
-  jet: JetDeTest, skillValue: number, woundsMissing: number, rng: RNG,
-  opts: { lissage?: boolean; difficulty?: Difficulty } = {}, cat: Catalogue = catalogueDuProcessus(),
-): RepairTick {
-  const t = rollTest(jet, skillValue, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng);
-  const { testHours, woundsPerTest } = reparationMaritime(cat);
-  const hours = tirer(testHours, rng);
-  if (!t.success) return { roll: t.roll, target: t.target, success: false, wounds: 0, hours, costGold: 0 };
-  const wounds = Math.min(woundsMissing, tirer(woundsPerTest, rng));
-  return { roll: t.roll, target: t.target, success: true, wounds, hours, costGold: prixDeLaReparation(wounds, !!opts.lissage, cat) };
-}
-
 // ── Panne de Vapeur (MDG 12 l.313-352) ────────────────────────────────────────────────────────
 
 type SteamBreakdownEntry = Catalogue['steam-breakdown.json']['entries'][number];
 
-const pannesDeVapeur = (cat: Catalogue) => {
-  const document: PorteurDeDe & { readonly entries: SteamBreakdownEntry[] } = cat['steam-breakdown.json'];
-  return garanti(document, 'steam-breakdown', 'document steam-breakdown.json');
-};
+/** La table des Pannes de Vapeur : son dé, ses rangées et le plafond des Rounds de redémarrage. MDG 12 l.313-352 */
+export const pannesDeVapeur = (cat: Catalogue) =>
+  datasetDe<typeof steamBreakdown>(garanti(cat['steam-breakdown.json'], 'steam-breakdown', 'document steam-breakdown.json'));
 
 /** MDG 12 l.313-352 */
 export function steamBreakdownFor(roll: number, cat: Catalogue = catalogueDuProcessus()): SteamBreakdownEntry {
   return findTableEntry(pannesDeVapeur(cat).entries, roll);
-}
-
-/** MDG 12 l.313-352 */
-export function rollSteamBreakdown(rng: RNG, cat: Catalogue = catalogueDuProcessus()): SteamBreakdownEntry {
-  return steamBreakdownFor(rollDice(deDeLaTableTiree(pannesDeVapeur(cat)), rng), cat);
 }
 
 /** Le Test de Métier (Ingénieur) déclenche-t-il une Panne de Vapeur (ch.12 l.313) ? Paliers du cœur, CRB 024 l.97-108. */

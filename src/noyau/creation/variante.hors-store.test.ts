@@ -6,7 +6,7 @@
  * ses dés, rechargement compris. LDB 76 l.45 ; LDB 85 l.245
  */
 import { describe, it, expect } from 'vitest';
-import { capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
@@ -26,6 +26,7 @@ import { buildHero, validateStep, withCareer, type CreatorDraft } from './brouil
 import { brouillonAuxJets } from './remplir.testkit';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { apresLeGeste, gestesOfferts, type GesteDuBrouillon } from './vueDeLaCreation';
+import { capterLeJournal } from '../../hote/journal.testkit';
 
 const cle = (pose: object) => cleDuTrait(pose)!;
 const HOTE = 0;
