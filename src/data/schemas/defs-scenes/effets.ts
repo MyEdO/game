@@ -634,15 +634,18 @@ export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('
  *  `afterMinutes` (compte à rebours relatif : mèche de bombe) > `atHour`/`atMinute` seuls (prochaine
  *  occurrence de cette heure du jour). Annulé si `cancelFlag` est posé avant l'échéance
  *  (désamorçage). Déclenché au FRANCHISSEMENT dans `avancerLeTemps` (le temps avance par actions
- *  discrètes : un événement programmé entre deux pas se déclenche dès le pas qui le dépasse). */
+ *  discrètes : un événement programmé entre deux pas se déclenche dès le pas qui le dépasse).
+ *  `auProchainInterlude`, à la place de l'échéance : `flow` attend l'ouverture de l'interlude suivant
+ *  (`EtatDeJeu.pendingOrders`). MyEdO/game#7489 */
 export const delayedEffectSchema = z.strictObject({
   type: z.literal('delayedEffect'),
   get flow() {
     return sceneFlowSchema;
   },
   cancelFlag: z.string().optional(),
+  auProchainInterlude: z.literal(true).optional(),
   ...scheduleShape,
-});
+}).refine((v) => !v.auProchainInterlude || !Object.keys(scheduleShape).some((k) => k in v), { path: ['auProchainInterlude'], message: 'Un effet différé attend l’interlude suivant ou une échéance d’horloge, pas les deux.' });
 
 /** LDB 25 l.22-24 */
 export const petitePriereSchema = z.strictObject({
@@ -656,7 +659,7 @@ export const petitePriereSchema = z.strictObject({
 /** Effet PROGRAMMÉ (Lot 0, étendu #668) — l'une des TROIS variantes dont le corps reste manuscrit :
  *  elle porte un `Flow`, donc elle est MUTUELLEMENT récursive avec l'union `Effect`, et ce
  *  corps est l'ANNOTATION de `delayedEffectSchema`. */
-export type DelayedEffect = { type: 'delayedEffect'; flow: FlowDeScene; cancelFlag?: string } & ScheduleSpec;
+export type DelayedEffect = { type: 'delayedEffect'; flow: FlowDeScene; cancelFlag?: string; auProchainInterlude?: true } & ScheduleSpec;
 
 /** « Petites Prières » — seconde variante récursive (son `reward` est un `Flow`) ; ANNOTE
  *  `petitePriereSchema`. */
@@ -949,5 +952,5 @@ export function libelleEffet(type: Effect['type']): PlayerText {
   return dataLabel(noms[0]);
 }
 
-nommerChamps(delayedEffectSchema, { type: { label: "type"  }, flow: { label: "enchaînement", transparent: true }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} }, ...scheduleMeta });
+nommerChamps(delayedEffectSchema, { type: { label: "type"  }, flow: { label: "enchaînement", transparent: true }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} }, auProchainInterlude: { label: "à l’ouverture de l’interlude suivant" }, ...scheduleMeta });
 nommerChamps(petitePriereSchema, { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, reward: { label: "récompense" } });

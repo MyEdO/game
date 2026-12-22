@@ -955,8 +955,9 @@ export interface EtatDeJeu {
   bank: BankDeposit[];
   /** Ce qui attend un interlude à venir : l'objet commandé (LDB 23 l.182), l'expédition financée et sa mise en CO
    *  (Lustria 88 l.76-78), l'ouvrage et le jour où il est prêt : achevé en retard (ADE II 04 l.111), ou commandé, son
-   *  produit fini encore à jeter (`commande`, ADE II 04 l.83, l.102). */
-  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage })[];
+   *  produit fini encore à jeter (`commande`, ADE II 04 l.83, l.102) ; l'effet différé que porte le héros, sous le libellé
+   *  de son lot, sauf si `cancelFlag` est posé (MyEdO/game#7489). */
+  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage } | { genre: 'differe'; heroId: string; flow: Flow; label: string; cancelFlag?: string })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];

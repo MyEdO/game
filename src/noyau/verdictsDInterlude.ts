@@ -356,8 +356,11 @@ const evenementDe = (m: ModificateurDIntermede): { evenement?: CodexTarget } => 
   return evenement ? { evenement } : {};
 };
 
-/** Le libellé de la rangée qui a posé le modificateur `m`. LDB 22 l.5 */
-export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => libelleDeLEvenement(rangeeDuModificateur(m));
+/** Le libellé de la rangée qui a posé le modificateur `m`, sinon celui de son lot (`label`). LDB 22 l.5 ; MyEdO/game#7489 */
+export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => {
+  const rangee = rangeeDuModificateur(m);
+  return !rangee && m.label !== undefined ? dataLabel(m.label) : libelleDeLEvenement(rangee);
+};
 
 /** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
 export const entreeDuModificateur = (m: ModificateurDIntermede & { pct: number }, sur: 'revenus' | 'depots', cat: Catalogue): EntreeDuJournal => {
@@ -453,6 +456,14 @@ export function prixDuTuteurALaPeriode(s: EtatDInterlude, heroId: string, activi
   const cible = !('kind' in opt) ? { talent: opt.id } : opt.kind === 'competence' ? { skill: opt.id } : undefined;
   const pct = pctDuTuteur(s, heroId, activiteId, cible);
   return { ...opt.tuteur, montant: { brass: { parTranche: 100, of: { times: { of: opt.tuteur.montant.brass, factor: 100 + pct } } } } };
+}
+
+/** Le coût de la Réputation `activiteId` pour `h` : « le maximum de vos revenus standards », en sous de cuivre, ajusté du
+ *  pourcentage de la période (`pctDuCout`) et arrondi à l'inférieur. LDB 23 l.228-234 ; CRB 048 l.188 ; MyEdO/game#7489 */
+export function coutDeReputation(s: EtatDInterlude, h: Combatant, activiteId: string): number {
+  const { tier, standing } = actorStatus(h, catalogueDu(s));
+  const pct = modificateursDeLActivite(s, h.id, activiteId).reduce((n, m) => n + (m.pctDuCout ?? 0), 0);
+  return Math.max(0, Math.floor((toBrass(statusIncomeMax(tier, standing)) * (100 + pct)) / 100));
 }
 
 /** Refus du prix du tuteur `prix` que paie `h`, jugé avant son tirage à son plus bas, chaque dé à son minimum. */
@@ -1324,10 +1335,7 @@ function refusDeCibleDuResolveur(s: EtatDeComposition, h: Combatant, def: Activi
       const dep = (s.bank ?? []).find((d) => d.uid === opts.depotId);
       return dep?.kind === 'mecenat' && dep.heroId === h.id ? null : { motif: 'mecenatDepotKo', qui: nomDe(h) };
     }
-    case 'reputation': {
-      const { tier, standing } = actorStatus(h, catalogueDu(s));
-      return refusDeBourse(h, statusIncomeMax(tier, standing), (qui, cout) => ({ motif: 'reputationPurseKo', qui, cout }));
-    }
+    case 'reputation': return refusDeBourse(h, fromBrass(coutDeReputation(s, h, def.id)), (qui, cout) => ({ motif: 'reputationPurseKo', qui, cout }));
     default: return null;
   }
 }

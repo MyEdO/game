@@ -1014,6 +1014,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         ...(o.mod !== undefined ? [t('codex.op.modificateurDActivite.mod', { n: avecSigne(o.mod) })] : []),
         ...(o.dr !== undefined ? [t('codex.op.modificateurDActivite.dr', { n: avecSigne(o.dr) })] : []),
         ...(o.pctDuTuteur !== undefined ? [t('codex.op.modificateurDActivite.tuteur', { pct: avecSigne(o.pctDuTuteur) })] : []),
+        ...(o.pctDuCout !== undefined ? [t('codex.op.modificateurDActivite.cout', { pct: avecSigne(o.pctDuCout) })] : []),
+        ...(o.sansExpert ? [t('codex.op.modificateurDActivite.sansExpert')] : []),
         ...(o.sansMalusDeClasse ? [t('codex.op.modificateurDActivite.sansMalusDeClasse')] : []),
       ].join(', '),
       classes: classesVisees(o.classes, cat),

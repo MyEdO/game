@@ -4,7 +4,7 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
-import { membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe } from './compagnies';
+import { membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, positionDuGroupe } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -50,7 +50,7 @@ import { jouerLaRangee } from './rangeesDeTable';
 import { depenserDesActivites, differerALaCloture, reporterALaProchaineAventure, type ModificateurDIntermede } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage } from './pendings';
-import { spawnEnemy } from './monde/spawn';
+import { pnjSansCase } from './monde/spawn';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CascadeApplier, TableStepDef } from './cascade';
 import { fromBrass, fromBrassParCle, toBrass, formatMoney, PA_PER_SC, type Money, type Status } from '../engine/money';
@@ -160,6 +160,7 @@ import {
   tablesOffertes,
   inversionOfferte,
   tableQuiRemplace,
+  coutDeReputation,
   libelleDuModificateur,
   entreeDuModificateur,
   tablesDIntermedeDe,
@@ -180,7 +181,7 @@ import {
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
-  craftTarget, craftSpecOf, creationDArtefact, metierOf, ouvrageDArtisanat, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
+  craftTarget, craftSpecOf, creationDArtefact, metierOf, ouvrageDArtisanat, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
   activitiesFor, activityById, activityRolls, learnOptionOf, matchOutcomes, activityAvailableAt,
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
@@ -475,6 +476,17 @@ function etapeDeLExpedition(hero: Combatant, o: { table: string; mise: number })
   };
 }
 
+/** Étape de l'effet différé `o` que porte `hero`, `rang` son rang dans la file : son Flow est la suite de l'étape, joué
+ *  sous lui et sous le libellé de son lot. MyEdO/game#7489 */
+function etapeDeLEffetDiffere(hero: Combatant, { flow, label }: Extract<Jeu['pendingOrders'][number], { genre: 'differe' }>, rang: number): CascadeStep {
+  return {
+    id: `interlude-differe-${hero.id}-${rang}`,
+    kind: 'effetDiffere', actorId: hero.id, icon: 'interface/attendre',
+    label: dataLabel(label),
+    meta: { apresSuite: [{ verbe: 'reprendreFlow', flow, label, porteur: { heroId: hero.id } }] },
+  };
+}
+
 /** L'issue de l'expédition de l'étape `step` pour `hero` : la rangée tirée, sa mise liée (`{tire:'mise'}`), jouée sur
  *  lui. Lustria 88 l.78-87 */
 function appliquerLExpedition(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined): Applique | undefined {
@@ -562,8 +574,17 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const livraisons: CascadeStep[] = [];
   const expeditions: CascadeStep[] = [];
   const enAttente: Jeu['pendingOrders'] = [];
-  for (const o of get().pendingOrders ?? []) {
+  const differes: CascadeStep[] = [];
+  for (const [rang, o] of (get().pendingOrders ?? []).entries()) {
     const hero = party.find((h) => h.id === o.heroId);
+    if (o.genre === 'differe') { // MyEdO/game#7489
+      const place = placeDuHeros(get(), o.heroId);
+      if (place?.ou === 'reserve' && !place.heros.dead) enAttente.push(o);
+      else if (o.cancelFlag && etat.flags[o.cancelFlag]) continue;
+      else if (hero) differes.push(etapeDeLEffetDiffere(hero, o, rang));
+      else lines.push(ligneDeTexte(t('if.differePerdu', { label: o.label, name: nomOuAbsence(place?.heros, 'heros', o.heroId) })));
+      continue;
+    }
     if (o.genre === 'ouvrage') { // ADE II 04 l.102, l.111
       const echu = hero && o.pretLe <= dayIndex(etat.gameTime);
       if (echu && !o.commande) lines.push(recevoirLOuvrage(hero, o.objet, { kind: 'activite', id: creationDArtefact(cat).produitFini.id }, cat));
@@ -601,7 +622,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
   const [premier] = party;
   const suites = etapesDesSuites(get, set, party);
-  const steps: CascadeStep[] = [...livraisons, ...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
+  const steps: CascadeStep[] = [...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
 }
@@ -991,10 +1012,7 @@ function etapesDeLaCommande(heroId: string, objet: ItemInstance, { artisans }: C
   const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
   return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
     const { profil, carriere, niveau } = artisans[role];
-    const actor: Combatant = {
-      ...spawnEnemy({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, `${objet.uid}-${role}`, undefined, undefined, cat),
-      kind: 'pnj', label: dataLabel(refLabel('careers', carriere, undefined, cat)),
-    };
+    const actor = pnjSansCase({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, `${objet.uid}-${role}`, refLabel('careers', carriere, undefined, cat), cat);
     const tenue = garanti(actor.skills.find((k) => (k.advances ?? 0) > 0 && !!skill && refCouvre(skill, k)), actor.id, 'Compétence de l’artisan');
     return { actor, test: competenceTenue(tenue), titre: stepDetail(dataLabel(label), dataLabel(actor.label)) };
   }, cat);
@@ -1165,7 +1183,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   } else if (def.resolver === 'reputation') {
     // Réputation (LDB 23 l.228-234) : coût = « le maximum de vos revenus standards », dépensé DANS TOUS
     // LES CAS (même sur échec).
-    const cost = coutDeReputation(h, cat);
+    const cost = coutDeReputation(get(), h, def.id);
     extra.costBrass = cost;
     extra.label = stepDetail(dataLabel(def.label), dataLabel(formatMoney(fromBrass(cost))));
   }
@@ -1267,19 +1285,12 @@ function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: n
   return { lines, closeOps: [op] };
 }
 
-/** Le coût de la Réputation pour `h` : « le maximum de vos revenus standards », en sous de cuivre. LDB 23 l.228-234 ;
- *  CRB 048 l.188 */
-const coutDeReputation = (h: Combatant, cat: Catalogue): number => {
-  const { tier, standing } = actorStatus(h, cat);
-  return toBrass(statusIncomeMax(tier, standing));
-};
-
 /** Réputation SANS Test d'une entrée qui n'en déclare pas (`activityRolls`) : le coût dépensé, +1 de Standing posé à la
  *  clôture ; le choix `pratiquer` l'a jugée (`refusDeLaComposition`). CRB 048 l.188 */
 function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef): void {
   const h = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
   const source: EffectSource = { kind: 'activite', id: def.id };
-  const r = depenserPourLaReputation(get, set, h, coutDeReputation(h, get().catalogue), 1, { entite: source });
+  const r = depenserPourLaReputation(get, set, h, coutDeReputation(get(), h, def.id), 1, { entite: source });
   differerALaCloture(get, set, heroId, { ops: r.closeOps ?? [], ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source }) });
   depenserDesActivites(get, set, heroId, def);
   set({ party: [...get().party] });
@@ -2159,7 +2170,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee', 'seanceDArtefact', 'produitFini'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'seanceDArtefact', 'produitFini'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
@@ -2252,6 +2263,8 @@ export const TABLES = {
       const applique = appliquerLExpedition(get, set, step, hero);
       return applique && { applique };
     },
+    /** Son Flow est sa suite (`apresSuite`). MyEdO/game#7489 */
+    effetDiffere: () => ({ applique: [] }),
     seanceDArtefact: appliquerLaSeance,
     produitFini: appliquerLeProduitFini,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

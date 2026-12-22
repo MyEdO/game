@@ -3149,8 +3149,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   delayedEffect: {
     group: 'Temps & repos', label: libelleEffet('delayedEffect'), icon: 'interface/attendre',
     make: () => ({ type: 'delayedEffect', afterMinutes: 60, flow: EMPTY_FLOW, cancelFlag: '' }),
-    refusDOuverture: sansRefus,
+    refusDOuverture: (e, s, porteurId) => (!e.auProchainInterlude || porteurId !== undefined || meneurDuMonde(s) ? null : { motif: 'aucuneCible' }),
     apply: (e, env) => {
+      if (e.auProchainInterlude) {
+        const heroId = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+        env.set((s: Jeu) => ({ pendingOrders: [...s.pendingOrders, { genre: 'differe', heroId, flow: e.flow, label: dataLabel(env.label, t('eff.titreDeFlux')), ...(e.cancelFlag ? { cancelFlag: e.cancelFlag } : {}) }] }));
+        return;
+      }
       // Échéance absolue (minute `gameTime`), résolue par `scheduleAt` (engine/clock — source unique).
       const { gameTime, catalogue } = env.get();
       const executeAt = scheduleAt(gameTime, e, catalogue);
