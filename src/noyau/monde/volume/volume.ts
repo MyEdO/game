@@ -415,6 +415,8 @@ export interface PoseDeDecor {
    * (`src/data/schemas/props.types.ts`) : `S` laisse la recette telle qu'authorée, chaque cran la tourne de 45° horaires.
    */
   cap: Dir4;
+  /** les degrés horaires dont il tourne au-delà de `cap` (`SceneEntity.biaisDeg`), absent d'un décor droit (`OrnementDuBati.biaisDeg` pour un ornement du bâti). */
+  biaisDeg?: number;
   /**
    * la hauteur de son pied, en mètres : `piedDuDecor` pour une entité `prop`, `heightAt` de sa case pour le terrain,
    * `solM + sureleveM` pour un ornement du bâti.
@@ -435,12 +437,12 @@ export interface PoseDeDecor {
 
 /** `a` et `b` posent-ils le même décor au même endroit, éclairant ou non de même ? */
 const memePose = (a: PoseDeDecor, b: PoseDeDecor): boolean =>
-  a.prop === b.prop && a.ancre.x === b.ancre.x && a.ancre.y === b.ancre.y && a.cap === b.cap && a.piedM === b.piedM
+  a.prop === b.prop && a.ancre.x === b.ancre.x && a.ancre.y === b.ancre.y && a.cap === b.cap && a.biaisDeg === b.biaisDeg && a.piedM === b.piedM
   && memeCase(a.case, b.case) && a.entId === b.entId && a.luminaire === b.luminaire && a.nappe === b.nappe;
 
 /** Ce qu'un site déclare d'un décor à poser (`poser`). */
 type APoser = Readonly<{
-  cle: (surLaCarte: Case) => string; ref: string | undefined; facing: Dir8 | undefined;
+  cle: (surLaCarte: Case) => string; ref: string | undefined; facing: Dir8 | undefined; biaisDeg?: number;
   ancre: { x: number; y: number }; piedM: number; cell: Case; entId?: string; luminaire?: true; nappe?: string;
 }>;
 
@@ -464,7 +466,7 @@ const PREFIXE_DE_CLE = { architecture: 'architecture', ornament: 'ornement', sou
  *  porteuse s'il en a une. PUR. */
 const posesDuBati = (scene: SceneDuBati, cat: Catalogue): PoseAuVolume[] =>
   ornementsDuBati(scene, cat).flatMap((o) => o.cap ? poser(scene, {
-    cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap,
+    cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap, ...(o.biaisDeg ? { biaisDeg: o.biaisDeg } : {}),
     ancre: o.ancre, piedM: o.solM + o.sureleveM, cell: o.case, ...(o.nappe ? { nappe: o.nappe } : {}),
   }, cat) : []);
 
@@ -484,7 +486,7 @@ function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVo
     }, cat) : [];
   }).flat());
   const desEntites = scene.entities.flatMap((ent) => ent.kind === 'prop' ? poser(scene, {
-    cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing,
+    cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing, ...(ent.biaisDeg ? { biaisDeg: ent.biaisDeg } : {}),
     ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(scene, ent, cat), cell: { ...ent.pos, z: ent.z ?? 0 }, entId: ent.id,
     ...(luminaires.has(ent.id) ? { luminaire: true as const } : {}),
   }, cat) : []);
@@ -493,8 +495,8 @@ function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVo
 
 /** Le décor `pose` posé, ses faces modelées par la recette de son type (`facesDuDecor`) à l'échelle `mpt`. */
 const decorPose = ({ pose, cell }: PoseAuVolume, mpt: number, cat: Catalogue): DecorPose => {
-  const { prop, ancre, cap, piedM, entId } = pose;
-  const ancrage = { ancre, facing: cap, baseHeightM: piedM, ...(entId !== undefined ? { entId } : {}) };
+  const { prop, ancre, cap, biaisDeg, piedM, entId } = pose;
+  const ancrage = { ancre, facing: cap, biaisDeg, baseHeightM: piedM, ...(entId !== undefined ? { entId } : {}) };
   return { pose, cell, faces: facesDuDecor(prop, ancrage, mpt, cat)! };
 };
 

@@ -464,7 +464,7 @@ export { ENJAMBEE_M, espaceLibre } from './monde/batiment/espaceLibre';
 export { dansLeContour } from './decorDeCarte';
 export { carreDeLaDistanceAuSegment, contourDuNiveau } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
-export { cransDepuisCapIdentite } from '../data/schemas/props.types';
+export { angleDuDecor } from '../data/schemas/props.types';
 export type { PorteDuBati } from './monde/bati/portesDuBati';
 export { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches } from './monde/cotesDeMarches';
 export { piecesDeToitDeLaScene, type PieceDeToitPosee } from './monde/piecesDeToit';

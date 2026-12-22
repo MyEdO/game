@@ -71,7 +71,7 @@ const sceneVide = (l: number, h: number, cat: Catalogue): Scene => emptyScene('e
 
 /** Le décor `id` posé au centre d'une scène taillée à son empreinte (`empreinteDuProp`), bordée de `BORD`. */
 function sceneDuDecor(id: string, cat: Catalogue): Scene {
-  const { w, h } = empreinteDuProp(entreeDe('props', id, cat), undefined, cat['semences-de-scene.json'].metresPerTile);
+  const { w, h } = empreinteDuProp(entreeDe('props', id, cat), {}, cat['semences-de-scene.json'].metresPerTile);
   const taillee = sceneVide(w + 2 * BORD, h + 2 * BORD, cat);
   const centre = { x: (taillee.dimensions.w - 1) / 2, y: (taillee.dimensions.h - 1) / 2 };
   return placeEntity(taillee, HORS_PROJET, { mode: 'entite', kind: 'prop', ref: id }, { x: BORD, y: BORD }, 0, centre, cat).scene;

@@ -23,7 +23,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {
   const a = ancreDuDecor(support, mpt, cat);
   // LE site de conversion cases → mètres de l'appui (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
-  return dessusSous(entreeDe('props', support.decor?.id, cat), support.facing, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
+  return dessusSous(entreeDe('props', support.decor?.id, cat), support, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
 }
 
 const entite = (scene: SceneDuVolume, id: string): SceneEntity | undefined => scene.entities.find((e) => e.id === id);
@@ -99,10 +99,10 @@ function sansAppui(e: SceneEntity): SceneEntity {
 export function poseDeLAncre(scene: Scene, ent: SceneEntity, a: { x: number; y: number }, cat: Catalogue = catalogueDuProcessus()): { pos: { x: number; y: number }; calage: Calage } {
   const mpt = sceneMetresPerTile(scene);
   const prop = entreeDe('props', ent.decor?.id, cat);
-  const milieu = offsetAncre(empreinteDuProp(prop, ent.facing, mpt));
+  const milieu = offsetAncre(empreinteDuProp(prop, ent, mpt));
   const borne = (v: number, n: number) => Math.max(0, Math.min(n - 1, Math.round(v)));
   const pos = { x: borne(a.x - milieu.x, scene.dimensions.w), y: borne(a.y - milieu.y, scene.dimensions.h) };
-  return { pos, calage: calageDuDecalage(prop, ent.facing, mpt, { x: a.x - pos.x - milieu.x, y: a.y - pos.y - milieu.y }) };
+  return { pos, calage: calageDuDecalage(prop, ent, mpt, { x: a.x - pos.x - milieu.x, y: a.y - pos.y - milieu.y }) };
 }
 
 /** `apres` où chaque décor que `id` porte dans `avant`, de proche en proche, a suivi son ancre du même déplacement

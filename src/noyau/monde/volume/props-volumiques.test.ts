@@ -127,7 +127,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       { id: 'place-2', anchor: { xM: -1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
     ]);
     // Une place PAR CASE : deux sièges distincts, donc deux abords distincts, hors de l'empreinte 2×1.
-    expect(placesLocalesDuProp(entreeDe('props', 'table-murale-2-tabourets', CAT), CAP_IDENTITE_PROP, METRES_PAR_CASE)
+    expect(placesLocalesDuProp(entreeDe('props', 'table-murale-2-tabourets', CAT), { facing: CAP_IDENTITE_PROP }, METRES_PAR_CASE)
       .map((p) => `${p.slot.id}: siège ${p.siege.x},${p.siege.y} abord ${p.abord.x},${p.abord.y}`))
       .toEqual(['place-1: siège 1,0 abord 1,-1', 'place-2: siège 0,0 abord 0,-1']);
   });
@@ -161,7 +161,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
   // ne monte pas plus haut que cette assise ; un plateau qui survole l'ancre reste du corps.
   /** Demi-empreinte DÉRIVÉE du type à ce cap, en cases — la borne du repère local (1×1 ⇒ 0,5 × 0,5). */
   const demiAuCap = (id: string, facing: Dir4) => {
-    const { w, h } = empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, facing, METRES_PAR_CASE);
+    const { w, h } = empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, { facing }, METRES_PAR_CASE);
     return { x: w / 2, y: h / 2 };
   };
 
@@ -253,7 +253,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     const attendu = EMPREINTES_ATTENDUES[id];
     for (const facing of DIR4_ORDER) {
       const [w, h] = facing === 'E' || facing === 'O' ? attendu.eo : attendu.ns;
-      expect(empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, facing, METRES_PAR_CASE), `${id} cap ${facing}`).toEqual({ w, h });
+      expect(empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, { facing }, METRES_PAR_CASE), `${id} cap ${facing}`).toEqual({ w, h });
     }
   });
 
@@ -295,8 +295,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     const ecarts = instances.filter((e) => {
       const prop = entreeDe('props', e.decor?.id, CAT)!;
       const cap = (e.facing ?? CAP_IDENTITE_PROP) as Dir4;
-      const chezElle = empreinteDeriveeDuProp(prop, cap, e.mpt);
-      const auCatalogue = empreinteDeriveeDuProp(prop, cap, METRES_PAR_CASE);
+      const chezElle = empreinteDeriveeDuProp(prop, { facing: cap }, e.mpt);
+      const auCatalogue = empreinteDeriveeDuProp(prop, { facing: cap }, METRES_PAR_CASE);
       return chezElle.w !== auCatalogue.w || chezElle.h !== auCatalogue.h;
     });
     expect(ecarts.map((e) => `${e.source}/${e.id} (${e.decor?.id}, cap ${e.facing ?? CAP_IDENTITE_PROP}, ${e.mpt} m/case)`)).toEqual([]);

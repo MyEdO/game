@@ -466,7 +466,7 @@ func _survoler(case: Variant) -> void:
 ## `Modeles` (`MontageDesModeles`), comme un véhicule nu : peint de ses `surfaces` (`MontageDeVehicule.peindre_l_element`,
 ## une `matiere` sans texture au projet gardant la couleur du GLB), sa scène nue à l'échelle métrique du plateau, le +Z
 ## de son repère, le front de sa recette, tourné vers son `cap` comme la proue d'un navire (`MiseEnPage.lacet_de_proue` :
-## au cap `S`, la recette telle qu'authorée), son origine au point de la carte `ancre`, à la hauteur `piedM` ; la lecture
+## au cap `S`, la recette telle qu'authorée) puis de son `biaisDeg` en degrés horaires, son origine au point de la carte `ancre`, à la hauteur `piedM` ; la lecture
 ## d'un GLB sert toutes les poses de son décor. Le monde ne peint ni n'ombre plus les surfaces de ce décor
 ## (`VolumeDeScene.peindre_sans`), dès que la vue le sert, le rayon du pointeur les touchant toujours ; le modèle porte
 ## sa propre ombre, sur la couche des luminaires si la pose porte `luminaire` (`VolumeDeScene.COUCHE_DES_LUMINAIRES`),

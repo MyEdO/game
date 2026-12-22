@@ -37,7 +37,7 @@ import { chebyshev } from '../../engine/grid';
 import { isHeld } from '../../engine/weaponLoad';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { rotatePropLocal, CAP_IDENTITE_PROP, type PropData } from '../../data/schemas/props.types';
+import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 
 /** Un observateur : sa case, son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
@@ -267,7 +267,7 @@ export const FLAME_LIFT_M = 1;
  *    de 1,414 m ;
  *  - son PIED (`piedDuDecor`) : une lampe posée sur une table éclaire depuis le dessus de la table ;
  *  - la ROTATION au cap de l'instance (`rotatePropLocal`, `data/schemas/props.types.ts`), l'unique définition
- *    de ce que `SceneEntity.facing` fait subir à une géométrie de décor.
+ *    de ce que son cap et son biais font subir à une géométrie de décor.
  * Aucun n'est recalculé ici : un second calcul d'offset divergerait au premier changement d'ancrage, et c'est
  * précisément ce que ce foyer ne doit pas pouvoir faire.
  *
@@ -277,7 +277,7 @@ function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefi
   if (!prop) return {};
   const emettrice = prop.volume.primitives.find((p) => p.emet);
   const ancre = ancreDuDecor(ent, mpt, cat);
-  const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent.facing ?? CAP_IDENTITE_PROP) : [0, 0];
+  const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent) : [0, 0];
   const surleve = piedDuDecor(scene, ent, cat) - heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
   return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: surleve + (emettrice?.center.hM ?? FLAME_LIFT_M) } };
 }
