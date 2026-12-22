@@ -642,7 +642,7 @@ function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: str
   if (!sur) return;
   const el = sur instanceof HTMLElement ? sur : repere(sur);
   const f = document.createElement('span');
-  f.className = `flottant ${genre}`;
+  f.className = `flottant ${genre}${/\d/.test(texte) ? ' chiffres' : ''}`;
   f.textContent = texte;
   if (couleur) f.style.color = couleur;
   el.append(f);

@@ -26,7 +26,7 @@
 //    `registryIdBranch.mjs`.
 // Le parse est `ast` (`dialecte.mjs`). Ce scan est l'hôte des constructions réservées que ses
 // appelants déclarent ; les verrous de lint du même concept sont #2019.
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { resolve, relative } from 'node:path';
 import { analyserCorpus, avecAnalyse } from './dialecte.mjs';
 import { sAppliqueA } from './sourceCorpus.mjs';
@@ -558,7 +558,7 @@ export const CONSTRUCTION_DE_PROGRAMME = Object.freeze({
   reconnait: (n, sf, contexte) => {
     if (!(ts.isCallExpression(n) || ts.isNewExpression(n))) return null;
     const l = origineConstruction(n.expression, sf, contexte);
-    const native = /^typescript\/unstable\/(sync|async)$/.test(l?.spec ?? '') && l.nom === 'API';
+    const native = /^typescript\/(sync|async)$/.test(l?.spec ?? '') && l.nom === 'API';
     const classique = l?.spec === 'typescript' && FABRIQUE_DE_PROGRAMME.test(l.nom);
     return native || classique ? `\`${l.nom}\` hors des fabriques (\`tsProgram.mjs\`)` : null;
   },
@@ -1082,7 +1082,7 @@ export function origineImportee(identifiant, sf, contexte) {
 /** `origineImportee`, calculée hors du mémo du contexte. */
 function origineCalculee(identifiant, sf, contexte) {
   const l = typeof identifiant === 'string' ? liaisonDe(identifiant, sf, contexte) : origineConstruction(identifiant, sf, contexte);
-  const module = l && (contexte.module(l.spec) ?? (/^typescript\/unstable\//.test(l.spec) ? l.spec : null));
+  const module = l && (contexte.module(l.spec) ?? (/^typescript\//.test(l.spec) ? l.spec : null));
   return module ? { module, nom: l.nom } : null;
 }
 

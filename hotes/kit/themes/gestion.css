@@ -1,4 +1,4 @@
-body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
+body { margin: 0; min-height: 100vh; background: var(--tex-bois), linear-gradient(180deg, var(--bois), var(--chene-nuit)) fixed; background-blend-mode: multiply, normal; color: var(--ivoire); }
 main[data-theme="gestion"] { max-width: 1100px; margin: 0 auto; padding: 24px 12px; }
 main[data-theme="gestion"] .gestes { display: flex; flex-wrap: wrap; gap: 8px; }
 main[data-theme="gestion"] .refus { flex-basis: 100%; }
@@ -41,6 +41,12 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
 .vue :is(.compagnie, .fondation) .plaque:not(.carte, .petite) > div { min-height: inherit; white-space: normal; }
 .vue .etapes .gestes { margin-block: 6px 12px; }
 .vue > .cadre [data-zone="journal.lignes"] > .defile { max-height: 228px; }
+/* sur un grand écran, la colonne suit la largeur ; la bande se lit sur deux rangs de front */
+@media (min-width: 1500px) {
+  main[data-theme="gestion"] { max-width: min(82vw, 1720px); }
+  .vue > .compagnie { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); }
+  .vue .effectif [data-zone="groupe.heros"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+}
 @media (max-width: 899px) {
   .fondation, .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
   .fondation .recrutement { grid-row: auto; }

@@ -69,7 +69,7 @@ const nomStable = (nom) => nom.replace(/^(__@.*)@\d+$/, '$1')
  * atteint, une arête entrante par chemin. Un drapeau de type non traité LÈVE, chemin nommé.
  */
 export function grapheDeForme(checker, racine, lieu) {
-  const { TypeFlags, SymbolFlags, SignatureKind } = require('typescript/unstable/sync')
+  const { TypeFlags, SymbolFlags, SignatureKind } = require('typescript/sync')
   const indexDe = new Map()
   const noeuds = []
   const anys = []
@@ -213,7 +213,7 @@ export function calculerFormats(options = {}) {
   return dansLeProgramme(options, ({ checker, alias }) => racines.map((r, i) => {
     const decl = alias.get(`R${i}`)
     const type = checker.getTypeAtLocation(decl.name)
-    if (type.flags & require('typescript/unstable/sync').TypeFlags.Any) throw new Error(`gen-formats : ${r.module} n'exporte pas le type ${r.type}`)
+    if (type.flags & require('typescript/sync').TypeFlags.Any) throw new Error(`gen-formats : ${r.module} n'exporte pas le type ${r.type}`)
     const { noeuds, anys } = grapheDeForme(checker, type, decl)
     if (anys.length) throw new FormatNonDerivable(r.constante, anys)
     return { constante: r.constante, format: sha(serialisation(noeuds, couleurs(noeuds))).slice(0, 16), noeuds: noeuds.length }

@@ -1,11 +1,12 @@
-import { API, SymbolFlags, TypeFlags, type Type, type TypeReference } from 'typescript/unstable/sync';
+import { API, SymbolFlags, TypeFlags, type Type, type TypeReference } from 'typescript/sync';
+import { espionner } from '../scripts/guards/lib/apiTypeScript.testkit.mjs';
 import { ast } from '../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect, vi } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isDeepStrictEqual } from 'node:util';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import {
   ALLER_RETOUR,
   type EcritureJouee,
@@ -61,7 +62,7 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     fs.writeFileSync(path.join(root, 'tsconfig.json'), '{}');
     const fermeture = new Error('fermeture cache');
     const cache = vi.spyOn(API.prototype, 'clearSourceFileCache').mockImplementation(() => { throw fermeture; });
-    const close = vi.spyOn(API.prototype, 'close');
+    const close = espionner(API.prototype, 'close');
     try {
       let erreur: unknown;
       try { auditerLEditabilite(root, undefined, { racine: RACINES.scene }); } catch (e) { erreur = e; }
@@ -73,17 +74,17 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
       expect(erreurs[0].message).toBe('src/noyau/monde/scene.ts absent du programme');
       expect(erreurs[1]).toBe(fermeture);
       expect(Reflect.get(erreur, 'cause')).toBe(erreurs[0]);
-      expect(close).toHaveBeenCalledTimes(1);
-    } finally { cache.mockRestore(); close.mockRestore(); fs.rmSync(root, { recursive: true, force: true }); }
+      expect(close.mock.callCount()).toBe(1);
+    } finally { cache.mockRestore(); close.mock.restore(); fs.rmSync(root, { recursive: true, force: true }); }
   });
 
   it('une session empruntée reste ouverte après une erreur d’analyse', () => {
     const session = virtualProgram({});
-    const close = vi.spyOn(API.prototype, 'close');
+    const close = espionner(API.prototype, 'close');
     try {
       expect(() => auditerLEditabilite(VIRTUAL_ROOT, session, { racine: RACINES.scene })).toThrow('src/noyau/monde/scene.ts absent du programme');
-      expect(close).not.toHaveBeenCalled();
-    } finally { close.mockRestore(); session.dispose(); }
+      expect(close.mock.callCount()).toBe(0);
+    } finally { close.mock.restore(); session.dispose(); }
   });
   // CLIQUET DE COMPTE — le mode de panne à fermer est l'EFFONDREMENT SILENCIEUX du périmètre :
   // 243 champs → 102 sans un seul rouge (mesure #1466 T3-b q24, la frontière par TYPE lâchant sur
