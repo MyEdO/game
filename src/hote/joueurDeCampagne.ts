@@ -1,5 +1,6 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
 import {
+  fenetreDuJeu,
   flowFromEffects,
   gesteDeResoudreLeTour,
   lieuDuGroupe,
@@ -8,9 +9,10 @@ import {
   rencontreAuxDesDuMonde,
   type Coeur,
   refusDit,
+  surfaceDesEtapes,
 } from '../noyau/index';
 import type { PanneauDeLHote } from './elements';
-import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, type RencontreClose } from './rencontre';
 import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, rendreLeRapport } from './tour';
@@ -41,6 +43,18 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(refus);
       return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
+    },
+    /** Joue les fenêtres de cascade qu'aucun siège humain ne tient (`surfaceDesEtapes` : l'étape au curseur, au bilan
+     *  toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide quand aucune n'attend.
+     *  MyEdO/game#7392 */
+    sansJoueur(panneau: PanneauDeLHote): CoupJoue {
+      const resultats: CoupJoue['resultats'] = [];
+      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); } }, (s) => {
+        const f = s.battle ? null : fenetreDuJeu(s);
+        if (f?.cle !== 'cascade') return true;
+        return surfaceDesEtapes(etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
+      });
+      return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première rencontre du tour en attente (`affaireEnAttente`) : aux dés du monde (`rencontreAuxDesDuMonde`), jouée
      *  sans joueur, le coup que rend le monde ; sinon ouverte dans sa partie dérivée, que `rendre` clôt sur l'issue de

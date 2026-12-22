@@ -57,7 +57,7 @@ test('any/unknown : TOUTES les arêtes entrantes sont nommées, et le calcul éc
 })
 
 test('un drapeau de type non traité échoue en nommant le chemin, sans retomber en objet', () => {
-  const { TypeFlags } = createRequire(import.meta.url)('typescript/unstable/sync')
+  const { TypeFlags } = createRequire(import.meta.url)('typescript/sync')
   const type = { id: 1, flags: TypeFlags.Index, isUnionType: () => false, isIntersectionType: () => false }
   const checker = { typeToString: () => 'keyof X', getSignaturesOfType: () => [], getPropertiesOfType: () => [], getIndexInfosOfType: () => [] }
   assert.throws(() => grapheDeForme(checker, type, null), /drapeau de type non traité \(\d+\) en \$ : keyof X/)

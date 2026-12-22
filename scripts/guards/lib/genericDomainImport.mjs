@@ -43,8 +43,8 @@ export function computeOwnerSystems(systemes, cache = new Map()) {
  * @param {string} primitiveFile chemin POSIX relatif à la racine du repo
  * @param {string} contenu
  * @param {Map<string, string[]>} ownerSystems (`computeOwnerSystems`)
- * @param {import('typescript/unstable/ast').SourceFile} [sourceFile]
- * @param {readonly import('typescript/unstable/sync').Diagnostic[]} [diagnostics]
+ * @param {import('typescript/ast').SourceFile} [sourceFile]
+ * @param {readonly import('typescript/sync').Diagnostic[]} [diagnostics]
  * @returns {{ target: string, systemId: string }[]}
  */
 export function scanGenericDomainImport(primitiveFile, contenu, ownerSystems, sourceFile, diagnostics) {

@@ -31,7 +31,7 @@ export function acheterAuPanier(get: Get, id: string): void {
 export function choixDuTroc(s: Pick<Jeu, 'party'>, d: DemandeDeTroc): ArgumentsDuChoix[] {
   const hero = garanti(s.party.find((h) => h.id === d.giveHeroId), d.giveHeroId, 'héros cédant');
   return [
-    ['marchand', 'trocCeder', exemplaireCede(hero, d.giveTrappingId)],
+    ['marchand', 'trocCeder', exemplaireCede(hero, d.giveArticle)],
     ['marchand', 'trocRecevoir', d.getStockId],
     ['marchand', 'trocQuantite', d.getCount ?? 1],
     ['marchand', 'troquer', true],

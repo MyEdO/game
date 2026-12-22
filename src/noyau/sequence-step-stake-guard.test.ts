@@ -20,7 +20,7 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
  * est mesurée plus bas, elle n'est pas supposée.
  */
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { join, sep } from 'node:path';
 import { readCorpus, type CorpusFile } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { detenteur } from '../lib/detenteur.testkit';

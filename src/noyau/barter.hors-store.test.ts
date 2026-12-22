@@ -41,7 +41,7 @@ describe('marchand.troquer', () => {
     hero.items = [itemFromTrappingById('hallebarde', idsDeTest), itemFromTrappingById('hallebarde', idsDeTest)].filter(Boolean) as ItemInstance[];
     banc.setState({ party: [hero], merchant: merchant([{ id: 'dague', qty: 5 }]) });
     const before = toBrass(partyMoneyTotal(banc.getState));
-    troquer(banc.getState, { giveHeroId: hero.id, giveTrappingId: 'hallebarde', getStockId: 'dague', getCount: 1 });
+    troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'hallebarde', getStockId: 'dague', getCount: 1 });
     const st = banc.getState();
     const items = st.party[0].items ?? [];
     expect(items.filter((i) => i.trappingId === 'hallebarde')).toHaveLength(1); // 1 cédée
@@ -54,7 +54,7 @@ describe('marchand.troquer', () => {
     const hero = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
     hero.items = [itemFromTrappingById('dague', idsDeTest)!]; // une dague ne vaut pas une hallebarde
     banc.setState({ party: [hero], merchant: merchant([{ id: 'hallebarde', qty: 5 }]) });
-    troquer(banc.getState, { giveHeroId: hero.id, giveTrappingId: 'dague', getStockId: 'hallebarde', getCount: 1 });
+    troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'dague', getStockId: 'hallebarde', getCount: 1 });
     expect((banc.getState().party[0].items ?? []).some((i) => i.trappingId === 'hallebarde')).toBe(false);
     expect(banc.getState().refus?.texte).toMatch(/il faut \d+ × Dague à céder \(1 disponible/);
   });
@@ -65,7 +65,7 @@ describe('marchand.troquer', () => {
     banc.setState({ party: [hero], merchant: merchant([{ id: 'dague', qty: 5 }]) });
     banc.getState().fenetreChoisir('marchand', 'troquer', true);
     expect(banc.getState().refus?.texte).toBe(t('choix.refus.valeur'));
-    troquer(banc.getState, { giveHeroId: hero.id, giveTrappingId: 'hallebarde', getStockId: 'dague', getCount: 1 });
+    troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'hallebarde', getStockId: 'dague', getCount: 1 });
     expect(banc.getState().merchant!.troc).toBeNull();
   });
 });
@@ -97,7 +97,7 @@ describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
   it('VENTE : une instance PRÉ-VALUÉE reste vendable (Carte marine, MDG 15 l.290)', () => {
     const carte = itemFromTrappingById('carte-marine', idsDeTest)!;
     expect(sellRefusal(carte, findTrappingById)).not.toBeNull(); // sans valeur d'instance : rien à vendre
-    carte.price = { gold: 4, silver: 0, brass: 0 };
+    carte.valeurDeMarche = { gold: 4, silver: 0, brass: 0 };
     expect(sellRefusal(carte, findTrappingById)).toBeNull(); // valuée par l'Activité : elle porte son prix
     expect(toBrass(sellGain(carte, merchant([]), findTrappingById))).toBeGreaterThan(0);
   });

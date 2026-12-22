@@ -339,7 +339,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
  *  Caractéristique quand elle en est une : le Mouvement, chaque Caractéristique, les Blessures à leur maximum. */
 const colonnesDuProfil = (f: FicheDuPorteur) => [
   { id: 'profil/m', abrege: t('ecran.statbloc.m'), valeur: f.mouvement, nom: t('ecran.jauge.mouvement'), regle: 'mouvement', faits: [
-    [t('ecran.fiche.auProfil'), String(f.mouvementDuProfil)],
+    [t('ecran.fiche.sansCharge'), String(f.mouvementSansCharge)],
     ...(f.chargeSurLeMouvement ? [[t('ecran.bien.encombrement'), avecSigne(f.chargeSurLeMouvement)]] : []),
     [t('ecran.fiche.actuel'), String(f.mouvement)],
   ] as [string, string][] },

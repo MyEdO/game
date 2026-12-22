@@ -28,7 +28,7 @@ import { cleDeLigne, lignesDuContenu } from './stock.mjs';
 // Module ESM pur. Le registre entre par
 // INJECTION (`identitesDe`) : un banc l'éprouve sur un registre FIXTURE à sigles inventés, sans
 // jamais recopier une identité réelle.
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 import { REGISTRE_LIVRES } from '../../raw/_lib.mjs'
 
 /** Liaison LOCALE du compilateur — même raison que dans `registryIdBranch.mjs` : sous le

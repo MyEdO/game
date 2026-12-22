@@ -244,7 +244,7 @@ describe('#1050 — Résistance (Menace) d’une étape de cascade : routée sur
 describe('#3327 — Maladresse et dé d’étape : leurs verbes de jet se jouent au siège de la fenêtre de l’étape', () => {
   it('jetLancer@maladresse sans rangée puis jetValider@maladresse : la Maladresse d’un ennemi se tire et s’applique au siège de sa fenêtre, jamais chez un invité', () => {
     const { e1 } = setup();
-    banc.setState({ pendingCascade: cascadeDeTest([{ id: 'f0', kind: 'testDeclenche', actorId: 'e1', jet: 'maladresse', maladresse: { weapon: e1.weapons[0], result: null } }]) });
+    banc.setState({ pendingCascade: cascadeDeTest([{ id: 'f0', kind: 'testDeclenche', actorId: 'e1', jet: 'maladresse', maladresse: { weapon: e1.weapons[0], tableau: 'oups', result: null } }]) });
     expect(applyIntent(1, 'jetLancer', ['maladresse']), 'un invité tirait la Maladresse de l’ennemi').toBe('refusee');
     expect(banc.getState().pendingCascade!.participants[0].maladresse!.result).toBeNull();
     expect(applyIntent(0, 'jetLancer', ['maladresse'])).toBe('appliquee');

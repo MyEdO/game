@@ -592,7 +592,7 @@ Avec une arme **Blackpowder, Engineering ou Explosive**, un jet de **99 ou 00** 
 | 1–8  | The weapon fails to fire. If a gun, it must be reloaded. If an explosive, it is a dud. |
 | 9–10 | Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit. |
 
-La table est imprimée dans la source sous l'intitulé **Ranged Combat** (`CRB 036 l.104-106`), entre la phrase d'introduction et ses puces ; elle se rattache par son nom à **Misfires!** (`CRB 036 l.102`).
+La table est imprimée dans la source sous l'intitulé **Ranged Combat** (`CRB 036 l.104-106`), entre la phrase d'introduction et ses puces ; elle se rattache par son nom à **Misfires!** (`CRB 036 l.102`). Donnée : `src/data/oups.json › incidentDeTir`, variante du cœur 5e.
 
 ### Melee et Ranged — le périmètre de la voie de combat
 
@@ -1479,7 +1479,7 @@ Le chapitre `037` se clôt sur les autres façons courantes de subir des dégât
 
 ### Falling — la chute
 
-On subit **3 Damage par yard** de chute, réduits par le **Toughness Bonus** mais **pas** par l'armure. Si l'on perd **plus de Wounds que son Toughness Bonus**, on fait un **Challenging (+0 SL) Endurance** Test ; en cas d'échec, on tombe ***Prone*** et l'on subit **immédiatement une Critical Wound à la jambe** ; sur une **Astounding Failure**, on subit **en plus une Critical Wound à une localisation aléatoire**. Un saut volontaire vers le bas peut atténuer les dégâts (**Jumping Down**, [deplacement.md](deplacement.md#jumping-down--chute-volontaire), `CRB 032 l.41-43`) (`CRB 037 l.45`). Un accident de véhicule se traite comme une chute (aire `deplacement`, `CRB 032 l.63`).
+On subit **3 Damage par yard** de chute, réduits par le **Toughness Bonus** mais **pas** par l'armure. Si l'on perd **plus de Wounds que son Toughness Bonus**, on fait un **Challenging (+0 SL) Endurance** Test ; en cas d'échec, on tombe ***Prone*** et l'on subit **immédiatement une Critical Wound à la jambe** ; sur une **Astounding Failure**, on subit **en plus une Critical Wound à une localisation aléatoire**. Un saut volontaire vers le bas peut atténuer les dégâts (**Jumping Down**, [deplacement.md](deplacement.md#jumping-down--chute-volontaire), `CRB 032 l.41-43`) (`CRB 037 l.45`). Un accident de véhicule se traite comme une chute (aire `deplacement`, `CRB 032 l.63`). Donnée : `src/data/regles.json › chute`, variante du cœur 5e (champ `degatsDeChute`).
 
 ### Drowning and Suffocation — noyade et asphyxie
 

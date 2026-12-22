@@ -56,7 +56,7 @@ import type { RacineDocument, SchemaDef } from '../../../src/data/schemas/types'
 import { TYPES, declarationDeRefTypee, espaceDe, type TypeEntite } from '../../../src/data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import {
   CLES_DE_SPECIALISATION,
   CLES_IDENTITE,
