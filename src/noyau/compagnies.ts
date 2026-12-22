@@ -201,9 +201,26 @@ export function membreSoumisALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDu
     new Map([...reserveSoumiseALEntretien(s)].reverse().map((m) => [m.heros.id, m]))).get(id);
 }
 
-/** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve. Ce que désigne `IdDeMembre`, l'argument
- *  des verbes hors scène. */
+/** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve. */
 export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] => effectifDeLaCompagnie(s, s.compagnieDuGroupe);
+
+/** Ce que lit un interlude de ses participants. */
+export type EtatDesParticipants = Pick<Jeu, 'party' | 'detenus' | 'compagnieDuGroupe'>;
+
+/** Les détenus de la compagnie du groupe. */
+const detenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Combatant[] =>
+  s.detenus.flatMap((d) => (d.compagnie === s.compagnieDuGroupe ? [d.heros] : []));
+
+/** Les héros de l'interlude du groupe : le groupe engagé, puis les détenus de sa compagnie. DSLF 093 l.5 ; DSLF 094 l.5 */
+export const herosDeLInterlude = (s: EtatDesParticipants): Combatant[] => [...s.party, ...detenusDuGroupe(s)];
+
+/** Le héros `heroId` est-il détenu ? */
+export const estDetenu = (s: Pick<Jeu, 'detenus'>, heroId: string): boolean => s.detenus.some((d) => d.heros.id === heroId);
+
+/** Ce que désigne `IdDeMembre`, l'argument des verbes hors scène : les membres de la compagnie du groupe, puis ses
+ *  détenus. */
+export const membresEtDetenusDuGroupe = (s: EtatDesCompagnies & Pick<Jeu, 'detenus'>): Combatant[] =>
+  [...membresDeLaCompagnieDuGroupe(s), ...detenusDuGroupe(s)];
 
 /** Les héros qu'un verbe hors scène désigne : le groupe engagé en combat, hors combat les membres de la compagnie du
  *  groupe (`membresDeLaCompagnieDuGroupe`). MyEdO/game#5251 */

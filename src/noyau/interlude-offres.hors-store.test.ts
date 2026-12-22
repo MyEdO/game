@@ -50,12 +50,14 @@ function intermede(party: Combatant[]): Banc {
 
 const restantes = (banc: Banc, id: string) => banc.getState().interlude!.perHero[id].left;
 const journalDepuis = (banc: Banc, n: number) => banc.getState().journal.slice(n).map((e) => texteDe(e));
-/** Le texte de la note `on` de l'entrée `id` : le verbatim que porte sa feuille `journal`. */
+/** Le texte de la note de l'entrée `id` : le verbatim que porte la feuille `journal` de la `branche` de son premier Test, sinon de son Flow. */
 const noteDe = (id: string, branche: 'reussite' | 'echec'): string => {
   const flow = activityById(id)!.flow!;
   const feuille = (f: Flow): string => (f.kind === 'effet' && f.effet.type === 'journal' ? f.effet.desc! : f.kind === 'si' ? feuille(f.alors)
     : f.kind === 'sequence' ? f.etapes.map(feuille).find(Boolean) ?? '' : '');
-  return feuille(flow.kind === 'test' ? flow[branche] : flow);
+  let test: Extract<Flow, { kind: 'test' }> | undefined;
+  walkFlow(flow, (n) => { if (n.kind === 'test') { test = n; return 'stop'; } return undefined; });
+  return feuille(test?.[branche] ?? flow);
 };
 
 describe('Entrée d’offre — le héros qui la pratique la porte et jette son Test (LDB 23 l.197)', () => {

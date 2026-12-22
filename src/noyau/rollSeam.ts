@@ -726,7 +726,10 @@ export function candidatsDuTest(
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
-      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty, ...(siennes.length ? { sources: siennes } : {}) }, cat)) };
+      return { id, ...cibleMesuree(rollStep({
+        actor: aidant, test: sujet, difficulty, ...(siennes.length ? { sources: siennes } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+      }, cat)) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),

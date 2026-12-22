@@ -22,7 +22,7 @@ import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from '
 import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireLesPorteurs } from './monde/carrier';
-import { membreParId } from './compagnies';
+import { herosDeLInterlude, membreParId } from './compagnies';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import {
   avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sorteDeLEntreprise, sourceLaPlusPrise,
@@ -142,7 +142,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
 function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): string[] {
   const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
   set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
-  return heroIds.map((id) => t('if.expeditionFinancee', { name: nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id), mise }));
+  return heroIds.map((id) => t('if.expeditionFinancee', { name: nomOuAbsence(herosDeLInterlude(get()).find((h) => h.id === id), 'heros', id), mise }));
 }
 
 /** Le héros `heroId` rembourse la dette de son Entreprise (`entrepriseDuHeros`) du montant que la composition de
@@ -154,7 +154,7 @@ function rembourserLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'r
   if (!ref) return [];
   ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseRemboursee(e, heroId, montant)));
   const remboursee = garanti(entrepriseDe(get(), ref), cleDuNoeud(ref), 'Entreprise remboursée');
-  return [entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), ref) }, { nature: 'detteRemboursee', nom: nomOuAbsence(get().party.find((h) => h.id === heroId), 'heros', heroId), montant, reste: remboursee.dette?.montant ?? 0 })];
+  return [entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), ref) }, { nature: 'detteRemboursee', nom: nomOuAbsence(herosDeLInterlude(get()).find((h) => h.id === heroId), 'heros', heroId), montant, reste: remboursee.dette?.montant ?? 0 })];
 }
 
 /** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDuesDe`, la plus haute, ex aequo la plus
@@ -216,7 +216,7 @@ export function facteurDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): n
 function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined, source: SourceDuFait | undefined): (string | EntreeDuJournal)[] {
   const bank = get().bank ?? [];
   const catalogue = get().catalogue;
-  const nom = (id: string) => nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id);
+  const nom = (id: string) => nomOuAbsence(herosDeLInterlude(get()).find((h) => h.id === id), 'heros', id);
   const lignes: (string | EntreeDuJournal)[] = [];
   for (const id of heroIds) {
     const planques = bank.filter((b) => b.heroId === id && b.kind === 'planque');
@@ -239,7 +239,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
 /** Verse au héros `heroId` la somme de son Échelon (`o`) : dans sa bourse sur-le-champ, ou, à `aLaCloture`, avec les
  *  sommes remises après le gaspillage (`revenueBrass`). CRB 047 l.13, l.33 */
 function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>): string[] {
-  const h = get().party.find((x) => x.id === heroId);
+  const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   const st = get().interlude?.perHero[heroId];
   if (!h || !st) return [];
   const tier = actorStatus(h).tier;

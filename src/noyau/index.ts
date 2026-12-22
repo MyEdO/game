@@ -940,6 +940,7 @@ export {
   documentDeProjet,
   lieuDuGroupe,
   nomDeLaRoute,
+  nomDuLieu,
   nomDuPoi,
   OFFRE_QUI_DEVELOPPE,
   parseSceneDeProjet,
@@ -957,6 +958,8 @@ export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
+export { cleDuContact } from './contacts';
+export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';

@@ -316,10 +316,11 @@
       "src/noyau/opsDuTour.ts",
       "src/noyau/mandats.ts",
       "src/noyau/chasse.ts",
+      "src/noyau/evasionFlow.ts",
       "src/engine/justice.ts"
     ],
     "etat": "partiel",
-    "ticket": "#7420 (la détention jouée, l'évasion, les Contacts et l'avocat)",
+    "ticket": "#7420 (les Contacts et l'avocat)",
     "notes": "DSLF 084-095 ; `docs/raw/4e/justice.md`."
   }
 ]

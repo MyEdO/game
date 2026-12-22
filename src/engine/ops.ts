@@ -277,6 +277,7 @@ export {
   type NomDOpDuWalkerDeCombat,
   type OpDuNavire,
   type OpDuTrajet,
+  estOpDesContacts,
 } from './faitsDOp';
 
 // ---------------------------------------------------------------------------
@@ -2663,6 +2664,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'sinistreDesCoques':
       case 'annoncerLaRuine':
       case 'bloquerLePort':
+      case 'renforcerLeGuet':
       case 'jungleQuiAvance':
       case 'defricher':
       case 'tirageCommun':
@@ -2675,6 +2677,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'mandat':
       case 'pister':
       case 'leverDesCompagnies':
+      case 'etablirUnContact':
+      case 'contactEvolue':
       case 'attaquesSubies':
       case 'perteDeBourse':
       case 'revenusDIntermede':
