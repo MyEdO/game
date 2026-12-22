@@ -169,6 +169,7 @@ import {
   apercuDuHeros,
   creationDuSiege,
   fabriqueLocale,
+  type RefusDuCanal,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -479,7 +480,7 @@ export interface OffreEnVue {
   n: number;
   cout: string | null;
   economie: Offre['def']['coutAction'];
-  refus: string | null;
+  refus: RefusDuCanal | null;
   /** L'offre est armée (`offreArmee`) : son intention visée, ou son mode celui du combat. */
   armee: boolean;
   /** Le geste qui joue l'offre sans argument (`Offre.geste`) ; `null` : elle s'offre par candidat, ou sa case attend un
@@ -498,7 +499,7 @@ export interface CandidatEnVue {
   porteur?: string;
   ctx: Offre['args'];
   geste: GesteDuNoyau | null;
-  refus: string | null;
+  refus: RefusDuCanal | null;
   armee: boolean;
 }
 
@@ -588,7 +589,7 @@ export interface Projection {
     /** L'aperçu du premier clic du champ (`battle.preview`), que le second confirme. */
     apercu: Apercu | null;
     /** La barre de l'actif (`etatDeLaBarre`) : sa forme, et la raison d'une barre fermée (`null` : ouverte). */
-    barre: { forme: EtatDeLaBarre['forme']; raison: string | null };
+    barre: { forme: EtatDeLaBarre['forme']; raison: RefusDuCanal | null };
     intention: string | null;
     finDeTourArmee: boolean;
     cibles: { liste: string[]; enPlus: number };
@@ -615,7 +616,7 @@ export interface Projection {
      *  des corps que le plateau montre lui-même (`TerrainEnVue.parLeMonde`). */
     entites: { liste: EntiteProjetee[]; enPlus: number };
   };
-  refus: { texte: string; nonce: number } | null;
+  refus: { raison: RefusDuCanal; nonce: number } | null;
   journal: number;
 }
 

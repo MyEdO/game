@@ -33,7 +33,7 @@ function etapeDeviation(): CascadeStep {
 }
 
 const courante = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
-const dernierRefus = () => get().refus!.texte;
+const dernierRefus = () => get().refus!.raison;
 
 describe('un verbe de cascade joué hors de son étape est refusé en nommant l’étape attendue', () => {
   beforeEach(() => {
@@ -75,6 +75,6 @@ describe('un verbe de cascade joué hors de son étape est refusé en nommant l�
 
     get().jetRegler('cascade', 'choix', 'fuir', 'deviation');
     expect(courante().chosen).toBe('devier');
-    expect(dernierRefus().startsWith('Choix refusé : « fuir » n’est pas une voie de l’étape « Blessure critique » (devier, subir).')).toBe(true);
+    expect(dernierRefus()).toMatch(/^Choix refusé : « fuir » n’est pas une voie de l’étape « Blessure critique » \(devier, subir\)\./);
   });
 });

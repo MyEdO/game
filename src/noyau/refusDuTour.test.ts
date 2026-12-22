@@ -9,6 +9,7 @@ import { conditionGating, poserLEtat } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { refusDeCharge, refusDeCourse, refusRampe } from './refusDuTour';
 import { t } from '../i18n';
+import type { RefusDuCanal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -32,11 +33,11 @@ function porteur(movement: number, etats: string[]): { c: Combatant; battle: Bat
 
 describe('`gating.movement` : `crawl` divise le Mouvement comme `half`, et ne laisse ni courir ni charger', () => {
   const prone = t('agate.prone');
-  const horsDAgir = t('refus.unableToAct');
+  const horsDAgir: RefusDuCanal = { motif: 'unableToAct' };
   const immobile = t('agate.cannotMove');
   for (const M of [4, 5]) {
     const moitie = Math.floor(M / 2);
-    const attendus: [string, string[], { gate: string; eff: number; rampe: string | null; course: string | null; charge: string | null }][] = [
+    const attendus: [string, string[], { gate: string; eff: number; rampe: RefusDuCanal | null; course: RefusDuCanal | null; charge: RefusDuCanal | null }][] = [
       ['aucun', [], { gate: 'normal', eff: M, rampe: null, course: null, charge: null }],
       ['Sonné', ['sonne'], { gate: 'half', eff: moitie, rampe: null, course: horsDAgir, charge: horsDAgir }],
       ['À Terre', ['a-terre'], { gate: 'crawl', eff: moitie, rampe: prone, course: prone, charge: prone }],

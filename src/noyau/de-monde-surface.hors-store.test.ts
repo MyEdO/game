@@ -530,6 +530,11 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
       reussi: joue!.result!.success, contexte: { id: 'seuil', verdict: joue!.result!.success ? verdict.reussite : verdict.echec },
     }]);
   });
+
+  it('un seuil sans intitulé de dé porte le libellé de sa situation sur sa rangée (MyEdO/game#7392)', () => {
+    const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-intitule'), worldOwner: true, label: fixtureText('Désertion'), cible: 50, verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') } });
+    expect(st.rollLabel).toBe('Désertion');
+  });
 });
 
 // ── LES TABLES DE MONDE : la pose fonctionne sur chacune ─────────────────────────────────────────

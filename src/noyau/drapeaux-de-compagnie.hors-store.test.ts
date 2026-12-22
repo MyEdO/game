@@ -18,7 +18,6 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { premierTour, ordresDuSiege } from './tourDeCampagne';
 import { worldSeat } from './sieges';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { t } from '../i18n';
 import type { IdDeCompagnie } from './designations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from './worldMap';
@@ -93,7 +92,7 @@ describe('les drapeaux d’une compagnie', () => {
       .map(({ compagnie, offre }) => [compagnie, offre.flatMap((o) => (o.verbe === 'deplacer' ? [o.route] : []))]));
     expect(routes()).toEqual({ [bande]: [], [candidats]: ['route-secrete'] });
     banc.getState().ordonner(candidats, { verbe: 'deplacer', route: 'route-secrete', vers: { lieu: B }, mode: 'mer' });
-    expect(banc.getState().refus?.texte, 'la route ouverte à la compagnie juge son trajet').toBe(t('tf.refusMode'));
+    expect(banc.getState().refus?.raison, 'la route ouverte à la compagnie juge son trajet').toEqual({ motif: 'modeNonDesservi' });
     poserLeDrapeau(banc, SECRET);
     expect(routes()).toEqual({ [bande]: ['route-secrete'], [candidats]: ['route-secrete'] });
   });

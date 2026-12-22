@@ -31,6 +31,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import type { RefusDuCanal } from '../engine/journal';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -66,7 +67,7 @@ const empreinte = (banc: Banc) => {
 };
 
 /** Joue `geste`, vérifie que rien n'a changé ni n'attend : ce qu'il a dit, au journal et à l'écran (`ditParLeGeste`). */
-function refuse(banc: Banc, geste: () => void): { journal: string[]; refus: string | null } {
+function refuse(banc: Banc, geste: () => void): { journal: string[]; refus: RefusDuCanal | null } {
   const avant = empreinte(banc);
   const dit = ditParLeGeste(banc, geste);
   expect(empreinte(banc), 'Activité consommée, jet en attente ou fiche changée').toBe(avant);
@@ -103,7 +104,7 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     } else {
       expect(s.interlude!.perHero[heroId].left, 'un refus ne consomme rien').toBe(left);
       expect(s.pendingActivity, 'un verdict refuse, le geste refuse').toBeNull();
-      expect([s.journal.map((e) => texteDe(e)).slice(journal), s.refus?.texte]).toEqual([[], verdict]);
+      expect([s.journal.map((e) => texteDe(e)).slice(journal), s.refus?.raison]).toEqual([[], verdict]);
     }
   });
 });

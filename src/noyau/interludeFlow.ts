@@ -183,7 +183,7 @@ import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { depenserPx, jouerAchatDeProgression } from './partyFlow';
+import { depenserPx, jouerAchatDeProgression, passerLaSeance, seanceEnFenetre } from './partyFlow';
 import type { TestDesigne } from '../engine/skills';
 import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
@@ -229,9 +229,9 @@ import {
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
+  type RefusDuCanal,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
-import { humanizeRefus } from './codex/refus';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -527,6 +527,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const cat = etat.catalogue;
   const refus = refusDeLInterlude(etat);
   if (refus) return void (refus.motif === 'enCombat' && get().ecrireAuJournal(entreeDeRefus(refus)));
+  if (!seanceEnFenetre(etat)) passerLaSeance(get, set); // CRB 076 l.73 (maison, `moment-de-seance`)
   const w = Math.max(1, Math.floor(weeks));
   const lines: EntreeDuJournal[] = [entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: w })];
   lines.push(...reglerLesGages(get, set, dayIndex(periodeDeLInterlude(etat.gameTime, w, cat).reprise))); // CRB 044 l.25 ; CRB 101 l.13
@@ -682,7 +683,7 @@ export interface EchoppeDInterlude {
   id: string;
   libelle: string;
   geste: GesteDuNoyau;
-  refus: string | null;
+  refus: RefusDuCanal | null;
 }
 
 /** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque
@@ -1437,7 +1438,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   }, source);
   if (!accepte) return;
   if (r?.ok === false) {
-    refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: humanizeRefus(r.reason, cat) }));
+    refuserGeste(get, set, { motif: 'progressionRefusee', qui: nomDe(h), quoi: kind === 'caracteristique' ? { kind, char: id } : { kind, competence: { id, spec } }, raison: r.reason });
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
@@ -1552,7 +1553,7 @@ function appliquerLActivite(get: Get, set: Set): void {
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */
-export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): string | null {
+export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): RefusDuCanal | null {
   if (indice === undefined) return null;
   if (kind !== 'investir') return msg('if.bankIndiceHorsPlacement');
   return Number.isInteger(indice) && indice >= 1 && indice <= 10 ? null : msg('if.bankIndiceHorsBornes', { indice });

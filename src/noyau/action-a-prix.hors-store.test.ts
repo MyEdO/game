@@ -13,7 +13,6 @@ import { emptyScene } from './monde/scene';
 import { offresDExploration } from './interactionsDExploration';
 import { gestesDExploration } from './gestesDExploration';
 import { refusDuMontant } from './bourseFlow';
-import { refusDit } from './codex/refus';
 import { creerPartie } from './partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -36,7 +35,7 @@ const TEMOIN: FlowDeScene = {
 };
 const MONTANT = 12;
 const prix = (payeur: PrixSansTirage['payeur']): PrixSansTirage => ({ montant: { brass: MONTANT }, payeur });
-const REFUS = refusDit(refusDuMontant({ party: [], compagnies, compagnieDuGroupe }, fromBrass(MONTANT)));
+const REFUS = refusDuMontant({ party: [], compagnies, compagnieDuGroupe }, fromBrass(MONTANT));
 
 /** La bourse du héros `id`, au groupe ou en réserve, en sous. */
 const bourseDans = (s: Jeu, id: string): number => toBrass(bourseOf(garanti(placeDuHeros(s, id), id, 'héros placé').heros));
@@ -56,7 +55,7 @@ function auTronc(payeur: PrixSansTirage['payeur'], bourses: { g: number; r: numb
   banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(h, fromBrass(bourses[h.id as 'g' | 'r']), idsDeTest)));
   const bourse = (id: 'g' | 'r') => bourseDans(banc.getState(), id);
   const offre = () => offresDExploration(banc.getState()).find((p) => p.porteurId === 'tronc')?.offres.find((o) => o.id === 'offrir');
-  const dernier = () => banc.getState().refus?.texte;
+  const dernier = () => banc.getState().refus?.raison;
   const geste = () => gestesDExploration(banc.getState()).find((g) => g.gestes[0]?.verbe === 'jouerAction' && g.gestes[0].args[1] === 'offrir');
   return { banc, bourse, offre, dernier, geste };
 }
@@ -67,7 +66,7 @@ describe('une action authorée à prix (MyEdO/game#5468)', () => {
     expect(offre()?.prix?.montant, 'l’offre dit son prix résolu').toEqual(fromBrass(MONTANT));
     expect(offre()?.gate).toEqual({ ok: false, reason: REFUS });
     banc.getState().jouerAction('tronc', 'offrir');
-    expect(dernier()).toBe(REFUS);
+    expect(dernier()).toEqual(REFUS);
     expect([bourse('g'), banc.getState().flags['avant-le-debit'], banc.getState().flags['apres-le-debit']]).toEqual([MONTANT - 1, undefined, undefined]);
   });
 

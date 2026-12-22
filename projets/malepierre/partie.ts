@@ -12,7 +12,7 @@ import {
   effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, isOutOfAction, refusDEngager, snapshotSave,
   type AdversaireDuCombat, type Coeur, type Combatant, type JeuDuNoyau, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type ResultatDeLAppel, type SaveGame,
-  humanizeRefus,
+  humanizeRefus, refusDit,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -92,7 +92,7 @@ export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel => o.partie
  *  (`Partie.leverLeBrouillon`). #6118 */
 export function brouillonLeve(o: PartieDeLHote, d: CreatorDraft): CreatorDraft {
   const leve = o.partie.leverLeBrouillon(d, 'presentation');
-  if ('refus' in leve) throw new Error(leve.refus);
+  if ('refus' in leve) throw new Error(refusDit(leve.refus, o.partie.etat().catalogue));
   return leve;
 }
 

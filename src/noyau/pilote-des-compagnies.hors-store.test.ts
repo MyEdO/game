@@ -128,7 +128,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
     banc.recomposer(catalogueDuBanc());
-    expect(refusDuProfil(profil, g().catalogue, null), 'la règle retirée en cours de partie').toBe('aucune espèce n\'offre la carrière « Chevaucheur de blaireau »');
+    expect(refusDuProfil(profil, g().catalogue, null), 'la règle retirée en cours de partie').toEqual({ motif: 'aucuneEspece', carriere: { id: 'chevaucheur-de-blaireau' } });
     g().avancerLeTemps(PERIODE);
     expect(fiches(effectifDeLaCompagnie(g(), id))).toEqual([['chasseur', undefined]]);
   });
@@ -197,7 +197,7 @@ describe('le tour d’une compagnie de l’IA', () => {
       recrues: [{ fiche: { ref: BETE_DE_FIXTURE } }, { fiche: { ref: SECONDE, parcours: { carrieres: { soldat: 1 } } } }],
     };
     expect(refusDuProfil(profil, catalogue, null)).toBeNull();
-    expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: 'bete-absente' } }] }, catalogue, null)).toBe('Aucune créature ne porte l’id « bete-absente ».');
+    expect(refusDuProfil({ ...profil, recrues: [{ fiche: { ref: 'bete-absente' } }] }, catalogue, null)).toEqual({ motif: 'ficheInconnue', id: 'bete-absente' });
     const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { betes: profil } } });
     const g = banc.getState;
     const journal = journalDuBanc(banc);

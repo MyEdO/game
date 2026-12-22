@@ -33,7 +33,7 @@ function hoteEnPartie(regles: Readonly<Record<string, RuleValue>> = {}): EtatDeJ
     screen: 'campaign',
     localIntent: { actionId: 'portee-mouvement' },
     dispelCarrierId: 'heros-hote',
-    refus: { texte: 'refus de l’hôte', nonce: 7 },
+    refus: { raison: 'refus de l’hôte', nonce: 7 },
     pendingCampaign: { id: 'camp-fixture', label: 'Campagne fixture', scenes: [emptyScene('scene-a', 4, 4)], startSceneId: 'scene-a', worldMap: null, projet: { id: 'projet-fixture' } },
     net: { ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 2: 'Anne' }, presence: { 2: 'present' }, connection: 'connecte', hoteAbsent: false, ownership: { 'heros-anne': 2 }, slots: [0, 2, 0, 0], rangs: {} },
   };
@@ -46,7 +46,7 @@ function inviteAuSiege2(): EtatDeJeu {
     screen: 'campaign',
     localIntent: { actionId: 'portee-charge' },
     dispelCarrierId: null,
-    refus: { texte: 'refus de l’invité', nonce: 3 },
+    refus: { raison: 'refus de l’invité', nonce: 3 },
     net: { ...initialNet(), mode: 'invite', mySeat: 2, roomCode: 'ABC234', seatNames: { 2: 'Anne' }, presence: {}, connection: 'reconnexion', hoteAbsent: true, ownership: {}, slots: [0, 0, 0, 0], rangs: {} },
   };
 }

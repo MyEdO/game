@@ -148,7 +148,7 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     expect(gesteOffert(banc, ESQUIVE)).toMatchObject({ ouvert: true, raison: null });
     jeu().jetRegler('desengagement', 'fuir', true);
     expect(jeu().pendingDisengage?.phase).toBe('choix');
-    expect(jeu().refus?.texte).toBeTruthy();
+    expect(jeu().refus?.raison).toBeTruthy();
 
     jeu().jetRegler('desengagement', 'sacrifier', true);
     expect(jeu().pendingDisengage).toBeNull();

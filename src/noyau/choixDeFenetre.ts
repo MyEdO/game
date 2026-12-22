@@ -5,13 +5,13 @@
  * ouvre vivent dans la table totale `OUVERTS_DU_CHOIX`, que lisent le refus du verbe (`refusDuChoix`) et les hôtes du
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
+import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
-import { refusDit, humanizeRefus, libelleDeLaFermeture } from './codex/refus';
 import { porteursDuGroupe } from './monde/combatants';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -122,11 +122,11 @@ const quantite = <F extends FenetreAChoix>(
 const PARAMETRE_DE_RANGEE = 'pid';
 
 /** Une valeur ouverte, nommée `libelle`, que ferme `refus` (`null` : ouverte). */
-const ouverte = (valeur: ValeurDuReglage['valeur'], libelle: string, refus: string | null = null): ValeurDuReglage => ({ valeur, libelle, refus });
+const ouverte = (valeur: ValeurDuReglage['valeur'], libelle: string, refus: RefusDuCanal | null = null): ValeurDuReglage => ({ valeur, libelle, refus });
 /** Oui, puis non, tant que `ouvert` (sur le héros `pid` d'un choix de rangée) ; chacune fermée par la raison de `refus`. */
 const ouiNon = (
   ouvert: (s: Jeu, pid: IdDeHeros | undefined) => boolean,
-  refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => string | null = () => null,
+  refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RefusDuCanal | null = () => null,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurDuReglage[] =>
   (ouvert(s, pid) ? [true, false].map((v) => ouverte(v, garanti(libelleDuLitteral(v), String(v), 'libellé du booléen'), refus(s, v, cat, pid))) : []);
 
@@ -145,9 +145,9 @@ const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
 const caseOuverte = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance) => (s: Jeu, pid: IdDeHeros | undefined): boolean =>
   !!s.finDeSeance && herosDeLaSeance(s).some((h) => (pid === undefined || h.id === pid) && recompenseDeLaSeance(h, axe) !== null);
 /** La raison de fermer une case de la fin de séance : sans siège MJ (#5295). */
-const refusDeLaSeance = (s: Jeu): string | null => (s.net.gmSeat === undefined ? t('finDeSeance.refus.sansMJ') : null);
+const refusDeLaSeance = (s: Jeu): RefusDuCanal | null => (s.net.gmSeat === undefined ? t('finDeSeance.refus.sansMJ') : null);
 /** La raison de fermer une case d'Ambition personnelle : celle de la séance, ou un Homme de main. LDB 75 l.11 ; CRB 101 l.17 */
-const refusDAmbitionPersonnelle = (s: Jeu, _v: boolean, _cat: Catalogue, pid: IdDeHeros | undefined): string | null => refusDeLaSeance(s)
+const refusDAmbitionPersonnelle = (s: Jeu, _v: boolean, _cat: Catalogue, pid: IdDeHeros | undefined): RefusDuCanal | null => refusDeLaSeance(s)
   ?? (pid !== undefined && s.party.find((h) => h.id === pid)?.patron !== undefined ? t('finDeSeance.refus.hommeDeMain') : null);
 /** Les cases que le jeu constate au héros `pid` du groupe (`casesConstatees`), sous son modèle. */
 const constateesDuHeros = (s: Jeu, pid: IdDeHeros | undefined) => {
@@ -162,7 +162,7 @@ const constateesDuGroupe = (s: Jeu, axe: AxeDuGroupe) => {
 };
 /** La raison de fermer une case d'Ambition personnelle que le jeu constate chez un héros à étapes (`casesConstatees`) : le
  *  scénario en décide ; sinon celle d'une case d'Ambition personnelle. MyEdO/game#7019 */
-const refusDAmbitionConstatee = (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined): string | null =>
+const refusDAmbitionConstatee = (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined): RefusDuCanal | null =>
   (constateesDuHeros(s, pid) ? t('finDeSeance.refus.sansMJ') : refusDAmbitionPersonnelle(s, v, cat, pid));
 /** La case `axe` du groupe de la fin de séance ; constatée à la partie (`constateesDuGroupe`), le scénario en décide :
  *  sa valeur est le constat, chaque valeur fermée ; sinon la cochée, fermée par la raison de la séance. MyEdO/game#7020 */
@@ -172,7 +172,7 @@ const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, ouiNon(ca
 });
 /** La case `axe` du héros `pid` de la fin de séance, chaque valeur fermée par la raison de `refus` ; sa valeur, celle que
  *  le jeu constate chez un héros à étapes (`casesConstatees`), sinon la cochée. */
-const caseDuHeros = (axe: AxeDuHerosDeLaSeance, refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => string | null = refusDeLaSeance) =>
+const caseDuHeros = (axe: AxeDuHerosDeLaSeance, refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RefusDuCanal | null = refusDeLaSeance) =>
   reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), refus), (s, pid) => {
     if (pid === undefined) return null;
     const constatees = constateesDuHeros(s, pid);
@@ -187,7 +187,7 @@ const vider = (axe: 'viderLePanier' | 'viderLaVente', plein: (m: MerchantState) 
 const objetsALEchoppe = (
   axe: AxeDe<'marchand'>,
   retenu: (it: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue) => boolean,
-  refus: (it: ItemInstance, resolveTrapping: TrappingResolver, visite: { s: Jeu; m: MerchantState }, cat: Catalogue) => string | null = () => null,
+  refus: (it: ItemInstance, resolveTrapping: TrappingResolver, visite: { s: Jeu; m: MerchantState }, cat: Catalogue) => RefusDuCanal | null = () => null,
 ) => reglage('marchand', axe, (s, _pid, cat) => {
   const m = s.merchant;
   if (!m) return [];
@@ -200,7 +200,7 @@ const objetsALEchoppe = (
 const aLEchoppe = (axe: AxeDe<'marchand'>, valeurs: (s: Jeu, m: MerchantState, cat: Catalogue) => readonly ValeurDuReglage[], courant?: (s: Jeu) => ValeurDuReglage['valeur']) =>
   reglage('marchand', axe, (s, _pid, cat) => (s.merchant ? valeurs(s, s.merchant, cat) : []), courant);
 /** Le côté `mode` d'un marché, fermé par `refus`. */
-const duMarche = (mode: ModeDeMarche, refus: string | null): ValeurDuReglage => ouverte(mode, garanti(libelleDuLitteral(mode), mode, 'côté du marché'), refus);
+const duMarche = (mode: ModeDeMarche, refus: RefusDuCanal | null): ValeurDuReglage => ouverte(mode, garanti(libelleDuLitteral(mode), mode, 'côté du marché'), refus);
 const baissesDe = (m: MerchantState, it: ItemInstance): number => m.sellHalvings?.[it.uid] ?? 0;
 const enVente = (m: MerchantState, it: ItemInstance): boolean => (m.sellCart ?? []).some((c) => c.uid === it.uid);
 /** Le héros `pid` d'une rangée, hors de toute rangée tout héros : un héros du groupe. */
@@ -392,7 +392,7 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
   const formule = () => FORMULES_DES_MARCHES[fenetre];
   const ouvert = (s: Jeu): boolean => garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre de marché').ouverte(s);
   const brouillon = (s: Jeu) => (ouvert(s) ? formule().brouillon(s) : undefined);
-  const lots = (s: Jeu, refus: (porteur: string, cargoId: string) => string | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
+  const lots = (s: Jeu, refus: (porteur: string, cargoId: string) => RefusDuCanal | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
     ? bulkCarriers(s, cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, porteur: c.label }), refus(c.id, l.cargoId))))
     : []);
   return {
@@ -444,7 +444,7 @@ export const OUVERTS_DU_CHOIX = {
     }),
   },
   // LDB 17 l.67
-  renier: { renier: reglage('renier', 'renier', ouiNon((s) => !!s.pendingRenounce, (s, renier, cat) => { const renieur = corruptionTarget(s, s.pendingRenounce?.heroId, cat); return renier && (!renieur || valeurDeLaReserve(renieur, 'perteDeResilience') <= 0) ? libelleDeLaFermeture('sansResilience') : null; })) },
+  renier: { renier: reglage('renier', 'renier', ouiNon((s) => !!s.pendingRenounce, (s, renier, cat) => { const renieur = corruptionTarget(s, s.pendingRenounce?.heroId, cat); return renier && (!renieur || valeurDeLaReserve(renieur, 'perteDeResilience') <= 0) ? { motif: 'jetFerme', fermeture: 'sansResilience' } : null; })) },
   cibleDeMonture: {
     cible: reglage('cibleDeMonture', 'cible', (s) => {
       const nom = DESIGNATIONS.IdDuCoupleMonte.nom(s);
@@ -458,9 +458,9 @@ export const OUVERTS_DU_CHOIX = {
   },
   relacheATerre: { accorder: reglage('relacheATerre', 'accorder', ouiNon((s) => !!s.pendingShoreLeave)) },
   infirmerie: {
-    patient: reglage('infirmerie', 'patient', (s, _pid, cat) => {
-      const verrou = soinEnCours(s) ? libelleDeLaFermeture('soinEnCours') : null;
-      return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDit(refusDuPatient(s, h.id, s.medic ?? {}), cat)));
+    patient: reglage('infirmerie', 'patient', (s) => {
+      const verrou: RaisonDuRefus | null = soinEnCours(s) ? { motif: 'jetFerme', fermeture: 'soinEnCours' } : null;
+      return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
     }, (s) => s.medic?.patientId ?? null),
     abandon: reglage('infirmerie', 'abandon', (s) => {
       if (s.pendingSurgery?.roll != null && s.pendingSurgery.drCible == null) return [];
@@ -495,7 +495,7 @@ export const OUVERTS_DU_CHOIX = {
     viderLePanier: vider('viderLePanier', (m) => m.cart.length > 0),
     ajouterALaVente: objetsALEchoppe('ajouterALaVente', (it, m) => !enVente(m, it), (it, resolveTrapping, visite, cat) => {
       const raison = sellRefusal(it, resolveTrapping, visite, cat);
-      return raison === null ? null : t('trade.sellRefused', { reason: raison });
+      return raison && { motif: 'sellRefused', raison };
     }),
     retirerDeLaVente: objetsALEchoppe('retirerDeLaVente', (it, m) => enVente(m, it)),
     viderLaVente: vider('viderLaVente', (m) => !!m.sellCart?.length),
@@ -691,7 +691,7 @@ export const OUVERTS_DU_CHOIX = {
       libelle: libelleDuChoix('creation', 'renommer'), courant: s.creation?.brouillon.label ?? null,
       valeurs: null, bornes: null, note: null, texteLibre: true,
     }),
-    jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, refusDit(g.refus, cat))) : [])),
+    jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, g.refus)) : [])),
   },
   // LDB 05 l.793-841, LDB 17 l.81, CRB 017 l.23-25, l.70 : chaque case que le modèle d'un héros porte se coche ou se
   // décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
@@ -770,7 +770,7 @@ export function semaineAReprendre(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Ca
  *  ses bornes, ou la raison qui la ferme ; `null` : il se joue. */
 export function refusDuChoix(
   s: Jeu & Partial<CatalogueDeLaPartie>, fenetre: unknown, axe: unknown, valeur: unknown, pid?: unknown, cat: Catalogue = catalogueDu(s),
-): string | null {
+): RefusDuCanal | null {
   return estFenetreAChoix(fenetre) && estAxeDe(fenetre, axe)
     ? refusDuChoixNomme(s, fenetre, axe, valeur, typeof pid === 'string' ? pid : undefined, cat)
     : t('choix.refus.inconnu');
@@ -780,12 +780,12 @@ export function refusDuChoix(
  *  (`refusDuChoix`) ; `null` : il se joue. */
 export function refusDuChoixNomme(
   s: Jeu & Partial<CatalogueDeLaPartie>, fenetre: FenetreAChoix, axe: AxeDuChoix, valeur: unknown, pid?: IdDeRangee, cat: Catalogue = catalogueDu(s),
-): string | null {
+): RefusDuCanal | null {
   const declaration = garanti(declarationDuChoixNomme(fenetre, axe), `${fenetre}.${axe}`, 'choix déclaré');
   if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return t('choix.refus.fermee');
   if ((pid !== undefined) !== (declaration.portee === 'rangee')) return t('choix.refus.rangee');
   const duMonde = declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return humanizeRefus(duMonde, catalogueDu(s));
+  if (duMonde) return duMonde;
   if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return t('choix.refus.autreSiege');
   const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid, cat);
   if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : t('choix.refus.valeur');

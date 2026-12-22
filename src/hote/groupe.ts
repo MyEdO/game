@@ -183,9 +183,9 @@ export function zonesDeLaPartie(
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
       bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, refusDit(c.refus, catalogueDu(etat))),
     ])),
-    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)]), page: herosDuPretire(p) })),
+    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, refusDit(p.refus, catalogueDu(etat)))]), page: herosDuPretire(p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
-      bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, h.refus),
+      bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, refusDit(h.refus, catalogueDu(etat))),
       bouton(`retirer/${h.id}`, t('picker.hero.delete'), { roster: { retirer: h.id } }),
       bouton(`exporter/${h.id}`, t('picker.hero.export'), { roster: { exporter: h.id } }),
     ])),

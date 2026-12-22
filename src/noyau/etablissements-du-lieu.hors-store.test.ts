@@ -17,7 +17,6 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { DESIGNATIONS } from './designations';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { refusDuRepos } from './restFlow';
 import { refusDesRumeurs } from './innFlow';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -40,7 +39,7 @@ const worldMap: WorldMap = {
 let banc: Banc;
 const g = () => banc.getState();
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => g().refus?.texte;
+const dernier = () => g().refus?.raison;
 
 /** Le groupe se tient au lieu de la carte `carte`, son écran ouvert. */
 function monter(carte: WorldMap = worldMap): void {
@@ -94,7 +93,7 @@ describe('deux établissements d’un même type dans un lieu', () => {
 
   it('un id qui n’est pas un hébergement du lieu : le repos et les rumeurs sont refusés, et le refus est dit', () => {
     g().ouvrirLeRepos('forge-nord');
-    expect([dernier(), g().pendingRest]).toEqual([humanizeRefus({ motif: 'etablissementInconnu', id: 'forge-nord' }), null]);
+    expect([dernier(), g().pendingRest]).toEqual([{ motif: 'etablissementInconnu', id: 'forge-nord' }, null]);
     expect([refusDuRepos(g(), 'forge-nord'), refusDesRumeurs(g(), 'forge-nord')])
       .toEqual([{ motif: 'etablissementInconnu', id: 'forge-nord' }, { motif: 'etablissementInconnu', id: 'forge-nord' }]);
     g().prendreLOffre('forge-sud', 'informations');

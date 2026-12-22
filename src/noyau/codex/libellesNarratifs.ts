@@ -15,7 +15,7 @@ export const LIBELLE_NARRATIF: { readonly [R in CleDeRegistreNarratif]: (e: Narr
   objets: (o) => o.label,
   documents: (d) => d.titre,
   etats: (e) => e.label,
-  ambitions: (a) => a.desc ?? a.id,
+  ambitions: (a) => a.titre,
 };
 
 /** Les stades de l'indice `indiceId`, chacun libellé par son RANG (« stade 2 », comme au formulaire de

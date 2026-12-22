@@ -14,7 +14,6 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { intentAllowedFor } from './netOwnership';
 import { startCascade } from './cascade';
 import { fenetreDeDetermination } from './determinationDuJet';
-import { libelleDeLaFermeture } from './codex/refus';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { isPsychImmune } from '../engine/psychology';
@@ -100,12 +99,12 @@ describe('`fenetreDeDetermination` : la bande offre l’immunité à chacun de s
     const f = fenetreDeDetermination(banc.getState())!;
     expect(f.porteur.options).toEqual([
       { valeur: 'h2', libelle: 'h2', refus: null },
-      { valeur: 'h3', libelle: 'h3', refus: t('refus.sansDetermination') },
+      { valeur: 'h3', libelle: 'h3', refus: { motif: 'sansDetermination' } },
     ]);
     expect(f.option.options.map((o) => o.valeur)).toEqual(['immuniserALaPsychologie']);
     expect(f.etat.options.map((o) => o.valeur)).toEqual([null]);
     banc.getState().jetLancer('cascadeEnBande', 'h2');
-    expect(fenetreDeDetermination(banc.getState())!.porteur.options[0].refus, 'le jet tombé, la Peur a pesé').toBe(libelleDeLaFermeture('jetLance'));
+    expect(fenetreDeDetermination(banc.getState())!.porteur.options[0].refus, 'le jet tombé, la Peur a pesé').toEqual({ motif: 'jetFerme', fermeture: 'jetLance' });
     banc.getState().depenserLaDetermination('h2', 'immuniserALaPsychologie');
     expect(combattant('h2').resolve, 'le verbe lit le même refus que la fenêtre').toBe(2);
   });

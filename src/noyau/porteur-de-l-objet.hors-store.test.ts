@@ -22,7 +22,6 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { porteurDeLObjet } from './monde/carrier';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -32,7 +31,7 @@ const g = () => banc.getState();
 /** L'étape d'Évaluation ou de Détection ouverte. */
 const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => g().refus?.texte;
+const dernier = () => g().refus?.raison;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const objet = (over: Partial<ItemInstance>): ItemInstance => ({ uid: 'x', label: 'X', kind: 'misc', qualities: [], enc: 0, equipped: false, ...over } as ItemInstance);
@@ -123,7 +122,7 @@ describe('chaque verbe d’objet joue sur le porteur lu dans l’état, jamais s
 });
 
 describe('un objet que personne ne porte : chaque verbe le refuse et le dit', () => {
-  const sansPorteur = t('refus.objetSansPorteur');
+  const sansPorteur = { motif: 'objetSansPorteur' };
   it.each([
     ['equiperLObjet', () => g().equiperLObjet('personne', true)],
     ['rangerLObjet', () => g().rangerLObjet('personne', null)],
@@ -135,7 +134,7 @@ describe('un objet que personne ne porte : chaque verbe le refuse et le dit', ()
   ] as const)('%s', (_verbe, geste) => {
     banc.setState({ party: [heros('a', { xp: 300 })], scene: marchand() });
     geste();
-    expect(dernier()).toBe(sansPorteur);
+    expect(dernier()).toEqual(sansPorteur);
   });
 
   it('un objet d’une possession, pour un geste de héros (ses PX, sa bourse) : refusé et dit', () => {
@@ -175,7 +174,7 @@ describe('ouvrirLaBoutique : chaque refus est dit', () => {
   it('sans lieu', () => {
     banc.setState({ party: [heros('a')] });
     g().ouvrirLaBoutique('forgeron');
-    expect([dernier(), g().merchant]).toEqual([humanizeRefus({ motif: 'horsDesLieux' }), null]);
+    expect([dernier(), g().merchant]).toEqual([{ motif: 'horsDesLieux' }, null]);
   });
 
   it('une échoppe que le lieu n’a pas', () => {
@@ -186,7 +185,7 @@ describe('ouvrirLaBoutique : chaque refus est dit', () => {
     g().fixerLeGroupe([heros('a')]);
     g().chargerLeProjet({ scenes: [place], entryId: 'place', worldMap, projet: null });
     g().ouvrirLaBoutique('forgeron');
-    expect([dernier(), g().merchant]).toEqual([humanizeRefus({ motif: 'etablissementInconnu', id: 'forgeron' }), null]);
+    expect([dernier(), g().merchant]).toEqual([{ motif: 'etablissementInconnu', id: 'forgeron' }, null]);
   });
 });
 
@@ -219,14 +218,14 @@ describe('poserLApparence : chaque refus est dit', () => {
     const caillou = objet({ uid: 'caillou', label: 'Caillou' });
     banc.setState({ party: [heros('a', { items: [caillou] })] });
     g().poserLApparence('caillou', 'hache');
-    expect(dernier()).toBe(humanizeRefus({ motif: 'apparenceSansCatalogue', objet: dataLabel(caillou.label) }));
+    expect(dernier()).toEqual({ motif: 'apparenceSansCatalogue', objet: dataLabel(caillou.label) });
   });
 
   it('une apparence que l’objet n’admet pas : refusée, l’objet garde la sienne', () => {
     const arme = { ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'arme', apparence: 'hache' };
     banc.setState({ party: [heros('a', { items: [arme] })] });
     g().poserLApparence('arme', 'zweihander');
-    expect([dernier(), objetDe('a', 'arme')?.apparence]).toEqual([humanizeRefus({ motif: 'apparenceNonAdmise', objet: dataLabel(arme.label) }), 'hache']);
+    expect([dernier(), objetDe('a', 'arme')?.apparence]).toEqual([{ motif: 'apparenceNonAdmise', objet: dataLabel(arme.label) }, 'hache']);
   });
 });
 
@@ -263,7 +262,7 @@ describe('utiliserLObjet : chaque refus est dit', () => {
     party: combattants.filter((c) => c.kind === 'heros'), refus: null,
     battle: { combatants: combattants, order: combattants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], over: null, ...over } as never,
   });
-  const refus = () => g().refus?.texte;
+  const refus = () => g().refus?.raison;
 
   it('hors combat, un objet qui ne s’utilise pas', () => {
     banc.setState({ party: [heros('a', { items: [objet({ uid: 'corde', label: 'Corde' })] })] });
@@ -315,7 +314,7 @@ describe('quitterLaScene : une scène absente du registre est refusée et dite',
     g().fixerLeGroupe([heros('a')]);
     g().chargerLeProjet({ scenes: [place], entryId: 'place', worldMap: null, projet: null });
     g().quitterLaScene('nulle-part');
-    expect([dernier(), g().scene?.id]).toEqual([humanizeRefus({ motif: 'sceneInconnue', id: 'nulle-part' }), 'place']);
+    expect([dernier(), g().scene?.id]).toEqual([{ motif: 'sceneInconnue', id: 'nulle-part' }, 'place']);
   });
 });
 
@@ -334,6 +333,6 @@ describe('un héros hors de la rencontre, pendant un combat : son porteur se lit
   it('utiliserLObjet est refusé : son porteur n’est pas dans la rencontre', () => {
     enCombatSans(heros('c', { items: [objet({ uid: 'pc', label: 'Potion de guérison', trappingId: 'potion-de-guerison' })], outOfRencontre: true } as Partial<Combatant>));
     g().utiliserLObjet('pc');
-    expect([g().refus?.texte, objetDe('c', 'pc')?.uid]).toEqual([t('cs.consommableHorsRencontre', { name: 'C' }), 'pc']);
+    expect([g().refus?.raison, objetDe('c', 'pc')?.uid]).toEqual([t('cs.consommableHorsRencontre', { name: 'C' }), 'pc']);
   });
 });

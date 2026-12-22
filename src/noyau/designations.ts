@@ -114,6 +114,8 @@ export type IdDePlaieDeLOperation = string;
 export type IdDePorte = string;
 /** Un indice présent au carnet (`clues`). */
 export type IdDIndice = string;
+/** Une Ambition du narratif de la campagne, par son `id`. */
+export type IdDAmbition = string;
 /** Un pré-tiré de la donnée (`pregens.json`), par son `id`. */
 export type IdDePretire = string;
 /** Une offre du registre des actions qui arme une intention (`run: armerLIntention`, `actions.json`), par son `id`. */
@@ -610,4 +612,5 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(lesOptionsDEtape(s), (o) => o.key, (o) => o.label),
   },
   IdDIndice: { mot: 'id d’indice', lire: (s) => Object.keys(s.clues), nom: (s) => indexe(s.campaignNarratif?.indices ?? [], (i) => i.id, (i) => i.titre) },
+  IdDAmbition: { mot: 'id d’Ambition', lire: (s) => (s.campaignNarratif?.ambitions ?? []).map((a) => a.id), nom: (s) => indexe(s.campaignNarratif?.ambitions ?? [], (a) => a.id, (a) => a.titre) },
 } satisfies Record<string, Designation>;

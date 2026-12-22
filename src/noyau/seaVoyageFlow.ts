@@ -291,8 +291,8 @@ import {
   type SourceDuFait,
   type RaisonDuRefus,
   type RefusNonTentable,
+  type RefusDuCanal,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { entreeDeFait, faitDAmelioration, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { recapDe } from './recapLine';
@@ -695,7 +695,7 @@ export function refusDAppareiller(navire: NavireDeMer, charge: number, cat: Cata
 }
 
 /** Libellé d'un refus d'appareiller. */
-export function raisonDuRefusDAppareiller(refus: RefusDAppareiller): string {
+export function raisonDuRefusDAppareiller(refus: RefusDAppareiller): RefusDuCanal {
   return refus.motif === 'cale' ? t('sv.refusCale', { pct: refus.ratioPct }) : t('sv.refusImmobile');
 }
 
@@ -709,7 +709,7 @@ export function blessuresDeCoqueARestaurer(vessel: CampaignVessel, cat: Catalogu
 
 /** Refus d'un départ en mer (`null` : le navire de campagne appareille) — les cas où `buildSeaPlan` rend
  *  `null`. Lu par `refusDeDepart` (`travelFlow`) et par l'estimation de la carte du monde (#3059). */
-export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): string | null {
+export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): RefusDuCanal | null {
   const ship = voyageShip(get);
   if (!ship) return t('tf.sansNavire');
   const cat = catalogueDu(get());
@@ -930,7 +930,7 @@ function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
 function buildProgressionChoiceStep(get: Get): BuiltCascadeStep | undefined {
   if (!buildVoyageCrewStep(get, 'progression', 'equipage-progression')) return undefined;
   const helm = helmSkill(get);
-  const navRefus = buildNavProgressionStep(get) ? undefined : humanizeRefus(refusPersonneNePeutTenter({ skill: helm }), get().catalogue);
+  const navRefus = buildNavProgressionStep(get) ? undefined : refusPersonneNePeutTenter({ skill: helm });
   return choiceStep({
     id: 'merProgressionChoix', kind: 'merProgressionChoix', icon: 'voyage/ancre',
     actorId: seaDecider(get),
@@ -2690,14 +2690,14 @@ function joursDuChantier(s: Jeu & Partial<CatalogueDeLaPartie>, f: Formula, rng:
  *  SOURCE UNIQUE de `portRepairVessel`, `reparerParLeGroupe` (son réparateur et les pièces détachées de `party`),
  *  `portCareenVessel` et de l'écran du port. PUR. */
 export interface DevisDeChantier {
-  max: number; current: number; missing: number; lissage: boolean; reparationGold: number; refusReparation: string | null;
+  max: number; current: number; missing: number; lissage: boolean; reparationGold: number; refusReparation: RefusDuCanal | null;
   /** Refus de la réparation par le groupe lui-même (`reparerParLeGroupe`), `null` : le geste passe. MDG 13 l.641 */
-  refusReparationParLeGroupe: string | null;
-  foulLevel: number; carenagePct: number; carenageGold: number; refusCarenage: string | null;
+  refusReparationParLeGroupe: RefusDuCanal | null;
+  foulLevel: number; carenagePct: number; carenageGold: number; refusCarenage: RefusDuCanal | null;
 }
 
 export function devisDeChantier(
-  vessel: CampaignVessel, refusDuQuai: string | null, party: Combatant[], cat: Catalogue = catalogueDuProcessus(),
+  vessel: CampaignVessel, refusDuQuai: RefusDuCanal | null, party: Combatant[], cat: Catalogue = catalogueDuProcessus(),
 ): DevisDeChantier {
   const v = entreeDe('vehicles', vessel.vehicleId, cat);
   const { max, current, missing } = blessuresDeCoqueARestaurer(vessel, cat);
@@ -2709,14 +2709,14 @@ export function devisDeChantier(
   return {
     max, current, missing, lissage, reparationGold, foulLevel, carenagePct, carenageGold,
     refusReparation: refusDuQuai ?? (missing <= 0 && !vessel.criticals?.length && !vessel.reparationTemporaire ? t('sv.hullIntact')
-      : refusDit(refusDesPorteurs(party, toMoney({ gold: reparationGold })), cat)),
+      : refusDesPorteurs(party, toMoney({ gold: reparationGold }))),
     // MDG 13 l.641 ; MDG 15 l.306
-    refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !vessel.reparationTemporaire ? humanizeRefus({ motif: 'aucuneBlessureARestaurer' }, cat)
+    refusReparationParLeGroupe: refusDuQuai ?? (missing <= 0 && !vessel.reparationTemporaire ? { motif: 'aucuneBlessureARestaurer' }
       : !reparateurDuGroupe(party, false, cat) ? t('sv.sansReparateur')
       : missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? t('sv.sansPiecesDetachees', { enc: piecesDeLaReparation(1, lissage, cat) })
       : null),
     refusCarenage: refusDuQuai ?? (foulLevel <= 0 && !modificateursAuCarenage(vessel.modificateurs).length ? t('sv.hullClean')
-      : refusDit(refusDesPorteurs(party, toMoney({ gold: carenageGold })), cat)),
+      : refusDesPorteurs(party, toMoney({ gold: carenageGold }))),
   };
 }
 
@@ -2731,7 +2731,7 @@ export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
   const vessel = get().vessel;
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, get().catalogue) : undefined;
   if (!vessel || !v?.hull) { refuserGeste(get, set, t('sv.noVesselToRepair')); return []; }
-  const devis = devisDeChantier(vessel, refusDit(refusDeGesteAQuai(get())), get().party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, get().catalogue);
   if (devis.refusReparation) { refuserGeste(get, set, devis.refusReparation); return []; }
   const { max, missing, lissage } = devis;
   const rng = battleRng();
@@ -2841,7 +2841,7 @@ export function reparerParLeGroupe(get: Get, set: Set): void {
   if (!vessel || !entreeDe('vehicles', vessel.vehicleId, get().catalogue)?.hull) { refuserGeste(get, set, t('sv.noVesselToRepair')); return; }
   if (estBateauFluvial(vessel, get().catalogue)) return reparerEnCaleSeche(get, set, 'groupe');
   const party = get().party;
-  const devis = devisDeChantier(vessel, refusDit(refusDeGesteAQuai(get())), party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), party, get().catalogue);
   if (devis.refusReparationParLeGroupe) { refuserGeste(get, set, devis.refusReparationParLeGroupe); return; }
   const reparateur = garanti(reparateurDuGroupe(party, false, get().catalogue), 'groupe', 'réparateur du navire');
   const plafond = plafondDeLaReparationDuGroupe(vessel, party, get().catalogue);
@@ -2921,13 +2921,13 @@ function devisDeReparationFluviale(
   return { max, current, missing, plafond, tarif, porteur, refus };
 }
 
-export function offresDeLaCaleSeche(s: Jeu, cat: Catalogue): { voie: VoieDeReparationFluviale; refus: string | null }[] {
+export function offresDeLaCaleSeche(s: Jeu, cat: Catalogue): { voie: VoieDeReparationFluviale; refus: RaisonDuRefus | null }[] {
   const chantier = chantierFluvial(s, cat);
   if (!chantier) return [];
   const offres: VoieDeReparationFluviale[] = [];
   if (chantier.cale.constructeur !== undefined) offres.push('constructeur');
   if (chantier.cale.materiauxPourLeGroupe) offres.push('groupe');
-  return offres.map((voie) => ({ voie, refus: refusDit(devisDeReparationFluviale(s, chantier, voie, undefined, cat).refus, cat) }));
+  return offres.map((voie) => ({ voie, refus: devisDeReparationFluviale(s, chantier, voie, undefined, cat).refus }));
 }
 
 const TEST_DE_REPARATION_FLUVIALE = 'fleuve-reparation-permanente';
@@ -2938,7 +2938,7 @@ const DUREE_DE_REPARATION_FLUVIALE = 'fleuve-reparation-permanente-duree';
 function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale): void {
   const s = get();
   const chantier = chantierFluvial(s, s.catalogue);
-  if (!chantier) { refuserGeste(get, set, refusDit(refusAQuai(s)) ?? t('fleuve.sansCaleSeche')); return; }
+  if (!chantier) { refuserGeste(get, set, refusAQuai(s) ?? t('fleuve.sansCaleSeche')); return; }
   if ([s.pendingCascade, ...s.suspendedCascades].some((p) => p?.participants.slice(p.cursor).some(
     (st) => st.kind === TEST_DE_REPARATION_FLUVIALE || st.kind === DUREE_DE_REPARATION_FLUVIALE,
   ))) {
@@ -2946,7 +2946,7 @@ function reparerEnCaleSeche(get: Get, set: Set, voie: VoieDeReparationFluviale):
     return;
   }
   const devis = devisDeReparationFluviale(s, chantier, voie, undefined, s.catalogue);
-  if (devis.refus) { refuserGeste(get, set, humanizeRefus(devis.refus)); return; }
+  if (devis.refus) { refuserGeste(get, set, devis.refus); return; }
   const porteur = garanti(devis.porteur, voie, 'réparateur à la cale sèche');
   const { vessel, escale } = chantier;
   const vesselUid = vessel.uid;
@@ -3013,7 +3013,7 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   const vessel = get().vessel;
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, get().catalogue) : undefined;
   if (!vessel || !v) { refuserGeste(get, set, t('sv.noVesselToCareen')); return []; }
-  const devis = devisDeChantier(vessel, refusDit(refusDeGesteAQuai(get())), get().party, get().catalogue);
+  const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const cost = toMoney({ gold: devis.carenageGold });
   const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
@@ -3030,9 +3030,9 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
  *  (`installCost`), durée en jours (`duree`, tirée à la pose), et refus (`null` : la pose passe) contre les bourses
  *  de `porteurs` (`refusDesPorteurs`) et le port `portRef` (`MapPlace.port.ref`, `naval-ports.json`). SOURCE UNIQUE de
  *  `installerLAmelioration` et de l'écran du port. PUR. MDG 15 l.255 ; MDG 12 l.230 */
-export type DevisDAmelioration = { traitId: string; label: string; enc: number | null } & ({ refus: null; gold: number; duree: Formula } | { refus: string; gold: number | null; duree: Formula | null });
+export type DevisDAmelioration = { traitId: string; label: string; enc: number | null } & ({ refus: null; gold: number; duree: Formula } | { refus: RefusDuCanal; gold: number | null; duree: Formula | null });
 
-export function devisDAmelioration(vessel: CampaignVessel | null, traitId: string, units: number, porteurs: readonly Combatant[], refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration {
+export function devisDAmelioration(vessel: CampaignVessel | null, traitId: string, units: number, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration {
   const v = vessel ? entreeDe('vehicles', vessel.vehicleId, cat) : undefined;
   const entry = entreeDe('navalTraits', traitId, cat);
   const label = entry?.label ?? traitId;
@@ -3047,13 +3047,13 @@ export function devisDAmelioration(vessel: CampaignVessel | null, traitId: strin
   if (gold == null) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeEmbedded', { label }) };
   if (entry.install.chantierSpecialise && !(portRef && entreeDe('navalPorts', portRef, cat)?.chantierNavalSpecialise)) return { traitId, label, gold, enc, duree, refus: t('sv.upgradeNeedsShipyard', { label }) };
   if (refusDuQuai) return { traitId, label, gold, enc, duree, refus: refusDuQuai };
-  const refus = refusDit(refusDesPorteurs(porteurs, toMoney({ gold })), cat);
+  const refus = refusDesPorteurs(porteurs, toMoney({ gold }));
   return refus ? { traitId, label, gold, enc, duree, refus } : { traitId, label, gold, enc, duree, refus: null };
 }
 
 /** Améliorations proposées au chantier : celles à pose chiffrée que le navire ne porte pas encore, chacune
  *  avec son devis (une unité). */
-export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readonly Combatant[], refusDuQuai: string | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
+export function ameliorationsAuChantier(vessel: CampaignVessel, porteurs: readonly Combatant[], refusDuQuai: RaisonDuRefus | null, portRef: string | undefined, cat: Catalogue = catalogueDuProcessus()): DevisDAmelioration[] {
   const owned = new Set((vessel.upgrades ?? []).map((u) => u.id));
   return collectionDuCatalogue('navalTraits', cat)
     .filter((tr) => tr.kind === 'amelioration' && tr.install && !owned.has(tr.id))
@@ -3069,7 +3069,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const { vessel } = s;
   const ici = lieuDuGroupe(s);
   const port = ici && portDuLieu(ici, conditionCtxDe(s));
-  const refusDuQuai = refusDit(port ? refusAQuai(s) : refusDeGesteAQuai(s));
+  const refusDuQuai = port ? refusAQuai(s) : refusDeGesteAQuai(s);
   const devis = devisDAmelioration(vessel, traitId, units, s.party, refusDuQuai, port?.ref, get().catalogue);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');

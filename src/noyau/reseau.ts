@@ -15,7 +15,6 @@ import {
 } from './sieges';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
-import { humanizeRefus } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
 
 /**
@@ -69,7 +68,7 @@ export function creerActionsDuReseau(get: Get, set: Set) {
    *  et `net` reste inchangé. */
   const affecter = (refus: RaisonDuRefus | null, apres: (net: NetState) => NetState) => {
     if (refus !== null) {
-      refuserGesteDuSiege(get, set, humanizeRefus(refus, get().catalogue));
+      refuserGesteDuSiege(get, set, refus);
       return;
     }
     poserLeReseau(apres(get().net));

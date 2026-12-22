@@ -80,7 +80,7 @@ describe('deplacerLaCargaison — transfert entre porteurs co-localisés', () =>
     const refus = t('cg.ciblePleine', { porteur: carrierById(get(), 'cart')!.label });
     get().deplacerLaCargaison('lot-1', 'cart', 6);
     expect(carrierById(get(), 'mule')!.cargo).toEqual([vin('lot-1', 10)]); // inchangé
-    expect(get().refus?.texte, 'la cible pleine est nommée').toBe(refus);
+    expect(get().refus?.raison, 'la cible pleine est nommée').toBe(refus);
   });
 
   it('porteur inconnu = no-op', () => {

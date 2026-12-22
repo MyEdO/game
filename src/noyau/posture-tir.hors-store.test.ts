@@ -76,13 +76,13 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
     expect(bouge.reason).toBe('Mouvement déjà entamé ce tour');
     armer();
     expect(posturee(H.id), 'le store refuse ce que le gate refuse').toBe(false);
-    expect(banc.getState().refus?.texte, 'et le dit, de la raison du gate').toBe(bouge.reason);
+    expect(banc.getState().refus?.raison, 'et le dit, de la raison du gate').toBe(bouge.reason);
 
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
     (banc.getState().battle!.combatants.find((c) => c.id === H.id) as Combatant).weapons = [];
     const nu = actionGate('posture-tir', ctx());
     expect(nu.ok).toBe(false);
-    expect(nu.reason).toBe('aucune arme à distance');
+    expect(nu.reason).toEqual({ motif: 'noRangedWeapon' });
   });
 
   it('EFFET MÉCANIQUE : la posture armée passe dans le `PendingAttack` et efface le −10 (LDB 14 l.70)', () => {
@@ -281,7 +281,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     const { H } = setup(false);
     banc.jouerLaCase('posture-tas');
     expect(banc.getState().battle!.stances?.[H.id]?.dansLeTas).toBeFalsy();
-    expect(banc.getState().refus?.texte).toBe(t('agate.stanceNoCrowd'));
+    expect(banc.getState().refus?.raison).toBe(t('agate.stanceNoCrowd'));
   });
 });
 

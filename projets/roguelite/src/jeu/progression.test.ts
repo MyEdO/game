@@ -200,8 +200,9 @@ describe('progression : plan conseillé', () => {
     h.c.xp = premiere.cout + 1;
     const joue = jouerLesAchatsAuNoyau(h.c, plan);
     const r = suivre(e, h);
-    expect(joue.refus).toBeTruthy();
-    expect(r.refus).toBe(joue.refus);
+    const [qui, cout] = [h.c.label, plan[joue.couts.length].cout];
+    expect(joue.refus).toEqual({ motif: 'pxInsuffisantsDuHeros', qui, cout });
+    expect(r.refus).toBe(`${qui} : PX insuffisants (${cout}).`);
     expect(r.achats.map((x) => x.cout)).toEqual(joue.couts);
     expect(r.achats[0]).toEqual(premiere);
     expect(r.achats.length).toBeLessThanOrEqual(2);
