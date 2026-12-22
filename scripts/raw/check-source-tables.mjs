@@ -39,7 +39,7 @@ import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { estNomDExtraction } from '../../src/data/schemas/source/decoupe.ts'
 import { SEPARATEUR_DE_REMEDE, ecartDuVolet, sitesEnEntrees, cleDeSite, phraseDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
-import { parseChapitre, tablesOf, normText, estCleDePlage, plageDeLigne1, lignesDesignees } from '../../src/data/schemas/source/decoupe.ts'
+import { parseChapitre, tablesOf, memeTexte, normText, estCleDePlage, plageDeLigne1, lignesDesignees } from '../../src/data/schemas/source/decoupe.ts'
 import { ecartsDeCouverture } from '../../src/data/schemas/grammaire/ecarts-de-couverture.ts'
 import { defautDeSchema, estSchemaDeProgression } from './lib/schema-de-progression.mjs'
 import { cheminDe, lireDossier } from './check-source-format.mjs'
@@ -227,7 +227,7 @@ export function ecartsDuDe(table) {
   const tete = normText(table.headers[0] ?? '')
   if (estCleDePlage(tete)) return []
   const lues = table.rows.map((r) => fourchetteDe(r[0] ?? ''))
-  const suites = table.headers.flatMap((h, c) => (c > 0 && tete && normText(h) === tete ? [c] : []))
+  const suites = table.headers.flatMap((h, c) => (c > 0 && tete && memeTexte(h, table.headers[0]) ? [c] : []))
   const plages = [...lues, ...suites.flatMap((c) => table.rows.map((r) => fourchetteDe(r[c] ?? '')))].filter((f) => f !== null)
   if (plages.length < 2 || !plages.some((f) => f.max !== f.min)) return []
   const de = /(?<!\p{L})(\d*)d(\d+)/u.exec(tete)
