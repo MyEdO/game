@@ -1,0 +1,13 @@
+{
+  "model": "decor--presentoir-de-lames.glb",
+  "model_sha256": "f5408d5d3ff8c0839888a493c8eb17554c0cf45efdf60e5429c67b3d7f275760",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
