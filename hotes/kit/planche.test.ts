@@ -16,7 +16,7 @@ const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
   'commerce',
   'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'echoppe',
-  'nuit', 'nuitDuPanneau', 'decorDeLaNuit', 'escale', 'hoteDuLieu', 'ditDuHeros', 'partsDesBourses', 'railDesServices', 'trajet', 'trajetDuPanneau', 'carteDuMonde', 'tempsDuJour', 'recitDeLaJournee', 'carteDuTrajet', 'friseDuTrajet', 'etatDuNavire', 'fenetreDuTest', 'dessinDuTrajet', 'apercuDuTest', 'carteDeLaValeur', 'plaqueDuFormulaire', 'tableDApercu', 'lignesDApercu',
+  'nuit', 'nuitDuPanneau', 'decorDeLaNuit', 'escale', 'hoteDuLieu', 'ditDuHeros', 'partsDesBourses', 'railDesServices', 'servicesDeLaMaison', 'compagnieAComposer', 'trajet', 'trajetDuPanneau', 'carteDuMonde', 'tempsDuJour', 'recitDeLaJournee', 'carteDuTrajet', 'friseDuTrajet', 'etatDuNavire', 'fenetreDuTest', 'dessinDuTrajet', 'apercuDuTest', 'carteDeLaValeur', 'plaqueDuFormulaire', 'tableDApercu', 'lignesDApercu',
   'exploration', 'recitDeLaScene', 'soins', 'hote', 'fenetreDuRecit', 'heros', 'autre', 'paginer', 'tournerLaPage',
   'decisionDuGroupe', 'vignette', 'frise', 'decorDeLArrivee', 'bord', 'bordDuPanneau', 'bataille', 'batailleDuPanneau', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',

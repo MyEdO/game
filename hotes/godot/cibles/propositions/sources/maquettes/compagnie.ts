@@ -1,11 +1,11 @@
 /**
  * LA COMPAGNIE DU VOYAGE (#4411) : les quatre héros des lieux et de la route, tels que le bandeau et les fenêtres les
- * nomment, leurs réserves et leurs bourses (`../lieux-et-nuit/bustes.js`).
+ * nomment, leurs réserves et leurs bourses.
  */
 import type { Reserves } from './dome.ts';
 import type { Entite } from '../../../../../../src/hote/elements.ts';
 import { herosDuBandeau, ligne } from './elements.ts';
-import type { Combattant, HerosDuGroupe } from './maquette.ts';
+import type { Combattant } from './maquette.ts';
 
 export type Id = 'bjorn' | 'mira' | 'aldric' | 'greta';
 const HEROS: Record<Id, { nom: string; carriere: string; blessures: number; max: number; reserves: Reserves }> = {
@@ -29,10 +29,8 @@ export const combattants = (autres: Record<string, Combattant> = {}): Record<str
   bjorn: combattant('bjorn'), mira: combattant('mira'), aldric: combattant('aldric'), greta: combattant('greta'), ...autres,
 });
 
-/** Le groupe : chaque héros, son nom, sa carrière et ses Blessures. */
-export const groupe = (): HerosDuGroupe[] => IDS.map((id) => ({
-  id, nom: HEROS[id].nom, carriere: HEROS[id].carriere, blessures: HEROS[id].blessures, max: HEROS[id].max,
-}));
+/** Le groupe : chaque héros, son nom et sa carrière. */
+export const groupe = (): { id: Id; nom: string; carriere: string }[] => IDS.map((id) => ({ id, nom: HEROS[id].nom, carriere: HEROS[id].carriere }));
 
 /** Le groupe au bandeau du kit (`herosDuBandeau`), aucune fiche ouverte ; `indemne`, sans aucune Blessure perdue ; le rôle
  *  qu'un héros y tient (`roles`), qui le choisit. */

@@ -5,7 +5,7 @@
  * place. Chaînes HTML que dessinent `commerce.css` et `scene.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Curseur, Element, Entite, Jauge, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Puce } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';
 import { designe, dessinerLesElements, gesteDuBouton, joue, type DessinsDeLHote } from './elements';
@@ -202,6 +202,14 @@ function page(e: Entite, tenue: TenueDuCommerce, { auJet, ailleurs, avis }: { au
 export const railDesServices = (ruban: string, plaques: readonly string[], note: string): string =>
   cadre(colonneAuxPlaces('colonne-gauche', { corps: plaques.join(''), note: glose({ texte: note }) }),
     { fond: 'bois', ruban, classe: 'rail-des-services', attrs: `id="rail" data-piece="colonne-gauche" ${place(CADRES['colonne-gauche'])}` });
+
+/** Les services de la maison où l'on se tient, au rail : ceux que le `corps` de sa fenêtre offre (`maison/services`), ce
+ *  qu'il en dit au pied (`maison/pied`) ; vide sans eux. */
+export const servicesDeLaMaison = (corps: readonly Element[], d: DessinsDeLHote): string => {
+  const services = corps.find((e): e is Choix => e.type === 'choix' && e.id === 'maison/services');
+  return services ? railDesServices(esc(services.libelle),
+    services.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.presse, ...(b.icone ? { icone: d.icone(b.icone) } : {}) })), esc(parmi(corps, 'ligne', 'maison/pied')?.texte ?? '')) : '';
+};
 
 /** Le commerce sur ses zones `z` ; la fenêtre qui tient la main (`fenetre.titre`) prend la place du groupe ; sans service, elle
  *  seule sur le décor (le prix d'un billet), vide sans elle. */

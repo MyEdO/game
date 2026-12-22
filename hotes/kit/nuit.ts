@@ -7,7 +7,7 @@
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Ligne, Puce, Saisie } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
-import { ditDuHeros, partsDesBourses, railDesServices } from './commerce';
+import { ditDuHeros, partsDesBourses, servicesDeLaMaison } from './commerce';
 import { decorDeLaNuit } from './decorDeLaNuit';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';
 import {
@@ -45,7 +45,7 @@ export const NUIT = {
 } as const satisfies Gabarit;
 
 /** Ce que le kit écrit lui-même de la nuit. */
-const MOTS = { services: 'Services de la maison', dormeurs: 'Qui dort où', jouera: 'La nuit jouera', table: 'À la table', sur: 'sur' };
+const MOTS = { dormeurs: 'Qui dort où', jouera: 'La nuit jouera', table: 'À la table', sur: 'sur' };
 
 /** Ce que l'écran tient hors de la partie : la table de jeu ouverte, le formulaire de celui qui y joue. */
 export interface TenueDeLaNuit { table?: string; joueur?: string }
@@ -217,10 +217,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
   const nomme = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(' · '), moment = ligneDe(corps, 'scene/moment');
   const date = ['scene/jour', 'scene/date'].flatMap((id) => ligneDe(corps, id)?.texte ?? []).join(' · '), ciel = de(corps, 'puce').find((p) => p.id === 'scene/ciel');
   const aTable = jeux || corps.some((e) => e.id.startsWith('taverne/jeu/'));
-  const services = corps.filter(estUnChoix).find((c) => c.id === 'maison/services');
-  const gauche = services
-    ? railDesServices(services.libelle || MOTS.services, services.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.presse, ...(b.icone ? { icone: d.icone(b.icone) } : {}) })), esc(ligneDe(corps, 'maison/pied')?.texte ?? ''))
-    : maison(corps, moment, d);
+  const gauche = servicesDeLaMaison(corps, d) || maison(corps, moment, d);
   const fermer = de(z['fenetre.gestes'] ?? [], 'bouton').find((b) => b.id.startsWith('fenetreFermer'));
   const lieu: Entite = { type: 'entite', id: 'nuit', nom: nomme, ton: 'neutre', elements: de(corps, 'puce').filter((p): p is Puce => p.id.startsWith('maison/dit/')).map((p) => ({ ...p, id: p.id.slice('maison/dit/'.length) })) };
   const heros = z['groupe.heros'] ?? [], { f } = jeuOuvert(corps, tenue), joueur = f && joueurDe(f);

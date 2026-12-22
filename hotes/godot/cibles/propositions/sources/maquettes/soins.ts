@@ -33,10 +33,6 @@ const zones = (lieu: Entite, attentes: Element[], actes: Acte[], fermer: { libel
 export default {
   etats: [{
     nom: 'services-du-lieu-medecin', gabarit: 'lieu-et-voyage', decor: 'cabinet', kit: 'soins',
-    rail: {
-      titre: 'Services de Teuerberg', ouvert: 'medecins', pied: 'On passe de l’un à l’autre sans ressortir',
-      services: [{ id: 'auberge', nom: 'La Fin du Voyage' }, { id: 'taverne', nom: 'Les Piques croisées' }, { id: 'joailliers', nom: 'Guilde des Joailliers' }, { id: 'medecins', nom: 'Guilde des Médecins' }, { id: 'guet', nom: 'Caserne du Guet' }],
-    },
     zones: {
       ...zones(
         entite('lieu', 'Guilde des Médecins', [ligne('sous', 'Teuerberg, Bögenhafen')]),
@@ -44,6 +40,11 @@ export default {
         [{ id: 'blessures', nom: 'Panser les Blessures', dessin: 'journal/soin', test: 'Guérison', prix: '5/–' }, { id: 'chirurgie', nom: 'Recoudre la cuisse lacérée', dessin: 'medical/scalpel', test: 'Chirurgie', prix: '15/–' }],
         { libelle: 'Retour au quartier', icone: 'interface/sortir' },
       ),
+      'fenetre.corps': [
+        choix('maison/services', 'Services de Teuerberg', ([['auberge', 'La Fin du Voyage', 'repos/lit'], ['taverne', 'Les Piques croisées', 'repos/chope'], ['joailliers', 'Guilde des Joailliers', 'interface/balance'], ['medecins', 'Guilde des Médecins', 'journal/soin'], ['guet', 'Caserne du Guet', 'objet/bouclier']] as const)
+          .map(([id, nom, icone]) => ({ ...bouton(id, nom, { type: 'frequenterLeService', args: ['quartier', id] }, id === 'medecins'), icone }))),
+        ligne('maison/pied', 'On passe de l’un à l’autre sans ressortir'),
+      ],
       'soins.praticien': [entite('praticien', 'Le docteur de la guilde', [
         ligne('soins', 'Les soins du docteur'), ligne('sous', 'Docteur en médecine · Guérison 62'), ligne('accueil', 'Asseyez-vous sous la fenêtre et montrez-moi cela. Et ne bougez plus.'),
       ])],

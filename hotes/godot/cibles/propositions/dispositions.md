@@ -101,7 +101,7 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 | `round`, `ordre`, `systeme`, `fin-du-tour`, `journal-entier` | la borne du round, l'ordre d'initiative (l'actif en bas), le système en combat, la fin du tour, le journal entier ouvert |
 | `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil, silhouette, sections ; les deux panneaux de la fiche d'aventure (`fiche`, `hotes/kit/fiche.ts`) |
 | `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande |
-| `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
+| `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `salle`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
 | `titre-libre`, `entrees`, `outils`, `seance-du-chapitre` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil, fin de séance d'un chapitre |
 | `barre-d-outils`, `volets`, `plan`, `pied`, `inspecteur` | l'outil d'édition |
 | `barre-du-compendium`, `liste-du-compendium`, `fiche-du-compendium`, `index-du-compendium` | la consultation : barre (16, 8, 1248 × 44), liste (16, 60, 300 × 644), fiche (328, 60, 936 × 644) ; l'Index posé par-dessus la liste et la fiche, sur leur rect commun (16, 60, 1248 × 644) |
@@ -418,13 +418,11 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau. `gabarit` c
 | `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |
 | `EtatDuKit<'fiche'>` | `'fiche-du-heros'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
 | `EtatDuKit<'parcours', 'fiche'>` | `'creation'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`) |
-| `DepenseDExperience` :1408 | `'depense'` | **forme** : `'competences' in e` (`R:1346`) |
-| `ChangementDeCarriere` :1439 | `'changement'` | **forme** : ni l'un ni l'autre (`R:1346`) |
 | `Options` :861 | `'options'` | **forme** : `'domaines' in etat` (`R:1784`) |
 | `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
-| `NouvellePartie` :1897 | `'nouvelle-partie'` | `decor` `compagnie` |
+| `EtatDuKit<'gestion'>` | `'nouvelle-partie'` | `decor` `compagnie`, le gabarit `gestion` du kit (`hotes/kit/compagnie.ts`) |
 | `EtatDuKit<'seance'>` | `'fin-de-seance'` | **forme** : `'kit' in e`, le gabarit `seance` du kit (`hotes/kit/seance.ts`) |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |

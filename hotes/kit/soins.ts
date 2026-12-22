@@ -7,6 +7,7 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Jauge, Ligne } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
+import { servicesDeLaMaison } from './commerce';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';
 import { dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { bourse } from './figures';
@@ -22,6 +23,7 @@ import { fenetreEnBandeau } from './tour';
 export const SOINS = {
   titre: { icone: 'journal/soin', zone: 'exploration.lieu' },
   cadres: [
+    { role: 'colonne-gauche', ruban: '', zones: ['fenetre.corps'] },
     { role: 'praticien', ruban: '', zones: ['soins.praticien'] },
     { role: 'page', ruban: 'Les soins', zones: ['soins.patient', 'fenetre.reglages', 'soins.compte'] },
     { role: 'fenetre', ruban: '', zones: ['fenetre.titre', 'fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'] },
@@ -79,7 +81,7 @@ export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', d
     pied: aPayer ? `<div class="paie"><table class="compte">${ligne({ libelle: esc(aPayer.libelle), valeur: esc(aPayer.valeur ?? ''), variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>${avoir ? bourse({ icone: d.icone('ressource/bourse'), libelle: esc(avoir.libelle), avoir: esc(avoir.valeur ?? '') }) : ''}</div>` : '',
     geste: pressee(actes) ? plaque(aPayer ? MOTS.payer : MOTS.soigner, 'data-soin="jet"', { armee: true, icone: d.icone(aPayer ? 'ressource/bourse' : 'journal/soin') }) : '',
     note: choix(SOIGNEUR) && pressee(actes) ? glose({ texte: MOTS.auJet }) : '',
-  }), { fond: 'parchemin', ruban: esc(lignesDe(praticien).find((l) => l.id === 'soins')?.texte ?? SOINS.cadres[1].ruban), classe: 'page', attrs: `id="soins" data-piece="page" ${place(CADRES.page)}` });
+  }), { fond: 'parchemin', ruban: esc(lignesDe(praticien).find((l) => l.id === 'soins')?.texte ?? SOINS.cadres[2].ruban), classe: 'page', attrs: `id="soins" data-piece="page" ${place(CADRES.page)}` });
 
   // Le groupe : une case choisit son héros pour patient ; le patient, ce qui l'attend ; le soigneur, ce qu'il possède.
   const bandeau = () => bandeauDesHeros(heros, d, '', (h) => {
@@ -95,6 +97,7 @@ export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', d
     nom: nomDuLieu, classe: SOINS.classe, decor,
     cadres: [
       cartoucheAuTitre({ icone: d.icone(praticien || !lieu?.icone ? SOINS.titre.icone : lieu.icone), nom: esc(nomDuLieu), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"', sous: esc(lignesDe(lieu)[0]?.texte ?? '') }),
+      servicesDeLaMaison(z['fenetre.corps'] ?? [], d),
       praticien ? hote({ icone: d.icone(praticien.icone ?? SOINS.titre.icone), nom: esc(praticien.nom), sous: auxSeparateurs(lignesDe(praticien).find((l) => l.id === 'sous')?.texte ?? ''), cle: 'medecin',
         corps: lignesDe(praticien).filter((l) => l.id === 'accueil').map((l) => `<p>${esc(l.texte)}</p>`).join(''), pointe: 230, attrs: `data-piece="praticien" ${place(CADRES.praticien)}` }) : '',
       page, enBas ? bande() : bandeau(),

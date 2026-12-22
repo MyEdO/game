@@ -52,6 +52,7 @@ import { CHAPITRE, chapitre } from './chapitre';
 import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
 import { OPTIONS, ecranDesOptions } from './options';
+import { compagnieAComposer, type TenueDeLaCompagnie } from './compagnie';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
@@ -140,7 +141,7 @@ const GABARITS_PAR_ZONES = {
   gestion: {
     titre: { icone: 'repos/chope', zone: 'groupe.titre', fin: 'groupe.coeur' },
     cadres: [
-      { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.gestes', 'groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import'] },
+      { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.gestes', 'groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import', 'groupe.avis'] },
       { role: 'campagnes', ruban: 'Campagnes', zones: ['groupe.campagnes'] },
     ],
     socle: ['groupe.heros', 'salon.sieges'],
@@ -290,14 +291,15 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & { carte?: CarteDeLEscale; postes?: boolean }];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean }];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
- *  quelque chose, à son fond, son contenu dans la rangée du kit s'il est `rangee`, en liste qui défile (`defile`) sinon, ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ; les cases de
- *  son socle (`casesDuSocle`) ; le geste de sa zone (`gesteDeFin`), sous la bannière quand aucune place n'a de contenu ;
- *  `o.geste`, le geste local qui fait avancer l'écran et dont le projet écoute
- *  le clic, en action de coin (`actionDeCoin`) ; les raccourcis de la compagnie dans son cadre de recrutement, la croix si l'appelant a de quoi fermer l'écran (`o.fermer`). */
+ *  quelque chose, à son fond, son contenu dans la rangée du kit s'il est `rangee`, en liste qui défile (`defile`) sinon, ou, place par place, dans la fenêtre du bas (`fenetreDuBas`) ;
+ *  le geste de sa zone (`gesteDeFin`), sous la bannière quand aucune place n'a de contenu ; la croix si l'appelant a de quoi fermer l'écran (`o.fermer`).
+ *  La gestion est la compagnie à composer (`compagnieAComposer`), ou, avec `o.compagnie` et `o.geste`, la fondation d'une
+ *  compagnie locale : ses candidats, ses membres (`casesDuSocle`), le geste local qui la fonde, dont le projet écoute le
+ *  clic, en action de coin (`actionDeCoin`). */
 export function monterLeGabarit<N extends keyof Gabarits>(...montage: Montage<N>): string;
 export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
@@ -328,6 +330,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'accueil') return ecranTitre(lues, d);
   if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   if (nom === 'options') return ecranDesOptions(lues, d, o);
+  if (nom === 'gestion' && !(o.compagnie && o.geste)) return compagnieAComposer(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
@@ -374,14 +377,12 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
         case 'pied': return [poser(piedDuPlan(lues, d, o.plan), 'x', 'bois pied-du-plan')];
       }
     }
-    const raccourcis = c.zones.includes('groupe.gestes') ? o.raccourcis ?? [] : [];
-    const corps = raccourcis.map((g) => bouton(g, d)).join('') + c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
+    const corps = c.zones.map((z) => dessinerLaZone(zone(z), d)).join('');
     return corps ? [cadreA(CADRES[c.role], c.rangee ? `<div class="gestes">${corps}</div>` : defile(corps, { liste: true }), { ruban: esc(c.ruban), ...(nom === 'edition' ? { classe: `edition-${c.role}` } : {}), ...(c.fond ? { fond: c.fond } : {}) })] : [];
   });
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),
-    cadres: [...titres, ...cadres, ...(sousLaBanniere ? [] : [fin]), ...(o.geste ? [actionDeCoin(bouton(o.geste, d, 'appel'), place(CADRES['action-de-coin']))] : [])].join(''),
-    ...(g.socle.length ? { socle: { cartes: g.socle.flatMap((z) => casesDuSocle(zone(z), d)) } } : {}),
+    cadres: [...titres, ...cadres, ...(sousLaBanniere ? [] : [fin])].join(''),
     ...(g.classe ? { classe: g.classe } : {}),
     ...(o.fermer ? { fermer: d.icone('interface/fermer') } : {}),
   });

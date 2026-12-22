@@ -58,49 +58,12 @@
 
   /* ───────── les mots et les valeurs ───────── */
   const echapper = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   /* ───────── le combat ───────── */
   const qui = (id) => etat.combattants[id];
   /* le camp d'un combattant : l'ennemi se passe, le héros ou le PNJ suit son buste (`CAMP`, `gestes.js`) */
   const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
   const portraitDe = (id, taille = 'grand', choisi = false) => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille, choisi });
-
-  /* ───────── la nouvelle partie ───────── */
-  /* la nouvelle partie, dans la salle commune : recruter (l'onglet, les voyageurs dans la salle, en créer, en importer) ;
-     les voyageurs debout, chacun sous son poste, « Recruter » au pied du visé ; les campagnes clouées au panneau, la
-     choisie en affiche ; le groupe au bandeau, la place libre */
-  const PICTO_DE_LA_CAMPAGNE = { route: 'route', fleuve: 'ancre', arene: 'epee', enquete: 'plume' };
-  /* les voyageurs se rangent entre le panneau de recrue et celui des campagnes, en quinconce s'ils sont trop serrés ;
-     le centre d'un poste reste à une demi-étiquette (un nom de 160 px) des deux colonnes */
-  const SALLE = { gauche: 500, droite: 860, haut: 116, quinconce: 160, serre: 170 };
-  const placesDesVoyageurs = (n) => {
-    const pas = n > 1 ? (SALLE.droite - SALLE.gauche) / (n - 1) : 0, serres = pas < SALLE.serre;
-    return Array.from({ length: n }, (_, k) => [n > 1 ? SALLE.gauche + k * pas : (SALLE.gauche + SALLE.droite) / 2, SALLE.haut + (serres && k % 2 ? SALLE.quinconce : 0)]);
-  };
-  const recruter = (n) => Kit.cadre(`<div class="deux">${Kit.plaque('Pré-tirés', '', { armee: n.onglet === 'pretires' })}${Kit.plaque('Mes personnages', '', { armee: n.onglet === 'roster' })}</div>
-    ${Kit.glose({ texte: `${pluriel(n.salle.voyageurs.length, n.onglet === 'roster' ? 'personnage' : 'voyageur')} dans la salle, sur ${n.salle.total}` })}
-    <div class="tourne">${Kit.rond(dessin('gauche'), 'Précédent', '', 'petit')}<span class="rubrique">D’autres voyageurs</span>${Kit.rond(dessin('droite'), 'Suivant', '', 'petit')}</div>
-    ${Kit.filet()}${Kit.plaque('Créer un personnage', '', { icone: dessin('plume'), gauche: true })}${Kit.plaque('Importer un personnage…', '', { icone: dessin('disque'), gauche: true })}`, { fond: 'bois', ruban: 'Recruter', attrs: pose('rail', { piece: 'colonne-gauche' }) });
-  const salleDe = (n) => {
-    const places = placesDesVoyageurs(n.salle.voyageurs.length);
-    return `<div id="salle">${n.salle.voyageurs.map((v, k) => { const [cx, y] = places[k];
-      return `${poste(cx, y, { nom: echapper(v.nom), sous: echapper(v.carriere), heros: v.id, vise: !!v.vise, piece: `voyageur ${v.id}` })}${v.vise ? `<div id="recruter" data-piece="recruter"${mobile('scene')} style="left:${cx - 75}px;top:${y + 105}px">${Kit.plaque('Recruter', '', { armee: true, icone: dessin('plus'), taille: 'petite' })}${n.onglet === 'roster' ? `<div class="du-roster">${Kit.outil(dessin('disque'), 'Exporter', '')}${Kit.outil(dessin('croix'), 'Supprimer', '')}</div>` : ''}</div>` : ''}`; }).join('')}</div>`;
-  };
-  const avisDe = (c) => `<div class="avis parchemin"><i class="clou"></i>${Kit.picto(dessin(PICTO_DE_LA_CAMPAGNE[c.genre]), 17, '#5a2a12')}${Kit.nom({ texte: echapper(c.nom), cle: `campagne ${echapper(c.nom)}` })}</div>`;
-  const campagnesDe = (n) => Kit.cadre(`<div class="affiche parchemin"><i class="clou" style="left:14px"></i><i class="clou" style="right:14px"></i>
-      <div class="sur rubrique">${echapper(n.campagne.sur)}</div>${Kit.titre({ texte: echapper(n.campagne.nom), cle: 'campagne' })}<div class="ch rubrique">${echapper(n.campagne.chapitre)}</div>
-      ${Kit.filet({ losange: true })}<p data-texte="description">${echapper(n.campagne.texte)}</p>${Kit.plaque('Lancer', '', { armee: true, icone: dessin('route') })}<div class="cachet">${Kit.sceau(dessin(PICTO_DE_LA_CAMPAGNE[n.campagne.genre]), 'moyen')}</div></div>
-    <div class="avis-cloues">${n.campagnes.map(avisDe).join('')}</div>`, { fond: 'bois', ruban: 'Campagnes', attrs: pose('campagnes') });
-  const renvoi = (modifier) => `<div class="renvoi"><span>${Kit.picto(dessin('croix'), 11, '', 1.8)}<span class="rubrique">Renvoyer</span></span>${modifier ? `<span>${Kit.picto(dessin('plume'), 12)}<span class="rubrique">Modifier</span></span>` : ''}</div>`;
-  const placeLibre = (l) => (l.siege ? { html: `<div class="siege"><span class="rubrique">Siège</span>${Kit.segments(l.siege.valeurs.map((v, k) => [String(k), echapper(v)]), String(l.siege.tenue), '')}</div>` } : { texte: echapper(l.dit) });
-  const nouvellePartie = (n) => [
-    Kit.cartouche({ icone: dessin('chope'), nom: echapper(n.titre.nom), sous: `${echapper(n.titre.sous)}${Kit.separateur()}${n.titre.places.n} sur ${n.titre.places.sur}`, taille: 'titre', cle: 'titre', attrs: AU_TITRE,
-      fin: n.coeur ? Kit.choixDesRegles({ libelle: 'Règles', valeurs: n.coeur.valeurs.map((v, k) => ({ libelle: echapper(v), presse: k === n.coeur.tenue, refus: null })) }) : '' }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
-    recruter(n), salleDe(n), campagnesDe(n),
-    bandeau({ ...Object.fromEntries(n.groupe.map((h) => [h.id, { html: renvoi(n.modifier) }])), libre: placeLibre(n.libre) },
-      { groupe: [...n.groupe.map((h) => ({ id: h.id, nom: echapper(h.nom), car: echapper(h.carriere) })), { nom: echapper(n.libre.nom), car: echapper(n.libre.sous) }] }),
-  ];
 
   /* ───────── les outils ───────── */
   /* le Compendium du kit sur la table, son Index en surcouche ; sa liste n'écrit qu'un extrait de sa catégorie : le compte
@@ -133,18 +96,6 @@
     el(S, 'rect', { width: W, height: H, fill: '#080504', opacity: 0.34 });
     fermer();
   };
-
-  /* ───────── les lieux : leur titre, leurs services, leur argent ───────── */
-  /* une somme en sous de cuivre : couronnes d'or, pistoles, sous (1 CO = 20/– = 240 sc) */
-  const PICTO_DU_SERVICE = {
-    auberge: 'lit', marche: 'panier', forgeron: 'enclume', temple: 'livre', port: 'ancre', taverne: 'chope', joailliers: 'balance', medecins: 'soin', guet: 'bouclier',
-    nuit: 'lit', salle: 'bulle', jeux: 'des', barbier: 'soin', ecurie: 'fer_a_cheval',
-    negoce: 'ballot', chantier: 'marteau', recrutement: 'equipage', avitaillement: 'tonneau', entrepot: 'ballot', marins: 'equipage', avitailleur: 'tonneau',
-  };
-  const railDu = (r) => rail(echapper(r.titre), r.services.map((s) => [PICTO_DU_SERVICE[s.id], echapper(s.nom), s.id === r.ouvert]), echapper(r.pied));
-  /* ───────── les soins ───────── */
-  /* les soins au kit ; le rail des services du quartier s'il en a un, peint entre le cartouche et le praticien */
-  const soins = (s) => poserAuKit(s).map((p) => (s.rail ? p.replace(/(?=<\w+[^>]*data-piece="praticien")/, () => railDu(s.rail)) : p));
 
   /* ───────── le commerce ───────── */
   /* le décor du commerce (`commerce/commerce.js`) : la charrette chargée quand elle porte un lot ; la cour du relais
@@ -286,10 +237,10 @@
   };
   /* 3. Fiche : le dossier d'une possession sur la mer, ou le héros sur le mur */
   GABARITS.fiche = etat.zones?.['fiche.objet']?.some((e) => e.id.startsWith('dossier/'))
-    ? { feuilles: ['lieux-et-nuit/commun.css', 'combat/combat.css', 'voyage/navale.css', 'heros/heros.css', '../../../../kit/dossier.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'combat/socle.js', 'voyage/voyage.js', 'voyage/navale.js'], poser: poserAuKit, tracer: peindreLeDossier }
-    : { feuilles: ['lieux-et-nuit/commun.css', 'heros/heros.css', '../../../../kit/heros.css', '../../../../kit/parcours.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js', 'heros/heros.js'], poser: poserAuKit, tracer: () => Kit.tracerLaFrise(document) };
+    ? { feuilles: ['lieux-et-nuit/commun.css', 'combat/combat.css', 'voyage/navale.css', 'heros/heros.css', '../../../../kit/dossier.css'], scripts: ['lieux-et-nuit/commun.js', 'combat/socle.js', 'voyage/voyage.js', 'voyage/navale.js'], poser: poserAuKit, tracer: peindreLeDossier }
+    : { feuilles: ['lieux-et-nuit/commun.css', 'heros/heros.css', '../../../../kit/heros.css', '../../../../kit/parcours.css'], scripts: ['lieux-et-nuit/commun.js', 'heros/heros.js'], poser: poserAuKit, tracer: () => Kit.tracerLaFrise(document) };
   /* 4. Lieu et voyage : un décor par lieu, ses feuilles et ses scripts */
-  const LIEU = { feuilles: ['lieux-et-nuit/commun.css'], scripts: ['lieux-et-nuit/bustes.js', 'lieux-et-nuit/commun.js'] };
+  const LIEU = { feuilles: ['lieux-et-nuit/commun.css'], scripts: ['lieux-et-nuit/commun.js'] };
   const VOYAGE = { feuilles: [...LIEU.feuilles, '../../../../kit/trajet.css'], scripts: [...LIEU.scripts, 'voyage/voyage.js'], poser: (e) => poserAuKit(e), tracer: peindreLeVoyage };
   /* la poursuite : la mer sous la chasse, ou la forêt, dont le décor suit la Distance (`combat-suite/decors.js`) */
   const CHASSE = { feuilles: VOYAGE.feuilles, scripts: [...VOYAGE.scripts, 'combat-suite/decors.js'], poser: VOYAGE.poser };
@@ -302,7 +253,7 @@
     auberge: { ...NUIT, scripts: [...LIEU.scripts, 'lieux-et-nuit/auberge.js'] },
     taverne: { ...NUIT, scripts: [...LIEU.scripts, 'lieux-et-nuit/taverne.js'] },
     bivouac: { ...NUIT, scripts: [...LIEU.scripts, 'lieux-et-nuit/bivouac.js'] },
-    cabinet: { feuilles: [...LIEU.feuilles, '../../../../kit/soins.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/cabinet.js'], poser: soins },
+    cabinet: { feuilles: [...LIEU.feuilles, '../../../../kit/commerce.css', '../../../../kit/soins.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/cabinet.js'], poser: poserAuKit },
     halle: COMMERCE,
     quai: etat.kit === 'escale' ? ESCALE : COMMERCE,
     relais: { ...ESCALE, scripts: [...ESCALE.scripts, 'voyage/voyage.js'] },
@@ -315,7 +266,7 @@
     champ: { feuilles: [...LIEU.feuilles, '../../../../kit/bataille.css'], scripts: CHASSE.scripts, poser: poserAuKit },
     ville: { feuilles: [...LIEU.feuilles, '../../../../kit/lieu.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/carte-de-la-ville.js'], poser: poserAuKit, tracer: () => nommerLaVille(document.querySelector('#carte svg')) },
     /* les soins entre héros, dans la salle qui recule derrière eux */
-    salle: { ...EXPLORER, feuilles: [...EXPLORER.feuilles, '../../../../kit/soins.css'], poser: soins, tracer: () => sceneAuberge({ groupe: 'entree', sombre: RECULE }) },
+    salle: { ...EXPLORER, feuilles: [...EXPLORER.feuilles, '../../../../kit/soins.css'], poser: poserAuKit, tracer: () => sceneAuberge({ groupe: 'entree', sombre: RECULE }) },
     reikland: { feuilles: [...LIEU.feuilles, '../../../../kit/carteDuMonde.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/carte.js'], poser: carteDuMonde, tracer: () => dessinerLeReikland(document.querySelector('.feuille-de-la-carte>svg'), 'diligence') },
   };
   GABARITS['lieu-et-voyage'] = etat.kit === 'exploration' ? EXPLORER : DECORS[etat.decor];
@@ -339,8 +290,7 @@
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
-    compagnie: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/nouvelle-partie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: nouvellePartie,
-      tracer: (n) => peindreLaSalleCommune(n.salle.voyageurs.map((v, k) => [placesDesVoyageurs(n.salle.voyageurs.length)[k][0], v.id, !!v.vise])) },
+    compagnie: { feuilles: [...LIEU.feuilles, '../../../../kit/compagnie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: (e) => peindreLaSalleCommune(e) },
     jeu: { ...JEU, feuilles: [...JEU.feuilles, '../../../../kit/seance.css'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
   /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */

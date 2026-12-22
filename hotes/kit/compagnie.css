@@ -1,0 +1,54 @@
+/* La compagnie à composer (`compagnie.ts`) : d'où viennent les recrues, ceux de la salle, l'affiche de la campagne choisie et
+   les avis cloués des autres, au bandeau les gestes de chaque case et les places libres. MyEdO/game#7160, #4411 */
+.recruter>.fond{display:flex;flex-direction:column;gap:8px;padding:22px 12px 12px}
+.recruter .plaque{flex:none}
+.recruter .deux{display:flex;gap:7px}
+.recruter .deux .plaque{flex:1}
+.recruter .glose{text-align:center;margin-top:2px}
+.recruter .tourne{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.recruter .tourne>.rubrique{font-size:13.5px;color:#f0e2c2}
+.recruter .filet{margin:4px 2px}
+
+/* ceux de la salle : chacun à sa place, ses gestes au pied de celui qu'on vise */
+.salle-des-recrues,.salle-des-recrues .recrue{position:absolute}
+.salle-des-recrues .poste .et{width:148px}
+.salle-des-recrues .gestes-de-la-recrue{position:absolute;left:-75px;top:105px;width:150px}
+.salle-des-recrues .gestes-de-la-recrue>.plaque{width:100%}
+.salle-des-recrues .autres{display:flex;justify-content:center;margin-top:9px}
+.salle-des-recrues .autres .outil{width:75px}
+
+.campagnes>.fond{height:100%;box-sizing:border-box;padding:22px 12px 0}
+.affiche{position:relative;padding:18px 16px 14px;text-align:center;box-shadow:0 6px 14px rgba(0,0,0,.6),0 0 0 1px rgba(40,25,10,.9),inset 0 0 22px rgba(90,60,20,.45);border-radius:1px;transform:rotate(.5deg)}
+.affiche>.clou{top:8px;left:14px}
+.affiche>.clou+.clou{left:auto;right:14px}
+.affiche>.sur{font-size:11px;letter-spacing:1px;color:var(--cire-encre);white-space:nowrap;margin-bottom:2px}
+.affiche>.chapitre{font-size:12.5px;color:#3a2a18;white-space:nowrap}
+.affiche>.filet{margin:7px 30px 6px}
+.affiche>p{margin:0 0 10px;font-style:italic;font-size:13px;line-height:17px;color:var(--encre);text-align:left}
+.affiche>.plaque{width:150px;margin:0 auto}
+.affiche>.cachet{position:absolute;right:10px;bottom:8px}
+.avis-cloues{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.avis-cloues>.avis{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 28px;border:0;text-align:left;cursor:pointer;box-shadow:0 4px 9px rgba(0,0,0,.55),0 0 0 1px rgba(40,25,10,.9),inset 0 0 14px rgba(90,60,20,.4)}
+.avis-cloues>.avis:is(:hover,:focus-visible){filter:brightness(1.12)}
+.avis-cloues>.avis:nth-child(odd){transform:rotate(-1deg);margin-right:14px}
+.avis-cloues>.avis:nth-child(even){transform:rotate(1deg);margin-left:14px}
+.avis-cloues>.avis>.clou{left:10px;top:17px}
+.avis-cloues .nom-propre{white-space:nowrap}
+
+/* au bandeau : les gestes d'un héros, le siège d'une place libre */
+.gestes-de-la-case{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:11px}
+.gestes-de-la-case>button{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--creme-2);cursor:pointer}
+.gestes-de-la-case>button:is(:hover,:focus-visible):enabled,.gestes-de-la-case>button:is(:hover,:focus-visible):enabled .rubrique{color:var(--or)}
+.gestes-de-la-case>button:disabled{opacity:.5;cursor:not-allowed}
+.gestes-de-la-case svg{flex:none}
+.gestes-de-la-case .rubrique{font-size:12px;color:inherit}
+.compagnie-a-composer .case-du-heros:has(>.portrait.vide) .nom-propre{color:var(--creme-2)}
+.compagnie-a-composer .case-du-heros:has(>.portrait.vide) .sous-titre{white-space:normal}
+.compagnie-a-composer .siege{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px;font-size:12px;color:var(--creme-2)}
+.compagnie-a-composer .siege .segments>button{padding:2px 7px 3px;font-size:12px}
+
+@media (max-width:899px){
+  .salle-des-recrues{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:12px 0}
+  .salle-des-recrues .recrue,.salle-des-recrues .poste{position:relative;left:auto!important;top:auto!important;translate:none}
+  .salle-des-recrues .gestes-de-la-recrue{position:static;width:auto;margin-top:8px}
+}

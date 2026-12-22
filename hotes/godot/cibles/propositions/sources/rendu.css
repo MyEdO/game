@@ -40,12 +40,6 @@
    bas-droit, au menu la pastille du système 30 / 23 du coin ; au chapitre le carton, la compagnie au bandeau, ou la fin de
    séance à 8 du bas tendue de la marge à l'action de coin, les gestes en action de coin */
 
-/* 2. Gestion, la nouvelle partie : recruter sous le cartouche, les campagnes au bord droit sous la croix jusqu'au-dessus
-   du bandeau, les voyageurs entre les deux */
-#salle{position:absolute;left:0;top:0}
-#salle .poste .et{width:148px}
-#campagnes .fond{height:100%;box-sizing:border-box;padding:22px 12px 0}
-
 /* 8. Outil d'édition : l'illustration du document ouvert au rect du plan, sous le plan de travail du kit ; l'esquisse de
    la scène le remplit ; la carte se dessine dans la surface de l'éditeur, à 9 du rect sous le bois du cadre, son plan
    centré à l'échelle de son cadre à 28 de ses bords (`placerLePlan`, `hotes/pions/carteDEdition.ts`) ; les ronds du zoom

@@ -4,7 +4,7 @@
  */
 import { bouton, choix, entite, jauge, jet, ligne, portrait, puce, type ZonesDuKit } from './elements.ts';
 import type { Bouton, Choix, Entite, Jet, Puce, Ton } from '../../../../../../src/hote/elements.ts';
-import type { Combattant, Geste, Reserve } from './maquette.ts';
+import type { Combattant } from './maquette.ts';
 
 /** Les combattants de la cour. */
 export const COMBATTANTS: Record<string, Combattant> = {
@@ -134,13 +134,6 @@ export interface Reserves {
 /** Les réserves des deux héros de la cour ; Ilyanwe : l'image proposée de la fiche (`../../../maquettes/fiche-du-heros.jpg`). */
 export const RESERVES: Record<'ilyanwe' | 'berta', Reserves> = { ilyanwe: { chance: 4, resilience: 3, determination: 3 }, berta: { chance: 2, resilience: 1, determination: 1 } };
 
-/** Les trois réserves d'un héros, à gauche des gestes qui les dépensent. */
-export const reserves = ({ chance, resilience, determination }: Reserves): Reserve[] => [
-  { id: 'chance', nom: 'Chance', valeur: chance },
-  { id: 'resilience', nom: 'Résilience', valeur: resilience },
-  { id: 'determination', nom: 'Détermination', valeur: determination },
-];
-
 /** Les trois réserves d'un héros sur son jet (`Jet.reserves`), chacune par le champ qu'elle écrit, à son icône. */
 export const reservesDuJet = ({ chance, resilience, determination }: Reserves): Puce[] => [
   { ...puce('reserve/fortune', 'Chance', String(chance)), icone: 'interface/etoile' },
@@ -160,8 +153,14 @@ export const jetTombe = (id: string, qui: string, libelle: string, seuil: number
 export const consequence = (genre: string, nom: string, valeur: string | null, ton: Ton, icone: string | null, detail: string | null = null): Puce =>
   ({ ...puce(`consequence/${genre}`, nom, valeur, detail, ton), ...(icone ? { icone } : {}) });
 
-/** Un geste d'un jet : son libellé, le verbe du noyau qu'il joue. */
-export type GesteDuJet = Geste & { verbe: string };
+/** Un geste d'un jet : son libellé, le verbe du noyau qu'il joue ; `principal`, celui qui le fait avancer ; sa raison de
+ *  refus, lue au survol. */
+export interface GesteDuJet {
+  libelle: string;
+  verbe: string;
+  principal?: true;
+  refus?: string;
+}
 
 /** Un geste qui joue `verbe`, fermé de la raison `refus`, ouvert sans elle. */
 const ferme = (libelle: string, verbe: string, refus: string | null): GesteDuJet => ({ libelle, verbe, ...(refus ? { refus } : {}) });

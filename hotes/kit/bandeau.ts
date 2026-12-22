@@ -69,6 +69,6 @@ const caseDuHeros = (e: Entite, d: DessinsDeLHote, taille: 'grand' | 'petit', ic
 };
 
 /** Le bandeau des `heros` du groupe (`caseDuHeros`) sous son `ruban`, leurs portraits petits quand les cases se serrent ;
- *  `ici`, ce que l'écran dit de chacun. */
-export const bandeauDesHeros = (heros: readonly Entite[], d: DessinsDeLHote, ruban = '', ici?: (e: Entite) => Ici): string =>
-  bandeauDuGroupe(heros.map((e) => caseDuHeros(e, d, heros.length > CASES ? 'petit' : 'grand', ici?.(e))), { ruban });
+ *  `ici`, ce que l'écran dit de chacun ; `libres`, les cases des places que personne ne tient, après eux. */
+export const bandeauDesHeros = (heros: readonly Entite[], d: DessinsDeLHote, ruban = '', ici?: (e: Entite) => Ici, libres: readonly CaseDuBandeau[] = []): string =>
+  bandeauDuGroupe([...heros.map((e) => caseDuHeros(e, d, heros.length > CASES ? 'petit' : 'grand', ici?.(e))), ...libres], { ruban });

@@ -8,13 +8,6 @@
 /* le corps de l'aperçu */
 .apercu table{margin-top:5px}
 
-
-/* le rail des services d'un lieu */
-#rail .fond{padding:20px 12px 12px;display:flex;flex-direction:column;gap:7px}
-#rail .plaque{flex:none}
-#rail .plaque>div{justify-content:flex-start}
-#rail .glose{text-align:center;margin-top:3px}
-
 /* panneau de parchemin encadré, à droite */
 .page{position:absolute}
 .page>.fond{display:flex;flex-direction:column;padding:24px 20px 13px}

@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | BatailleDeMasse | Interlude | Soins | Commerce | Escale | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'>
-  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
+  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'seance', 'gestion'> | EtatDuKit<'sauvegardes', 'gestion'> | CompagnieAComposer | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -68,25 +68,6 @@ export interface MerDuCombat {
   batterie: Case[];
 }
 
-/** Un geste de la fenêtre : son libellé ; `principal`, celui qui la fait avancer ; sa raison de refus, lue au survol. */
-export interface Geste {
-  libelle: string;
-  /** le verbe du noyau qu'il joue. */
-  verbe?: string;
-  principal?: true;
-  refus?: string;
-  survol?: true;
-}
-
-/** Une réserve que les gestes dépensent : son id, son nom, sa valeur ; `survol`, son jeton sous le curseur, qui montre
- *  son nom et sa valeur dans la bulle. */
-export interface Reserve {
-  id: 'destin' | 'chance' | 'resilience' | 'determination';
-  nom: string;
-  valeur: number;
-  survol?: true;
-}
-
 /** Un état du combat que le kit monte sur son décor : le tour de l'actif (`GABARITS.combat`, `hotes/kit/gabarits.ts`)
  *  ou la fenêtre qui tient la main (`GABARITS.fenetreDeCombat`), sur la cour ou la mer (`cour`), aux combattants que ses
  *  portraits nomment, chacun son buste et son camp (`combattants`) ; `fiche`, la fiche ouverte au clic d'un rang
@@ -108,15 +89,6 @@ export type IssueDuCombat = EtatDuKit<'recit'> & { cour: Cour };
 export type EtatDEdition = EtatDuKit<'edition'> & { zones: Pick<ZonesDeLEditeur, 'editeur.carte'>; decor?: { porte?: boolean; personnage?: string; pinceau?: number } };
 
 /* ───────── les lieux et la route ───────── */
-
-/** Un héros du bandeau : son id (son buste), son nom, sa carrière, ses Blessures (sans elles, il se crée encore). */
-export interface HerosDuGroupe {
-  id: string;
-  nom: string;
-  carriere: string;
-  blessures?: number;
-  max?: number;
-}
 
 /** Le trajet sur la carte : son titre, d'où, vers où, la part faite. */
 export interface Trajet {
@@ -144,20 +116,6 @@ export type BatailleDeMasse = EtatDuKit<'bataille', 'lieu-et-voyage'> & { decor:
 /** L'interlude en ville au gabarit `lieu` du kit, les noms de la ville sur son plan. */
 export type Interlude = EtatDuKit<'lieu', 'lieu-et-voyage'> & { decor: 'ville' };
 
-/* ───────── les lieux : leur hôte, leurs services, leur argent ───────── */
-
-/** Une somme, en sous de cuivre (une couronne d'or vaut vingt pistoles, une pistole douze sous). */
-export type Sous = number;
-
-/** Le rail des services d'un lieu : son titre, chaque service (son id, son nom), celui qui est ouvert, ce qu'il dit au
- *  pied. */
-export interface Rail {
-  titre: string;
-  services: { id: string; nom: string }[];
-  ouvert: string;
-  pied: string;
-}
-
 /* ───────── la nuit ───────── */
 
 /** La nuit au kit, écran unique de l'auberge et de la halte ; la `qualite` de l'établissement, que montre sa salle. */
@@ -168,12 +126,8 @@ export interface Nuit extends EtatDuKit<'nuit', 'lieu-et-voyage'> {
 
 /* ───────── les soins ───────── */
 
-/** Les soins au kit : le médecin d'un lieu dans son cabinet, sous le `rail` de son quartier, ou les héros entre eux dans la
- *  salle. */
-export interface Soins extends EtatDuKit<'soins', 'lieu-et-voyage'> {
-  decor: 'cabinet' | 'salle';
-  rail?: Rail;
-}
+/** Les soins au kit : le médecin d'un lieu dans son cabinet, ou les héros entre eux dans la salle. */
+export type Soins = EtatDuKit<'soins', 'lieu-et-voyage'> & { decor: 'cabinet' | 'salle' };
 
 /* ───────── le commerce ───────── */
 
@@ -219,12 +173,6 @@ export type CarteDuMonde = EtatDuKit<'carteDuMonde', 'lieu-et-voyage'> & { decor
 /** Une Caractéristique du profil, par son abréviation. */
 export type Carac = 'M' | 'CC' | 'CT' | 'F' | 'E' | 'I' | 'Ag' | 'Dex' | 'Int' | 'FM' | 'Soc' | 'B';
 
-/** Un compte sur un total. */
-export interface Compte {
-  n: number;
-  sur: number;
-}
-
 /* ───────── l'accueil et le système ───────── */
 
 /** Un instant de la partie : le lieu, le jour, le mois et l'année impériale, l'heure. */
@@ -239,34 +187,8 @@ export interface Instant {
 /** Le chapitre qui s'ouvre ou se clôt, au gabarit `chapitre` du kit, devant son décor peint. */
 export type ChapitreAuKit = EtatDuKit<'chapitre', 'ouverture'> & { decor: 'relais' | 'altdorf' };
 
-/** Un voyageur à recruter, debout dans la salle : son id (son buste et sa silhouette), son nom, sa carrière ; `vise`. */
-export interface Voyageur {
-  id: string;
-  nom: string;
-  carriere: string;
-  vise?: true;
-}
-
-/** Le genre d'une campagne, que son pictogramme dit : la route, le fleuve, l'arène. */
-export type GenreDeCampagne = 'route' | 'fleuve' | 'arene';
-
-/** La nouvelle partie, dans la salle de l'auberge-relais : le titre et les places du groupe ; l'onglet ouvert (les
- *  pré-tirés ou mes personnages), les voyageurs dans la salle sur leur total ; la campagne choisie et les autres ; le
- *  groupe et la place libre (ce qu'elle dit, ou le siège qui la tiendra) ; `modifier`, la création se rouvre sur un héros. */
-export interface NouvellePartie {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'compagnie';
-  titre: { nom: string; sous: string; places: Compte };
-  onglet: 'pretires' | 'roster';
-  salle: { voyageurs: Voyageur[]; total: number };
-  campagne: { sur: string; nom: string; chapitre: string; texte: string; genre: GenreDeCampagne };
-  campagnes: { id: string; nom: string; genre: GenreDeCampagne }[];
-  groupe: HerosDuGroupe[];
-  libre: { nom: string; sous: string; dit?: string; siege?: { valeurs: string[]; tenue: number } };
-  modifier?: true;
-  coeur?: { valeurs: string[]; tenue: number };
-}
+/** La compagnie à composer au kit, dans la salle commune que peint la maquette (`decor`). */
+export type CompagnieAComposer = EtatDuKit<'gestion'> & { decor: 'compagnie' };
 
 /** Le Compendium au kit, plein écran de consultation ; sa liste n'écrit qu'un extrait de la catégorie : les initiales du
  *  rail, et le compte de la catégorie entière hors d'une recherche (`extrait`). */

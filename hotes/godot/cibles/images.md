@@ -256,7 +256,7 @@ kit commun `hotes/kit/polices/` (OFL). Une image se rend depuis sa source, jamai
 développement du dépôt, dans le Chromium épinglé des planches (`EPINGLE`, `lancerLeNavigateurEpingle` de `scripts/recette/navigateur.mjs`),
 que pose `npx playwright install chromium` (vue du format choisi, `FORMATS` de `rendre.mjs`, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : `rendu.js` charge le socle
 que la famille d'un écran prolonge, et une pièce neuve s'ajoute à ce socle plutôt qu'à un écran. Deux socles : le commun
-(`lieux-et-nuit/commun.css`, `commun.js`, `bustes.js`), que lient `heros`, `exploration-et-recit`, `voyage`,
+(`lieux-et-nuit/commun.css`, `commun.js`), que lient `heros`, `exploration-et-recit`, `voyage`,
 `commerce`, `accueil-et-systeme` et les écrans hors champ de `combat-suite` ; celui du combat (`combat/combat.css`, `socle.js`), que lient
 `combat-suite` et le combat naval de `voyage`. `accueil-et-systeme`, que prolonge `outils`, garde sa propre feuille
 commune. Deux socles de gestes se posent sur les trois, et aucune famille n'en recopie une pièce. Le kit

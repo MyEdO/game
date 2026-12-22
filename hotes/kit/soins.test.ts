@@ -26,9 +26,19 @@ it('chez le docteur : sa page nomme ses soins, chaque acte son Test et son prix,
   expect(page.querySelector('[data-piece="praticien"]')!.textContent).toContain('Guérison 62');
 });
 
+it('chez le docteur du quartier : les autres services au rail, le sien pressé, ce que le lieu en dit au pied', () => {
+  const page = monter(cabinet);
+  expect(textes('#rail > .ruban')).toEqual(['Services de Teuerberg']);
+  expect(textes('#rail .plaque')).toHaveLength(5);
+  expect(textes('#rail .plaque.armee')).toEqual(['Guilde des Médecins']);
+  expect(textes('#rail .glose')).toEqual(['On passe de l’un à l’autre sans ressortir']);
+  expect(jeuDuClic(page.querySelector('#rail .plaque'))).toEqual({ type: 'frequenterLeService', args: ['quartier', 'auberge'] });
+});
+
 it('entre héros : ni docteur ni prix ; l’acte refusé n’a pas de geste et dit sa raison', () => {
   const page = monter(salle);
-  expect(page.querySelector('[data-piece="praticien"], .paie')).toBeNull();
+  expect(page.querySelector('[data-piece="praticien"], .paie, #rail')).toBeNull();
+  expect(textes('#soins > .ruban')).toEqual(['Les soins']);
   expect(textes('[data-soin="jet"]')).toEqual(['Soigner']);
   const [panser, hemorragie] = page.querySelectorAll('#soins .ligne-de-liste');
   expect(jeuDuClic(panser)).toEqual({ type: 'jetRegler', args: ['soins', 'mode', 'blessures'] });
