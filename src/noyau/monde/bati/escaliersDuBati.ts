@@ -47,6 +47,11 @@ export const SORTIE_DU_PALIER_M = 0.42;
 export const ligneDeFoulee = ({ rayon }: Pick<EscalierDuBati, 'rayon'>) => Math.min(rayon * 0.61, rayon - 0.28);
 export const HAUTEUR_RAMPE = 0.94;
 export const DEMI_PALIER_RAD = 0.76;
+/** Les mètres au sol d'une sortie de palier à la suivante : l'arc de la ligne de foulée et ses deux quarts de palier. */
+export function longueurDeLaVis(e: EscalierDuBati): number {
+  const foulee = ligneDeFoulee(e);
+  return 2 * (Math.PI * foulee + e.rayon + SORTIE_DU_PALIER_M - foulee);
+}
 const RAYON_M = 1.12;
 const RAYONS_DE_REPLI_M = [0.95, 0.8, 0.7, 0.62, 0.55] as const;
 type Point = { x: number; y: number };
@@ -79,7 +84,7 @@ function sousLeToit({ hauteurLibre, trajetDegage }: Comble, centre: Point, rayon
 type Implantation = Pick<EscalierDuBati, 'x' | 'z' | 'angle' | 'rayon' | 'comble'>;
 
 const centreDe = (c: Implantation): Point => ({ x: c.x, y: c.z });
-const sortieDe = (c: Implantation): Point => ({
+export const sortieDe = (c: Implantation): Point => ({
   x: c.x + Math.cos(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
   y: c.z + Math.sin(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
 });

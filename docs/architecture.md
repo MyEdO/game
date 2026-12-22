@@ -596,7 +596,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               `releaseUnavailableSeats`). PUR : aucun store, aucun rendu, aucun `gameIso`
   monde/espaceDeLaScene.ts    ESPACE CONTINU d'une scène (#7456) : où un corps d'un rayon donné tient et par où il passe,
                               dedans et dehors, sans case, sur le bâti que la 3D dessine (`deposerLeBati`) ; `Pt.z` y
-                              est l'étage, fractionnaire sur une volée. Ses chemins et leur portée viennent du graphe
+                              est l'étage, fractionnaire sur une volée ; une vis de tour lie ses paliers sans
+                              arrêt, la ronde est à l'étage où ses tours s'ouvrent. Ses chemins et leur portée viennent du graphe
                               de visibilité de `monde/cheminsLibres.ts`, ses bâtiments de `monde/batiment/`
                               (`plan.ts`, `espaceLibre.ts`). Lu par `immersion`
   monde/campaignNarratif.ts NARRATIF VIDE d'un paquet de campagne (#765) : `emptyNarratif` pose une liste vide par

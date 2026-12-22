@@ -13,7 +13,7 @@ import { dansLeContour } from '../decorDeCarte';
 import { atelierDuMonde, decorsDuBati } from './bati/atelierDuMonde';
 import { battantDePorte, vantauxDePorte } from './bati/charniere';
 import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
-import type { EscalierDuBati } from './bati/escaliersDuBati';
+import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
 import { ENJAMBEE_M, espaceLibre, PIED_A_PLAT_M, pleinDe } from './batiment/espaceLibre';
 import { bande, boutsDeVolee, passagesDuPlan, type PlanDuBatiment, surLePlancher, type VoleeDuPlan } from './batiment/plan';
 import {
@@ -31,7 +31,7 @@ import type { CheminsDepuis, Pt } from './path';
 import { reperesDuReleve } from './reperesDuReleve';
 import { heightAt, type Scene } from './scene';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
-import { contourAuRez, contoursDesDecors, type HorsDuTrajet, passagesDuCorps, RAYON_DE_L_OEIL_M } from './volume/partsDesCases';
+import { contourAuRez, contoursDesDecors, FROLEMENT_DE_LA_VIS_M, type HorsDuTrajet, passagesDuCorps, RAYON_DE_L_OEIL_M } from './volume/partsDesCases';
 
 type Point = { x: number; y: number };
 export type BatiDeLaScene = ReturnType<typeof atelierDuMonde>;
@@ -141,8 +141,11 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
 
   const combles = new Map<string, ReturnType<typeof combleHabitable>>();
   const combleDe = (id: string) => combles.has(id) ? combles.get(id) : combles.set(id, combleHabitable(emprises.find((e) => e.id === id)!, scene)).get(id);
-  const vis = bati.escaliers.filter((e) => e.baseM !== undefined).map(({ x, z, rayon, baseM = 0, story }) => ({ bas: baseM, haut: baseM + story,
-    contour: Array.from({ length: 12 }, (_, i) => ({ x: x + rayon * Math.cos(i * Math.PI / 6), y: z + rayon * Math.sin(i * Math.PI / 6) })) }));
+  const vis = bati.escaliers.map((e) => {
+    const r = (e.rayon - FROLEMENT_DE_LA_VIS_M) / Math.cos(Math.PI / 12);
+    return { bas: coteDuPalier(e, 0), haut: coteDuPalier(e, e.niveaux - 1) + HAUTEUR_RAMPE,
+      contour: Array.from({ length: 12 }, (_, i) => ({ x: e.x + r * Math.cos(i * Math.PI / 6), y: e.z + r * Math.sin(i * Math.PI / 6) })) };
+  });
 
   const volees = plans.flatMap((plan) => plan.volees.map((v) => ({ plan, v })));
   const unPlan = indexDeBoites(plans.map((plan) => [boiteDuPlan(plan), plan] as const), CELLULE_M);
@@ -192,6 +195,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       if (!p.leveeM) for (const v of vantauxDePorte(p)) { const [a, b] = battantDePorte(v, 1); yield* coins(bande({ x: a.x, y: a.z }, { x: b.x, y: b.z }, 0.01)); }
       if (!auPlan.has(p.emprise)) for (const s of [recul, -recul]) yield { x: p.x + s * p.nx, y: p.z + s * p.nz };
     }
+    const lier = (a: Ebauche, b: Ebauche, longueurM?: number) => { a.liens!.push({ vers: b, longueurM }); b.liens!.push({ vers: a, longueurM }); };
     function* duPlan(plan: typeof plans[number]): Generator<Ebauche> {
       for (const c of plan.planchers) {
         const autour = [...c.trous, ...plan.volees.filter((v) => v.bas === c.sol).flatMap((v) => v.troncons.map((t) => t.contour)),
@@ -202,7 +206,6 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
         const { chaine, cotes } = passagesDuPlan({ ...plan, planchers: [], volees: [v] }, recul)[0], fin = chaine.length - 1;
         // La première et la dernière marche sont à plat : le palier s'en rejoint de toutes parts.
         const suite = chaine.map((p, i): Ebauche => ({ ...p, h: cotes[i], ...(i > 1 && i < fin - 1 && { marche: true }), liens: [] }));
-        const lier = (a: Ebauche, b: Ebauche) => { a.liens!.push(b); b.liens!.push(a); };
         for (let i = 1; i <= fin; i++) lier(suite[i - 1], suite[i]);
         const { pied, tete } = boutsDeVolee(v), bouts = [{ ...pied, h: v.bas, liens: [] }, { ...tete, h: v.haut, liens: [] }];
         lier(suite[1], bouts[0]);
@@ -211,6 +214,16 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
         yield* suite;
       }
       for (const { baie, chaine, cotes } of passagesDuPlan({ ...plan, volees: [] }, recul)) if (baie) for (const [i, p] of chaine.entries()) yield { ...p, h: cotes[i] };
+    }
+    /** Les paliers d'une tour, chacun lié au suivant ; un corps plus large que la vis n'y tient pas. */
+    function paliersDe(v: EscalierDuBati): Ebauche[] {
+      const paliers = Array.from({ length: v.niveaux }, (_, i): Ebauche => ({ ...sortieDe(v), h: coteDuPalier(v, i), liens: [] }));
+      for (let i = 1; i < paliers.length; i++) lier(paliers[i - 1], paliers[i], longueurDeLaVis(v));
+      if (!v.visExterieure) return paliers;
+      const { trajet } = v.visExterieure;
+      const [bas, haut] = [trajet[0], trajet[trajet.length - 1]].map(([x, h, y]): Ebauche => ({ x, y, h, liens: [] }));
+      lier(bas, haut, trajet.slice(1).reduce((s, [x, , y], i) => s + Math.hypot(x - trajet[i][0], y - trajet[i][2]), 0));
+      return [...paliers, bas, haut];
     }
     return ebauches.get(rayonM) ?? ebauches.set(rayonM, semerLesEbauches([
       ...auxCoins(emprises.map((e) => contourAuRez(e, sceneMetresPerTile(scene)).map(enReleve))),
@@ -225,6 +238,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       }),
       ...portesDuRez.map((p): SourceDEbauches => [boiteDe([{ x: p.x, y: p.z }], p.largeur + marge), () => deLaPorte(p)]),
       ...plans.map((p): SourceDEbauches => [boiteDuPlan(p, marge), () => duPlan(p)]),
+      ...bati.escaliers.filter((v) => v.baseM === undefined).map((v): SourceDEbauches => { const paliers = paliersDe(v); return [boiteDe(paliers), () => paliers]; }),
     ])).get(rayonM)!;
   }
   const corps = new Map<string, { passages: ReturnType<typeof passagesDuCorps>; surLesMarches: ReturnType<typeof segmentsHeurtes> }>();

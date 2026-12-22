@@ -17,8 +17,10 @@ export interface Ebauche extends Point {
   cotes?: readonly [Point, Point];
   /** Sur une volée : ne se rejoint que par ses liens. */
   marche?: true;
-  liens?: Ebauche[];
+  liens?: Lien[];
 }
+/** `longueurM` : un passage d'un seul tenant, qu'on ne juge ni ne coupe. */
+export interface Lien { vers: Ebauche; longueurM?: number }
 /** Un autre corps, que le trajet contourne. */
 export interface CorpsPose extends Pied { rayonM: number }
 /** Ce qu'un espace dit d'un corps : où il tient, et ce qu'il franchit. */
@@ -83,7 +85,7 @@ export function ebauchesDesCoins(contour: readonly Point[], rayonM: number, h?: 
 
 interface Noeud extends Pied {
   cotes?: Ebauche['cotes'];
-  liens?: Ebauche[];
+  liens?: Lien[];
   /** Un milieu de cellule, que le chemin saute dès qu'il le peut. */
   relais?: true;
   /** Un bout de chemin ou un tour de corps, propre à une recherche. */
@@ -194,12 +196,14 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
     /** `b` se rejoint-il d'un trait depuis `a`, à `d` mètres, sans juger ce qui les sépare ? `etape` : on le contourne, on ne s'y rend pas. */
     function candidate(a: Noeud, b: Noeud, d: number, etape = false): boolean {
       if (a.marche || b.marche) return !!(a.passager || b.passager) && d <= PORTEE_DES_MARCHES_M && Math.abs(a.h - b.h) <= d + DENIVELE_M;
-      if (Math.abs(a.h - b.h) > DENIVELE_M || d < 1e-6) return false;
+      if (Math.abs(a.h - b.h) > DENIVELE_M) return false;
+      if (d < 1e-6) return !!(a.passager || b.passager);
       const u = { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
       return tangente(a.cotes, u) && (!etape || tangente(b.cotes, u));
     }
     /** Le chemin saute le relais d'où il vient quand il le peut. */
-    function etape(n: Noeud, de: Etape): Etape {
+    function etape(n: Noeud, de: Etape, longueurM?: number): Etape {
+      if (longueurM !== undefined) return { n, de, cout: de.cout + longueurM };
       let avant = de;
       while (avant.n.relais && avant.de && Math.abs(avant.de.n.h - n.h) <= DENIVELE_M && franchit(avant.de.n, n)) avant = avant.de;
       return { n, de: avant, cout: avant.cout + distance(avant.n, n) };
@@ -207,10 +211,10 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
 
     /** Étend les plus courts chemins de `racine` jusqu'à `but`, ou jusqu'au `budget` ; rend la main par à-coups. */
     function* etendre(racine: Etape, faites: Map<Noeud, Etape>, but?: Noeud): Generator<void, Etape | undefined> {
-      const file = fileDePriorite<{ n: Noeud; de: Etape; lien: boolean }>(), reste = (p: Point) => but ? distance(p, but) : 0;
+      const file = fileDePriorite<{ n: Noeud; de: Etape; lien?: Lien }>(), reste = (p: Point) => but ? distance(p, but) : 0;
       let jugees = 0;
-      const poser = (n: Noeud, de: Etape, lien = false) => {
-        const estime = de.cout + distance(de.n, n) + reste(n);
+      const poser = (n: Noeud, de: Etape, lien?: Lien) => {
+        const estime = de.cout + (lien?.longueurM ?? distance(de.n, n)) + reste(n);
         if (estime <= budget) file.poser(estime, { n, de, lien });
       };
       function* ouvrir(ici: Etape): Generator<void> {
@@ -221,9 +225,9 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
           for (const n of noeudsDe(i, j)) proposer(n);
         }
         tours.forEach(proposer);
-        for (const e of ici.n.liens ?? []) {
-          const n = naitre(e);
-          if (n && !faites.has(n)) poser(n, ici, true);
+        for (const lien of ici.n.liens ?? []) {
+          const n = naitre(lien.vers);
+          if (n && !faites.has(n)) poser(n, ici, lien);
         }
         if (but && (ici === racine || distance(ici.n, but) <= ARETE_M) && candidate(ici.n, but, distance(ici.n, but))) poser(but, ici);
         function proposer(n: Noeud) {
@@ -236,18 +240,19 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       for (let essai = file.tirer(); essai; essai = file.tirer()) {
         if (faites.has(essai.n)) continue;
         if (++jugees % ARETES_PAR_PAUSE === 0) yield;
-        if (!franchit(essai.de.n, essai.n, essai.lien)) continue;
-        const ici = etape(essai.n, essai.de);
+        const { n, de, lien } = essai, longueurM = lien?.longueurM;
+        if (longueurM === undefined ? !franchit(de.n, n, !!lien) : !horsDesCorps(n, n)) continue;
+        const ici = etape(n, de, longueurM);
         if (ici.n === but) return ici;
         yield* ouvrir(ici);
       }
     }
+    const surPlace = (a: Pied, b: Pied) => distance(a, b) < 1e-6 && Math.abs(a.h - b.h) < 0.05;
     const remonter = (e: Etape): Chemin => {
       const pieds: Pied[] = [];
-      for (let ici: Etape | undefined = e; ici; ici = ici.de) pieds.push(ici.n);
+      for (let ici: Etape | undefined = e; ici; ici = ici.de) if (!pieds.length || !surPlace(pieds[pieds.length - 1], ici.n)) pieds.push(ici.n);
       return { pieds: pieds.reverse(), cout: e.cout };
     };
-    const surPlace = (a: Pied, b: Pied) => distance(a, b) < 1e-6 && Math.abs(a.h - b.h) < 0.05;
     let atteintes: Map<Noeud, Etape> | undefined;
     /** Tout ce qui s'atteint dans le budget. */
     function portee(): ReadonlyMap<Noeud, Etape> {
