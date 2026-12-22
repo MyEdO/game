@@ -3838,10 +3838,12 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   return applique;
 }
 
-/** Une jambe tirée. LDB 14 l.29 ; CRB 037 l.45 */
-const jambeAuHasard = (): HitLocation => (battleRng().int(0, 1) === 0 ? 'jambeG' : 'jambeD');
-/** Un bras ou une jambe, tiré. DSLF 090 l.11, l.31 */
-const membreAuHasard = (): HitLocation => (['brasG', 'brasD', 'jambeG', 'jambeD'] as const)[battleRng().int(0, 3)];
+/** Une Localisation tirée parmi `lieux`. */
+const tireeParmi = (lieux: readonly HitLocation[]): HitLocation => lieux[battleRng().int(0, lieux.length - 1)];
+/** LDB 14 l.29 ; CRB 037 l.45 */
+const JAMBES: readonly HitLocation[] = ['jambeG', 'jambeD'];
+/** DSLF 090 l.11, l.31 */
+const MEMBRES: readonly HitLocation[] = ['brasG', 'brasD', ...JAMBES];
 
 /** La perte `perte` hors d'un coup, puis ses Blessures critiques à sa Localisation, sans Déviation ; rend les Blessures
  *  perdues. #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30 ; CRB 038 l.9. `avantLeCoup` : le porteur avant
@@ -3870,7 +3872,7 @@ export function subirUneBlessureCritique(
 ): void {
   if (porteur.dead) return;
   if (lieu !== 'aleatoire') {
-    applyCritAndFinalize(get, set, porteur, lieu === 'jambe' ? jambeAuHasard() : membreAuHasard(), 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
+    applyCritAndFinalize(get, set, porteur, tireeParmi(lieu === 'jambe' ? JAMBES : MEMBRES), 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
     return;
   }
   const cat = get().catalogue;
@@ -4861,7 +4863,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       break;
     case 'trauma': {
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
-      const leg = jambeAuHasard(); // LDB 14 l.29
+      const leg = tireeParmi(JAMBES); // LDB 14 l.29
       c.traumas = avecSequelles(c.traumas, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), { be: bonus(effectiveChar(c, 'endurance', catalogue)), d10: undefined }, leg, catalogue)]);
       log.push(ligneDeTexte(tr('cf.maladresseDechirure', { leg: leg === 'jambeG' ? tr('cf.jambeGauche') : tr('cf.jambeDroite') }), { rattache: true }));
       break;
