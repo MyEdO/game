@@ -108,6 +108,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/fauteDeDonnee.ts', "Faute d'une donnée d'auteur, en données, et sa phrase"],
   ['src/engine/journal.ts', 'Journal du noyau : ses entrées, que chaque hôte rédige'],
   ['src/engine/landCargo.ts', 'Cargaison terrestre'],
+  ['src/engine/localisationDuCoup.ts', "Localisation d'un coup : la case lue selon la Forme de la créature"],
   ['src/engine/localisations.ts', "Localisations d'impact : la table des six Localisations"],
   ['src/engine/magic.ts', 'Magie : incantation, sorts'],
   ['src/engine/magicEnvironment.ts', "Environnement magique (Aethyr)"],
