@@ -4,7 +4,7 @@ import { aireOrientee } from '../../../geometry/contour';
 import { portesDuDedans } from './batir';
 import { espaceLibre } from './espaceLibre';
 import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
-import { piecesAtteintes, signalementsDuBatiment } from './verifications';
+import { atteindre, signalementsDuBatiment } from './verifications';
 
 const rectangle = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
 const releve = (...r: [number, number, number, number]) => rectangle(...r).map(({ x, y }) => ({ x, z: y }));
@@ -135,14 +135,28 @@ describe('signalementsDuBatiment', () => {
   it('se tait quand chaque logis a son chemin', () => {
     const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p) });
     expect(dits(b)).toEqual([]);
-    expect([...piecesAtteintes(batir(b))].sort()).toEqual(['boutique', 'chambre', 'salle']);
+    expect([...atteindre(batir(b)).pieces].sort()).toEqual(['boutique', 'chambre', 'salle']);
   });
 
-  it('dit le niveau sans pièce, sauf un comble', () => {
+  it('dit la porte qu’un meuble gêne, même si la pièce s’atteint d’ailleurs, et se tait quand il s’écarte', () => {
+    const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p) });
+    const plan = batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]);
+    const armoire = (x: number) => [{ bas: 0, haut: 2, contour: rectangle(x, 5, x + 0.6, 7.8) }];
+    expect(signalementsDuBatiment(b, plan, armoire(4.2))).toEqual(['Un meuble ou un conduit gêne le passage « essai|arriere-boutique ».']);
+    expect(signalementsDuBatiment(b, plan, armoire(0.3))).toEqual([]);
+  });
+
+  it('dit l’escalier dont le pied bute sur un mur', () => {
+    const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], { type: 'volee', id: 'escalier', niveau: 0, trajet: [{ x: 9.2, z: 7.6 }, { x: 9.2, z: 3 }], largeurM: 0.9 }] });
+    expect(dits(b)).toEqual([expect.stringMatching(/« Chambre » \(chambre\)/), expect.stringMatching(/L’escalier « essai\|escalier »/)]);
+  });
+
+  it('dit le niveau sans pièce, sauf un comble et un étage encore en chantier', () => {
     const b: Batiment = { id: 'essai', emprises: ['maison'], pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: releve(0, 0, 10, 8) }] };
     const corps = (comble: boolean) => [niveau(0), { ...niveau(1), ...(comble && { comble: true as const }) }];
     expect(signalementsDuBatiment(b, batir(b, corps(false)))).toEqual(['Le niveau 1 de l’emprise « maison » n’a aucune pièce.']);
     expect(signalementsDuBatiment(b, batir(b, corps(true)))).toEqual([]);
+    expect(signalementsDuBatiment({ ...b, etat: 'chantier' }, batir(b, corps(false)))).toEqual([]);
   });
 
   it('dit les pièces sans accès, le local vide et le sol sans pièce', () => {
@@ -152,7 +166,7 @@ describe('signalementsDuBatiment', () => {
       'La pièce « Salle » (salle) ne s’atteint pas depuis la rue.',
       'La pièce « Chambre » (chambre) ne s’atteint pas depuis la rue.',
       'Le local « Vide » n’a aucune pièce.',
-      'Au niveau 1, 20,0 m² de sol ne sont à aucune pièce.',
+      'Au niveau 1, 20,0 mètres carrés de sol ne sont à aucune pièce.',
     ]);
   });
 });

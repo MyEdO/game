@@ -38,14 +38,14 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, rep:
   });
   const scene = { ...emptyScene('trace', 1, 1, cat), ...rep, emprises: voisines, batiments: [b] };
   try {
-    const { batiments, plans, sansAcces } = atelierDuMonde(scene, []);
+    const { batiments, plans, sansAcces, conduits } = atelierDuMonde(scene, []);
     const rang = batiments.findIndex((x) => x.emprises.includes(siennes[0].id));
     const isoles = sansAcces.filter((s) => b.emprises.includes(s.emprise)).flatMap((s) => {
       const { batisseur } = siennes.find((e) => e.id === s.emprise)!;
       return s.niveaux.map((n) => batisseur?.type === 'maisonMarchande' && n >= batisseur.floors ? t('bati.signalement.comble-sans-escalier') : t('bati.signalement.etage-sans-escalier', { niveau: n }));
     });
     if (rang < 0) return { signalements: isoles };
-    return { plan: plans[rang], batiment: batiments[rang], signalements: [...isoles, ...signalementsDuBatiment(batiments[rang], plans[rang])] };
+    return { plan: plans[rang], batiment: batiments[rang], signalements: [...isoles, ...signalementsDuBatiment(batiments[rang], plans[rang], conduits)] };
   } catch (e) {
     if (e instanceof PlanRefuse) return { refus: e.message, signalements: [] };
     throw e;

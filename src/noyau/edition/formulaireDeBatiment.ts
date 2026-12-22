@@ -43,21 +43,21 @@ export function choixDuBatiment(b: Batiment, chemin: readonly Segment[], cat: Ca
   if (reste.length) return undefined;
   if (sous !== undefined) {
     const piece = liste === 'pieces' ? pieces[rang as number] : undefined;
-    return piece && sous === 'vides' && rangSous === (piece.vides?.length ?? 0) ? [pose(carre(1), 'vide')] : undefined;
+    return piece && sous === 'vides' && rangSous === (piece.vides?.length ?? 0) ? [pose(carre(1), 'vide du plancher')] : undefined;
   }
   if (liste === 'passages' && passages[rang as number]) return variantesDuPassage(passages[rang as number], cat);
   const neuf = (l: Segment, n: number) => liste === l && rang === n;
   if (neuf('locaux', locaux.length)) return [pose({ id: idFrais('local', locaux, pris), label: `Local ${locaux.length + 1}` }, 'local')];
   if (neuf('pieces', pieces.length)) return [pose({ id: idFrais('piece', pieces, pris), label: `Pièce ${pieces.length + 1}`, niveau: 0, contour: carre(4) }, 'pièce')];
   if (neuf('passages', passages.length)) return variantesDuPassage(undefined, cat)
-    .map(({ valeur, libelle }) => pose({ ...valeur as Passage, id: idFrais((valeur as Passage).type === 'volee' ? 'volee' : 'porte', passages, pris) }, libelle));
+    .map(({ valeur, libelle }) => pose({ ...valeur as Passage, id: idFrais((valeur as Passage).type, passages, pris) }, libelle));
   if (neuf('limites', limites.length) && pieces.length) return variantesAChoisir(batimentSchema.shape.limites.unwrap().element, undefined, cat)!
     .map(({ valeur, libelle }) => pose({ ...valeur as Limite, entre: pieces.slice(0, 2).map((p) => p.id) }, libelle));
 }
 
 /** Un bâtiment ne porte aucune adresse de prose : aucun `Source/`. */
 const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
-const FORME: FormeDuFormulaire = { noeud: batimentSchema, champs: [['label'], ['caveM'], ['cloison'], ['locaux'], ['pieces'], ['limites'], ['passages']], retraits: [] };
+const FORME: FormeDuFormulaire = { noeud: batimentSchema, champs: [['label'], ['etat'], ['caveM'], ['cloison'], ['locaux'], ['pieces'], ['limites'], ['passages']], retraits: [] };
 
 /** Ce dont un hôte tire les éléments du formulaire du bâtiment `b` (`elementsDuFormulaireTire`), sous le catalogue `cat`. */
 export function formulaireDeBatiment(b: Batiment, cat: Catalogue) {

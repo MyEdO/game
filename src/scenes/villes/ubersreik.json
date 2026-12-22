@@ -1604,7 +1604,419 @@
      ]
     }
    ],
-   "decors": []
+   "decors": [],
+   "batiments": [
+    {
+     "id": "spirren-hirsch-et-gartner",
+     "emprises": [
+      "lieu-48"
+     ],
+     "etat": "chantier",
+     "pieces": [
+      {
+       "id": "parloir-de-l-ouest",
+       "label": "Parloir de l’ouest",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1111.914,
+         "z": 906.902
+        },
+        {
+         "x": 1116.2,
+         "z": 907.045
+        },
+        {
+         "x": 1116.2,
+         "z": 910.4
+        },
+        {
+         "x": 1111.278,
+         "z": 910.4
+        }
+       ]
+      },
+      {
+       "id": "accueil",
+       "label": "Accueil",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1116.2,
+         "z": 907.045
+        },
+        {
+         "x": 1119.2,
+         "z": 907.145
+        },
+        {
+         "x": 1119.2,
+         "z": 910.4
+        },
+        {
+         "x": 1116.2,
+         "z": 910.4
+        }
+       ]
+      },
+      {
+       "id": "parloir-de-la-ruelle",
+       "label": "Parloir de la ruelle",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1119.2,
+         "z": 907.145
+        },
+        {
+         "x": 1124.008,
+         "z": 907.305
+        },
+        {
+         "x": 1124.008,
+         "z": 911.134
+        },
+        {
+         "x": 1120.514,
+         "z": 911.134
+        },
+        {
+         "x": 1120.514,
+         "z": 910.4
+        },
+        {
+         "x": 1119.2,
+         "z": 910.4
+        }
+       ]
+      },
+      {
+       "id": "salle-des-greffiers",
+       "label": "Salle des greffiers",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1111.278,
+         "z": 910.4
+        },
+        {
+         "x": 1116.2,
+         "z": 910.4
+        },
+        {
+         "x": 1119.2,
+         "z": 910.4
+        },
+        {
+         "x": 1120.514,
+         "z": 910.4
+        },
+        {
+         "x": 1120.514,
+         "z": 911.134
+        },
+        {
+         "x": 1119.439,
+         "z": 917.517
+        },
+        {
+         "x": 1110.1,
+         "z": 917.517
+        },
+        {
+         "x": 1111.242,
+         "z": 910.597
+        }
+       ]
+      },
+      {
+       "id": "salle-neuve",
+       "label": "Salle neuve des greffiers",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1111.914,
+         "z": 906.902
+        },
+        {
+         "x": 1118,
+         "z": 907.105
+        },
+        {
+         "x": 1118,
+         "z": 910.597
+        },
+        {
+         "x": 1116.5,
+         "z": 910.597
+        },
+        {
+         "x": 1111.242,
+         "z": 910.597
+        }
+       ]
+      },
+      {
+       "id": "bureau-de-spirren-hirsch",
+       "label": "Bureau de Melina Spirren-Hirsch",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1118,
+         "z": 907.105
+        },
+        {
+         "x": 1124.008,
+         "z": 907.305
+        },
+        {
+         "x": 1124.008,
+         "z": 911.134
+        },
+        {
+         "x": 1120.514,
+         "z": 911.134
+        },
+        {
+         "x": 1120.514,
+         "z": 910.597
+        },
+        {
+         "x": 1118,
+         "z": 910.597
+        }
+       ]
+      },
+      {
+       "id": "palier",
+       "label": "Palier",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1116.5,
+         "z": 910.597
+        },
+        {
+         "x": 1118,
+         "z": 910.597
+        },
+        {
+         "x": 1120.514,
+         "z": 910.597
+        },
+        {
+         "x": 1120.514,
+         "z": 911.134
+        },
+        {
+         "x": 1119.439,
+         "z": 917.517
+        },
+        {
+         "x": 1116.5,
+         "z": 917.517
+        }
+       ]
+      },
+      {
+       "id": "salle-des-etudiants",
+       "label": "Salle des étudiants en droit",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1111.242,
+         "z": 910.597
+        },
+        {
+         "x": 1116.5,
+         "z": 910.597
+        },
+        {
+         "x": 1116.5,
+         "z": 914
+        },
+        {
+         "x": 1110.68,
+         "z": 914
+        }
+       ]
+      },
+      {
+       "id": "bureau-de-gartner",
+       "label": "Bureau de Wilhelm Gärtner",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 1110.68,
+         "z": 914
+        },
+        {
+         "x": 1116.5,
+         "z": 914
+        },
+        {
+         "x": 1116.5,
+         "z": 917.517
+        },
+        {
+         "x": 1110.1,
+         "z": 917.517
+        }
+       ]
+      }
+     ],
+     "limites": [
+      {
+       "forme": "cloison",
+       "entre": [
+        "salle-neuve",
+        "palier"
+       ],
+       "matiere": "worn",
+       "epaisseurM": 0.08
+      },
+      {
+       "forme": "cloison",
+       "entre": [
+        "salle-neuve",
+        "bureau-de-spirren-hirsch"
+       ],
+       "matiere": "worn",
+       "epaisseurM": 0.08
+      },
+      {
+       "forme": "cloison",
+       "entre": [
+        "salle-neuve",
+        "salle-des-etudiants"
+       ],
+       "matiere": "worn",
+       "epaisseurM": 0.08
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "du-parloir-de-l-ouest",
+       "niveau": 0,
+       "x": 1113.6,
+       "z": 910.4,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-l-accueil",
+       "niveau": 0,
+       "x": 1117.6,
+       "z": 910.4,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "du-parloir-de-la-ruelle",
+       "niveau": 0,
+       "x": 1119.85,
+       "z": 910.4,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-salle-neuve",
+       "niveau": 1,
+       "x": 1117.25,
+       "z": 910.597,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-spirren-hirsch",
+       "niveau": 1,
+       "x": 1119.2,
+       "z": 910.597,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "des-etudiants",
+       "niveau": 1,
+       "x": 1116.5,
+       "z": 913.25,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-gartner",
+       "niveau": 1,
+       "x": 1116.5,
+       "z": 915.8,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-du-rez",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 1119.685,
+         "z": 911.811
+        },
+        {
+         "x": 1119.064,
+         "z": 915.499
+        }
+       ],
+       "largeurM": 0.85
+      },
+      {
+       "type": "volee",
+       "id": "escalier-du-premier",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 1117.05,
+         "z": 907.78
+        },
+        {
+         "x": 1113.31,
+         "z": 907.655
+        }
+       ],
+       "largeurM": 0.85
+      },
+      {
+       "type": "volee",
+       "id": "echelle-du-comble",
+       "niveau": 2,
+       "trajet": [
+        {
+         "x": 1111.106,
+         "z": 915.649
+        },
+        {
+         "x": 1111.557,
+         "z": 912.97
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "quais-sud",
@@ -4024,7 +4436,7 @@
        ]
       }
      },
-     "label": "Fournil sur la ruelle",
+     "label": "Réserve sur la ruelle",
      "cotesAveugles": [
       1,
       2,
@@ -4045,63 +4457,75 @@
    ],
    "decors": [
     {
-     "id": "lieu-47-comptoir-ouest",
+     "id": "lieu-47-comptoir",
      "kind": "prop",
      "decor": {
-      "id": "comptoir-droit"
+      "id": "comptoir-de-boutique"
      },
      "facing": "E",
      "pos": {
-      "x": 6.225000000000023,
-      "y": -2.9499999999999886
+      "x": 6.465,
+      "y": -2.74
      }
     },
     {
-     "id": "lieu-47-comptoir-est",
+     "id": "lieu-47-etagere-du-comptoir",
      "kind": "prop",
      "decor": {
-      "id": "comptoir-droit"
+      "id": "etageres-de-pains"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 5.8,
+      "y": -2.825
+     }
+    },
+    {
+     "id": "lieu-47-etagere-est",
+     "kind": "prop",
+     "decor": {
+      "id": "etageres-de-pains"
      },
      "facing": "O",
      "pos": {
-      "x": 7.815,
-      "y": -2.95
+      "x": 8.24,
+      "y": -2.85
      }
     },
     {
      "id": "lieu-47-etagere-nord",
      "kind": "prop",
      "decor": {
-      "id": "etagere"
+      "id": "etageres-de-pains"
      },
-     "facing": "O",
+     "facing": "S",
      "pos": {
-      "x": 8.215,
-      "y": -5
+      "x": 7.6,
+      "y": -3.47
      }
     },
     {
-     "id": "lieu-47-etagere-centre",
+     "id": "lieu-47-four-ouest",
      "kind": "prop",
      "decor": {
-      "id": "etagere"
+      "id": "four-a-pain"
      },
-     "facing": "O",
+     "facing": "N",
      "pos": {
-      "x": 8.215,
-      "y": -4.485
+      "x": 7.175,
+      "y": -4.015
      }
     },
     {
-     "id": "lieu-47-etagere-sud",
+     "id": "lieu-47-four-est",
      "kind": "prop",
      "decor": {
-      "id": "etagere"
+      "id": "four-a-pain"
      },
-     "facing": "O",
+     "facing": "N",
      "pos": {
-      "x": 8.215,
-      "y": -3.97
+      "x": 7.965,
+      "y": -4.015
      }
     },
     {
@@ -4110,14 +4534,58 @@
      "decor": {
       "id": "etabli"
      },
-     "facing": "N",
+     "facing": "E",
      "pos": {
-      "x": 7,
-      "y": -6
+      "x": 5.895,
+      "y": -4.93
+     }
+    },
+    {
+     "id": "lieu-47-sacs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
      },
-     "calage": {
-      "x": 0.5999999999994542,
-      "y": 0.5333333333334168
+     "facing": "S",
+     "pos": {
+      "x": 7.1,
+      "y": -5.69
+     }
+    },
+    {
+     "id": "lieu-47-sacs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 7.625,
+      "y": -5.69
+     }
+    },
+    {
+     "id": "lieu-47-sacs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "S",
+     "pos": {
+      "x": 8.12,
+      "y": -5.69
+     }
+    },
+    {
+     "id": "lieu-47-sacs-4",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "E",
+     "pos": {
+      "x": 5.81,
+      "y": -6.15
      }
     },
     {
@@ -4128,12 +4596,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 6,
-      "y": -6
-     },
-     "calage": {
-      "x": 0.03773584905656945,
-      "y": 0.2830188679244854
+      "x": 8.1,
+      "y": -6.75
      }
     },
     {
@@ -4144,12 +4608,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 8,
-      "y": -6
-     },
-     "calage": {
-      "x": -0.015974440894554163,
-      "y": 0.23961661341849402
+      "x": 5.9,
+      "y": -6.95
      }
     },
     {
@@ -4175,6 +4635,142 @@
       "x": 8.365000000000009,
       "y": -1.6999999999999886
      }
+    }
+   ],
+   "batiments": [
+    {
+     "id": "boulangerie-des-deux-soeurs",
+     "label": "Boulangerie des Deux Sœurs",
+     "emprises": [
+      "lieu-47",
+      "rue-du-fournil-four"
+     ],
+     "pieces": [
+      {
+       "id": "boutique",
+       "label": "Boutique",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1061.116,
+         "z": 855.76
+        },
+        {
+         "x": 1066.959,
+         "z": 855.76
+        },
+        {
+         "x": 1066.959,
+         "z": 858.613
+        },
+        {
+         "x": 1061.116,
+         "z": 858.613
+        }
+       ]
+      },
+      {
+       "id": "preparation",
+       "label": "Préparation et fours",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1061.116,
+         "z": 852.081
+        },
+        {
+         "x": 1066.959,
+         "z": 852.081
+        },
+        {
+         "x": 1066.959,
+         "z": 855.76
+        },
+        {
+         "x": 1061.116,
+         "z": 855.76
+        }
+       ]
+      },
+      {
+       "id": "reserve",
+       "label": "Réserve de farine",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 1061.116,
+         "z": 848.403
+        },
+        {
+         "x": 1066.959,
+         "z": 848.678
+        },
+        {
+         "x": 1066.959,
+         "z": 852.081
+        },
+        {
+         "x": 1061.116,
+         "z": 852.081
+        }
+       ]
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "de-la-boutique",
+       "niveau": 0,
+       "x": 1062.8,
+       "z": 855.76,
+       "largeurM": 0.9,
+       "hauteurM": 2.05
+      },
+      {
+       "type": "baie",
+       "id": "de-la-reserve",
+       "niveau": 0,
+       "x": 1062.9,
+       "z": 852.081,
+       "largeurM": 0.95,
+       "hauteurM": 2.05,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "echelle-du-comble",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 1065.7,
+         "z": 852.76
+        },
+        {
+         "x": 1063.27,
+         "z": 852.76
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
+      },
+      {
+       "type": "volee",
+       "id": "echelle-de-la-reserve",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 1064.998,
+         "z": 850.421
+        },
+        {
+         "x": 1062.284,
+         "z": 850.294
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
+      }
+     ]
     }
    ]
   },
@@ -49871,30 +50467,6 @@
      "pos": {
       "x": -64.94549999999998,
       "y": -282.7365
-     }
-    },
-    {
-     "id": "fret-tonneau-0277",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "S",
-     "pos": {
-      "x": -143.1142857000296,
-      "y": -236.99110689785354
-     }
-    },
-    {
-     "id": "fret-tonneau-0279",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "S",
-     "pos": {
-      "x": -139.4924705384176,
-      "y": -236.62771326125906
      }
     },
     {
@@ -219601,6 +220173,128 @@
      "emprises": [
       "lieu-64"
      ],
+     "locaux": [
+      {
+       "id": "salle-commune",
+       "label": "Salle commune",
+       "occupant": "Berthod « Gros Bert » Hanson"
+      },
+      {
+       "id": "club-du-premier-etage",
+       "label": "Club du Premier Étage",
+       "occupant": "Dietmar Varttiger"
+      }
+     ],
+     "pieces": [
+      {
+       "id": "grande-salle",
+       "label": "Grande salle",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 774.756,
+         "z": 396.063
+        },
+        {
+         "x": 759.006,
+         "z": 403.063
+        },
+        {
+         "x": 754.631,
+         "z": 393.219
+        },
+        {
+         "x": 763.688,
+         "z": 389.194
+        },
+        {
+         "x": 763.163,
+         "z": 388.013
+        },
+        {
+         "x": 770.25,
+         "z": 384.863
+        },
+        {
+         "x": 772.656,
+         "z": 387.094
+        },
+        {
+         "x": 774.756,
+         "z": 391.819
+        },
+        {
+         "x": 776.331,
+         "z": 391.119
+        },
+        {
+         "x": 778.781,
+         "z": 396.631
+        },
+        {
+         "x": 775.631,
+         "z": 398.031
+        }
+       ],
+       "local": {
+        "id": "salle-commune"
+       }
+      },
+      {
+       "id": "club",
+       "label": "Club des officiers",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 774.756,
+         "z": 396.063
+        },
+        {
+         "x": 759.006,
+         "z": 403.063
+        },
+        {
+         "x": 754.631,
+         "z": 393.219
+        },
+        {
+         "x": 763.688,
+         "z": 389.194
+        },
+        {
+         "x": 763.163,
+         "z": 388.013
+        },
+        {
+         "x": 770.25,
+         "z": 384.863
+        },
+        {
+         "x": 772.656,
+         "z": 387.094
+        },
+        {
+         "x": 774.756,
+         "z": 391.819
+        },
+        {
+         "x": 776.331,
+         "z": 391.119
+        },
+        {
+         "x": 778.781,
+         "z": 396.631
+        },
+        {
+         "x": 775.631,
+         "z": 398.031
+        }
+       ],
+       "local": {
+        "id": "club-du-premier-etage"
+       }
+      }
+     ],
      "passages": [
       {
        "type": "volee",
@@ -219618,6 +220312,23 @@
        ],
        "largeurM": 1.6,
        "pierre": true
+      },
+      {
+       "type": "volee",
+       "id": "echelle-du-comble",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 758.574,
+         "z": 393.373
+        },
+        {
+         "x": 761.057,
+         "z": 392.269
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
       }
      ]
     }
@@ -219921,6 +220632,30 @@
      "pos": {
       "x": -140.065,
       "y": -237.15
+     }
+    },
+    {
+     "id": "lieu-64-tonneau-ouest",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -142.8,
+      "y": -236.9
+     }
+    },
+    {
+     "id": "lieu-64-tonneau-est",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -139.5,
+      "y": -236.63
      }
     }
    ]

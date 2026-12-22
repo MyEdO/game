@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { partsDesCases, type PartsDesCases } from './partsDesCases';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { emptyScene, type Emprise } from '../scene';
 import { EMPRISES_DU_TEMOIN } from './emprises.testkit';
+import { partsDesCases, type PartsDesCases, passageDeLOeil } from './partsDesCases';
 
 /** La taille de la part principale de la case (`x`, `y`) : `parCote²` hors de la boîte. */
 const tailleDe = (r: PartsDesCases, x: number, y: number): number => {
@@ -66,5 +68,21 @@ describe('partsDesCases', () => {
   it('retient le raster par liste d’emprises', () => {
     const scene = { emprises: [carre(0, 0, 2, 2)] };
     expect(partsDesCases(scene)).toBe(partsDesCases({ ...scene }));
+  });
+});
+
+describe('passageDeLOeil', () => {
+  const cat = catalogueDuProcessus();
+  const maison = (id: string, x0: number): Emprise => ({ id, style: { id: 'maison' }, graine: 0, ...carre(x0, 0, x0 + 4, 4) });
+  const scene = { ...emptyScene('essai', 12, 8, cat), metresPerTile: 1, emprises: [maison('boutique', 0), maison('reserve', 4)] };
+  const porte = { id: 'rue', emprise: 'boutique', cote: 2, x: 2, z: 4, nx: 0, nz: -1, largeur: 1, hauteur: 2 };
+  const passe = passageDeLOeil(scene, cat, 0, 1.7, [porte], () => false);
+
+  it('laisse au plan de deux maisons réunies le mur qu’elles partagent, sans ouvrir leur porte fermée', () => {
+    const [boutique, reserve, rue] = [{ x: 3, y: 2 }, { x: 5, y: 2 }, { x: 2, y: 5 }], murs = new Set(['boutique', 'reserve']);
+    expect(passe(boutique, reserve)).toBe(false);
+    expect(passe(boutique, reserve, { murs: new Set(['boutique']) })).toBe(false);
+    expect(passe(boutique, reserve, { murs })).toBe(true);
+    expect(passe({ x: 2, y: 3 }, rue, { murs })).toBe(false);
   });
 });

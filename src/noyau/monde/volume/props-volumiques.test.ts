@@ -232,6 +232,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'oie', 'poule', 'meule-de-foin', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
       // #7142 — l'étagère et le lampadaire d'Ubersreik.
       'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
+      // #7260 — la Boulangerie des Deux Sœurs.
+      'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte'], () => ({ ns: [2, 1], eo: [1, 2] })),

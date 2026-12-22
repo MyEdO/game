@@ -361,6 +361,24 @@
     "metalness": 0
   },
   {
+    "id": "brique",
+    "type": "materials",
+    "label": "Brique",
+    "domain": "prop",
+    "color": "#5a3a2c",
+    "roughness": 0.93,
+    "metalness": 0
+  },
+  {
+    "id": "croute",
+    "type": "materials",
+    "label": "Croûte de pain",
+    "domain": "prop",
+    "color": "#8a5628",
+    "roughness": 0.88,
+    "metalness": 0
+  },
+  {
     "id": "terre-cuite",
     "type": "materials",
     "label": "Terre cuite",

@@ -780,10 +780,10 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     const batie = ['locaux', 'pieces', 'pieces', 'passages', 'limites'].reduce((x, liste) => ajouter(x, `valeur/batiments/0/${liste}/ajouter`), ajouter(s, 'valeur/batiments/ajouter'));
     expect(sceneEditee(batie).batiments).toMatchObject([{
       id: 'batiment-1', emprises: ['a'], locaux: [{ id: 'local-1' }], pieces: [{ id: 'piece-1', niveau: 0 }, { id: 'piece-2' }],
-      passages: [{ type: 'baie', id: 'porte-1', largeurM: 0.95 }], limites: [{ forme: 'ouverte', entre: ['piece-1', 'piece-2'] }],
+      passages: [{ type: 'baie', id: 'baie-1', largeurM: 0.95 }], limites: [{ forme: 'ouverte', entre: ['piece-1', 'piece-2'] }],
     }]);
     const enEscalier = ajouter(batie, 'valeur/batiments/0/passages/0/type', 1);
-    expect(sceneEditee(enEscalier).batiments?.[0].passages, 'la porte devenue escalier garde son identifiant').toMatchObject([{ type: 'volee', id: 'porte-1', niveau: 0, trajet: [{ x: 0, z: 0 }, {}] }]);
+    expect(sceneEditee(enEscalier).batiments?.[0].passages, 'la porte devenue escalier garde son identifiant').toMatchObject([{ type: 'volee', id: 'baie-1', niveau: 0, trajet: [{ x: 0, z: 0 }, {}] }]);
     const renommee = editer(batie, gesteDuFormulaire(zones(batie), { type: 'identifier', args: ['a', 'halle'] })!);
     expect(sceneEditee(renommee).batiments?.map((b) => b.emprises)).toEqual([['halle']]);
     expect('batiments' in sceneEditee(jouer(renommee, { geste: 'supprimer', element: 'halle' })), 'sans emprise, plus de bâtiment').toBe(false);

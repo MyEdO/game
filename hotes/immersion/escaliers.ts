@@ -2,11 +2,11 @@ import type { PerspectiveCamera } from 'three';
 import { carreDeLaDistanceAuSegment, seCoupent } from '../../src/geometry/contour';
 import {
   combleHabitable, coteDuPalier, dansLeContour, DEMI_PALIER_RAD, ENJAMBEE_M, ligneDeFoulee, MARGE_SOUS_TOIT_M, RAYON_DE_L_OEIL_M, RETOUR_DE_POSE_M,
-  passageEntreConduits, SORTIE_DU_PALIER_M, toucheLaVis, type Conduit, type EscalierDeTour, type EscalierDuBati, type Scene,
+  passageEntreConduits, SORTIE_DU_PALIER_M, toucheLaVis, type Conduit, type EscalierDeTour, type EscalierDuBati, type HorsDuTrajet, type Scene,
 } from '../../src/noyau/index';
 
 type Point = { x: number; y: number };
-type PassageAuRez = (de: Point, vers: Point, saufEmprise?: string) => boolean;
+type PassageAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet) => boolean;
 type Pas = Point & { sol: number };
 type Parcours = (distance: number) => Pas;
 type Cage = EscalierDuBati & {
@@ -115,8 +115,8 @@ export function passageAuPiedDesVis(escaliers: readonly EscalierDuBati[], origin
   const xs = marches.flat().map((p) => p.x), ys = marches.flat().map((p) => p.y);
   const gauche = Math.min(...xs) - rayon, droite = Math.max(...xs) + rayon;
   const haut = Math.min(...ys) - rayon, bas = Math.max(...ys) + rayon;
-  return (de, vers, saufEmprise) => {
-    if (!passage(de, vers, saufEmprise)) return false;
+  return (de, vers, hors) => {
+    if (!passage(de, vers, hors)) return false;
     if (Math.max(de.x, vers.x) < gauche || Math.min(de.x, vers.x) > droite
       || Math.max(de.y, vers.y) < haut || Math.min(de.y, vers.y) > bas) return true;
     return !marches.some(([a, b]) => {
@@ -175,7 +175,7 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
   function degage(de: Point, vers: Point, vis?: Cage) {
     if (!maison && vis?.nomTour) return passageEntreConduits(vis.conduits, coteDuPalier(vis, 0), oeilM, auReleve(de), auReleve(vers))
       && !!combleDe(vis.emprise)?.trajetDegage?.(auReleve(de), auReleve(vers), oeilM + MARGE_SOUS_TOIT_M);
-    if (!maison) return libreAuRez(enCases(de), enCases(vers), vis?.emprise);
+    if (!maison) return libreAuRez(enCases(de), enCases(vers), vis && { cage: vis.emprise });
     for (const c of maison.ronde?.niveau === etage ? paliers() : [maison]) {
       if (c.conduits.length && !passageEntreConduits(c.conduits, coteDuPalier(c, etage), oeilM, auReleve(de), auReleve(vers))) return false;
     }

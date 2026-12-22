@@ -13,7 +13,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
   aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, combleHabitable, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, ENJAMBEE_M, espaceLibre, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, passageEnVille, posesDesDecors, RAYON_DE_L_OEIL_M, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
-  type AreteDessinee, type JeuDuNoyau, type PoseDeDecor, type RoleDAnimation,
+  type AreteDessinee, type HorsDuTrajet, type JeuDuNoyau, type PoseDeDecor, type RoleDAnimation,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
@@ -310,8 +310,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
     const portesDuRez = portes.filter((p) => p.baseM === undefined);
     const passageDuRegard = passageDeLOeil(scene3d, cat, 0, plateau.oeilM, portesDuRez, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
     const passageAuRez = passageAuPiedDesVis(escaliers, origine, mpc, plateau.oeilM, passageDuRegard);
-    const avecBattants = (passage: typeof passageDuRegard) => (de: VueDeLOeil['case'], vers: VueDeLOeil['case'], saufEmprise?: string, hauteurDeVueM?: number) =>
-      passage(de, vers, saufEmprise, hauteurDeVueM) && (battants?.passageLibre(vers.x * mpc, vers.y * mpc) ?? true);
+    const avecBattants = (passage: typeof passageDuRegard) => (de: VueDeLOeil['case'], vers: VueDeLOeil['case'], hors?: HorsDuTrajet, hauteurDeVueM?: number) =>
+      passage(de, vers, hors, hauteurDeVueM) && (battants?.passageLibre(vers.x * mpc, vers.y * mpc) ?? true);
     const libreAuRez = avecBattants(passageAuRez);
     const auSol = hauteurSous(plateau.oeilM);
     const placeLibre = (p: VueDeLOeil['case']) => auSol(p.x, p.y, 0) !== null && libreAuRez(p, p);
@@ -394,7 +394,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       const batiLibre = avecBattants(!z && oeilM < plateau.oeilM ? passageAuPiedDesVis(escaliers, origine, mpc, oeilM, passage) : passage);
       const auReleve = (p: VueDeLOeil['case']) => ({ x: origine.x + p.x * mpc, y: origine.z + p.y * mpc });
       const libre: typeof passageAuRez = !z && oeilM <= plateau.oeilM
-        ? (de, vers, saufEmprise) => batiLibre(de, vers, saufEmprise)
+        ? (de, vers, hors) => batiLibre(de, vers, hors)
           && (habitants?.passageLibre(auReleve(de), auReleve(vers), camera.position.y - oeilM) ?? true)
         : batiLibre;
       etages = escaliers.length && !z && oeilM <= plateau.oeilM
@@ -416,6 +416,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       const parId = new Map(portes.map((p) => [p.id, p]));
       const vis = escaliers.filter((e) => e.baseM !== undefined).map(({ x, z, rayon, baseM = 0, story }) => ({ bas: baseM, haut: baseM + story,
         contour: Array.from({ length: 12 }, (_, i) => ({ x: x + rayon * Math.cos(i * Math.PI / 6), y: z + rayon * Math.sin(i * Math.PI / 6) })) }));
+      const auPlan = new Set(plans.flatMap((p) => p.planchers.flatMap((c) => c.emprise ?? [])));
       const espace = espaceLibre(plans, {
         ouverte: (id) => battants?.estOuverte(parId.get(id)!) ?? true, obstacles: [...conduits, ...vis],
         comble: ({ emprise }) => combleDe(emprise!),
@@ -432,7 +433,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
         if (!pas) return null;
         const place = { x: pas.p.x - origine.x, y: pas.y + oeilM, z: pas.p.y - origine.z };
         if (!(battants?.passageLibre(place.x, place.z) ?? true)) return null;
-        return Math.abs(y) < ENJAMBEE_M && Math.abs(pas.y) < ENJAMBEE_M && !libre(vers(de), vers(pas.p)) ? null : place;
+        return Math.abs(y) < ENJAMBEE_M && Math.abs(pas.y) < ENJAMBEE_M && !libre(vers(de), vers(pas.p), { murs: auPlan }) ? null : place;
       };
     }
     const enCases = marche?.cases ?? ((x: number, z: number) => ({ x: (x - origine.x) / mpc, y: (z - origine.z) / mpc }));

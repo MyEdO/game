@@ -157,15 +157,19 @@ const maisonsAuPied = (scene: Scene, z: number, portes: readonly PorteDuBati[], 
     return { emprise, plein: plein ? contour : undefined, ouverte: { points, murs, battants, conduits: conduits.filter((c) => c.emprise === e.id) } };
   }));
 
+/** Ce qu'un trajet ne compte pas : la cage de la maison qu'il monte, et les murs de celles dont un plan les porte (`espaceLibre`). */
+export interface HorsDuTrajet { cage?: string; murs?: ReadonlySet<string> }
+
 /** Décors pleins, murs ajourés au rez-de-chaussée et vantaux dans leur position courante. */
 export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: number,
   portes: readonly PorteDuBati[], estOuverte: (porte: PorteDuBati) => boolean,
   voisins?: (arrivee: Point) => readonly Point[][], conduits: readonly Conduit[] = [], escaliers: readonly EscalierDuBati[] = [],
-): (depart: Point, arrivee: Point, saufEmprise?: string, hauteurDeVueM?: number) => boolean {
+): (depart: Point, arrivee: Point, hors?: HorsDuTrajet, hauteurDeVueM?: number) => boolean {
   const mpc = sceneMetresPerTile(scene), rayon = RAYON_DE_L_OEIL_M / mpc, r2 = rayon ** 2;
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
   const enCases = (p: { x: number; z: number }) => ({ x: (p.x - origine.x) / mpc, y: (p.z - origine.z) / mpc });
   type Maison = {
+    emprise: string;
     murs: Point[][];
     conduits: Conduit[];
     cage?: EscalierDuBati;
@@ -173,6 +177,8 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
   };
   type Obstacle = {
     corps: Point[] | Maison;
+    /** La maison pleine de ce contour. */
+    emprise?: string;
     sommetDecorM?: number;
     x0: number; x1: number; y0: number; y1: number;
     i0: number; j0: number;
@@ -180,7 +186,7 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
   const pas = 16 / mpc, cellule = (v: number) => Math.floor(v / pas);
   const grille = new Map<number, Map<number, Obstacle[]>>();
   let gauche = Infinity, haut = Infinity, droite = -Infinity, bas = -Infinity;
-  function indexer(points: Point[], corps: Point[] | Maison = points, sommetDecorM?: number) {
+  function indexer(points: Point[], corps: Point[] | Maison = points, { sommetDecorM, emprise }: Pick<Obstacle, 'sommetDecorM' | 'emprise'> = {}) {
     if (!points.length) return;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of points) {
@@ -188,7 +194,7 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
       y0 = Math.min(y0, p.y - rayon); y1 = Math.max(y1, p.y + rayon);
     }
     const i0 = cellule(x0), i1 = cellule(x1), j0 = cellule(y0), j1 = cellule(y1);
-    const obstacle = { corps, sommetDecorM, x0, x1, y0, y1, i0, j0 };
+    const obstacle = { corps, sommetDecorM, emprise, x0, x1, y0, y1, i0, j0 };
     gauche = Math.min(gauche, i0); droite = Math.max(droite, i1);
     haut = Math.min(haut, j0); bas = Math.max(bas, j1);
     for (let j = j0; j <= j1; j++) {
@@ -205,13 +211,13 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
   if (z === 0) for (const c of escaliers) {
     if (!c.baseM) cages.set(c.emprise, c);
   }
-  for (const contour of contoursDesDecors(scene, cat, z, oeilM)) indexer(contour, contour, contour.sommetM);
+  for (const contour of contoursDesDecors(scene, cat, z, oeilM)) indexer(contour, contour, { sommetDecorM: contour.sommetM });
   for (const { emprise, plein, ouverte } of maisonsAuPied(scene, z, portes, conduits, enCases, mpc)) {
-    if (plein) indexer(plein);
-    if (ouverte) indexer(ouverte.points, { ...ouverte, cage: cages.get(emprise) });
+    if (plein) indexer(plein, plein, { emprise });
+    if (ouverte) indexer(ouverte.points, { ...ouverte, emprise, cage: cages.get(emprise) });
   }
   const de = { x: 0, y: 0 }, vers = { x: 0, y: 0 };
-  return (depart, arrivee, saufEmprise, hauteurDeVueM) => {
+  return (depart, arrivee, hors, hauteurDeVueM) => {
     if (voisins?.(arrivee).some((contour) => toucheLeBati(contour, r2, depart, arrivee))) return false;
     const x0 = Math.min(depart.x, arrivee.x), x1 = Math.max(depart.x, arrivee.x);
     const y0 = Math.min(depart.y, arrivee.y), y1 = Math.max(depart.y, arrivee.y);
@@ -231,10 +237,10 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
           if (hauteurDeVueM !== undefined && o.sommetDecorM !== undefined && o.sommetDecorM < hauteurDeVueM) continue;
           const m = o.corps;
           if (Array.isArray(m)) {
-            if (toucheLeBati(m, r2, depart, arrivee)) return false;
+            if (!(o.emprise && hors?.murs?.has(o.emprise)) && toucheLeBati(m, r2, depart, arrivee)) return false;
             continue;
           }
-          for (const mur of m.murs) if (toucheLeBati(mur, r2, depart, arrivee)) return false;
+          if (!hors?.murs?.has(m.emprise)) for (const mur of m.murs) if (toucheLeBati(mur, r2, depart, arrivee)) return false;
           for (const { p, ouvert, ferme } of m.battants) {
             const leve = estOuverte(p);
             if (leve && p.leveeM) continue;
@@ -243,7 +249,7 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
           if (m.conduits.length || m.cage) {
             de.x = origine.x + depart.x * mpc; de.y = origine.z + depart.y * mpc;
             vers.x = origine.x + arrivee.x * mpc; vers.y = origine.z + arrivee.y * mpc;
-            if (m.cage && m.cage.emprise !== saufEmprise && toucheLaVis(m.cage, de, vers)) return false;
+            if (m.cage && m.cage.emprise !== hors?.cage && toucheLaVis(m.cage, de, vers)) return false;
             if (m.conduits.length && !passageEntreConduits(m.conduits, 0, oeilM, de, vers)) return false;
           }
         }
