@@ -5278,7 +5278,7 @@ export const fr = {
   'crea.vue.lignee': 'Lignée',
   'crea.vue.tirerCarriere': 'Carrière au {die}',
   'crea.vue.tirageCarriere': 'Carrière au {die}',
-  'crea.vue.deuxJetsDePlus': 'Deux jets de plus ({gain})',
+  'crea.vue.deuxJetsDePlus': 'Deux jets de plus',
   'crea.vue.relancerCarriere': 'Relancer',
   'crea.vue.secondLancer': 'Second lancer : {carriere}',
   'crea.vue.jetEtSecondLancer': '{jet} → {second}',

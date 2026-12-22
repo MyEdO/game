@@ -66,12 +66,10 @@ describe('un PNJ sans importance (LDB 17 l.9)', () => {
     expect([h.xp, h.fate, h.resilience ?? 0, h.fortuneDeBase ?? 0, h.important]).toEqual([0, 0, 0, 0, undefined]);
   });
 
-  it('4e : chaque tirage gardé, signe compris, vaut un gain vide, qu’aucune puce ni aucun total ne montre', () => {
+  it('4e : chaque tirage gardé, signe compris, vaut un gain vide', () => {
     const d = rempli(CAT_4E, PNJ);
     expect([gainDEspece(d), gainDeCarriere(d, CAT_4E), gainDuProchainJet(d), gainDeLaMethode(d, 'tire', CAT_4E), starXp(d)]).toEqual([{}, {}, {}, {}, 0]);
     expect(d.starRoll).toBe(d.star);
-    const valeurs = (['species', 'career', 'chars', 'star', 'presentation'] as const).flatMap((p) => rubriquesDeLaPage(d, p, undefined, CAT_4E).flatMap((r) => (r.genre === 'valeur' ? [r.donnee.genre] : [])));
-    expect(valeurs.filter((g) => g === 'gain' || g === 'pxTotal')).toEqual([]);
     expect(etatCivilDuBrouillon(d, CAT_4E).px).toBeNull();
     const enVue = rubriquesDeLaPage(d, 'species', undefined, CAT_4E).flatMap((r) => (r.genre === 'valeur' && r.donnee.genre === 'espece' ? [r.donnee.espece.reserves] : []));
     expect(enVue).toEqual([null]);

@@ -202,12 +202,12 @@ type Nomme = { id: string; nom: PlayerText };
 type CouleurEnVue = { ref: ReferenceDeCouleur | null; nom: PlayerText };
 
 /** Ce qu'un geste tire : le dé de sa table et son gain, le gain du geste qui retire (vide : sans gain), la relance de
- *  carrière et son gain, la carrière du second lancer, les Talents tirés et les dés de leurs tables, le Talent relancé,
+ *  carrière et le gain de ses deux jets de plus (`null` : la relance n'en tire pas deux), la carrière du second lancer, les Talents tirés et les dés de leurs tables, le Talent relancé,
  *  l'origine du nom. */
 type DonneesDuGeste =
   | { genre: 'tirage'; de: DiceSpec; gain: Gain }
   | { genre: 'gain'; gain: Gain }
-  | { genre: 'relance'; de: DiceSpec; gain: Gain }
+  | { genre: 'relance'; de: DiceSpec; gain: Gain | null }
   | { genre: 'variante'; carriere: Nomme }
   | { genre: 'talents'; n: number; des: DiceSpec[] }
   | { genre: 'relanceDeTalent'; talent: Nomme }
@@ -217,7 +217,7 @@ type DonneesDuGeste =
 type JetDeCreation =
   | { tirage: 'espece'; de: DiceSpec; jet: number; especes: Nomme[] }
   | { tirage: 'carriere'; de: DiceSpec; jets: { jet: number; second: number | null }[] }
-  | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; tables: TableDesVariantes[] }
+  | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; gain: Gain; tables: TableDesVariantes[] }
   | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status };
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
@@ -536,7 +536,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
     ...(!de ? [] : d.careerRolls.length
       ? [
           jet('tirage', { tirage: 'carriere', de, jets: d.careerRolls.map((r) => ({ jet: r.roll, second: r.second?.roll ?? null })) }),
-          gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: gainDuProchainJet(d) }),
+          gesteDe('relance', geste('tirerLaCarriere'), { genre: 'relance', de, gain: d.careerRolls.length === 1 ? gainDuProchainJet(d) : null }),
           ...d.careerRolls.flatMap((r, i) => (varianteDuJet(d, i, cat)
             ? [gesteDe(`variante/${i}`, geste('tirerLaVariante', i), { genre: 'variante', carriere: { id: r.id, nom: libelleDeCarriere(d, r.id, cat) } })]
             : [])),
@@ -614,9 +614,9 @@ function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCre
   const reserves = sp?.fate;
   const niveau = nomDuNiveau(d, cat);
   const relancer = geste('relancerLesCaracteristiques');
-  /** Le gain que la relance laisse, dit seulement quand la méthode en vaut un. */
+  /** Le gain que la relance laisse, dit seulement quand la méthode vaut des PX. */
   const gainDeLaRelance = (): DonneesDuGeste | null =>
-    (gains(procedureDe(d).caracteristiques.methodes[d.charMode === 'reassigne' ? 'reassigne' : 'tire']).length ? { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) } : null);
+    (procedureDe(d).caracteristiques.methodes[d.charMode === 'reassigne' ? 'reassigne' : 'tire'].px ? { genre: 'gain', gain: gainDesCaracteristiques(apresLeGeste(d, relancer, cat), cat) } : null);
   /** Le sujet du compteur de la réserve `champ` : elle, et la part de l'espèce en Destin et Résilience. */
   const reserve = (champ: 'fate' | 'resilience'): SujetDuChoix => ({ genre: 'reserves', champ, espece: sp && reserves ? { nom: famille(sp), destin: reserves.fate, resilience: reserves.resilience } : null });
   return [
@@ -707,10 +707,11 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
   const de = starDie(cat);
   const tire = entreeDe('stars', d.starRoll, cat);
+  const gain = procedureDe(d).signeAstral ?? {};
   return [
     d.starRollValue === undefined
-      ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain: procedureDe(d).signeAstral ?? {} })
-      : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null, tables: tablesDesVariantes(d.starRollValue, d.starRoll, cat) }),
+      ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain })
+      : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null, gain, tables: tablesDesVariantes(d.starRollValue, d.starRoll, cat) }),
     choix('signe', null, signesAuChoix(cat).map((s) => {
       const g = geste('signe', s.id);
       return { ...nomme(dataLabel(s.label), g, s.id === d.star, null, renvoyable('stars', s.id, s.label, cat).renvoi), gain: { px: starXp(apresLeGeste(d, g, cat)) }, plage: { de, min: s.min, max: s.max } };

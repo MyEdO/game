@@ -49,17 +49,17 @@ export function convertirLeDocumentV3(brut: unknown): Conversion {
     const ent: SceneEntity = lue.heros ? { ...lue, important: true } : lue;
     const enveloppe = { ...reste, entite: ent };
     if (choix === undefined) return enveloppe;
-    const perdu = (raison: string) => {
+    const perdu = (raison: string | null) => {
       refus.push(brouillonPerdu(ent, raison));
       return enveloppe;
     };
     if (!ent.heros) return perdu('ce PNJ n’est pas créé façon PJ');
     const lu = parserSousCatalogue(choixSchema, choix, catalogue());
-    if (!lu.success) return perdu(lu.error.issues[0].message);
+    if (!lu.success) return perdu(null);
     try {
       return { ...enveloppe, ...brouillonRepris(ent.heros, lu.data) };
-    } catch (err) {
-      return perdu((err as Error).message);
+    } catch {
+      return perdu(null);
     }
   });
   return { document: { ...doc.data, version: 4, pnj }, refus };

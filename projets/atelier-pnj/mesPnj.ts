@@ -76,25 +76,26 @@ export interface Lecture { pnj: PnjGarde[]; rencontres: RencontreGardee[]; refus
 /** Le refus d'un export de l'atelier d'origine. */
 export const REFUS_DE_LA_VERSION_1 = 'export de l’ancien atelier : passez-le d’abord par Convertir un export v1';
 
-/** Ce que l'atelier dit du brouillon de `ent` qui ne se reprend pas, pour la raison `raison`. MyEdO/game#7427 */
-export const brouillonPerdu = (ent: SceneEntity, raison: string): string =>
-  `${auNomFixe(ent).label ?? ent.id} : sa création pas à pas ne se reprend pas (${raison}).`;
+/** Ce que l'atelier dit du brouillon de `ent` qui ne se reprend pas, pour la raison `raison`, `null` s'il est illisible.
+ *  MyEdO/game#7427 */
+export const brouillonPerdu = (ent: SceneEntity, raison: string | null): string =>
+  `${auNomFixe(ent).label ?? ent.id} : sa création pas à pas ne se reprend pas (${raison ?? 'ses choix ne se lisent pas'}).`;
 
-/** Le brouillon suivi que `ent` garde, lu de `brut` et de sa divinité `divinite`, ou la raison qui le refuse : la porte du
+/** Le brouillon suivi que `ent` garde, lu de `brut` et de sa divinité `divinite`, ou la raison qui le refuse (`brouillonPerdu`) : la porte du
  *  brouillon écrit (`brouillonALaForme`), son édition et ses étapes (`refusDeLEdition`, `refusDuBrouillon`), puis sa fiche
  *  au parcours et à l'espèce de `ent`. MyEdO/game#7427 */
-function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefined): BrouillonSuivi | { raison: string } {
+function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefined): BrouillonSuivi | { raison: string | null } {
   if (!ent.heros) return { raison: 'ce PNJ n’est pas créé façon PJ' };
   const lu = brouillonALaForme(brut, catalogue());
-  if ('ecart' in lu) return { raison: lu.ecart };
+  if ('ecart' in lu) return { raison: lu.refus };
   const refus = refusDit(refusDeLEdition(lu.brouillon.procedure, catalogue()) ?? refusDuBrouillon(lu.brouillon, catalogue()), catalogue());
   if (refus !== null) return { raison: refus };
   try {
     const suivi = suiviALaDivinite(lu.brouillon, divinite);
     const { species } = ficheALaDivinite(suivi.brouillon, ent.heros.carrieres, suivi.divinite);
     return species.id === ent.heros.species.id ? suivi : { raison: 'son brouillon est d’une autre espèce que sa fiche' };
-  } catch (err) {
-    return { raison: (err as Error).message };
+  } catch {
+    return { raison: null };
   }
 }
 

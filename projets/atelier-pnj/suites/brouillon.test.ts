@@ -229,6 +229,6 @@ describe('un brouillon abîmé au document', () => {
     ['un brouillon d’une autre espèce', brouillonDuPJ(autre[0], CARRIERE, 1, IMPORTANT)],
   ])('%s : le PNJ gardé sans lui, sa fiche intacte, et c’est dit', (_, brouillon) => {
     const document = JSON.stringify({ ...JSON.parse(ecrireLeDocument([], [])), pnj: [{ entite, notes: 'Notes', brouillon }] });
-    expect(lireLeDocument(document)).toEqual({ pnj: [{ entite, notes: 'Notes' }], rencontres: [], refus: [expect.stringMatching(/^Abîmé : sa création pas à pas ne se reprend pas \(.+\)\.$/)] });
+    expect(lireLeDocument(document)).toEqual({ pnj: [{ entite, notes: 'Notes' }], rencontres: [], refus: [expect.stringMatching(/^Abîmé : sa création pas à pas ne se reprend pas \([^.:]+\)\.$/)] });
   });
 });
