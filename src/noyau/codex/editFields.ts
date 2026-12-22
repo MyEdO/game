@@ -16,15 +16,17 @@ import {
   declarationDeRefASpecialisation,
   estRefEmboitee,
   porteeDeLaFeuille,
+  ref,
   specDe,
   type TypeEntite,
 } from '../../data/schemas/grammaire/ref';
 import { declarationProseNommee } from '../../data/schemas/grammaire/prose';
-import { declarationDeTestFixe } from '../../data/schemas/grammaire/mecanique';
+import { declarationDeTestFixe, facteurDeLaJaugeSchema } from '../../data/schemas/grammaire/mecanique';
 import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue/choix';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { enumNomme } from '../../data/schemas/grammaire/valeurs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDuLitteral } from '../libelles';
 import { estObjet } from '../../lib/objet.mjs';
@@ -646,13 +648,21 @@ const FEUILLES_DE_SPEC_AU_POINT = new Map<string, unknown>();
 
 /** Le nœud du champ `cle`, déclaré `declare`, de l'objet `point` de nœud `noeud` : le `spec` d'une référence à
  *  spécialisation (`declarationDeRefASpecialisation`) est la feuille `specDe` de l'entrée que désigne son `id`, quand
- *  elle est spécialisable sous `cat` (`estSpecialisable`) ; sinon `declare`. */
+ *  elle est spécialisable sous `cat` (`estSpecialisable`) ; le facteur d'une op `jauge`, l'un de ceux de la jauge que
+ *  l'objet désigne (`facteurAuPoint`) ; sinon `declare`. */
 export function noeudDuChampAuPoint(noeud: unknown, point: unknown, cle: string | number, declare: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
+  if (declare === facteurDeLaJaugeSchema) {
+    const jauge = estObjet(point) && estObjet(point.jauge) && typeof point.jauge.id === 'string' ? entreeDe('jauges', point.jauge.id, cat) : undefined;
+    return jauge?.facteurs.length ? facteurAuPoint(jauge.facteurs) : declare;
+  }
   const id = estObjet(point) ? point.id : undefined;
   if (cle !== 'spec' || typeof id !== 'string') return declare;
   const type = ouverts([noeud]).map(declarationDeRefASpecialisation).find((d) => d !== undefined)?.type;
   return type && estSpecialisable(type, id, cat) ? feuilleDeSpecAuPoint(type, id) : declare;
 }
+
+/** La référence à l'un des facteurs `facteurs` d'une jauge, chacun à son libellé, retenue par leur identité. */
+const facteurAuPoint = memoParIdentite((facteurs: EntreeDuDataset<'jauges'>['facteurs']) => ref(enumNomme(Object.fromEntries(facteurs.map((f) => [f.id, f.label])))));
 
 /** La feuille `specDe(type, id)`, facultative comme le `spec` qu'elle lit, retenue (`FEUILLES_DE_SPEC_AU_POINT`). */
 function feuilleDeSpecAuPoint(type: TypeEntite, id: string): unknown {

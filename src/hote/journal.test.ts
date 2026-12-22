@@ -1050,7 +1050,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
   const PAS_DE_PAIE = { id: 'pas-de-paie', nom: 'Pas de paie' };
   it.each<[string, FaitApplique, string, string]>([
     ['Moral, facteur et bande', faitDeJauge(coque(), 'moral', -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
-    ['Humeur de Manann en hausse', faitDeJauge(coque(), 'manann', 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
+    ['Humeur de Manann en hausse', faitDeJauge(coque(), { id: 'humeur-de-manann', nom: 'Humeur de Manann' }, 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
     ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
     ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (à bord 13 sur 15).', 'echec'],
     ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (à bord 14 sur 15).', 'echec'],
@@ -1166,7 +1166,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge : aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
       [{ op: 'equipage' }, 'Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.'],
     ],
-    manann: [[{ op: 'manann' }, 'Cobaye : ce facteur de l’Humeur de Manann est déjà appliqué, sans effet.']],
+    jauge: [
+      [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'dejaCompte' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » ne joue qu’une fois, sans effet.`],
+      [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'depasse' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » n’ajoute rien, un effet au moins aussi fort compte déjà.`],
+    ],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],

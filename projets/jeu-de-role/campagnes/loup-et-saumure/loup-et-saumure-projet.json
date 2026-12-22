@@ -626,7 +626,10 @@
              "on": "navire",
              "ops": [
               {
-               "op": "manann",
+               "op": "jauge",
+               "jauge": {
+                "id": "humeur-de-manann"
+               },
                "facteur": {
                 "id": "pretre-sans-peche"
                }
@@ -676,7 +679,10 @@
              "on": "navire",
              "ops": [
               {
-               "op": "manann",
+               "op": "jauge",
+               "jauge": {
+                "id": "humeur-de-manann"
+               },
                "facteur": {
                 "id": "petit-sacrifice"
                }
@@ -719,7 +725,10 @@
              "on": "navire",
              "ops": [
               {
-               "op": "manann",
+               "op": "jauge",
+               "jauge": {
+                "id": "humeur-de-manann"
+               },
                "facteur": {
                 "id": "sacrifice-moyen"
                }
@@ -762,7 +771,10 @@
              "on": "navire",
              "ops": [
               {
-               "op": "manann",
+               "op": "jauge",
+               "jauge": {
+                "id": "humeur-de-manann"
+               },
                "facteur": {
                 "id": "grand-sacrifice"
                }

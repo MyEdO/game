@@ -200,12 +200,13 @@ export interface FaitDePeche extends FaitSurUneCible {
  *  MDG 15 l.83-125 ; MDG 13 l.148 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  jauge: 'moral' | 'manann' | 'salissures';
+  /** Une jauge du catalogue (`jauges`), ou le Moral et les Salissures par leur clé. */
+  jauge: Designe | 'moral' | 'salissures';
   /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
   valeur: number;
   /** La jauge après le fait. */
   total: number;
-  /** Le facteur qui a joué (`crewMoraleFactors`, `seaManannFactors`). */
+  /** Le facteur qui a joué (`crewMoraleFactors`, ou les `facteurs` de la jauge). */
   facteur?: Designe;
   /** La bande de Moral atteinte, quand le fait en change. */
   bande?: Designe;
