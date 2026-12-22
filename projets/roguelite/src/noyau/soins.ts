@@ -18,7 +18,7 @@ import {
   VERBE_DE_SORTIE,
   type Jeu,
   peutTenter,
-  chancesDuSoin,
+  viseeDuSoinDeclare,
   MINUTES_PER_DAY,
   corruptionThreshold,
   HEAL_SKILL,
@@ -116,15 +116,13 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
   return { groupe: etat().party, journal, ...(refus ? { refus } : verdict) };
 }
 
-/** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
- *  (`soinEnVue`) et ses chances dans la partie (`chancesDuSoin`) ; sinon le refus du noyau. */
+/** Ce que le `soigneur` vise au soin du `patient` : la Guérison, le seuil et les chances (`viseeDuSoinDeclare`) du soin
+ *  que l'infirmerie du noyau retient (`soinEnVue`) ; sinon le refus du noyau. */
 export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Jeu): Visee | { refus: string } {
   const soin = soinEnVue(soigneur, patient, monde);
-  return 'refus' in soin ? soin : {
-    competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
-    cible: soin.target,
-    chances: Math.round(100 * chancesDuSoin(monde, soin)),
-  };
+  if ('refus' in soin) return soin;
+  const { seuil, chances } = viseeDuSoinDeclare(monde, soin);
+  return { competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL, cible: seuil, chances: Math.round(100 * chances) };
 }
 
 /** Les Blessures qu'une passe d'opération peut ôter au plus (1d10). LDB 10 l.184 */
