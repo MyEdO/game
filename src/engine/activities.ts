@@ -310,6 +310,7 @@ export function subitLeMalusDeClasse(def: ActivityDef, hero: Combatant, cat: Cat
   if (classGatedDifficulty(def, hero, cat) !== (def.difficulty ?? DIFFICULTE_PAR_DEFAUT)) return true;
   let subi = false;
   if (def.flow) walkFlow(def.flow, (n) => {
+    // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se lit avant la décision du Test
     if (n.kind === 'test') subi ||= (n.test.difficultyBy ?? []).some((d) => durcitHorsClasse(d) && evalCondition(d.cond, { flags: {}, gameTime: 0, party: [hero] }, cat));
   });
   return subi;
@@ -320,10 +321,10 @@ export function subitLeMalusDeClasse(def: ActivityDef, hero: Combatant, cat: Cat
 export function sansMalusDeClasse(def: ActivityDef): ActivityDef {
   const { classGate: _, ...sans } = def;
   return !sans.flow ? sans : { ...sans, flow: reecrireFlow(sans.flow, (n) => {
-    if (n.kind !== 'test' || !n.test.difficultyBy) return n;
-    const { difficultyBy, ...test } = n.test;
-    const restent = difficultyBy.filter((d) => !durcitHorsClasse(d));
-    return { ...n, test: restent.length ? { ...test, difficultyBy: restent } : test };
+    if (n.kind !== 'test') return n;
+    // lecture déclarée : la donnée de l'Activité, dont le malus de Classe se retire avant la décision du Test
+    const { difficultyBy = [], ...test } = n.test;
+    return { ...n, test: { ...test, difficultyBy: difficultyBy.filter((d) => !durcitHorsClasse(d)) } };
   }) };
 }
 

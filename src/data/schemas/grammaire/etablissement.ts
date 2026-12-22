@@ -126,13 +126,6 @@ const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.str
 }), ADMISSION);
 export type MarqueDeSorte = z.output<typeof marqueSchema>;
 
-/** Une marque posée sur un établissement de la carte (`PlaceService.marques`). DSLF 060 */
-const marquePoseeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  id: z.string().min(1), compte: z.number().int().min(1).optional(), reste: z.number().int().min(1).optional(), attente: z.literal(true).optional(),
-}), { id: { label: 'marque', texte: { regime: 'technique' } }, compte: { label: 'compte' }, reste: { label: 'durée restante' }, attente: { label: 'dès l’interlude suivant' } }),
-{ raison: 'l’état d’un établissement posé : seul le document de scènes (`PlaceService`) le porte', ticket: 5482 });
-export const marquesPoseesSchema = listeCle(marquePoseeSchema, 'id');
-
 /** La table que le héros d'un établissement tire à chaque interlude pour lui. DSLF 060 l.5 */
 export const evenementDInterludeSchema = structureDuDomaine(nommerChamps(z.strictObject({ table: ref('table', undefined, 'tiree') }), { table: { label: 'table', texte: { regime: 'technique' } } }), ADMISSION);
 

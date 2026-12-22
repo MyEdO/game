@@ -1304,6 +1304,8 @@ export type RaisonSansObjet =
   | { motif: 'zoneSansPlace' }
   /** Aucune case libre pour l'invocation. */
   | { motif: 'invocationSansCase' }
+  /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */
+  | { motif: 'invocationSansRenfort'; invoque: string }
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** La Cible retenue pour un Trait psychologique acquis n'est pas l'une de celles offertes. ADE II 09 l.9, l.15 */

@@ -34,25 +34,25 @@ import {
   parseSceneDeProjet,
   type EtatDuLieuDuGroupe,
   type Region,
+  type PlaceService,
 } from '../worldMap';
 import { allureRefusee } from '../tourDeCampagne';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
-import { marquesPoseesSchema } from '../../data/schemas/grammaire/etablissement';
 import {
   fauteDeLaBenediction,
-  fauteDesMarques,
-  dernierCoutSchema,
   fauteDuNiveau,
   fauteDuRavitaillementEnPlus,
   niveauAtteintSchema,
 } from '../../data/schemas/defs-scenes/worldmap';
+import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
+import { marqueDeLaSorte } from '../../engine/croissances';
 import { noeudDe } from '../../engine/factions';
 import { BUTS_DE_CAMPAGNE, type FaitDuTour } from '../../engine/journal';
 import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
@@ -298,6 +298,17 @@ const lieuxDuMembreSchema = z.object({
   sejoursPasses: z.array(sejourDeLaReserveSchema).min(1).optional(),
 }).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
+
+/** Ce que la partie écrit d'un établissement (`EtatDeLEtablissement`) à la frontière de la save. DSLF 060 */
+const etatDeLEtablissementSchema = z.object({
+  marques: listeCle(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional() }), 'id').optional(),
+  dernierCout: z.int().nonnegative().optional(),
+});
+
+/** L'état de l'établissement `service` est-il hors de sa forme, ou porte-t-il une marque que sa sorte ne déclare pas
+ *  (`marqueDeLaSorte`) ? DSLF 060 */
+const etatDEtablissementRefuse = (service: PlaceService, cat: Catalogue): boolean =>
+  !etatDeLEtablissementSchema.safeParse(service).success || !!service.marques?.some((m) => !marqueDeLaSorte(service.kind.id, m.id, cat));
 
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
 const travailSchema = z.strictObject({
@@ -641,7 +652,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
   if (services.some((sv) => sv.niveau !== undefined && (!niveauAtteintSchema.safeParse(sv.niveau).success || fauteDuNiveau(sv, cat) !== null))) return true;
   if (services.some((sv) => sv.ravitaillementEnPlus !== undefined && (sv.ravitaillementEnPlus !== 1 || fauteDuRavitaillementEnPlus(sv, cat) !== null))) return true;
-  if (services.some((sv) => !marquesPoseesSchema.optional().safeParse(sv.marques).success || fauteDesMarques(sv, cat) !== null || !dernierCoutSchema.optional().safeParse(sv.dernierCout).success)) return true;
+  if (services.some((sv) => etatDEtablissementRefuse(sv, cat))) return true;
   if (services.some((sv) => fauteDeLaBenediction(sv, cat) !== null)) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
   const factions = [

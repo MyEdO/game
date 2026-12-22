@@ -1,5 +1,5 @@
 /**
- * LES MARQUES D'UN ÉTABLISSEMENT (`PlaceService.marques`) : l'état durable qu'un Événement y pose par l'op `marquer`, que
+ * LES MARQUES D'UN ÉTABLISSEMENT (`EtatDeLEtablissement.marques`) : l'état durable qu'un Événement y pose par l'op `marquer`, que
  * sa sorte déclare (`lieux-services.json`, `marques`), et que l'établissement emporte en disparaissant. DSLF 060
  */
 import type { Get, Set } from './flowTypes';

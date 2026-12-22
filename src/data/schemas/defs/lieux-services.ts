@@ -47,7 +47,7 @@ const doc = document(
     /** L'Activité que le héros qui tient un établissement de cette sorte doit prendre à chaque interlude, dans sa ville ;
      *  sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 */
     entretien: ref('activity').optional(),
-    /** Les états durables qu'un Événement pose sur un établissement de cette sorte (op `marquer`, `PlaceService.marques`).
+    /** Les états durables qu'un Événement pose sur un établissement de cette sorte (op `marquer`, `EtatDeLEtablissement.marques`).
      *  DSLF 060 */
     marques: marquesSchema.optional(),
     /** La table que son héros tire à chaque interlude pour un établissement de cette sorte, après son propre Événement

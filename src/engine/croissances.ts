@@ -17,9 +17,14 @@ import type { GameOp } from './ops';
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
  *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), et ses marques. Lustria 87 l.127 ;
  *  DSLF 060 */
-export interface EtablissementCompte { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1; readonly marques?: readonly MarquePosee[] }
+export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
 
-/** Une marque posée sur un établissement (`PlaceService.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
+/** Ce que la partie seule écrit d'un établissement de sa carte (`PlaceService`), jamais le document d'auteur : ses
+ *  `marques`, que ses Événements ont posées ; `dernierCout`, le dernier coût payé pour le bâtir ou le développer, en sous
+ *  de cuivre. DSLF 060 */
+export interface EtatDeLEtablissement { readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number }
+
+/** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
  *  n'agit pas. DSLF 060 */
 export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true }
 

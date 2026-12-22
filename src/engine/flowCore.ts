@@ -29,6 +29,7 @@ import type {
   ArbreDeFlow,
   EffetDeclencheMoteur,
   JetDecidable,
+  Opposition,
   Condition,
   effectTargetingSchema,
   effectTriggerSchema,
@@ -593,8 +594,9 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
  *  (`data/schemas/grammaire/mecanique.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
  *  s'élargit aux formes du MOTEUR (`StakeRef` : valeurs calculées, enjeu dérivé du porteur). Sa décision
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
-export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | keyof JetDecidable>, JetDecidable {
+export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | 'opposed' | keyof JetDecidable>, JetDecidable {
   stake?: StakeRef;
+  opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
