@@ -20,6 +20,21 @@ export const champ = (libelle: string, attrs: string, { valeur = '', attente = '
     : `<input type="${nature === 'nombre' ? 'number' : 'text'}" ${attrs} value="${esc(valeur)}" placeholder="${esc(attente)}">`}${
     enSaisie ? `<span class="valeur-saisie" aria-hidden="true">${esc(valeur)}<i class="curseur-texte"></i></span>` : ''}</label>`;
 
+/** Écrire un code de `n` caractères : son `libelle`, une case par caractère de sa `valeur`, sur le champ qui le porte et
+ *  que son étiquette vise au clic (`ecrireLeCode`). */
+export const codeEnCases = (libelle: string, valeur: string, n: number) =>
+  `<label class="champ" data-primitive="codeEnCases"><span class="rubrique">${libelle}</span><span class="cases chiffres"><input type="text" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(valeur)}">${
+    Array.from({ length: n }, (_, k) => `<b>${esc(valeur[k] ?? '')}</b>`).join('')}</span></label>`;
+
+/** Montre dans ses cases le code écrit au champ `cible`, en capitales ; rien ailleurs. */
+export function ecrireLeCode(cible: EventTarget | null): void {
+  if (!(cible instanceof HTMLInputElement)) return;
+  const cases = cible.closest('[data-primitive="codeEnCases"]')?.querySelectorAll('b');
+  if (!cases) return;
+  cible.value = cible.value.toUpperCase();
+  cases.forEach((b, k) => { b.textContent = cible.value[k] ?? ''; });
+}
+
 /** Une entrée d'une liste à choisir : sa clé (`data-k`), son nom, sa `precision` sous le nom ; `attrs`, les siens sur son
  *  bouton, après ceux de la liste. */
 export interface Entree { cle: string; nom: string; precision?: string; attrs?: string }

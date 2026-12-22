@@ -5,6 +5,7 @@
  * (`lignesDuLieu`) ; et le geste qui le lui fait suivre (`suivreLePlanDuHeros`). Lecteur PUR, lu par héros comme les
  * gestes d'un objet (`gestesDeLObjet`).
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
@@ -15,11 +16,10 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 
 /** Ce qui refuse un objet au lieu : aucune échoppe ouverte du lieu ne le porte (`horsDuLieu`), ou la ligne de l'étal qui
  *  le porte le refuse (`etal`, le refus de `lignesDAchat`). */
-export type RefusAuLieu = { genre: 'horsDuLieu' } | { genre: 'etal'; refus: string };
+export type RefusAuLieu = { genre: 'horsDuLieu' } | { genre: 'etal'; refus: RaisonDuRefus };
 
 /** Une étape du plan : son genre, la Caractéristique ou la référence qu'elle achète, son nom, combien de fois, les points
  *  qu'elle ajoute (Augmentations) et son coût en PX. */
@@ -42,7 +42,7 @@ function refusAuLieu(lignes: readonly LigneDAchat[], id: string): RefusAuLieu | 
 
 /** Le plan conseillé du membre `heroId` de l'état `s` ; `null` sans ce membre, ou sans étape ni objet à lui conseiller.
  *  Le geste se ferme sur le refus du verbe (`refusDeSuivreLePlan`), sinon quand aucun objet ne s'achète au lieu et que
- *  ses PX ne paient pas la première étape (`plan.refus.premiereEtape`) ; sans étape, sur le refus du premier objet. PUR. */
+ *  ses PX ne paient pas la première étape (`pxDeLaPremiereEtape`) ; sans étape, sur le refus du premier objet. PUR. */
 export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): PlanEnVue | null {
   const c = membreParId(s, heroId);
   if (!c) return null;
@@ -55,9 +55,9 @@ export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string)
   const etapes = planDuNiveau(c, selectionDuLieu(etat, heroId), cat).map(({ geste: _geste, ...e }): EtapeEnVue => e);
   if (!objets.length && !etapes.length) return null;
   const premier = objets[0]?.refus;
-  const refusDesObjets = !premier ? null : premier.genre === 'etal' ? premier.refus : t('plan.refus.horsDuLieu');
-  const refus = refusDeSuivreLePlan(s, heroId) ?? (objets.some((o) => o.refus === null) ? null
-    : etapes[0] ? ((c.xp ?? 0) < etapes[0].cout ? t('plan.refus.premiereEtape', { px: etapes[0].cout }) : null)
+  const refusDesObjets: RaisonDuRefus | null = !premier ? null : premier.genre === 'etal' ? premier.refus : { motif: 'echoppesSansObjet' };
+  const refus: RaisonDuRefus | null = refusDeSuivreLePlan(s, heroId) ?? (objets.some((o) => o.refus === null) ? null
+    : etapes[0] ? ((c.xp ?? 0) < etapes[0].cout ? { motif: 'pxDeLaPremiereEtape', px: etapes[0].cout } : null)
     : refusDesObjets);
   return { heros: heroId, etapes, objets, suivre: { geste: { verbe: 'suivreLePlanDuHeros', args: [heroId] }, refus } };
 }

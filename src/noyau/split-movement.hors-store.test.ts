@@ -8,7 +8,6 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
 import { ACTION_GATES } from './actionRegistry';
-import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 
 let banc: Banc;
@@ -106,10 +105,10 @@ describe('Mouvement décomposable', () => {
     // un clic de case ne déplace pas
     const before = banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos;
     banc.getState().cliquerLaCase({ x: before!.x + 1, y: before!.y }, undefined, { confirm: true });
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(before);    const entrelace = humanizeRefus({ motif: 'mouvementEntrelace', qui: nomDe(h) });
-    expect(banc.getState().refus?.texte, 'le clic-sol dit le Mouvement entrelacé').toBe(entrelace);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(before);
+    expect(banc.getState().refus?.raison, 'le clic-sol dit le Mouvement entrelacé').toEqual({ motif: 'mouvementEntrelace', qui: nomDe(h) });
     const { battle, scene, gameTime } = banc.getState();
-    expect(ACTION_GATES['mouvement-restant']({ active: h, battle: battle!, scene, gameTime })).toEqual({ ok: false, reason: entrelace });
+    expect(ACTION_GATES['mouvement-restant']({ active: h, battle: battle!, scene, gameTime })).toEqual({ ok: false, reason: { motif: 'mouvementEntrelace', qui: nomDe(h) } });
   });
 
   it('Mouvement épuisé : plus aucune case proposée', () => {
@@ -120,7 +119,7 @@ describe('Mouvement décomposable', () => {
     const { battle, scene, gameTime } = banc.getState();
     const h = battle!.combatants.find((c) => c.id === H.id)!;
     expect(ACTION_GATES['mouvement-restant']({ active: h, battle: battle!, scene, gameTime }))
-      .toEqual({ ok: false, reason: humanizeRefus({ motif: 'mouvementEpuise', qui: nomDe(h) }) });
+      .toEqual({ ok: false, reason: { motif: 'mouvementEpuise', qui: nomDe(h) } });
   });
 
   it('le passage au Tour suivant réinitialise le Mouvement consommé et movedPreAction', () => {

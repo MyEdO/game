@@ -120,12 +120,12 @@ describe('Duel judiciaire — restriction d\'armes à distance (#471, NADJ 06 l.
     expect(r).toBeNull();
   });
 
-  it("banRanged actif : firedAttackBlock refuse l'arme à distance pour le héros (affordance 'armeBannie')", () => {
+  it("banRanged actif : firedAttackBlock refuse l'arme à distance pour le héros (motif `armesADistanceBannies`)", () => {
     const { H, E } = setup();
     H.weapons = [RANGED];
     banc.setState({ battle: { ...banc.getState().battle!, banRanged: true } });
     const block = firedAttackBlock(banc.getState, H, E);
-    expect(block).toMatchObject({ reason: 'armeBannie' });
+    expect(block).toMatchObject({ motif: 'armesADistanceBannies' });
   });
 
   it('banRanged actif : resolveAttack REFUSE aussi une arme à distance — chemin IA (doAttack)', () => {
@@ -155,7 +155,7 @@ describe('Duel judiciaire — restriction d\'armes à distance (#471, NADJ 06 l.
     E.pos = { x: 5, y: 0 };
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     expect(resolveAttack(banc.getState, H, E, firedWeapon(findTrappingById, banc.getState().scene, H, E, undefined, banc.getState().battle?.combatants))).toBeNull();
-    expect(firedAttackBlock(banc.getState, H, E)).toMatchObject({ reason: 'armeBannie' });
+    expect(firedAttackBlock(banc.getState, H, E)).toMatchObject({ motif: 'armesADistanceBannies' });
   });
 
   it("duel firstBlood + banRanged:false EXPLICITE : dérogation, le tir passe (« pas toutes » les lois locales)", () => {

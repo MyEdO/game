@@ -21,14 +21,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findTavernGameById } from '../engine/tavernGame';
-import { jouerALaTaverne, tavernGameValue, tavernNpcOffers } from './tavernFlow';
+import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers } from './tavernFlow';
 import { sceneNpc } from './monde/sceneNpc';
 import { activeSequence, sequenceBoardOf } from './sequenceCore';
 import { applierDe } from './cascade';
 import type { CascadeStep } from './pendings';
 import { applyEffects } from './combatEffects';
 import { emptyScene } from './monde/scene';
-import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -125,30 +124,53 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'pnj-fantome' } });
 
     expect(activeSequence(get)).toBeNull();
-    expect(get().refus?.texte).toBe(t('tavern.adversaireAbsent', { jeu: findTavernGameById('dominos')!.label }));
+    expect(get().refus?.raison).toEqual({ motif: 'adversaireAbsent', jeu: { id: 'dominos' } });
   });
 });
 
 describe('#1906 — une partie REFUSÉE le dit à l’écran, jamais un retour muet', () => {
   beforeEach(() => { poseScene([]); });
-  const dominos = () => findTavernGameById('dominos')!.label;
 
   it('jeu inconnu', () => {
     jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'jeu-fantome', opponent: { kind: 'profil', id: 'humain' } });
     expect(activeSequence(get)).toBeNull();
-    expect(get().refus?.texte).toBe(t('tavern.jeuInconnu', { id: 'jeu-fantome' }));
+    expect(get().refus?.raison).toEqual({ motif: 'jeuInconnu', id: 'jeu-fantome' });
+  });
+
+  it('partie déjà en cours : la seconde se refuse, la première reste', () => {
+    const [a] = get().party;
+    jouerALaTaverne(get, set, a!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    const ouverte = activeSequence(get);
+    jouerALaTaverne(get, set, a!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    expect(get().refus?.raison).toEqual({ motif: 'partieDejaEnCours' });
+    expect(activeSequence(get)).toBe(ouverte);
+  });
+
+  it.each([
+    ['jeu d’équipe contre un héros', 'middenball', { kind: 'heros', id: 'heros-parti' }, { motif: 'equipeContreLaSalle' }],
+    ['jeu d’équipe sans coéquipier', 'middenball', { kind: 'profil', id: 'humain' }, { motif: 'equipeSansCoequipier', jeu: { id: 'middenball' } }],
+  ] as const)('%s', (_cas, gameId, opponent, refus) => {
+    expect(refusDeJouer(get(), get().party[0]!.id, { gameId, opponent })).toEqual(refus);
+  });
+
+  it('coéquipier dans un jeu à deux ; aucun compagnon en face ; personne dans la salle', () => {
+    const [a] = get().party;
+    expect(refusDeJouer(get(), a!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' })).toEqual({ motif: 'coequipierHorsEquipe', jeu: { id: 'dominos' } });
+    expect(refusDAdversaire(get(), 'dominos', a!.id, 'pnj')).toEqual({ motif: 'personneDansLaSalle' });
+    set({ party: [a!] });
+    expect(refusDAdversaire(get(), 'dominos', a!.id, 'heros')).toEqual({ motif: 'aucunCompagnon' });
   });
 
   it('challenger sorti du groupe', () => {
     jouerALaTaverne(get, set, 'heros-parti', { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
     expect(activeSequence(get)).toBeNull();
-    expect(get().refus?.texte).toBe(t('tavern.challengerAbsent', { jeu: dominos() }));
+    expect(get().refus?.raison).toEqual({ motif: 'challengerAbsent', jeu: { id: 'dominos' } });
   });
 
   it('adversaire héros sorti du groupe', () => {
     jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'dominos', opponent: { kind: 'heros', id: 'heros-parti' } });
     expect(activeSequence(get)).toBeNull();
-    expect(get().refus?.texte).toBe(t('tavern.adversaireAbsent', { jeu: dominos() }));
+    expect(get().refus?.raison).toEqual({ motif: 'adversaireAbsent', jeu: { id: 'dominos' } });
   });
 
   it('socle : un challenger disparu en cours de séquence LÈVE, jamais un tableau muet', () => {
@@ -168,7 +190,7 @@ describe('#1906 — une partie REFUSÉE le dit à l’écran, jamais un retour m
     const jeu = findTavernGameById('middenball')!;
     jouerALaTaverne(get, set, get().party[0]!.id, { gameId: jeu.id, opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'profil-fantome' });
     expect(activeSequence(get)).toBeNull();
-    expect(get().refus?.texte).toBe(t('tavern.coequipierSansProfil', { jeu: jeu.label, profil: 'profil-fantome' }));
+    expect(get().refus?.raison).toEqual({ motif: 'coequipierSansProfil', jeu: { id: 'middenball' }, profil: { id: 'profil-fantome' } });
   });
 });
 

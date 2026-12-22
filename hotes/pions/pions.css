@@ -11,6 +11,11 @@
 .pion .figurine > :is(.halo, .socle, .corps) { pointer-events: auto; }
 .plateau-sol [data-navire].glisse { transition: transform .45s ease; } /* `glisserLesNavires`, `ecranDeCombat.ts` */
 .repere { pointer-events: none; }
+/* la corde tendue d'un grappin (`poserLaCorde`) : son cerne, son chanvre, ses torons */
+.pion > .corde { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.corde path { fill: none; stroke-linecap: round; stroke: #c2a26a; stroke-width: 2.6; }
+.corde .cerne { stroke: #15100c; stroke-width: 4.4; }
+.corde .toron { stroke: #8d6f42; stroke-width: 1; stroke-dasharray: 2 3; stroke-linecap: butt; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
 :has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran {

@@ -169,7 +169,7 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
     // `orienterLesCombattants` applique le cap authoré (Nord) ; la cogue plein EST tombe dans l'arc TRIBORD.
     const get = (() => ({ battle: { combatants: all }, facing: { [barge.id]: 'N' }, ecrireAuJournal: () => {} })) as never;
     // null = le tir PART : dans l'arc (cap Nord) + munition compatible + chargé. (Un cap 'E' le mettrait en
-    // proue → reason 'arc' ; sans munition → 'noammo'.) → garde-fou contre les deux régressions.
+    // proue → motif `tirHorsArc` ; sans munition → `sansMunition`.) → garde-fou contre les deux régressions.
     expect(firedAttackBlock(get, gunner, cogue, gunner.mannedPoste!.item.uid)).toBeNull();
   });
 });
@@ -190,7 +190,7 @@ describe('combat-naval — bordée de la barge sur un pirate, par la porte du jo
     const logAvant = banc.getState().battle!.log.length;
     banc.getState().ouvrirLaBordee(BARGE, PIRATE);
     const p = banc.getState().pendingShipBattery;
-    expect(p, `bordée refusée : ${banc.getState().refus?.texte}`).not.toBeNull();
+    expect(p, `bordée refusée : ${JSON.stringify(banc.getState().refus?.raison)}`).not.toBeNull();
     for (const x of p!.participants) if (!x.result) banc.getState().jetLancer('tirDeBatterie', x.id);
     expect(() => banc.getState().jetValider('tirDeBatterie')).not.toThrow();
     draineCascade(banc.getState);

@@ -81,7 +81,7 @@ function etapeDuTrainDeVie(h: Combatant): BuiltCascadeStep | undefined {
   const tete = h.trainDeVie?.jugees?.[0];
   if (h.dead || !trainDeVieCompte(h) || tete?.manque === undefined) return undefined;
   const cout = fromBrass(tete.manque);
-  const refus = refusDeBourse(h, cout, 'trainDeVie.refusBourse');
+  const refus = refusDeBourse(h, cout, (qui, prix) => ({ motif: 'bourseDuHerosInsuffisante', qui, cout: prix }));
   return choiceStep({
     id: `${REGLEMENT}-${h.id}-${tete.semaine}`, kind: REGLEMENT, actorId: h.id, icon: 'ressource/bourse',
     label: t('step.reglementDuTrainDeVie', { name: nomDe(h) }),

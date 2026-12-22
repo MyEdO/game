@@ -4,7 +4,15 @@
  * `CrewAssignment[]` que `resolveBattery`/la manœuvre attendent. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { entreeDeGeste, entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import {
+  entreeDeGeste,
+  entreeDeRefus,
+  entreeDeSansObjet,
+  ligneDeTexte,
+  type EntreeDuJournal,
+  type RaisonDuRefus,
+  type SourceDuFait,
+} from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -742,8 +750,8 @@ export function choixDePaieOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): strin
 
 /** Refus d'un choix de paie du Conseil : la bourse ne couvre pas ce choix ; `null` sinon. Lu par le choix de la paie
  *  (`OUVERTS_DU_CHOIX`), que `refusDuChoix` refuse d'abord à un invité. #229 */
-export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decision: string): string | null {
-  return choixDePaieOuverts(s).includes(decision) ? null : t('crew.paieHorsBourse');
+export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decision: string): RaisonDuRefus | null {
+  return choixDePaieOuverts(s).includes(decision) ? null : { motif: 'paieHorsBourse' };
 }
 
 /** Les chansons que réglage `chansonDeMarin.chanson` accepte : celles que le chanteur de `pendingShanty` connaît (`knownShanties`) et que

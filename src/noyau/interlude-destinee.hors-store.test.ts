@@ -74,7 +74,7 @@ describe('Destinée (CRB 021 l.203)', () => {
       proposer('Le fleuve débordera.', 1);
       const texteAttendu = ancienAccord?.args[1];
       if (typeof texteAttendu !== 'string') throw new Error('Un accord doit porter le texte de la prédiction affichée.');
-      expect(decider(texteAttendu, true, 2).refus).toContain('reprenez-le');
+      expect(decider(texteAttendu, true, 2).refus).toEqual({ motif: 'jetFerme', fermeture: 'choixAReprendre' });
       expect(prediction()).toEqual({ nature: 'proposee', texte: 'Le fleuve débordera.' });
       decider('  Le fleuve de\u0301bordera. ', true, 2);
       expect(prediction()).toEqual({ nature: 'convenue', texte: 'Le fleuve débordera.' });

@@ -184,10 +184,10 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
     expect(messages(sceneEffectZoneSchema, { ...zone, crossTest: OU })).toEqual(['Clé non reconnue : "ou"']);
   });
 
-  it('une voie porte sa Difficulté propre sous le Test que chaque héros fait, et là seulement ; Lustria 83 l.117', () => {
+  it('une voie porte sa Difficulté propre, le Test fait par un seul ou par chaque héros ; CRB 040 l.5 ; Lustria 83 l.117', () => {
     const VOIE = { ...OU, ou: [{ skill: { id: 'savoir' }, duTrajet: true, difficulty: 'accessible' }] };
     expect(messages(flowTestDeSceneSchema, { ...VOIE, chacun: 'pourSoi' })).toEqual([]);
-    expect(messages(flowTestDeSceneSchema, VOIE)).toEqual(['Test « de X ou de Y » : une voie n’a sa Difficulté propre que sous un Test que chaque héros fait (`chacun`).']);
+    expect(messages(flowTestDeSceneSchema, VOIE)).toEqual([]);
   });
 
   it.each([

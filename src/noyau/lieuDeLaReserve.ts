@@ -33,7 +33,6 @@ import { coutDUnJour } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
-import { humanizeRefus } from './codex/refus';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -151,7 +150,7 @@ export function refusDInstallerLeReserviste(
  *  par `refusDInstallerLeReserviste`. */
 export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, logement?: RefDeLieu): void {
   const refus = refusDInstallerLeReserviste(get(), membreId, logement, 'groupe');
-  if (refus) refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
+  if (refus) refuserGeste(get, set, refus);
   else installerLeReserviste(get, set, [membreId], logement, 'groupe');
 }
 

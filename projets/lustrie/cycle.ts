@@ -2,12 +2,34 @@
  * du marché et de la fouille restent ceux de la partie. Aucune progression parallèle à la sauvegarde. */
 import { libelleDuMode } from '../../src/hote/ecran';
 import type { Jeu, Ligne } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
-  COND, devisDeTrajet, encumbrancePenalties, flowFromEffects, gesteDuRepos, hasCondition, refusDeSoins,
-  domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort, refusDit,
-  trajetsDepuis, vehiculeAuPas, vivresAssuresParmi, type ResultatDeLAppel,
+  COND,
+  devisDeTrajet,
+  encumbrancePenalties,
+  flowFromEffects,
+  gesteDuRepos,
+  hasCondition,
+  refusDeSoins,
+  domainesEnVue,
+  echoppesDuLieu,
+  fenetreDuJeu,
+  formatMoney,
+  interludeEnVue,
+  isOutOfAction,
+  lieuDuGroupe,
+  marchandEnVue,
+  nomEnVue,
+  poursuitesEnVue,
+  refusDeLaBoutique,
+  refusDuMarche,
+  refusDuPort,
+  trajetsDepuis,
+  vehiculeAuPas,
+  vivresAssuresParmi,
+  type ResultatDeLAppel,
+  humanizeRefus,
 } from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from './cote';
 import { recrues } from './colons';
@@ -53,8 +75,8 @@ function halte(s: Etat): Commande[] {
   if (!bloque) return [reprise];
   const repos = gesteDuRepos(s);
   return [
-    { id: repos.geste.verbe, titre: 'Faire halte pour la nuit', refus: repos.refus, jouer: () => ({ type: repos.geste.verbe, args: repos.geste.args }) },
-    { id: NOM_DE_VERBE.ouvrirLeMedecin, titre: 'Soigner les blessés', refus: refusDit(refusDeSoins(s)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLeMedecin, args: [] }) },
+    { id: repos.geste.verbe, titre: 'Faire halte pour la nuit', refus: humanizeRefus(repos.refus, s.catalogue), jouer: () => ({ type: repos.geste.verbe, args: repos.geste.args }) },
+    { id: NOM_DE_VERBE.ouvrirLeMedecin, titre: 'Soigner les blessés', refus: humanizeRefus(refusDeSoins(s)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLeMedecin, args: [] }) },
     ...s.party.filter((h) => !h.dead).map((h) => ({
       id: 'inventaire/' + h.id, titre: 'Inventaire · ' + (nomEnVue(s, h.id) ?? h.id), refus: null,
       jouer: () => ({ fiche: { porteur: h.id } }),
@@ -84,7 +106,7 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
     if (salle) for (const h of s.party.filter((m) => !m.dead)) {
       offres.push({
         id: 'progression/' + h.id, titre: salle.nom + ' · ' + (nomEnVue(s, h.id) ?? h.id),
-        refus: salle.vacant ? 'La salle d’armes est vacante.' : salle.refus,
+        refus: salle.vacant ? 'La salle d’armes est vacante.' : humanizeRefus(salle.refus, s.catalogue),
         jouer: () => ({ fiche: { porteur: h.id } }),
       });
     }
@@ -92,18 +114,18 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
   for (const e of echoppesDuLieu(s)) {
     offres.push({
       id: 'boutique/' + e.id, titre: ici.id === COLONIE ? e.label : 'Vendre le butin · ' + e.label,
-      refus: refusDit(refusDeLaBoutique(s, e.id)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLaBoutique, args: [e.id] }),
+      refus: humanizeRefus(refusDeLaBoutique(s, e.id)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLaBoutique, args: [e.id] }),
     });
   }
-  if (ici.market) offres.push(appel(NOM_DE_VERBE.ouvrirLeMarche, 'Marché de terre', refusDit(refusDuMarche(s))));
-  if (ici.port) offres.push(appel(NOM_DE_VERBE.ouvrirLePort, 'Marché du port', refusDit(refusDuPort(s))));
+  if (ici.market) offres.push(appel(NOM_DE_VERBE.ouvrirLeMarche, 'Marché de terre', humanizeRefus(refusDuMarche(s))));
+  if (ici.port) offres.push(appel(NOM_DE_VERBE.ouvrirLePort, 'Marché du port', humanizeRefus(refusDuPort(s))));
   if (ici.services?.length) offres.push(appel(NOM_DE_VERBE.ouvrirLeLieu, 'Services du lieu'));
   for (const trajet of trajetsDepuis(s, s.worldMap, ici)) {
     for (const m of trajet.modes) {
       offres.push({
         id: 'depart/' + trajet.route + '/' + m.mode.id, destination: trajet.destination,
         titre: trajet.vers + ' · ' + libelleDuMode(m),
-        refus: m.refus, jouer: () => ({ type: m.geste.verbe, args: m.geste.args }),
+        refus: humanizeRefus(m.refus, s.catalogue), jouer: () => ({ type: m.geste.verbe, args: m.geste.args }),
       });
     }
   }
@@ -133,7 +155,7 @@ function queteDeSemaine(s: Etat): [string, string] {
   const actif = vue.heros.find((h) => h.restantes && h.pratiquer);
   if (actif?.pratiquer) return [
     'Confier une activité à ' + actif.nom,
-    (actif.pratiquer.refus ?? 'Validez avec « ' + actif.pratiquer.libelle + ' », puis passez au héros suivant.') + perte,
+    (humanizeRefus(actif.pratiquer.refus, s.catalogue) ?? 'Validez avec « ' + actif.pratiquer.libelle + ' », puis passez au héros suivant.') + perte,
   ];
   if (or && planque) return [
     'Mettre l’or à l’abri',
@@ -245,16 +267,16 @@ export function apres(o: PartieDeLHote, _jeu?: Jeu, avant?: Etat): { journal: Li
     ]) {
       const coup = jouer();
       journal.push(...coup.journal);
-      const refus = coup.resultats.find((r) => r.refus)?.refus;
+      const refus = refusDesResultats(o, coup.resultats);
       if (refus) return { journal, refus };
     }
     return { journal };
   }
   if (trajet?.status !== 'arrived' || etat.travelRecap || fenetreDuJeu(etat)?.cle !== 'ecranDuLieu') return { journal: [] };
   const entree = jouerLeJeu(o, { type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] }, null);
-  const refus = entree.resultats.find((r) => r.refus)?.refus;
+  const refus = refusDesResultats(o, entree.resultats);
   if (refus) return { journal: entree.journal, refus };
   if (trajet.arrivee !== COLONIE || lieuDuGroupe(o.partie.etat())?.id !== COLONIE) return { journal: entree.journal };
   const semaine = jouerLeResultat(o, ouvrirLInterlude(o), null);
-  return { journal: [...entree.journal, ...semaine.journal], refus: semaine.resultats.find((r) => r.refus)?.refus };
+  return { journal: [...entree.journal, ...semaine.journal], refus: refusDesResultats(o, semaine.resultats) ?? undefined };
 }

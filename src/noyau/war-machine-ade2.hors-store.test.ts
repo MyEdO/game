@@ -38,12 +38,12 @@ const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
   (() => ({ battle: battle(combatants), facing: {}, gameTime: 0, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
 
 describe('firedAttackBlock — PORTÉE MINIMALE (machines de siège ADE II 08 l.251/253)', () => {
-  it('minimale « courte » : tir REFUSÉ à Bout Portant (raison « portee-min »), AUTORISÉ à Moyenne', () => {
+  it('minimale « courte » : tir REFUSÉ à Bout Portant (motif `tirTropProche`), AUTORISÉ à Moyenne', () => {
     const g = gunner(rangedMachine('courte'));
     // Portée 120 m : Bout Portant ≤ 12 m (≤6 cases), Courte ≤ 60 m, Moyenne ≤ 120 m.
     const near = enemyAt(2); // 4 m → Bout Portant
     const far = enemyAt(40); // 80 m → Moyenne
-    expect(firedAttackBlock(mkGet([g, near, far]), g, near, 'piece')).toMatchObject({ reason: 'portee-min' });
+    expect(firedAttackBlock(mkGet([g, near, far]), g, near, 'piece')).toMatchObject({ motif: 'tirTropProche' });
     expect(firedAttackBlock(mkGet([g, near, far]), g, far, 'piece')).toBeNull();
   });
 
@@ -51,7 +51,7 @@ describe('firedAttackBlock — PORTÉE MINIMALE (machines de siège ADE II 08 l.
     const g = gunner(rangedMachine('moyenne'));
     const courte = enemyAt(20); // 40 m → Courte
     const moyenne = enemyAt(40); // 80 m → Moyenne
-    expect(firedAttackBlock(mkGet([g, courte, moyenne]), g, courte, 'piece')).toMatchObject({ reason: 'portee-min' });
+    expect(firedAttackBlock(mkGet([g, courte, moyenne]), g, courte, 'piece')).toMatchObject({ motif: 'tirTropProche' });
     expect(firedAttackBlock(mkGet([g, courte, moyenne]), g, moyenne, 'piece')).toBeNull();
   });
 });

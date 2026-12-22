@@ -9,7 +9,7 @@ import {
   refusDeSauvegarde,
   rencontreAuxDesDuMonde,
   type Coeur,
-  refusDit,
+  humanizeRefus,
   surfaceDesEtapes,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -43,7 +43,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
   return {
     o,
     depart: origine.label,
-    refusDuDepart: () => refusDit(refusDeLancer(etat()), etat().catalogue),
+    refusDuDepart: () => humanizeRefus(refusDeLancer(etat()), etat().catalogue),
     sauvegardable: () => !refusDeSauvegarde(etat(), 0),
     commencer(poser: (coup: CoupJoue) => void) {
       const scene = etat().campaignDoc!.scenes.find((x) => x.id === origine.scene.id)!;
@@ -55,7 +55,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
     tourSuivant(panneau: PanneauDeLHote): CoupJoue {
       const { geste, refus } = gesteDeResoudreLeTour(etat());
-      if (refus) throw new Error(refus);
+      if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
       return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
     },
     /** Joue les fenêtres de cascade qu'aucun siège humain ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :

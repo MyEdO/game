@@ -75,6 +75,9 @@ describe('zonesDuSalon — par état (Z4)', () => {
     const z = zonesDuSalon(hote, null, true);
     expect(textes(z)).toEqual([t('ecran.salon.code', { code: 'ABC234' }), `Hôte${t('party.slot.you')}`, `Anna${t('ecran.salon.absent')}`]);
     expect(z['salon.etat'].map((l) => l.ton)).toEqual(['neutre', 'neutre', 'alerte']);
+    expect(z['salon.etat'][0].code).toBe('ABC234');
+    expect(z['salon.etat'].slice(1).map((l) => [l.joueur?.nom, l.joueur?.hote, l.joueur?.vous, l.joueur?.absent, l.joueur?.heros.map((h) => h.id)]))
+      .toEqual([['Hôte', true, true, false, ['h0']], ['Anna', false, false, true, []]]);
     expect(z['salon.gestes']).toEqual([...quitter, fermer]);
     const offres = siegesOfferts(hote);
     expect(z['salon.sieges'].map((c) => [c.id, c.libelle, c.refus])).toEqual(offres.map((o) => [o.id, o.nom, null]));

@@ -37,6 +37,7 @@ import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schema
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
+import type { EtatDeLEtablissement } from '../engine/croissances';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
@@ -166,8 +167,8 @@ export type PlacePoi = Omit<PoiDuSchema, 'label' | 'sceneId' | 'service'> & (
  *  schéma riche. `id` STABLE, unique dans le lieu (#4277) : un lieu porte plusieurs établissements d'un même type ;
  *  `kind` désigne l'entrée du catalogue ; `label` = surcharge d'affichage facultative d'auteur ; `rest` = qualité et
  *  couchages d'auberge d'un établissement d'hébergement (`hebergement` du catalogue, `estUnHebergement`) ; son accès réservé
- *  (`Acces`). */
-export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'refus'> & Acces;
+ *  (`Acces`) ; ce que la partie seule en écrit (`EtatDeLEtablissement`). */
+export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'refus'> & Acces & EtatDeLEtablissement;
 
 /** Un couchage d'auberge d'un établissement (`couchageDAubergeSchema`). */
 export type CouchageDAuberge = z.output<typeof couchageDAubergeSchema>;
@@ -194,9 +195,9 @@ export type MapRoute = MapRouteTrace & Acces;
 
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
  *  accès réservé (`Acces`), route, établissement et offre ; `when` posé exige `refus` (`refuserLAccesMuet`). PUR. */
-export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): string | null {
+export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: ConditionCtx): RaisonDuRefus | null {
   return acces.when !== undefined && !evalCondition(acces.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat }))
-    ? garanti(acces.refus, 'refus', 'accès réservé').texte
+    ? { motif: 'accesReserve', texte: dataLabel(garanti(acces.refus, 'refus', 'accès réservé').texte) }
     : null;
 }
 

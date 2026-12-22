@@ -78,7 +78,7 @@ describe('pause — interrupteur, jamais un latch', () => {
     expect(v.reason, 'un refus muet ne peut pas s’afficher au point du geste').toBeTruthy();
     banc.jouerLaCase('pause');
     expect(mains(), 'l’offre refusée a levé la main').toEqual([]);
-    expect(banc.getState().refus?.texte, 'l’offre refusée ne dit pas la raison de son gate').toBe(v.reason);
+    expect(banc.getState().refus?.raison, 'l’offre refusée ne dit pas la raison de son gate').toEqual(v.reason);
   });
 
   it('EN COOP : le geste est offert (témoin du refus ci-dessus)', () => {

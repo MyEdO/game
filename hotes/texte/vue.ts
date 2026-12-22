@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass,
+  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -104,7 +104,7 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
 
 /** Une sélection de la fenêtre (`SelectionNommee`) : son libellé, les valeurs retenues, et chaque option avec la liste
  *  que son clic pose et son refus. */
-interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: string | null }[] }
+interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RaisonDuRefus | null }[] }
 
 type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
 type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
@@ -186,13 +186,13 @@ const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   const fermes = Object.entries(f.fermes);
   return [
     ...(ouverts.length ? replier(`verbes${f.pid ? ` (pid ${f.pid})` : ''} : ${ouverts.map(signatureDuGeste).join(' · ')}`) : []),
-    ...(fermes.length ? replier(`fermés : ${fermes.map(([v, raison]) => `${v} (${raison})`).join(' · ')}`) : []),
+    ...(fermes.length ? replier(`fermés : ${fermes.map(([v, raison]) => `${v} (${humanizeRefus(raison)})`).join(' · ')}`) : []),
   ];
 };
 
 /** Une sélection : les valeurs retenues, puis chaque option et la liste que son clic pose, ou son refus. */
 const lignesDeSelection = (sel: SelectionTexte): string[] => replier(`${sel.libelle} : [${sel.choisies.join(', ')}] · ${
-  sel.options.map((o) => `${o.libelle.replace(/\s+/g, ' ').trim()} → ${o.refus === null ? `[${o.valeur.join(', ')}]` : `fermé : ${o.refus}`}`).join(' · ')}`);
+  sel.options.map((o) => `${o.libelle.replace(/\s+/g, ' ').trim()} → ${o.refus === null ? `[${o.valeur.join(', ')}]` : `fermé : ${humanizeRefus(o.refus)}`}`).join(' · ')}`);
 
 function lignesDeFenetre(f: FenetreTexte): string[] {
   const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : [])];
@@ -251,9 +251,9 @@ const ligneDApercu = (a: Apercu): string =>
 
 /** Un geste d'exploration : son libellé et l'appel qui le joue. */
 export const ligneDeGeste = (g: GesteDExploration): string[] =>
-  replier(g.refus === undefined ? `${g.libelle} : ${appelEcrit('jouer', { gestes: g.gestes })}` : `${g.libelle} (fermé : ${g.refus})`);
+  replier(g.refus === undefined ? `${g.libelle} : ${appelEcrit('jouer', { gestes: g.gestes })}` : `${g.libelle} (fermé : ${humanizeRefus(g.refus)})`);
 
-const libelleDOffre = (o: OffreEnVue): string => `${o.id}${o.n > 1 ? `×${o.n}` : ''}→${o.cout ?? '—'}${o.refus === null ? '' : ` (fermée : ${o.refus})`}`;
+const libelleDOffre = (o: OffreEnVue): string => `${o.id}${o.n > 1 ? `×${o.n}` : ''}→${o.cout ?? '—'}${o.refus === null ? '' : ` (fermée : ${humanizeRefus(o.refus)})`}`;
 
 /** La vue par défaut (`BORNES.lignes.vue`). */
 export function rendreLaVue(p: ProjectionTexte): string[] {
@@ -272,7 +272,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       lignes.push(`offres : ${liste.length ? [...liste, ...enPlus(c.offres.enPlus, `(${appelEcrit('lire', { quoi: 'offres' })})`)].join(' · ') : 'aucune offre légale'}`);
       if (c.cibles.liste.length) lignes.push(`cibles : ${[...c.cibles.liste, ...enPlus(c.cibles.enPlus, 'autres')].join(', ')}`);
       lignes.push(...replier(`champ : ${signature(CLIC_DU_CHAMP, VERBES[CLIC_DU_CHAMP] ?? [])}`));
-    } else if (!c.fin) lignes.push(`barre ${c.barre.forme} : ${c.barre.raison}`);
+    } else if (!c.fin) lignes.push(`barre ${c.barre.forme} : ${humanizeRefus(c.barre.raison)}`);
   } else {
     lignes.push(`${p.scene ? `scène ${p.scene.id} « ${p.scene.nom} »` : 'aucune scène'} · écran ${p.ecran} · pas ${p.pas}`);
     if (p.fenetre) lignes.push(...lignesDeFenetre(p.fenetre));
@@ -288,7 +288,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       lignes.push(...enPlus(g.enPlus, `gestes (${appelEcrit('lire', { quoi: 'offres' })})`));
     }
   }
-  if (p.refus) lignes.push(`dernier refus (#${p.refus.nonce}) : ${p.refus.texte}`);
+  if (p.refus) lignes.push(`dernier refus (#${p.refus.nonce}) : ${humanizeRefus(p.refus.raison)}`);
   return borner(lignes, 'vue');
 }
 
@@ -296,7 +296,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
 function lignesDuSite(v: SiteEnVue): string[] {
   const fouilles = v.fouilles.map((f) => {
     const ouverts = f.gestes.filter((g) => g.refus === null).map((g) => g.heros);
-    const etat = ouverts.length ? `fouillerLeSite par ${ouverts.join(', ')}` : (f.gestes[0]?.refus ?? 'aucun héros');
+    const etat = ouverts.length ? `fouillerLeSite par ${ouverts.join(', ')}` : (humanizeRefus(f.gestes[0]?.refus ?? null) ?? 'aucun héros');
     return `  fouille ${f.activite} « ${f.nom} » · ${f.jours} j${f.repetable ? ' · répétable' : ''}${f.close ? ' · close' : ''} : ${etat}`;
   });
   return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
@@ -423,14 +423,14 @@ export function rendreLesOffres(etat: Jeu, offres: readonly Offre[], options: { 
     const pertinence = options.id && barre.forme === 'ouverte' && ACTIONS.some((a) => a.id === options.id)
       ? actionGate(options.id, { active: barre.active, battle: barre.battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, campaignNarratif: etat.campaignNarratif })
       : undefined;
-    const raison = pertinence && !pertinence.ok ? ` : ${pertinence.reason}` : '';
+    const raison = pertinence && !pertinence.ok ? ` : ${humanizeRefus(pertinence.reason ?? null)}` : '';
     return [`aucune offre${options.id ? ` ${options.id}` : options.toutes ? '' : ` ouverte (${appelEcrit('lire', { quoi: 'offres', toutes: true })})`}${raison}`];
   }
   const { elements, suite } = page(choisies, options.depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'offres', id: options.id, toutes: options.toutes || undefined, depuis: k }));
   const lignes = elements.map((o) => {
     const tete = `${o.actionId}${o.candidat ? `[${o.candidat}]` : ''} → ${o.cost ?? '—'}`;
     const geste = o.geste ? ` · ${JSON.stringify({ verbe: o.geste.verbe, ...(o.geste.args.length ? { args: o.geste.args } : {}) })}` : ' · paramètre de la case à choisir';
-    return `${tete}${geste} · ${o.gate.ok ? 'ouverte' : `fermée : ${o.gate.reason ?? 'sans raison'}`}`;
+    return `${tete}${geste} · ${o.gate.ok ? 'ouverte' : `fermée : ${humanizeRefus(o.gate.reason ?? null) ?? 'sans raison'}`}`;
   });
   return borner([...lignes, ...suite], 'offres');
 }
@@ -475,7 +475,7 @@ function lignesDuTrajet(trajet: TrajetEnVue): string[] {
       const ligne = `  ${mode.mode.id} · ${libelleDuMode(mode)}${mode.donne ? ' · ordre donné, ce geste le retire' : ''}`;
       return mode.refus === null
         ? [ligne, `  ${appelEcrit('jouer', { gestes: [mode.geste] })}`]
-        : [`${ligne} · refus : ${mode.refus}`];
+        : [`${ligne} · refus : ${humanizeRefus(mode.refus)}`];
     }),
   ];
 }

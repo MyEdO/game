@@ -12,10 +12,8 @@ import { openAttackCascade } from './combatFlow';
 import { tickCombatAuto } from './combatAuto';
 import { intentAllowedFor } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
-import { libelleDeLaFermeture } from './codex/refus';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
-import { t } from '../i18n';
 import type { Jeu } from './etat';
 
 let banc: Banc;
@@ -30,14 +28,14 @@ describe('frontière : un geste de jet que son flux refuse se dit, et ne change 
   });
 
   it.each([
-    ['un flux inconnu', () => (g().jetLancer as (flux: string) => void)('zz-inconnu'), 'jet.refus.gesteAbsent'],
-    ['un flux qui n’a pas ce verbe (Résistance sur l’incantation)', () => (g().jetResister as (flux: string) => void)('incantation'), 'jet.refus.gesteAbsent'],
-    ['une rangée absente sur un flux à plusieurs jets', () => (g().jetRelancer as (flux: string) => void)('cascadeEnBande'), 'jet.refus.rangee'],
-    ['une rangée posée sur un flux à un jet', () => g().jetLancer('attaque', 'x'), 'jet.refus.rangee'],
-  ] as const)('%s', (_cas, geste, cle) => {
+    ['un flux inconnu', () => (g().jetLancer as (flux: string) => void)('zz-inconnu'), { motif: 'gesteAbsent' }],
+    ['un flux qui n’a pas ce verbe (Résistance sur l’incantation)', () => (g().jetResister as (flux: string) => void)('incantation'), { motif: 'gesteAbsent' }],
+    ['une rangée absente sur un flux à plusieurs jets', () => (g().jetRelancer as (flux: string) => void)('cascadeEnBande'), { motif: 'gesteHorsDeSaRangee' }],
+    ['une rangée posée sur un flux à un jet', () => g().jetLancer('attaque', 'x'), { motif: 'gesteHorsDeSaRangee' }],
+  ] as const)('%s', (_cas, geste, raison) => {
     const avant = g();
     geste();
-    expect(g().refus?.texte).toBe(t(cle));
+    expect(g().refus?.raison).toEqual(raison);
     expect(g().pendingAttack).toBe(avant.pendingAttack);
     expect(g().battle!.combatants).toBe(avant.battle!.combatants);
   });
@@ -89,7 +87,7 @@ describe('la clôture `jetValider(flux)` (#3324) : jugée sur la fenêtre, comme
   ] as const)('refuse et dit %s', (_cas, flux) => {
     heroFaceAUnEnnemi(banc, testScene());
     (g().jetValider as (flux: string) => void)(flux);
-    expect(g().refus?.texte).toBe(t('jet.refus.gesteAbsent'));
+    expect(g().refus?.raison).toEqual({ motif: 'gesteAbsent' });
   });
 
   it('avant le jet, la clôture est fermée sans un mot : l’attaque reste en attente', () => {
@@ -107,7 +105,7 @@ describe('la clôture `jetValider(flux)` (#3324) : jugée sur la fenêtre, comme
     const avant = g().pendingCastOpposition;
     expect(fermeturesDuFlux(g(), 'opposition').valider).toBe('oppositionsDues');
     g().jetValider('opposition');
-    expect(g().refus?.texte).toBe(libelleDeLaFermeture('oppositionsDues'));
+    expect(g().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'oppositionsDues' });
     expect(g().pendingCastOpposition).toBe(avant);
   });
 });

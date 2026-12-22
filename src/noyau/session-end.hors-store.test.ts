@@ -10,12 +10,11 @@ import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { initialNet, type NetState } from './etat';
 import { applyEffects } from './combatEffects';
 import { intentAllowedFor } from './netOwnership';
-import { libelleDeLaFermeture, humanizeRefus } from './codex/refus';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveMax } from '../engine/talentEffects';
-import { t } from '../i18n';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -23,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Le scénario termine la séance : l'Effet `sessionEnd`. */
 const finDeSeanceDuScenario = (): void => { applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]); };
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernierTexte = (): string | undefined => banc.getState().refus?.texte;
+const dernierTexte = (): RaisonDuRefus | undefined => banc.getState().refus?.raison;
 /** Solo, le MJ au siège 0. */
 const SOLO_AVEC_MJ: NetState = { ...initialNet(), gmSeat: 0 };
 
@@ -105,7 +104,7 @@ describe('fin de séance par le modèle de chaque héros (CRB 017 l.23-25, l.70 
     banc.setState({ party: [a] });
     for (const champ of ['ambitionShort', 'ambitionLong'] as const) {
       banc.getState().ecrireLHistorique(a.id, { [champ]: 'Régner' });
-      expect(dernierTexte(), champ).toBe(humanizeRefus({ motif: 'champFerme' }));
+      expect(dernierTexte(), champ).toEqual({ motif: 'champFerme' });
       expect(banc.getState().party[0].details?.[champ], champ).toBeUndefined();
     }
   });
@@ -120,11 +119,11 @@ describe('sans siège MJ, le scénario décide de la séance : personne ne coche
     finDeSeanceDuScenario();
     for (const axe of ['ambitionCourte', 'ambitionLongue'] as const) {
       banc.getState().fenetreChoisir('finDeSeance', axe, true);
-      expect(dernierTexte(), axe).toBe(t('finDeSeance.refus.sansMJ'));
+      expect(dernierTexte(), axe).toEqual({ motif: 'seanceSansMJ' });
     }
     for (const axe of ['ambitionPersonnelleCourte', 'ambitionPersonnelleLongue', 'motivation'] as const) {
       banc.getState().fenetreChoisir('finDeSeance', axe, true, a.id);
-      expect(dernierTexte(), axe).toBe(t('finDeSeance.refus.sansMJ'));
+      expect(dernierTexte(), axe).toEqual({ motif: 'seanceSansMJ' });
     }
     expect(banc.getState().finDeSeance).toEqual({ heros: {}, groupe: {} });
     banc.getState().fenetreValider('finDeSeance');
@@ -147,9 +146,9 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
   it('une case de héros sans héros, une case du groupe sur un héros : refusées et dites', () => {
     const { a } = seance();
     banc.getState().fenetreChoisir('finDeSeance', 'motivation', true);
-    expect(dernierTexte()).toBe(t('choix.refus.rangee'));
+    expect(dernierTexte()).toEqual({ motif: 'choixHorsDeSaRangee' });
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true, a);
-    expect(dernierTexte()).toBe(t('choix.refus.rangee'));
+    expect(dernierTexte()).toEqual({ motif: 'choixHorsDeSaRangee' });
     expect(banc.getState().finDeSeance).toEqual({ heros: {}, groupe: {} });
   });
 
@@ -161,7 +160,7 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
     expect(banc.getState().finDeSeance?.heros[b]).toEqual({ motivation: true });
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().fenetreChoisir('finDeSeance', 'motivation', false, b);
-    expect(dernierTexte()).toBe(refusAuSiegeDuMonde(banc.getState()));
+    expect(dernierTexte()).toEqual(refusAuSiegeDuMonde(banc.getState()));
     expect(banc.getState().finDeSeance?.heros[b]).toEqual({ motivation: true });
   });
 
@@ -170,7 +169,7 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'ambitionCourte', true])), 'le groupe').toEqual([1]);
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'motivation', true, a])), 'le héros de l’hôte').toEqual([1]);
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true);
-    expect(dernierTexte()).toBe(refusAuSiegeDuMonde(banc.getState()));
+    expect(dernierTexte()).toEqual(refusAuSiegeDuMonde(banc.getState()));
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true);
     expect(banc.getState().finDeSeance?.groupe).toEqual({ ambitionCourte: true });
@@ -180,9 +179,9 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
     seance();
     banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] } });
     banc.getState().fenetreValider('finDeSeance');
-    expect(dernierTexte()).toBe(libelleDeLaFermeture('seanceDuChapitre'));
+    expect(dernierTexte()).toEqual({ motif: 'jetFerme', fermeture: 'seanceDuChapitre' });
     banc.getState().fenetreFermer('finDeSeance');
-    expect(dernierTexte()).toBe(libelleDeLaFermeture('seanceDuChapitre'));
+    expect(dernierTexte()).toEqual({ motif: 'jetFerme', fermeture: 'seanceDuChapitre' });
     expect(banc.getState().finDeSeance, 'la fin de séance reste ouverte').toEqual({ heros: {}, groupe: {} });
     banc.getState().fenetreFermer('finDeChapitre');
     expect(banc.getState().finDeSeance, 'ajourner le récap ajourne sa séance').toBeNull();

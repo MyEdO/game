@@ -19,6 +19,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import type { RaisonDuRefus } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,13 +52,13 @@ function enCombat(soigneur: Combatant, patient: Combatant): void {
 
 /** Pour chaque acte : la raison de la fenêtre, puis celle que le réglage `soins.mode` prononce (`refus`), l'état du soin
  *  restauré entre deux actes. */
-function confronter(): { mode: HealMode; fenetre: string | null; reglage: string | null }[] {
+function confronter(): { mode: HealMode; fenetre: RaisonDuRefus | null; reglage: RaisonDuRefus | null }[] {
   const ph0 = garanti(g().pendingHeal, 'soin', 'soin ouvert');
   return actesDeSoinOfferts(g().catalogue).map((mode) => {
     banc.setState({ pendingHeal: ph0, refus: null });
     const fenetre = garanti(fenetreDuSoin(g())?.mode.options.find((o) => o.valeur === mode), mode, 'acte de la fenêtre').refus ?? null;
     g().jetRegler('soins', 'mode', mode);
-    const reglage = g().refus?.texte ?? null;
+    const reglage = g().refus?.raison ?? null;
     if (reglage === null) expect(g().pendingHeal!.mode, `${mode} : le réglage accepté pose l’acte`).toBe(mode);
     else expect(g().pendingHeal!.mode, `${mode} : le réglage refusé laisse l’acte`).toBe(ph0.mode);
     return { mode, fenetre, reglage };
@@ -71,7 +72,7 @@ describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` 
     enCombat(doc, al);
     g().ouvrirLaGuerison('al');
     const lignes = confronter();
-    for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toBe(l.fenetre);
+    for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toEqual(l.fenetre);
     expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['blessures', 'hemorragique', 'munition-logee']);
   });
 
@@ -81,7 +82,7 @@ describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` 
     enCombat(doc, al);
     g().ouvrirLaGuerison('al');
     const lignes = confronter();
-    for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toBe(l.fenetre);
+    for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toEqual(l.fenetre);
     expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['blessures']);
   });
 
@@ -92,7 +93,7 @@ describe('fenêtre du soin — l’acte, refusé comme le réglage `soins.mode` 
     g().ouvrirLaGuerison('al');
     expect(g().pendingHeal, 'chemin : la Dextérité sous Bandages ouvre l’Hémorragie').toMatchObject({ test: 'dexterite', mode: 'hemorragique' });
     const lignes = confronter();
-    for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toBe(l.fenetre);
+    for (const l of lignes) expect(l.reglage, `${l.mode} : même verdict, même raison`).toEqual(l.fenetre);
     expect(lignes.filter((l) => l.fenetre === null).map((l) => l.mode)).toEqual(['hemorragique']);
   });
 

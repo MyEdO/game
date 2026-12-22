@@ -43,7 +43,7 @@ const saignant = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient
 function poser(party: Combatant[], medic: Partial<{ npc: MedicNpc; surgery: unknown }> = {}): void {
   banc.setState({ mode: 'exploration', battle: null, party, pendingHeal: null, pendingSurgery: null, medic: { patientId: 'p', ...medic } as never, journal: [], refus: null });
 }
-const dernierRefus = () => banc.getState().refus?.texte;
+const dernierRefus = () => banc.getState().refus?.raison;
 
 describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon, joué par `jetLancer(soins)`', () => {
   it('Hémorragie verrouillée par Chirurgie, chirurgien présent : « Opérer » arme l’opération au lancer', () => {
@@ -69,7 +69,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     const lance = banc.getState().pendingHeal;
     banc.getState().jetRegler('soins', 'mode', 'hemorragique');
     expect(banc.getState().pendingHeal).toBe(lance);
-    expect(dernierRefus()).toBe('Le jet est lancé.');
+    expect(dernierRefus()).toEqual({ motif: 'jetFerme', fermeture: 'jetLance' });
   });
 
   it('opération armée, passe annulée : un acte au long cours refusé, dit « Une opération est en cours. »', () => {
@@ -80,7 +80,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     expect(banc.getState().pendingHeal?.mode).toBe('chirurgie'); // la reprise de l'opération armée
     banc.getState().jetRegler('soins', 'mode', 'reeducation');
     expect(banc.getState().pendingHeal?.mode).toBe('chirurgie');
-    expect(dernierRefus()).toBe('Une opération est en cours.');
+    expect(dernierRefus()).toEqual({ motif: 'operationEnCours' });
     expect(refusDeLActeALInfirmerie(banc.getState(), 'reeducation')).toEqual({ motif: 'operationEnCours' });
   });
 
@@ -88,7 +88,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     poser([hero({ id: 'doc' }), saignant({ traumas: [{ uid: 't1', label: 'Épaule luxée', location: 'brasD', drCible: 6, awaitingMedicalAid: true, ops: [] }] })]);
     banc.getState().jetRegler('soins', 'mode', 'reeducation');
     expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
-    expect(dernierRefus()).toBe('Aide Médicale requise avant de rééduquer le membre.');
+    expect(dernierRefus()).toEqual({ motif: 'aideMedicaleRequise' });
     expect(refusDeLActeALInfirmerie(banc.getState(), 'reeducation')).toEqual({ motif: 'aideMedicaleRequise' });
   });
 
@@ -98,7 +98,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     expect(banc.getState().pendingHeal?.mode).toBe('blessures');
     banc.getState().jetRegler('soins', 'mode', 'hemorragique');
     expect(banc.getState().pendingHeal?.mode).toBe('blessures');
-    expect(dernierRefus()).toBe('Barbier ne propose pas cet acte.');
+    expect(dernierRefus()).toEqual({ motif: 'acteNonPropose', qui: 'Barbier' });
     expect(refusDeLActeALInfirmerie(banc.getState(), 'hemorragique')).toEqual({ motif: 'acteNonPropose', qui: BARBIER.label });
   });
 
@@ -106,7 +106,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     poser([hero({ id: 'doc' }), saignant({ traumas: [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never] })]);
     banc.getState().jetRegler('soins', 'mode', 'chirurgie');
     expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
-    expect(dernierRefus()).toBe('Aucun soigneur du groupe n’a le Talent Chirurgie.');
+    expect(dernierRefus()).toEqual({ motif: 'aucunChirurgien' });
     expect(refusDeLActeALInfirmerie(banc.getState(), 'chirurgie')).toEqual({ motif: 'aucunChirurgien' });
   });
 
@@ -126,7 +126,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     poser([hero({ id: 'doc' }), saignant()]);
     banc.getState().jetRegler('soins', 'mode', 'blessures');
     expect(banc.getState().pendingHeal?.mode).toBe('hemorragique');
-    expect(dernierRefus()).toBe('Blessures au maximum');
+    expect(dernierRefus()).toEqual({ motif: 'rienATraiter', acte: 'blessures' });
   });
 
   it('passe de Chirurgie posée : aucun brouillon ; le verdict dit « Un jet de soin est déjà posé. »', () => {
@@ -184,7 +184,7 @@ describe('ouvrirLaGuerison et `soins.mode` lisent le filtre de combat', () => {
     banc.getState().ouvrirLaGuerison('al');
     banc.getState().jetRegler('soins', 'mode', 'chirurgie');
     expect(banc.getState().pendingHeal?.mode).toBe('blessures');
-    expect(banc.getState().refus?.texte).toBe('Ce soin ne se pratique pas en combat.');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'soinHorsCombat' });
   });
 
   it('Soin demandé en combat par un invité : `ouvrirLaGuerison` est de la machinerie, hors allowlist, sans effet ni bandeau', () => {
@@ -207,10 +207,10 @@ describe('ouvrirLaGuerison et `soins.mode` lisent le filtre de combat', () => {
     expect(mode.affordance!(banc.getState, doc, banc.getState().battle!.combatants.find((c) => c.id === 'b')!)).toEqual({ kind: 'invalid', reason: 'sans-soin-de-combat' });
     cliquerSurLeCombattant(banc.getState, 'a');
     expect(banc.getState().pendingHeal).toBeNull();
-    expect(banc.getState().refus?.texte).toBe('A déjà reçu son soin de Blessures (une fois par rencontre)');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'soinDejaRecu' });
     cliquerSurLeCombattant(banc.getState, 'b');
     expect(banc.getState().pendingHeal).toBeNull();
-    expect(banc.getState().refus?.texte).toBe('Blessures au maximum');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'rienATraiter', acte: 'blessures' });
   });
 
   it('Hémorragie demandée en combat : le jet se pose', () => {

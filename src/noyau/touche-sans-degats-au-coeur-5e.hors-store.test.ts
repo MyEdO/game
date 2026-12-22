@@ -30,8 +30,6 @@ import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { effetActif, loseWounds, reconcilierLesBlessures } from '../engine/conditions';
 import { EFFET_BATTU, applyActiveEffect } from '../engine/effetsActifs';
-import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { distraitDeTest } from '../engine/combattantDeTest.testkit';
@@ -91,7 +89,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = duel(DUEL_5E);
       apprendre(vif(H), BATTEMENT);
       vif(E).size = 'grande';
-      expect(offre(H, 'battement-de-lame')?.gate).toEqual({ ok: false, reason: humanizeRefus({ motif: 'adversairesPlusGrands' }) });
+      expect(offre(H, 'battement-de-lame')?.gate).toEqual({ ok: false, reason: { motif: 'adversairesPlusGrands' } });
     });
 
     it('témoin 4e : la manœuvre du LDB s’offre, le Battement du CRB non', () => {
@@ -282,7 +280,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = porteBouclier(DUEL_5E, 0);
       expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
       const repousser = fenetreDeDefense(banc.getState())?.porteBouclier?.options.find((o) => o.valeur === 'repousser');
-      expect(repousser?.refus).toBe(`Il faut 1 Momentum : ${vif(H).label} en a 0.`);
+      expect(repousser?.refus).toEqual({ motif: 'elanInsuffisant', cout: 1, qui: vif(H).label, avantage: 0 });
     });
 
     it.each<[string, 'parade' | 'esquive', string | undefined]>([['la Parade à l’épée', 'parade', 'epee'], ['l’Esquive', 'esquive', undefined]])('en défense, bouclier tenu, %s offre la réaction', (_nom, reaction, arme) => {
@@ -420,7 +418,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
         port === 'tenu' || ['tete', 'corps', 'brasG'].includes(loc) ? 2 : 0));
       expect([elanDe(vif(H)), vif(H).usedShieldReactionRound]).toEqual([0, true]);
       poserLElan(vif(H), 1);
-      expect(offre(H, 'protection-du-bouclier')?.gate).toEqual({ ok: false, reason: t('defense.refus.bouclierUtilise') });
+      expect(offre(H, 'protection-du-bouclier')?.gate).toEqual({ ok: false, reason: { motif: 'bouclierUtilise' } });
       expect(offre(H, 'repousse'), 'ni la poussée en attaque').toBeUndefined();
       const round = banc.getState().battle!.round;
       while (banc.getState().battle!.round === round) advanceTurn(banc.getState, banc.setState);
@@ -496,7 +494,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = duel(DUEL_5E);
       apprendre(vif(H), DESARMER);
       poser(H, E);
-      expect(offre(H, 'desarmement')?.gate).toEqual({ ok: false, reason: humanizeRefus({ motif: 'aucuneArmeADesarmer' }) });
+      expect(offre(H, 'desarmement')?.gate).toEqual({ ok: false, reason: { motif: 'aucuneArmeADesarmer' } });
     });
 
     it('à +4 DR : sans Dégâts, l’arme tenue de la cible vole à 1d10 pieds dans la direction de la Dispersion, dés posés à la porte ; la saisie refusée garde le Momentum', () => {

@@ -230,7 +230,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       return p;
     };
     expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'l’hôte qui jette le lanceur choisit son effet').toBeNull();
-    expect(Object.values(presentation(get()).projection.fenetre!.fermes), 'chemin : chez l’hôte, « Valider » attend le choix').toContain(t('refus.jetFerme.choixCritiqueDu'));
+    expect(Object.values(presentation(get()).projection.fenetre!.fermes), 'chemin : chez l’hôte, « Valider » attend le choix').toContainEqual({ motif: 'jetFerme', fermeture: 'choixCritiqueDu' });
     expect(gestesDuJet(masqueChezLInvite('Critique sans choix')), 'la validation fermée ne se montre pas').toEqual([]);
 
     get().jetRegler('incantation', 'effetCritique', 'puissance');

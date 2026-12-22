@@ -265,7 +265,7 @@ describe('partirEnVoyage — transports payants (LDB 51 l.178-189)', () => {
     expect(st.scene?.id).toBe('lieu-a-scene'); // pas parti
     expect(st.travelPlan).toBeNull();
     expect(toBrass(partyMoneyTotal(() => st))).toBe(60); // rien débité
-    expect(st.refus?.texte).toBe('Pas assez d’argent : il faut 5 CO.');
+    expect(st.refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout: { gold: 5, silver: 0, brass: 0 } });
   });
 
   it('vitesse d’auteur sur la route (EiS ch.1 : diligence à 3 km/h) respectée', () => {
@@ -480,7 +480,7 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
     expect(st.travelRecap).toBeNull();
-    expect(st.refus?.texte).toBe('Le groupe est trop chargé pour avancer — allégez les sacs.');
+    expect(st.refus?.raison).toEqual({ motif: 'groupeTropCharge' });
   });
 
   it('bourse insuffisante : rien débité, le refus de la bourse dit le prix', () => {
@@ -489,7 +489,7 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
     expect(toBrass(partyMoneyTotal(() => st))).toBe(60);
-    expect(st.refus?.texte).toBe('Pas assez d’argent : il faut 5 CO.');
+    expect(st.refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout: { gold: 5, silver: 0, brass: 0 } });
   });
 
   it('offre absente (véhicule sans tarif) : aucun voyage, le refus au journal', () => {
@@ -498,7 +498,7 @@ describe('refus de départ (#3059) — `partirEnVoyage` refuse en le disant', ()
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
     expect(st.scene?.id).toBe('lieu-a-scene');
-    expect(st.refus?.texte).toBe('Aucun passage n’est proposé pour ce mode sur cette route.');
+    expect(st.refus?.raison).toEqual({ motif: 'passageSansTarif' });
   });
 });
 
