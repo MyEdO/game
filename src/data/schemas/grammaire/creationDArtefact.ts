@@ -18,10 +18,12 @@ export const coutDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObjec
   base: baseDeCoutSchema,
   facteur: z.number().int().positive(),
   parCapacite: z.literal(true).optional(),
+  ni: z.number().int().positive().optional(),
 }), {
   base: { label: 'Base' },
   facteur: { label: 'Facteur' },
   parCapacite: { label: 'Par capacité', hint: 'Le coût se compte une fois par capacité magique' },
+  ni: { label: 'NI sans Sort', hint: 'Le NI compté pour un objet qui ne porte aucun Sort' },
 }), admission('le coût d’un genre d’artefact : seul `artefacts.json` le déclare'));
 
 /** ADE II 04 l.94, l.98, l.102-115 ; ZI 13 l.878 */

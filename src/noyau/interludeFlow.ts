@@ -169,10 +169,11 @@ import {
   type RolesDArtefact,
   activiteALaPeriode,
   activiteDeLAssocie,
-  estUnArtefact,
+  creeUnArtefact,
   modsDeLaPeriode,
   periodeDuFlow,
   rolesDeLArtefact,
+  sortDeLOuvrage,
   savoirDeLaMagie,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
@@ -842,21 +843,22 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, c: Com
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
   const cat = get().catalogue;
-  const roles = h && estUnArtefact(atouts, cat) ? rolesDeLArtefact(h, get().party.find((x) => x.id === c.associe), def, cat) : undefined;
+  const roles = h && creeUnArtefact(h, c, cat) ? rolesDeLArtefact(h, get().party.find((x) => x.id === c.associe), def, cat) : undefined;
   const artisan = roles ? 'artisan' in roles ? roles.artisan : undefined : h;
   const metier = artisan && metierOf(artisan, def);
   const id = idDObjet(trappingId, cat);
   const t = entreeDe('trappings', trappingId, cat);
   // Cotation PARTAGÉE avec le catalogue de l'écran (`ouvrageDArtisanat`).
-  const ouvrage = t && ouvrageDArtisanat(t, atouts, defauts, h?.size, cat);
+  const sort = sortDeLOuvrage(c, cat);
+  const ouvrage = t && ouvrageDArtisanat(t, { atouts, defauts, sort }, h?.size, cat);
   if (!st || !h || !metier || !id || !ouvrage) return;
   const { tier, avail, materialsBrass: materials, dr, difficulty } = ouvrage;
-  const debits = soloPayer(heroId, fromBrass(materials));
+  const debits = soloPayer(heroId, fromBrass(garanti(materials, id, 'coût de l’ouvrage')));
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   // `payWithAllocation` remplace l'entrée `party` du héros débité (nouvelle référence) — re-résoudre
   // AVANT de muter `craft`, sinon la mutation porterait sur l'objet PÉRIMÉ (perdue au `set` suivant).
   const h2 = get().party.find((x) => x.id === heroId)!;
-  h2.craft = { trappingId: id, tier, avail, atouts, defauts, drDone: 0, drTarget: dr, difficulty };
+  h2.craft = { trappingId: id, ...(sort === undefined ? {} : { spec: sort }), tier, avail, atouts, defauts, drDone: 0, drTarget: dr, difficulty };
   set({ party: [...get().party] });
   for (const e of journaliserLOuvrage(get, h2, metier, debits, source)) get().ecrireAuJournal(e);
 }
@@ -900,9 +902,9 @@ function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityD
  *  en cours s'éteint ; rend l'objet et la ligne qui le dit. LDB 23 l.78 ; ADE II 04 l.102 */
 function naitreLOuvrage(get: Get, h: Combatant, activite: EffectSource | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
-  const { trappingId, atouts, defauts } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
+  const { trappingId, spec, atouts, defauts } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
   const qualities = [...atouts, ...defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; });
-  const objet = itemFromTrappingRef({ id: trappingId, qualities }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+  const objet = itemFromTrappingRef({ id: trappingId, spec, qualities }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
   h.craft = undefined;
   if (!objet) return undefined;
   recevoirLObjet(h, objet, cat);
@@ -2018,7 +2020,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     depenserDesActivites(get, set, heroId, def);
   } else if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, def, c, { entite: { kind: 'activite', id: def.id } });
-  } else if (def.resolver === 'craftExtended' && !heros.craft?.etape && estUnArtefact(heros.craft?.atouts ?? [], get().catalogue)) {
+  } else if (def.resolver === 'craftExtended' && !heros.craft?.etape && creeUnArtefact(heros, c, get().catalogue)) {
     ouvrirLaSeance(get, set, heros, def, c);
   } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {
     construireLInvention(get, set, heroId, def, { entite: { kind: 'activite', id: def.id } });

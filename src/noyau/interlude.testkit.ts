@@ -37,7 +37,6 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ['interlude', 'activite', activite, heroId],
     ...(c.talentId === undefined ? [] : [['interlude', 'talent', c.talentId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.itemUid === undefined ? [] : [['interlude', 'objet', c.itemUid, heroId]] satisfies ArgumentsDuChoix[]),
-    ...(c.spellId === undefined ? [] : [['interlude', 'sort', c.spellId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.traitPsy === undefined ? [] : [['interlude', 'traitPsychologique', c.traitPsy, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.animalUid === undefined ? [] : [['interlude', 'animal', c.animalUid, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.disciplineId === undefined ? [] : [['interlude', 'discipline', c.disciplineId, heroId]] satisfies ArgumentsDuChoix[]),
@@ -54,6 +53,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.sourceId === undefined ? [] : [['interlude', 'source', c.sourceId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ...(c.associe === undefined ? [] : [['interlude', 'associe', c.associe, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.spellId === undefined ? [] : [['interlude', 'sort', c.spellId, heroId]] satisfies ArgumentsDuChoix[]),
     ['interlude', 'pratiquer', true, heroId],
   ];
   for (const args of choix) {

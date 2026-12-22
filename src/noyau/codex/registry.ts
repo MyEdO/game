@@ -1736,6 +1736,7 @@ const CODEX_SPECS = {
           : null),
         fact(tr('codex.fiche.tempsDeCreation'), a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines, s: pluriel(a.semaines) }) : null),
         fact(tr('codex.fiche.unites'), a.unites),
+        fact(tr('codex.fiche.disponibilite'), a.availability && libelleDeValeur(availabilitySchema, a.availability)),
         fact(tr('codex.fiche.possessionsCouvertes'), [...(a.categories ?? []).map((c) => libelleDeValeur(trappingCategorieSchema, c)), ...(a.shield ? [tr('codex.fiche.bouclier')] : [])].join(', ') || null),
       ),
       sections: sections(...reverseSections('artefacts', a.id, bibliotheque, cat)),

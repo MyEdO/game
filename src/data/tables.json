@@ -17467,6 +17467,267 @@
     ]
   },
   {
+    "id": "batons-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Bâtons magiques",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.434-438 (p.65)"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 25,
+        "id": "tirage-baton-relance",
+        "label": "Magie Mineure ou Arcane",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "batons-magiques"
+            }
+          }
+        ]
+      },
+      {
+        "min": 26,
+        "max": 33,
+        "id": "tirage-baton-bete",
+        "label": "Bête",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "bete"
+            }
+          }
+        ]
+      },
+      {
+        "min": 34,
+        "max": 41,
+        "id": "tirage-baton-mort",
+        "label": "Mort",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "mort"
+            }
+          }
+        ]
+      },
+      {
+        "min": 42,
+        "max": 49,
+        "id": "tirage-baton-feu",
+        "label": "Feu",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "feu"
+            }
+          }
+        ]
+      },
+      {
+        "min": 50,
+        "max": 57,
+        "id": "tirage-baton-cieux",
+        "label": "Cieux",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "cieux"
+            }
+          }
+        ]
+      },
+      {
+        "min": 58,
+        "max": 65,
+        "id": "tirage-baton-metal",
+        "label": "Métal",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "metal"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 73,
+        "id": "tirage-baton-vie",
+        "label": "Vie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "vie"
+            }
+          }
+        ]
+      },
+      {
+        "min": 74,
+        "max": 81,
+        "id": "tirage-baton-lumiere",
+        "label": "Lumière",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "lumiere"
+            }
+          }
+        ]
+      },
+      {
+        "min": 82,
+        "max": 89,
+        "id": "tirage-baton-ombres",
+        "label": "Ombres",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "ombres"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 90,
+        "id": "tirage-baton-magie-naturelle",
+        "label": "Magie naturelle",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "magie-naturelle"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 93,
+        "id": "tirage-baton-sorcellerie",
+        "label": "Sorcellerie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "sorcellerie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 94,
+        "max": 96,
+        "id": "tirage-baton-demonologie",
+        "label": "Démonologie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "demonologie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 97,
+        "max": 99,
+        "id": "tirage-baton-necromancie",
+        "label": "Nécromancie",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "necromancie"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "id": "tirage-baton-dhar",
+        "label": "Chaos",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "baton-enchante",
+              "spec": "dhar"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            },
+            "mod": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "baguettes-magiques",
     "type": "tables",
     "kind": "tiree",

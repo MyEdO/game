@@ -46,3 +46,22 @@ describe('le Sort d’un parchemin trouvé', () => {
     expect([tirer([10, 20, 1]), tirer([10, 90, 0]), tirer([90, 20, 0])]).toEqual([['ni-5-bis'], ['ni-3'], ['autre-domaine']]);
   });
 });
+
+describe('l’objet que donne une rangée est celui que la suite de ses ops qualifie (ADE II 04 l.436)', () => {
+  const CHAINE = catalogueAvec({
+    'trappings.json': [{ id: 'baton-de-test', type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Bâton', categorie: 'trapping', subType: null, qualities: [], source: SOURCE } as never],
+    'qualities.json': [{ id: 'marque', type: 'qualities', label: 'Marque', polarite: 'defaut', subType: 'objet', source: SOURCE } as never],
+    'tables.json': [{ id: 'marques', type: 'tables', kind: 'tiree', label: 'Marques', die: { n: 1, sides: 100 }, source: SOURCE, entries: [
+      { min: 1, max: 40, ops: [] }, { min: 41, max: 140, ops: [{ op: 'poserDesQualites', qualites: [{ id: 'marque' }] }] },
+    ] } as never],
+  });
+  it('la Malédiction tirée à +40 frappe l’objet neuf, pas celui que le héros portait', () => {
+    const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+    let n = 0;
+    const ctx = { idNeuf: () => `it-${(n += 1)}`, rng: { int: () => 1, next: () => 0 } as never, auteurId: null, resolveTrapping: undefined, catalogue: CHAINE } as never;
+    const donner = { op: 'giveTrapping', objet: { id: 'baton-de-test' } };
+    applyOps(c, [donner] as never, ctx);
+    applyOps(c, [donner, { op: 'rollTable', table: { id: 'marques' }, mod: 40 }] as never, ctx);
+    expect(c.items!.map((i) => i.qualities.map((q) => q.id))).toEqual([[], ['marque']]);
+  });
+});

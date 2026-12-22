@@ -787,7 +787,8 @@ export interface OpsCtx {
    *  user 2026-07-18 — « les GameOps sont rattachés à quelque chose »). `sourceSpellId` reste le canal
    *  SPÉCIFIQUE des sorts (anti-spam de buff côté IA) : les deux cohabitent, aucun n'est redondant. */
   source?: EffectSource;
-  /** L'uid de l'objet en jeu, parmi les objets de la cible, sur lequel `poserDesQualites` pose. ADE II 04 l.150-183 */
+  /** L'uid de l'objet en jeu, parmi les objets de la cible, sur lequel `poserDesQualites` pose ; dans une même liste
+   *  d'ops, celui que `giveTrapping` vient de donner. ADE II 04 l.150-183, l.434-438 */
   objet?: string;
   /** id STABLE de l'effet en cours (langue-indépendant) — marqué sur TOUT `ActiveEffect` posé par cet
    *  `applyOps` (`ActiveEffect.effectId`), même mécanisme que `sourceSpell`/`sourceSpellId` ci-dessus.
@@ -1561,7 +1562,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   //  Le marquage des Blessures au total (`blessuresAuTotal`, #3060) y descend : la liste qui porte
   //  l'`attrMod` couvre ses descentes.
   const blessuresAuTotal = ctx.blessuresAuTotal ?? (ops.some((o) => o.op === 'attrMod' && o.attr === 'wounds' && o.auTotal) ? true : undefined);
-  const imbrique = (extra?: Partial<OpsCtx>): OpsCtx => ({ ...ctx, blessuresAuTotal, ...extra, catalogue: cat, des: undefined });
+  let objetEnJeu = ctx.objet;
+  const imbrique = (extra?: Partial<OpsCtx>): OpsCtx => ({ ...ctx, blessuresAuTotal, objet: objetEnJeu, ...extra, catalogue: cat, des: undefined });
   // LE DÉ D'UNE OP (#1508), seul point de consommation du canal : la valeur POSÉE par la porte pour le
   // champ DÉCLARÉ (`DES_DUNE_OP`), à défaut le tirage — au même point du rng qu'avant le canal. Le
   // `case` ne connaît ni la clé ni sa graphie : il nomme son CHAMP, comme la déclaration.
@@ -1947,9 +1949,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'poserDesQualites': {
-        const objet = garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? o.op, 'objet en jeu');
+        const objet = garanti(target.items?.find((it) => it.uid === objetEnJeu), objetEnJeu ?? o.op, 'objet en jeu');
         const options = o.auChoix ? qualitesAuChoix(o.auChoix, objet, cat) : [];
-        if (options.length && ctx.onChoixDeQualite?.(target, o, options, ctx)) break;
+        if (options.length && ctx.onChoixDeQualite?.(target, o, options, { ...ctx, objet: objetEnJeu })) break;
         const lues = new Set(resolveQualities(objet, cat).map((r) => refKey(r.id, r.instance.arg)));
         const nommees = o.qualites ?? options.slice(0, 1).flatMap((id) => fabricationAtoutQuality(id, 1, cat));
         const tirees = o.cible ? tablesDuTirage(o).map((table) => ({ ...nommees[0], arg: tirerUneCible(table, rng, cat) })) : nommees;
@@ -2422,6 +2424,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             { ...o, trappingId: o.objet?.id, spec: o.sortTire ? tirerLeSort(o.sortTire, rng, cat) : o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
           );
           recevoirLObjet(target, objet, cat);
+          objetEnJeu = objet.uid;
           unites += unitesDeLObjet(objet);
         }
         const nom = dataLabel(giveTrappingLabel(o, ctx.resolveTrapping, cat));

@@ -2824,6 +2824,7 @@ export const fr = {
   'refus.choixAFaire.creancier': 'Choisissez le créancier qui prête le reste du coût.',
   'refus.choixAFaire.sourceARelever': 'Choisissez la Source de revenu dont ce niveau relève le Statut.',
   'refus.choixAFaire.depot': 'Choisissez le dépôt : investir, planquer ou Mécénat.',
+  'refus.choixAFaire.sort': 'Choisissez le Sort que portera l’ouvrage.',
   'refus.choixAFaire.talent': 'Choisissez un Talent hors carrière.',
   'refus.choixAFaire.entrainement': 'Choisissez une Compétence ou une Caractéristique hors carrière.',
   'refus.choixAFaire.animal': 'Choisissez un animal à dresser.',
