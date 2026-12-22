@@ -814,10 +814,8 @@ function niModsDesObjets(c: Combatant, spell: SpellLike, cat: Catalogue): Castin
     const sort = spell.id === undefined ? undefined : entreeDe('spells', spell.id, cat);
     if (sort?.family !== 'arcane') return [];
     const admis = arcaneDomainsOf(sort, cat);
-    const sert = admis
-      ? it.spec !== undefined && admis.includes(it.spec)
-      : coeurDeLaPartie(cat) !== '5e' || casterTalents(c, cat).some((t) => t.kind === 'arcane' && t.spec !== undefined && t.spec === it.spec);
-    return sert ? fiche.niMods : [];
+    const pratique = coeurDeLaPartie(cat) !== '5e' || casterTalents(c, cat).some((t) => t.kind === 'arcane' && t.spec !== undefined && t.spec === it.spec);
+    return pratique && (!admis || (it.spec !== undefined && admis.includes(it.spec))) ? fiche.niMods : [];
   });
 }
 
