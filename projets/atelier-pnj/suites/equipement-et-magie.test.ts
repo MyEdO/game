@@ -91,7 +91,7 @@ describe('Bourse', () => {
     saisir(racine, 'bourse', 'gold', '1');
     expect(racine.querySelector('.atelier-corps .fiche [data-section="bourse"]')).toBeNull();
     cocher(racine, 'bourseDansLEncadre', true);
-    expect([...racine.querySelectorAll('.atelier-corps .fiche [data-section="bourse"] .piece')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['piece or:1']);
+    expect([...racine.querySelectorAll('.atelier-corps .fiche [data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['monnaie or:1']);
     presser(racine, 'mode', 'carriere');
     presser(racine, 'onglet', 'equipement');
     cocher(racine, 'bourseDansLEncadre', false);

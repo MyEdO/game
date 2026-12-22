@@ -76,7 +76,7 @@ describe('mode statbloc', () => {
     const source = ficheDuNoyau(personnageDuProfil(id, 'pnj-0')).source!.libelle;
     /** La fiche montrée par `racine`, sans son nom ni la ligne qui cite la source du profil. */
     const montree = (racine: HTMLElement): string => {
-      const fiche = racine.querySelector('.atelier-corps .fiche')!.cloneNode(true) as Element;
+      const fiche = racine.querySelector('.atelier-corps .fiche-de-pnj')!.cloneNode(true) as Element;
       fiche.querySelector('[data-primitive="nom"]')!.remove();
       for (const x of [...fiche.children]) if (x.textContent!.includes(source)) x.remove();
       return fiche.textContent!;

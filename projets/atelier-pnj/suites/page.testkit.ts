@@ -191,8 +191,8 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   expect([...fiche.querySelectorAll('.profil td')].map((td) => td.textContent))
     .toEqual([f.mouvement, ...f.caracteristiques.map((x) => x.valeur), f.blessures[1]].map(String));
   if (fiche.querySelector('[data-section="bourse"]')) {
-    expect([...fiche.querySelectorAll('[data-section="bourse"] .piece')].map((p) => `${p.className}:${p.textContent}`))
-      .toEqual(([['or', f.bourse.gold], ['argent', f.bourse.silver], ['cuivre', f.bourse.brass]] as const).filter(([, n]) => n > 0).map(([s, n]) => `piece ${s}:${n}`).concat(f.bourse.gold + f.bourse.silver + f.bourse.brass ? [] : ['piece cuivre:0']));
+    expect([...fiche.querySelectorAll('[data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`))
+      .toEqual(([['or', f.bourse.gold], ['argent', f.bourse.silver], ['cuivre', f.bourse.brass]] as const).filter(([, n]) => n > 0).map(([s, n]) => `monnaie ${s}:${n}`).concat(f.bourse.gold + f.bourse.silver + f.bourse.brass ? [] : ['monnaie cuivre:0']));
   }
   const sections = attendu(f, ent);
   const groupees = { sorts: f.sorts, prieres: f.prieres };

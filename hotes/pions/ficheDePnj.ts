@@ -1,8 +1,10 @@
 /** L'encadré d'un PNJ dans une page et à l'impression. MyEdO/game#5236 */
-import { encadreImprime } from '../kit/encadreImprime';
+import { encadreImprime, PAPIER } from '../kit/encadreImprime';
 import { renvoi } from '../kit/compendium';
+import { monnaie } from '../kit/figures';
 import { apercuDe, esc } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
+import { tableauDeSaisie } from '../kit/saisies';
 import { etiquette, ligne, nom, rubrique, sousTitre } from '../kit/textes';
 import { t } from '../../src/i18n';
 import {
@@ -23,14 +25,11 @@ function terme(libelle: string, r: Renvoi | null | undefined, c: Complements): s
   return renvoi(esc(libelle), { attrs: `tabindex="0" role="button" data-renvoi="${esc(`${r.categorie}:${r.id}`)}"${apercu}` });
 }
 
-/** Une pièce colorée de la sorte `sorte`, qui porte `texte`. MyEdO/game#5816 */
-export const piece = (sorte: (typeof SORTES_DE_PIECES)[number][0], texte: string | number): string => `<span class="piece ${sorte}">${texte}</span>`;
-
-/** Les pièces d'une somme `m` : or, argent, cuivre, chacune colorée, la nulle tue, tout à zéro au sou de cuivre. */
+/** Les pièces d'une somme `m` : or, argent, cuivre, la nulle tue, tout à zéro au sou de cuivre. */
 function pieces(m: Partial<Fiche['bourse']>): string {
   const sortes = SORTES_DE_PIECES.map(([sorte, cle]) => [sorte, m[cle] ?? 0] as const);
   const montrees = sortes.filter(([, n]) => n > 0);
-  return `<span class="pieces">${(montrees.length ? montrees : [sortes[2]]).map(([sorte, n]) => piece(sorte, n)).join('')}</span>`;
+  return `<span class="monnaies">${(montrees.length ? montrees : [sortes[2]]).map(([sorte, n]) => monnaie(sorte, n)).join('')}</span>`;
 }
 
 /** Les mêmes données pour Word et pour le papier. */
@@ -50,7 +49,10 @@ function lignesDe(liste: readonly Entree[], c: Complements, d: Descriptions): st
   }).join('');
 }
 
-/** La fiche `f` en HTML du kit : son nom, le sous-titre, l'apparence et la description de l'habillage `h`,
+/** Le papier de l'encadré, aux teintes de l'imprimé, que lit `ficheDePnj.css`. */
+const TEINTES = `--encre:${PAPIER.encre};--papier:${PAPIER.fond};--bord:${PAPIER.bord};--filet-fiche:${PAPIER.filet};--bandeau-fiche:${PAPIER.bandeau}`;
+
+/** La fiche `f` en HTML, sur son papier : son nom, le sous-titre, l'apparence et la description de l'habillage `h`,
  *  son profil, sa bourse si `h.bourse`, chaque section non vide, ses notes, la source de son profil ; `c` : ce qu'elle
  *  lit hors de la fiche du noyau. */
 export function ficheEnHtml(f: Fiche, h: Habillage = {}, c: Complements = SANS_COMPLEMENT): string {
@@ -63,12 +65,12 @@ export function ficheEnHtml(f: Fiche, h: Habillage = {}, c: Complements = SANS_C
   const tete = `${h.apparence ? `<p class="apparence" data-section="apparence">${esc(h.apparence)}</p>` : ''}${h.description ? `<p class="description" data-section="description"><i>${esc(h.description)}</i></p>` : ''}`;
   const notes = h.notes ? `<div class="notes" data-section="notes">${rubrique({ texte: 'Notes' })}<p>${esc(h.notes)}</p></div>` : '';
   const valeur = c.valeur === undefined ? '' : `<div data-section="valeur">${ligne({ libelle: 'Valeur', valeur: String(Math.round(c.valeur)), format: 'nombre' })}</div>`;
-  return `${nom({ texte: esc(f.nom) })}${h.sousTitre ? sousTitre({ texte: esc(h.sousTitre) }) : ''}${tete}${profil}${valeur}${bourse}${corps}${notes}${source}`;
+  return `<div class="fiche-de-pnj" style="${TEINTES}">${nom({ texte: esc(f.nom) })}${h.sousTitre ? sousTitre({ texte: esc(h.sousTitre) }) : ''}${tete}${profil}${valeur}${bourse}${corps}${notes}${source}</div>`;
 }
 
 type Profil = readonly [string, string | number][];
 const tableauDuProfil = (cols: Profil) =>
-  `<table class="profil"><tr>${cols.map(([a]) => `<th>${esc(a)}</th>`).join('')}</tr><tr>${cols.map(([, v]) => `<td>${esc(v)}</td>`).join('')}</tr></table>`;
+  tableauDeSaisie({ centre: true, classe: 'profil', tetes: cols.map(([a]) => ({ texte: esc(a) })), rangs: [{ cellules: cols.map(([, v]) => esc(v)) }] });
 
 export type FaitDuCatalogue = [string, string | Parameters<typeof pieces>[0]];
 export type SectionsDuCatalogue = readonly ({ titre: string; texte: string } | { titre: string; lignes: [string, string][] })[];

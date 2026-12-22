@@ -73,10 +73,6 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .tirage-c{flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
 .tirage-c>.l{flex:1}
 .tirage-c .plaque{flex:none;width:250px}
-/* la plaque d'un tirage : son libellé trop long passe à la ligne, la plaque à sa hauteur ; celle des tirées prend la
-   largeur de son libellé tant que leurs pastilles la lui laissent */
-:is(.tirage-c,.tirees)>.plaque{display:flex;height:auto}
-:is(.tirage-c,.tirees)>.plaque>div{flex:1;height:auto;white-space:normal;text-align:center}
 .panneau-de-pieces .tirage{display:flex;gap:18px;align-items:center}
 .panneau-de-pieces .tirage>.des-tires{flex:0 1 auto;flex-wrap:wrap;min-width:0}
 .panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:50%}
