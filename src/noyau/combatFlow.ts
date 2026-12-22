@@ -343,10 +343,9 @@ import {
   focusDRExpectation,
   niRestantAFocaliser,
   castLandProbability,
-  malevolentInfluenceSeverity,
   malepierreItemOf,
   consumeMalepierre,
-  sorceryMandatoryMiscast,
+  tiragesDImparfaite,
   castOvercastBudget,
   castingNumberOf,
   focalisationAboutie,
@@ -420,7 +419,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { critTableSchema } from '../data/schemas/defs/criticals';
 import { critiqueDie, critiqueDoc, type JeuDeCritique } from '../data/schemas/catalogue/criticals';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { auDomaineDuLancement, canCastFromGrimoire, GRIMOIRE_NI_MODS } from '../engine/grimoire';
+import { auDomaineDuLancement, canCastFromGrimoire, GRIMOIRE_NI_MODS, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
 import {
@@ -646,6 +645,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import {
+  coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
   entreeOfferteDe,
@@ -4478,20 +4478,19 @@ export function checkFocusInterruption(get: Get, set: SetFn, target: Combatant):
 
 /**
  * Conséquence PROCÉDURALE du Test `interruption-de-focalisation` RATÉ (op `interruptFocus`, hook `focusInterrupt`) :
- * le focaliseur perd tous les DR accumulés sur son Sort focalisé (couverts par son composant — LDB 46 l.111) et
- * subit une Incantation Imparfaite Mineure (LDB 46 l.144). L'Imparfaite garde son rendu propre (étape de cascade
+ * le focaliseur perd sa réserve et le composant qu'elle porte, et subit une Incantation Imparfaite Mineure
+ * (`optionsDuContrecoup`). LDB 46 l.111, l.144 ; LDB 49 l.5. L'Imparfaite garde son rendu propre (étape de cascade
  * `miscast` pour un héros / lignes pour un ennemi) : le Test est l'étape influençable visible,
  * l'Imparfaite est sa conséquence en aval. Les lignes partent dans la file
  * différée (`pendingLogQueue`), drainée par l'appelant qui réécrit `battle.log`.
  */
 export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant): void {
-  if (!focuser.focus || focuser.focus.dr <= 0) return; // garde (le composant/DR a pu changer entre Test et conséquence)
-  const focusedSpellId = focuser.focus.spell;
-  const sort = resolveSpell(focusedSpellId, get().catalogue);
-  const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: focusedSpellId }, issue: { id: 'perdue', dr: focuser.focus.dr } }];
+  if (!focuser.focus || focuser.focus.dr <= 0) return; // garde (la réserve a pu changer entre Test et conséquence)
+  const { spell, dr, composant } = focuser.focus;
+  const sort = garanti(resolveSpell(spell, get().catalogue), spell, 'Sort focalisé');
+  const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: spell }, issue: { id: 'perdue', dr } }];
   focuser.focus = undefined;
-  const compUsed = useSpellComponent(focuser, focusedSpellId, lines, get().catalogue); // un composant couvre aussi la Focalisation (incantation en cours)
-  lines.push(...applyMiscast(get, set, focuser, 'mineure', { componentDowngrade: compUsed, domainId: sort?.domainId?.id }));
+  lines.push(...applyMiscast(get, set, focuser, 'mineure', optionsDuContrecoup(sort, !!composant, get().catalogue)));
   enfilerAuJournal(get, set, lines, focuser.id);
 }
 
@@ -6273,16 +6272,23 @@ export function resumeManeuverDefense(get: Get, set: SetFn, resume: { attackerId
 
 
 /**
- * Composant d'incantation, appelé UNE fois au point d'incantation d'un Sort : le composant que porte le lanceur
- * pour CE Sort (`composantLie`) est consumé (`retirerLesUnites`, son fait dit dans `lines` sous le Sort), et `true`
- * est renvoyé → toute Imparfaite de ce lancement sera dégradée (`componentDowngrade` à `applyMiscast`). Sans composant
- * lié, `false`, rien ne bouge. LDB 46 l.107-113
+ * Composant d'incantation, appelé au Round de Focalisation ou au point d'incantation d'un Sort que la réserve du
+ * lanceur ne couvre pas déjà (`focus.composant`) : le composant que porte le lanceur pour CE Sort (`composantLie`) est
+ * consumé (`retirerLesUnites`, son fait dit dans `lines` sous le Sort), et `true` est renvoyé. Sans composant lié, `false`,
+ * rien ne bouge. LDB 46 l.107-113
  */
 export function useSpellComponent(caster: Combatant, spellId: string, lines: EntreeDuJournal[], cat: Catalogue): boolean {
   const composant = composantLie(caster, spellId);
   if (!composant) return false;
   retirerLesUnites(caster, { [composant.uid]: 1 }, lines, { entite: { kind: 'sort', id: spellId } }, cat);
   return true;
+}
+
+/** Les options d'`applyMiscast` d'un contrecoup du Sort `spell`, son composant utilisé (`composant`) ou non.
+ *  LDB 46 l.111 ; LDB 49 l.5 */
+function optionsDuContrecoup(spell: SpellData, composant: boolean, cat: Catalogue) {
+  const sorcellerie = regle('magie-sorcellerie', cat) === true && isSorceryDomain(spell, cat);
+  return { componentDowngrade: composant && !sorcellerie, sorceryCorruption: sorcellerie, domainId: spell.domainId?.id };
 }
 
 /** Le lanceur à capacité `castingHunger` qui lance un Sort à composant sans en consumer un, et sans Vivres sur
@@ -6631,8 +6637,9 @@ export function renoncerALIncantation(get: Get, set: SetFn): void {
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), verrou de Péché du
- *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148). */
-function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): RaisonDuRefus | null {
+ *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), mains prises pour lire au grimoire (`refusDeLireAuGrimoire`,
+ *  LDB 47 l.21), en combat celles du set actif comprises (`enCombat`). */
+function refusDIncanter(caster: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue): RaisonDuRefus | null {
   const priere = castInfoIsPrayer(spell);
   const imposee = priere ? null : refusPriereImposee(caster);
   if (imposee) return imposee;
@@ -6642,15 +6649,13 @@ function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): Ra
   if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };
   const sinLock = prayerSinLock(caster, spell, cat);
   if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.family, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
-  return null;
+  return refusDeLireAuGrimoire(caster, spell, enCombat, cat);
 }
 
-/** Refus de lancer `spell` de `lanceur` sur `cible` : `refusDIncanter`, puis la lecture au grimoire (`canCastFromGrimoire`,
- *  LDB 47 l.21), puis la cible hors d'atteinte (`castTargetBlock`) — ou `null`. Verdict UNIQUE de `castSpell` et de l'incantation hors combat (`refusDIncantation`, `combatSlice.ts`). */
-export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData, fromGrimoire: boolean): RaisonDuRefus | null {
+/** Refus de lancer `spell` de `lanceur` sur `cible` : `refusDIncanter`, puis la cible hors d'atteinte (`castTargetBlock`) — ou `null`. Verdict UNIQUE de `castSpell` et de l'incantation hors combat (`refusDIncantation`, `combatSlice.ts`). */
+export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  return refusDIncanter(lanceur, spell, cat)
-    ?? (fromGrimoire && !canCastFromGrimoire(lanceur, spell, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: spell.id } } : null)
+  return refusDIncanter(lanceur, spell, !!s.battle, cat)
     ?? castTargetBlock(() => s, lanceur, spell, cible)?.refus
     ?? null;
 }
@@ -6662,14 +6667,13 @@ export function castSpell(
   caster: Combatant,
   target: Combatant,
   spellId: string,
-  fromGrimoire = false,
 ) {
   const spell = resolveSpell(spellId, get().catalogue);
   if (!spell) {
     castRefused(get, set, caster, { motif: 'sortAbsent', id: spellId });
     return;
   }
-  const refus = refusDuLancer(get(), caster, target, spell, fromGrimoire);
+  const refus = refusDuLancer(get(), caster, target, spell);
   if (refus) {
     castRefused(get, set, caster, refus);
     return;
@@ -6677,7 +6681,7 @@ export function castSpell(
   set({
     pendingCast: {
       casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(spell),
-      result: null, ...(fromGrimoire ? { grimoire: true } : {}),
+      result: null, ...(canCastFromGrimoire(caster, spell, get().catalogue) ? { grimoire: true } : {}),
     },
   });
   openCastCascade(get, set, caster); // « Une situation = une modale » : hôte la situation d'incantation dans la cascade
@@ -6755,13 +6759,14 @@ function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Co
 }
 
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
- *  même Domaine non hostiles (`soutenuPartners`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042.
- *  LDB 12 l.187-198 ; LDB 46 l.162 */
+ *  même Domaine non hostiles (`soutenuPartners`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042 ;
+ *  un membre que ses statuts empêchent de se défendre par Langue (Magick) (`cannotDefend`) ne le jette pas.
+ *  LDB 12 l.187-198 ; LDB 46 l.162 ; LDB 16 l.125 */
 function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RefusDuCanal } {
   const porte = candidatsDuTest({
     membres,
     eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
-    tenter: tenteLeContreSort(cat),
+    tenter: (c) => tenteLeContreSort(cat)(c) && !cannotDefend(c, cat, incantationArcane().skill),
     dansLaValeur: lignesDuContreSort(cat),
   }, voieDuContreSort(cat), { difficulty: DIFFICULTE_DU_CONTRE_SORT }, cat);
   if (!porte) return { refus: { motif: 'sansJeteur' } };
@@ -6916,7 +6921,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   const spell = resolveSpell(label, get().catalogue);
   if (!spell || ancreDeLaZdE(spell) === 'target') return false;
   if (!formeDeLaZdE(spell, caster, SANS_PALIER, sceneMetresPerTile(get().scene), get().catalogue)) return false;
-  const refus = refusDIncanter(caster, spell, get().catalogue);
+  const refus = refusDIncanter(caster, spell, !!get().battle, get().catalogue);
   if (refus) {
     castRefused(get, set, caster, refus);
     return true; // c'était bien une zone — l'entrée est consommée (refus signalé)
@@ -6924,7 +6929,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   set({
     pendingCast: {
       casterId: caster.id, targetId: caster.id, spellId: spell.id, missile: toucheParLIncantation(spell),
-      result: null,
+      result: null, ...(canCastFromGrimoire(caster, spell, get().catalogue) ? { grimoire: true } : {}),
       zone: { center: null },
     },
   });
@@ -7351,7 +7356,7 @@ function choixDuLanceur<S extends Pick<SortJoue, 'effects'>>(spell: S, choix: Pi
 }
 
 /** Sort effectif d'un pendingCast : sous les choix du lanceur (`choixDuLanceur`), NI DOUBLÉ pour une lecture au grimoire
- *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`). */
+ *  (LDB 47 l.21), QUADRUPLÉ pour un Rituel (`VDM 12 l.647`, `VDM 02 l.369`), NI réduit compris (`VDM 02 l.398`). */
 export function effectiveSpellOf(
   pc: { spellId: string; grimoire?: boolean } & Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'>, cat: Catalogue = catalogueDuProcessus(),
 ): SpellData | undefined {
@@ -7360,7 +7365,9 @@ export function effectiveSpellOf(
   const spell = choixDuLanceur(lu, pc);
   if (!pc.grimoire || spell.cn == null) return spell;
   const subject = { id: spell.id, domainId: spell.domainId?.id, kind: spell.isRitual ? ('rituel' as const) : ('sort' as const) };
-  return { ...spell, cn: effectiveCastingNumber(spell.cn, subject, GRIMOIRE_NI_MODS) };
+  const auGrimoire = (cn: number): number => effectiveCastingNumber(cn, subject, GRIMOIRE_NI_MODS);
+  const reduit = spell.ritual?.reduced;
+  return { ...spell, cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
 }
 
 /** Contre-lanceurs ÉLIGIBLES à la Dissipation contre un Sort de `caster` visant `target` : LDB 46 l.156. Portée :
@@ -7931,6 +7938,7 @@ export function applyCast(
 ) {
   const battle = get().battle; // null = incantation HORS COMBAT (couture D) : même applyCast, sortie journal
   const reserveServie = reserveDeFocalisation(caster, spell, get().catalogue) > 0;
+  const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.111-113
   // La réserve servie est consommée au lancement, avant toute touche. LDB 46 l.132 ; VDM 02 l.133
   if (reserveServie) caster.focus = undefined;
   const affects = extras?.pose ? undefined : filtreHorsPoseDuSort(spell);
@@ -7988,7 +7996,7 @@ export function applyCast(
   const logLines: EntreeDuJournal[] = entree ? [entree] : [];
   if (res.cast && !ancre) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
   // LDB 46 l.111 ; LDB 46 l.113
-  const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines, get().catalogue);
+  const componentUsed = isSort && (composantEngage || useSpellComponent(caster, spell.id, logLines, get().catalogue));
   if (isSort) faimALIncantation(get, caster, spell, componentUsed, logLines);
   // Malepierre PORTÉE (`VDM 02 l.163-165`) : le doublement du DR (déjà figé sur `res.malepierreConsumed`,
   // `engine/magic.ts`) décrémente ICI la réserve — seul point d'ÉCRITURE (`consumeMalepierre`).
@@ -7999,35 +8007,21 @@ export function applyCast(
   // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
   // jamais un second chemin ad hoc.
   if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-  // Influences malfaisantes (LDB 46 l.89 ; `VDM 02 l.157-159` sous option) & Sorcellerie (LDB 49) —
-  // Sorts seulement, à résoudre APRÈS la résolution du Sort (bloc `applyExtraMiscast`). `nearCorruption`
-  // = source de Corruption à proximité (lieu ou créature) ; `sorcery` = Sort du Domaine de la
-  // Sorcellerie, règle optionnelle active.
-  const nearCorruption = isSort && castNearCorruption(get);
-  const sorcery = isSort && regle('magie-sorcellerie', get().catalogue) === true && isSorceryDomain(spell, get().catalogue);
-  // Sévérité DÉCIDÉE UNE fois (source unique du delta) : quand elle tombe, l'Imparfaite Mineure du
-  // fumble est SUBSUMÉE (`malevolentHandled`), sinon on l'appliquerait en double.
+  const optsDuSort = optionsDuContrecoup(spell, componentUsed, get().catalogue);
   const jetReussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(get().catalogue)).success;
   const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, get().catalogue);
-  const malevolent = malevolentInfluenceSeverity(res.roll, jetReussi, nearCorruption, res.isFumble, get().catalogue);
-  const malevolentHandled = malevolent !== null;
+  const absorbeeParLeTalent = critique ? sourceDeLaCapacite(caster, 'castNoMiscastOnDouble', get().catalogue) : undefined;
+  if (absorbeeParLeTalent) logLines.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: absorbeeParLeTalent }));
+  // LDB 46 l.28, l.85, l.132
+  const propre = isSort && ((critique && !absorbeeParLeTalent) || res.isFumble || echecApresFocalisation) ? 'mineure' : null;
+  const tirages = tiragesDImparfaite(
+    { propre, roll: res.roll, reussi: jetReussi, influence: isSort && castNearCorruption(get, caster), sorcellerie: isSort && optsDuSort.sorceryCorruption, composant: componentUsed }, get().catalogue,
+  );
   /** Contrecoup de CE lancement : les cibles de l'incantation reçoivent les `targetOps` de la ligne
    *  tirée (« vos cibles », LDB 40 l.64), sous la divinité de la Prière (`diviniteDeLaPriere`, #6733). */
   const divinite = diviniteDeLaPriere(caster, spell.id, get().catalogue);
   const contrecoup = (severity: MiscastSeverity, opts: Parameters<typeof applyMiscast>[4] = {}): EntreeDuJournal[] =>
     applyMiscast(get, set, caster, severity, { ...opts, targetIds: targets.map((t) => t.id), ...(divinite ? { divinite } : {}) });
-  /** Options du contrecoup d'un SORT (composant, Sorcellerie, Domaine). */
-  const optsDuSort = { componentDowngrade: componentUsed && !sorcery, sorceryCorruption: sorcery, domainId: spell.domainId?.id };
-  /** Imparfaite ADDITIONNELLE due aux Influences malfaisantes / à la Sorcellerie, appliquée UNE fois après le Sort. */
-  const applyExtraMiscast = (): void => {
-    if (malevolent) logLines.push(...contrecoup(malevolent, optsDuSort));
-    else if (sorceryMandatoryMiscast(sorcery, componentUsed) && !res.isFumble) logLines.push(...contrecoup('mineure', { sorceryCorruption: true, domainId: spell.domainId?.id }));
-  };
-  if (critique) {
-    const par = sourceDeLaCapacite(caster, 'castNoMiscastOnDouble', get().catalogue);
-    if (!par) logLines.push(...contrecoup('mineure', optsDuSort));
-    else logLines.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par }));
-  }
   // LDB 46 l.123-125
   const domaine = spell.domainId?.id;
   if (battle && isSort && domaine && res.cast) {
@@ -8098,10 +8092,6 @@ export function applyCast(
     // (sauvegarde, Déviation Critique), c'est SA reprise qui le jouera, sur des PB frais.
     if (rebond && toucheInitiale && initiale?.issue === 'appliquee') logLines.push(...jouerLeRebond(get, set, toucheInitiale));
     poserLaZone();
-    // LDB 46 l.85 ; LDB 46 l.132
-    if (res.isFumble && !malevolentHandled) logLines.push(...contrecoup('mineure', optsDuSort));
-    else if (echecApresFocalisation && !malevolentHandled) logLines.push(...contrecoup('mineure', optsDuSort));
-    applyExtraMiscast(); // Règle du 8 / Sorcellerie (LDB 46 l.89 / LDB 49)
   } else {
     if (res.cast) {
       // Effets structurés du sort (spec curée du registre, sinon repli regex sur la
@@ -8140,14 +8130,7 @@ export function applyCast(
         }
       }
       poserLaZone();
-    } else if (res.isFumble) {
-      // Prière → Colère des dieux ; Sort → Incantation Imparfaite Mineure (subsumée par la Règle du 8 sur « 88 »).
-      if (castInfoIsPrayer(spell)) logLines.push(...contrecoup('colere', { componentDowngrade: componentUsed }));
-      else if (!malevolentHandled) logLines.push(...contrecoup('mineure', optsDuSort));
-    } else if (echecApresFocalisation && !malevolentHandled) {
-      logLines.push(...contrecoup('mineure', optsDuSort));
     }
-    applyExtraMiscast(); // Règle du 8 / Sorcellerie (LDB 46 l.89 / LDB 49)
     // Sort de SOUTIEN (bénédiction/soin/buff) ou prière non-projectile : émet aussi l'event
     // d'incantation → halo/aura tinté à l'école.
     // Soutien : le lanceur se tourne vers la cible ; pas de réaction de la cible (ce n'est pas une frappe).
@@ -8157,6 +8140,9 @@ export function applyCast(
     }
     if (battle && ancre) bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: ancre.id, result: res, kind: 'spell', projectile: false, spell: spell.id, defense: 'aucune' });
   }
+
+  for (const severite of tirages) logLines.push(...contrecoup(severite, optsDuSort));
+  if (castInfoIsPrayer(spell) && res.isFumble) logLines.push(...contrecoup('colere')); // LDB 40 l.46
 
   // Attributs de Domaine (LDB 48 — L14) : riders post-lancement d'un Sort « issu du Domaine », celui où le lanceur
   // le lance (LRCC 23 l.105).
@@ -8565,16 +8551,17 @@ export function domainCastBonus(
   return cb.bonus * pions;
 }
 
-/** Le lanceur est-il « à proximité d'une Influence corruptrice » (LDB 46 l.89 / page 182) ? Data-driven :
+/** `lanceur` est-il « à proximité d'une Influence corruptrice » (LDB 46 l.89 / page 182) ? Data-driven :
  *  soit le lieu est marqué corrompu (flag de scène/campagne `corruption`, posé par un Effet setFlag de
  *  l'éditeur — décision D1), soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
  *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
  *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
- *  id). Consommé par la Règle du 8 (`applyCast`). */
-export function castNearCorruption(get: Get): boolean {
+ *  id). Trait du lanceur lui-même : VDM 02 l.159 ; CRB 070 l.129. Consommé par `tiragesDImparfaite`. */
+export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   if (get().flags['corruption']) return true;
-  const battle = get().battle;
-  if (battle && worstCorruptionExposure(battle.combatants, get().catalogue)) return true;
+  const { battle, catalogue: cat } = get();
+  const horsDeCause = regle('magie-vdm-incantation', cat) === true || coeurDeLaPartie(cat) === '5e';
+  if (battle && worstCorruptionExposure(horsDeCause ? battle.combatants.filter((c) => c.id !== lanceur.id) : battle.combatants, cat)) return true;
   const combatants = battle ? battle.combatants : get().party;
   return combatants.some((c) => !!malepierreItemOf(c));
 }
@@ -10509,18 +10496,17 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   }, cat);
 }
 
-/** Le Critique et la Maladresse du Round de Focalisation jeté `step`, aucun sur un jet forcé. LDB 46 l.136, l.140 ; LDB 17 l.68 */
+/** Le Critique et la Maladresse du Round de Focalisation jeté `step`, dé choisi compris. LDB 46 l.136, l.140 ; LDB 17 l.68 */
 function critiqueDeLaFocalisation(s: Jeu, step: CascadeStep & { result: CascadeRoll }, cat: Catalogue): Pick<FocusResult, 'isCritical' | 'isFumble'> {
-  if (step.forcee) return { isCritical: false, isFumble: false };
   const spell = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
   const { roll, success } = step.result;
   return critiqueEtMaladresseDeFocalisation({ roll, success, isDouble: isDoubleRoll(roll) }, spell, seaMagicContext(s).atSea, cat);
 }
 
 /** Applique le Round de Focalisation jeté `step` : son DR (`drDuJetDeFocalisation`), cumulé à la réserve du lanceur
- *  (`progresDeFocalisation`), la malepierre consumée et son influence, le contrecoup d'une Focalisation critique ou d'une
- *  Maladresse, aucun sur un jet forcé, et l'Action du lanceur (`payerLesActions`). LDB 46 l.107-113, l.128-140, l.173 ;
- *  VDM 02 l.139, l.145-149, l.163-165 ; MDG 02 l.186 ; LDB 17 l.68 */
+ *  (`progresDeFocalisation`), la malepierre et le composant consumés, celui-ci porté par la réserve,
+ *  les tirages d'Imparfaite (`tiragesDImparfaite`), et l'Action du lanceur (`payerLesActions`). LDB 46 l.89, l.107-113, l.128-140, l.173 ; LDB 49 l.5 ; LDB 12 l.174 ;
+ *  CRB 076 l.113 ; VDM 02 l.139, l.145-149, l.157-165 ; MDG 02 l.186 ; LDB 17 l.68 */
 function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const caster = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
@@ -10531,26 +10517,31 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   const { dr, malepierreConsumed } = drDuJetDeFocalisation(caster, spell, { success, sl }, atSea, cat);
   const { isCritical, isFumble } = critiqueDeLaFocalisation(get(), step, cat);
   const res: FocusResult = { dr, success, isCritical, isFumble, roll, target: step.result.target, sl };
-  caster.focus = { spell: spell.id, dr: progresDeFocalisation(spell, res, caster, ni, cat).total };
+  const { total, echoue } = progresDeFocalisation(spell, res, caster, ni, cat);
+  const avant = caster.focus;
+  const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
+  const composant = (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat); // LDB 46 l.109-113
+  caster.focus = echoue ? undefined : { spell: spell.id, dr: isCritical ? focusCriticalDR(caster, total, ni, cat) : total, ...(composant ? { composant } : {}) };
   const malepierreItem = malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, malepierreConsumed, cat);
   if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-  const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
-  const compUsed = (isCritical || isFumble) && useSpellComponent(caster, spell.id, lignes, cat);
+  let propre = isFumble ? tableDeMaladresseDeFocalisation(cat) : null;
   if (isCritical) {
-    caster.focus = { spell: spell.id, dr: focusCriticalDR(caster, caster.focus.dr, ni, cat) };
     const seaMajeure = domainSeaFocusCritMiscastMajeure(spell, atSea, cat);
     const par = sourceDeLaCapacite(caster, 'focusNoMiscastOnDouble', cat);
-    if (par) {
-      if (seaMajeure) lignes.push(...applyMiscast(get, set, caster, 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
-      else lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par }));
-    } else lignes.push(...applyMiscast(get, set, caster, seaMajeure ? 'majeure' : 'mineure', { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+    if (par) propre = seaMajeure ? 'mineure' : null; // MDG 02 l.186
+    else propre = seaMajeure ? 'majeure' : 'mineure';
+    if (!propre && par) lignes.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par }));
   }
-  // LDB 46 l.130, l.136
-  if (caster.focus.dr >= ni) caster.focus = { ...caster.focus, roundsLeft: roundsDeReserveAboutie() };
-  lignes.push({ sorte: 'etendu', test: 'focalisation', porteur: nomDe(caster), objet: dataLabel(spell.label), cumul: caster.focus.dr, cible: ni });
-  // LDB 46 l.140 ; VDM 02 l.149
-  if (isFumble) lignes.push(...applyMiscast(get, set, caster, tableDeMaladresseDeFocalisation(cat), { componentDowngrade: compUsed, domainId: spell.domainId?.id }));
+  if (caster.focus) {
+    // LDB 46 l.130, l.136
+    if (caster.focus.dr >= ni) caster.focus = { ...caster.focus, roundsLeft: roundsDeReserveAboutie() };
+    lignes.push({ sorte: 'etendu', test: 'focalisation', porteur: nomDe(caster), objet: dataLabel(spell.label), cumul: caster.focus.dr, cible: ni });
+  } else if (avant?.dr) lignes.push({ sorte: 'focalisation', lanceur: nomDe(caster), sort: { id: avant.spell }, issue: { id: 'perdue', dr: avant.dr } });
+  const contrecoup = optionsDuContrecoup(spell, composant, cat);
+  for (const severite of tiragesDImparfaite({ propre, roll, reussi: success, influence: castNearCorruption(get, caster), sorcellerie: contrecoup.sorceryCorruption, composant }, cat)) {
+    lignes.push(...applyMiscast(get, set, caster, severite, contrecoup));
+  }
   const enCombat = get().battle;
   if (enCombat) set({ battle: { ...enCombat, reserveTenue: true } }); // VDM 02 l.139
   return [...lignes, ...payerLesActions(get, set, [caster.id, ...participantsDuJet(step)], step.meta?.source)];

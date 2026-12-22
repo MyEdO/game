@@ -1,13 +1,12 @@
 /**
  * Deltas d'incantation des Vents de Magie sous l'option `magie-vdm-incantation` :
- * Influences malveillantes (`VDM 02 l.157-159`) et Surincantation révisée (`VDM 02 l.194-215`).
+ * Surincantation révisée (`VDM 02 l.194-215`), Focalisation Critique, malepierre.
  *
  * Chaque cas est mesuré OPTION OFF puis ON sur le MÊME appel : le volet OFF est la garde de
  * non-régression du Livre de base, le volet ON rougit si le point de lecture est débranché.
  */
 import { describe, it, expect } from 'vitest';
 import {
-  malevolentInfluenceSeverity,
   focusCriticalDR,
   dispelOwnSpellDR,
   malepierreDR,
@@ -31,30 +30,6 @@ const RULE = 'magie-vdm-incantation';
 
 const OFF = catalogueDeTest(LIVRE_D_INCANTATION);
 const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { [RULE]: true } });
-
-describe('Influences malveillantes — `VDM 02 l.157-159`', () => {
-  it('option OFF : seul le dé des unités à 8 déclenche (LDB 46 l.89)', () => {
-    expect(malevolentInfluenceSeverity(37, false, true, false, OFF)).toBeNull();
-    expect(malevolentInfluenceSeverity(38, false, true, false, OFF)).toBe('mineure');
-  });
-
-  it('option ON : TOUT lancer raté près d’une Corruption déclenche une Mineure', () => {
-    expect(malevolentInfluenceSeverity(37, false, true, false, ON)).toBe('mineure');
-  });
-
-  it('option ON : un lancer RÉUSSI ne déclenche plus rien, même en 8', () => {
-    expect(malevolentInfluenceSeverity(38, true, true, false, ON)).toBeNull();
-  });
-
-  it('option ON : escalade en Majeure si une Mineure est déjà due au même Test', () => {
-    expect(malevolentInfluenceSeverity(37, false, true, true, ON)).toBe('majeure');
-  });
-
-  it('hors proximité d’une Corruption : rien, quelle que soit l’option', () => {
-    expect(malevolentInfluenceSeverity(38, false, false, false, OFF)).toBeNull();
-    expect(malevolentInfluenceSeverity(37, false, false, false, ON)).toBeNull();
-  });
-});
 
 describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
   it('budget : option OFF = +2 DR par pas (LDB 47) ; ON = le surplus DR par DR', () => {

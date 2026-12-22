@@ -238,7 +238,9 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
   const zoneNonResolue = !!pc.zone && !pc.zone.center;
-  const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
+  const effectif = effectiveSpellOf(pc, cat) ?? sort;
+  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, {}, [], lanceur, cat);
+  const forme = pc.zone ? formeDuLancer(s, pc, effectif, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
   const apercu = previewCast(lanceur, sort, { missile: pc.missile, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
   const formes = conjureFormOptions(lanceur, cat);
@@ -255,12 +257,12 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, {}, [], lanceur, cat),
+    ni,
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: {
-      label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: sort.cn ?? 0 }),
+      label: ni === null ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni }),
       base: apercu.base,
       mods: apercu.mods,
       target: apercu.target,

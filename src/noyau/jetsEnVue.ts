@@ -17,7 +17,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type {
-  BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
+  BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCast, PendingCastOpposition, PendingDefense, SeuilDeSauvegarde,
 } from './pendings';
 import { fleeBackstab, fleeTouche } from './pendings';
 import {
@@ -66,7 +66,7 @@ import {
   type VerdictDuJet,
 } from '../engine/tests';
 import type { TestJete } from './bus';
-import { castInfo, castInfoIsPrayer, castTestOf, incantationCritique } from '../engine/magic';
+import { castInfo, castInfoIsPrayer, castingNumberOf, castTestOf, incantationCritique } from '../engine/magic';
 import { formatDice } from '../engine/dice';
 import { formatWardSave } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -75,7 +75,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
-import { attackWeaponOf, contreSortAttendu, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
+import { attackWeaponOf, contreSortAttendu, effectiveSpellOf, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
@@ -750,11 +750,11 @@ function referencesDIncantation(spellId: string, cat: Catalogue): { reference: R
   return { reference: spell ? referenceDeCompetence(castInfo(spell).skill) : null, sort: { genre: 'sort', id: spellId } };
 }
 
-/** Le libellé de ligne d'une incantation : la Prière, ou l'Incantation et son NI. */
-export function libelleDIncantation(spellId: string, cat: Catalogue = catalogueDuProcessus()): string {
-  const spell = entreeDe('spells', spellId, cat);
+/** Le libellé de ligne de l'incantation `pc` de `lanceur` : la Prière, ou l'Incantation et son NI (`castingNumberOf`). */
+export function libelleDIncantation(pc: Parameters<typeof effectiveSpellOf>[0] & Pick<PendingCast, 'result'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): string {
+  const spell = effectiveSpellOf(pc, cat);
   if (!spell) return '';
-  return castInfoIsPrayer(spell) ? 'Prière' : `Incantation / NI ${spell.cn ?? 0}`;
+  return castInfoIsPrayer(spell) ? 'Prière' : `Incantation / NI ${pc.result?.niRequired ?? castingNumberOf(spell, {}, [], lanceur, cat)}`;
 }
 
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
@@ -997,7 +997,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
     const annonce = !r || revele ? fenetreDIncantation(s)?.ligne : undefined;
     const sort = entreeDe('spells', pc.spellId, cat);
-    return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc.spellId, cat), r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
+    return vue('incantation', [ligne(pc.casterId, libelleDIncantation(pc, actorIn(s, pc.casterId), cat), r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce?.target, {
       masque: revele ? undefined : 'roll',
       critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(pc.spellId, cat),

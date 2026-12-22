@@ -2699,7 +2699,8 @@ export const fr = {
   'refus.sansApprenti': 'Personne ne peut apprendre {sort} (déjà connu ou Talent manquant).',
   'refus.sortDejaConnu': '{qui} connaît déjà {sort}.',
   'refus.sortInapprenable': '{qui} ne peut pas apprendre {sort} (Talent de lanceur manquant).',
-  'refus.grimoireRefuse': '{qui} ne peut pas lancer {sort} depuis un grimoire (mémorisé, hors Domaine ou pas de grimoire porté).',
+  'refus.grimoireRefuse': '{qui} n’a pas appris {sort}, et n’a pas de grimoire où le lire.',
+  'refus.grimoireMainsPrises': '{qui} doit avoir ses deux mains libres pour lire {sort} dans son grimoire.',
   'refus.spellUnknown': '{qui} ne connaît pas {sort}.',
   'refus.sansPriant': 'Personne ne peut faire de Petite Prière ici.',
   'refus.poursuiteSansParticipant': 'Poursuite : aucun participant.',
@@ -2895,7 +2896,6 @@ export const fr = {
   'incantation.issue.echec': 'Incantation échouée',
   'incantation.issue.nonMaitrisee': 'Incantation impossible : {competence} non maîtrisée',
   'cs.cibleHorsDuGroupe': '{spell} : « {id} » n’est pas un héros du groupe.',
-  'cs.sortIndisponible': '{spell} n’est pas disponible pour {name}.',
   // ── Phase C : narration du flux de combat (noyau/combatFlow). ──
   'cf.libelleDuSort': 'Incantation / NI {ni}',
   'cf.libelleDeLaPriere': 'Prière',

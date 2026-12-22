@@ -10,6 +10,8 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { extendedTestStep, evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import { focalisationAboutie } from '../engine/magic';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { buildAiInput } from './combatFlow';
@@ -39,6 +41,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 const lanceurDeFixture = (): Combatant => combattantDeTest({
   id: 'mage', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 40 },
   skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }],
+  spells: [SORT],
 });
 /** L'étape de Focalisation de la cascade ouverte. */
 const etape = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'focalisation');
@@ -70,7 +73,10 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     expect(focusDe(mage.id)?.dr).toBe(extendedTestStep(apresEchec, { success: true, sl: reussite.sl, isDouble: reussite.isDouble }, NI, getTestPolicy(CAT)).total);
   });
 
-  it('un jet forcé ne fait naître ni critique ni maladresse (LDB 17 l.68)', () => {
+  it.each([
+    ['le double choisi est un Critique : le Sort est lançable, une Mineure est due (LDB 46 l.136)', 11, true],
+    ['un dé choisi hors double n’en est pas un', 12, false],
+  ] as const)('« Je ne faillirai pas ! » sur une Maladresse au dé (LDB 17 l.68) : %s', (_cas, choisi, critique) => {
     const mage = lanceurDeFixture();
     mage.resilience = 1;
     banc.setState({ party: [mage] });
@@ -78,18 +84,20 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     imposerLesD100(99); // Maladresse au dé naturel (LDB 46 l.140)
     banc.getState().jetLancer('cascade', etape()!.id);
     banc.getState().jetForcerLaReussite('cascade', etape()!.id);
-    banc.getState().jetImposerLeResultat('cascade', 11, etape()!.id); // dé choisi : un double réussi, Critique au naturel (LDB 46 l.136)
+    banc.getState().jetImposerLeResultat('cascade', choisi, etape()!.id);
     const r = etape()?.result;
-    expect(estJete(r) && r.success && r.roll).toBe(11);
-    const imparfaites = () => banc.getState().pendingCascade?.participants.filter((s) => s.kind === 'tableDIncantationImparfaite').length ?? 0;
+    expect(estJete(r) && r.success && r.roll).toBe(choisi);
     banc.getState().jetValider('cascade');
-    expect(imparfaites()).toBe(0);
-    expect(focusDe(mage.id)?.dr, 'un Critique rendrait le Sort lançable d’emblée').toBeLessThan(NI);
+    const imparfaites = (banc.getState().pendingCascade?.participants ?? []).flatMap((s) => (s.incantationImparfaite ? [s.incantationImparfaite.severity] : []));
+    expect(imparfaites).toEqual(critique ? ['mineure'] : []);
+    const lanceur = banc.getState().party.find((c) => c.id === mage.id)!;
+    expect(focalisationAboutie(lanceur, entreeDe('spells', SORT, CAT)!, CAT)).toBe(critique);
   });
 
   it('en combat, l’étape jetée cumule le DR et consomme l’Action', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.characteristics['force-mentale'] = 40;
+    H.spells = [SORT];
     H.skills = [...H.skills.filter((s) => s.id !== 'focalisation'), { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }];
     banc.getState().focaliserLeSort(H.id, SORT);
     expect(etape()).toMatchObject({ actorId: H.id, result: null });

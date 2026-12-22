@@ -9,7 +9,7 @@ import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
-import { buildAiInput, castSpell, checkFocusInterruption, franchirLeTour } from './combatFlow';
+import { activeCombatant, buildAiInput, castSpell, checkFocusInterruption, franchirLeTour } from './combatFlow';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etat';
@@ -22,6 +22,11 @@ import { findSpellById } from '../data';
 import { focaliserJusquA } from './sortDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { donnerUnTourNeuf } from './combatDeTest.testkit';
+import { offresDeLActif } from './actionRegistry';
+import { gesteDIncantation } from './combatSlice';
+import { materialiserLaBarre } from './dispositionConsole';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(21); reglerLaPartie('magie-vdm-incantation', true); });
@@ -92,14 +97,13 @@ describe('IA : Rounds de Focalisation espérés jusqu’au NI 0 (LDB 46 l.130, l
   });
 });
 
-/** Combat : la sorcière (focalisée par l'étape de la cascade, `focaliserJusquA`) face à un ennemi qui sait dissiper. */
-function auCombat(focus: { spellId: string; dr: number }, dissipateur = false) {
-  const w = sorciere();
+/** Combat : la sorcière `w` (focalisée par l'étape de la cascade, `focaliserJusquA`) face à un ennemi qui sait dissiper. */
+function auCombat(focus: { spellId: string; dr: number } | undefined, dissipateur = false, w = sorciere()) {
   w.characteristics.intelligence = 50;
   w.skills = [...w.skills.filter((s) => s.id !== 'langue'), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }];
   w.pos = { x: 5, y: 5 };
   banc.setState({ party: [w] });
-  focaliserJusquA(banc.getState, w.id, focus.spellId, focus.dr);
+  if (focus) focaliserJusquA(banc.getState, w.id, focus.spellId, focus.dr);
   const lanceur = banc.getState().party.find((h) => h.id === w.id)!;
   const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 });
   e.skills = dissipateur ? [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 100 }] : [];
@@ -192,7 +196,7 @@ describe('Projectile magique sur soi avec une réserve (LDB 46 l.132 ; VDM 02 l.
   });
 });
 
-describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)', () => {
+describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () => {
   function lectrice(): Combatant {
     const w = sorciere();
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
@@ -213,7 +217,7 @@ describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)',
     expect(focalisationAboutie(focaliserPuisLire(lectrice(), coeurs.id, coeurs.cn!), coeurs)).toBe(false);
     const w = focaliserPuisLire(lectrice(), coeurs.id, 2 * coeurs.cn!);
     expect(focalisationAboutie(w, coeurs)).toBe(true);
-    banc.getState().incanterLeSort(w.id, coeurs.id, w.id, true);
+    banc.getState().incanterLeSort(w.id, coeurs.id, w.id);
     expect(banc.getState().pendingCast?.grimoire).toBe(true);
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(0);
@@ -221,9 +225,105 @@ describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)',
 
   it('option active : la réserve s’applique après le doublement (VDM 02 l.133)', () => {
     const w = focaliserPuisLire(lectrice(), 'cauteriser', 3);
-    banc.getState().incanterLeSort(w.id, coeurs.id, w.id, true);
+    banc.getState().incanterLeSort(w.id, coeurs.id, w.id);
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(2 * coeurs.cn! - 3);
+  });
+
+  /** L'offre de l'action `actionId` sur `spellId` que la barre fait à l'actif. */
+  const offre = (actionId: string, spellId: string) => {
+    const s = banc.getState();
+    const battle = s.battle!;
+    return offresDeLActif({ active: activeCombatant(battle)!, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })
+      .find((o) => o.actionId === actionId && o.args.spellId === spellId);
+  };
+  const enJeu = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+  /** Range les armes de l'actif `id` par le geste du joueur : son set vide. LDB 13 l.106 */
+  function viderLesMains(id: string): void {
+    const vide = enJeu(id).loadouts!.find((l) => !l.main && !l.secondaire)!;
+    banc.getState().prendreLaPanoplie(id, vide.id);
+    expect(enJeu(id).activeLoadoutId).toBe(vide.id);
+  }
+  const mainsPrises = (c: Combatant, sort: string) => ({ motif: 'grimoireMainsPrises', qui: nomDe(c), sort: { id: sort } });
+
+  it('en combat, armée : l’Incantation et la Focalisation sont offertes fermées, et leurs verbes disent la même raison', () => {
+    const { lanceur } = auCombat(undefined, false, lectrice());
+    expect(lanceur.loadouts!.find((l) => l.id === lanceur.activeLoadoutId)?.main, 'prémisse : une arme en main').toBeTruthy();
+    const jeu = banc.getState;
+    for (const [action, verbe] of [['incantation', jeu().incanterLeSort], ['focalisation', jeu().focaliserLeSort]] as const) {
+      expect(offre(action, coeurs.id)?.gate, action).toEqual({ ok: false, reason: mainsPrises(lanceur, coeurs.id) });
+      expect(offre(action, 'cauteriser')?.gate, `${action} d’un Sort connu`).toEqual({ ok: true });
+      banc.setState({ refus: null });
+      verbe(lanceur.id, coeurs.id);
+      expect(jeu().refus?.raison, action).toEqual(mainsPrises(lanceur, coeurs.id));
+    }
+    expect([jeu().pendingCast, jeu().pendingCascade, jeu().battle!.action]).toEqual([null, null, null]);
+    castSpell(banc.getState, banc.setState, lanceur, lanceur, 'arme-aethyrique');
+    expect(jeu().pendingCast, 'le clic-cible refuse aussi').toBeNull();
+  });
+
+  it('en combat, mains vides : le Sort de zone se lance au NI doublé', () => {
+    reglerLaPartie('magie-vdm-incantation', false);
+    const { lanceur } = auCombat(undefined, false, lectrice());
+    viderLesMains(lanceur.id);
+    expect(offre('incantation', coeurs.id)?.gate).toEqual({ ok: true });
+    banc.getState().incanterLeSort(lanceur.id, coeurs.id);
+    expect(banc.getState().pendingCast).toMatchObject({ spellId: coeurs.id, grimoire: true, zone: { center: null } });
+    banc.getState().jetLancer('incantation');
+    expect(banc.getState().pendingCast!.result!.niRequired).toBe(2 * coeurs.cn!);
+  });
+
+  it('en combat, mains vides : le Sort lancé au clic se lit au NI doublé, le Sort connu à son NI', () => {
+    reglerLaPartie('magie-vdm-incantation', false);
+    const arme = findSpellById('arme-aethyrique')!;
+    for (const [sort, facteur] of [[arme, 2], [findSpellById('cauteriser')!, 1]] as const) {
+      const { lanceur } = auCombat(undefined, false, lectrice());
+      viderLesMains(lanceur.id);
+      banc.getState().incanterLeSort(lanceur.id, sort.id);
+      banc.getState().cliquerLeCombattant(lanceur.id);
+      expect(banc.getState().pendingCast, sort.id).toMatchObject({ spellId: sort.id });
+      banc.getState().jetLancer('incantation');
+      expect(banc.getState().pendingCast!.result!.niRequired, sort.id).toBe(facteur * sort.cn!);
+      banc.setState({ pendingCast: null, pendingCascade: null });
+    }
+  });
+
+  it('en combat, la Focalisation au grimoire va au NI doublé, puis l’Incantation au NI 0', () => {
+    reglerLaPartie('magie-vdm-incantation', false);
+    const { lanceur } = auCombat(undefined, false, lectrice());
+    viderLesMains(lanceur.id);
+    const dr = () => enJeu(lanceur.id).focus?.dr ?? 0;
+    while (dr() < 2 * coeurs.cn!) {
+      expect(focalisationAboutie(enJeu(lanceur.id), coeurs)).toBe(false);
+      donnerUnTourNeuf(banc, lanceur.id);
+      focaliserJusquA(banc.getState, lanceur.id, coeurs.id, Math.min(dr() + 2, 2 * coeurs.cn!));
+    }
+    expect(focalisationAboutie(enJeu(lanceur.id), coeurs)).toBe(true);
+    donnerUnTourNeuf(banc, lanceur.id);
+    banc.getState().incanterLeSort(lanceur.id, coeurs.id);
+    banc.getState().jetLancer('incantation');
+    expect(banc.getState().pendingCast).toMatchObject({ grimoire: true, result: { niRequired: 0 } });
+  });
+
+  it('une main perdue ferme la lecture hors combat aussi, armes rangées ou non (LDB 18 l.263)', () => {
+    const w = lectrice();
+    banc.setState({ battle: null, party: [w] });
+    expect(gesteDIncantation(banc.getState(), w.id, coeurs.id)!.refus, 'prémisse : une arme en main ne ferme rien hors combat').toBeNull();
+    w.traumas = [{ uid: 't1', label: 'Main perdue', location: 'brasG', ops: [{ op: 'maxWeaponHands', hands: 1 }] } as never];
+    expect(gesteDIncantation(banc.getState(), w.id, coeurs.id)!.refus).toEqual(mainsPrises(w, coeurs.id));
+    for (const verbe of [banc.getState().incanterLeSort, banc.getState().focaliserLeSort]) {
+      banc.setState({ refus: null });
+      verbe(w.id, coeurs.id);
+      expect(banc.getState().refus?.raison).toEqual(mainsPrises(w, coeurs.id));
+    }
+    expect(gesteDIncantation(banc.getState(), w.id, 'cauteriser')!.refus, 'un Sort connu se lance d’une main').toBeNull();
+  });
+
+  it('les emplacements rapides ne se garnissent pas d’un Sort lu au grimoire', () => {
+    const w = materialiserLaBarre({ ...lectrice(), barre: undefined }, () => undefined);
+    const cles = Object.values(w.barre?.capacites ?? {}).map((e) => e?.cle);
+    expect(cles).toContain('sort-cauteriser');
+    expect(cles).not.toContain(`sort-${coeurs.id}`);
   });
 });
 
