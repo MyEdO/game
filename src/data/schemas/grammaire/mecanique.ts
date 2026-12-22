@@ -100,6 +100,7 @@ import {
   formuleNommee,
   formulaSinSchema,
   formuleLieeSchema,
+  formuleSansActeurSchema,
   formuleSansTirageSchema,
   genreDArmeSchema,
   hitLocationSchema,
@@ -811,11 +812,13 @@ const DECLARATIONS_D_OPS = {
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
   }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" } }),
-  /** CRB 037 l.45 ; ZI 13 l.488 */
+  /** `severite` : ce que le jet du Tableau des Critiques ajoute, ou le prix en CO de l'objet que la composition de l'Activité
+   *  a choisi (`giveTrapping.aComposer`), figé par `flowDeLActivite`. CRB 037 l.45 ; AA 12 l.57 ; ZI 13 l.488 */
   blessureCritique: nommerChamps(z.strictObject({
     op: z.literal('blessureCritique'),
     lieu: enumNomme({ jambe: 'à la jambe', corps: 'au corps', aleatoire: 'à une Localisation aléatoire' }),
-  }), { op: { label: "opération" }, lieu: { label: "Localisation" } }),
+    severite: z.union([z.number().int(), enumNomme({ prixDeLObjet: 'le prix de l’objet composé, en couronnes d’or' })]).optional(),
+  }), { op: { label: "opération" }, lieu: { label: "Localisation" }, severite: { label: "modificateur du Tableau des Critiques" } }),
   cureDisease: nommerChamps(z.strictObject({
     op: z.literal('cureDisease'),
     count: z.number().optional(),
@@ -1814,7 +1817,9 @@ const DECLARATIONS_D_OPS = {
     count: formulaSchema.optional(),
     perSL: perSLSchema.optional(),
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
-  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" } }),
+    qualities: refs('quality').optional(),
+    aComposer: nommerChamps(z.strictObject({ plafond: formuleSansActeurSchema }), { plafond: { label: "prix maximal en couronnes d’or" } }).optional(),
+  }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" } }),
   summon: nommerChamps(z.strictObject({
     op: z.literal('summon'),
     creature: ref('creature'),
@@ -2340,9 +2345,35 @@ type RegimeDuPassif = typeof SUSPENSIONS_PASSIVES;
 const VOIES_DU_TEST = 'voiesDuTest';
 type RegimeDuTest = typeof VOIES_DU_TEST;
 
+/** Régime d'un Flow dont la source donne sa durée à ce que ses ops portent : celui d'un Sort (`duration`) et d'un
+ *  consommable (`consumableDuration`), que leur document juge (`portesSansDuree`) ; hors de lui, l'op dit la sienne. #6723 */
+const DUREE_DE_LA_SOURCE = 'dureeDeLaSource';
+type RegimeDeDuree = typeof DUREE_DE_LA_SOURCE;
+
+const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours'] as const;
+
+/** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie ou rend Ivre d'emblée sans dire sa
+ *  durée. #1695 ; CRB 040 l.7 ; CRB 031 l.89 */
+function refusSansDuree(op: unknown): string | undefined {
+  if (!estObjet(op) || CHAMPS_DE_DUREE.some((champ) => op[champ] != null)) return undefined;
+  const porte = op.op === 'condition' && op.carried === true ? 'un État porté (« carried »)'
+    : op.op === 'grantSymptom' && op.disease == null ? 'un symptôme octroyé sans maladie'
+      : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)' : undefined;
+  return porte && `op « ${op.op} » : ${porte} exige une durée, de l’op ou de sa source.`;
+}
+
+/** Les refus (`refusSansDuree`) des ops de `noeud`, à toute profondeur : ceux d'un porteur sans durée. */
+export function portesSansDuree(noeud: unknown): string[] {
+  if (Array.isArray(noeud)) return noeud.flatMap(portesSansDuree);
+  if (!estObjet(noeud)) return [];
+  const refus = refusSansDuree(noeud);
+  return [...(refus ? [refus] : []), ...Object.values(noeud).flatMap(portesSansDuree)];
+}
+
 /** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé, une Condition réservée,
- *  une classe d'ops à chemin restreint, un régime du passif ou celui du Test absents sont REFUSÉS, une formule absente est générale. */
-export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte | RegimeDuPassif | RegimeDuTest, 'admis'> & RegimeDeFormule>>;
+ *  une classe d'ops à chemin restreint, un régime du passif, celui du Test ou celui de la durée absents sont REFUSÉS, une
+ *  formule absente est générale. */
+export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte | RegimeDuPassif | RegimeDuTest | RegimeDeDuree, 'admis'> & RegimeDeFormule>>;
 
 /** Les régimes d'une liste jouée une fois par héros visé (`noyau/opsDuMonde.ts`) : les seules ops du monde jouées sur
  *  les héros visés. #5676 */
@@ -3804,6 +3835,8 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
     }
     const res = charge.safeParse(v);
     if (res.success) {
+      const sansDuree = regimes[DUREE_DE_LA_SOURCE] === 'admis' ? undefined : refusSansDuree(v);
+      if (sansDuree) ctx.addIssue({ code: 'custom', message: sansDuree });
       if (estObjet(v) && v.op === 'rollTable' && estObjet(v.table)) for (const { path, message } of tablesJouees.safeParse(v).error?.issues ?? []) ctx.addIssue({ code: 'custom', path, message });
       return res.data as SortieDesOps<D, R>;
     }
@@ -4115,7 +4148,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, DUREE_DE_LA_SOURCE];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);
@@ -4221,7 +4254,7 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), { raison: 'la perte d’une Localisation par la Gangrène d’une maladie : seul le def des symptômes la compose', ticket: 7310 });
 /** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
  *  feuille (`applyLeafOps`), en combat comme en scène, et son Test porte des voies au choix. #2967 #5676 */
-export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ opsDifferees: 'admis', voiesDuTest: 'admis' }).flow;
+export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ opsDifferees: 'admis', voiesDuTest: 'admis', dureeDeLaSource: 'admis' }).flow;
 /** MSRC 04 l.77-93 ; ZI 13 l.451 */
 export const preparationDObjetSchema = nommerChamps(z.strictObject({
   id: preparationSchema,

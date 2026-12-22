@@ -22,6 +22,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
 import { draineCascade } from './cascade.testkit';
+import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -142,6 +143,20 @@ function sousUneFinDeDuree(n: Noeud): boolean {
     o = (o as Record<string, unknown>)[cle ?? rang];
   }
   return false;
+}
+
+/** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+function noeudDeLaPrise(n: Noeud): Noeud {
+  let o: unknown = n.entree;
+  for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+    if (cle === 'consumable') {
+      const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
+      return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
+    }
+    o = (o as Record<string, unknown>)[cle ?? rang];
+  }
+  return n;
 }
 
 /** Ce que la porte a joué : `jouee` = la gate de la donnée était ouverte (sinon no-op légitime) ;
@@ -320,7 +335,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }));
+          const n = noeudDeLaPrise(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

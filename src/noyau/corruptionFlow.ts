@@ -6,7 +6,7 @@
  *    différée (pendingCorruption kind 'seuil' — Lancer/Chance/Pacte ; repli auto-résolu +
  *    révélation pour les PNJ seuls) ; échec → MUTATION (−BFM Points, d100
  *    corps/esprit par espèce, tirage sur le Tableau physique/mentale) ; puis LIMITES (l.87)
- *    → damné (hors-jeu définitif). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
+ *    → damné, il quitte le groupe (`emporterLesDamnes`). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
  *    de combat qui fait déborder deux héros) prennent rang dans `corruptionQueue`, vidée un à un
  *    par `releaseCorruptionSlot` — jamais un Test roulé en silence faute de fenêtre libre.
  *  - « Je te renie ! » (LDB 17 l.67) : un HÉROS avec de la Résilience peut REFUSER la mutation
@@ -25,7 +25,7 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { zoneCovers } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { attacherLaMutation } from '../engine/items';
-import { basculerHorsDeCombat } from '../engine/conditions';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
   corruptionGain,
@@ -54,6 +54,7 @@ import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
 import { groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import { placeDuHeros } from './compagnies';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
 import type { OpsCtx } from '../engine/ops';
@@ -76,7 +77,7 @@ import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
  *  `difficulty` quand la source en imprime une (ZI 13 l.197). SEULE construction du Test, pour tout producteur
@@ -435,12 +436,10 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   const lines: Applique = [];
   attacherLaMutation(hero, m, rng, lines, cat, cibles);
 
-  // Limites de Corruption (l.87) : plus de mutations physiques que BE ou mentales que
-  // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).
-  if (mutationLimitExceeded(hero, cat)) {
+  // LDB 19 l.87-89
+  if (mutationLimitExceeded(hero, cat) && placeDuHeros(get(), hero.id)) {
     hero.damned = true;
-    basculerHorsDeCombat(hero, null, () => { hero.dead = true; });
-    lines.push(ligneDeTexte(t('cor.damned', { name: nomDe(hero) })));
+    sortirDeLaRencontre(hero, 'damnation', null, lines, cat);
   }
   if (tenuParUnHumain(get(), hero.id))
     pushReveal(get, set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });

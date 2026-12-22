@@ -88,8 +88,8 @@ import {
   porteurParId,
   locationLabel,
   refLabel,
-  libelleDeSequelle,
   traumaFicheById,
+  type EtapeDeConvalescence,
   penaliteDIvresse,
   codexLookupById,
   TITRE_DE_LA_NUIT,
@@ -154,6 +154,7 @@ import {
   libelleDeLaSource,
   libelleDeLObjetPossede,
   libelleDuStupefiant,
+  libelleDuTraumatisme,
   redigerLEntree,
   redigerSansRattache,
   texteDeDuree,
@@ -1539,6 +1540,7 @@ function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['de
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
     case 'composant': return puce(cle, d.objet.nom, t('ecran.designation.composant', { spell: refLabel('spells', d.sort) }), null, ton);
     case 'personne': return puce(cle, t('ecran.designation.personne'), d.personne.nom, null, ton);
+    case 'nom': return puce(cle, t('ecran.designation.nom'), d.nom, null, ton);
   }
 }
 
@@ -1552,10 +1554,17 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
     case 'talent': return puce(cle, refLabel('talents', a.talent), gain, null, ton);
     case 'sort': return puce(cle, refLabel('spells', a.sort), gain, null, ton);
     case 'main': return puce(cle, t('ecran.acquis.main'), gain, null, ton);
+    case 'maitrise': return puce(cle, a.objet.nom, t('ecran.acquis.maitrise'), null, ton);
     case 'carriere': return puce(cle, a.carriere.nom, t('ecran.acquis.niveau', { n: a.niveau }), null, ton);
     case 'palier': return puce(cle, a.objet.nom, a.palier, null, ton);
   }
 }
+
+/** La valeur d'une étape de convalescence sur sa puce. LDB 18 l.204, l.222, l.231 */
+const texteDeLEtape = (e: EtapeDeConvalescence): string =>
+  (e.etape === 'raccourcie' ? t('ecran.convalescence.raccourcie', { jours: e.jours, reste: e.reste })
+    : e.etape === 'diagnostiquee' ? t('ecran.convalescence.diagnostiquee', { reste: e.reste })
+    : t(`ecran.convalescence.${e.etape}`));
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
@@ -1570,12 +1579,15 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
       : puce(`${cle}/psychologie/${f.id}/${i}`, refLabel('psychologies', { id: f.id }), avecSigne(f.valeur), null, ton);
     case 'privation': return puce(`${cle}/privation/${f.besoin}/${i}`, t(LIBELLE_DE_PRIVATION[f.besoin]),
       'souffle' in f ? t('ecran.privation.souffle', { s: f.souffle })
+        : 'heuresAvantMort' in f ? t('ecran.privation.heuresAvantMort', { n: f.heuresAvantMort })
         : 'roundsAvantMort' in f ? t('ecran.privation.roundsAvantMort', { n: f.roundsAvantMort, s: pluriel(f.roundsAvantMort) })
         : avecSigne(f.valeur), null, ton);
     case 'sequelle': {
-      const fiches = f.fiches.map(({ fiche }) => traumaFicheById(fiche));
-      const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');
-      return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), (f.valeur > 0 && detail) || null, ton);
+      const localisation = locationLabel(f.localisation, f.forme);
+      const libelle = listeEt(f.fiches.map(libelleDuTraumatisme));
+      if ('convalescence' in f) return puce(`${cle}/sequelle/${i}`, t('tra.locSuffix', { label: libelle, loc: localisation }), texteDeLEtape(f.convalescence), null, ton);
+      const detail = f.valeur > 0 ? f.fiches.flatMap((x) => ('fiche' in x ? traumaFicheById(x.fiche).desc ?? [] : [])).join('\n\n') : '';
+      return puce(`${cle}/sequelle/${i}`, libelle, localisation, detail || null, ton);
     }
     case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }),
       f.issue === 'perteLocalisee' && f.perdue ? t('ecran.maladie.perteLocalisee.perdue')
@@ -1597,7 +1609,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'logement': return puce(`${cle}/logement/${i}`, t('ecran.logement'), f.depart ? t('ecran.logement.depart') : `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'mort': return puce(`${cle}/mort/${i}`, t('ecran.mort'), null, null, ton);
     case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
-    case 'retrait': return puce(`${cle}/retrait/${f.raison}/${i}`, t(`ecran.retrait.${f.raison}`), null, null, ton);
+    case 'presence': return puce(`${cle}/presence/${f.raison}/${i}`, t(`ecran.presence.${f.raison}`), null, null, ton);
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);

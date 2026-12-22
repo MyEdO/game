@@ -112,7 +112,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "autant de questions posées aux gens du coin que de DR obtenus (à l'auberge, une rumeur commerciale)."
+        "effet": "une rumeur commerciale qui circule."
       },
       {
         "genre": "echec",
@@ -4366,33 +4366,165 @@
       "book": "aux-armes",
       "page": 138
     },
-    "tests": [
-      {
+    "flow": {
+      "kind": "test",
+      "test": {
         "skill": {
           "id": "ragot"
         },
-        "difficulty": "intermediaire"
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "not",
+              "of": {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "guerriers"
+                ],
+                "depuis": "toujours"
+              }
+            },
+            "crans": -1
+          }
+        ]
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-lieu"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-objectif"
+                  }
+                },
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "contremaitre-personnalite"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "corps-a-corps"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "projectiles"
+                  }
+                }
+              ],
+              "difficulty": "complexe",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "classeDeCarriere",
+                      "classes": [
+                        "guerriers"
+                      ],
+                      "depuis": "toujours"
+                    }
+                  },
+                  "crans": -1
+                }
+              ]
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": -20
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "giveTrapping",
+                    "aComposer": {
+                      "plafond": {
+                        "rule": "remaniement-plafond"
+                      }
+                    }
+                  },
+                  {
+                    "op": "blessureCritique",
+                    "lieu": "aleatoire",
+                    "severite": "prixDeLObjet"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
       }
-    ],
-    "classGate": {
-      "classes": [
-        "guerriers"
-      ],
-      "outsidePenalty": 1,
-      "scope": "ever"
     },
-    "resolver": "contremaitre",
+    "temps": {
+      "activites": 1
+    },
     "desc": "Le bon équipement fait souvent la différence entre le succès et l'échec, la victoire et la défaite, la vie et la mort. Le matériel de première qualité est souvent bien trop cher pour un humble aventurier, mais dans les parties plus ou moins louches du Vieux Monde, quelques pièces et un mot glissés discrètement à un vieux compagnon peuvent révéler une occasion d'acquérir ce que vous désirez. Les missions à accomplir pour cela sont toujours dangereuses et souvent fatales, mais le jeu peut en valoir les cicatrices.\n\nPour entreprendre cette Activité, choisissez une Possession, appliquez-lui les Atouts souhaités et calculez son coût final, en arrondissant à la couronne d'or la plus proche. Le coût devrait normalement être limité à 20 CO, mais le MJ peut lever cette limite s'il le veut.\n\nEnsuite, effectuez un Test de **Ragot Intermédiaire (+0)** pour localiser un ancien associé qui peut vous envoyer sur une mission adéquate. En cas de Succès, ce contact vous détaille un travail lors duquel vous pouvez mettre la main sur l'objet demandé, soit en paiement, soit en vous en emparant pendant la mission elle-même.\n\nLa mission est dangereuse. Effectuez un Test de **Corps à Corps** ou de **Projectiles Complexe (–10)**. En cas de Succès, vous recevez à la fois l'objet désiré et une Blessure Critique sur une Localisation tirée au hasard mais en enlevant 20 sur le jet du Tableau des Critiques (minimum 01). En cas d'Échec, vous recevez l'objet et une Blessure Critique sur une Localisation tirée au hasard, mais en ajoutant au lancer sur le Tableau des Critiques autant que le coût de l'objet en Couronnes d'or. Vous ne pouvez pas dévier ce Critique avec votre armure, mais un point de Destin pourrait vous permettre d'éviter certaines conséquences.\n\nConsultez le tableau en page 139 pour générer les détails d'une mission aléatoire.",
     "stake": [
       {
         "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "les détails d'une mission tirés aux trois tables (lieu, objectif, commanditaire) — la mission elle-même n'est pas modélisée."
+        "titre": "Ragot réussi",
+        "effet": "un ancien associé vous confie une mission, qui met l’objet choisi à votre portée."
       },
       {
         "genre": "echec",
-        "titre": "Échec",
+        "titre": "Ragot raté",
         "effet": "aucun contact."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Mission réussie",
+        "effet": "vous recevez l’objet, et une Blessure critique à une Localisation tirée au hasard, à −20 au Tableau des Critiques et sans Déviation."
+      },
+      {
+        "genre": "echec",
+        "titre": "Mission ratée",
+        "effet": "de même, mais le prix de l’objet en CO s’ajoute au Tableau des Critiques."
       }
     ],
     "stakeForm": "descripteur"

@@ -405,6 +405,7 @@ export const typeDeFoyerSchema = enumNomme({
   psychology: 'État psychologique',
   symptome: 'Symptôme',
   steamBreakdown: 'Panne de navire à vapeur',
+  navalTrait: 'Trait de navire',
 });
 export type TypeDeFoyer = z.infer<typeof typeDeFoyerSchema>;
 
@@ -1075,7 +1076,7 @@ export const weaponRangeSpecSchema = z.union([nommerNoeud(z.number(), { label: '
 /** `AmmoRangeMod` : fraction de la Portée de l'arme, ou ± mètres. */
 export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ mult: z.number() }), { mult: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);
 
-/** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels. */
+/** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels, et de valeurs. */
 export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   preventForcedDrop: z.boolean().optional(),
   weatherProtection: z.boolean().optional(),
@@ -1086,7 +1087,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   isSpellComponent: z.boolean().optional(),
   lockpicks: z.boolean().optional(),
   scurvyGuard: z.boolean().optional(),
-  sealskin: z.boolean().optional(),
+  drContreLeFroid: z.number().optional(),
   shipParts: z.boolean().optional(),
   disarmImmune: z.boolean().optional(),
   detruitAuLancer: z.boolean().optional(),
@@ -1104,7 +1105,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   isSpellComponent: { label: 'Composant d’incantation' },
   lockpicks: { label: 'Crochets' },
   scurvyGuard: { label: 'Protection contre le scorbut' },
-  sealskin: { label: 'Peau de phoque' },
+  drContreLeFroid: { label: 'DR contre le froid', hint: 'Au Test d’Exposition au froid, quand l’objet est porté' },
   shipParts: { label: 'Pièces de navire' },
   disarmImmune: { label: 'Immunité au désarmement' },
   detruitAuLancer: { label: 'Détruit au lancer' },
@@ -1115,7 +1116,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
 
 /** Un palier d'entraînement à une prothèse (`prosthesisTraining`), son coût en XP et ce qu'il réduit ou accorde. LDB 73 l.19/23 */
 export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.number(), label: z.string(), reduces: z.number().optional(), grants: z.enum(['movement', 'all']).optional() }), {
@@ -1654,7 +1655,7 @@ export const consumableDurationSchema = nommerChamps(z.strictObject({
   minutes: formulaSchema.optional(),
   hours: formulaSchema.optional(),
   days: formulaSchema.optional(),
-}), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
+}).refine((d) => d.minutes !== undefined || d.hours !== undefined || d.days !== undefined, { message: 'La durée d’un consommable se dit en minutes, en heures ou en jours.' }), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
 
 /** `PeriodeDeDose` (`src/engine/consumables.ts`). LDB 72 l.22-30 ; #4839 */
 export const periodeDeDoseSchema = enumNomme({

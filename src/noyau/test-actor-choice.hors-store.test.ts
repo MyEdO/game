@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { candidatsDuTest as candidatsDeLEtape, capterLeJournal, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest as candidatsDeLEtape, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDesParticipants } from './cascade';
 import {
   candidatsDuTest,
@@ -20,6 +20,7 @@ import type { ModLine } from '../engine/combat';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

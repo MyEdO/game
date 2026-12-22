@@ -30,7 +30,6 @@ import type { DocumentDAuteur } from './campagne';
 import type { CandidatDuTest } from './pendings';
 import { candidatsDeLEtape } from './rollSeam';
 import { nomDuSiege, worldSeat } from './sieges';
-import { texteDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
@@ -89,14 +88,6 @@ export function capterLesEntrees(banc: Pick<Banc, 'getState' | 'setState'>): Ent
   const puits = banc.getState().ecrireAuJournal;
   banc.setState({ ecrireAuJournal: (msg) => { entrees.push(...[msg].flat()); return puits(msg); } });
   return entrees;
-}
-
-/** Les textes que la partie de `banc` écrit à son puits, comme `capterLesEntrees`. */
-export function capterLeJournal(banc: Pick<Banc, 'getState' | 'setState'>): string[] {
-  const textes: string[] = [];
-  const puits = banc.getState().ecrireAuJournal;
-  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => texteDe(e))); return puits(msg); } });
-  return textes;
 }
 
 /** Joue `corps` sur un banc ouvert HORS d'un test (à la collecte d'un `describe`), fermé à son retour, levée comprise. */
@@ -215,20 +206,20 @@ export const documentDAuteur = (s: Pick<Jeu, 'document'>): DocumentDAuteur | nul
 export const candidatsDuTest = (s: Pick<Jeu, 'pendingCascade'>): readonly CandidatDuTest[] =>
   candidatsDeLEtape(s.pendingCascade?.participants[s.pendingCascade.cursor]) ?? [];
 
-/** Les lignes que l'appel `r` écrit au journal. */
-export const lignesDeLAppel = ({ journal }: ResultatDeLAppel): string[] => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
+/** Les entrées que l'appel `r` écrit au journal. */
+export const entreesDeLAppel = ({ journal }: ResultatDeLAppel): EntreeDuJournal[] => journal.flatMap((l) => (l.de === 'journal' ? [l.entree] : []));
 
-/** Ce que dit l'appel `r` de la partie `p` : ses lignes au journal, et le refus du geste à l'écran (`refuserGeste`). */
-export const ditParLAppel = (p: Pick<Partie, 'etat'>, r: ResultatDeLAppel): { journal: string[]; refus: RaisonDuRefus | null } =>
-  ({ journal: lignesDeLAppel(r), refus: p.etat().refus?.raison ?? null });
+/** Ce que dit l'appel `r` de la partie `p` : ses entrées au journal, et le refus du geste à l'écran (`refuserGeste`). */
+export const ditParLAppel = (p: Pick<Partie, 'etat'>, r: ResultatDeLAppel): { journal: EntreeDuJournal[]; refus: RaisonDuRefus | null } =>
+  ({ journal: entreesDeLAppel(r), refus: p.etat().refus?.raison ?? null });
 
-/** Ce que dit le geste `geste` joué sur le banc : les lignes qu'il ajoute au journal, et le refus qu'il dit à l'écran
+/** Ce que dit le geste `geste` joué sur le banc : les entrées qu'il ajoute au journal, et le refus qu'il dit à l'écran
  *  (`refuserGeste`), `null` s'il n'en dit aucun. */
-export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): { journal: string[]; refus: RaisonDuRefus | null } {
+export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): { journal: EntreeDuJournal[]; refus: RaisonDuRefus | null } {
   const avant = banc.getState();
   geste();
   const apres = banc.getState();
-  return { journal: apres.journal.slice(avant.journal.length).map((e) => texteDe(e)), refus: apres.refus !== avant.refus ? apres.refus?.raison ?? null : null };
+  return { journal: apres.journal.slice(avant.journal.length), refus: apres.refus !== avant.refus ? apres.refus?.raison ?? null : null };
 }
 
 /** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */

@@ -14,6 +14,7 @@ import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
+import type { Designe } from '../../engine/journal';
 import { losBlockingTiles, barrierTilesFor } from './zones';
 import { chebyshev } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -306,6 +307,8 @@ export interface MoveSnapshot {
   facing: Record<string, Dir8>;
   movedPreAction: boolean;
   loseNextMovement: Record<string, EffectSource | undefined>;
+  /** L'engin que le segment a poussé. */
+  poussee?: Designe;
 }
 
 /** Capture `MoveSnapshot` — SOURCE UNIQUE, réutilisée par `cliquerLaCaseDuCombat`/`moveAttack`/`pushCommitTile`
