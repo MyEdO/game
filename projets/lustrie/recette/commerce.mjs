@@ -10,7 +10,7 @@ const parties = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', sc
 const navigateur = await lancer();
 try {
   for (const cas of ['achat', 'vente', 'butin', 'port']) {
-    const p = await page(navigateur, [1280, 720], parties[cas], '.commerce .ecran-plein');
+    const p = await page(navigateur, [1280, 720], parties[cas], '.ecran-plein #bandeau');
     p.setDefaultTimeout(30000);
     const clic = (s) => p.locator(s).first().click();
     const redimensionner = async (width, height) => {
@@ -58,7 +58,7 @@ try {
         await p.locator('#jet [data-id^="jetLancer"]').waitFor();
         await capture('acheteur');
       } else if (cas === 'butin') {
-        await clic('[data-negoce^="vente/"]');
+        await clic('[data-commerce-choisi^="vente/"]');
         const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
         await ornements.click();
         const compte = p.locator('.compte');

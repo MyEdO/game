@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 /** La halle et le port du jeu, dessinés par le gabarit `commerce` sur les zones de l'hôte. MyEdO/game#7160, #4411 */
 import { afterEach, expect, it } from 'vitest';
+import { withBourseMoney } from '../../src/engine/bourse';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
+import { fromBrass } from '../../src/engine/money';
 import { effacerLesSurcharges, setRule } from '../../src/engine/policy';
 import { preparerAQuai, zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { zonesDeLEcran } from '../../src/hote/ecran';
@@ -87,6 +89,15 @@ it('l’achat composé tient à la page : l’Enc réglé, son compte, la part d
   expect(apres.querySelectorAll('#jet .consequence'), 'le prix conclu, seul').toHaveLength(1);
   expect(apres.querySelector('#jet .consequence s')).not.toBeNull();
   expect(verbes(apres.querySelector('#jet')!)).toContain('jetValider');
+});
+
+it('l’achat hors des bourses garde sa conclusion, fermée, et dit ce qui la refuse', () => {
+  const { getState, setState, page, zones } = ouvrir('halle');
+  setState((s) => ({ party: s.party.map((x) => withBourseMoney(x, fromBrass(0), idsDeTest)) }));
+  getState().fenetreChoisir('marcheDeTerre', 'offre', zones()!['commerce.services']![0].elements[0].id.slice('offre/'.length));
+  const racine = page();
+  expect(dits(racine, '#page [data-place="page/geste"] [aria-disabled="true"]')).toEqual(['Conclure l’achat']);
+  expect(dits(racine, '#page .note.refus')[0]).toMatch(/\S/);
 });
 
 it('au Marchandage, chaque héros du groupe s’offre à le mener ; le dé posé, celui qui l’a jeté reste seul', () => {

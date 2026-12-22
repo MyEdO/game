@@ -144,7 +144,8 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     refus = suite.refus ?? null;
     if (o.partie.etat().battle) {
       ouvrirLeCombat(combat, { partie: o, dessins, stockage, recus: [], fin: () => tenter(() => enregistrer()) });
-    } else enregistrer();
+    // Le groupe anéanti ne se garde pas : la dernière sauvegarde reste celle d'avant sa perte.
+    } else if (!o.partie.etat().partyWiped) enregistrer();
   }
 
   function tenter(faire: () => void) {

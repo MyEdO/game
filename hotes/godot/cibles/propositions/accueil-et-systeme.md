@@ -100,7 +100,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - État `ouverture` de l'écran `chapitre`, composé par le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) sur la fenêtre
   `ouverture` (`textesDuChapitre`, `src/hote/chapitre.ts`).
 - Carton plein écran : l'auberge-relais, les deux lunes, la diligence ; sur-titre, titre, tome, chapitre sur toile
-  rouge, texte du chapitre (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:4360-4372`) ; la compagnie au bandeau ;
+  rouge, texte du chapitre (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, clé `ouverture`) ; la compagnie au bandeau ;
   « Commencer ».
 - À valider : la page source non mentionnée ; texte posé
   sur l'image plutôt que sur parchemin.
@@ -132,7 +132,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 
 ## fin-de-chapitre
 - État `fin` de l'écran `chapitre`, pendant de l'ouverture : Altdorf au petit matin, le titre de clôture sur toile rouge et son sous-titre
-  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json:4385-4387`), « Ce que la route retiendra » (les objectifs soldés et les
+  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, `sousTitre` de `clotures`), « Ce que la route retiendra » (les objectifs soldés et les
   PX du chapitre), « Lieux révélés », « Tombés en chemin » (`src/noyau/chapitreRecap.ts:34-68`, `chap.*`) ; dessous, la
   fin de séance que le récap ouvre : une colonne par héros et celle du groupe, les mêmes cases que `fin-de-seance` ;
   « Clore le chapitre » et « Plus tard ».

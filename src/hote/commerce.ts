@@ -86,14 +86,15 @@ function offre(cat: Catalogue, cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, r
     ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') }, cat)] : []),
     boutonDeGeste('acheter', t('ecran.marche.acheter'), o.acheter.geste, null, o.acheter.compose),
   ]), o.icone);
-  return compose ? { ...e, page: achatEnComposition(cle, m, o, compose, reglages) } : e;
+  return compose ? { ...e, page: achatEnComposition(cat, cle, m, o, compose, reglages) } : e;
 }
 
 /** Le réglage `axe` du marché `cle` parmi `reglages`. */
 const reglageDe = (reglages: ZonesDeLEcran['fenetre.reglages'], cle: FenetreDuMarche, axe: string) => reglages.find((r) => r.id === `${NOM_DE_VERBE.fenetreChoisir}@${cle}#${axe}`);
 
-/** La page de l'achat `a` de l'offre `o` : le porteur qui la charge, l'Enc, le compte, les parts, la conclusion. */
-function achatEnComposition(cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, a: NonNullable<MarcheEnVue['achat']>, reglages: ZonesDeLEcran['fenetre.reglages']): Entite {
+/** La page de l'achat `a` de l'offre `o` : le porteur qui la charge, l'Enc, le compte, les parts, la conclusion ou ce qui la
+ *  refuse. */
+function achatEnComposition(cat: Catalogue, cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, a: NonNullable<MarcheEnVue['achat']>, reglages: ZonesDeLEcran['fenetre.reglages']): Entite {
   const porteurs = reglageDe(reglages, cle, 'porteur'), conclure = reglageDe(reglages, cle, 'acheter'), quantite = reglageDe(reglages, cle, 'encombrement');
   const offerts = porteurs?.type === 'choix' || porteurs?.type === 'liste' ? porteurs.valeurs : [];
   const prises = [...m.porteurs].flatMap((p): Bouton[] => {
@@ -110,6 +111,7 @@ function achatEnComposition(cle: FenetreDuMarche, m: MarcheEnVue, o: Offre, a: N
     ...a.variations.map((v) => puce(v.genre, t(`ecran.commerce.variation.${v.genre}`), signe(v), `${avecSigne(v.pourcent)} %`)),
     ...(a.drDuVendeur ? [puce('vendeur', t('ecran.commerce.marchandageDuVendeur'), t('ecran.commerce.dr', { dr: avecSigne(a.drDuVendeur) }))] : []),
     puce('total', t('ecran.commerce.estimationCourte'), formatMoney(a.total)), ...parts(a.parts, formatMoney(a.total)),
+    ...(!conclure && o.acheter.refus ? [bouton(`${NOM_DE_VERBE.fenetreChoisir}@${cle}#acheter/true`, t('ecran.commerce.conclure'), { type: NOM_DE_VERBE.fenetreChoisir, args: [cle, 'acheter', true] }, false, humanizeRefus(o.acheter.refus, cat))] : []),
     ...(conclure?.type === 'choix' || conclure?.type === 'liste' ? conclure.valeurs : conclure?.type === 'bouton' ? [conclure] : []).map((b) => ({ ...b, libelle: t('ecran.commerce.conclure') })),
   ], t('ecran.commerce.noteDeLAchat'));
 }
