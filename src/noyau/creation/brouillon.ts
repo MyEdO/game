@@ -1,22 +1,16 @@
 /**
  * Brouillon de création de personnage (état + dérivations PURES de l'assistant) — LDB 04/05.
  *
- * L'espèce, la carrière, les Caractéristiques, le signe astral, l'ascendant, les demeures célestes, les Talents d'espèce,
- * la spécialisation que personne ne choisit, la bourse et les dés des dotations se tirent par la porte des jets (`creationEnCours.ts`) : le jet tombé est STOCKÉ au brouillon (`speciesRoll`, `avecLeJetDEspece` ;
- * `careerRolls`, `avecLeJetDeCarriere`, `avecLeSecondLancer` ; `charFaces`, `avecLaFaceDeCaracteristique` ;
- * `starRollValue`, `avecLeJetDuSigne` ; `ascendant` et `dwellings`, `avecLeJetDeLAstre` ; `jetsDesTalents`,
- * `avecLeJetDuTalent` ; `facesDeLaBourse`, `jetsDesDotations`), jamais re-tiré. LDB 04 l.91 ; LDB 05 l.208-212, l.337-341, l.484, l.552, l.574-580 ; AA 02 l.109-113 ;
- * ADE II 03 l.36-63, l.496, l.514 ; #6048
+ * Un tirage de la création est une étape de la porte des jets (`creationEnCours.ts`) ; la porte décide seule de sa
+ * surface ; l'applier de l'étape écrit le résultat tombé au brouillon, qui le STOCKE, et aucune lecture ne re-tire. Les
+ * jets tombés, champ par champ : l'espèce (`speciesRoll`), la carrière (`careerRolls`), les Caractéristiques
+ * (`charFaces`), le signe astral (`starRollValue`), l'ascendant et les demeures célestes (`ascendant`, `dwellings`), les
+ * Talents d'espèce (`jetsDesTalents`), la bourse (`facesDeLaBourse`), les dotations (`jetsDesDotations`), le nom
+ * (`jetsDuNom`), le physique (`jetsDuPhysique`). LDB 04 l.91 ; LDB 05 l.208-212, l.337-341, l.484, l.552, l.574-580,
+ * l.590-633, l.701-768 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048
  *
- * Le reste de l'aléatoire est FIGÉ par des flux RNG seedés dérivés d'un seed unique tiré à l'ouverture
- * de l'assistant : re-calculer une dérivation redonne le MÊME résultat (anti-savescum), et les
- * bonus de PX des tirages acceptés sont perdus dès qu'on dévie du chemin RAW.
- *
- * AGENTIVITÉ (#393, amendement « ossature enforcée » 2026-07-15) : figé par le seed ≠ pré-affiché.
- * AUCUN résultat aléatoire n'existe à l'écran avant le GESTE du joueur — chaque famille de tirage
- * porte son drapeau de geste (`speciesRoll` absent, `careerRolls` vide, `charFaces` incomplet,
- * `starRollValue` absent, `ascendant` absent, `tiragesDeTalentAFaire` non vide, `ilManqueUnDe`) ; le geste découvre un résultat
- * déjà déterminé (zéro savescum), ou le siège le pose sous « Dés fixés », et la validation d'étape EXIGE le geste.
+ * AGENTIVITÉ (#393, amendement « ossature enforcée » 2026-07-15) : aucun résultat aléatoire n'est au brouillon avant le
+ * GESTE du joueur, et la validation d'étape EXIGE le geste d'un tirage qu'elle attend.
  */
 import type { RefusDuCanal } from '../../engine/journal';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
@@ -36,8 +30,8 @@ import {
   type PointsARepartir,
   richesseAuxFaces,
   type TirageDeRichesse,
-  tirerLesDetails,
   type JetsDuPhysique,
+  traitsDuPhysique,
   rangeeDuSigneAuJet,
   signeAuJet,
   XP_STAR_ROLLED,
@@ -55,7 +49,6 @@ import {
   speciesSkillDefaults,
   designer,
   poolDuJoker,
-  fluxDeCreation,
   cleDOption,
   optionsDesTalentsDEspece,
   baseDEspece,
@@ -126,8 +119,8 @@ import { documentDeRace } from '../../data/schemas/catalogue/creation';
 import type { TirageDeTalents } from '../../data/schemas/grammaire/avancement';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
-import { generateName } from '../../engine/names';
-import { makeRNG, totalDuDe, type DiceSpec } from '../../engine/dice';
+import { banqueDeNoms } from '../../engine/names';
+import { totalDuDe, type DiceSpec } from '../../engine/dice';
 import { resoudreLesDotations } from '../../engine/items';
 import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -166,8 +159,7 @@ export interface CreatorDraft
   classeOuverte?: string;
   ignoreRestrictions: boolean;
   /** Remplacer les Riverains par les CÔTIERS dans la table de tirage (MDG 09 l.9 : choix du joueur
-   *  AVANT de lancer les dés). Le d100 est figé par le seed : basculer re-lit le MÊME jet sur l'autre
-   *  table (zéro savescum) — les jets sont donc réinitialisés au changement. */
+   *  AVANT de lancer les dés) ; verrouillé dès qu'un jet de carrière est tombé (`withCoastalSwap`). */
   coastalSwap: boolean;
   /** Jets de carrière figés, dans l'ordre : le premier, les deux de plus, puis les relances libres. Chacun porte son
    *  second lancer s'il a été fait ; son offre se lit par `offreDuJet`. LDB 05 l.208-212 ; AA 02 l.109-113 */
@@ -205,9 +197,12 @@ export interface CreatorDraft
   /** Le total naturel des dés de chaque dotation (`desDesDotations`), sous son adresse. LDB 05 l.552 */
   jetsDesDotations?: Record<AdresseDeCreation, number>;
   // 6) Détails
-  /** Le total naturel des dés de chaque trait du physique tiré (`rollDraftDetails`) : absent avant le geste.
+  /** La race de la banque où le nom se tire et le rang tombé dans chacun de ses réservoirs (`banqueDeNoms`), dans leur
+   *  ordre (`avecLesRangsDuNom`) : absent avant le geste. LDB 05 l.590-633 */
+  jetsDuNom?: { race: string; rangs: readonly number[] };
+  /** Le total naturel des dés de chaque trait du physique tombé (`avecLeJetDuPhysique`) : absent avant le geste.
    *  LDB 05 l.701-768 */
-  jetsDuPhysique?: JetsDuPhysique;
+  jetsDuPhysique?: Partial<JetsDuPhysique>;
   label: string;
   motivation: string;
   ambitionShort: string;
@@ -664,7 +659,7 @@ export function ohFickleFate(d: CreatorDraft, cat: Catalogue = catalogueDuProces
   return especeTireeGardee(d) && tirageDeCarriereGarde(d, cat) === 'premier' && m !== null && methodes.includes(m) ? destin : 0;
 }
 /** Relance les dix 2d10 : leurs faces s'effacent, que la porte fait retomber. LDB 05 l.341 */
-export const rerollDraftChars = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1, charFaces: [] });
+export const caracteristiquesARelancer = (d: CreatorDraft): CreatorDraft => ({ ...d, charRerolls: d.charRerolls + 1, charFaces: [] });
 /** Méthode des Caractéristiques (LDB 05 l.337-341). */
 export function withCharMode(d: CreatorDraft, charMode: CharMode): CreatorDraft {
   return charMode === d.charMode ? d : { ...d, charMode };
@@ -990,14 +985,11 @@ export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalo
   return option ? withCareerTalent(d, option.choices ? { id: option.ref.id } : option.selected) : d;
 }
 
-/** Un Talent dont l'utilisation est au choix : le Talent de carrière, ou l'adresse d'un Talent octroyé
- *  (`utilisationsOctroyees`) ou tiré (`speciesTalentRandomDrawn`). LDB 10 l.17 */
-export type CibleDeSpecialisation = 'talentDeCarriere' | AdresseDeCreation;
-
-/** Les spécialisations libres du Talent `cible` de `d` qui attend la sienne, aucune s'il ne l'attend pas : au Talent de
- *  carrière, celles dont le Maxi n'est pas atteint ; ailleurs, celles que `d` ne possède pas, sinon toutes.
- *  LDB 10 l.17-18 */
-export function specialisationsLibres(d: CreatorDraft, cible: CibleDeSpecialisation, cat: Catalogue = catalogueDuProcessus()): string[] {
+/** Les spécialisations libres du Talent `cible` de `d` (le Talent de carrière, ou l'adresse d'un Talent octroyé,
+ *  `utilisationsOctroyees`, ou tiré, `speciesTalentRandomDrawn`) qui attend la sienne, aucune s'il ne l'attend pas :
+ *  au Talent de carrière, celles dont le Maxi n'est pas atteint ; ailleurs, celles que `d` ne possède pas, sinon
+ *  toutes. LDB 10 l.17-18 */
+export function specialisationsLibres(d: CreatorDraft, cible: 'talentDeCarriere' | AdresseDeCreation, cat: Catalogue = catalogueDuProcessus()): string[] {
   const probe = probeHero(d, false, false, cat);
   if (cible === 'talentDeCarriere') {
     if (!d.careerTalent || d.careerTalent.spec) return [];
@@ -1016,7 +1008,7 @@ export function specialisationsLibres(d: CreatorDraft, cible: CibleDeSpecialisat
 }
 
 /** Le brouillon `d` à la spécialisation `spec` du Talent `cible`. LDB 10 l.17 */
-export function avecLaSpecialisation(d: CreatorDraft, cible: CibleDeSpecialisation, spec: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+export function avecLaSpecialisation(d: CreatorDraft, cible: 'talentDeCarriere' | AdresseDeCreation, spec: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   if (cible === 'talentDeCarriere') return d.careerTalent ? withCareerTalent(d, { id: d.careerTalent.id, spec }) : d;
   return utilisationsOctroyees(d, cat).some((u) => u.adresse === cible) ? withGrantedTalentSpec(d, cible, spec) : withRandomTalentSpec(d, cible, spec);
 }
@@ -1154,21 +1146,48 @@ export function withSexeSuivant(d: CreatorDraft): CreatorDraft {
   const options = sexeSchema.options;
   return withSexe(d, options[(options.indexOf(d.apparence.sex) + 1) % options.length]);
 }
-/** Nom tiré au générateur (`generateName`) avec la graine `graine`, à la banque de la race de l'espèce, ou à celle de son
- *  nom d'emprunt (`emprunt`, `nomDEmprunt` du document de race) ; sans espèce ni table de noms, le brouillon est INCHANGÉ.
- *  ADE II 02 l.327 */
-export function rollDraftName(d: CreatorDraft, graine: number, emprunt = false, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+/** Le brouillon `d` aux rangs `rangs` tombés dans la banque de noms de la race `race`, un réservoir d'un seul élément lu
+ *  sans dé ; le nom s'écrit au dernier rang (`banqueDeNoms`). LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382 */
+export function avecLesRangsDuNom(d: CreatorDraft, race: string, rangs: readonly number[], cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const { reservoirs, nomAuxRangs } = garanti(banqueDeNoms(race, d.apparence.sex, cat), race, 'banque de noms');
+  const lus = [...rangs];
+  while (reservoirs[lus.length]?.length === 1) lus.push(1);
+  const pose = { ...d, jetsDuNom: { race, rangs: lus } };
+  return lus.length === reservoirs.length ? withEtatCivil(pose, { label: nomAuxRangs(lus) }) : pose;
+}
+/** Le brouillon `d` au nom à tirer dans la banque de la race de l'espèce, ou dans celle de son nom d'emprunt (`emprunt`,
+ *  `nomDEmprunt` du document de race) ; sans espèce ni banque, le brouillon est INCHANGÉ. ADE II 02 l.327 */
+export function nomATirer(d: CreatorDraft, emprunt = false, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const sp = draftSpecies(d, cat);
   const race = sp && (emprunt ? documentDeRace(sp.refChar, cat).nomDEmprunt?.id : sp.refChar);
-  const label = race ? generateName(race, d.apparence.sex, makeRNG(graine), cat) : null;
-  return label ? withEtatCivil(d, { label }) : d;
+  return race && banqueDeNoms(race, d.apparence.sex, cat) ? avecLesRangsDuNom(d, race, [], cat) : d;
 }
-/** Geste « Aux dés » du physique ; sans espèce, le brouillon est INCHANGÉ. */
-export function rollDraftDetails(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const sp = draftSpecies(d, cat);
-  if (!sp) return d;
-  const { details, jets } = tirerLesDetails(sp.refChar, fluxDeCreation(d.seed, 'details'), cat);
-  return withEtatCivil({ ...d, jetsDuPhysique: jets }, details);
+
+/** Les jets du physique de l'espèce du brouillon `d`, dans leur ordre, chacun son trait et ses dés : l'âge, la taille, les
+ *  yeux (autant que le document de sa race en tire), les cheveux ; aucun sans espèce. LDB 05 l.701-768 */
+export function desDuPhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { trait: keyof JetsDuPhysique; de: DiceSpec }[] {
+  const race = draftSpecies(d, cat)?.refChar;
+  if (!race) return [];
+  const yeux = Array.from({ length: documentDeRace(race, cat).eyes.tirages }, () => 'eyes' as const);
+  return (['age', 'height', ...yeux, 'hair'] as const).map((trait) => ({ trait, de: traitsDuPhysique[trait].de(race, cat) }));
+}
+/** Le brouillon `d` au jet `jet` du trait `trait` de son physique, que le trait lit (`traitsDuPhysique`) ; un jet des yeux
+ *  s'ajoute aux précédents. LDB 05 l.701-768 */
+export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const race = garanti(draftSpecies(d, cat), d.speciesId, 'espèce du physique').refChar;
+  if (trait === 'eyes') {
+    const eyes = [...(d.jetsDuPhysique?.eyes ?? []), jet];
+    const [premiere, seconde] = eyes.map((j) => traitsDuPhysique.eyes.lire(race, j, cat));
+    return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, eyes } }, { eyes: seconde ? [premiere, seconde] : [premiere] });
+  }
+  return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: jet } }, { [trait]: traitsDuPhysique[trait].lire(race, jet, cat) });
+}
+/** Le brouillon `d` au physique à tirer : ses jets s'effacent, un trait sans dé se lit aussitôt ; sans espèce, le brouillon
+ *  est INCHANGÉ. LDB 05 l.701-768 */
+export function physiqueATirer(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const des = desDuPhysique(d, cat);
+  if (!des.length) return d;
+  return des.filter(({ de }) => de.n === 0).reduce<CreatorDraft>((b, { trait }) => avecLeJetDuPhysique(b, trait, 0, cat), { ...d, jetsDuPhysique: undefined });
 }
 
 export type StepId = 'species' | 'variante' | 'career' | 'chars' | 'star' | 'skills' | 'trappings' | 'details' | 'presentation';

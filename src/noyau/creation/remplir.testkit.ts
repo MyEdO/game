@@ -5,12 +5,17 @@ import {
   draftStatus,
   avecLaFaceDeCaracteristique,
   avecLaSpecialisation,
+  avecLeJetDuPhysique,
+  avecLesRangsDuNom,
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeJetDuSigne,
   avecLeJetDuTalent,
   specialisationsLibres,
   desDesDotations,
+  desDuPhysique,
+  nomATirer,
+  physiqueATirer,
   tiragesDeTalentAFaire,
   type CreatorDraft,
   type StepId,
@@ -20,12 +25,13 @@ import { remplirJusquAuTirage } from './defauts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { tableDeTalents } from '../../data/schemas/catalogue/creation';
 import { fluxDeCreation } from '../../engine/character';
-import { roll, rollDice } from '../../engine/dice';
+import { fluxDerive, hashSeed, makeRNG, roll, rollDice, type RNG } from '../../engine/dice';
+import { banqueDeNoms } from '../../engine/names';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { humanizeRefus } from '../codex/refus';
 
 /** Les jets que reçoivent les tirages d'un remplissage : celui de l'espèce et celui de la carrière, 1 par défaut (la
- *  première rangée) ; les faces des dix 2d10, 5 chacune par défaut. Le signe tombe sur la première rangée, chaque Talent, la bourse et chaque dotation au jet de la graine du brouillon, une spécialisation
+ *  première rangée) ; les faces des dix 2d10, 5 chacune par défaut. Le signe tombe sur la première rangée, chaque Talent, la bourse, chaque dotation et le nom au jet de la graine du brouillon, une spécialisation
  *  sur la première libre. */
 export interface JetsDuRemplissage { espece?: number; carriere?: number; caracteristiques?: readonly number[] }
 
@@ -43,10 +49,32 @@ export const avecLesJets = (d: CreatorDraft, totaux: readonly number[]): Creator
 export const avecLesTalents = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft => tiragesDeTalentAFaire(d, cat)
   .reduce((b, { adresse, rang, table }) => avecLeJetDuTalent(b, adresse, rollDice(tableDeTalents(table, cat).die, fluxDeCreation(d.seed, 'talents', adresse, rang))), d);
 
+/** Le brouillon `d` au nom tiré à sa banque, celle du nom d'emprunt si `emprunt` (`nomATirer`), chaque rang tombé sur `rng`
+ *  (`avecLesRangsDuNom`, que joue l'applier `jetDuNom`) ; sans espèce ni banque, inchangé. */
+export function avecLeNom(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus(), rng: RNG = makeRNG(hashSeed(`${d.seed}/nom`)), emprunt = false): CreatorDraft {
+  let cur = nomATirer(d, emprunt, cat);
+  if (cur === d || !cur.jetsDuNom) return cur;
+  const { race } = cur.jetsDuNom;
+  const { reservoirs } = banqueDeNoms(race, d.apparence.sex, cat)!;
+  while (cur.jetsDuNom!.rangs.length < reservoirs.length) {
+    const { rangs } = cur.jetsDuNom!;
+    cur = avecLesRangsDuNom(cur, race, [...rangs, rng.int(1, reservoirs[rangs.length].length)], cat);
+  }
+  return cur;
+}
+
+/** Le brouillon `d` au physique tiré (`physiqueATirer`), chaque jet à la graine du brouillon (`avecLeJetDuPhysique`, que joue
+ *  l'applier `jetDuPhysique`) ; sans espèce, inchangé. */
+export function avecLePhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const rng = fluxDerive(d.seed, 'details');
+  return desDuPhysique(d, cat).filter(({ de }) => de.n > 0)
+    .reduce((b, { trait, de }) => avecLeJetDuPhysique(b, trait, roll(de.n, de.sides, rng), cat), physiqueATirer(d, cat));
+}
+
 /** Le brouillon `d` rempli jusqu'à l'étape `upto` incluse, chaque tirage répondu par sa transition au jet de `jets`
  *  (`avecLeJetDEspece`, `avecLeJetDeCarriere`, `avecLesFaces`, `avecLeJetDuSigne`, `avecLesTalents`, `avecLaSpecialisation`,
- *  que jouent les appliers `tirageDEspece`, `tirageDeCarriere`, `jetDeCaracteristique`, `tirageDuSigne`, `tirageDeTalent` et
- *  `specialisationDeTalent`) ; le refus d'une étape lève. */
+ *  `avecLeNom`, que jouent les appliers `tirageDEspece`, `tirageDeCarriere`, `jetDeCaracteristique`, `tirageDuSigne`,
+ *  `tirageDeTalent`, `specialisationDeTalent` et `jetDuNom`) ; le refus d'une étape lève. */
 export function brouillonAuxJets(d: CreatorDraft, upto: StepId, cat: Catalogue = catalogueDuProcessus(), jets: JetsDuRemplissage = {}): CreatorDraft {
   let cur = d;
   for (;;) {
@@ -60,9 +88,10 @@ export function brouillonAuxJets(d: CreatorDraft, upto: StepId, cat: Catalogue =
     else if (geste === 'tirerLeSigne') cur = avecLeJetDuSigne(pas.brouillon, 1, undefined, cat);
     else if (geste === 'tirerLesTalents') cur = avecLesTalents(pas.brouillon, cat);
     else if (geste === 'tirerLaSpecialisation') cur = avecLaSpecialisation(pas.brouillon, pas.tirage.args[0], specialisationsLibres(pas.brouillon, pas.tirage.args[0], cat)[0], cat);
+    else if (geste === 'tirerUnNom') cur = avecLeNom(pas.brouillon, cat);
     else if (geste === 'tirerLaBourse') {
       const { tier, standing } = draftStatus(pas.brouillon, 1, cat);
-      const [bourse, possessions] = (['bourse', 'possessions'] as const).map((flux) => fluxDeCreation(d.seed, flux));
+      const [bourse, possessions] = ['bourse', 'possessions'].map((flux) => fluxDerive(d.seed, flux));
       const faces = Array.from({ length: gainDeStatut(tier, standing).de.n }, () => roll(1, 10, bourse));
       const tires = Object.fromEntries(desDesDotations(pas.brouillon, cat).map(({ adresse, de }) => [adresse, roll(de.n, de.sides, possessions)]));
       cur = { ...pas.brouillon, facesDeLaBourse: [...pas.brouillon.facesDeLaBourse, ...faces.slice(pas.brouillon.facesDeLaBourse.length)], jetsDesDotations: { ...tires, ...pas.brouillon.jetsDesDotations } };

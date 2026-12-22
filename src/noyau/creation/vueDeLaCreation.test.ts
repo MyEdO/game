@@ -7,7 +7,6 @@ import {
   apercuDuHeros,
   buildHero,
   draftFromHero,
-  rollDraftDetails,
   carrieresOffertes,
   draftLevel,
   draftSpecies,
@@ -27,7 +26,6 @@ import {
   pettySpellQuota,
   avecLeJetDeCarriere,
   avecLeSecondLancer,
-  rollDraftName,
   avecLeJetDEspece,
   speciesSkillRefs,
   speciesTalentChoiceEntries,
@@ -43,7 +41,7 @@ import {
   withSpeciesTalentChoice,
   type CreatorDraft,
 } from './brouillon';
-import { avecLesFaces, avecLesTalents, brouillonAuxJets } from './remplir.testkit';
+import { avecLeNom, avecLePhysique, avecLesFaces, avecLesTalents, brouillonAuxJets } from './remplir.testkit';
 import { remplirJusquAuTirage } from './defauts';
 import {
   acquisDuBrouillon,
@@ -154,11 +152,11 @@ describe('la création en pages', () => {
     expect(specialise.skillAdvances).toEqual({});
   });
 
-  it('le nom offert se tire à la graine demandée', () => {
-    const d = withSpecies(newDraft(7, cat), 'humains-reiklander');
-    const nom = du(rubriquesDeLaPage(d, 'details', { graineDuNom: 0 }, cat), 'nom', 'geste');
-    expect(nom.geste.args).toEqual([0]);
-    expect(apresLeGeste(d, nom.geste, cat).label).toBe(rollDraftName(d, 0, undefined, cat).label);
+  it('le nom s’offre toujours aux dés : le geste efface les rangs du précédent et garde le nom jusqu’au dernier dé', () => {
+    const d = avecLeNom(withSpecies(newDraft(7, cat), 'humains-reiklander'), cat);
+    expect(d.jetsDuNom!.rangs).toHaveLength(2);
+    const relance = apresLeGeste(d, du(rubriquesDeLaPage(d, 'details', undefined, cat), 'nom', 'geste').geste, cat);
+    expect([relance.jetsDuNom, relance.label]).toEqual([{ race: 'humain', rangs: [] }, d.label]);
   });
 
   it('aucun dé ne parle avant son geste : chaque tirage est un geste, son jet dit après', () => {
@@ -192,9 +190,8 @@ describe('la création en pages', () => {
     ['elfes-sylvains', 'elfe-sylvain', ['Châtain clair', 'Châtaigne']],
   ] as const)('affiche et restitue les deux couleurs de %s sans déplacer les autres jets', (espece, colonne, noms) => {
     const initial = withCareer(withSpecies(newDraft(7, cat), espece), 'soldat');
-    const physique = rubrique(rubriquesDeLaPage(initial, 'details', undefined, cat), 'physique');
-    if (physique.genre !== 'geste') throw new Error('Le physique doit s’offrir aux dés');
-    const tire = apresLeGeste(initial, physique.geste, cat);
+    expect(du(rubriquesDeLaPage(initial, 'details', undefined, cat), 'physique', 'geste').geste.geste).toBe('tirerLePhysique');
+    const tire = avecLePhysique(initial, cat);
     const attendu = [{ id: 'marron-fonce', colonne }, { id: 'gris-pale', colonne }];
     const heros = buildHero(tire, idsDeTest, 'heros-elfe', cat);
     expect(heros.details?.eyes).toEqual(attendu);
@@ -206,7 +203,7 @@ describe('la création en pages', () => {
       bourse: d.facesDeLaBourse,
     });
     expect(autresTirages(tire)).toEqual(autresTirages(initial));
-    expect(apresLeGeste(avecLesFaces(initial), physique.geste, cat).eyes).toEqual(attendu);
+    expect(avecLePhysique(avecLesFaces(initial), cat).eyes).toEqual(attendu);
   });
 
   it('choisit manuellement des rangées par leur id et peut laisser une seule couleur aux elfes', () => {
@@ -242,8 +239,8 @@ describe('la banque de noms traditionnels des ogres (ADE II 02 l.334-382)', () =
   const page = (d: CreatorDraft, cat = catDeBase) => rubriquesDeLaPage(d, 'details', undefined, cat);
   const tirer = (d: CreatorDraft, id: string, cat = catDeBase) => {
     const r = rubrique(page(d, cat), id);
-    if (r.genre !== 'geste') throw new Error('Le nom doit s’offrir aux dés');
-    return apresLeGeste(d, r.geste, cat);
+    if (r.genre !== 'geste' || r.geste.geste !== 'tirerUnNom') throw new Error('Le nom doit s’offrir aux dés');
+    return avecLeNom(d, cat, undefined, r.geste.args[0]);
   };
 
   it.each([
@@ -286,13 +283,13 @@ describe('la banque de noms traditionnels des ogres (ADE II 02 l.334-382)', () =
       { title: 'Terminaisons de prénoms', layout: 'chips', rows: [{ t: 'text', text: 'attha' }] },
     ]);
     expect(tirer(ogre, 'nom', sous).label).toBe('Grumattha');
-    expect(tirer(ogre, 'nom').label).toBe('Marenn');
+    expect(tirer(ogre, 'nom').label).toBe('Murzolgtha');
   });
 });
 
 it('une couleur renommée au Codex suit le même héros rouvert dans la création', () => {
   const initial = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'soldat');
-  const d = rollDraftDetails(initial, cat);
+  const d = avecLePhysique(initial, cat);
   const heros = buildHero(d, idsDeTest, 'heros-couleurs', cat);
   const rouvert = draftFromHero(heros, 7, cat);
   const yeux = (cat = catDeBase) => rubrique(rubriquesDeLaPage(rouvert, 'details', undefined, cat), 'yeux');
@@ -638,7 +635,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
   });
 
   it('l’âge en années, la taille en centimètres, les couleurs par leur cellule ; sans taille, pas de rubrique de taille', () => {
-    const d = rollDraftDetails(soldat(), cat);
+    const d = avecLePhysique(soldat(), cat);
     const page = rubriquesDeLaPage(d, 'details', undefined, cat);
     const race = draftSpecies(d, cat)!.refChar;
     const jets = d.jetsDuPhysique!;

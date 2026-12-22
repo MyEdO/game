@@ -61,7 +61,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   const carriere = carriereSousLEdition(profil, cat);
   if (!carriere) throw new Error(`${profil} : aucune carrière sous l'édition ${coeurDeLaPartie(cat)}.`);
   let d = brouillonDeLaPartie(graine, 0, cat);
-  const rubriques = (page: PageDeCreation) => rubriquesDeLaPage(d, page, { choixComplets: true, graineDuNom: graine });
+  const rubriques = (page: PageDeCreation) => rubriquesDeLaPage(d, page, { choixComplets: true });
   const choix = (page: PageDeCreation) => rubriques(page).filter((r): r is ChoixDeCreation => r.genre === 'choix');
   const options = (page: PageDeCreation, id: string) => choix(page).find((r) => r.id === id)?.options ?? [];
   const offre = (page: PageDeCreation, id: string) =>
@@ -147,7 +147,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   }
   const sexe = rng.int(0, 1) ? 'M' : 'F';
   choisir('details', 'sexe', ({ geste }) => geste.geste === 'sexe' && geste.args[0] === sexe, 'sexe');
-  jouer(offre('details', 'nom'), 'tirage du nom');
+  lever(offre('details', 'nom'), 'tirage du nom');
   for (let page = pagesDeCreation(d).find((p) => refusDeLaPage(d, p)); page; page = pagesDeCreation(d).find((p) => refusDeLaPage(d, p))) {
     const nouveauTirage = page === 'skills.talents' ? offre(page, 'tirage') : page === 'trappings' ? offre(page, 'bourse') : undefined;
     if (nouveauTirage) {

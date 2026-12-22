@@ -1233,8 +1233,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur), et ce bouton refusé se refuse avec sa
    * raison : `{ geste: 'page' }` va à une page (`pagesDeCreation`), la suivante tant que la page ouverte ne se quitte
    * pas (`refusDeLaPage`) ; un geste du brouillon (`GesteDuBrouillon`, surface du noyau) le change par la fenêtre de la
-   * création (`fenetreChoisir('creation', 'jouer', cle)`), chaque tirage aux dés de la graine du brouillon, son
-   * résultat dit seulement après le geste ; `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au
+   * création (`fenetreChoisir('creation', 'jouer', cle)`), chaque tirage par la porte des jets, son résultat dit
+   * seulement après le geste ; `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au
    * roster du jeu (`engagerLeHeros`, `src/hote/roster.ts`), puis l'engage au groupe (`fenetreValider('creation')`), où
    * le noyau bâtit le héros et crédite sa Richesse de départ, et ferme la création ; `null` l'abandonne
    * (`fenetreFermer('creation')`).

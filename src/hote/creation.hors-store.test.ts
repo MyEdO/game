@@ -3,7 +3,7 @@
  * en compose les libellés, les résultats et les valeurs (`zonesDeLaCreation`).
  */
 import { describe, expect, it } from 'vitest';
-import { avecLesFaces, avecLesTalents, brouillonAuxJets } from '../noyau/creation/remplir.testkit';
+import { avecLePhysique, avecLesFaces, avecLesTalents, brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { catalogueAVariantes, ESPECE, ORDINAIRE } from './varianteDEspece.testkit';
 import { CARRIERE_DE_LA_RECRUE } from './catalogue.testkit';
 import { cleDuTrait } from '../engine/statEntry';
@@ -31,7 +31,6 @@ import {
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeJetDuSigne,
-  rollDraftDetails,
   speciesSkillRefs,
   quotasDEspece,
   withSpeciesSkillTier,
@@ -381,7 +380,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros, sa classe, son Statut, sa bourse, son physique (LDB 05 l.204-212, l.542-583, l.701-768)', () => {
-    const d = { ...rollDraftDetails(soldat()), facesDeLaBourse: [7] };
+    const d = { ...avecLePhysique(soldat()), facesDeLaBourse: [7] };
     const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
     const niveau = draftLevel(d, 1)!;
     const civil = ['espece', 'carriere', 'classe', 'signe', 'statut', 'bourse', 'age', 'taille', 'yeux', 'cheveux'];
@@ -411,12 +410,12 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 05 l.701-768)', () => {
-    const d = rollDraftDetails(soldat());
+    const d = avecLePhysique(soldat());
     const race = draftSpecies(d)!.refChar;
     const jets = d.jetsDuPhysique!;
     const deDe = (id: string) => de<Puce>(d, 'details', id).page!.elements.find((e): e is Puce => e.id === 'de');
     expect([deDe('age')?.libelle, deDe('age')?.valeur]).toEqual([formatDice(deDAge(race, catalogueDuProcessus())), String(jets.age)]);
-    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('eyes', catalogueDuProcessus())), jets.eyes.join(' · ')]);
+    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('eyes', catalogueDuProcessus())), jets.eyes!.join(' · ')]);
     expect(deDe('cheveux')?.valeur).toBe(String(jets.hair));
     expect(corps(soldat(), 'details').find((e) => e.id === 'age')).toBeUndefined();
   });

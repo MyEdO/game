@@ -231,7 +231,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'masse' | 'materiaux' | 'max' | 'mecenat' | 'mecene' | 'medicale' | 'melee' | 'membre' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'mineure' | 'mise' | 'mod'
   | 'mode' | 'modificateur' | 'moitie' | 'momentum' | 'monde' | 'montant' | 'monte' | 'monture' | 'moral' | 'morsure' | 'mort' | 'morte' | 'mortelle' | 'mot' | 'motif'
   | 'motivation' | 'mouvement' | 'multiplie' | 'munition' | 'mur' | 'mutation' | 'narratif' | 'natation' | 'nature' | 'naturelle' | 'naufrage'
-  | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'objet' | 'obliges' | 'obstacle'
+  | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nom' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'objet' | 'obliges' | 'obstacle'
   | 'octroi' | 'offert' | 'offerte' | 'offre' | 'op' | 'operations' | 'oppose' | 'opposition' | 'option' | 'optionnel' | 'optionnelle' | 'options' | 'or' | 'orientation' | 'oter' | 'ou' | 'oui' | 'ouvert' | 'ouverte' | 'ouverture'
   | 'ouvrage' | 'p' | 'pa' | 'paie' | 'panier' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'part' | 'participants' | 'pas' | 'passer'
   | 'patient' | 'pause' | 'pave' | 'payer' | 'payeur' | 'peche' | 'penalites' | 'pendant' | 'penurie' | 'perce' | 'perception' | 'perd' | 'perdants' | 'perdu'

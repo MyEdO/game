@@ -23,8 +23,11 @@ import {
   avecLeJetDuSigne,
   avecLeJetDeLAstre,
   avecLeJetDuTalent,
+  avecLeJetDuPhysique,
+  avecLesRangsDuNom,
   avecLaSpecialisation,
   desDesDotations,
+  desDuPhysique,
   draftSpecies,
   draftStatus,
   draftWealth,
@@ -37,7 +40,6 @@ import {
   variantesOffertes,
   withEtatCivil,
   withVariante,
-  type CibleDeSpecialisation,
   type CreatorDraft,
 } from './brouillon';
 import { remplirJusquAuTirage } from './defauts';
@@ -58,6 +60,7 @@ import { refuserGeste } from '../refusVisible';
 import { dieStep, openSequence, tableStep } from '../rollSeam';
 import type { TableStepDef } from '../cascade';
 import type { BuiltCascadeStep } from '../stepBrand';
+import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { mutationTableStep } from '../corruptionFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -77,6 +80,7 @@ import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
 import { rangeeDuSigneAuJet, variantesDuSigneAuJet } from '../../engine/creation';
+import { banqueDeNoms } from '../../engine/names';
 import type { PlayerText } from '../../i18n/playerText';
 
 /** La création en cours : son brouillon, son porteur (l'id stable du brouillon dans la suite de la partie,
@@ -179,8 +183,9 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
  *  et Carrières aléatoires, le second lancer sur la table de sa variante ; chaque d10 des Caractéristiques ; le signe
  *  astral sur le Tableau des Signes astrologiques et le sous-tirage de sa rangée à variantes, l'ascendant et chaque
  *  demeure céleste sur le même Tableau ; chaque Talent d'espèce tiré sur sa table, et la spécialisation d'un Talent que
- *  personne ne choisit (1dN parmi les libres) ; chaque d10 de la bourse de départ, et les dés de chaque dotation. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ; LDB 85 l.245 ; LDB 05 l.208-212,
- *  l.337, l.484, l.552, l.574-580 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048 */
+ *  personne ne choisit (1dN parmi les libres) ; chaque d10 de la bourse de départ, et les dés de chaque dotation ; chaque
+ *  réservoir du nom (1dN), et chaque jet du physique. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ; LDB 85 l.245 ;
+ *  LDB 05 l.208-212, l.337, l.484, l.552, l.574-580, l.621-633, l.701-768 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048 */
 export const GENRES_D_ETAPE = [
   'tirageDEspece',
   'tirageDEspeceParCarriere',
@@ -197,6 +202,8 @@ export const GENRES_D_ETAPE = [
   'specialisationDeTalent',
   'jetDeBourse',
   'jetDeDotation',
+  'jetDuNom',
+  'jetDuPhysique',
 ] as const;
 type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
 
@@ -223,6 +230,29 @@ function etapesDesPossessions(d: CreatorDraft, porteur: string, cat: Catalogue, 
     })),
   ];
 }
+
+/** Un dé par réservoir encore à tirer du nom du brouillon `d` (`jetsDuNom`), à autant de faces qu'il a d'éléments ; aucun
+ *  pour un réservoir d'un seul. LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382 */
+function etapesDuNom(d: CreatorDraft, porteur: string, cat: Catalogue): (BuiltCascadeStep | undefined)[] {
+  if (!d.jetsDuNom) return [];
+  const { race, rangs } = d.jetsDuNom;
+  const { reservoirs } = garanti(banqueDeNoms(race, d.apparence.sex, cat), race, 'banque de noms');
+  return reservoirs.flatMap(({ length: sides }, i) => (i < rangs.length || sides === 1 ? [] : [dieStep({
+    id: `jetDuNom-${porteur}-${i + 1}`, kind: 'jetDuNom', actorId: porteur, spec: { n: 1, sides },
+    label: t('crea.etape.nom', { rang: i + 1, n: reservoirs.length }),
+  })]));
+}
+
+/** Le libellé de l'étape de chaque trait du physique. */
+const LIBELLE_DU_TRAIT = { age: 'crea.vue.age', height: 'crea.vue.taille', eyes: 'crea.vue.yeux', hair: 'crea.vue.cheveux' } as const;
+
+/** Les dés de chaque jet du physique du brouillon `d` (`desDuPhysique`) ; aucune étape pour un trait sans dé.
+ *  LDB 05 l.701-768 */
+const etapesDuPhysique = (d: CreatorDraft, porteur: string, cat: Catalogue): (BuiltCascadeStep | undefined)[] =>
+  desDuPhysique(d, cat).flatMap(({ trait, de: { n, sides } }, i) => (n === 0 ? [] : [dieStep({
+    id: `jetDuPhysique-${porteur}-${i}`, kind: 'jetDuPhysique', actorId: porteur, spec: { n, sides },
+    label: t(LIBELLE_DU_TRAIT[trait]), meta: { traitDuPhysique: trait },
+  })]));
 
 /** Le dé de genre `kind` à `faces` faces du porteur du brouillon `porteur`. */
 const deDeLaCreation = (kind: GenreDeLaCreation, porteur: string, faces: number, label: PlayerText, meta?: BuiltCascadeStep['meta']): BuiltCascadeStep | undefined =>
@@ -353,7 +383,7 @@ const etapesDeLaRelance = (d: CreatorDraft, porteur: string, cat: Catalogue, adr
 
 /** L'étape de la spécialisation du Talent `cible` de `d` parmi les libres (`specialisationsLibres`) ; aucune s'il n'en
  *  attend pas. LDB 10 l.17 */
-function etapeDeLaSpecialisation(d: CreatorDraft, porteur: string, cat: Catalogue, cible: CibleDeSpecialisation): BuiltCascadeStep | undefined {
+function etapeDeLaSpecialisation(d: CreatorDraft, porteur: string, cat: Catalogue, cible: 'talentDeCarriere' | AdresseDeCreation): BuiltCascadeStep | undefined {
   const { length: faces } = specialisationsLibres(d, cible, cat);
   return faces ? deDeLaCreation('specialisationDeTalent', porteur, faces, t('crea.etape.specialisation'), { specialisationDe: cible }) : undefined;
 }
@@ -385,10 +415,10 @@ function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
  *  qui titre sa séquence : le tirage de l'espèce, celui de la variante, la mutation d'une variante choisie, le jet de
  *  carrière et son second lancer, les d10 des Caractéristiques, le signe astral, l'ascendant et les demeures célestes, les
  *  Talents d'espèce et la relance de l'un d'eux, la spécialisation d'un Talent, les dés de la bourse et des
- *  dotations, celui d'une dotation choisie une fois la bourse tombée. */
+ *  dotations, celui d'une dotation choisie une fois la bourse tombée, le nom, le physique. */
 function etapeDuGeste(
   d: CreatorDraft, porteur: string, cat: Catalogue, g: GesteDuBrouillon,
-): { page: 'species' | 'variante' | 'career' | 'chars' | 'star' | 'skills.talents' | 'trappings'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
+): { page: 'species' | 'variante' | 'career' | 'chars' | 'star' | 'skills.talents' | 'trappings' | 'details'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
   switch (g.geste) {
     case 'tirerLEspece': return { page: 'species', etapes: [etapeDeLEspece(d, porteur, cat)] };
     case 'tirerUneVariante': return { page: 'variante', etapes: [deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune'))] };
@@ -408,6 +438,8 @@ function etapeDuGeste(
     case 'dotation':
     case 'dotationDuNiveauSuivant': return { page: 'trappings', etapes: draftWealth(d, 1, cat) ? etapesDesPossessions(d, porteur, cat) : [] };
     case 'tirerLaBourse': return { page: 'trappings', etapes: etapesDesPossessions(d, porteur, cat, g.args[0]) };
+    case 'tirerUnNom': return { page: 'details', etapes: etapesDuNom(d, porteur, cat) };
+    case 'tirerLePhysique': return { page: 'details', etapes: etapesDuPhysique(d, porteur, cat) };
     default: return undefined;
   }
 }
@@ -620,6 +652,19 @@ export const TABLES = {
       const { brouillon } = menee(get, ou);
       const adresse = garanti(step.meta?.jetDeDotation, step.id, 'dotation à dés');
       ecrire(get, set, ou, { ...brouillon, jetsDesDotations: { ...brouillon.jetsDesDotations, [adresse]: garanti(step.de?.result, step.id, 'dé tombé').roll } });
+    },
+    /** Le rang tombé dans le réservoir suivant du nom (`avecLesRangsDuNom`). LDB 05 l.621-633 */
+    jetDuNom: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { brouillon } = menee(get, ou);
+      const { race, rangs } = garanti(brouillon.jetsDuNom, step.id, 'nom à tirer');
+      ecrire(get, set, ou, avecLesRangsDuNom(brouillon, race, [...rangs, garanti(step.de?.result, step.id, 'dé tombé').roll], get().catalogue));
+    },
+    /** Le total naturel des dés du trait de l'étape (`avecLeJetDuPhysique`). LDB 05 l.701-768 */
+    jetDuPhysique: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const trait = garanti(step.meta?.traitDuPhysique, step.id, 'trait du physique');
+      ecrire(get, set, ou, avecLeJetDuPhysique(menee(get, ou).brouillon, trait, garanti(step.de?.result, step.id, 'dé tombé').roll, get().catalogue));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesRaces, tablesDesCarrieres, tablesDesSignes, tablesDesTalents],

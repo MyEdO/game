@@ -29,7 +29,7 @@ import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { brouillonAuxJets } from './remplir.testkit';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { draineCascade } from '../cascade.testkit';
-import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
+import { FIXED_ROLL_MAX, resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
 import {
@@ -43,10 +43,12 @@ import {
   speciesTalentRandomDrawn,
   tiragesDeTalentAFaire,
   withCareer,
+  withSexe,
   withSpecies,
 } from './brouillon';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import type { Sexe } from '../../data/schemas/grammaire/valeurs';
 import { gainDeStatut } from '../../engine/money';
 import { catalogueAvecDotations, CARRIERE_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 
@@ -339,6 +341,115 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       expect(objets.filter((it) => it.trappingId === 'bandages')).toHaveLength(6);
       tirer('noble', [['jetDeDotation', 23]]);
       expect(buildHero(brouillon(), idsDeTest, 'h', cat).items?.find((it) => it.trappingId === 'bijoux')?.valeurDeMarche).toEqual({ gold: 23, silver: 0, brass: 0 });
+    } finally {
+      resetDesFixes();
+    }
+  });
+
+  /** La création ouverte au siège 0 sur l'espèce `espece` au sexe `sexe`, menée jusqu'aux Possessions ; `tirer` joue le geste
+   *  offert et pose les dés de `poses`, chacun à son étape de genre `genre`. */
+  const aLIdentite = (espece: string, sexe: Sexe, catalogue = catalogueDuBanc()) => {
+    const banc = ouvrirLeBanc({ catalogue });
+    banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+    expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+    const cat = banc.getState().catalogue;
+    const creation = banc.getState().creation!;
+    const pret = brouillonAuxJets(withSexe(withSpecies(creation.brouillon, espece), sexe), 'trappings', cat);
+    banc.setState({ creation: { ...creation, brouillon: structuredClone(pret) } });
+    const brouillon = () => banc.getState().creation!.brouillon;
+    const offerts = (nom: GesteDuBrouillon['geste']) => gestesOfferts(brouillon(), cat).filter((x) => x.refus === null && x.geste.geste === nom);
+    const tirer = (offert: { cle: string }, genre: string, poses: readonly (readonly [de: string, jet: number])[]) => {
+      const labels: (string | undefined)[] = [];
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', offert.cle])).toBe('appliquee');
+      for (const [de, jet] of poses) {
+        const cascade = banc.getState().pendingCascade!;
+        const etape = cascade.participants[cascade.cursor];
+        expect([etape.kind, etape.actorId, `${etape.de!.spec.n}d${etape.de!.spec.sides}`]).toEqual([genre, creation.porteur, de]);
+        labels.push(etape.label);
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', jet, etape.id])).toBe('appliquee');
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+      }
+      expect(banc.getState().pendingCascade).toBeNull();
+      return labels;
+    };
+    return { cat, brouillon, offerts, tirer };
+  };
+
+  for (const [espece, race, sexe, cas] of [
+    ['humains-reiklander', 'humain', 'F', 'prénom et nom'],
+    ['nains', 'nain', 'F', 'prénom, parent et suffixe'],
+    ['hauts-elfes', 'haut-elfe', 'M', 'prénom et épithète'],
+    ['gnomes', 'gnome', 'M', 'prénom et clan'],
+    ['ogres', 'ogre', 'F', 'racine et terminaison'],
+  ] as const) {
+    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382)`, () => {
+      setDesFixes(true);
+      try {
+        const { cat, brouillon, offerts, tirer } = aLIdentite(espece, sexe);
+        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameSuffixes } = entreeDe('races', race, cat)!;
+        const prenoms = sexe === 'F' ? f : m;
+        const parents = [...m, ...f].filter((p) => !p.includes(' '));
+        const suffixes = lastNameSuffixes?.[sexe];
+        const reservoirs = firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes] : [prenoms, lastNames];
+        const nomDe = (rangs: readonly number[]) => {
+          const [a, b, c = ''] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
+          return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}`;
+        };
+        for (const rangs of [reservoirs.map(({ length }) => Math.min(length, FIXED_ROLL_MAX)), reservoirs.map((_, i) => (i === 1 ? 5 : 2))]) {
+          const labels = tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', rangs.map((rang, i) => [`1d${reservoirs[i]!.length}`, rang]));
+          expect(labels).toEqual(rangs.map((_, i) => `Nom, tirage ${i + 1} sur ${rangs.length}`));
+          expect([brouillon().label, brouillon().jetsDuNom]).toEqual([nomDe(rangs), { race, rangs }]);
+        }
+      } finally {
+        resetDesFixes();
+      }
+    });
+  }
+
+  it('le nom d’emprunt se tire à la banque qu’il désigne : l’ogre au nom humain (ADE II 02 l.327)', () => {
+    setDesFixes(true);
+    try {
+      const { cat, brouillon, offerts, tirer } = aLIdentite('ogres', 'M');
+      const { maleFirstNames, lastNames } = entreeDe('races', 'humain', cat)!;
+      const [, emprunt, ...autres] = offerts('tirerUnNom');
+      expect([emprunt!.geste.args, autres]).toEqual([[true], []]);
+      tirer(emprunt!, 'jetDuNom', [[`1d${maleFirstNames.length}`, 3], [`1d${lastNames.length}`, 4]]);
+      expect([brouillon().label, brouillon().jetsDuNom?.race]).toEqual([`${maleFirstNames[2]} ${lastNames[3]}`, 'humain']);
+    } finally {
+      resetDesFixes();
+    }
+  });
+
+  it('un réservoir d’un seul élément et un trait sans dé se lisent sans étape : seuls le parent, entre un prénom et un suffixe uniques, puis la taille, les yeux et les cheveux se posent', () => {
+    setDesFixes(true);
+    try {
+      const livre = livreDe(catalogueDuBanc());
+      const { brouillon, offerts, tirer } = aLIdentite('humains-reiklander', 'M', catalogueDeTest({ ...livre, 'races.json': livre['races.json']!.map((r) => (r.id === 'humain'
+        ? { ...r, maleFirstNames: ['Armand'], femaleFirstNames: ['Berta', 'Clothilde'], lastNames: [], lastNameSuffixes: { M: ['sson'], F: ['sdottir'] }, age: { ...r.age, dice: { n: 0, sides: 10, plus: 33 } } } : r)) }));
+      expect(tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', [['1d3', 2]])).toEqual(['Nom, tirage 2 sur 3']);
+      expect([brouillon().label, brouillon().jetsDuNom!.rangs]).toEqual(['Armand Bertasson', [1, 2, 1]]);
+      expect(tirer(offerts('tirerLePhysique')[0]!, 'jetDuPhysique', [['5d10', 30], ['2d10', 20], ['2d10', 2]])).toEqual(['Taille', 'Yeux', 'Cheveux']);
+      expect([brouillon().age, brouillon().jetsDuPhysique]).toEqual([33, { age: 0, height: 30, eyes: [20], hair: 2 }]);
+    } finally {
+      resetDesFixes();
+    }
+  });
+
+  it('sous « Dés fixés », le siège qui crée pose un dé par jet du physique : l’elfe, deux jets des yeux, l’humain un seul (LDB 05 l.701-768)', () => {
+    setDesFixes(true);
+    try {
+      const elfe = aLIdentite('hauts-elfes', 'F');
+      expect(elfe.tirer(elfe.offerts('tirerLePhysique')[0]!, 'jetDuPhysique', [['10d10', 42], ['2d10', 13], ['2d10', 2], ['2d10', 20], ['2d10', 11]]))
+        .toEqual(['Âge', 'Taille', 'Yeux', 'Yeux', 'Cheveux']);
+      const couleur = (tableau: 'eyes' | 'hairs', race: string, jet: number) => ({ id: findTableEntry(entreeDe('races', race, elfe.cat)![tableau].entries, jet).id, colonne: race });
+      expect(elfe.brouillon()).toMatchObject({
+        age: 72, height: 193, eyes: [couleur('eyes', 'haut-elfe', 2), couleur('eyes', 'haut-elfe', 20)], hair: couleur('hairs', 'haut-elfe', 11),
+        jetsDuPhysique: { age: 42, height: 13, eyes: [2, 20], hair: 11 },
+      });
+      expect(elfe.offerts('tirerLePhysique')).toEqual([]);
+      const humain = aLIdentite('humains-reiklander', 'M');
+      humain.tirer(humain.offerts('tirerLePhysique')[0]!, 'jetDuPhysique', [['1d10', 9], ['5d10', 30], ['2d10', 20], ['2d10', 2]]);
+      expect(humain.brouillon()).toMatchObject({ age: 24, height: 175, eyes: [couleur('eyes', 'humain', 20)], hair: couleur('hairs', 'humain', 2) });
     } finally {
       resetDesFixes();
     }

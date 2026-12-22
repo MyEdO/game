@@ -103,8 +103,8 @@ function pageDuLieu() {
 }
 
 /** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`) : la fiche ouverte au
- *  gabarit du kit, sa section `pressee` ouverte, et la création au gabarit `parcours` hors d'une fenêtre, comme la page de
- *  gestion (`monterLaGestion`) ; les autres zones en panneaux (`dessinerLesZones`). */
+ *  gabarit du kit, sa section `pressee` ouverte, et la création au gabarit `parcours` hors d'une fenêtre, l'élément qui se
+ *  presse ouvert au clic, comme la page de gestion (`monterLaGestion`) ; les autres zones en panneaux (`dessinerLesZones`). */
 function ecran(o: PartieDeLHote) {
   const racine = document.createElement('div');
   let panneau: PanneauDeLHote = null;
@@ -114,8 +114,15 @@ function ecran(o: PartieDeLHote) {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
     racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendium', z, DESSINS)
       : z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
-      : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS) : dessinerLesZones(z, DESSINS);
+      : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS, { pressee }) : dessinerLesZones(z, DESSINS);
   };
+  racine.addEventListener('click', (ev) => {
+    const cible = ev.target as HTMLElement;
+    const presse = cible.closest<HTMLElement>('.parcours-par-etapes [data-a="presse"]');
+    if (!presse) return;
+    pressee = presse.dataset.id!;
+    if (!cible.closest('[data-jeu]')) rendre();
+  });
   brancherLesElements(racine, (jeu) => {
     try {
       panneau = jouerLeJeu(o, jeu, panneau).panneau;

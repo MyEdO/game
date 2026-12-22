@@ -7,7 +7,6 @@
 import {
   type CreatorDraft,
   type StepId,
-  type CibleDeSpecialisation,
   stepIds,
   draftSpecies,
   draftLevel,
@@ -41,9 +40,8 @@ import {
   quotasDEspece,
   validateStep,
   rangeesDuTirageDEspece,
-  rollDraftName,
+  nomATirer,
 } from './brouillon';
-import { hashSeed } from '../../engine/dice';
 import { garanti } from '../../lib/garanti';
 import { gesteDeSpecialisation, rubriquesDeLaPage, tirerLaBourse, type GesteDuBrouillon } from './vueDeLaCreation';
 import type { RaisonDuRefus } from '../../engine/journal';
@@ -54,7 +52,7 @@ import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
 import { designer, libreDEspece } from '../../engine/character';
-import { deFamille, type FamilleDAdresse } from '../../engine/adresseDeCreation';
+import { deFamille, type AdresseDeCreation, type FamilleDAdresse } from '../../engine/adresseDeCreation';
 import {
   emplacementsDeDotation,
   emplacementTranche,
@@ -70,7 +68,7 @@ export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouill
 type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
 
 /** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
-function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 'star' | 'skills.talents', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
+function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 'star' | 'skills.talents' | 'details', nom: GesteDuBrouillon['geste'], cat: Catalogue): GesteDuBrouillon | undefined {
   for (const r of rubriquesDeLaPage(d, page, undefined, cat)) if (r.genre === 'geste' && r.geste.geste === nom && r.refus === null) return r.geste;
   return undefined;
 }
@@ -118,7 +116,7 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplis
 }
 
 /** Le pas qui attend la spécialisation du Talent `cible` de `d` (`gesteDeSpecialisation`). LDB 09 l.40 ; LDB 10 l.17 */
-const aSpecialiser = (d: CreatorDraft, cible: CibleDeSpecialisation): PasDuRemplissage => ({ brouillon: d, tirage: gesteDeSpecialisation(cible) });
+const aSpecialiser = (d: CreatorDraft, cible: 'talentDeCarriere' | AdresseDeCreation): PasDuRemplissage => ({ brouillon: d, tirage: gesteDeSpecialisation(cible) });
 
 /** L'adresse du premier Talent octroyé de la famille `famille` dont personne n'a choisi l'utilisation
  *  (`utilisationsOctroyees`). LDB 09 l.40 */
@@ -202,11 +200,11 @@ function fillTrappings(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRem
   return ilManqueUnDe(d, 1, cat) ? { brouillon: d, tirage: tirerLaBourse() } : d;
 }
 
-/** Le nom : tiré à la banque de la race (ADE II 02 l.327), à la graine du brouillon ; « Aventurier » sans banque. */
-function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft {
+/** Le nom : tiré à la banque de la race (LDB 05 l.590-633 ; ADE II 02 l.327) ; « Aventurier » sans banque. */
+function fillDetails(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (d.label.trim()) return d;
-  const nomme = rollDraftName(d, hashSeed(`${d.seed}/nom`), false, cat);
-  return nomme.label.trim() ? nomme : withEtatCivil(d, { label: 'Aventurier' });
+  if (nomATirer(d, false, cat) === d) return withEtatCivil(d, { label: 'Aventurier' });
+  return { brouillon: d, tirage: garanti(tirageOffert(d, 'details', 'tirerUnNom', cat), d.seed, 'tirage du nom offert') };
 }
 
 const STEP_FILLERS: Record<StepId, Remplisseur> = {

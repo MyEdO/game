@@ -10,7 +10,7 @@ import {
   avecLeJetDEspece,
   avecLeJetDeCarriere,
   avecLeSecondLancer,
-  rerollDraftChars,
+  caracteristiquesARelancer,
   avecLaFaceDeCaracteristique,
   avecLeJetDuTalent,
   tiragesDeTalentAFaire,
@@ -153,7 +153,7 @@ describe('aléatoire FIGÉ (anti-savescum)', () => {
   it('les dix 2d10 tombés se relisent identiques ; la relance les efface, que la porte fait retomber (LDB 05 l.341)', () => {
     const d = avecLesJets(draft(), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     expect(charRollPairs(d)).toEqual(charRollPairs(d));
-    const relance = rerollDraftChars(d);
+    const relance = caracteristiquesARelancer(d);
     expect([relance.charRerolls, charRollPairs(relance)]).toEqual([1, []]);
   });
   it('le jet d\'espèce pose la rangée qu\'il atteint et son espèce nominale', () => {

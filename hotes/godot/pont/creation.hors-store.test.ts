@@ -119,7 +119,7 @@ describe('la création d’un héros par le pont', () => {
     // Identité : le nom aux dés, le physique aux dés.
     expect(titre(s)).toBe('Identité · 9/10');
     expect(boutonDe(s, 'creation.gestes', 'suivante').refus).toBe('Donnez un nom à votre personnage.');
-    s = jouer(boutonDe(s, 'creation.corps', 'nom'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'nom')));
     const formulaire = elementDe(s, 'nomDuHeros');
     if (formulaire?.type !== 'formulaire') throw new Error('formulaire du nom absent');
     const champ = formulaire.champs.find(c => c.type === 'saisieTexte');
@@ -128,7 +128,7 @@ describe('la création d’un héros par le pont', () => {
     const nom = 'Frieda von Bär';
     s = suiteDe(appel('jouer', { type: formulaire.verbe, args: formulaire.champs.map(c => c.type === 'fixe' ? c.valeur : nom) }));
     expect(elementDe(s, 'nomDuHeros')).toMatchObject({ champs: expect.arrayContaining([expect.objectContaining({ valeur: nom })]) });
-    s = jouer(boutonDe(s, 'creation.corps', 'physique'));
+    s = fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'physique')));
     expect((elementDe(s, 'age') as Puce).valeur, 'le physique tombé dit l’âge').toMatch(/^\d+\b/);
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
 

@@ -5180,6 +5180,7 @@ export const fr = {
   'crea.etape.ascendant': 'Ascendant',
   'crea.etape.specialisation': 'Spécialisation du Talent',
   'crea.etape.bourse': 'Bourse de départ, d10 {rang} sur {n}',
+  'crea.etape.nom': 'Nom, tirage {rang} sur {n}',
   'crea.journal.especeTiree': 'Race tirée ({jet}) : {espece}',
   'crea.journal.carriereTiree': 'Carrière tirée ({jet}) : {carriere}',
   'crea.journal.talentTire': 'Talent tiré ({jet}) : {talent}',

@@ -15,7 +15,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import type { CharKey, Combatant } from '../../engine/types';
 import {
-  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, rerollDraftChars, withSpecies, withCareer,
+  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, caracteristiquesARelancer, withSpecies, withCareer,
   desDesDotations, dotationsDuBrouillon, withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
   bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs, historiqueDuHeros,
   type CreatorDraft,
@@ -91,7 +91,7 @@ describe('premiers tirages gardés', () => {
     const d = avecLesFaces(tire(7, GARDE));
     expect(ohFickleFate(d, cat)).toBe(1);
     expect(ohFickleFate(withCharMode(d, 'reassigne'), cat)).toBe(0);
-    expect(ohFickleFate(rerollDraftChars(d), cat)).toBe(0);
+    expect(ohFickleFate(caracteristiquesARelancer(d), cat)).toBe(0);
     expect(ohFickleFate(withSpecies(d, 'nains'), cat)).toBe(0);
     const h = buildHero(brouillonAuxJets(d, 'presentation', cat), idsDeTest, 'garde', cat);
     const humain = especesCrb.find((e) => e.id === 'humains-reiklander')!;
@@ -106,7 +106,7 @@ describe('caractéristiques (CRB 014 l.5-21)', () => {
     expect(gainDeLaMethode(d, 'tire', cat)).toEqual({ bonusDeCarriere: 6 });
     expect(gainDeLaMethode(d, 'reassigne', cat)).toEqual({ bonusDeCarriere: 3 });
     expect(gainDeLaMethode(d, 'repartition', cat)).toEqual({});
-    expect(gainDeLaMethode(rerollDraftChars(d), 'tire', cat)).toEqual({});
+    expect(gainDeLaMethode(caracteristiquesARelancer(d), 'tire', cat)).toEqual({});
     expect(repartition(d, 'augmentation', cat)).toEqual({ total: 0, quota: 6 });
     const [k] = careerCharKeys(d, cat) as CharKey[];
     const alloue = withCompteur(d, { genre: 'augmentation', k }, 6, cat);

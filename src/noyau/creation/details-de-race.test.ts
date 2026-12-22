@@ -8,7 +8,8 @@ import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../banc.testkit';
 import { raceDetailSection } from '../codex/registry';
-import { draftSpecies, newDraft, rollDraftDetails, withSpecies } from './brouillon';
+import { draftSpecies, newDraft, withSpecies } from './brouillon';
+import { avecLePhysique } from './remplir.testkit';
 
 const livre = livreDe(catalogueDuBanc());
 const source = { book: 'livre-de-base', page: 40 };
@@ -44,7 +45,7 @@ describe('détails physiques au document de la race', () => {
     const especes = especesJouees(cat);
     expect(especes.length).toBeGreaterThan(0);
     for (const { id, race } of especes) {
-      const d = rollDraftDetails(withSpecies(newDraft(4242, cat), id), cat);
+      const d = avecLePhysique(withSpecies(newDraft(4242, cat), id), cat);
       const k = races.indexOf(race);
       const yeux = { id: 'yeux-de-test', colonne: race };
       expect({ age: d.age, taille: d.height, yeux: d.eyes, cheveux: d.hair }, id).toEqual({

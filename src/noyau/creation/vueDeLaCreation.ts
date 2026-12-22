@@ -11,14 +11,14 @@ import {
   gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftStatus, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
   dotationsDuNiveauSuivantOffertes, dotationsParSource, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
-  rerollDraftChars, rollDraftDetails, rollDraftName,
+  caracteristiquesARelancer, nomATirer, physiqueATirer,
   ilManqueUnDe, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
   speciesTalentChoiceEntries, speciesTalentFixedEntries, tiragesDeTalentAFaire, speciesTalentRandomDrawn, specialisationsLibres, avecLaSpecialisation, starXp, stepIds, varianteDuJet, astrologieTiree,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withClasse, withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withGrantedTalentSpec, withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
   utilisationsOctroyees, withEntrepriseDeDepart, withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante, speciesTalentsAcquis,
-  type CibleDeSpecialisation, type Compteur, type CreatorDraft, type SkillsSub, type StepId,
+  type Compteur, type CreatorDraft, type SkillsSub, type StepId,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
@@ -34,8 +34,6 @@ import {
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { offreDuJet, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import {
-  deDAge,
-  deDeTaille,
   deDuSousTirageDesSignes,
   deDuTableauDeCouleur,
   documentDeRace,
@@ -55,8 +53,10 @@ import {
   rangeeDuSigneAuJet,
   signesAuChoix,
   variantesDuSigneAuJet,
+  traitsDuPhysique,
   XP_STAR_ROLLED,
   type BornesDesPoints,
+  type JetsDuPhysique,
 } from '../../engine/creation';
 import { refKey, talentMaxLabel, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
@@ -116,7 +116,7 @@ const GESTES_DU_BROUILLON = {
   cotiers: (d: CreatorDraft, _cat: Catalogue, cotiers: boolean) => withCoastalSwap(d, cotiers),
   methode: (d: CreatorDraft, _cat: Catalogue, mode: CharMode) => withCharMode(d, mode),
   tirerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => d,
-  relancerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => rerollDraftChars(d),
+  relancerLesCaracteristiques: (d: CreatorDraft, _cat: Catalogue) => caracteristiquesARelancer(d),
   assigner: (d: CreatorDraft, _cat: Catalogue, k: CharKey, jet: number) => withAssignment(d, k, jet),
   compteur: (d: CreatorDraft, cat: Catalogue, c: Compteur, v: number) => withCompteur(d, c, v, cat),
   tirerLeSigne: (d: CreatorDraft, _cat: Catalogue) => d,
@@ -130,7 +130,7 @@ const GESTES_DU_BROUILLON = {
   talentDEspece: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, option: AdvancementRef) => withSpeciesTalentChoice(d, adresse, option),
   tirerLesTalents: (d: CreatorDraft, _cat: Catalogue) => d,
   relancerLeTalent: (d: CreatorDraft, _cat: Catalogue, _adresse: AdresseDeCreation) => d,
-  tirerLaSpecialisation: (d: CreatorDraft, cat: Catalogue, cible: CibleDeSpecialisation) => {
+  tirerLaSpecialisation: (d: CreatorDraft, cat: Catalogue, cible: 'talentDeCarriere' | AdresseDeCreation) => {
     const libres = specialisationsLibres(d, cible, cat);
     return libres.length === 1 ? avecLaSpecialisation(d, cible, libres[0], cat) : d;
   },
@@ -142,8 +142,8 @@ const GESTES_DU_BROUILLON = {
   dotation: (d: CreatorDraft, cat: Catalogue, adresse: AdresseDeCreation, v: number | string) => withTrappingChoice(d, adresse, v, cat),
   entrepriseDeDepart: (d: CreatorDraft, _cat: Catalogue, e: EntrepriseDeDepart | null) => withEntrepriseDeDepart(d, e),
   sexe: (d: CreatorDraft, _cat: Catalogue, sexe: Sexe) => withSexe(d, sexe),
-  tirerUnNom: (d: CreatorDraft, cat: Catalogue, graine: number, emprunt = false) => rollDraftName(d, graine, emprunt, cat),
-  tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => rollDraftDetails(d, cat),
+  tirerUnNom: (d: CreatorDraft, cat: Catalogue, emprunt = false) => nomATirer(d, emprunt, cat),
+  tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => physiqueATirer(d, cat),
   couleurDesYeux: (d: CreatorDraft, cat: Catalogue, rang: 0 | 1, id: string | null) => withCouleurDesYeux(d, rang, id, cat),
 } satisfies Record<string, (d: CreatorDraft, cat: Catalogue, ...args: never[]) => CreatorDraft>;
 
@@ -164,7 +164,7 @@ const geste = <N extends keyof Gestes>(nom: N, ...args: ArgumentsDu<N>): GesteDu
 
 /** Le geste des remplisseurs (`defauts.ts`), qu'aucune rubrique n'offre : la spécialisation du Talent `cible`, que personne
  *  ne choisit, au dé parmi les libres (`specialisationsLibres`) ; la seule libre se pose sans dé. LDB 10 l.17 */
-export const gesteDeSpecialisation = (cible: CibleDeSpecialisation): GesteDuBrouillon => geste('tirerLaSpecialisation', cible);
+export const gesteDeSpecialisation = (cible: 'talentDeCarriere' | AdresseDeCreation): GesteDuBrouillon => geste('tirerLaSpecialisation', cible);
 
 /** Le geste qui tire les dés qui manquent à la bourse, au Statut du niveau `niveau` (absent : le premier, le seul que la
  *  page des Possessions offre), et aux dotations (`ilManqueUnDe`). LDB 05 l.552, l.574-580 ; ZI 14 l.57-62 */
@@ -186,7 +186,6 @@ export type PageDeCreation = Exclude<StepId, 'skills'> | `skills.${SkillsSub}`;
 
 interface ContexteDeCreation {
   choixComplets?: boolean;
-  graineDuNom?: number;
 }
 
 /** Les étapes qui se jouent en plusieurs pages, chacune ses sous-écrans dans l'ordre. */
@@ -423,14 +422,17 @@ function classeDeLaCarriere(d: CreatorDraft, cat: Catalogue): PlayerText | null 
  *  table et son jet quand il est tiré. LDB 05 l.701-768 */
 function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueDeCreation, { genre: 'valeur' }>[] {
   const sp = draftSpecies(d, cat);
-  const jet = sp && d.jetsDuPhysique ? { race: sp.refChar, jets: d.jetsDuPhysique } : null;
+  const jetDe = (trait: keyof JetsDuPhysique): JetDuPhysique | null => {
+    const n = d.jetsDuPhysique?.[trait];
+    return sp && n !== undefined ? { de: traitsDuPhysique[trait].de(sp.refChar, cat), n: [n].flat() } : null;
+  };
   return [
     ...(d.age === undefined ? [] : [
-      valeur('age', { genre: 'age', ans: d.age, jet: jet && { de: deDAge(jet.race, cat), n: [jet.jets.age] } }),
-      ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height, jet: jet && { de: deDeTaille(jet.race, cat), n: [jet.jets.height] } })]),
+      valeur('age', { genre: 'age', ans: d.age, jet: jetDe('age') }),
+      ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height, jet: jetDe('height') })]),
     ]),
-    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [], jet: jet && { de: deDuTableauDeCouleur('eyes', cat), n: jet.jets.eyes } })] : []),
-    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat), jet: jet && { de: deDuTableauDeCouleur('hairs', cat), n: [jet.jets.hair] } })]),
+    ...(d.age !== undefined || d.eyes ? [valeur('yeux', { genre: 'yeux', couleurs: d.eyes?.flatMap((c) => couleurEnVue('eyes', c, cat) ?? []) ?? [], jet: jetDe('eyes') })] : []),
+    ...(d.age === undefined ? [] : [valeur('cheveux', { genre: 'cheveux', couleur: couleurEnVue('hairs', d.hair, cat), jet: jetDe('hair') })]),
   ];
 }
 
@@ -963,15 +965,14 @@ function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
 }
 
 /** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien. LDB 05 l.701-768 ; ADE II 02 l.327 */
-function pageDeLIdentite(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
+function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const race = sp && documentDeRace(sp.refChar, cat);
   const emprunt = race?.nomDEmprunt && documentDeRace(race.nomDEmprunt.id, cat);
-  const graineDuNom = contexte.graineDuNom ?? hashSeed(`nom/${d.seed}/${d.label}`);
   return [
     choix('sexe', null, sexeSchema.options.map((s) => nomme(dataLabel(libelleDeValeur(sexeSchema, s)), geste('sexe', s), s === d.apparence.sex))),
-    gesteDe('nom', geste('tirerUnNom', graineDuNom), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
-    ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', graineDuNom, true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
+    gesteDe('nom', geste('tirerUnNom'), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
+    ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
     ...(d.age === undefined ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
     ...physiqueDuBrouillon(d, cat),
@@ -1004,11 +1005,11 @@ const PAGES: Record<PageDeCreation, (d: CreatorDraft, contexte: ContexteDeCreati
   'skills.career': pageDesCompetencesDeCarriere,
   'skills.talents': (d, _contexte, cat) => pageDesTalents(d, cat),
   trappings: (d, _contexte, cat) => pageDesPossessions(d, cat),
-  details: pageDeLIdentite,
+  details: (d, _contexte, cat) => pageDeLIdentite(d, cat),
   presentation: (d, _contexte, cat) => pageDeLaPresentation(d, cat),
 };
 
-/** Les rubriques de la page `p` du brouillon `d`, avec les choix directs et le tirage du nom déterminés par le contexte. */
+/** Les rubriques de la page `p` du brouillon `d`, avec les choix directs que le contexte ouvre. */
 export const rubriquesDeLaPage = (d: CreatorDraft, p: PageDeCreation, contexte: ContexteDeCreation = {}, cat: Catalogue = catalogueDuProcessus()): RubriqueDeCreation[] => PAGES[p](d, contexte, cat);
 
 /** Les pages du brouillon `d` qu'un hôte atteint : jusqu'à la première qui ne se quitte pas (`refusDeLaPage`), incluse. */
