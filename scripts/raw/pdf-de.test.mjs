@@ -105,8 +105,9 @@ test('livre hors registre : la clé est sa description, et toute la couture rés
   assert.equal(sortieMarkerDe(cle), join(racine, 'marker'))
 }))
 
-test('livre hors registre : refus NOMMÉS — id du registre, champ manquant, description ou sortie sous le dépôt, fichier illisible', () => {
-  avecDescription({ id: REGISTRE_LIVRES[0].id }, (cle) => assert.throws(() => livreExtraitDe(cle), new RegExp(`« ${REGISTRE_LIVRES[0].id} » est déjà au registre`)))
+test('livre hors registre : refus NOMMÉS — id d’un livre extrait du registre, champ manquant, description ou sortie sous le dépôt, fichier illisible', () => {
+  avecDescription({ id: 'avec' }, (cle) => assert.throws(() => livreExtraitDe(cle, REGISTRE), /« avec » est celui d'un livre extrait du registre/))
+  avecDescription({ id: 'non-extrait' }, (cle, racine) => assert.equal(livreExtraitDe(cle, REGISTRE).dir, join(racine, 'livre'), 'au registre sans être extrait : sa description est admise'))
   avecDescription({ dir: undefined, marker: ' ' }, (cle) => assert.throws(() => livreExtraitDe(cle), /champ\(s\) manquant\(s\) : marker, dir/))
   for (const champ of ['marker', 'decoupe', 'dir'])
     avecDescription({ [champ]: join(RACINE, 'Source', 'forge') }, (cle) => assert.throws(() => livreExtraitDe(cle), new RegExp(`\`${champ}\` est sous le dépôt`)))

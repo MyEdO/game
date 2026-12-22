@@ -3,13 +3,18 @@
 // qu'il imprime autrement.
 //  — candidats `compose-soude` : au regard des variantes du CORPUS (tous les livres du registre non VO à PDF)
 //    et de celles du seul dossier (la majorité locale, celle de la garde) ; candidats `espace-ponctuation` ;
+//    hors du français (`language` autre que `VF`, ou absente), les seuls composés, au regard du seul dossier :
+//    la règle d'espace est française, et le corpus l'est aussi ; toute variante d'un groupe y est candidate,
+//    la majoritaire comprise, car la coupure perdue peut être la graphie la plus fréquente du `.md` ;
+//  — hors du français, une coupure de fin de ligne soudée au `.md` dont le livre n'atteste aucune des deux
+//    variantes n'est pas un candidat : elle se LISTE, `coupure sans attestation`, à trancher à la main ;
 //  — page d'un site : la dernière ancre `id="page-K…"` au plus tard à sa position ; K est l'index PDF
 //    0-based (pypdf, `lib/pdf-extract.py` ; `page_numbers` de pdfminer), K + 1 l'index 1-based que portent
 //    `Page.numero` (`lib/pdf_geometrie.py#lire_pages`), le champ `page` de `lib/pdf-lignes.py` et le
 //    `page` du rapport ;
 //  — localisation : contexte du site réduit à ses lettres (NFKC, minuscules ; signes `? ! ; : « »` gardés
 //    pour une espace), cherché à la page, puis à ±1, puis dans tout le PDF ; un contexte qui y tombe
-//    plusieurs fois s'élargit, et reste `introuvable` s'il n'y devient pas unique ;
+//    plusieurs fois s'élargit, et reste `introuvable` s'il n'y devient pas unique : nommé à l'écran, à trancher à la main ;
 //  — composé : trait d'union imprimé en milieu de ligne → forme à trait d'union ; parties contiguës sur une
 //    ligne → forme soudée ; coupure en fin de ligne avec trait d'union → la variante du groupe seule
 //    attestée en MILIEU de ligne au PDF du livre, sinon `indecis` ;
@@ -21,7 +26,7 @@
 // d'union inséré ou retiré ; les fins de ligne du fichier sont conservées. REFUS D'ÉCRIRE un fichier dont
 // les lettres changent ou dont les espaces et traits d'union ne bougent pas exactement du plan.
 //
-// Usage : node scripts/raw/reparer-typographie.mjs <id du livre> [--apply] [--sortie <rapport.json>]
+// Usage : node scripts/raw/reparer-typographie.mjs <clé du livre> [--apply] [--sortie <rapport.json>]
 // Sans `--apply`, rend ce qu'il ferait. Idempotent : rejoué sur un livre réparé, il n'écrit rien.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -31,7 +36,7 @@ import { fileURLToPath } from 'node:url'
 import { blanchir, cleDuJeton, sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
 import { livreExtraitDe, pdfRequisDe, readText, REGISTRE_LIVRES, estLivreExtrait } from './_lib.mjs'
 import { estMobilier, pagesEnLignes } from './anchor-fill.mjs'
-import { estTypographique, lireDossier } from './check-source-format.mjs'
+import { cheminDe, estTypographique, lireDossier } from './check-source-format.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 const PDF_ECARTS_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'lib', 'pdf-ecarts.py')
@@ -123,8 +128,8 @@ export function localiser(ctx, flux, page) {
   return null
 }
 
-/** Jeton de mot, aux bornes de `typographie.mjs` (ni lettre, ni chiffre, ni trait d'union). */
-const JETON = /(?<![\p{L}\p{N}-])\p{L}+(?:-\p{L}+)*(?![\p{L}\p{N}-])/gu
+/** Jeton de mot, chiffres compris (`20th-century`), aux bornes de `typographie.mjs` (ni lettre, ni chiffre, ni trait d'union). */
+const JETON = /(?<![\p{L}\p{N}-])[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*(?![\p{L}\p{N}-])/gu
 /** Attestations EN MILIEU DE LIGNE des jetons d'une suite de lignes PDF dans l'ordre de lecture, variante en
  *  minuscules → nombre. Un jeton qui ouvre une ligne après une ligne finie par `-` est la queue d'une coupure :
  *  il n'atteste rien. PURE. @param {string[]} lignes */
@@ -304,14 +309,23 @@ function lireEcarts(id, pages) {
 
 /** Les livres JUGÉS par les familles typographiques de la garde (`estTypographique`), extraits. */
 const livresJuges = () => REGISTRE_LIVRES.filter((b) => estLivreExtrait(b) && estTypographique(b))
-const posix = (d) => String(d).split('\\').join('/').replace(/\/$/, '')
+
+/** Le livre s'écrit-il en français ? Hors registre, sa description le déclare. PURE. */
+const estFrancais = (livre) => livre.language === 'VF'
+
+/** Les groupes de `variantesDe`, leurs variantes à égalité : `sitesComposeSoude` en relève alors chaque occurrence. PURE.
+ *  @param {Map<string, Map<string, number>>} variantes */
+export const sansMajoritaire = (variantes) => new Map([...variantes].map(([cle, groupe]) => [cle, new Map([...groupe.keys()].map((v) => [v, 1]))]))
 
 /** Les sites candidats d'un livre, dédoublonnés : `{ fichier, ligne, colonne, famille, jeton, garde, texteFichier }`. */
 function candidats(livre) {
-  const dir = posix(livre.dir)
-  const corpus = variantesDe(livresJuges().flatMap((b) => lireDossier(posix(b.dir)).map((f) => f.texte)))
+  const dir = cheminDe(livre.dir)
+  const juges = livresJuges()
+  const juge = juges.includes(livre)
+  const francais = estFrancais(livre)
+  const corpus = francais ? variantesDe(juges.flatMap((b) => lireDossier(cheminDe(b.dir)).map((f) => f.texte))) : new Map()
   const fichiers = lireDossier(dir)
-  const locales = variantesDe(fichiers.map((f) => f.texte))
+  const locales = francais ? variantesDe(fichiers.map((f) => f.texte)) : sansMajoritaire(variantesDe(fichiers.map((f) => f.texte)))
   const out = new Map()
   for (const { nom, texte } of fichiers) {
     const fichier = `${dir}/${nom}`
@@ -321,10 +335,32 @@ function candidats(livre) {
       out.set(k, { ...s, fichier, famille, garde: garde || Boolean(deja?.garde), texteFichier: texte })
     }
     for (const s of sitesComposeSoude(texte, corpus)) poser(s, 'compose-soude', false)
-    for (const s of sitesComposeSoude(texte, locales)) poser(s, 'compose-soude', true)
-    for (const s of sitesEspacePonctuation(texte)) poser(s, 'espace-ponctuation', true)
+    for (const s of sitesComposeSoude(texte, locales)) poser(s, 'compose-soude', juge)
+    if (francais) for (const s of sitesEspacePonctuation(texte)) poser(s, 'espace-ponctuation', juge)
   }
   return [...out.values()]
+}
+
+/** Les lignes citables de chaque page du PDF, normalisées : `Map<index de page, string[]>`. PURE. */
+const lignesDuLivre = (pagesL) => new Map([...pagesL].map(([k, ls]) => [k, lignesCitables(ls).map((l) => normaliserLigne(l.texte))]))
+/** `attestationsDe` de tout le livre, pages dans l'ordre. PURE. */
+const attestationsDuLivre = (lignesL) => attestationsDe([...lignesL.keys()].sort((a, b) => a - b).flatMap((k) => lignesL.get(k)))
+
+/** Les COUPURES SANS ATTESTATION : un mot que le PDF coupe en fin de ligne au trait d'union, que les `.md` (`textes`)
+ *  portent soudé, et dont le livre n'imprime aucune des deux variantes en milieu de ligne. PURE.
+ *  @param {Map<number, { texte: string, y0: number }[]>} pagesL @param {string[]} textes
+ *  @returns {{ page: number, imprime: string }[]} `page` 1-based, `imprime` avec son trait d'union */
+export function coupuresSansAttestation(pagesL, textes) {
+  const lignesL = lignesDuLivre(pagesL)
+  const attestees = attestationsDuLivre(lignesL)
+  const auMd = new Set(textes.flatMap((t) => [...blanchir(t).matchAll(JETON)].map((m) => m[0].toLowerCase())))
+  return [...lignesL].flatMap(([k, lignes]) => lignes.slice(0, -1).flatMap((l, i) => {
+    const tete = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*-$/u.exec(l.trimEnd())?.[0]
+    const queue = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/u.exec(lignes[i + 1].trimStart())?.[0]
+    if (!tete || !queue) return []
+    const variantes = [`${tete}${queue}`, `${tete.slice(0, -1)}${queue}`].map((v) => v.toLowerCase())
+    return auMd.has(variantes[1]) && !variantes.some((v) => attestees.has(v)) ? [{ page: k + 1, imprime: `${tete}${queue}` }] : []
+  }))
 }
 
 /** Le contexte en flux d'un site, dans sa ligne blanchie. */
@@ -342,9 +378,9 @@ function contexteDe(site) {
  *  @param {string} id @param {object} livre
  *  @param {{ sites?: object[], pagesL?: Map<number, object[]>, ecartsDe?: (id: string, pages: number[]) => object[] }} [options] */
 export function trancher(id, livre, { sites = candidats(livre), pagesL = pagesEnLignes(id), ecartsDe = lireEcarts } = {}) {
-  const lignesL = new Map([...pagesL].map(([k, ls]) => [k, lignesCitables(ls).map((l) => normaliserLigne(l.texte))]))
+  const lignesL = lignesDuLivre(pagesL)
   const fluxL = new Map([...lignesL].map(([k, ls]) => [k, fluxDesLignes(ls)]))
-  const attestees = attestationsDe([...lignesL.keys()].sort((a, b) => a - b).flatMap((k) => lignesL.get(k)))
+  const attestees = attestationsDuLivre(lignesL)
   for (const s of sites) s.page = pageDuSite(s.texteFichier, s.ligne, s.colonne)
   const ecarts = new Map()
   if (sites.some((s) => s.famille === 'espace-ponctuation')) {
@@ -410,13 +446,14 @@ function entreesDExemption(rapport, textes, date) {
 }
 const lignesContiennent = (e, c) => e.ancre.includes(c) || e.raison.includes(c)
 
-/** Le refus de l'outil sur le livre `id`, ou null s'il peut le trancher : livre extrait non VO à PDF
- *  déclaré, dont le fichier existe (`pdfRequisDe`). @param {{ registre?: object[], source?: () => string }} [options] */
+/** Le refus de l'outil sur le livre `id`, ou null s'il peut le trancher : livre extrait à PDF
+ *  déclaré, dont le fichier existe (`pdfRequisDe`), et découpé (`lireDossier`). @param {{ registre?: object[], source?: () => string }} [options] */
 export function refusDe(id, options = {}) {
-  const livre = livreExtraitDe(id, options.registre)
-  if (!estTypographique(livre)) return `reparer-typographie : « ${id} » n'est pas un livre extrait non VO à PDF au registre`
   try {
+    const livre = livreExtraitDe(id, options.registre)
+    if (!livre?.pdf) return `reparer-typographie : « ${id} » n'est pas un livre extrait à PDF`
     pdfRequisDe(id, options)
+    lireDossier(cheminDe(livre.dir))
   } catch (e) {
     return e.message
   }
@@ -427,15 +464,23 @@ function main() {
   const args = process.argv.slice(2)
   const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--sortie')
   const sortie = args.includes('--sortie') ? args[args.indexOf('--sortie') + 1] : null
-  const usage = 'usage : node scripts/raw/reparer-typographie.mjs <id du livre> [--apply] [--sortie <rapport.json>]'
+  const usage = 'usage : node scripts/raw/reparer-typographie.mjs <clé du livre> [--apply] [--sortie <rapport.json>]'
   if (!id) { console.error(usage); process.exitCode = 2; return }
   const refus = refusDe(id)
   if (refus) { console.error(refus); process.exitCode = 2; return }
-  const rapport = trancher(id, livreExtraitDe(id))
+  const livre = livreExtraitDe(id)
+  const pagesL = pagesEnLignes(id)
+  const rapport = trancher(id, livre, { pagesL })
   if (sortie) writeFileSync(sortie, `${JSON.stringify(rapport, null, 1)}\n`)
   const comptes = new Map()
   for (const s of rapport) comptes.set(`${s.famille} ${s.verdict}`, (comptes.get(`${s.famille} ${s.verdict}`) ?? 0) + 1)
   for (const [k, n] of [...comptes].sort()) console.log(`${k} : ${n}`)
+  for (const s of rapport.filter((x) => x.verdict === 'introuvable')) {
+    console.log(`introuvable au PDF : ${s.fichier}:${s.ligne} « ${s.jeton} »${s.page === null ? '' : `, page ${s.page} attendue`}`)
+  }
+  for (const c of estFrancais(livre) ? [] : coupuresSansAttestation(pagesL, lireDossier(cheminDe(livre.dir)).map((f) => f.texte))) {
+    console.log(`coupure sans attestation : PDF p.${c.page} « ${c.imprime} », soudée au .md`)
+  }
   const parFichier = new Map()
   for (const s of rapport) {
     const g = gesteDe(s)

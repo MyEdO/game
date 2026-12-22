@@ -24,18 +24,25 @@
 // en-têtes (les continuations de page). Les deux sens sont rouges : un site MESURÉ hors du stock
 // (corriger, ou déclarer par `CLIQUET:`), une entrée SANS site mesuré (défaut réparé : la retirer).
 //
+// UN LIVRE, sans stock : `node scripts/raw/check-source-tables.mjs <clé>` LISTE les tables à relire au PDF d'un
+// ouvrage (id du registre, ou description d'un livre hors registre) — les mêmes sites, plus les tables tirées
+// dont les rangées ne couvrent pas le dé (`ecartsDuDe`), une famille qui n'entre pas au stock. Un inventaire, pas
+// un verdict : sortie 0, sauf un livre non découpé, refusé.
+//
 // Re-run    : node scripts/raw/check-source-tables.mjs
 // Régénérer : npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-tables.mjs [--lot <#N …>] — le
 // lot est REQUIS dès qu'une entrée NEUVE naît (politique `SOUS_LOT`, scripts/guards/lib/stockDeSites.mjs)
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { BOOKS, livreDuDossier } from './_lib.mjs'
+import { BOOKS, livreDuDossier, livreExtraitDe } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { estNomDExtraction } from '../../src/data/schemas/source/decoupe.ts'
 import { SEPARATEUR_DE_REMEDE, ecartDuVolet, sitesEnEntrees, cleDeSite, phraseDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { parseChapitre, tablesOf, normText, estCleDePlage, plageDeLigne1, lignesDesignees } from '../../src/data/schemas/source/decoupe.ts'
+import { ecartsDeCouverture } from '../../src/data/schemas/grammaire/ecarts-de-couverture.ts'
 import { defautDeSchema, estSchemaDeProgression } from './lib/schema-de-progression.mjs'
+import { cheminDe, lireDossier } from './check-source-format.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'source-tables-stock.json')
@@ -186,9 +193,6 @@ export function sitesDuChapitre(texte, fichier) {
   return out
 }
 
-/** Chemin POSIX d'un chapitre depuis la racine du dépôt (`Source/<livre>/<NN - X>.md`). */
-const cheminDe = (dir, file) => `${String(dir).split('\\').join('/').replace(/\/$/, '')}/${file}`
-
 /** Balaie le dossier d'un livre du registre (`livreDuDossier`), lu par `lecteur` (`lieux.mjs`) → sites de défaut
  *  de tous ses chapitres. @param {string} dir @param {import('../source/lieux.mjs').LecteurDesFolios} [lecteur] */
 export function scanBookDir(dir, lecteur = LECTEUR_DU_DISQUE) {
@@ -196,9 +200,59 @@ export function scanBookDir(dir, lecteur = LECTEUR_DU_DISQUE) {
   const out = []
   // Toute la FORME servie est jugée, l'index compris : il porte des tables comme un chapitre.
   for (const { fichier, texte } of livre ? lecteur.textes(livre.id) : []) {
-    if (estNomDExtraction(fichier)) out.push(...sitesDuChapitre(texte, cheminDe(dir, fichier)))
+    if (estNomDExtraction(fichier)) out.push(...sitesDuChapitre(texte, `${cheminDe(dir)}/${fichier}`))
   }
   return out
+}
+
+/** La fourchette d'une cellule de dé (`07`, `01-10`, `71+`, `10 or less`, `136 ou plus` ; `00` vaut 100), une borne
+ *  ouverte à `null`, ou `null` si la cellule n'en est pas une. PURE. */
+function fourchetteDe(cellule) {
+  const nue = normText(cellule)
+  const m = /^(\d{1,3})(?:\s*[-–—]\s*(\d{1,3})|\s*(\+|or more|ou plus)|\s*(or less|or fewer|ou moins))?$/.exec(nue)
+  if (!m) return null
+  const borne = (n) => (n === '00' ? 100 : Number(n))
+  return { min: m[4] ? null : borne(m[1]), max: m[3] ? null : borne(m[2] ?? m[1]), cellule: nue }
+}
+
+/**
+ * Ce qui empêche les rangées d'une table TIRÉE de couvrir son dé : rangée sans fourchette, trou, chevauchement
+ * (`ecartsDeCouverture`). Une table est tirée quand sa première colonne porte au moins deux fourchettes, dont une
+ * à deux bornes ; une colonne de même en-tête que la première en est la suite (table imprimée sur deux colonnes).
+ * Son domaine est le dé que nomme l'en-tête (`1d10`, `2d10`), 1 à 100 quand une borne s'écrit `01` ou `00`, sinon ce
+ * que ses propres rangées bornent ; une borne ouverte le reste. Une continuation de table (`donnee-en-tete`) n'est
+ * pas jugée ici. PURE. @param {{ headers: string[], rows: string[][] }} table @returns {string[]}
+ */
+export function ecartsDuDe(table) {
+  const tete = normText(table.headers[0] ?? '')
+  if (estCleDePlage(tete)) return []
+  const lues = table.rows.map((r) => fourchetteDe(r[0] ?? ''))
+  const suites = table.headers.flatMap((h, c) => (c > 0 && tete && normText(h) === tete ? [c] : []))
+  const plages = [...lues, ...suites.flatMap((c) => table.rows.map((r) => fourchetteDe(r[c] ?? '')))].filter((f) => f !== null)
+  if (plages.length < 2 || !plages.some((f) => f.max !== f.min)) return []
+  const de = /(?<!\p{L})(\d*)d(\d+)/u.exec(tete)
+  const [depuis, jusqua] = de ? [Number(de[1] || 1), Number(de[1] || 1) * Number(de[2])]
+    : plages.some((f) => /\b0\d/.test(f.cellule)) ? [1, 100]
+      : [Math.min(...plages.map((f) => f.min ?? f.max)), Math.max(...plages.map((f) => f.max ?? f.min))]
+  return [
+    ...table.rows.flatMap((r, i) => (lues[i] ? [] : [`rangée ${i + 1} sans fourchette (« ${r.join(' | ').trim().slice(0, 60)} »)`])),
+    ...ecartsDeCouverture(plages, plages.some((f) => f.min === null) ? 'ouverte' : depuis, plages.some((f) => f.max === null) ? 'ouverte' : jusqua, (f) => `« ${f.cellule} »`),
+  ]
+}
+
+/** Les tables À RELIRE d'un seul livre extrait, ses `fichiers` lus par `lireDossier`, qui lève s'il n'est pas découpé : les sites de `sitesDuChapitre`, puis, par
+ *  chapitre, les tables tirées en défaut (`ecartsDuDe`), famille `de-non-couvert`, avec leur ligne et leurs écarts.
+ *  @param {{ dir: string }} livre @param {{ nom: string, texte: string }[]} [fichiers]
+ *  @returns {{ famille: string, fichier: string, ref: string, ligne?: number, ecarts?: string[] }[]} */
+export function tablesARelire(livre, fichiers = lireDossier(cheminDe(livre.dir))) {
+  return fichiers.filter(({ nom }) => estNomDExtraction(nom)).flatMap(({ nom, texte }) => {
+    const fichier = `${cheminDe(livre.dir)}/${nom}`
+    const tirees = parseChapitre(texte).sections.flatMap((section) => tablesOf(section).flatMap(({ block, table }) => {
+      const ecarts = ecartsDuDe(table)
+      return ecarts.length ? [{ famille: 'de-non-couvert', fichier, ref: refDeTable(section.slug, section.occ, table.headers), ligne: block.line, ecarts }] : []
+    }))
+    return [...sitesDuChapitre(texte, fichier), ...tirees]
+  })
 }
 
 /** Balaie tous les livres de `books` (BOOKS par défaut), lus par `lecteur` → sites agrégés, dans l'ordre du corpus.
@@ -346,7 +400,7 @@ const QUOI = (comptes) =>
   'de leur entrée, comme tout site, jamais par une liste de titres dans la garde. ' +
   'COUVERTURE DITE de `schema-de-progression` (#5362) : elle nomme la table de schéma de progression ' +
   '(dix en-têtes, `scripts/raw/lib/schema-de-progression.mjs`) hors de sa forme canonique — ' +
-  '`defautDeSchema` : dix colonnes, une rangée, trois marqueurs du Niveau 1, un `②`, un `③`, un `④`. ' +
+  '`defautDeSchema` : dix colonnes, une rangée, une composition admise de marqueurs, du Niveau 1 à `⑤` (`COMPOSITIONS`). ' +
   'Geste : `node scripts/raw/reparer-schemas-de-progression.mjs <id>`. Un schéma qui n’est plus une ' +
   'table (soudé à la prose) reste invisible ici : `--check` le voit, sa bande imprimée n’ayant aucune ' +
   'table à son folio.'
@@ -397,7 +451,19 @@ function main() {
   process.exitCode = 1
 }
 
+/** La liste des tables à relire du livre de clé `cle`. */
+function listerLeLivre(cle) {
+  const livre = livreExtraitDe(cle)
+  if (!livre) { console.error(`check-source-tables : aucun livre extrait de clé « ${cle} »`); process.exitCode = 2; return }
+  let sites
+  try { sites = tablesARelire(livre) } catch (e) { console.error(`check-source-tables : ${e.message}`); process.exitCode = 2; return }
+  for (const s of sites) console.log(`${s.fichier}${s.ligne ? `:${s.ligne}` : ''} [${s.famille}] ${s.ref}${s.ecarts ? ` — ${s.ecarts.join(' ; ')}` : ''}`)
+  console.log(`${cle} : ${sites.length} site(s) à relire au PDF`)
+}
+
 if (import.meta.main) {
   exigerRacineAtlas()
-  main()
+  const [cle] = process.argv.slice(2)
+  if (cle) listerLeLivre(cle)
+  else main()
 }

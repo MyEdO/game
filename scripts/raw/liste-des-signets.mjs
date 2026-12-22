@@ -8,11 +8,13 @@
 //
 // Usage : node scripts/raw/liste-des-signets.mjs <id | description.json> [--niveau N] [--sortie <json>]
 //   La liste sort sur stdout, ou dans le fichier NEUF de `--sortie` (un fichier présent se garde : il peut porter
-//   des entrées ajoutées à la main) ; la mesure et les signets sans titre, sur stderr.
+//   des entrées ajoutées à la main ; hors du dépôt pour un livre décrit) ; la mesure et les signets sans titre, sur stderr.
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { livreExtraitDe, pdfRequisDe, sortieMarkerDe } from './_lib.mjs'
+import { estUneDescription, exigerHorsDepot } from '../source/registre-livres.mjs'
 import { couperAuxTitres, mdsDeMarker, mdsDeRestitutions, pagesDeMarker, racineDExtraction, restituerPages } from './lib/marker-pages.mjs'
 import { estLigneDeTitre } from './lib/titres.mjs'
 
@@ -72,6 +74,8 @@ function main() {
   if (!cle) throw new Error('usage : node scripts/raw/liste-des-signets.mjs <id | description.json> [--niveau N] [--sortie <json>]')
   const livre = livreExtraitDe(cle)
   if (!livre) throw new Error(`LIVRE INCONNU AU REGISTRE : ${cle}`)
+  const sortie = opt('--sortie')
+  if (sortie && estUneDescription(cle)) exigerHorsDepot([['`--sortie`', resolve(sortie)]])
   const signets = JSON.parse(execFileSync('python', [PDF_GEOMETRIE, pdfRequisDe(cle)], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }))
   if (!signets.length) throw new Error(`AUCUN SIGNET dans le PDF de ${cle} : la liste se tire du sommaire imprimé`)
   const racine = racineDExtraction(sortieMarkerDe(cle))
@@ -89,7 +93,6 @@ function main() {
     console.error(`SIGNET SANS TITRE : « ${titre} » (${page === null ? 'sans page' : `p.${page}`})${titres.length ? ` — titres de la page : ${titres.join(' | ')}` : ''}`)
   }
   const texte = `${JSON.stringify({ book: livre.id, fichiers: choisie.fichiers }, null, 2)}\n`
-  const sortie = opt('--sortie')
   if (sortie) writeFileSync(sortie, texte, { flag: 'wx' })
   else process.stdout.write(texte)
 }

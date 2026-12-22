@@ -341,8 +341,8 @@ export function sortieMarkerDe(id, { exiger = true, registre = REGISTRE_LIVRES, 
 
 /**
  * COPIE DE TRAVAIL du PDF d'un livre pour Marker, `Source/_marker/<id>` + extension : le nom officiel dépasse
- * MAX_PATH dans l'arborescence de sortie de Marker (docs/ajouter-un-livre-source.md, « Découpage en
- * tranches »). Chemin SEUL : ce module n'écrit rien ; la copie se pose par la CLI
+ * MAX_PATH dans l'arborescence de sortie de Marker (docs/ajouter-un-livre-source.md § 1). Chemin SEUL : ce
+ * module n'écrit rien ; la copie se pose par la CLI
  * `node scripts/raw/pdf-de.mjs --copie-marker <id>`. Un livre hors registre n'a pas de copie : Marker lit son PDF.
  * @param {string} id @param {{ source?: () => string }} [options] @returns {string}
  */

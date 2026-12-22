@@ -1,6 +1,11 @@
 // Banc de la proposition de liste de découpe (#7482) : signets et pages forgés, aucun PDF lu.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { listeDesSignets, profondeurParDefaut } from './liste-des-signets.mjs'
 
 const PAGES = new Map([
@@ -43,4 +48,20 @@ test('profondeurParDefaut : la plus grande part de titres retrouvés, la plus fi
   const mesure = (niveau, retenus, perdus) => ({ niveau, retenus, sansTitre: Array(perdus).fill('x') })
   assert.equal(profondeurParDefaut([mesure(1, 52, 0), mesure(2, 106, 1)]), 1)
   assert.equal(profondeurParDefaut([mesure(1, 2, 1), mesure(2, 9, 2), mesure(3, 27, 6)]), 3)
+})
+
+test('CLI : la `--sortie` d’un livre décrit sous le dépôt est refusée avant toute lecture du PDF', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'liste-des-signets-'))
+  try {
+    const cle = join(racine, 'livre.json')
+    writeFileSync(cle, JSON.stringify({ id: 'hors-registre', titre: 'Forgé', pdf: 'absent', marker: 'marker', decoupe: 'liste.json', dir: 'livre' }))
+    const lancer = (sortie) => spawnSync(process.execPath, [fileURLToPath(new URL('./liste-des-signets.mjs', import.meta.url)), cle, '--sortie', sortie], { encoding: 'utf8' })
+    const sousDepot = fileURLToPath(new URL('./decoupes/forge.json', import.meta.url))
+    const refus = lancer(sousDepot)
+    assert.equal(refus.status, 1)
+    assert.equal(refus.stderr, `\`--sortie\` est sous le dépôt (${sousDepot})\n`)
+    assert.doesNotMatch(lancer(join(racine, 'neuve.json')).stderr, /sous le dépôt/)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })
