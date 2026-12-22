@@ -337,7 +337,7 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    *  Chaque carte : sa carrière, ses Blessures, le bouton qui ouvre sa fiche,
    *  pressé quand elle est ouverte, qui la ferme alors, ses États, chacun pressé qui ouvre le Compendium sur lui (la
    *  puce d'un terme de la fiche, `fiche.porteur`), puis ce que la fenêtre dit de lui : le jet qu'il jette
-   *  en route et les gestes qui le désignent, sa nuit à la halte ; avant le lancement, « Renvoyer », dont le `jeu` est
+   *  en route et les gestes qui le désignent, sa nuit à la halte ; avant le lancement et hors du repos, « Renvoyer », dont le `jeu` est
    *  l'intention du noyau qui le renvoie (`intentionDeRenvoi`), refusé avec sa raison (`refusDeRenvoyer`). */
   'groupe.heros': Entite[];
   /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
@@ -413,9 +413,10 @@ function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly strin
 /** Le DR net d'un Test opposé tranché. */
 const drNet = (id: string, dr: number): Ligne => ligne(id, t('ecran.drNet', { dr: avecSigne(dr) }));
 
-/** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande. */
-const posture = (id: string, p: FenetreDAttaque['tirDansLeTas']): Puce | null =>
-  p && puce(id, p.etat, null, p.note, p.sansObjet ? 'alerte' : 'neutre');
+/** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande, ou
+ *  ce que dit une posture armée que ce tir ne prend pas. */
+const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'attaque.tas.noteSansObjet' | 'attaque.immobile.noteSansObjet'): Puce | null =>
+  p && puce(id, p.etat, null, p.sansObjet ? t(sansObjet, { raison: refusDit(p.sansObjet) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
 
 /** Le corps de la fenêtre d'attaque : l'arme, la cible, les Dégâts, les postures de tir, la ligne de l'attaquant et
  *  celle de la défense (à jeter ou tombées ; l'issue que l'inversion du dé donnerait au détail de l'attaquant), le DR
@@ -435,9 +436,9 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     ligne('cible', t('ecran.attaque.cible', { cible: cible.qui ?? '' })),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
-    posture('tirDansLeTas', a.tirDansLeTas),
-    posture('tirImmobile', a.tirImmobile),
-    a.bloque === null ? null : ligne('bloque', a.bloque, 'alerte'),
+    posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet'),
+    posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet'),
+    a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
     jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, detailDInversion) : null,
     defenseAnnoncee,
     lecture?.oppose ? drNet('drNet', lecture.oppose.drNet) : null,
@@ -511,7 +512,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
         } : {}),
       });
     case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: l.jet.ligne } : {}) });
-    case 'de': return jet(id, { ...qui, libelle: l.de, ...(l.jet ? { resultat: String(l.jet.total), verdict: l.jet.lecture } : {}) });
+    case 'de': return jet(id, { ...qui, libelle: l.de, ...(l.jet ? { resultat: String(l.jet.naturel), verdict: l.jet.total === l.jet.naturel || l.jet.lecture !== String(l.jet.total) ? l.jet.lecture : t('ecran.jet.total', { total: l.jet.total }) } : {}) });
   }
 }
 
@@ -849,7 +850,7 @@ const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libel
 const typeDuChoix = (n: number): Choix['type'] => (n > CHOIX_EN_BOUTONS ? 'liste' : 'choix');
 
 /** L'interlude ouvert (`Projection.interlude`) : sa durée, son rythme au détail (`RYTHME_DES_ACTIVITES`), l'événement
- *  régional, la perte de la clôture et les établissements qui y perdraient un niveau ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
+ *  régional, la perte de la clôture, les établissements qui y perdraient un niveau et les quotas de ses membres ; chaque héros en entité, ses Activités restantes en jauge sur celles qu'il a
  *  reçues, ses PX, sa bourse et l'Événement de sa période en puces, l'Activité qu'il compose en entité à son nom, son
  *  icône et son enjeu, puis chaque choix de cette Activité, chaque valeur dite avec son coût, la sienne pressée et
  *  chacune fermée avec sa raison, et le bouton qui la pratique ; ses Activités jouées par leur verbe, un bouton sans
@@ -866,6 +867,7 @@ function herosDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pr
     ...(itl.regional ? [ligne('repit/regional', t('ecran.repit.regional', { evenement: itl.regional.nom }))] : []),
     ...(itl.gaspille ? [ligne('repit/cloture', t('ecran.repit.cloture', { montant: formatMoney(itl.gaspille) }), 'alerte')] : []),
     ...itl.entretiensManques.map((e, i) => ligne(`repit/entretien/${i}`, t('ecran.repit.entretien', e), 'alerte')),
+    ...itl.quotas.map((q, i) => ligne(`repit/quota/${i}`, t(q.paye ? 'ecran.repit.quotaPaye' : 'ecran.repit.quotaDu', { nom: q.nom, sorte: q.sorte, montant: formatMoney(q.montant) }), q.paye ? 'neutre' : 'alerte')),
     ...(itl.achats ?? []).map((g) => boutonDuNoyau(`repit/achats/${g.id}`, g, cat)),
     ...itl.heros.map((h): Entite => ({
       type: 'entite', id: `repit/${h.id}`, ton: h.restantes ? 'neutre' : 'alerte', nom: h.nom,
@@ -1941,9 +1943,9 @@ function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | For
 }
 
 /** Chaque héros du groupe en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
- *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, puis
+ *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
- *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), le bouton qui le renvoie,
+ *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
  *  refusé par `refusDeRenvoyer`. */
 function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>): Entite[] {
   return etat.party.map((h): Entite => {
@@ -1956,10 +1958,10 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: 
         ...(f.carriere === null ? [] : [ligne('carriere', f.carriere.libelle)]),
         jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
         boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: h.id }, presse),
-        ...etatsEnPuces(f.etats, catalogueDu(etat)),
+        ...(h.dead ? [puce('mort', t('ecran.mort'), null, null, 'alerte')] : etatsEnPuces(f.etats, catalogueDu(etat))),
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),
-        ...(partieEnCours(etat) ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: refusDit(refusDeRenvoyer(etat, h.id), catalogueDu(etat)) } satisfies Bouton]),
+        ...(partieEnCours(etat) || etat.pendingRest ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: refusDit(refusDeRenvoyer(etat, h.id), catalogueDu(etat)) } satisfies Bouton]),
       ],
     };
   });

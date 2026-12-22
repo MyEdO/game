@@ -22,6 +22,7 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { porteurDeLObjet } from './monde/carrier';
 import { t } from '../i18n';
+import { nomEnVue } from './visionDuGroupe';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -279,13 +280,13 @@ describe('utiliserLObjet : chaque refus est dit', () => {
   it('en combat, l’actif n’est pas piloté, et hors de vue il n’est pas nommé', () => {
     enBataille([heros('e1', { kind: 'ennemi' }), heros('a', { items: [potion('pa')] })]);
     g().utiliserLObjet('pa');
-    expect(refus()).toBe(t('barre.nonPilote', { name: t('vision.horsDeVue') }));
+    expect(refus()).toEqual({ motif: 'nonPilote', qui: nomEnVue(g(), 'e1')! });
   });
 
   it('en combat clos, personne n’agit', () => {
     enBataille([heros('a', { wounds: blessuresDeBase(12, 6), items: [potion('pa')] })], { over: 'victoire' });
     g().utiliserLObjet('pa');
-    expect(refus()).toBe(t('barre.personneNAgit'));
+    expect(refus()).toEqual({ motif: 'personneNAgit' });
   });
 
   it.each([
@@ -296,13 +297,13 @@ describe('utiliserLObjet : chaque refus est dit', () => {
     enBataille([heros('a', { wounds: blessuresDeBase(12, 6), items: [potion('pa')] })]);
     banc.setState({ [cle]: val } as never);
     g().utiliserLObjet('pa');
-    expect(refus()).toBe(t('barre.mainTenue'));
+    expect(refus()).toEqual({ motif: 'mainTenue' });
   });
   it('en combat, un ciblage en cours tient la main', () => {
     enBataille([heros('a', { wounds: blessuresDeBase(12, 6), items: [potion('pa')] })]);
     banc.setState({ pendingCleave: { attackerId: 'a' } as never });
     g().utiliserLObjet('pa');
-    expect([refus(), g().battle!.combatants[0].items!.length]).toEqual([t('barre.mainTenue'), 1]);
+    expect([refus(), g().battle!.combatants[0].items!.length]).toEqual([{ motif: 'mainTenue' }, 1]);
   });
 });
 

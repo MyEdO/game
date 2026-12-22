@@ -82,7 +82,7 @@ const REFUS_DU_TOUR: Readonly<Record<RefusDuTour, MsgKey>> = {
   designation: 'geste.refus.ciblage',
   sansActeur: 'geste.refus.aucunActif',
   nonControle: 'geste.refus.pasLaMain',
-  montureEnFuite: 'agate.montureEmportee',
+  montureEnFuite: 'refus.montureEmportee',
   engage: 'geste.refus.engage',
   mouvementEpuise: 'refus.mouvementEpuise',
   mouvementEntrelace: 'refus.mouvementEntrelace',

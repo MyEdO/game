@@ -4,7 +4,7 @@ import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, HitLocation } from './types';
+import type { CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -75,10 +75,17 @@ type DetailDeDonnee =
   /** Une Entreprise qui perd son dernier niveau, ou ses seuls avantages tant que sa dette court (`suspendu`). ADE3 09 l.11,
    *  l.79 */
   | { nature: 'niveauPerdu'; suspendu: boolean }
+  /** Une marque posée sur l'établissement d'un héros, à son compte quand elle en tient un, ou levée. DSLF 060 */
+  | { nature: 'marquePosee'; marque: PlayerText; compte?: number }
+  | { nature: 'marqueLevee'; marque: PlayerText }
+  /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
+   *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
+  | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
+  | { nature: 'quota'; nom: PlayerText; montant: number; paye: boolean }
   /** La dette d'une Entreprise réduite de `montant` sous de cuivre, `reste` dû. ADE3 09 l.79, l.95 */
   | { nature: 'detteReduite'; montant: number; reste: number }
   /** Une Entreprise rachetée, `montant` sous de cuivre partagés entre ses investisseurs. ADE3 09 l.139 */
-  | { nature: 'entrepriseRachetee'; montant: number }
+  | { nature: 'entrepriseRachetee'; montant: number; nom?: PlayerText }
   /** La dette d'une Entreprise vendue par `ancien` à `creancier`. ADE3 09 l.63 */
   | { nature: 'creancierChange'; ancien: string; creancier: string }
   /** Le Standing d'une Source de l'Entreprise (`source`), ou de toutes, changé de `standing`. ADE3 09 l.43, l.107, l.127 */
@@ -381,8 +388,32 @@ export type RaisonDuRefus =
       | 'noBattementTarget' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
       | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
-      | 'unableToAct' | 'actionSpent' }
-  | { motif: 'mouvementEpuise' | 'mouvementEntrelace'; qui: NomDeDonnee }
+      | 'unableToAct' | 'actionSpent' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
+      | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
+      | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
+      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
+      | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
+  | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
+  | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
+  | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
+  | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
+  | { motif: 'bordeeHorsPortee'; navire: NomDeDonnee }
+  | { motif: 'defenseNonGagnee'; geste: 'riposte' | 'degats' | 'repousser' }
+  | { motif: 'ripostesPortees'; n: number; plafond: number }
+  | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
+  | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceNotAShot'
+      | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
+      | 'sansJeteur' | 'sansPartenaire' | 'ligneDeVueMasquee' }
+  | { motif: 'equipeTropReduite' | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
+      | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
+  | { motif: 'tirTropProche'; arme: NomDeDonnee; bande: NomDeDonnee }
+  | { motif: 'tirHorsArc'; arme: NomDeDonnee; cote: FireArc }
+  | { motif: 'armesADistanceBannies'; arme: NomDeDonnee }
+  | { motif: 'tirEmpecheParLeTemps'; arme: NomDeDonnee }
+  | { motif: 'sansMunition'; arme: NomDeDonnee; munition: NomDeDonnee }
+  | { motif: 'fearNoApproach'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'actionInconnue'; id: string }
   | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'focusBlocked'; par: NomDeDonnee }
   | { motif: 'reserveDUnAutreVent'; vent: NomDeDonnee }
@@ -406,9 +437,10 @@ export type RaisonDuRefus =
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
   | { motif: 'sansNiveau'; sorte: { id: string } }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
+  | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
   | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
-  | { motif: 'sortHorsDePortee'; sort: { id: string }; portee: number }
+  | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }

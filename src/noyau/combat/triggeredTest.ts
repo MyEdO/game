@@ -352,7 +352,7 @@ export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): Sujet
  * (`FlowTest.opposed.attackerLabel` : « Force/Athlétisme », une alternative). Aucun libellé n'est
  * composé ici : un flux déclare, le renderer écrit.
  */
-function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: TestDesigne } {
+export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: TestDesigne } {
   return {
     test: opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : { characteristic: opp.attacker },
     ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}),

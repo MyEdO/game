@@ -271,7 +271,7 @@ export function creerActionsDesActivitesEnMer(get: Get, set: Set) {
       const port = currentPort(get);
       const refus = refusAQuai(s);
       if (refus || !port) { refuserGeste(get, set, refus ?? t('sact.entretienSansPort')); return; }
-      if (s.pendingSeaActivities || s.pendingCascade || s.mode !== 'exploration') { refuserGeste(get, set, t('barre.mainTenue')); return; }
+      if (s.pendingSeaActivities || s.pendingCascade || s.mode !== 'exploration') { refuserGeste(get, set, { motif: 'mainTenue' }); return; }
       poserLesActivitesDuNavire(set, { picks: {}, escale: port.placeId });
     },
   };

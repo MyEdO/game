@@ -17,6 +17,7 @@
  * Course, et juge son offre dans SON état (`intentionDuClic`), comme le verbe `armerLIntention`.
  */
 import { resetFields } from './stateFields';
+import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -81,7 +82,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
   it('SANS armement, le même Test réussi ne commet PAS l’approche (le gate ne fabrique pas le geste)', () => {
     const { H, E } = setup({ peur: true });
     cliquerSurLeCombattant(get, E.id, { confirm: true }); // aucune case armée → refus immédiat
-    expect(get().refus?.raison ?? '', 'le refus n’a pas été dit').toContain('Charge');
+    expect(get().refus?.raison, 'le refus n’a pas été dit').toEqual({ motif: 'approcheNonArmee', qui: nomDe(E) });
     expect(etapeDApproche(), 'un gate s’est ouvert pour un geste refusé').toBeUndefined();
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual({ x: 10, y: 10 });
   });
@@ -101,7 +102,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
     banc.setState({ pendingMountTarget: { riderId: H.id, mountId: E.id } });
     get().fenetreChoisir('cibleDeMonture', 'cible', E.id);
     banc.reprendreLesEnAttente();
-    expect(get().refus?.raison ?? '', 'le refus n’a pas été dit').toContain('Charge');
+    expect(get().refus?.raison, 'le refus n’a pas été dit').toEqual({ motif: 'approcheNonArmee', qui: nomDe(E) });
     expect(get().battle!.combatants.find((c) => c.id === H.id)!.pos, 'la modale a déplacé un héros qui n’avait rien armé').toEqual({ x: 10, y: 10 });
   });
 });

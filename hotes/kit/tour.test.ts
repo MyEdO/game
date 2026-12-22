@@ -230,6 +230,7 @@ describe('les variantes du jet de combat', () => {
     const options = [...page.querySelectorAll('[data-place="fenetre/reglage-ligne-1"] .options .plaque')];
     expect(options.map((o) => [o.textContent, o.classList.contains('armee')])).toEqual([['Épée', true], ['Bouclier', false]]);
     expect(options.map(jeuDuClic)).toEqual(reglage.valeurs.map((b) => b.jeu));
+    expect(options.map((o) => o.getAttribute('data-bulle')), 'un nom coupé se lit au survol').toEqual(['Épée', 'Bouclier']);
   });
 
   it.each([
@@ -438,6 +439,16 @@ describe('la fenêtre place par place', () => {
     const page = places([mira([ligne('motif', 'Dégâts')]), { ...table([puce('de', 'Dégâts', '7'), ligne('lu', 'Sept'), ligne('dit/0', 'Trois Blessures.')]), id: 'tirage' }]);
     const de = page.querySelector('[data-place="fenetre/large"] .de-seul')!;
     expect([de.querySelector('[data-primitive="d10"]')!.textContent, ...[...de.querySelectorAll('.nom-propre, .glose')].map((e) => e.textContent)]).toEqual(['7', 'Sept', 'Trois Blessures.']);
+  });
+
+  it('fait défiler le texte d’un Critique, et pose la saisie d’un dé au bout de la rangée des gestes, hors des plaques', () => {
+    const page = poser(monterLeGabarit('fenetreDeCombat', {
+      ...zones, 'fenetre.reglages': [], 'fenetre.corps': [mira([ligne('motif', 'Critique')]), { ...table([ligne('effet', 'Coup percutant.')]), id: 'critique' }],
+      'fenetre.gestes': [geste, { type: 'formulaire', id: 'fixer', verbe: 'jetImposerLeResultat', libelle: 'Fixer le dé', focus: false, refus: null, champs: [] }],
+    }, dessins));
+    expect(page.querySelector('#critique .defile [data-texte="texte du critique"]')?.textContent).toBe('Coup percutant.');
+    expect(page.querySelector('#suites [data-place="fenetre/saisie"] form')?.textContent).toContain('Fixer le dé');
+    expect(page.querySelectorAll('#suites [data-place^="fenetre/plaque-"]')).toHaveLength(1);
   });
 
   it('pose le testeur d’un jet à seuil à gauche, ses dés avant le sceau vide, et la consigne au centre', () => {

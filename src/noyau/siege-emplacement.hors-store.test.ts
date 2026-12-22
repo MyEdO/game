@@ -290,15 +290,15 @@ describe('(F) Arc — emplacement au sol : omni sans side, sinon arc relatif au 
     expect(firedAttackBlock(get, gunner, west, uid)).toBeNull();
   });
 
-  it('AVEC `side` (tribord) → l’arc suit le facing du CHEF : cible hors arc bloquée (raison `arc`)', () => {
+  it('AVEC `side` (tribord) → l’arc suit le facing du CHEF : cible hors arc bloquée (motif `tirHorsArc`)', () => {
     const { get, gunner, uid, east, west } = groundGunner('tribord');
     expect(firedAttackBlock(get, gunner, east, uid)).toBeNull();
-    expect(firedAttackBlock(get, gunner, west, uid)).toMatchObject({ reason: 'arc' });
+    expect(firedAttackBlock(get, gunner, west, uid)).toMatchObject({ motif: 'tirHorsArc' });
   });
 
   it('pivoter le CHEF au Sud inverse l’arc (preuve qu’il suit le chef, pas une coque)', () => {
     const { get, gunner, uid, east, west } = groundGunner('tribord', 'S');
-    expect(firedAttackBlock(get, gunner, east, uid)).toMatchObject({ reason: 'arc' });
+    expect(firedAttackBlock(get, gunner, east, uid)).toMatchObject({ motif: 'tirHorsArc' });
     expect(firedAttackBlock(get, gunner, west, uid)).toBeNull();
   });
 });
