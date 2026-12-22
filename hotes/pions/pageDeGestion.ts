@@ -260,7 +260,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     montree = v;
     if (v.type !== 'panneau' || !v.zones['carnet.titre'].length) carnet.ouvert = false;
-    if (v.type !== 'panneau' || v.disposition !== 'ecranDuLieu') volet = 'surPlace';
+    if (v.type !== 'panneau' || (v.disposition ?? 'ecranDuLieu') !== 'ecranDuLieu') volet = 'surPlace';
     const annonces = tableau && v.type === 'panneau' ? annoncesDe(v.zones, tableau.service) : undefined;
     if (!annonces) tableau = undefined;
     escale = v.type === 'panneau' ? v : undefined;
@@ -356,16 +356,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
         if (trajet) {
           vue.innerHTML = trajet;
-          return poserLEcranPlein();
+          poserLEcranPlein();
+          return vue.querySelector('.choix-de-nuit [aria-pressed=true]')?.scrollIntoView?.({ block: 'center' });
         }
         if (carnet.ouvert) {
           vue.innerHTML = message + monterLeGabarit('carnet', v.zones, dessins, { fermer: true, pressee: carnet.pressee });
           return poserLEcranPlein();
         }
-        if (v.disposition === 'ecranDuLieu') {
-          const ici = v.monde?.lieux.find((l) => l.ici);
-          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
-            ...v.auLieu, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
+        const ici = v.monde?.lieux.find((l) => l.ici);
+        const auMonde = v.disposition === 'carteDuMonde';
+        if (v.disposition === 'ecranDuLieu' || auMonde || (!disposition && !v.etape && ici && !v.zones['dialogue.orateur'].length)) {
+          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici && !auMonde ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
+            ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           });
           return poserLEcranPlein();
         }
