@@ -34,6 +34,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { CH, CHAPITRE, LIVRE, adresseForgee, corpusForge } from '../../src/data/schemas/source/corpusForge.testkit';
 import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
 import { hash32 } from '../../src/lib/hash';
+import { tableTotale } from '../../src/lib/tableTotale';
 
 const racine = mkdtempSync(join(tmpdir(), 'servir-3086-'));
 const web = join(racine, 'web');
@@ -382,7 +383,7 @@ describe('servir, les villes de l’Atelier', () => {
   });
   const poser = (ville: unknown = VILLE) => writeFileSync(fichier, `${JSON.stringify(ville, null, 1)}\n`);
   const ecrire = (corps: unknown) => fetch(`${url}villes/bourg`, { method: 'PUT', body: typeof corps === 'string' ? corps : JSON.stringify(corps) });
-  const attendues = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, empreinte(VILLE.secteurs.find((s) => s.id === id))]));
+  const attendues = (...ids: string[]) => tableTotale(ids, (id) => empreinte(VILLE.secteurs.find((s) => s.id === id)));
 
   it('GET villes/ rend les ids des fichiers de ville, en no-store ; une autre méthode reçoit 405', async () => {
     poser();

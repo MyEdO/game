@@ -9,6 +9,7 @@ import {
   pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Catalogue, type CoiffureEtPieces, type FormesDeTete, type HoraireDeVille,
   type Palette, type Portee,
 } from '../../src/noyau/index';
+import { estObjet } from '../../src/lib/objet.mjs';
 import { dialogue } from '../kit/dialogues';
 import { esc, plaque } from '../kit/kit';
 import type { AdresseDeVille } from './adresses';
@@ -397,7 +398,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       throw new Error('Garde-robe invalide pour ' + fiche.id + ' : ' + raisons.join(' · '));
     }
     const portees = porteesDeCoiffureEtPieces(choix.valeur, cat);
-    if (palette !== undefined && (!palette || typeof palette !== 'object' || Array.isArray(palette)
+    if (palette !== undefined && (!estObjet(palette)
       || Object.entries(palette).some(([nom, couleur]) => !EMPLACEMENTS.includes(nom)
         || typeof couleur !== 'string' || !/^#[0-9a-f]{6}$/i.test(couleur)))) {
       throw new Error('Palette invalide pour ' + fiche.id);

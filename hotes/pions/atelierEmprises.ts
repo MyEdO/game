@@ -127,7 +127,7 @@ function croisement([o, q]: SegmentTrace, a: Point, b: Point) {
   const parallele = Math.abs(da - db) < 1e-12 * distance(o, q) * distance(a, b);
   return da * db <= 0 && !parallele ? pointDEcartNul(a, da, b, db) : undefined;
 }
-const pilierDe = (e?: Emprise) => e?.batisseur?.type === 'cloture' && e.batisseur.nature === 'pilier' ? e.batisseur : undefined;
+const pilierDe = (e?: Emprise) => e?.batisseur?.type === 'cloture' && e.batisseur.nature === 'pilierDeCloture' ? e.batisseur : undefined;
 function peutRelier(de: Emprise, vers: Emprise) {
   const cible = pilierDe(vers);
   return cible && vers.id !== de.id && cible.portailVers?.pilier !== de.id;
@@ -977,7 +977,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const figee = !e || mode !== 'choisir' || !!prise;
     montrerLeFormulaire(e, figee);
     panneauAcces.hidden = !maison;
-    chercher('[data-portail-cour]').hidden = cloture?.nature !== 'pilier';
+    chercher('[data-portail-cour]').hidden = cloture?.nature !== 'pilierDeCloture';
     bouton('poser-cour').disabled = figee || oppose.disabled;
     bouton('retirer-cour').disabled = figee || !cloture?.portailVers;
     for (const panneau of ['porte', 'portail', 'fenetre', 'enseigne', 'facade', 'decaler']) chercher('[data-options-' + panneau + ']').hidden = mode !== panneau;
@@ -1168,8 +1168,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const dessinsDuFormulaire = dessinsDeLaPage(() => { throw new Error('le formulaire d’une emprise ne dessine aucun combattant'); });
   /** Le formulaire montré : l'emprise, ses valeurs hors des ajouts, l'ajout ouvert et leurs éléments. */
   let formulaireMontre: { emprise: Emprise; valeurs: ElementDuFormulaire[]; ouvert?: number; ajout: ElementDuFormulaire[]; dessine?: { rang: number; objet: Ajout } } | undefined;
-  /** Les libellés des types d'ajout, lus à la liste « Ajouter » du formulaire. */
-  let libellesDesAjouts = new Map<string, string>();
+  const libelles = options.formulaire.libellesDesAjouts(options.catalogue);
   /** Les éléments du formulaire de `e` sous les seules branches `branches`. */
   function elementsDe(e: Emprise, branches: (offerts: string[]) => string[]): ElementDuFormulaire[] {
     const f = options.formulaire.formulaireDEmprise(e, options.catalogue);
@@ -1196,7 +1195,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const position = [
       'cote' in a && a.cote !== undefined ? `côté ${a.cote}` : '', 'x' in a ? `x ${nombre(a.x)}` : '', 'y' in a && typeof a.y === 'number' ? `y ${nombre(a.y)}` : '',
     ].filter(Boolean).join(' · ');
-    return `<li><button type="button" data-ajout="${rang}" aria-pressed="${ouvert}">${esc(libellesDesAjouts.get(a.type) ?? a.type)}${position ? ' · ' + esc(position) : ''}</button></li>`;
+    return `<li><button type="button" data-ajout="${rang}" aria-pressed="${ouvert}">${esc(libelles.get(a.type) ?? a.type)}${position ? ' · ' + esc(position) : ''}</button></li>`;
   }
   function dessinerLAjout(e: Emprise, ouvert: number | undefined) {
     const ajout = ouvert === undefined ? [] : elementsDeLAjout(e, ouvert);
@@ -1223,8 +1222,6 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     let valeurs = meme?.valeurs ?? [];
     if (valeursChangees) {
       valeurs = elementsDesValeurs(e);
-      const ajouter = valeurs.find((el) => el.id === 'valeur/ajouts/ajouter');
-      if (ajouter && 'valeurs' in ajouter) libellesDesAjouts = new Map(ajouter.valeurs.map((b) => [((b.jeu as unknown as { args: [unknown, unknown, { type: string }] }).args[2]).type, b.libelle]));
       valeursDuFormulaire.innerHTML = dessinerLesElements(valeurs, dessinsDuFormulaire);
     }
     const anciens = meme?.emprise.ajouts ?? [];

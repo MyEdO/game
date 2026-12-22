@@ -4,8 +4,6 @@ import {
 } from 'three';
 import type { Atmosphere } from './atmosphere';
 
-export type { EauDuPanorama } from './eau';
-
 /** `lointains.js`, bruit périodique des nuages. */
 function stratus() {
   function hasard(x: number, z: number) {

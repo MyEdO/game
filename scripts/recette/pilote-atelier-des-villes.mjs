@@ -24,10 +24,11 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { lancerLeNavigateurEpingle } from './navigateur.mjs';
 
-const RACINE = resolve(import.meta.dirname, '../..');
+const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const MODES = ['plan', 'grille', 'murs', 'examen'];
 
 class RefusDuLot extends Error {}

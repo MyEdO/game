@@ -133,8 +133,6 @@ type DomaineSelon = 'ameliorations' | 'saisons';
  *  Amélioration (si l'élément offre des postes), la palette d'une saison. */
 const EFFETS_SELON: Readonly<Record<DomaineSelon, readonly string[]>> = { ameliorations: ['postes'], saisons: ['palette'] };
 
-export { noeudSelon } from '../../../src/lib/variantesDeModele.ts';
-
 type Rien = Record<never, never>;
 type Liste = readonly string[];
 type Triplet = readonly [number, number, number];

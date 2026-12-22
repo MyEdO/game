@@ -125,9 +125,15 @@ type MilieuDuPrototype = {
   emblemes: ReturnType<typeof texturesDEmblemes>;
 };
 
-/** Le relief en bosse des matières texturées de `patina` (`optics.js`), par matière ; `street` garde le sien. */
-const PROFONDEURS: Readonly<Record<string, number>> = {
-  facades: 0.085, stone: 0.19, brick: 0.16, oak: 0.09, roof: 0.18, lime: 0.08, door: 0.11, ash: 0.84, worn: 0.8, fieldstone: 1.04, clay: 0.88, mortar: 0.9,
+/** Ce que `patina` ajoute à une matière : le pavé (parallaxe, boue, flaques), la façade peinte (lueur des fenêtres), le
+ *  bois (son grain délavé) ou la pierre. */
+type Patine = 'pave' | 'facade' | 'bois' | 'pierre';
+/** Les matières texturées de `patina` (`optics.js`) hors du pavé : leur relief en bosse et leur patine. */
+const PATINES: Readonly<Record<string, { profondeur: number; patine: Exclude<Patine, 'pave'> }>> = {
+  facades: { profondeur: 0.085, patine: 'facade' },
+  stone: { profondeur: 0.19, patine: 'pierre' }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
+  lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
+  oak: { profondeur: 0.09, patine: 'bois' }, door: { profondeur: 0.11, patine: 'bois' }, ash: { profondeur: 0.84, patine: 'bois' }, worn: { profondeur: 0.8, patine: 'bois' },
 };
 
 /** Le pas du pavé du prototype, en mètres par motif (`flush` de `city.js`, UV de `street`). */
@@ -172,17 +178,17 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
       map.repeat.set(1 / PAS_DU_PAVE, 1 / PAS_DU_PAVE);
       map.offset.set(origine.x / PAS_DU_PAVE, origine.z / PAS_DU_PAVE);
       const pave = new MeshStandardMaterial({ name: nom, map, normalMap: relief, normalScale: new Vector2(0.9, 0.9), roughness: 0.83, vertexColors: true, side: DoubleSide });
-      patina(pave, nom, { surface, track }, milieu.atmosphere, origine);
+      patina(pave, 'pave', { surface, track }, milieu.atmosphere, origine);
       ombreDesFondations(milieu.contours.map((c) => c.map((p) => ({ x: p.x + origine.x, z: p.z + origine.z }))), pave);
       return pave;
     }
   }
-  const profondeur = PROFONDEURS[nom];
-  if (profondeur === undefined) return null;
-  const facades = nom === 'facades';
+  const texturee = PATINES[nom];
+  if (!texturee) return null;
+  const { profondeur, patine } = texturee, facades = patine === 'facade';
   const [map, relief, surface] = await Promise.all([carte(facades ? 'facades.png' : `${nom}.webp`, true), facades ? null : carte(`${nom}N.webp`, false), facades ? null : carte(`${nom}A.webp`, false)]);
   const m = new MeshStandardMaterial({ name: nom, map, bumpMap: relief ? null : map, normalMap: relief, normalScale: new Vector2(0.97, 0.97), bumpScale: profondeur, roughness: 0.82, vertexColors: true, side: DoubleSide });
-  patina(m, nom, { surface }, milieu.atmosphere, origine);
+  patina(m, patine, { surface }, milieu.atmosphere, origine);
   return m;
 }
 
@@ -230,19 +236,17 @@ float grain(vec2 p) {
 }
 `;
 
-/** `patina` du prototype (`optics.js`) posée sur la matière `m` de `id` : vieillissement, suie et humidité au repère du
+/** `patina` du prototype (`optics.js`) posée sur la matière `m`, selon sa `patine` : vieillissement, suie et humidité au repère du
  *  relevé (la position monde plus `origine`), relief de la carte `surface` (`<id>A`), lueur des fenêtres peintes de
- *  `facades`, et le pavé de `street` (parallaxe, boue de `track`, flaques). */
-function patina(m: MeshStandardMaterial, id: string, cartes: { surface: Texture | null; track?: Texture }, atmosphere: Atmosphere, origine: Vector3): void {
+ *  la façade, et le pavé (parallaxe, boue de `track`, flaques). */
+function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Texture | null; track?: Texture }, atmosphere: Atmosphere, origine: Vector3): void {
   const arm = cartes.surface;
-  const raised = ['oak', 'ash', 'worn', 'door'].includes(id);
-  const variant = id === 'street' || id === 'facades' ? id : !arm ? 'plain' : raised ? 'wood' : 'stone';
-  m.customProgramCacheKey = () => 'patina:' + variant;
+  m.customProgramCacheKey = () => 'patina:' + patine;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, atmosphere);
     s.uniforms.origine = { value: origine };
     if (arm) s.uniforms.surface = { value: arm };
-    if (id === 'street') s.uniforms.track = { value: cartes.track };
+    if (patine === 'pave') s.uniforms.track = { value: cartes.track };
 
     s.vertexShader =
       'uniform vec3 origine;varying vec3 site;varying vec3 wallAxis;\n' +
@@ -257,7 +261,7 @@ function patina(m: MeshStandardMaterial, id: string, cartes: { surface: Texture 
       );
     s.fragmentShader =
       (arm ? 'uniform sampler2D surface;\n' : '') +
-      (id === 'street' ? 'uniform sampler2D track;\n' : '') +
+      (patine === 'pave' ? 'uniform sampler2D track;\n' : '') +
       'uniform vec3 origine;\n' + ABRIS +
       'uniform float night,wet,clock,rain;varying vec3 site;varying vec3 wallAxis;\n' +
       CHAMP +
@@ -267,7 +271,7 @@ function patina(m: MeshStandardMaterial, id: string, cartes: { surface: Texture 
        vec2 soil=site.xz;
        float age=grain(soil*.52+site.y*.33)*.57+grain(soil*2.7+site.y*1.67)*.28+grain(soil*14.+site.y*7.)*.15;
        ` +
-          (id === 'street'
+          (patine === 'pave'
             ? `
        float damp=grain(soil*.17)*.37+age*.63;
        vec3 surfaceP=texture2D(surface,cobbleUV).rgb;
@@ -301,7 +305,7 @@ function patina(m: MeshStandardMaterial, id: string, cartes: { surface: Texture 
          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);
        #endif`,
     );
-    if (arm && id !== 'street') {
+    if (arm && patine !== 'pave') {
       s.fragmentShader = s.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -309,11 +313,11 @@ function patina(m: MeshStandardMaterial, id: string, cartes: { surface: Texture 
           #include <map_fragment>
           vec3 reliefPack=texture2D(surface,vMapUv).rgb;
           float cavity=reliefPack.r;
-          diffuseColor.rgb*=max(.125,cavity*cavity)*${raised ? '1.43' : '1.08'};
+          diffuseColor.rgb*=max(.125,cavity*cavity)*${patine === 'bois' ? '1.43' : '1.08'};
           float sunwear=grain(site.xz*.76+site.y*.13);
           diffuseColor.rgb*=mix(vec3(.84,.80,.74),vec3(1.16,1.18,1.18),sunwear);
           ${
-            raised
+            patine === 'bois'
               ? `float timber=dot(diffuseColor.rgb,vec3(.27,.58,.15));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(timber*1.14,timber*1.05,timber*.91),.22*sunwear);`
               : ''
@@ -325,7 +329,7 @@ function patina(m: MeshStandardMaterial, id: string, cartes: { surface: Texture 
          roughnessFactor=clamp(.36+.61*reliefPack.g-wet*.12*expositionAuCiel(site-origine),.56,.98);`,
         );
     }
-    if (id === 'facades')
+    if (patine === 'facade')
       s.fragmentShader = s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -349,7 +353,7 @@ function patina(m: MeshStandardMaterial, id: string, cartes: { surface: Texture 
         outgoingLight+=vec3(1.,.423,.092)*lightMask*glow*lattice*(.18+age*.99)*(.7+.3*lace)*(.98+.048*sin(clock*3.+76.*shade));
         #include <opaque_fragment>`,
       );
-    if (id === 'street')
+    if (patine === 'pave')
       s.fragmentShader = s.fragmentShader
         .replace(
           '#include <map_fragment>',
