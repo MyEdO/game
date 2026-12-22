@@ -12,7 +12,7 @@
 import {
   humanizeRefus,
   DESIGNATIONS, FERMETURES_DITES, REGLAGE_DE_L_AXE, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, argumentsPosesDuGeste, effetDuGeste, reglagesDesChoix, cleDuGeste, declarationDuChoixNomme, declarationDuReglageNomme, documentEnVue, fenetreDAttaque, fenetreDIncantation, fenetreDeDefense, fenetreDuSoin, fenetreDuDRDuSoin, fenetreDesParticipants, fenetreDuButin, fenetreDeDetermination, fenetreDesSoinsDuRound, fenetreDuJeu, fermeturesDeLaFenetre, libelleDeLaFenetre, libelleDeLaFermeture, libelleDuJet, libelleDuLitteral,
-  libelleDuGeste, libelleDuParametre, libelleDuReglage, lieuEnVue, voyageEnVue, verbeDeJetDe, viseUneRangee, reglagesDesElements, REGLAGES_DU_BUTIN, VERBES_DU_JET_PSY, reposEnVue,
+  libelleDuGeste, libelleDuParametre, libelleDuReglage, lieuEnVue, voyageEnVue, verbeDeJetDe, viseUneRangee, reglagesDesElements, REGLAGES_DES_SOINS_DU_ROUND, REGLAGES_DU_BUTIN, VERBES_DU_JET_PSY, reposEnVue,
   stepInteraction,
   VERBES_D_INTERACTION, catalogueDu, type Designation, type FlowKey, type GesteDuJeu, type Jeu, type Reglage, type ValeurDuReglage,
 } from '../noyau/index';
@@ -133,7 +133,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
   { lire: fenetreDesParticipants, regle: duTestDeGroupe },
   { lire: fenetreDuButin, regle: parmi(REGLAGES_DU_BUTIN) },
   { lire: fenetreDeDetermination, regle: parmi(VERBES_DU_JET_PSY) },
-  { lire: fenetreDesSoinsDuRound, regle: parmi(['ouvrirLeMedecin']) },
+  { lire: fenetreDesSoinsDuRound, regle: parmi(REGLAGES_DES_SOINS_DU_ROUND) },
   // Le repos règle la nuit de ses dormeurs sur leurs cartes (`reposEnVue`) : il ne nomme aucun réglage, la fenêtre ne redit
   // pas ses choix.
   { lire: reposEnVue, regle: sesChoix },

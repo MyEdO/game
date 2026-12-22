@@ -73,7 +73,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { GesteFermable } from './actionsDuNoyau';
+import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -104,6 +104,10 @@ function leRoundDuTest(s: Partial<Pick<Jeu, 'pendingCascade'>>): Pick<MedicState
   return round ? { soigneursDuRound: round.soigneurs ?? [] } : {};
 }
 
+/** Le geste que règle la fenêtre des soins du Round. */
+export const REGLAGES_DES_SOINS_DU_ROUND = ['ouvrirLeMedecin'] as const satisfies readonly (keyof ActionsDuNoyau)[];
+const [SOIGNER] = REGLAGES_DES_SOINS_DU_ROUND;
+
 /** L'offre de soigner le porteur d'un État à la fenêtre de son Test de sortie, hors combat : son geste
  *  (`ouvrirLeMedecin`), fermé par `refusDeSoins` ; `null` hors d'elle. PUR. MyEdO/game#7415 */
 export function fenetreDesSoinsDuRound(s: Jeu & Partial<CatalogueDeLaPartie>): { patient: ChoixNomme<string> } | null {
@@ -111,14 +115,14 @@ export function fenetreDesSoinsDuRound(s: Jeu & Partial<CatalogueDeLaPartie>): {
   if (!sortie?.porte || s.battle || !roundDuTestDeSortie(s.pendingCascade) || !actesDeSoin(catalogueDu(s)).some((a) => a === sortie.etat)) return null;
   const { porteur } = sortie;
   return { patient: {
-    geste: { verbe: 'ouvrirLeMedecin' }, parametre: 'patientId', libelle: garanti(libelleDuParametre('ouvrirLeMedecin', 'patientId'), 'patientId', 'libellé du patient'),
+    geste: { verbe: SOIGNER }, parametre: 'patientId', libelle: garanti(libelleDuParametre(SOIGNER, 'patientId'), 'patientId', 'libellé du patient'),
     choisie: porteur.id, options: [{ valeur: porteur.id, libelle: nomDe(porteur), refus: refusDeSoins(s, porteur.id) }],
   } };
 }
 
 /** L'offre de soigner le patient `patientId` (`ouvrirLeMedecin`) : son refus, `refusDeSoins`. PUR. */
 export function gesteDeSoins(s: EtatDesPatients, patientId: string): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
+  return { geste: { verbe: SOIGNER, args: [patientId] }, refus: refusDeSoins(s, patientId) };
 }
 
 /** Le premier patient que l'infirmerie soigne (`porteursDuGroupe`, `refusDuPatient`, MyEdO/game#5251). */
