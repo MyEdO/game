@@ -98,6 +98,7 @@ import {
   formuleNommee,
   formulaSinSchema,
   formuleLieeSchema,
+  formuleSansActeurSchema,
   formuleSansTirageSchema,
   genreDArmeSchema,
   hitLocationSchema,
@@ -807,11 +808,13 @@ const DECLARATIONS_D_OPS = {
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
   }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" } }),
-  /** CRB 037 l.45 */
+  /** `severite` : ce que le jet du Tableau des Critiques ajoute, ou le prix en CO de l'objet que la composition de l'Activité
+   *  a choisi (`giveTrapping.aComposer`), figé par `flowDeLActivite`. CRB 037 l.45 ; AA 12 l.57 */
   blessureCritique: nommerChamps(z.strictObject({
     op: z.literal('blessureCritique'),
     lieu: enumNomme({ jambe: 'à la jambe', aleatoire: 'à une Localisation aléatoire' }),
-  }), { op: { label: "opération" }, lieu: { label: "Localisation" } }),
+    severite: z.union([z.number().int(), enumNomme({ prixDeLObjet: 'le prix de l’objet composé, en couronnes d’or' })]).optional(),
+  }), { op: { label: "opération" }, lieu: { label: "Localisation" }, severite: { label: "modificateur du Tableau des Critiques" } }),
   cureDisease: nommerChamps(z.strictObject({
     op: z.literal('cureDisease'),
     count: z.number().optional(),
@@ -1809,7 +1812,9 @@ const DECLARATIONS_D_OPS = {
     count: formulaSchema.optional(),
     perSL: perSLSchema.optional(),
     price: nommerChamps(z.strictObject({ gold: formulaSchema, silver: formulaSchema, brass: formulaSchema }), { gold: { label: "couronnes d’or" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, silver: { label: "pistoles d’argent" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
-  })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" } }),
+    qualities: refs('quality').optional(),
+    aComposer: nommerChamps(z.strictObject({ plafond: formuleSansActeurSchema }), { plafond: { label: "prix maximal en couronnes d’or" } }).optional(),
+  }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' })), { op: { label: "opération"  }, apparence: { label: "apparence" }, objet: { label: "objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" } }),
   summon: nommerChamps(z.strictObject({
     op: z.literal('summon'),
     creature: ref('creature'),

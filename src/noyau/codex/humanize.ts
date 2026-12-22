@@ -684,7 +684,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'exposeDisease': return t('codex.op.expositionAUneMaladie', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
     case 'contractDisease': return t(o.contraction === false ? 'codex.op.maladieProlonge' : 'codex.op.maladieContractee', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
     case 'kill': return t('codex.op.mort');
-    case 'blessureCritique': return t(`codex.op.blessureCritique.${o.lieu}`);
+    case 'blessureCritique': {
+      const blessure = t(`codex.op.blessureCritique.${o.lieu}`);
+      if (o.severite === undefined) return blessure;
+      return t('codex.op.blessureCritique.severite', { blessure, severite: typeof o.severite === 'number' ? avecSigne(o.severite) : t('codex.op.blessureCritique.prixDeLObjet') });
+    }
     case 'cureCriticalWound': return t('codex.op.guerisonDeCritique', { n: o.count ?? 1 });
     case 'amputer': {
       // LDB 18 l.77, l.180
@@ -742,7 +746,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'jungleQuiAvance': return t('codex.op.jungleQuiAvance', { n: o.deforestations });
     case 'defricher': return t('codex.op.defricher');
     case 'tirageCommun': return t(o.cible === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.cible}`, { table: o.table ? refLabel('effectTables', o.table, undefined, cat) : t('codex.op.tirageCommun.evenements') });
-    case 'giveTrapping': return t('codex.op.remiseDObjet', { fois: o.count === undefined || o.count === 1 ? '' : `${humanizeFormula(o.count, cat)}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)) });
+    case 'giveTrapping': return o.aComposer ? t('codex.op.objetAComposer') : t('codex.op.remiseDObjet', { fois: o.count === undefined || o.count === 1 ? '' : `${humanizeFormula(o.count, cat)}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)) });
     case 'grantWeapon': return t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });
     case 'grantNaturalWeapon': return t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });
     case 'grantFreeAttack': return t('codex.op.attaqueGratuite');

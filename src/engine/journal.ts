@@ -447,6 +447,7 @@ export type RaisonDuRefus =
   | { motif: 'apportHorsBourse' | 'reputationPurseKo' | 'craftMaterialsKo' | 'bourseDuPayeurInsuffisante'; qui: NomDeDonnee; cout: Money }
   | { motif: 'orderTooExpensive' | 'apportHorsRichesse' | 'apportAuDela'; cout: Money }
   | { motif: 'apportMinimal'; minimum: Money }
+  | { motif: 'objetAuDelaDuPlafond'; cout: Money; plafond: Money }
   | { motif: 'mecenatMin'; min: Money }
   | { motif: 'etablissementSansCredit'; sorte: { id: string } }
   | { motif: 'bankIndiceHorsBornes'; indice: number }

@@ -882,7 +882,7 @@ const texteDuTirage = (f: TirageDeFiasco): string =>
   t('fiasco.tirage', { gravite: t(LIBELLE_DE_GRAVITE[f.gravite]), jet: f.jet, rangee: refLabel(f.rangee.category, { id: f.rangee.id }) });
 
 /** La phrase ponctuée une fois : un point, sauf si elle finit déjà sur une ponctuation forte. */
-const ponctuee = (phrase: string): string => (/[!?…]$/.test(phrase) ? phrase : `${phrase}.`);
+const ponctuee = (phrase: string): string => (/[.!?…]$/.test(phrase) ? phrase : `${phrase}.`);
 
 function texteDeLaPlaie(e: Extract<EntreeDuJournal, { sorte: 'plaie' }>): string {
   switch (e.issue) {
@@ -964,7 +964,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   switch (detail?.nature) {
     case undefined: return libelle();
     case 'evenementRegional': return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
-    case 'rangeeCommune': return t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle });
+    case 'rangeeCommune': return ponctuee(t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle }));
     case 'recolteSansRegion': return t('if.marcheRegionInconnue');
     case 'prixDesAlimentsSansRegion': return t('refus.prixDesAlimentsRegionInconnue');
     case 'prose': return codexLookupById(cible.category, cible.id)?.desc ?? libelle();

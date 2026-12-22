@@ -6,9 +6,7 @@
  * module de test, pas de périmètre runtime.
  */
 import type { CascadeApplier } from './cascade';
-import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
-import { recapDe } from './recapLine';
 import { lectureDuTotal } from './jetsEnVue';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings';
@@ -262,11 +260,6 @@ export function draineCascadeDifferee(get: () => Jeu, avancerTimers: () => void,
     avancerTimers();
   }
   return kinds;
-}
-
-/** Les textes des lignes que rend l'application d'un applier (`out.applique`, lue par `recapDe`), dans leur ordre (#4574). */
-export function lignesDeLApplier(out: { applique?: Applique } | void | undefined): string[] {
-  return (out?.applique ? recapDe(out.applique) : []).map((l) => texteDe(l.entree));
 }
 
 /** Un applier-espion : `mapper(step)` alimente `applied`, `out(step)` (défaut : rien) fournit la

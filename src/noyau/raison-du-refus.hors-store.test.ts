@@ -48,6 +48,7 @@ import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGe
 import { nomEnVue } from './visionDuGroupe';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { focusWindLabel, isArcaneSpell } from '../engine/magic';
+import { toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 
 let banc: Banc;
@@ -159,6 +160,7 @@ describe('le moteur rend la raison, la table la rédige', () => {
 const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerme.')).map((cle) => cle.slice('refus.jetFerme.'.length) as FermetureDuJet);
 /** Un refus au moins par motif que `trousDuRefus` rédige par un `case`, un par branche des motifs qui en ont plusieurs. */
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
+  objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],

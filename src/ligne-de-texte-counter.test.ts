@@ -18,7 +18,6 @@ const RESTANT: Record<string, number> = {
   'src/engine/ops.ts': 1,
   'src/noyau/activityIssue.ts': 2,
   'src/noyau/combatEffects.ts': 4,
-  'src/noyau/interludeFlow.ts': 2,
   'src/noyau/massBattleFlow.ts': 1,
   'src/noyau/seaVoyageFlow.ts': 1,
   'src/noyau/testsDeScene.ts': 2,

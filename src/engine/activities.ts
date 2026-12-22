@@ -96,7 +96,7 @@ export type ActivityResolver =
   // Interlude — bespoke
   | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
   | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
-  | 'dissensionEmeute' | 'contremaitre' | 'invention' | 'dressageAnimal'
+  | 'dissensionEmeute' | 'invention' | 'dressageAnimal'
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
   // Voyage (EDOC 8) · Mer (MDG)
@@ -124,7 +124,7 @@ export const RESOLVER_OWNER = {
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
   wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
-  contremaitre: 'interlude', invention: 'interlude', dressageAnimal: 'interlude',
+  invention: 'interlude', dressageAnimal: 'interlude',
   passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
   seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
   forage: 'voyage',

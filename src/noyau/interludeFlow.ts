@@ -21,7 +21,7 @@ import {
 } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { roll, rollDice } from '../engine/dice';
+import { roll } from '../engine/dice';
 import { facteurDePrixALaNaissance } from '../engine/size';
 import {
   isImpressiveSuccess,
@@ -133,6 +133,8 @@ import {
   etablissementADevelopper,
   niveauAFinancer,
   apportsDeLaComposition,
+  objetAComposer,
+  objetCompose,
   specialisationChoisie,
   opsDeReussite,
   viseDuTrait,
@@ -227,7 +229,6 @@ import {
   entreeDeNarration,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
@@ -1288,28 +1289,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const revenus = revenusDeLActivite(get, set, pa, h, st, pa.success);
       return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
     }
-    case 'contremaitre': {
-      // Remaniement du contremaître (AA 12 l.51-61) : Test de Ragot pour localiser l'ancien associé —
-      // en cas de succès, tire les TROIS tables du Générateur de mission (l.63-144, `tables.json`).
-      // La mission elle-même (Test de Corps à corps/Projectiles Complexe, objet + Blessure Critique
-      // HORS dégâts de combat) exigerait une couture « Blessure Critique isolée » absente du moteur
-      // (les Blessures Critiques sont posées par la résolution de DÉGÂTS de combat, jamais hors
-      // combat) — mesuré, non fabriqué (#510).
-      if (!pa.success) return { lines: [] };
-      const rng = battleRng();
-      // Trois tirages de MONDE au dé de chaque table (`effectTableDie`) : ils sont la CONSÉQUENCE du
-      // Test de Ragot déjà joué et surfacé (`pa`), pas une occasion de pose de plus.
-      const tirer = (id: string) => findTableEntry(findEffectTableById(id, cat).entries, rollDice(effectTableDie(id, cat), rng));
-      const lieu = tirer('contremaitre-lieu');
-      const objectif = tirer('contremaitre-objectif');
-      const perso = tirer('contremaitre-personnalite');
-      return {
-        lines: [
-          ligneDeTexte(msg('if.contremaitreOk', { name: nomDe(h), lieu: ligneNommee(lieu, 'contremaitre-lieu'), objectif: ligneNommee(objectif, 'contremaitre-objectif'), perso: ligneNommee(perso, 'contremaitre-personnalite') })),
-          ligneDeTexte(msg('if.contremaitreNote')),
-        ],
-      };
-    }
     case 'invention': {
       // Plan d'une invention : CRB 048 l.165, l.169
       if (!h.craft) return { lines: [] };
@@ -1834,13 +1813,6 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
   }
 }
 
-/** Le libellé d'une ligne de table DESCRIPTIVE (le contremaître) : une ligne muette y est un défaut de donnée (#1906). */
-function ligneNommee(ligne: { label?: string }, table: string): string {
-  const { label } = ligne;
-  if (label === undefined) throw new Error(`[${table}] ligne sans libellé dans une table descriptive (#1906)`);
-  return label;
-}
-
 export function creerActionsDInterlude(get: Get, set: Set) {
   return {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
@@ -1867,6 +1839,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
     const developpe = etablissementADevelopper(get(), heroId, def);
+    const objet = objetAComposer(def) && c.ouvrage !== undefined ? garanti(objetCompose(heros, c.ouvrage, c.atouts, cat), c.ouvrage, 'objet composé') : undefined;
     if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
     conclureLaPrise(get, set, {
       offre: { ...def, prix: prix && !('debits' in prix) ? prix : undefined },
@@ -1880,6 +1853,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
         ...(developpe ? { cible: developpe } : {}),
         ...(rejoint ? { rejoint } : {}),
+        ...(objet ? { objet } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
         periode: periodeDuFlow(get(), heroId, def.id),
       }),
