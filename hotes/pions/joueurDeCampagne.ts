@@ -91,7 +91,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         if (carte) carte.redessiner({ anime: true });
         else carte = ouvrirLEcranDeLaCarte(route, () => modele!, s.compagnieDuGroupe);
         return afficher(sequence && !calculDu ? {
-          type: 'panneau', refus, disposition, monde: null,
+          type: 'panneau', refus, disposition, monde: null, surLaCarte: true,
           zones: { ...vue, 'journal.lignes': [], 'groupe.heros': [], 'groupe.gestes': [], 'exploration.gestes': [] },
         } : { type: 'repos', refus: null });
       }

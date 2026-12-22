@@ -60,6 +60,7 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
           continue;
         }
         expect($('.carte-du-tour .appel-de-la-carte button')!.textContent, 'le calcul rendu').toBe('Tour suivant');
+        expect([$('.joueur-de-campagne .vue .decision-en-scene') !== null, $('.joueur-de-campagne .vue .decor-d-ecran')], 'la fenêtre du tour, sans paysage sur la carte').toEqual([true, null]);
         clic(['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel))!);
       }
       expect($('.lieu-ouvert .de-titre')?.textContent, 'arrivé').toContain(voisin);
