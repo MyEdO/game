@@ -23,7 +23,7 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
-import type { IndiceTemplate } from './indiceDeLInstance';
+import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
@@ -39,7 +39,7 @@ import type {
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { toDate } from './clock';
-import type { CharKey, EffectSource, HitLocation } from './types';
+import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
@@ -632,7 +632,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
 /** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
- *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `withArg` (`noyau/triggeredEffects`) avant
+ *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
  *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
 export const ARG_TEMPLATE = '$arg';
 
@@ -1036,6 +1036,49 @@ export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => G
   return reecrireFlow(flow, (n) => (n.kind === 'effet' && isEffectOp(n.effet)
     ? { ...n, effet: { ...n.effet, ops: n.effet.ops.flatMap((o) => f(o) ?? []) } }
     : n));
+}
+
+/** Le paramètre d'INSTANCE d'une entité porteuse que lisent ses gabarits : son argument (`ARG_TEMPLATE`), son Indice
+ *  (`INDICE_TEMPLATE`) et la Difficulté que son porteur résout pour son argument (`argDifficulty`). */
+export interface ArgumentDInstance {
+  readonly arg?: string;
+  readonly valeur?: number;
+  readonly difficulte?: Difficulty;
+}
+
+/** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
+const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
+
+/** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
+ *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
+ *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
+export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, difficulte }: ArgumentDInstance): Flow<E> {
+  const substOp = (op: GameOp): GameOp | null => {
+    if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
+      return valeur === undefined ? null : substOp({ ...op, escapeStrength: valeur });
+    }
+    if (op.op === 'condition' && op.argDifficulty) {
+      const pose = { ...op };
+      delete pose.argDifficulty;
+      return difficulte ? { ...pose, difficulte } : pose;
+    }
+    if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
+      return arg === undefined ? null : { ...op, disease: { id: arg } };
+    }
+    if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
+      return arg === undefined ? null : { ...op, symptom: { id: arg } };
+    }
+    if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
+      return valeur === undefined ? null : { ...op, amount: valeur };
+    }
+    return op;
+  };
+  const visit = (f: Flow<E>): Flow<E> => {
+    if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
+    if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
+    return f;
+  };
+  return reecrireLesOps(reecrireFlow(flow, visit), substOp);
 }
 
 /** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops.ts`) : leurs définitions `{tire, de}` par nom, et les

@@ -37029,9 +37029,15 @@
     "trappings": [
       {
         "id": "remede",
-        "count": {
-          "fixed": 3
-        }
+        "choix": true
+      },
+      {
+        "id": "remede",
+        "choix": true
+      },
+      {
+        "id": "remede",
+        "choix": true
       },
       {
         "label": "Cueilleur",
