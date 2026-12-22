@@ -236,6 +236,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
       // #7260 — la Hache et le Marteau.
       'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
+      // #7260 — l'auberge de la Lune Rouge.
+      'rideau-de-box',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte'], () => ({ ns: [2, 1], eo: [1, 2] })),
