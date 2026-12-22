@@ -126,7 +126,7 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'cellule-de-culte': profil(CULTE, [...recrues(1, 'magus-du-culte-de-tzeentch'), ...recrues(1, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
   'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'guerrier-de-tzeentch'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
   'chasseurs-de-primes': profil(LIMIER, creatures(2, 'chasseur-de-primes-dslf')),
-  recherche: profil({}, creatures(1, 'brigand')),
+  recherche: profil({}, recrues(1, 'hors-la-loi')),
 };
 
 /** Les rythmes de levée, en semaines du calendrier, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les

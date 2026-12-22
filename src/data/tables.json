@@ -17782,11 +17782,11 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "La piste d’un recherché",
-    "maison": "Le livre nomme le Ragot, puis le Pistage, sans Difficulté ni nombre de Tests. Un acte se joue par tour de campagne, au nom de la compagnie. Le renseignement se prend au lieu du mandat : Ragot Intermédiaire (+0) à DR +2, que l’argent rend plus sûr ; délier les langues coûte 2D10 sous, le pot-de-vin d’un habitant de Bronze 1, à chaque renseignement, sans tirer l’intégrité de l’informateur. La cachette se trouve par un Test de Pistage Intermédiaire (+0), ou de Perception Très difficile (−30) ; rien ne s’y oppose, la cible n’ayant pas couvert ses traces (MyEdO/game#7467).",
+    "maison": "Le livre nomme le Ragot, puis le Pistage, sans Difficulté ni nombre de Tests. Un acte se joue par tour de campagne, au nom de la compagnie. Le renseignement se prend au lieu du mandat : Ragot Intermédiaire (+0) à DR +2, que l’argent rend plus sûr ; délier les langues coûte 2D10 sous, le pot-de-vin d’un habitant de Bronze 1, à chaque renseignement, sans tirer l’intégrité de l’informateur. La cachette se trouve par un Test de Pistage Intermédiaire (+0), ou de Perception Très difficile (−30) ; rien ne s’y oppose, la cible n’ayant pas couvert ses traces, et un seul Test suffit : le Test étendu de Pistage est « souvent nécessaire », non obligé (LDB 09 l.413 ; MyEdO/game#7467).",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 107,
-      "note": "DSLF 104 l.7-13 ; DSLF 096 l.9 ; LDB 09 l.411"
+      "note": "DSLF 104 l.7-13 ; DSLF 096 l.9 ; LDB 09 l.411-413"
     },
     "borneHauteOuverte": true,
     "entries": [

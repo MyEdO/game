@@ -48,6 +48,11 @@ describe('`factionsPresentes` — les présences déclarées du nœud désigné,
 });
 
 describe('`factionsPresentes` — les factions des compagnies posées au nœud exact s’ajoutent aux présences déclarées (#5474)', () => {
+  it('une compagnie cachée ne s’y voit pas (MyEdO/game#7467)', () => {
+    const monde = { ...MONDE, compagnies: [{ id: 'c1', position: { lieu: BOURG }, faction: CONFRERIE, cachee: true as const }] };
+    expect(factionsPresentes(monde, { lieu: BOURG })).toEqual([GUILDE]);
+  });
+
   const avec = (...compagnies: Omit<MondeEnLecture['compagnies'][number], 'id'>[]) => ({ ...MONDE, compagnies: compagnies.map((c, i) => ({ id: `compagnie-${i}`, ...c })) });
 
   it('les présences déclarées, puis les factions des compagnies posées, dans leur ordre', () => {

@@ -29,9 +29,9 @@ export type TenantsPoses = Readonly<Partial<Record<string, Tenant | null>>>;
 /** Les attitudes que les ops `poserAttitude` ont posées en partie : par faction, puis par faction envers qui. */
 export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Partial<Record<Id<'faction'>, Attitude>>>>>>;
 
-/** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte) et sa
- *  faction. */
-interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
+/** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte), sa
+ *  faction, et si elle se cache. */
+interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | null; readonly faction?: Id<'faction'>; readonly cachee?: true }
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
  *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte), et
@@ -137,10 +137,10 @@ export function etablissementDe<E extends { readonly id: IdDEtablissement }>(
 }
 
 /** Les factions présentes au nœud `ref`, le nœud seul : celles qu'il déclare (`presences`), puis celles des compagnies
- *  posées à ce nœud (`Compagnie.faction`), chacune une fois. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2 */
+ *  posées à ce nœud (`Compagnie.faction`) sans s'y cacher (`Compagnie.cachee`), chacune une fois. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2 */
 export function factionsPresentes(etat: Pick<MondeEnLecture, 'worldMap' | 'compagnies'>, ref: RefDeLieu): readonly Id<'faction'>[] {
   const cle = cleDuNoeud(ref);
-  const posees = etat.compagnies.flatMap((c) => (c.faction !== undefined && c.position && cleDuNoeud(c.position) === cle ? [c.faction] : []));
+  const posees = etat.compagnies.flatMap((c) => (c.faction !== undefined && !c.cachee && c.position && cleDuNoeud(c.position) === cle ? [c.faction] : []));
   return [...new Set([...(noeudDe(etat.worldMap, ref)?.presences ?? []), ...posees])];
 }
 

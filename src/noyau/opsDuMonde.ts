@@ -42,7 +42,7 @@ import {
   type OpDuTrajet,
 } from '../engine/ops';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesEnSelle } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -96,7 +96,7 @@ import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { crediterLesPx } from './partyFlow';
-import { membreParId, referentAuGroupe } from './compagnies';
+import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
@@ -296,6 +296,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return [];
   }
   if (estOpDeLevee(o)) {
+    if (leveeAuPlafond(get(), o.faction.id)) return [entreeDeRefus({ motif: 'leveeAuPlafond', faction: { id: o.faction.id } })];
     const lieu = lieuDuHeros(get(), garanti(ctx.heros()[0], o.op, 'héros de la levée'))?.lieu;
     if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countPerSL), entour: lieu }]);
     return [];

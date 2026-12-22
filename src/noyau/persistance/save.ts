@@ -552,7 +552,7 @@ function etatsDEtapeRefuses(data: DonneesDeSave): boolean {
 
 /** Un ordre du tour (`OrdreDeCampagne`) à la frontière de la save, un schéma par verbe. MyEdO/game#5753 */
 const ORDRES_DU_TOUR = {
-  tenir: z.strictObject({ verbe: z.literal('tenir') }),
+  tenir: z.strictObject({ verbe: z.literal('tenir'), occupee: z.literal(true).optional() }),
   travailler: z.strictObject({ verbe: z.literal('travailler') }),
   deplacer: z.strictObject({ verbe: z.literal('deplacer'), route: z.string(), vers: refDeLieuEtatSchema, mode: z.string(), heuresParJour: z.int().positive().optional() }),
 } satisfies { [V in OrdreDeCampagne['verbe']]: z.ZodType<{ verbe: V }> };

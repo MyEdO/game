@@ -87,25 +87,31 @@ export const compagniesQuiRefusent = (s: EtatDesMandats & Pick<Jeu, 'objectives'
 export const lieuxDesMandats = (s: EtatDesMandats & Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>): IdDeLieu[] =>
   [...new Set(mandatsOuverts(s).map(({ mandat }) => mandat.lieu))].filter((l) => etablissementDuLieu(s, l, (sorte) => sorte.affiche === true) !== undefined);
 
-/** L'offre du mandat `m` : un contrat qui pose l'objectif de la chasse, sa prime vivant au solde. Sa mise à prix se lit au
- *  récit, avec la compagnie de sa cible et le lieu où elle fut vue, sauf si elle se cache (`Compagnie.cachee`).
- *  DSLF 102 l.9 ; MyEdO/game#7467 */
-function offreDuMandat(s: EtatDesMandats & Pick<Jeu, 'worldMap'>, { cible, compagnie, mandat }: MandatDuMonde): OffreDEtablissement {
-  const id = `mandat-${mandat.lieu}-${cible.id}`;
+/** Le récit du mandat `m` : sa mise à prix, avec la compagnie de sa cible et le lieu où elle fut vue ; cachée
+ *  (`Compagnie.cachee`), sa cachette quand le chasseur en a la `piste`, sinon rien d'elle. Lu par son avis et par
+ *  l'objectif de la chasse. DSLF 102 l.9 ; MyEdO/game#7467 */
+export function recitDuMandat(s: EtatDesMandats & Pick<Jeu, 'worldMap'>, { cible, compagnie, mandat }: MandatDuMonde, piste?: true): string {
   const nom = nomDe(cible);
-  const titre = t('mandat.prime', { nom });
   const [vivant, mort] = [mandat.vivant, mandat.mort ?? 0].map((prime) => formatMoney(fromBrass(prime)));
   const { cachee, position } = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie du recherché');
-  const vu = cachee ? undefined : position?.lieu;
-  const desc = t('mandat.recit', {
+  const ou = cachee && !piste ? undefined : position?.lieu;
+  return t('mandat.recit', {
     qui: cachee ? nom : t('mandat.deLaCompagnie', { nom, compagnie: designeLaCompagnie(s, compagnie).nom }), lieu: designeLeLieu(s.worldMap, mandat.lieu).nom,
     motif: mandat.gravite ? t('mandat.motif.delit', { gravite: libelleDeValeur(graviteSchema, mandat.gravite).toLowerCase() }) : t('mandat.motif.poseur'),
     prime: mandat.mort === undefined ? t('mandat.prime.vivant', { montant: vivant }) : t('mandat.prime.mortOuVif', { montant: vivant, mort }),
-  }) + (vu === undefined ? '' : t('mandat.vu', { lieu: designeLeLieu(s.worldMap, vu).nom }));
+  }) + (ou === undefined ? '' : t(cachee ? 'mandat.cachette' : 'mandat.vu', { lieu: designeLeLieu(s.worldMap, ou).nom }));
+}
+
+/** L'offre du mandat `m` : un contrat qui pose l'objectif de la chasse, son récit (`recitDuMandat`), sa prime vivant au
+ *  solde. DSLF 102 l.9 */
+function offreDuMandat(s: EtatDesMandats & Pick<Jeu, 'worldMap'>, m: MandatDuMonde): OffreDEtablissement {
+  const { cible, mandat } = m;
+  const id = `mandat-${mandat.lieu}-${cible.id}`;
+  const titre = t('mandat.prime', { nom: nomDe(cible) });
   return {
     id, label: titre, when: { kind: 'all', of: [] },
     flow: { kind: 'effet', effet: {
-      type: 'setObjective', id, titre, desc, montantAuSolde: { brass: mandat.vivant }, mandat: { cible: cible.id, lieu: mandat.lieu },
+      type: 'setObjective', id, titre, desc: recitDuMandat(s, m), montantAuSolde: { brass: mandat.vivant }, mandat: { cible: cible.id, lieu: mandat.lieu },
       ...(mandat.poseur ? { poseur: { faction: { id: mandat.poseur } } } : {}),
     } },
   };

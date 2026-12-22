@@ -25,7 +25,7 @@ Un auditeur du neuf puis un juge neufs ont relu ce plan le 2026-12-22 (le juge l
 | Un pot-de-vin, puis un Test de Ragot au nom de la compagnie, à DR requis | Flow `choix` à `prix`, Flow `test` (`bonusSL`, `requireSL`, `ou`), `PorteurDuFlow.pourSaCompagnie` |
 | Autant que de DR, au moins un | `count` + `countPerSL { every: 1, amount: 1, apresLePremier: true }` (op `summon`, `slBonus`) |
 | Un lieu au hasard | `tirerUn` |
-| Une offre qui coûte la journée | `temps` de l'offre |
+| Une offre qui coûte la journée | l'ordre `tenir` du tour, `occupee` |
 
 ## Modèle
 
@@ -55,8 +55,8 @@ cachée, sans plus un membre libre, se dissout sans un fait, son détenu avec el
 table `mandat-du-tribunal` : chaque rangée joue `delit` puis `mandat`, aux primes du livre (DSLF 104 l.83-90). Les rangées 9 et 10 (40 et 80
 couronnes) attendent les bandes, troisième PR : le tirage va de 1 à 8.
 
-**Traîner au tribunal.** Une offre de contenu, à l'hôtel de ville d'Ubersreik : Test de Ragot Intermédiaire (+0) ; réussi, l'op `leverDesCompagnies`. Elle prend
-huit heures (`temps`). L'IA ne la prend pas : elle lit les tableaux.
+**Traîner au tribunal.** Une offre de contenu, à l'hôtel de ville d'Ubersreik : Test de Ragot Intermédiaire (+0) ; réussi, l'op `leverDesCompagnies`. Elle prend le
+tour de la compagnie (`prendLeTour`), sans avancer l'horloge que toutes partagent. L'IA ne la prend pas : elle lit les tableaux.
 
 **Les évadés.** L'évasion est au lot 2 de MyEdO/game#7420. La table `avis-de-recherche` gagne la rangée 2, l'évadé : 8, 10 ou 15 couronnes, mort ou vif
 (DSLF 104 l.86-88), que l'évasion joue à la place de la rangée 1. Si l'évasion n'est pas encore sur la branche, sa rangée part avec elle.
@@ -67,12 +67,13 @@ compagnie de chasseurs de primes à Altdorf, leur levée et celle des recherché
 ## Lectures et valeurs maison
 
 - P10. Ragot demande DR +2, à Difficulté Intermédiaire (+0) ; Pistage, Intermédiaire (+0), ou Perception, Très difficile (−30). Le livre nomme les Tests sans
-  Difficulté (DSLF 104 l.13). La cible n'a pas couvert ses traces : rien ne s'oppose au Pistage (LDB 09 l.411).
+  Difficulté (DSLF 104 l.13). La cible n'a pas couvert ses traces : rien ne s'oppose au Pistage (LDB 09 l.411), et un seul Test
+  suffit : le livre dit le Test étendu « souvent nécessaire » pour suivre une piste (LDB 09 l.413), non obligé, et DSLF 104 l.13 ne le demande pas.
 - P11. Un acte de traque par tour de campagne ; le renseignement se prend au lieu de l'avis.
 - P12. Délier les langues coûte 2D10 sous, d'un habitant de Bronze 1 (DSLF 096 l.9), à chaque renseignement : un jour passé, il faut payer de nouveau. L'intégrité
   de l'informateur ne se tire pas.
 - P13. Une Réussite de DR +0 au tribunal trouve un mandat ; à la lettre, « equal to +SL » n'en donne aucun (DSLF 104 l.69).
 - P14. Un recherché caché ne bouge pas de sa cachette.
 - P15. L'avis ne dit rien de la cachette.
-- P16. Au tribunal, chaque essai prend huit heures ; quatre recherchés au plus se cachent à la fois. Le livre ne borne ni l'un ni l'autre (DSLF 104 l.69).
+- P16. Au tribunal, un essai prend le tour de la compagnie (`prendLeTour`), un jour : une prise par tour, ni marche ni travail ; quatre recherchés au plus se cachent à la fois. Le livre ne borne ni l'un ni l'autre (DSLF 104 l.69).
 - P17. Dénoncer le recherché à la justice sans le prendre ne rapporte rien : le livre le dit possible « parfois », sans prix ni Test (DSLF 104 l.11).

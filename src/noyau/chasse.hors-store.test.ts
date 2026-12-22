@@ -32,7 +32,7 @@ import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts, offresDesMandats
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
-import { lireSave, snapshotSave } from './persistance/save';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { ordreDeLIA, partieDeLaRencontre, premierTour } from './tourDeCampagne';
 import {
   A,
@@ -280,6 +280,8 @@ describe('le recherché caché', () => {
     expect([[...jets], issues()]).toEqual([['ragot'], []]);
     jouerLeTour(banc);
     expect([issues(), lieux()]).toEqual([['piste'], [A]]);
+    const recit = () => banc.getState().objectives.find((o) => o.mandat)!.text;
+    expect(recit()).toContain('Se cache à');
     jouerLeTour(banc);
     expect(jets, 'plus rien à apprendre en B').toHaveLength(2);
     placer(banc, limiers, A);
@@ -287,6 +289,8 @@ describe('le recherché caché', () => {
     expect(compagnieParId(banc.getState(), larrons)?.cachee, 'piste perdue').toBe(true);
     jouerLeTour(banc);
     expect([issues(), compagnieParId(banc.getState(), larrons)?.cachee]).toEqual([['piste', 'debusque'], undefined]);
+    expect(recit()).toContain(' Vu à');
+    expect(recit()).not.toContain('Se cache à');
     jouerLeTour(banc);
     expect(issues()).toEqual(['piste', 'debusque', 'pris']);
   });
@@ -299,6 +303,22 @@ describe('le recherché caché', () => {
     const { data } = lue as { data: { objectives: unknown[]; compagnies: { id: string }[] } };
     expect(data.objectives).toMatchObject([{ mandat: { piste: true } }]);
     expect(data.compagnies.find((c) => c.id === larrons)).toMatchObject({ cachee: true });
+  });
+
+  it('la fenêtre du renseignement ouverte se reprend à la sauvegarde', () => {
+    const { banc } = traqueCachee();
+    banc.getState().recruterLeHeros(engage('g1'));
+    prendre(banc, ID_DE_LA_COMPAGNIE_DU_GROUPE, B, 'r1');
+    poserLesDes({ ragot: [1] });
+    chasserLeTour(banc.getState, banc.setState, [ID_DE_LA_COMPAGNIE_DU_GROUPE]);
+    draineCascade(banc.getState, 1);
+    expect(banc.getState().pendingCascade, 'le pot-de-vin s’offre').not.toBeNull();
+    const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), DATE)), null, CATALOGUE);
+    if (typeof lue === 'string') throw new Error(lue);
+    banc.setState({ ...chargerLaSave(lue, CATALOGUE).etat } as never);
+    expect(banc.getState().pendingCascade, 'rouverte').not.toBeNull();
+    drainer(banc);
+    expect(banc.getState().objectives.filter((o) => o.mandat?.piste).map((o) => o.porteur)).toEqual([undefined]);
   });
 
   it('se lève sous un plafond, caché à l’entour du tableau, sous un mandat tiré, sans un fait', () => {
@@ -314,6 +334,8 @@ describe('le recherché caché', () => {
     expect(leves.map((c) => c.cachee)).toEqual([true, true]);
     expect(mandatsOuverts(banc.getState()).map((m) => [m.compagnie, m.mandat.lieu])).toEqual(leves.map((c) => [c.id, B]));
     expect(entrees.filter((e) => e.sorte === 'tour')).toEqual([]);
+    jouer(banc, 'g1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count: 1 });
+    expect(entrees.slice(-1), 'au plafond').toEqual([{ sorte: 'refus', raison: { motif: 'leveeAuPlafond', faction: { id: LARRONS } } }]);
   });
 });
 

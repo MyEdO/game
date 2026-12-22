@@ -57,6 +57,7 @@ import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
+import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
@@ -350,7 +351,8 @@ export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combata
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
  *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par son premier membre vivant, le référent de
- *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
+ *  `conclureLaPrise`), puis, quand elle prend le tour de la compagnie, le refus de l'y occuper (`refusDOrdonner`, `OCCUPER_LE_TOUR`), et le
+ *  refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017 ; MyEdO/game#7467. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
 export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
@@ -362,7 +364,7 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
-  return refusDeLOffre(s, prise.offre, prise.flow, preneur);
+  return (offre.prendLeTour ? refusDOrdonner(s, compagnie ?? s.compagnieDuGroupe, OCCUPER_LE_TOUR) : null) ?? refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
 /** L'offre `offreId` de l'établissement `etablissement` est-elle un achat d'interlude : la phase des achats tient la main

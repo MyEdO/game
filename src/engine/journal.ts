@@ -536,7 +536,7 @@ export type RaisonDuRefus =
   | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
   | { motif: 'enCombat'; effet: Effect['type'] }
   | { motif: 'regleEteinte'; regle: { id: RegleOptionnelleId } }
-  | { motif: 'poseurAbsent'; faction: { id: string } }
+  | { motif: 'poseurAbsent' | 'leveeAuPlafond'; faction: { id: string } }
   | { motif: 'roleSansTitulaire'; role: { id: string } }
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
   | { motif: 'sansNiveau'; sorte: { id: string } }
@@ -641,7 +641,7 @@ export type RaisonDuRefus =
   | { motif: 'posteNonTenu'; poste: { id: string } }
   | { motif: 'aucunTour' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
-  | { motif: 'compagnieEnRoute' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
+  | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
       | 'retenueAuTravail'; compagnie: NomDeDonnee }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
   | { motif: 'allureRefusee'; heures: number; max: number }

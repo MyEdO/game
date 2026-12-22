@@ -40,7 +40,7 @@ import {
   placeDuHeros,
 } from './compagnies';
 import { ecrireLeCasier, remettreALaCompagnie } from './justiceFlow';
-import { chassesDe, lieuDeLaTraque, type Chasse } from './mandats';
+import { chassesDe, lieuDeLaTraque, recitDuMandat, type Chasse } from './mandats';
 import { jouerLaRangee } from './rangeesDeTable';
 import { displayStep, monoStep, openSequence } from './rollSeam';
 import { designeLeLieu } from './worldMap';
@@ -134,8 +134,8 @@ const reecrireLaChasse = (set: SetFn, { objectif }: Chasse, patch: Partial<Chass
   set((s: Jeu) => ({ objectives: s.objectives.map((o) => (o === objectif ? { ...objectif, ...patch } : o)) }));
 
 /** L'op `pister` du héros `heroId` : la chasse que sa compagnie joue ce tour (`chasseDuTour`) avance d'un pas contre une
- *  cible cachée (`Compagnie.cachee`) ; sa cachette connue (`Objective.mandat.piste`), que dit l'objectif, puis elle en est
- *  débusquée. Rien sans telle chasse. DSLF 104 l.7-13 */
+ *  cible cachée (`Compagnie.cachee`) ; sa cachette connue (`Objective.mandat.piste`), puis elle en est débusquée, ce que
+ *  dit l'objectif (`recitDuMandat`). Rien sans telle chasse. DSLF 104 l.7-13 */
 export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
@@ -148,11 +148,10 @@ export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   const { objectif } = chasse;
   if (objectif.mandat.piste) {
     set({ compagnies: avecLaCompagnie(s.compagnies, sienne.id, ({ cachee: _cachee, ...c }) => c) });
+    reecrireLaChasse(set, chasse, { text: recitDuMandat(get(), chasse.vise) });
     return journaliser(get, chasse, chasseur, { issue: 'debusque' });
   }
-  reecrireLaChasse(set, chasse, {
-    mandat: { ...objectif.mandat, piste: true }, text: `${objectif.text}${t('mandat.cachette', { lieu: designeLeLieu(s.worldMap, sienne.position.lieu).nom })}`,
-  });
+  reecrireLaChasse(set, chasse, { mandat: { ...objectif.mandat, piste: true }, text: recitDuMandat(s, chasse.vise, true) });
   journaliser(get, chasse, chasseur, { issue: 'piste' });
 }
 

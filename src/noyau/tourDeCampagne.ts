@@ -69,6 +69,7 @@ import {
   videeParLaMort,
   type EtatDesCompagnies,
   membresARefaire,
+  leveeAuPlafond,
 } from './compagnies';
 import { checkPartyWiped } from './partyWipe';
 import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
@@ -141,10 +142,10 @@ import { entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/
 import type { Scene } from './monde/scene';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
-/** L'ordre d'une compagnie pour un tour : tenir son lieu, y travailler (`seMettreAuTravail`), ou voyager par la route
+/** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, y travailler (`seMettreAuTravail`), ou voyager par la route
  *  `route` vers le lieu `vers` au mode `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte,
  *  `baseHoursPerDay`). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 */
-export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'travailler' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
+export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
  *  Étapes sous la règle `voyage-etapes` (`EtatDEtape`, MyEdO/game#7127) : son mode (`mode`,
@@ -220,6 +221,9 @@ const dureeDuTour = (r: ReglageDuTour, cat: Catalogue): number =>
 
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 const TRAVAILLER: OrdreDeCampagne = { verbe: 'travailler' };
+/** L'ordre d'une compagnie dont une offre prend le tour (`offreDEtablissementSchema.prendLeTour`) : elle tient, et n'en
+ *  reçoit plus d'autre ce tour. MyEdO/game#7467 */
+export const OCCUPER_LE_TOUR: OrdreDeCampagne = { verbe: 'tenir', occupee: true };
 
 /** Le tour 1 d'une partie neuve ouverte à la minute `debut` aux dés de la graine `graineDeLaPartie` : sa graine est la
  *  graine de reprise du tirage à l'ouverture (`RNGAGraine.graine`). */
@@ -427,12 +431,12 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
 
 /** Refus du verbe `ordonner` : aucun tour déclaré, en combat, sous une fenêtre autre que l'écran du lieu et la carte qui tient la main
  *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour révélé, compagnie inconnue,
- *  en route (son trajet la mène), sans membre vivant, hors carte, travail hors d'une agglomération
+ *  occupée ce tour par une offre (`OCCUPER_LE_TOUR`), en route (son trajet la mène), sans membre vivant, hors carte, travail hors d'une agglomération
  *  (`estUneAgglomeration`, Lustria 83 l.100, valeur maison MyEdO/game#6083), tout autre ordre que travailler tant qu'elle
  *  est retenue au travail (`retenueAuTravail`), allure refusée (`allureRefusee`), marche refusée par une route connue de
  *  son lieu (`routesConnues`, `refusDeLaMarche`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
  *  `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
-function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
+export function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return { motif: 'tourApresLeCombat' };
@@ -440,6 +444,8 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
   if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
   const c = compagnieParId(s, compagnie);
   if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const recu = s.tourDeCampagne!.ordres[compagnie];
+  if (recu?.verbe === 'tenir' && recu.occupee) return { motif: 'compagnieOccupee', compagnie: dataLabel(c.label) };
   if (s.tourDeCampagne!.trajets[compagnie]) return { motif: 'compagnieEnRoute', compagnie: dataLabel(c.label) };
   if (!aUnMembreVivant(s, compagnie)) return { motif: 'compagnieSansVivant', compagnie: dataLabel(c.label) };
   if (!c.position || !noeudDe(s.worldMap, c.position)) return { motif: 'compagnieHorsCarte', compagnie: dataLabel(c.label) };
@@ -1196,8 +1202,8 @@ function revelerEtPartir(get: Get, set: Set): void {
     const s = get();
     const { numero, debut, ordres } = s.tourDeCampagne!;
     const ordre = ordres[id];
-    if (!ordre) continue;
     const compagnie = compagnieParId(s, id);
+    if (!ordre || compagnie?.cachee) continue;
     const pilotage = compagnie?.pilotage;
     const motif = pilotage?.motif;
     const faitDeLOrdre = journaliserLOrdre(get, id, ordre);
@@ -1521,7 +1527,7 @@ function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'facti
   return choisi?.lieu;
 }
 
-/** Un lieu au hasard où se cache un recherché : l'un de ceux dont le tableau d'annonces le plus proche (`tableauLePlusProche`)
+/** Un lieu au hasard, au flux dérivé de l'état du tirage (`fluxDerive`), où se cache un recherché : l'un de ceux dont le tableau d'annonces le plus proche (`tableauLePlusProche`)
  *  est celui du lieu `entour`, sans lui l'un de ceux qui en ont un ; `undefined` sans tel lieu. DSLF 104 l.7 ;
  *  MyEdO/game#7467 (maison) */
 function cachette(s: Jeu & CatalogueDeLaPartie, entour: IdDeLieu | undefined): IdDeLieu | undefined {
@@ -1530,7 +1536,7 @@ function cachette(s: Jeu & CatalogueDeLaPartie, entour: IdDeLieu | undefined): I
   return tirerUn((s.worldMap?.places ?? []).map((p) => p.id).filter((l) => {
     const sien = tableauDe(l);
     return sien !== undefined && (entour === undefined || sien === tableau);
-  }), battleRng());
+  }), fluxDerive(battleRng().graine(), 'cachette', s.compagnies.length));
 }
 
 /** Les levées échues à la clôture du tour : pour chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
@@ -1552,7 +1558,7 @@ function leveesEchues({ gameTime, tourDeCampagne, reglageDuTour, catalogue }: Je
 function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omit<Extract<Cloture, { verbe: 'leverDesCompagnies' }>, 'verbe'>): void {
   const s = get();
   const levee = s.reglageDuTour?.levees?.[faction];
-  if (nombre <= 0 || !levee || s.compagnies.filter((c) => c.faction === faction).length >= levee.plafond) return;
+  if (nombre <= 0 || !levee || leveeAuPlafond(s, faction)) return;
   const lieu = levee.cachee ? cachette(s, entour) : lieuDeLaLevee(s, faction);
   if (lieu === undefined) return;
   const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu);

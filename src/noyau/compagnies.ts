@@ -103,6 +103,13 @@ export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Cata
  *  MyEdO/game#7467 */
 export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && membresDebout(s, c.id).length > 0;
 
+/** La faction `faction` compte-t-elle déjà toutes les compagnies que sa levée du réglage admet
+ *  (`LeveeDeFaction.plafond`). MyEdO/game#5959 */
+export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
+  const levee = s.reglageDuTour?.levees?.[faction];
+  return levee !== undefined && s.compagnies.filter((c) => c.faction === faction).length >= levee.plafond;
+}
+
 /** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat
  *  (`isOutOfAction`) que le repos refuse de soigner pour privation (`refusDeRecuperation`), sous le catalogue de `s`.
  *  Lu par le repli du tour de campagne. LDB 18 l.338 ; MyEdO/game#6112 */

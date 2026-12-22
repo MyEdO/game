@@ -41812,9 +41812,7 @@
        {
         "id": "trainer-au-tribunal",
         "label": "Traîner au tribunal en quête de mandats",
-        "temps": {
-         "minutes": 480
-        },
+        "prendLeTour": true,
         "flow": {
          "kind": "test",
          "test": {

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { bourseDeLaCompagnie, exporterLaSauvegarde, lireSave, placeDuHeros, toBrass, type SaveGame } from '../../../src/noyau';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
-import { contratsOuverts } from '../../../src/noyau/lieuFlow';
+import { contratsOuverts, refusDeLOffreDuService } from '../../../src/noyau/lieuFlow';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import type { Compagnie } from '../../../src/noyau/etat';
 import { jouerLeTour, ouvrir, recharger, sauver } from '../partie';
@@ -126,7 +126,11 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
     try {
       poserLesDes(LA_TRAQUE_REUSSIT);
       marcher(o, chasseurs, 'marktplatz');
+      const { gameTime } = o.partie.etat();
+      expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never)).toBeNull();
       o.partie.envoyer({ type: 'prendreLOffre', args: [TRIBUNAL, 'trainer-au-tribunal', chasseurs] } as never);
+      expect([o.partie.etat().gameTime, o.partie.etat().tourDeCampagne!.ordres[chasseurs as never]], 'le tour pris, l’horloge commune en place').toEqual([gameTime, { verbe: 'tenir', occupee: true }]);
+      expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
       jouerLeTour(o);
       const [recherche] = recherchesDe(o);
       expect(recherche).toMatchObject({ cachee: true });
@@ -159,6 +163,8 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       for (let jour = 0; jour < 30 && (!actes.includes('pris') || !soldes.length); jour++) {
         jouerLeTour(o);
         for (const c of recherchesDe(o)) for (const m of c.reserve) vues.add(m.heros.id);
+        const caches = new Set(recherchesDe(o).filter((c) => c.cachee).map((c) => c.id));
+        expect(o.partie.etat().faitsDuTour.filter(({ fait }) => 'compagnie' in fait && caches.has(fait.compagnie.id as never)).map(({ fait }) => fait.genre), 'rien ne se dit d’un recherché caché').toEqual([]);
         const { numero } = o.partie.etat().tourDeCampagne!;
         actes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' && fait.numero === numero - 1 && fait.chasseur.id === chasseurs && vues.has(fait.cible.id) ? [fait.issue] : [])));
         if (actes.includes('pris')) soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 ? [fait.paye] : [])));
