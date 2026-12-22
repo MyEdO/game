@@ -10075,7 +10075,7 @@ function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void 
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
-  if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) get().prendreLActionDePlus();
+  if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, sceneMetresPerTile(get().scene))) return advanceTurn(get, set);
   redeciderLeTour(get, set, acteur);
