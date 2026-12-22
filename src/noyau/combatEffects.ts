@@ -7,7 +7,7 @@ import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
 import { cibleDeFeuilleSchema, type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { memeCleDObjectif, type EtatDeJeu, type Jeu, type Objective, type PorteurDObjectif } from './etat';
+import { memeCleDObjectif, relireLaTenue, type EtatDeJeu, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
@@ -3520,7 +3520,7 @@ export const contexteDuPorteur = (s: Jeu, p: PorteurDObjectif | undefined): Cond
 };
 
 /** Relit chaque objectif de la pile au contexte de son porteur (`contexteDuPorteur`), dans l'ordre : son `quand` vrai, il est atteint, à tenue
- *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` ; son échéance passée, ou son
+ *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` (`relireLaTenue`) ; son échéance passée, ou son
  *  porteur absent, il échoue. La minute `tenue.depuis` se pose à la première relecture vraie et s'efface à une fausse,
  *  l'état écrit seulement quand elle change, la pile dans son ordre. Une compagnie est absente hors des compagnies, un
  *  héros mort ou sans place. #5213 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7216 */
@@ -3532,15 +3532,14 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
     const cc = o.quand && contexteDuPorteur(etat, o.porteur);
     return !!o.quand && !!cc && evalCondition(o.quand, cc, etat.catalogue);
   };
-  const relus = etat.objectives.map((o): { o: Objective; v: boolean } => {
-    const v = vrai(o);
-    if (!o.tenue || v === (o.tenue.depuis !== undefined)) return { o, v };
-    const { depuis: _relue, ...tenue } = o.tenue;
-    return { o: { ...o, tenue: v ? { ...tenue, depuis: etat.gameTime } : tenue }, v };
+  const relus = etat.objectives.map((o): { o: Objective; atteinte: boolean } => {
+    const { depuis, atteinte } = relireLaTenue(vrai(o), o.tenue ?? { minutes: 0 }, etat.gameTime);
+    if (!o.tenue || depuis === o.tenue.depuis) return { o, atteinte };
+    return { o: { ...o, tenue: { minutes: o.tenue.minutes, ...(depuis === undefined ? {} : { depuis }) } }, atteinte };
   });
   if (relus.some(({ o }, i) => o !== etat.objectives[i])) set({ objectives: relus.map(({ o }) => o) });
   const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || !present(o);
-  const atteints = relus.filter(({ o, v }) => v && (!o.tenue || etat.gameTime - o.tenue.depuis! >= o.tenue.minutes)).map(({ o }) => o);
+  const atteints = relus.filter(({ atteinte }) => atteinte).map(({ o }) => o);
   solderLesObjectifs(get, set, atteints);
   // Un `auSolde` joué ci-dessus a pu retirer un objectif de la pile. MyEdO/game#7093
   solderLesObjectifs(get, set, get().objectives.filter((o) => !atteints.includes(o) && echoue(o)), true);
@@ -3570,9 +3569,11 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
 /** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : le `quand` d'un objectif, les contrats ouverts au groupe
  *  (`annoncerLesContrats`) puis la CLÔTURE du chapitre se relisent à la fin de CHAQUE verbe de premier niveau
  *  (`partie.ts`, `appeler`), jamais par un branchement chez un écrivain de fait (un `when` peut porter sur l'horloge, la
- *  bourse, le groupe autant que sur un drapeau). L'invité n'a pas l'autorité du jeu. MyEdO/game#7018 */
+ *  bourse, le groupe autant que sur un drapeau). L'invité n'a pas l'autorité du jeu. Rien ne se relit tant qu'une affaire
+ *  du tour attend (`TourDeCampagne.rencontres`) : sa partie dérivée (`partieDeLaRencontre`) n'a pas les autres compagnies.
+ *  MyEdO/game#7018 ; MyEdO/game#7432 */
 export function relireLesConditionsDEtat(get: Get, set: SetFn): void {
-  if (get().net.mode === 'invite') return;
+  if (get().net.mode === 'invite' || get().tourDeCampagne?.rencontres.length) return;
   solderLesObjectifsAtteints(get, set);
   annoncerLesContrats(get, set);
   armChapterRecapIfDue(get, set);

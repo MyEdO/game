@@ -10,7 +10,7 @@
  *    PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
  *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres,
  *    Effects des péripéties de route ;
- *  - narratif : `when` de la clôture, `quand` des étapes d'Ambition.
+ *  - narratif : `when` de chaque fin de campagne, `quand` des étapes d'Ambition.
  * Chaque site rend son CHEMIN complet (renommage, fautes), son LIEU lisible (messages de garde) et son
  * PORTEUR (la liste à clé du document et l'id de l'élément — portée d'une faute de `validateScene`). La
  * forme n'est pas vérifiée : le document peut être brut (avant `normalizeScene`).
@@ -161,10 +161,11 @@ export function sitesDeLaCarte(worldMap: unknown, chemin: Chemin = []): SitesDuP
   return out;
 }
 
-/** Les sites du narratif (la clôture, le `quand` de chaque étape d'Ambition), chemins préfixés de `chemin`. */
+/** Les sites du narratif (le `when` de chaque fin de campagne, le `quand` de chaque étape d'Ambition), chemins préfixés de `chemin`. */
 export function sitesDuNarratifDuPaquet(narratif: unknown, chemin: Chemin = []): SitesDuPaquet {
   const out = vide();
-  pousseCondition(out, objet(objet(narratif).cloture).when, [...chemin, 'cloture', 'when'], { lieu: 'narratif › clôture', porteur: { liste: 'narratif', id: 'cloture' } });
+  liste(objet(narratif).clotures).forEach((c, i) =>
+    pousseCondition(out, objet(c).when, [...chemin, 'clotures', i, 'when'], { lieu: `narratif › fin « ${idDe(objet(c))} »`, porteur: { liste: 'clotures', id: idDe(objet(c)) } }));
   liste(objet(narratif).ambitions).forEach((a, i) => liste(objet(a).etapes).forEach((e, j) =>
     pousseCondition(out, objet(e).quand, [...chemin, 'ambitions', i, 'etapes', j, 'quand'], { lieu: `narratif › Ambition « ${idDe(objet(a))} »`, porteur: { liste: 'ambitions', id: idDe(objet(a)) } })));
   return out;

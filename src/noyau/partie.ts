@@ -367,6 +367,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     envoyer: (intention) => {
       let refusDuSiege: RefusDuCanal | undefined;
       const resultat = appeler('envoyer', () => {
+        if (get().recapAjourne) set({ recapAjourne: false });
         const refus = refusDeLIntention(get(), intention);
         if (refus) {
           refuserGeste(get, set, refus);

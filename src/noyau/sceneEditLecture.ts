@@ -54,7 +54,7 @@ import {
 } from '../data/schemas/grammaire/decor';
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
-import { ambitionSchema, etapeDAmbitionSchema, repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
+import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
 import {
   affaireSchema,
   CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE,
@@ -1375,6 +1375,7 @@ const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<Formula
   documents: { schema: documentNarratifSchema, champs: () => champsSauf(documentNarratifSchema, ['id']) },
   etats: { schema: etatNarratifSchema, champs: champsDeLEtat, retraits: retraitsDeLEtat, choix: choixDeLEtat },
   ambitions: { schema: ambitionSchema, champs: champsDeLAmbition, choix: choixDeLAmbition },
+  clotures: { schema: clotureSchema, champs: () => champsSauf(clotureSchema, ['id']) },
   objets: {
     schema: trappingEntree,
     champs: () => champsSauf(trappingEntree, ['id', 'type', ...CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE]),
@@ -1410,7 +1411,7 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
  *  choix de son contexte (`choixDeLaRegion`), son contour retiré par son retrait déclaré ; de la carte, porteur singulier de son document, son libellé, ses réglages et son lieu de départ ; de ses
  *  réglages, porteur singulier de leur document, ses axes actifs ; d'une entrée de chaque registre créable du narratif,
  *  le sien (`formulairesDesRegistres`) ; d'un écart, son motif, son entrée se changeant par le renommage ; du narratif,
- *  porteur singulier de son document, son ouverture et sa clôture. Chacun déclare la portée des avertissements qui le
+ *  porteur singulier de son document, son ouverture. Chacun déclare la portée des avertissements qui le
  *  désignent ; ceux de la carte, la portée `worldMap` ; ceux du narratif, la portée `narratif`. */
 export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<DonneeDuPorteur[S]> } = {
   zone: { acces: { document: 'scene', collection: 'effectZones' }, sel: 'effectZone', schema: sceneEffectZoneSchema, champs: (zone) => [['crossTest'], ['onCross'], ['perRound'], ['rendu'], ...(zone.barrier ? [['barrier', 'blockGroups']] : [])] },
@@ -1444,7 +1445,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres,
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
-  narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture'], ['cloture']] },
+  narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture']] },
 };
 
 /** Le porteur de formulaire que la sélection `sel` désigne, le document `document` ouvert où la scène d'identifiant

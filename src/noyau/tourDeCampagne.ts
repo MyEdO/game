@@ -116,6 +116,7 @@ import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreat
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
+import { clotureDue } from './chapitreRecap';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -487,8 +488,9 @@ export function siegesEnAttente(s: Jeu): number[] {
 export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie; offre: OrdreDeCampagne[]; ordre?: OrdreDeCampagne }[] =>
   compagniesDuSiege(s, siege).map((c) => ({ compagnie: c.id, offre: offreDOrdres(s, c.id), ordre: s.tourDeCampagne?.ordres[c.id] }));
 
-/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre autre que l'écran du lieu qui tient
- *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, la
+/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, tour déjà révélé, une fin de campagne due,
+ *  consommée ou non (`clotureDue`, MyEdO/game#7432), sous une fenêtre autre que l'écran du lieu qui tient la main
+ *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), la
  *  compagnie du groupe sur la carte avec un membre vivant hors de l'écran de son lieu (`lieuOuvert`, plan du lot B
  *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont le
  *  marche ordonnée est refusée (`refusDeLaMarche`, passage compris : ses bourses ont pu se vider depuis l'ordre), nommée
@@ -497,8 +499,9 @@ function refusDeResoudreLeTour(s: Jeu): RefusDuCanal | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return t('tour.refus.enCombat');
-  if (surfaceTientLaMain(s, 'ecranDuLieu')) return t('tour.refus.mainTenue');
   if (s.tourDeCampagne!.rencontres.length) return t('tour.refus.revele');
+  if (clotureDue(s)) return t('tour.refus.campagneFinie');
+  if (surfaceTientLaMain(s, 'ecranDuLieu')) return t('tour.refus.mainTenue');
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe) && !s.lieuOuvert) return t('tour.refus.groupeEnScene');
   const enAttente = siegesEnAttente(s);

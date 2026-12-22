@@ -40,11 +40,12 @@ export interface TourJoue {
 
 /** Joue les fenêtres à geste attendu du monde `o` jusqu'au repos, depuis les résultats reçus `recus`, et verse à `journal`
  *  les entrées de chaque résultat que la boucle reçoit, `recus` compris ; lève une erreur de règle si une fenêtre autre
- *  que l'écran du lieu, où le tour se résout, y tient la main sans geste attendu. MyEdO/game#5221 */
+ *  que l'écran du lieu, où le tour se résout, ou le récap de la fin qui arrête la campagne y tient la main sans geste
+ *  attendu. MyEdO/game#5221 ; MyEdO/game#7432 */
 function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], journal: EntreeDuJournal[]): void {
   const ecouter = (r: ResultatDeLAppel) => journal.push(...r.journal.flatMap((l) => (l.de === 'journal' ? [l.entree] : [])));
   const arret = jouerLesGestesAttendus(o, recus, { ecouter }, () => null);
-  if ('fenetre' in arret && arret.fenetre !== null && arret.fenetre !== 'ecranDuLieu') throw new ErreurDeGeste('regle', `le monde attend la fenêtre « ${arret.fenetre} »`);
+  if ('fenetre' in arret && arret.fenetre !== null && arret.fenetre !== 'ecranDuLieu' && arret.fenetre !== 'finDeChapitre') throw new ErreurDeGeste('regle', `le monde attend la fenêtre « ${arret.fenetre} »`);
 }
 
 /** Les compagnies `camp` engagées de tous leurs membres debout (`membresDebout`). MyEdO/game#6081 */
