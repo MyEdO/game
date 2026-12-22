@@ -1,0 +1,60 @@
+/**
+ * Lecture d'un parchemin de sort (`TrappingData.lecture`) : le Test que le lecteur y joue et ce que son usage lui fait.
+ * ADE II 04 l.418-424 ; VDM 12 l.61-69
+ */
+import type { Combatant, Difficulty, ItemInstance } from './types';
+import type { Flow } from './flowCore';
+import { avecLArgument } from './flowCore';
+import type { RaisonDuRefus } from './journal';
+import type { TrappingData } from '../data/schemas/trappings.types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { argumentDeLObjet } from './argumentDeLObjet';
+import { ficheDObjetPorte, type TrappingResolver } from './items';
+import { hasTalent } from './magic';
+import { possesses, refusNePeutTenter } from './skills';
+import { nomDe } from './nom';
+
+/** Le parchemin (`uid`) que lit un lanceur : la spécialisation de Langue de ses mots de commande et la Difficulté de leur Test. */
+export interface LectureDeSort {
+  uid: string;
+  langue: string;
+  difficulte: Difficulty;
+}
+
+/** La fiche de lecture de l'objet `item` et le Sort qu'il porte ; `null` s'il n'est pas un parchemin écrit. */
+export function parcheminDe(
+  item: Pick<ItemInstance, 'trappingId' | 'spec'>, resoudre: TrappingResolver,
+): { sort: string; lecture: NonNullable<TrappingData['lecture']> } | null {
+  const lecture = ficheDObjetPorte(item, resoudre)?.lecture;
+  return lecture && item.spec !== undefined ? { sort: item.spec, lecture } : null;
+}
+
+/** Un parchemin porté et le Sort qu'il porte. */
+export interface ParcheminPorte { item: ItemInstance; sort: string }
+
+/** Les parchemins écrits que porte `c`, chacun avec le Sort qu'il porte. */
+export const parcheminsDe = (c: Pick<Combatant, 'items'>, resoudre: TrappingResolver): ParcheminPorte[] =>
+  (c.items ?? []).flatMap((item) => {
+    const p = item.destroyed ? null : parcheminDe(item, resoudre);
+    return p ? [{ item, sort: p.sort }] : [];
+  });
+
+/** La lecture par `c` du Sort `sort` sur `item`, ou ce qui la refuse. ADE II 04 l.420 ; VDM 12 l.63-65 ; LDB 10 l.650 */
+export function lectureDe(
+  c: Combatant, item: ItemInstance, sort: string, resoudre: TrappingResolver, cat: Catalogue,
+): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
+  const p = parcheminDe(item, resoudre);
+  if (p?.sort !== sort) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
+  const { talent, langue: magique, difficulte, difficulteDesAutresLangues } = p.lecture;
+  if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
+  const langue = item.langue ?? magique;
+  const skill = { id: 'langue', spec: langue };
+  if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }) };
+  return { lecture: { uid: item.uid, langue, difficulte: langue === magique ? difficulte : difficulteDesAutresLangues } };
+}
+
+/** Ce que l'usage réussi du parchemin `item` fait à son lecteur, `undefined` sans effet. ADE II 04 l.418 ; VDM 12 l.61 */
+export function effetsDeLaLecture(item: ItemInstance, resoudre: TrappingResolver, cat: Catalogue): Flow | undefined {
+  const fiche = ficheDObjetPorte(item, resoudre);
+  return fiche?.lecture?.effets && avecLArgument(fiche.lecture.effets, argumentDeLObjet(item, fiche, cat));
+}

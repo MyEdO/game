@@ -822,7 +822,7 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea: seaMagicContext(s) }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience ? Math.max(0, castingNumberOf(spell, {}, [], actor, cat) - jet.sl) : 0;
+  const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, castingNumberOf(spell, {}, [], actor, cat) - jet.sl) : 0;
   return castRelance(s, p, rederiveCastSL(actor, t, spell, { ...p.result, ...cibleMesuree(jet), roll: jet.roll, sl: jet.sl, malepierreConsumed }, jetNaturelDIncantation(s, p, actor, t, spell, cat).missile, plancher, cat));
 }
 
@@ -1147,7 +1147,7 @@ export const FLOWS = paresseux({
       const { difficulty, ward, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castingNumberOf(spell, {}, [], actor, catalogueDu(s));
+        const ni = castInfo(spell).requireNI ? castingNumberOf(spell, {}, [], actor, catalogueDu(s)) : 0;
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;

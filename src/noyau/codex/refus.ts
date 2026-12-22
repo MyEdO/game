@@ -132,7 +132,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
     case 'budgetDeLaRecrue': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), raison: humanizeRefus(r.raison, cat) };
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
-    case 'talentOutOfCareer': case 'talentNonApprenable': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'talentOutOfCareer': case 'talentNonApprenable': case 'talentManquant': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
     case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereAbsent': case 'talentCarriereSansSpec':
     case 'talentCarriereNonCouvert': return { talent: refLabel('talents', r.talent, undefined, cat) };
     case 'budgetInvalide': return { px: r.px, or: r.argent.gold, argent: r.argent.silver, cuivre: r.argent.brass };
@@ -160,7 +160,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': case 'sortIndisponible': case 'rituelAlreadyStarted':
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'supportSansCeSort': case 'spellUnknown': case 'sortIndisponible': case 'rituelAlreadyStarted':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };

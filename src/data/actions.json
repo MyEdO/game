@@ -401,6 +401,25 @@
     "rendu": null
   },
   {
+    "id": "lecture-de-parchemin",
+    "type": "actions",
+    "label": "Lire un parchemin",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "parchemins",
+    "coutAction": "action",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.420-422"
+    },
+    "rendu": null
+  },
+  {
     "id": "focalisation",
     "type": "actions",
     "label": "Focaliser",

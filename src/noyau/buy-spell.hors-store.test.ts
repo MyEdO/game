@@ -180,28 +180,28 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
 });
 
 describe('lecture au grimoire — NI doublé dans le flux', () => {
-  it('effectiveSpellOf double le NI quand pendingCast.grimoire', () => {
+  it('effectiveSpellOf double le NI quand le Sort est lu au grimoire', () => {
     const cat = banc.getState().catalogue;
     const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, cat);
-    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', grimoire: true }, cat);
+    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', support: { uid: 'g1', grimoire: true } }, cat);
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
-  it('incanterLeSort(fromGrimoire) refuse sans grimoire porté', () => {
+  it('incanterLeSort au grimoire refuse sans grimoire porté', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [w] as Combatant[] });
-    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, true);
+    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, 'g1');
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'grimoireRefuse', qui: 'Sorcier', sort: { id: 'arme-aethyrique' } });
   });
 
-  it('avec grimoire porté + Domaine : pendingCast.grimoire posé', () => {
+  it('avec grimoire porté + Domaine : le grimoire est le support du lancement', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
     w.spells = (w.spells ?? []).filter((s) => s !== 'arme-aethyrique'); // id de sort (runtime)
     w.items = [...(w.items ?? []), { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', enc: 1, qualities: [] } as never];
     banc.setState({ party: [w] as Combatant[] });
-    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, true);
-    expect(banc.getState().pendingCast?.grimoire).toBe(true);
+    banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id, 'g1');
+    expect(banc.getState().pendingCast?.support).toEqual({ uid: 'g1', grimoire: true });
   });
 });

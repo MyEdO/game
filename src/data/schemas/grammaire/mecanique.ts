@@ -130,6 +130,7 @@ import {
   refs,
   refOuSpec,
   relireChargeSansReperes,
+  specDe,
   specFermeeDe,
   tirageSurTable,
   type RegimeDePorteur,
@@ -4218,6 +4219,20 @@ export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObje
 /** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
  *  feuille (`applyLeafOps`), en combat comme en scène, et son Test porte des voies au choix. #2967 #5676 */
 export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ opsDifferees: 'admis', voiesDuTest: 'admis' }).flow;
+/** ADE II 04 l.418-422 ; VDM 12 l.61-67 */
+export const lectureDeSortSchema = nommerChamps(z.strictObject({
+  talent: ref('talent'),
+  langue: specDe('skill', 'langue'),
+  difficulte: difficultySchema,
+  difficulteDesAutresLangues: difficultySchema,
+  effets: flowDeConsommableSchema.optional(),
+}), {
+  talent: { label: 'Talent requis', hint: 'Talent sans lequel personne ne lit l’objet' },
+  langue: { label: 'Langue des mots de commande', texte: { regime: 'technique' }, hint: 'Spécialisation de Langue de l’objet qui n’en nomme pas une autre' },
+  difficulte: { label: 'Difficulté du Test' },
+  difficulteDesAutresLangues: { label: 'Difficulté dans une autre langue', hint: 'Quand l’exemplaire est écrit dans une autre langue' },
+  effets: { label: 'Effets à l’usage réussi' },
+});
 /** La feuille `ops` de scène : les GameOp ciblées, ops du monde, de navire et attaques subies comprises. #5650 #5663 */
 export const effectOpDeSceneSchema = DE_SCENE.effectOp;
 /** L'effet déclenché d'une source énumérée par `effectSourcesOf` (`REGIMES_DES_EFFETS_DECLENCHES`). #5676 */

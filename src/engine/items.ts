@@ -846,7 +846,7 @@ export function itemFromGive(
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; spec?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
+type DonDObjet = { trappingId?: string; spec?: string; custom?: string; langue?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(
@@ -858,6 +858,7 @@ function gabaritDuDon(
 ): GabaritDObjet {
   const it = (give.trappingId ? gabaritSpecialise({ id: give.trappingId, spec: give.spec }, resolveTrapping, cat) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
+  if (give.langue) it.langue = give.langue;
   if (give.teinte) it.teinte = give.teinte.id;
   if (give.price) it.valeurDeMarche = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
@@ -874,11 +875,11 @@ export function withGiveQualities(base: QualityInstance[], give: { qualities?: s
  *  magiques ajoutées. Même liste que l'objet effectivement reçu (apply) → sert l'AFFICHAGE des chips de
  *  butin, qu'elles vivent dans la def (objet catalogué) ou sur l'Effet (magique). */
 export function giveTrappingQualities(
-  give: { objet?: { id: string }; custom?: string; qualities?: string[] },
+  give: { objet?: { id: string; spec?: string }; custom?: string; qualities?: string[] },
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): QualityInstance[] {
-  const gabarit = gabaritDuDon({ ...give, trappingId: give.objet?.id }, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
+  const gabarit = gabaritDuDon({ ...give, trappingId: give.objet?.id, spec: give.objet?.spec }, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
   return resolveQualities(objetAuProfilEffectif(gabarit, cat), cat).map((r) => r.instance);
 }
 

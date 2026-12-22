@@ -2615,7 +2615,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = catalogueDu(etat);
       const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
       const it = itemFromGive(
-        { ...e, trappingId: e.objet?.id, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
+        { ...e, trappingId: e.objet?.id, spec: e.objet?.spec, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
         destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
       );
       // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
@@ -3372,7 +3372,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const lancer = lancerDeLEffet(s, e);
       if ('refus' in lancer) return lancer.refus;
       if (e.mode === 'forcerLaReussite') return null;
-      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell, false);
+      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell);
     },
     apply: (e, env) => {
       const { get, set } = env;

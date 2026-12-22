@@ -88,6 +88,7 @@ import {
   ciblesDeLaDoubleFrappe,
   castZoneSpell,
   castSpell,
+  sortElu,
   spellSightOf,
   firedWeapon,
   armeDeLaGratuite,
@@ -304,9 +305,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
 function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const cat = catalogueDu(s);
-  const sid = s.battle!.selectedSpellId;
-  if (!sid) return { kind: 'none' };
-  const spell = entreeDe('spells', sid, cat);
+  const spell = sortElu(s, active);
   if (!spell) return { kind: 'none' };
   const missile = isMagicMissile(spell);
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
@@ -790,9 +789,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId);
+  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -830,7 +829,7 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
   const battle = get().battle;
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId);
+    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
   }
 }
 

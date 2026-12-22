@@ -21522,7 +21522,64 @@
     },
     "shape": {
       "id": "parchemin"
-    }
+    },
+    "specsSource": "sorts",
+    "lecture": {
+      "talent": {
+        "id": "lire-ecrire"
+      },
+      "langue": "magick",
+      "difficulte": "intermediaire",
+      "difficulteDesAutresLangues": "difficile",
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "domaineDeLObjet",
+          "parmi": [
+            "demonologie",
+            "necromancie",
+            "dhar"
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "sorcellerie",
+              "magie-naturelle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire."
   },
   {
     "id": "l-ami-debauche",

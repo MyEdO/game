@@ -1,21 +1,32 @@
 /** L'Exposition quotidienne du bâton qui attire Dhar. VDM 12 l.50 ; ADE II 04 l.430-432 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createHero } from '../engine/character';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { DOMAINE_A, DOMAINE_B } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runDailyUpkeep } from './upkeep';
 
+const LIVRE = { book: 'livre-de-base', page: 1 } as const;
+const BATON = 'baton-de-test';
+const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };
+const CAT = catalogueAvec({
+  'domains.json': [DOMAINE_A, NOIR],
+  'trappings.json': [{
+    id: BATON, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Bâton de test', categorie: 'melee', subType: null, hands: 2, enc: 2, reach: 'Longue',
+    damage: { plusBF: true, flat: 4 }, specsSource: 'arcaneDomains', qualities: [], source: LIVRE,
+    effects: [{ trigger: 'onDayStart', on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] } } } }] as never,
+  }],
+});
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 const expositions = (spec: string, jours: number) => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Porteur', seed: 1 });
-  const baton = { ...itemFromTrappingById('baton-enchante', idsDeTest)!, spec };
-  h.items = [...(h.items ?? []), baton];
-  h.loadouts = [{ id: 'l', main: baton.uid }] as typeof h.loadouts;
-  h.activeLoadoutId = 'l';
-  recomputeLoadout(h);
+  const baton = { ...itemFromTrappingById(BATON, idsDeTest, undefined, undefined, CAT)!, spec };
+  const h = combattantDeTest({ id: 'porteur', kind: 'heros', items: [baton], loadouts: [{ id: 'l', main: baton.uid }], activeLoadoutId: 'l' });
+  recomputeLoadout(h, CAT);
   banc.setState({ party: [h], lastUpkeepDay: 0, lastNightDay: -1, gameTime: jours * 24 * 60 + 8 * 60, battle: null, pendingCascade: null, pendingCorruption: null, corruptionQueue: [] });
   runDailyUpkeep(() => banc.getState(), (e) => banc.setState(e), { onDeferTest: () => {}, onContagion: () => {} });
   const { pendingCorruption, corruptionQueue } = banc.getState();
@@ -24,11 +35,10 @@ const expositions = (spec: string, jours: number) => {
 
 describe('bâton qui attire Dhar', () => {
   it('ouvre un Test d’Exposition Mineure par jour porté', () => {
-    expect(expositions('necromancie', 1)).toEqual(['mineure']);
-    expect(expositions('dhar', 2)).toEqual(['mineure', 'mineure']);
+    expect(expositions(NOIR.id, 1)).toEqual(['mineure']);
+    expect(expositions(NOIR.id, 2)).toEqual(['mineure', 'mineure']);
   });
-  it('un bâton d’un Vent pur ou de Sorcellerie n’expose pas', () => {
-    expect(expositions('feu', 1)).toEqual([]);
-    expect(expositions('sorcellerie', 1)).toEqual([]);
+  it('un bâton d’un autre Domaine n’expose pas', () => {
+    expect(expositions(DOMAINE_A.id, 1)).toEqual([]);
   });
 });

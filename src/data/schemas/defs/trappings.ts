@@ -35,7 +35,7 @@ import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
 import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
-import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
+import { effetsDArmeDe, flowDeConsommableSchema, lectureDeSortSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
   manieAussiSchema,
@@ -193,6 +193,8 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   subType: { id: string } | null;
   shape?: { id: string };
   gatedByRule?: { id: string };
+  specsSource?: string;
+  lecture?: object;
   remplace?: readonly string[];
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
@@ -324,6 +326,8 @@ const doc = document(
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
     /** VDM 12 l.364 */
     specsSource: specsSourceDObjetSchema.optional(),
+    /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
+    lecture: lectureDeSortSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -429,6 +433,7 @@ const doc = document(
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
+    lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte ; réussi, il détruit l’objet' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
@@ -473,6 +478,8 @@ const doc = document(
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
+          if (e.lecture && e.specsSource !== 'sorts')
+            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : un objet se lit quand sa spécialisation désigne un Sort (\`specsSource\` « sorts »)` });
           affinerLesQualites(e, e, ctx);
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,

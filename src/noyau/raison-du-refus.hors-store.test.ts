@@ -236,6 +236,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortInapprenable: [{ qui: HILDA, sort: { id: 'drain' } }],
   grimoireRefuse: [{ qui: HILDA, sort: { id: 'drain' } }],
+  supportSansCeSort: [{ qui: HILDA, sort: { id: 'drain' } }],
+  talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   spellUnknown: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortHorsDePortee: [{ sort: { id: 'drain' }, portee: 12 }],
   zoneHorsDePortee: [{ sort: { id: 'drain' }, portee: 6 }],

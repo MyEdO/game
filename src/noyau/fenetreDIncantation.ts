@@ -17,7 +17,17 @@ import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import { ancreDeLaZdE, castOvercastAxes, contreSortAttendu, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
+import {
+  ancreDeLaZdE,
+  castOvercastAxes,
+  contreSortAttendu,
+  effectiveSpellOf,
+  formeDuLancer,
+  jetNaturelDIncantation,
+  libelleDuLancement,
+  overcastTargetCandidates,
+  previewCast,
+} from './combatFlow';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -26,12 +36,12 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
-  castAfterCrit, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
+  castAfterCrit, castInfo, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
   type CritChoice, type SpellLike,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
-import type { ModLine } from '../engine/types';
+import type { Difficulty, ModLine } from '../engine/types';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -63,6 +73,7 @@ interface LigneDIncantation {
   label: string;
   base: number;
   mods: ModLine[];
+  difficulty: Difficulty;
   target: number;
   jet: { roll: number; target: number; sl: number; success: boolean } | null;
 }
@@ -230,7 +241,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const lanceur = actorIn(s, pc.casterId);
   const cible = actorIn(s, pc.targetId);
   const cat = catalogueDu(s);
-  const sort = entreeDe('spells', pc.spellId, cat);
+  const sort = effectiveSpellOf(pc, cat);
   if (!lanceur || !cible || !sort) return null;
   const res = pc.result;
   const priere = castInfoIsPrayer(sort);
@@ -238,9 +249,9 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
   const zoneNonResolue = !!pc.zone && !pc.zone.center;
-  const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
+  const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
-  const apercu = previewCast(lanceur, sort, { missile: pc.missile, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
+  const apercu = previewCast(lanceur, sort, { missile: pc.missile, difficulty: jetNaturelDIncantation(s, pc, lanceur, cible, sort, cat).difficulty, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -255,14 +266,15 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, {}, [], lanceur, cat),
+    ni: castInfo(sort).requireNI ? res?.niRequired ?? castingNumberOf(sort, {}, [], lanceur, cat) : null,
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: {
-      label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: sort.cn ?? 0 }),
+      label: libelleDuLancement(sort),
       base: apercu.base,
       mods: apercu.mods,
+      difficulty: apercu.difficulty,
       target: apercu.target,
       jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null,
     },
