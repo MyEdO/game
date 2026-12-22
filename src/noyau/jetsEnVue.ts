@@ -110,7 +110,7 @@ import {
 import type { SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn, porteurParId } from './monde/combatants';
-import type { CodexTarget } from '../engine/ruleRefs';
+import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
 import { designeDuSujet, drDeLaDifficulte, drDuPorteur } from './ligneDeJet';
 import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
@@ -872,7 +872,7 @@ function surLeDR(
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
     ...(x.modsDR ?? []),
-    ...(compte === null || compte === sommeDesModificateursDR(duPorteur) ? duPorteur : compte === 0 ? [] : [{ label: t('jet.duPorteur'), dr: compte, famille: 'jet' as const }]),
+    ...(compte === null || compte === sommeDesModificateursDR(duPorteur) ? duPorteur : compte === 0 ? [] : [{ label: t('jet.duPorteur'), dr: compte, famille: 'jet' as const, ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }]),
   ];
 }
 

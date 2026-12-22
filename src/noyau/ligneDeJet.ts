@@ -41,6 +41,7 @@ import type { RefusNonTentable } from '../engine/journal';
 import { drDesEffets, drDesEtats, drPassifs, testStatePenaltyParts } from '../engine/conditions';
 import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
+import { RULE_REF } from '../engine/ruleRefs';
 
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
@@ -64,7 +65,7 @@ export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet)
  *  CRB 024 l.58-63 */
 export function drDeLaDifficulte(difficulty: Difficulty | undefined, cat: Catalogue): LigneDeDR[] {
   const dr = difficulty && getTestPolicy(cat).echelle === 'dr' ? modificateurDeDifficulte(difficulty, coeurDeLaPartie(cat)) : 0;
-  return difficulty && dr ? [{ label: DIFFICULTY_NAMES[difficulty], dr, famille: 'circonstance' }] : [];
+  return difficulty && dr ? [{ label: DIFFICULTY_NAMES[difficulty], dr, famille: 'circonstance', ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }] : [];
 }
 
 /** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
