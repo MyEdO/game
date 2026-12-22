@@ -125536,10 +125536,6 @@
        "y": -34.540625
       },
       {
-       "x": -213.165625,
-       "y": -34.190625
-      },
-      {
        "x": -212.334375,
        "y": -35.109375
       },
@@ -125614,7 +125610,7 @@
           {
            "u": 3.7148684455623724,
            "v": 9.10294740776872,
-           "t": 0.29412622598170024
+           "t": 0.2941262259816988
           },
           {
            "u": -0.6788400965583765,
@@ -125629,22 +125625,22 @@
           {
            "u": 5.030047239715099,
            "v": -6.558839040124491,
-           "t": 0.2662704634119648
+           "t": 0.26627046341197136
           },
           {
            "u": 5.246644858833701,
            "v": 1.8934627637566745,
-           "t": 0.1334816057169983
+           "t": 0.13348160571700074
           },
           {
            "u": 3.741059946186947,
            "v": 1.950840423264431,
-           "t": 0.3730630400700057
+           "t": 0.3730630400700078
           },
           {
            "u": 1.1683236592554676,
            "v": 1.8276794598624297,
-           "t": 0.7850293506398812
+           "t": 0.7850293506398827
           },
           {
            "u": 1.0175093440312373,
@@ -125654,12 +125650,12 @@
           {
            "u": 3.6654091467085,
            "v": 5.0696999534514635,
-           "t": 0.34888978014366
+           "t": 0.34888978014366057
           },
           {
            "u": 5.656937761640885,
            "v": 5.320529254781643,
-           "t": 0.028183906369640743
+           "t": 0.02818390636964152
           },
           {
            "u": 5.706762523294093,
@@ -125678,17 +125674,12 @@
           {
            "u": -2.5252870334744206,
            "v": 8.520765168304449,
-           "t": 0.6999557456852051
-          },
-          {
-           "u": -3.446984213592986,
-           "v": 7.353233345114439,
-           "t": 0.5374686531936879
+           "t": 0.699955745685209
           },
           {
            "u": -5.706762523294046,
            "v": 8.369950853080265,
-           "t": 0.18468800708068878
+           "t": 0.18468800708069555
           },
           {
            "u": -5.706762523294113,
@@ -125698,12 +125689,12 @@
           {
            "u": -3.837663946164966,
            "v": -9.1029474077686,
-           "t": 0.2809780203569884
+           "t": 0.2809780203569857
           },
           {
            "u": 0.0852137427297297,
            "v": -8.245571680346695,
-           "t": 0.9242144859123785
+           "t": 0.9242144859123728
           },
           {
            "u": 0.54337835052563,
@@ -125719,9 +125710,9 @@
         "x": -212.859375,
         "y": -29.246875,
         "rayonM": 2.3187500000000227,
-        "coiffe": "coupole",
         "futM": 2.64,
-        "flecheM": 1.92
+        "flecheM": 1.92,
+        "coiffe": "coupole"
        }
       ],
       "fenetresManuelles": true,
@@ -125729,8 +125720,8 @@
      },
      "label": "La Hache et le Marteau",
      "cotesAveugles": [
-      8,
-      12
+      7,
+      11
      ],
      "ajouts": [
       {
@@ -125745,7 +125736,7 @@
       },
       {
        "type": "porteCintree",
-       "cote": 5,
+       "cote": 4,
        "x": 0,
        "z": 0.1,
        "r": 0.69,
@@ -125755,7 +125746,7 @@
       },
       {
        "type": "porteCintree",
-       "cote": 7,
+       "cote": 6,
        "x": 0,
        "z": 0.1,
        "r": 0.69,
@@ -125765,28 +125756,28 @@
       },
       {
        "type": "lanterne",
-       "cote": 5,
+       "cote": 4,
        "x": -1.26,
        "y": 1.72,
        "z": 0.13
       },
       {
        "type": "lanterne",
-       "cote": 7,
+       "cote": 6,
        "x": 1.75,
        "y": 1.71,
        "z": 0.14
       },
       {
        "type": "lanterne",
-       "cote": 7,
+       "cote": 6,
        "x": -1.75,
        "y": 1.71,
        "z": 0.14
       },
       {
        "type": "enseignePeinte",
-       "cote": 6,
+       "cote": 5,
        "x": 0,
        "y": 1.66,
        "z": 0.14,
@@ -125797,7 +125788,7 @@
       },
       {
        "type": "auvent",
-       "cote": 5,
+       "cote": 4,
        "x": 0,
        "y": 2.49,
        "z": 0,
@@ -125806,7 +125797,7 @@
       },
       {
        "type": "enseigneSuspendue",
-       "cote": 7,
+       "cote": 6,
        "x": 2.97,
        "y": 1.01,
        "z": 0.18,
@@ -126364,7 +126355,867 @@
      ]
     }
    ],
-   "decors": []
+   "batiments": [
+    {
+     "id": "la-hache-et-le-marteau",
+     "label": "La Hache et le Marteau",
+     "emprises": [
+      "lieu-17",
+      "hache-marteau-conseil"
+     ],
+     "cloison": {
+      "matiere": "stone",
+      "epaisseurM": 0.34
+     },
+     "pieces": [
+      {
+       "id": "grande-salle",
+       "label": "Grande salle",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 631.631,
+         "z": 807.175
+        },
+        {
+         "x": 627.942,
+         "z": 798.747
+        },
+        {
+         "x": 623.915,
+         "z": 800.52
+        },
+        {
+         "x": 621.656,
+         "z": 801.531
+        },
+        {
+         "x": 619.25,
+         "z": 802.45
+        },
+        {
+         "x": 617.894,
+         "z": 803.106
+        },
+        {
+         "x": 621.481,
+         "z": 810.763
+        },
+        {
+         "x": 626.688,
+         "z": 810.325
+        },
+        {
+         "x": 630.625,
+         "z": 809.538
+        }
+       ]
+      },
+      {
+       "id": "couloir",
+       "label": "Couloir des salons",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 623.915,
+         "z": 800.52
+        },
+        {
+         "x": 622.708,
+         "z": 797.763
+        },
+        {
+         "x": 622.25,
+         "z": 797.963
+        },
+        {
+         "x": 620.718,
+         "z": 794.461
+        },
+        {
+         "x": 618.239,
+         "z": 795.282
+        },
+        {
+         "x": 619.801,
+         "z": 798.851
+        },
+        {
+         "x": 620.519,
+         "z": 798.556
+        },
+        {
+         "x": 621.656,
+         "z": 801.531
+        }
+       ]
+      },
+      {
+       "id": "petit-salon",
+       "label": "Petit salon privé",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 627.942,
+         "z": 798.747
+        },
+        {
+         "x": 626.739,
+         "z": 795.999
+        },
+        {
+         "x": 622.708,
+         "z": 797.763
+        },
+        {
+         "x": 623.915,
+         "z": 800.52
+        }
+       ]
+      },
+      {
+       "id": "salle-du-clan",
+       "label": "Salle de réunion du clan",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 626.739,
+         "z": 795.999
+        },
+        {
+         "x": 625.331,
+         "z": 792.781
+        },
+        {
+         "x": 622.356,
+         "z": 793.919
+        },
+        {
+         "x": 620.718,
+         "z": 794.461
+        },
+        {
+         "x": 622.25,
+         "z": 797.963
+        },
+        {
+         "x": 622.708,
+         "z": 797.763
+        }
+       ]
+      },
+      {
+       "id": "salon-des-negociants",
+       "label": "Salon des négociants",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 619.801,
+         "z": 798.851
+        },
+        {
+         "x": 618.239,
+         "z": 795.282
+        },
+        {
+         "x": 616.406,
+         "z": 795.888
+        },
+        {
+         "x": 615.4,
+         "z": 798.556
+        },
+        {
+         "x": 616.144,
+         "z": 800.131
+        },
+        {
+         "x": 618.069,
+         "z": 799.562
+        }
+       ]
+      },
+      {
+       "id": "conseil-prive",
+       "label": "Conseil privé",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 616.144,
+         "z": 800.131
+        },
+        {
+         "x": 618.069,
+         "z": 799.562
+        },
+        {
+         "x": 619.25,
+         "z": 802.45
+        },
+        {
+         "x": 617.894,
+         "z": 803.106
+        }
+       ]
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "de-la-grande-salle",
+       "niveau": 0,
+       "x": 623.091,
+       "z": 800.881,
+       "largeurM": 1.3,
+       "hauteurM": 2
+      },
+      {
+       "type": "baie",
+       "id": "du-petit-salon",
+       "niveau": 0,
+       "x": 623.31,
+       "z": 799.137,
+       "largeurM": 0.95,
+       "hauteurM": 1.9,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "de-la-salle-du-clan",
+       "niveau": 0,
+       "x": 621.95,
+       "z": 797.276,
+       "largeurM": 0.95,
+       "hauteurM": 1.9,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "du-salon-des-negociants",
+       "niveau": 0,
+       "x": 619.307,
+       "z": 797.723,
+       "largeurM": 0.95,
+       "hauteurM": 1.9,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "echelle-du-comble",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 621.85,
+         "z": 800.54
+        },
+        {
+         "x": 621.143,
+         "z": 798.775
+        }
+       ],
+       "largeurM": 0.75,
+       "trappe": true
+      },
+      {
+       "type": "baie",
+       "id": "du-conseil-prive",
+       "niveau": 0,
+       "x": 617.106,
+       "z": 799.846,
+       "largeurM": 0.9,
+       "hauteurM": 1.8,
+       "battant": "ferme"
+      }
+     ]
+    }
+   ],
+   "decors": [
+    {
+     "id": "lieu-17-foyer",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-central"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -213.358,
+      "y": -29.747
+     }
+    },
+    {
+     "id": "lieu-17-comptoir-1",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -210.616,
+      "y": -28.878
+     }
+    },
+    {
+     "id": "lieu-17-comptoir-2",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -211.017,
+      "y": -29.794
+     }
+    },
+    {
+     "id": "lieu-17-comptoir-3",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -211.418,
+      "y": -30.71
+     }
+    },
+    {
+     "id": "lieu-17-fut-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -209.789,
+      "y": -28.521
+     }
+    },
+    {
+     "id": "lieu-17-fut-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -210.03,
+      "y": -29.071
+     }
+    },
+    {
+     "id": "lieu-17-fut-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -210.27,
+      "y": -29.62
+     }
+    },
+    {
+     "id": "lieu-17-fut-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -210.511,
+      "y": -30.17
+     }
+    },
+    {
+     "id": "lieu-17-fut-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -210.752,
+      "y": -30.72
+     }
+    },
+    {
+     "id": "lieu-17-table-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.036,
+      "y": -27.819
+     }
+    },
+    {
+     "id": "lieu-17-table-1-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -211.67,
+      "y": -27.48
+     }
+    },
+    {
+     "id": "lieu-17-table-1-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.402,
+      "y": -27.159
+     }
+    },
+    {
+     "id": "lieu-17-table-2",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -213.702,
+      "y": -27.636
+     }
+    },
+    {
+     "id": "lieu-17-table-2-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -213.336,
+      "y": -27.296
+     }
+    },
+    {
+     "id": "lieu-17-table-2-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -214.069,
+      "y": -26.976
+     }
+    },
+    {
+     "id": "lieu-17-table-3",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -214.816,
+      "y": -29.932
+     }
+    },
+    {
+     "id": "lieu-17-table-3-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -214.45,
+      "y": -29.592
+     }
+    },
+    {
+     "id": "lieu-17-table-3-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -215.183,
+      "y": -29.272
+     }
+    },
+    {
+     "id": "lieu-17-table-4",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "facing": "S",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.147,
+      "y": -31.419
+     }
+    },
+    {
+     "id": "lieu-17-table-4-banc",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "N",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -211.487,
+      "y": -31.053
+     }
+    },
+    {
+     "id": "lieu-17-ancetre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "statue-d-ancetre-nain"
+     },
+     "facing": "S",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.822,
+      "y": -30.987
+     }
+    },
+    {
+     "id": "lieu-17-ancetre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "statue-d-ancetre-nain"
+     },
+     "facing": "S",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -214.334,
+      "y": -30.325
+     }
+    },
+    {
+     "id": "lieu-17-applique-comptoir",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -210.179,
+      "y": -29.66
+     }
+    },
+    {
+     "id": "lieu-17-applique-entree-1",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -214.447,
+      "y": -27.028
+     }
+    },
+    {
+     "id": "lieu-17-applique-entree-2",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -215.435,
+      "y": -29.161
+     }
+    },
+    {
+     "id": "lieu-17-applique-couloir",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -214.618,
+      "y": -33.667
+     }
+    },
+    {
+     "id": "lieu-17-petit-salon-table",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "facing": "N",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.746,
+      "y": -32.413
+     }
+    },
+    {
+     "id": "lieu-17-petit-salon-banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "N",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.085,
+      "y": -32.046
+     }
+    },
+    {
+     "id": "lieu-17-petit-salon-banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "S",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.406,
+      "y": -32.779
+     }
+    },
+    {
+     "id": "lieu-17-petit-salon-applique",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -211.531,
+      "y": -32.725
+     }
+    },
+    {
+     "id": "lieu-17-clan-table",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -213.655,
+      "y": -34.261
+     }
+    },
+    {
+     "id": "lieu-17-clan-chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise-de-pierre"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -213.941,
+      "y": -33.417
+     }
+    },
+    {
+     "id": "lieu-17-clan-chaise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise-de-pierre"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -214.101,
+      "y": -33.784
+     }
+    },
+    {
+     "id": "lieu-17-clan-chaise-3",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -213.148,
+      "y": -33.601
+     }
+    },
+    {
+     "id": "lieu-17-clan-chaise-4",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -213.307,
+      "y": -33.94
+     }
+    },
+    {
+     "id": "lieu-17-clan-ancetre",
+     "kind": "prop",
+     "decor": {
+      "id": "statue-d-ancetre-nain"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.161,
+      "y": -33.814
+     }
+    },
+    {
+     "id": "lieu-17-clan-coffre",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.432,
+      "y": -34.46
+     }
+    },
+    {
+     "id": "lieu-17-clan-applique",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "N",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -212.68,
+      "y": -33.281
+     }
+    },
+    {
+     "id": "lieu-17-salon-table",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -216.42,
+      "y": -33.16
+     }
+    },
+    {
+     "id": "lieu-17-salon-banc",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -216.054,
+      "y": -32.82
+     }
+    },
+    {
+     "id": "lieu-17-salon-chaise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise-de-pierre"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -216.666,
+      "y": -32.224
+     }
+    },
+    {
+     "id": "lieu-17-salon-chaise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chaise-de-pierre"
+     },
+     "facing": "E",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -216.827,
+      "y": -32.591
+     }
+    },
+    {
+     "id": "lieu-17-salon-applique",
+     "kind": "prop",
+     "decor": {
+      "id": "applique-murale"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -215.974,
+      "y": -33.51
+     }
+    },
+    {
+     "id": "lieu-17-conseil-banc",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-de-pierre"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -215.851,
+      "y": -30.862
+     }
+    },
+    {
+     "id": "lieu-17-conseil-chandelier",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "facing": "O",
+     "biaisDeg": -23.6,
+     "pos": {
+      "x": -216.102,
+      "y": -31.434
+     }
+    }
+   ]
   },
   {
    "id": "moulin-borgun",

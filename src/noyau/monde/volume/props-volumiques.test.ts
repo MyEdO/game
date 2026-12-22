@@ -234,11 +234,15 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
       // #7260 — la Boulangerie des Deux Sœurs.
       'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
+      // #7260 — la Hache et le Marteau.
+      'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
+    'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.
     'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
   };

@@ -32,7 +32,7 @@ describe.each(fichiers)('%s', (fichier) => {
       let n = 0;
       const { scene } = scenarioDeVille(ville, id).construire(() => `e${n++}`, cat);
       const maisons = (scene.emprises ?? []).filter((e) => etagesDe(e) > 1);
-      if (!maisons.length) return [];
+      if (!maisons.length && !scene.batiments?.length) return [];
       const { escaliers, batiments, plans, sansAcces, conduits } = atelierDuMonde(scene, decorsDuBati(scene, cat));
       const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
       const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
