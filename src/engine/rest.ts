@@ -255,7 +255,7 @@ export function applyRecoveryDay(
   const derives = derivedStacks(c, 'extenue', cat);
   const fat = stacks(c, 'extenue', cat);
   const removable = starving ? 0 : Math.max(0, fat - derives);
-  if (removable > 0) a.push(...retirerLEtat(c, 'extenue', removable, cat));
+  if (removable > 0) a.push(...retirerLEtat(c, 'extenue', removable, cat, undefined, 'parLeRepos'));
   // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28 ; CRB 042 l.135
   if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);
   else {

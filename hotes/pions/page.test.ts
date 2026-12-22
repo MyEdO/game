@@ -43,6 +43,15 @@ describe('la page de l’hôte 2D', () => {
     expect(liste.scrollTop).toBe(120);
   });
 
+  it('la vue qu’elle pose montre de sa fin ce qui se lit de son pied (#7160)', () => {
+    const vue = document.createElement('div');
+    vue.innerHTML = defile('<p>…</p>', { classe: 'au-pied', liste: true }) + defile('<p>…</p>', { liste: true });
+    const [journal, liste] = vue.querySelectorAll<HTMLElement>('[data-defile="liste"]');
+    for (const d of [journal, liste]) Object.defineProperty(d, 'scrollHeight', { value: 900 });
+    installerLaPage()(vue);
+    expect([journal.scrollTop, liste.scrollTop]).toEqual([900, 0]);
+  });
+
   it('dessine le portrait d’un combattant à la taille que le gabarit demande, au défaut sans elle (#6916)', () => {
     const o = partieDuScenario('salle-et-reduit', 7, 'auto');
     const d = dessinsDeLaPage(() => o.partie.etat());

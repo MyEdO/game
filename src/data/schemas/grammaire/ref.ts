@@ -120,6 +120,8 @@ export const TYPES = {
   // PSYCHOLOGIE (#1595) : `traits.json › capabilities.psychType` résout AU PARSE.
   psychology: { espace: 'psychology.json', catalogue: 'psychologies' },
   regle: { espace: 'regles.json', catalogue: 'règles' },
+  // CRB 039 l.211-215 ; CRB 097 l.15-17 : `symptoms.json › groupeDeRemede` nomme un groupe de la règle des remèdes du commerce.
+  groupeDeRemedes: { espace: 'regles.json#[remedes-du-commerce].groupesDeSymptomes', catalogue: 'groupes de remèdes du commerce' },
   quality: { espace: 'qualities.json', catalogue: 'qualités' },
   characteristic: { espace: 'characteristics.json', catalogue: 'caractéristiques' },
   steamBreakdown: { espace: 'steam-breakdown.json#entries', catalogue: 'pannes de navire à vapeur' },

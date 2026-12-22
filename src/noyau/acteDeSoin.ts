@@ -97,9 +97,12 @@ export interface MedicState {
   };
 }
 
-/** Le soigneur `c`, héros ou PNJ, pratique-t-il l'acte `act` ? Opérer exige le Talent Chirurgie (`hasSurgerySkill`) ;
- *  la récupération d'usage est un simple Test étendu de Guérison. LDB 10 l.184 ; LDB 18 l.120/179 */
-export const pratiqueLActe = (c: Combatant, act: HealMode, cat: Catalogue): boolean => act !== 'chirurgie' || hasSurgerySkill(c, cat);
+/** L'acte exige-t-il le Talent Chirurgie ? LDB 10 l.184 ; CRB 039 l.153 */
+const exigeUnChirurgien = (act: HealMode): boolean => act === 'chirurgie' || act === 'incision';
+
+/** Le soigneur `c`, héros ou PNJ, pratique-t-il l'acte `act` ? Opérer et inciser exigent le Talent Chirurgie
+ *  (`hasSurgerySkill`) ; la récupération d'usage est un simple Test étendu de Guérison. LDB 18 l.120/179 */
+export const pratiqueLActe = (c: Combatant, act: HealMode, cat: Catalogue): boolean => !exigeUnChirurgien(act) || hasSurgerySkill(c, cat);
 
 /** Les Tests qu'un héros jette d'office à l'infirmerie, dans l'ordre où ils s'offrent ; la Dextérité sous Bandages ne
  *  s'y prend qu'au réglage `soins.test`. LDB 09 l.255-261 ; LDB 09 l.521-528 */
@@ -284,7 +287,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (fournitures) return fournitures;
   if (bestHealerFor(s.party, act, patient, catalogueDu(s), m.soigneurId)) return null;
   if (m.soigneurId !== undefined) return { motif: 'soigneurSansActe', qui: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) };
-  if (act === 'chirurgie') return { motif: 'aucunChirurgien' };
+  if (exigeUnChirurgien(act)) return { motif: 'aucunChirurgien' };
   return estUnAnimal(patient, catalogueDu(s)) ? { motif: 'aucunSoigneurDAnimal' } : { motif: 'nonTentable', qui: null, quoi: { skill: { id: HEAL_SKILL } } };
 }
 

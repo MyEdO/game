@@ -59,7 +59,7 @@ import {
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { apercuDuRenvoyable, nu, termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
@@ -221,7 +221,7 @@ export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Cata
       iconeDe(icone),
       ...(sous ? [ligne('sous', sous)] : []),
       ...(o.faits ?? []).map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur)),
-      ...(lu?.texte ? [ligne('texte', nu(lu.texte))] : []),
+      ...(lu?.texte ? [ligne('texte', lu.texte)] : []),
       ...(lu?.source ? [ligne('source', lu.source)] : []),
       ...(o.parts ?? []),
     ]),

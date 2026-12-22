@@ -55,6 +55,8 @@ export interface EcranDeLaCarte {
   rencontres: readonly RencontreDeLaCarte[];
   panneaux: readonly PanneauDeLaCarte[];
   appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
+  /** le geste qui quitte la carte, au bout des ronds ; absent : aucun. */
+  sortie?: { libelle: string; attrs: string; icone: DessinDIcone };
   avertissement: string | null;
   socle?: string[];
   icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
@@ -305,7 +307,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       nom: m.titre.nom, classe: 'lieu',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}${sortirDeLaVille(m.monde)}</div>`
         + colonneDeGauche()
-        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}</div>`
+        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${m.sortie ? rond(m.sortie.icone, esc(m.sortie.libelle), m.sortie.attrs, 'grand') : ''}</div>`
         + panneau()
         + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()

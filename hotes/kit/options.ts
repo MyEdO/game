@@ -4,7 +4,7 @@
  * préférences sur leur volet, les domaines des règles maison en signets, le feuillet ouvert du registre à deux pages,
  * la croix. Chaînes HTML que dessine `options.css`.
  */
-import type { Bouton, Choix, Curseur, Element, Entite, Jeu, Ligne } from '../../src/hote/elements';
+import type { Bouton, Choix, Curseur, Element, Entite, Ligne } from '../../src/hote/elements';
 import type { ZonesDeLaPageDesReglages, ZonesDesReglages } from '../../src/hote/reglages';
 import { CADRES, cartoucheAuTitre, ecran, place } from './ecran';
 import { designe, gesteDuBouton, type DessinsDeLHote } from './elements';
@@ -49,11 +49,11 @@ const ouvre = (id: string) => `data-a="onglet" data-k="${esc(id)}"`;
  *  pas, la valeur tenue entre celle d'avant et celle d'après ; un curseur en réglette de `largeur`, sa lecture `texte`. */
 function valeurDu(c: Controle, d: DessinsDeLHote, largeur: number, texte: string): string {
   if (c.type === 'curseur') {
-    return `<span class="curseur" ${designe('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments, min: c.min, max: c.max, pas: c.pas }))}">${reglette((c.valeur - c.min) / (c.max - c.min), largeur)}<span class="val gothique">${esc(texte)}</span></span>`;
+    return `<span class="curseur" ${designe('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${reglette((c.valeur - c.min) / (c.max - c.min), largeur, { prise: `min="${c.min}" max="${c.max}" step="${c.pas}" value="${c.valeur}" aria-label="${esc(c.libelle)}" aria-valuetext="${esc(texte)}"${c.refus ? ' disabled' : ''}` })}<span class="val gothique">${esc(texte)}</span></span>`;
   }
   const tenue = c.valeurs.findIndex((v) => v.presse);
   if (c.type === 'liste') {
-    const pas = (v: Bouton | undefined, icone: string) => `<span class="pas"${v && !v.refus ? ` ${gesteDuBouton(v)}` : ''}>${picto(d.icone(icone), 15, '#5a4530', 2)}</span>`;
+    const pas = (v: Bouton | undefined, icone: string) => `<button type="button" class="pas"${v && !v.refus ? ` ${gesteDuBouton(v)} aria-label="${esc(v.libelle)}"` : ' disabled'}>${picto(d.icone(icone), 15, '#5a4530', 2)}</button>`;
     return `<span class="pas-a-pas" ${designe(c.type, c.id, c.ton, c.refus)}>${pas(c.valeurs[tenue - 1], 'interface/precedent')}<b class="rubrique">${esc(c.valeurs[tenue]?.libelle ?? '')}</b>${pas(c.valeurs[tenue + 1], 'interface/suivant')}</span>`;
   }
   const parCle = new Map(c.valeurs.map((v) => [v.id, v]));
@@ -193,17 +193,4 @@ export function repartirLesRegles(racine: HTMLElement): void {
   if (rang + montrees < total) suivant.dataset.page = String(rang + montrees);
   else suivant.closest('.suite')!.remove();
   if (!reglesDe(droite).length && rang + montrees >= total) droite.replaceChildren();
-}
-
-/** Le jeu d'un clic sur la réglette d'un curseur des options, à l'abscisse `x` du pointeur : son verbe sur ses
- *  arguments puis la valeur pointée, arrondie à son pas entre ses bornes ; `null` hors d'une réglette, ou sur un curseur
- *  refusé. */
-export function jeuDeLaReglette(cible: EventTarget | null, x: number): Jeu | null {
-  const barre = cible instanceof Element ? cible.closest<HTMLElement>('.reglette') : null;
-  const place = barre?.closest<HTMLElement>('[data-curseur]');
-  if (!barre || !place || place.dataset.bulle) return null;
-  const { type, args, min, max, pas } = JSON.parse(place.dataset.curseur!) as { type: string; args: (string | number | boolean)[]; min: number; max: number; pas: number };
-  const cadre = barre.getBoundingClientRect();
-  const part = Math.max(0, Math.min(1, (x - cadre.left) / cadre.width));
-  return { type, args: [...args, min + Math.round((part * (max - min)) / pas) * pas] };
 }

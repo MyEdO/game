@@ -3,8 +3,7 @@
  */
 import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
-import { loseWounds, poserLEtat } from './conditions';
-import type { Applique } from './faits';
+import type { MitigationDesBlessures } from './faits';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
@@ -118,25 +117,18 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
   return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, effectiveMetres: Math.max(0, metres - reduction) };
 }
 
-/**
- * CHUTE appliquée à UN combattant (LDB 15 l.80, l.84) — FOYER UNIQUE de la formule dans tout `src/**` :
- * 3 Dégâts par mètre + 1d10, réduits par le Bonus d'Endurance et par lui seul ; si les Blessures
- * subies dépassent le BE, l'État À Terre est posé. MUTE `c`.
- *
- * Vit ICI, avec l'autre brique de chute du chapitre (`fallFromTest`) :
- * toute chute du jeu — repositionnement de groupe (Effet `fall`), effondrement d'une passerelle
- * (`collapseStructure`), incident de monture, op `fall` du gréement (MDG 13 l.678) — s'y applique.
- *
- * Le 1d10 entre PAR PARAMÈTRE (#1508) : c'est un dé du jeu comme un autre, il tombe à la porte des jets
- * (étape à dé nu, affichable/posable), et `applyFall` en est le seul LECTEUR. Ce qui vit ici est la
- * formule, pas le tirage.
- *
- * Ses faits et leurs lignes sont émis dans `a`.
- */
-export function applyFall(c: Combatant, metres: number, d10Chute: number, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  const m = Math.max(0, metres);
+/** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
+export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
+
+/** CHUTE de `metres` appliquée à UN combattant : FOYER UNIQUE de la formule (`degatsDeChute`) dans tout `src/**`. Le dé
+ *  de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ; `perdre` retire les Blessures, réduites par le seul
+ *  Bonus d'Endurance. Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
+export function applyFall(
+  c: Combatant, metres: number, de: number, perdre: (blessures: number, mitigation: MitigationDesBlessures) => void, cat: Catalogue = catalogueDuProcessus(),
+): ReturnType<typeof degatsDeChute>['auDelaDuBE'] | null {
+  const { parMetre, auDelaDuBE } = degatsDeChute(cat);
   const be = Math.floor(effectiveChar(c, 'endurance', cat) / 10);
-  const lost = Math.max(0, 3 * m + d10Chute - be);
-  loseWounds(c, lost, null, a, { pa: 'ignores', be: 'deduit' }, cat); // LDB 15 l.80
-  if (lost > be) a.push(...poserLEtat(c, 'a-terre', 1, cat));
+  const blessures = Math.max(0, parMetre * Math.max(0, metres) + de - be);
+  perdre(blessures, { pa: 'ignores', be: 'deduit' });
+  return blessures > be ? auDelaDuBE : null;
 }

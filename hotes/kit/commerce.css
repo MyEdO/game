@@ -68,6 +68,3 @@
   .commerce .plaque > div { min-height:40px; }
 }
 .commerce .rumeur strong { font-variant:small-caps; }
-@media (min-width:900px) {
-  .commerce .socle-compagnie .portrait { width:64px; height:82px; }
-}
