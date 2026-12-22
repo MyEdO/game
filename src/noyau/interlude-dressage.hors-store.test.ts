@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { profilDeStatbloc } from './pnjPriant.testkit';
 import { activityById } from '../engine/activities';
-import { createHero } from '../engine/character';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { profilDeLaBete, type Possession } from '../engine/possession';
-import { peutTenter, testValue } from '../engine/skills';
+import { testValue } from '../engine/skills';
 import { isBestial } from '../engine/traits/dispatch';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
+import { creditBourse } from './bourseFlow';
+import { ficheDuPorteur } from './ficheDuPorteur';
 import { draineEtapes } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
-import { emptyScene } from './monde/scene';
+import { emptyScene, type Scene } from './monde/scene';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { preJetDActivite } from './verdictsDInterlude';
@@ -28,84 +32,178 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
 
 const SCENE = { ...emptyScene('altdorf-centre', 1, 1), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol'] }] };
-const DISCIPLINES = [
-  'dresse-divertir', 'dresse-dompte', 'dresse-garde', 'dresse-guerre', 'dresse-magie',
-  'dresse-monture', 'dresse-rapporteur', 'dresse-revenir-a-la-maison', 'dresse-trait',
-];
-const CHIEN = { skill: { id: 'dressage', spec: 'chien' } };
+const SOURCE = { book: 'livre-de-base', page: 1 } as const;
+const ACTIVITE = 'dressage-de-test';
+const DOUEES = 'betes-douees-de-test';
+const BESTIAL = 'sauvage-de-test';
+const FLAIR = 'flair-de-test';
+/** Les disciplines de fixture : quatre communes, deux de chasse du molosse, une du rapace. */
+const [APPRIVOISE, COMMUNE, GUERRE, HARMONIE] = ['apprivoise-de-test', 'commune-de-test', 'guerre-de-test', 'harmonie-de-test'];
+const [PISTAGE, RABAT, TOURNOIE] = ['pistage-de-test', 'rabat-de-test', 'tournoie-de-test'];
+const COMMUNES = [APPRIVOISE, COMMUNE, GUERRE, HARMONIE];
+const DISCIPLINES = [...COMMUNES, PISTAGE, RABAT].sort();
+const [MOLOSSE, LIMIER, RAPACE, DESTRIER, FELIN] = ['molosse-de-test', 'limier-de-test', 'rapace-de-test', 'destrier-de-test', 'felin-de-test'];
+const MAQUIGNON = 'maquignon-de-test';
 
-function unRatier(careerId: string, progression: Combatant['progression']) {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, progression, label: 'Ratier', seed: 1 });
-  expect(peutTenter(h, CHIEN)).toBe(true);
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h], ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
+const trait = (id: string, champs: object = {}) => ({ id, type: 'traits', label: `Trait ${id}`, desc: 'Un Trait.', source: SOURCE, ...champs });
+const discipline = (id: string, champs: object = {}) => trait(id, { disciplineDeDressage: true, ...champs });
+const creature = (id: string, spec: string, champs: object = {}) => ({
+  id, type: 'creatures', label: `Créature ${id}`, title: null, folder: null, char: profilDeStatbloc(), traits: [{ id: BESTIAL }], optionals: [],
+  skills: [], talents: [], trappings: [], spells: [], specialisationDeDressage: spec, source: SOURCE, ...champs,
+});
+const etal = { purchase: { price: { gold: 2, silver: 0, brass: 0 }, availability: 'commune' } };
+
+/** Le livre des bêtes de fixture : leurs Traits, leurs fiches, leurs Spécialisations, leur Activité et leur marchand. */
+const livreDesBetes = (): LivreDeTest => {
+  const livre = livreDe(catalogueDuBanc());
+  return {
+    ...livre,
+    'groups.json': [...livre['groups.json'] ?? [], { id: DOUEES, type: 'groups', label: 'Bêtes douées de test', source: SOURCE }],
+    'skills.json': livre['skills.json']?.map((k) => (k.id === 'dressage' ? { ...k, specs: ['molosse', 'rapace', 'destrier', 'felin'].map((id) => ({ id, label: id })) } : k)),
+    'traits.json': [
+      ...(livre['traits.json'] ?? []).map((t) => ({ ...t, disciplineDeDressage: undefined })),
+      trait(BESTIAL, { capabilities: { bestial: true } }),
+      trait(FLAIR),
+      discipline(APPRIVOISE, { bonusDeCaracteristiqueAppris: { sociabilite: { n: 2, sides: 10 } }, suppressesCapabilities: ['bestial'] }),
+      discipline(COMMUNE),
+      discipline(GUERRE, { passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 10 }] }),
+      discipline(HARMONIE, { harmonie: { groupe: { id: DOUEES }, prerequis: { id: APPRIVOISE }, duree: { semaines: 1 } } }),
+      discipline(PISTAGE, { disciplineDeChasse: { specialisations: ['molosse'], difficulty: 'complexe' }, confereTrait: { id: FLAIR } }),
+      discipline(RABAT, { disciplineDeChasse: { specialisations: ['molosse'], difficulty: 'complexe' } }),
+      discipline(TOURNOIE, { disciplineDeChasse: { specialisations: ['rapace'], difficulty: 'difficile' } }),
+    ],
+    'creatures.json': [
+      ...livre['creatures.json'] ?? [],
+      creature(MOLOSSE, 'molosse', etal),
+      creature(LIMIER, 'molosse', { traits: [{ id: BESTIAL }, { id: FLAIR }] }),
+      creature(RAPACE, 'rapace'),
+      creature(DESTRIER, 'destrier', { traits: [{ id: GUERRE }] }),
+      creature(FELIN, 'felin', { grantGroups: [DOUEES], purchase: { ...etal.purchase, availability: 'exotique', dresse: [APPRIVOISE] } }),
+    ],
+    'merchants.json': [{ id: MAQUIGNON, type: 'merchants', label: 'Maquignon de test', category: { subTypes: ['animaux-et-vehicules'] }, resaleRate: 0.5, unitKinds: ['bete'] }],
+    'activities.json': [
+      ...(livre['activities.json'] ?? []).filter((a) => a.resolver !== 'dressageAnimal'),
+      {
+        id: ACTIVITE, type: 'activities', label: 'Dressage de test', icon: 'action/commander', contexts: ['interlude'], source: SOURCE, desc: 'Un dressage.',
+        tests: [{ skill: { id: 'dressage' }, difficulty: 'accessible' }], resolver: 'dressageAnimal',
+        voiesParGroupe: [{ groupe: { id: DOUEES }, discipline: { id: APPRIVOISE }, competence: EMPRISE.skill, talent: { id: OFFICE }, mature: 'complexe' }],
+        stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'ton animal apprend.' }], stakeForm: 'descripteur',
+      },
+    ],
+  } as unknown as LivreDeTest; // ids de fixture hors de l’index des ids
+};
+
+type Bete = Extract<Possession, { nature: 'bete' }>;
+type Coeur = '4e' | '5e';
+const EMPRISE = { skill: { id: 'emprise-sur-les-animaux' } };
+const OFFICE = 'affinite-avec-les-animaux';
+const SORCIER = { talentId: 'magie-mineure', times: 1 };
+const dressage = (spec: string) => ({ skill: { id: 'dressage', spec } });
+const dresseurDe = (...specs: string[]): Combatant['skills'] => specs.map((spec) => ({ id: 'dressage', spec, characteristic: 'intelligence', advances: 1 }));
+
+/** Un groupe de deux héros à l'interlude (`semaines`) ou en route, et la bête du premier. ADE3 68-70 */
+function unMaitreEtSaBete({ talents = [], competences = [], jeune, ref = { id: FELIN }, appris, semaines, coeur = '4e', regles }: {
+  talents?: string[]; competences?: Combatant['skills']; jeune?: true; ref?: Bete['ref']; appris?: string[]; semaines?: number; coeur?: Coeur; regles?: LivreDeTest['regles'];
+}) {
+  const heros = [1, 2].map((n) => combattantDeTest({
+    id: `maitre-${n}`, label: `Maître ${n}`, kind: 'heros', talents: talents.map((talentId) => ({ talentId, times: 1 })), skills: competences,
+  }));
+  const catalogue = catalogueDeTest({ ...livreDesBetes(), regles, coeur });
+  const banc = ouvrirLeBanc({ catalogue, graine: 7, desFixes: true, etat: { party: heros, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
   banc.actions.lancerLaScene(SCENE);
-  const chien = banc.getState().possessions.find((p): p is Extract<Possession, { nature: 'bete' }> => p.nature === 'bete' && 'id' in p.ref && p.ref.id === 'chien' && p.ownerId === h.id);
-  expect(chien, 'la dotation de la carrière crée le chien').toBeDefined();
-  banc.actions.ouvrirLInterlude(3);
-  tirerSansEffet(banc.getState);
-  expect(banc.getState().interlude?.phase).toBe('activities');
-  return { banc, h, chien: chien! };
+  const compagne: Bete = {
+    uid: 'pos-bete', nature: 'bete', ownerId: heros[0].id, items: [], location: { kind: 'avec-son-proprietaire' },
+    ref,
+    ...(jeune ? { jeune } : {}), ...(appris ? { learnedTraits: appris } : {}),
+  };
+  banc.setState((s) => ({ possessions: [compagne], ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
+  if (semaines) {
+    banc.actions.ouvrirLInterlude(semaines);
+    tirerSansEffet(banc.getState);
+    expect(banc.getState().interlude?.phase).toBe('activities');
+  }
+  const bete = () => banc.getState().possessions.find((p): p is Bete => p.uid === compagne.uid)!;
+  const passer = (jours: number) => { for (let j = 0; j < jours; j++) banc.actions.avancerLeTemps(MINUTES_PER_DAY); };
+  return { banc, h: heros[0], autre: heros[1], bete, passer };
+}
+const unMolosse = (coeur?: Coeur) => unMaitreEtSaBete({ semaines: 3, coeur, ref: { id: MOLOSSE }, competences: dresseurDe('molosse') });
+
+/** La partie de `banc` sauvée puis rechargée sous son catalogue, le groupe hors de toute carte. */
+function recharger(banc: Banc) {
+  const { catalogue } = banc.getState();
+  banc.setState((s) => avecLaPosition(s, null));
+  chargerSurLeBanc(banc, sauverLeBanc(banc));
+  banc.recomposer(catalogue);
+}
+
+const dompter = { animalUid: 'pos-bete', disciplineId: APPRIVOISE };
+
+/** L'Activité en cours réussie, ses dés tirés. */
+function reussir({ getState, actions }: Banc) {
+  actions.jetLancer('activite');
+  actions.jetImposerLeResultat('activite', 1);
+  actions.jetValider('activite');
+  draineEtapes(getState);
 }
 
 describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () => {
-  it.each([
-    { career: 'ratier', progression: undefined, activite: 'dressage' },
-    { career: 'ratier-5e', progression: '5e', activite: 'dressage-5e' },
-  ] as const)('applique et sauvegarde la discipline du $career', ({ career, progression, activite }) => {
-    const { banc, h, chien } = unRatier(career, progression);
+  it.each(['4e', '5e'] as const)('cœur %s : applique et sauvegarde la discipline apprise', (coeur) => {
+    const { banc, h, bete } = unMolosse(coeur);
+    const chien = bete();
     const { getState, actions } = banc;
     const restantes = getState().interlude?.perHero[h.id].left ?? 0;
     const disciplines = () => reglageDuChoixDeFenetre(getState(), 'interlude', 'discipline', h.id).valeurs?.filter((v) => v.refus === null).map((v) => v.valeur).sort();
     const poses = () => getState().possessions.find((p) => p.uid === chien.uid);
 
-    actions.fenetreChoisir('interlude', 'activite', activite, h.id);
+    actions.fenetreChoisir('interlude', 'activite', ACTIVITE, h.id);
     expect(disciplines()).toEqual([]);
     actions.fenetreChoisir('interlude', 'animal', chien.uid, h.id);
     expect(disciplines()).toEqual(DISCIPLINES);
 
-    const cibles = { animalUid: chien.uid, disciplineId: 'dresse-garde' };
-    expect(preJetDActivite(getState(), h.id, activityById(activite)!, cibles)).toMatchObject({
-      test: CHIEN, difficulty: 'accessible', value: testValue(h, CHIEN),
+    const cibles = { animalUid: chien.uid, disciplineId: COMMUNE };
+    expect(preJetDActivite(getState(), h.id, activityById(ACTIVITE)!, cibles)).toMatchObject({
+      test: dressage('molosse'), difficulty: 'accessible', value: testValue(h, dressage('molosse')),
     });
     expect(modificateurDeDifficulte('accessible', '4e')).toBe(20);
-    pratiquer(getState, h.id, activite, cibles);
-    expect(getState().pendingActivity).toMatchObject({ teste: CHIEN, difficulty: 'accessible', dressage: cibles });
+    pratiquer(getState, h.id, ACTIVITE, cibles);
+    expect(getState().pendingActivity).toMatchObject({ teste: dressage('molosse'), difficulty: 'accessible', dressage: cibles });
     actions.jetLancer('activite');
     actions.jetImposerLeResultat('activite', 1);
     actions.jetValider('activite');
     expect(getState().interlude?.perHero[h.id].left).toBe(restantes - 1);
-    expect(poses()).toMatchObject({ uid: chien.uid, learnedTraits: ['dresse-garde'] });
+    expect(poses()).toMatchObject({ uid: chien.uid, learnedTraits: [COMMUNE] });
 
-    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    recharger(banc);
     const sauve = poses();
     expect(sauve?.nature).toBe('bete');
     if (sauve?.nature !== 'bete') throw new Error('La sauvegarde a perdu le chien');
-    expect(profilDeLaBete(sauve).traits).toContainEqual({ id: 'dresse-garde' });
+    expect(profilDeLaBete(sauve).traits).toContainEqual({ id: COMMUNE });
     expect(disciplines()).toEqual(DISCIPLINES.filter((d) => d !== cibles.disciplineId));
-    pratiquer(getState, h.id, activite, cibles);
+    pratiquer(getState, h.id, ACTIVITE, cibles);
     expect(getState().pendingActivity).toBeNull();
     expect(getState().interlude?.perHero[h.id].left).toBe(restantes - 1);
 
-    pratiquer(getState, h.id, activite, { ...cibles, disciplineId: 'dresse-rapporteur' });
-    expect(getState().pendingActivity).toMatchObject({ teste: CHIEN, dressage: { disciplineId: 'dresse-rapporteur' } });
+    pratiquer(getState, h.id, ACTIVITE, { ...cibles, disciplineId: RABAT });
+    expect(getState().pendingActivity).toMatchObject({ teste: dressage('molosse'), dressage: { disciplineId: RABAT } });
     actions.jetLancer('activite');
     actions.jetImposerLeResultat('activite', 100);
     expect(getState().pendingActivity).toMatchObject({ roll: 100, success: false });
     actions.jetValider('activite');
     expect(getState().interlude?.perHero[h.id].left).toBe(restantes - 2);
-    expect(poses()).toMatchObject({ learnedTraits: ['dresse-garde'] });
+    expect(poses()).toMatchObject({ learnedTraits: [COMMUNE] });
   });
 
-  it('refuse Dressage (Cheval) sur le chien et vérifie propriétaire, présence, vie et trait inné', () => {
-    const { banc, h, chien } = unRatier('ratier', undefined);
+  it('refuse Dressage d’une autre Spécialisation et vérifie propriétaire, présence, vie et trait inné', () => {
+    const { banc, h, bete } = unMolosse();
+    const chien = bete();
     const { getState, actions, setState } = banc;
-    const cibles = { animalUid: chien.uid, disciplineId: 'dresse-garde' };
-    const cheval = { ...h, skills: h.skills.map((s) => s.id === 'dressage' ? { ...s, spec: 'cheval' } : s) };
-    setState({ party: [cheval] });
-    actions.fenetreChoisir('interlude', 'activite', 'dressage', h.id);
+    const cibles = { animalUid: chien.uid, disciplineId: COMMUNE };
+    const palefrenier = { ...h, skills: h.skills.map((s) => s.id === 'dressage' ? { ...s, spec: 'destrier' } : s) };
+    setState({ party: [palefrenier] });
+    actions.fenetreChoisir('interlude', 'activite', ACTIVITE, h.id);
     const animal = () => reglageDuChoixDeFenetre(getState(), 'interlude', 'animal', h.id).valeurs;
-    expect(animal()).toContainEqual(expect.objectContaining({ valeur: chien.uid, refus: expect.objectContaining({ motif: 'nonTentable', quoi: { skill: { id: 'dressage', spec: 'chien' } } }) }));
-    pratiquer(getState, h.id, 'dressage', cibles);
+    expect(animal()).toContainEqual(expect.objectContaining({ valeur: chien.uid, refus: expect.objectContaining({ motif: 'nonTentable', quoi: dressage('molosse') }) }));
+    pratiquer(getState, h.id, ACTIVITE, cibles);
     expect(getState().pendingActivity).toBeNull();
 
     const etranger = { ...chien, uid: 'etranger', ownerId: 'autre' };
@@ -113,14 +211,14 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
     const mort = { ...chien, uid: 'mort', destroyed: true };
     const inne: Extract<Possession, { nature: 'bete' }> = {
       ...chien, uid: 'inne',
-      ref: { custom: { type: 'statblock', label: 'Chien', char: {}, specialisationDeDressage: 'chien', traits: [{ id: 'dresse-garde' }] } },
+      ref: { custom: { type: 'statblock', label: 'Chien', char: {}, specialisationDeDressage: 'molosse', traits: [{ id: COMMUNE }] } },
     };
     setState({ party: [h], possessions: [chien, etranger, ailleurs, mort, inne] });
     expect(animal()?.map((a) => a.valeur)).toEqual([chien.uid, inne.uid]);
     actions.fenetreChoisir('interlude', 'animal', inne.uid, h.id);
     expect(reglageDuChoixDeFenetre(getState(), 'interlude', 'discipline', h.id).valeurs?.map((d) => d.valeur))
       .not.toContain(cibles.disciplineId);
-    pratiquer(getState, h.id, 'dressage', cibles);
+    pratiquer(getState, h.id, ACTIVITE, cibles);
     setState({ possessions: [chien, etranger, ailleurs, mort, inne].map((p) => ({ ...p, destroyed: true })) });
     actions.jetLancer('activite');
     actions.jetImposerLeResultat('activite', 1);
@@ -131,18 +229,14 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
 
   /** LDB 85 l.106, l.110 ; CRB 115 l.338, l.354 */
   it('fige le 2d10 de Dompté et applique le profil de Guerre aux apparitions suivantes', () => {
-    const { banc, h, chien } = unRatier('ratier', undefined);
+    const { banc, h, bete } = unMolosse();
+    const chien = bete();
     const { getState, actions } = banc;
-    const pose = () => {
-      const bete = getState().possessions.find((p) => p.uid === chien.uid);
-      if (bete?.nature !== 'bete') throw new Error('Le chien n’est plus au registre');
-      return bete;
-    };
-    const projeter = () => projeterLaBete(pose(), { x: 0, y: 0 });
+    const projeter = () => projeterLaBete(bete(), { x: 0, y: 0 });
     const base = projeter();
-    const dompte = { animalUid: chien.uid, disciplineId: 'dresse-dompte' };
+    const dompte = { animalUid: chien.uid, disciplineId: APPRIVOISE };
     const dresser = (disciplineId: string, resultat: number) => {
-      pratiquer(getState, h.id, 'dressage', { animalUid: chien.uid, disciplineId });
+      pratiquer(getState, h.id, ACTIVITE, { animalUid: chien.uid, disciplineId });
       expect(getState().pendingActivity).toMatchObject({ dressage: { disciplineId } });
       actions.jetLancer('activite');
       actions.jetImposerLeResultat('activite', resultat);
@@ -153,26 +247,26 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
 
     dresser(dompte.disciplineId, 100);
     expect(getState().pendingCascade).toBeNull();
-    expect(pose().learnedTraits).toBeUndefined();
+    expect(bete().learnedTraits).toBeUndefined();
 
     dresser(dompte.disciplineId, 1);
-    expect(pose().learnedTraits).toBeUndefined();
-    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect(bete().learnedTraits).toBeUndefined();
+    recharger(banc);
     const desAttendus = makeRNG(battleRng().graine());
     const bonus = desAttendus.int(1, 10) + desAttendus.int(1, 10);
     expect(draineEtapes(getState)).toMatchObject([{ kind: 'bonusDeDressage', de: { spec: { n: 2, sides: 10 } } }]);
     expect(battleRng().graine()).toBe(desAttendus.graine());
-    expect(pose()).toMatchObject({ learnedTraits: ['dresse-dompte'], valeursDesTraitsAppris: { 'dresse-dompte': bonus } });
+    expect(bete()).toMatchObject({ learnedTraits: [APPRIVOISE], valeursDesTraitsAppris: { [APPRIVOISE]: bonus } });
 
     const graineAvantRefus = battleRng().graine();
-    pratiquer(getState, h.id, 'dressage', dompte);
+    pratiquer(getState, h.id, ACTIVITE, dompte);
     expect(getState().pendingActivity).toBeNull();
     expect(getState().pendingCascade).toBeNull();
     expect(battleRng().graine()).toBe(graineAvantRefus);
 
-    dresser('dresse-guerre', 1);
+    dresser(GUERRE, 1);
     expect(getState().pendingCascade).toBeNull();
-    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    recharger(banc);
     const apres = projeter();
     expect(isBestial(base.traits)).toBe(true);
     expect(isBestial(apres.traits)).toBe(false);
@@ -182,119 +276,168 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
   });
 
   it('préserve la CC imprimée d’une monture qui porte déjà Guerre', () => {
-    const { chien } = unRatier('ratier', undefined);
-    const p = { ...chien, ref: { id: 'cheval-de-guerre-leger' } };
+    const p = unMaitreEtSaBete({ ref: { id: DESTRIER } }).bete();
     const natif = projeterLaBete(p, undefined);
-    const double = projeterLaBete({ ...p, learnedTraits: ['dresse-guerre'] }, undefined);
-    expect((natif.traits ?? []).filter((t) => t.id === 'dresse-guerre')).toHaveLength(1);
-    expect((double.traits ?? []).filter((t) => t.id === 'dresse-guerre')).toHaveLength(1);
+    const double = projeterLaBete({ ...p, learnedTraits: [GUERRE] }, undefined);
+    expect((natif.traits ?? []).filter((t) => t.id === GUERRE)).toHaveLength(1);
+    expect((double.traits ?? []).filter((t) => t.id === GUERRE)).toHaveLength(1);
     expect(effectiveChar(double, 'capacite-de-combat')).toBe(effectiveChar(natif, 'capacite-de-combat'));
   });
 });
 
-type Bete = Extract<Possession, { nature: 'bete' }>;
-const EMPRISE = { skill: { id: 'emprise-sur-les-animaux' } };
-const CHAT = { skill: { id: 'dressage', spec: 'chat' } };
-const SORCIER = { talentId: 'magie-mineure', times: 1 };
-
-/** Un groupe de deux héros à l'interlude (`semaines`) ou en route, et le chat doué du premier. ADE3 68-70 */
-function unChatDoue({ talents = [], competences = [], jeune, ref = { id: 'chat-doue' }, appris, semaines, progression }: {
-  talents?: string[]; competences?: Combatant['skills']; jeune?: true; ref?: Bete['ref']; appris?: string[]; semaines?: number; progression?: Combatant['progression'];
-}) {
-  const heros = [1, 2].map((seed) => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: progression ? 'ratier-5e' : 'ratier', progression, label: `Maître ${seed}`, seed });
-    return { ...h, talents: [...h.talents, ...talents.map((talentId) => ({ talentId, times: 1 }))], skills: [...h.skills.filter((k) => k.id !== 'dressage'), ...competences] };
-  });
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: heros, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
-  banc.actions.lancerLaScene(SCENE);
-  const chat: Bete = {
-    uid: 'pos-chat', nature: 'bete', ownerId: heros[0].id, items: [], location: { kind: 'avec-son-proprietaire' },
-    ref,
-    ...(jeune ? { jeune } : {}), ...(appris ? { learnedTraits: appris } : {}),
-  };
-  banc.setState((s) => ({ possessions: [chat], ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
-  if (semaines) {
-    banc.actions.ouvrirLInterlude(semaines);
-    tirerSansEffet(banc.getState);
-  }
-  const bete = () => banc.getState().possessions.find((p): p is Bete => p.uid === chat.uid)!;
-  const passer = (jours: number) => { for (let j = 0; j < jours; j++) banc.actions.avancerLeTemps(MINUTES_PER_DAY); };
-  return { banc, h: heros[0], autre: heros[1], bete, passer };
-}
-
-const dompter = { animalUid: 'pos-chat', disciplineId: 'dresse-dompte' };
-
-/** L'Activité en cours réussie, ses dés tirés. */
-function reussir({ getState, actions }: ReturnType<typeof ouvrirLeBanc>) {
-  actions.jetLancer('activite');
-  actions.jetImposerLeResultat('activite', 1);
-  actions.jetValider('activite');
-  draineEtapes(getState);
-}
-
 describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
-
   it.each([
-    { activite: 'dressage', progression: undefined, jeune: undefined, difficulty: 'complexe' },
-    { activite: 'dressage', progression: undefined, jeune: true, difficulty: 'accessible' },
-    { activite: 'dressage-5e', progression: '5e', jeune: undefined, difficulty: 'complexe' },
-    { activite: 'dressage-5e', progression: '5e', jeune: true, difficulty: 'accessible' },
-  ] as const)('$activite, jeune $jeune : Emprise sur les animaux à la Difficulté $difficulty', ({ activite, progression, jeune, difficulty }) => {
-    const { banc, h, bete } = unChatDoue({ semaines: 3, progression, jeune });
-    pratiquer(banc.getState, h.id, activite, dompter);
+    { coeur: '4e', jeune: undefined, difficulty: 'complexe' },
+    { coeur: '4e', jeune: true, difficulty: 'accessible' },
+    { coeur: '5e', jeune: undefined, difficulty: 'complexe' },
+    { coeur: '5e', jeune: true, difficulty: 'accessible' },
+  ] as const)('cœur $coeur, jeune $jeune : Emprise sur les animaux à la Difficulté $difficulty', ({ coeur, jeune, difficulty }) => {
+    const { banc, h, bete } = unMaitreEtSaBete({ semaines: 3, coeur, jeune });
+    pratiquer(banc.getState, h.id, ACTIVITE, dompter);
     expect(banc.getState().pendingActivity).toMatchObject({ teste: EMPRISE, difficulty, dressage: dompter });
     reussir(banc);
-    expect(bete().learnedTraits).toEqual(['dresse-dompte']);
+    expect(bete().learnedTraits).toEqual([APPRIVOISE]);
     expect(isBestial([...profilDeLaBete(bete()).traits])).toBe(false);
   });
 
   it('la bête mature durcit aussi la voie de Dressage, retenue quand elle est la meilleure', () => {
-    const { banc, h } = unChatDoue({ semaines: 3, competences: [{ id: 'dressage', spec: 'chat', characteristic: 'intelligence', advances: 60 }] });
-    pratiquer(banc.getState, h.id, 'dressage', dompter);
-    expect(banc.getState().pendingActivity).toMatchObject({ teste: CHAT, difficulty: 'complexe' });
+    const { banc, h } = unMaitreEtSaBete({ semaines: 3, competences: [{ id: 'dressage', spec: 'felin', characteristic: 'intelligence', advances: 60 }] });
+    pratiquer(banc.getState, h.id, ACTIVITE, dompter);
+    expect(banc.getState().pendingActivity).toMatchObject({ teste: dressage('felin'), difficulty: 'complexe' });
   });
 
   it.each<{ cas: string; options: { jeune?: true; appris?: string[] }; difficulty: string }>([
     { cas: 'adulte sauvage', options: {}, difficulty: 'complexe' },
     { cas: 'jeune sauvage', options: { jeune: true }, difficulty: 'accessible' },
-    { cas: 'adulte domptée', options: { appris: ['dresse-dompte'] }, difficulty: 'accessible' },
+    { cas: 'adulte domptée', options: { appris: [APPRIVOISE] }, difficulty: 'accessible' },
   ])('une autre discipline garde le seul Dressage, bête $cas : $difficulty', ({ options, difficulty }) => {
-    const { banc, h } = unChatDoue({ ...options, semaines: 3, competences: [{ id: 'dressage', spec: 'chat', characteristic: 'intelligence', advances: 1 }] });
-    pratiquer(banc.getState, h.id, 'dressage', { ...dompter, disciplineId: 'dresse-garde' });
-    expect(banc.getState().pendingActivity).toMatchObject({ teste: CHAT, difficulty });
+    const { banc, h } = unMaitreEtSaBete({ ...options, semaines: 3, competences: [{ id: 'dressage', spec: 'felin', characteristic: 'intelligence', advances: 1 }] });
+    pratiquer(banc.getState, h.id, ACTIVITE, { ...dompter, disciplineId: COMMUNE });
+    expect(banc.getState().pendingActivity).toMatchObject({ teste: dressage('felin'), difficulty });
   });
 
   it('sans Spécialisation de Dressage, la bête du groupe n’apprend que Dompté', () => {
-    const { banc, h } = unChatDoue({ semaines: 3, ref: { custom: { type: 'statblock', label: 'Lynx doué', char: {}, groups: ['animal-doue'], traits: [{ id: 'bestial' }] } } });
-    banc.actions.fenetreChoisir('interlude', 'activite', 'dressage', h.id);
-    banc.actions.fenetreChoisir('interlude', 'animal', 'pos-chat', h.id);
-    expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'discipline', h.id).valeurs).toEqual([expect.objectContaining({ valeur: 'dresse-dompte', refus: null })]);
+    const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: { custom: { type: 'statblock', label: 'Lynx doué', char: {}, groups: [DOUEES], traits: [{ id: BESTIAL }] } } });
+    banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, h.id);
+    banc.actions.fenetreChoisir('interlude', 'animal', 'pos-bete', h.id);
+    expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'discipline', h.id).valeurs).toEqual([expect.objectContaining({ valeur: APPRIVOISE, refus: null })]);
   });
 
   it('Affinité avec les animaux réussit sans dé de Test, l’Activité dépensée', () => {
-    const { banc, h, bete } = unChatDoue({ semaines: 3, talents: ['affinite-avec-les-animaux'] });
+    const { banc, h, bete } = unMaitreEtSaBete({ semaines: 3, talents: [OFFICE] });
     const restantes = banc.getState().interlude!.perHero[h.id].left;
-    pratiquer(banc.getState, h.id, 'dressage', dompter);
+    pratiquer(banc.getState, h.id, ACTIVITE, dompter);
     expect(banc.getState().pendingActivity).toBeNull();
     expect(draineEtapes(banc.getState)).toMatchObject([{ kind: 'bonusDeDressage', de: { spec: { n: 2, sides: 10 } } }]);
-    expect(bete().learnedTraits).toEqual(['dresse-dompte']);
+    expect(bete().learnedTraits).toEqual([APPRIVOISE]);
     expect(banc.getState().interlude!.perHero[h.id].left).toBe(restantes - 1);
+  });
+});
+
+describe('Disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
+  /** Les disciplines que la fenêtre offre à la bête `ref`, dans leur ordre. */
+  const offertes = (ref: Bete['ref'], coeur: Coeur) => {
+    const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref, coeur, competences: dresseurDe('molosse', 'rapace', 'destrier', 'felin') });
+    banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, h.id);
+    banc.actions.fenetreChoisir('interlude', 'animal', 'pos-bete', h.id);
+    return (reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'discipline', h.id).valeurs ?? []).map((v) => { expect(v.refus).toBeNull(); return v.valeur; });
+  };
+
+  it.each(['4e', '5e'] as const)('cœur %s : chaque discipline de chasse à ses seules bêtes, dans l’ordre du livre', (coeur) => {
+    expect(offertes({ id: MOLOSSE }, coeur)).toEqual([...COMMUNES, PISTAGE, RABAT]);
+    expect(offertes({ id: RAPACE }, coeur)).toEqual([...COMMUNES, TOURNOIE]);
+    expect(offertes({ id: DESTRIER }, coeur)).toEqual(COMMUNES.filter((d) => d !== GUERRE));
+    expect(offertes({ id: FELIN }, coeur)).toEqual(COMMUNES);
+  });
+
+  it.each((['4e', '5e'] as const).flatMap((coeur) => [
+    { coeur, ref: MOLOSSE, spec: 'molosse', disciplineId: PISTAGE, difficulty: 'complexe' },
+    { coeur, ref: MOLOSSE, spec: 'molosse', disciplineId: COMMUNE, difficulty: 'accessible' },
+    { coeur, ref: RAPACE, spec: 'rapace', disciplineId: TOURNOIE, difficulty: 'difficile' },
+    { coeur, ref: RAPACE, spec: 'rapace', disciplineId: APPRIVOISE, difficulty: 'accessible' },
+  ] as const))('cœur $coeur : $disciplineId s’apprend à la Difficulté $difficulty que montre le jet', ({ coeur, ref, spec, disciplineId, difficulty }) => {
+    const { banc, h, bete } = unMaitreEtSaBete({ semaines: 3, coeur, ref: { id: ref }, competences: dresseurDe(spec) });
+    pratiquer(banc.getState, h.id, ACTIVITE, { ...dompter, disciplineId });
+    const jet = banc.getState().pendingActivity;
+    const valeur = testValue(h, dressage(spec));
+    expect(jet).toMatchObject({ roll: null, teste: dressage(spec), difficulty, target: coeur === '5e' ? valeur : valeur + modificateurDeDifficulte(difficulty, '4e') });
+    reussir(banc);
+    expect(bete().learnedTraits).toEqual([disciplineId]);
+  });
+
+  it('une bête sauvage d’un Groupe passe la plus dure des deux Difficultés', () => {
+    const doue = (specialisationDeDressage: string): Bete['ref'] => ({ custom: { type: 'statblock', label: 'Bête douée', char: {}, groups: [DOUEES], specialisationDeDressage, traits: [{ id: BESTIAL }] } });
+    const difficulte = (spec: string, disciplineId: string, jeune?: true) => {
+      const { banc, h } = unMaitreEtSaBete({ semaines: 3, ref: doue(spec), jeune, competences: dresseurDe(spec) });
+      pratiquer(banc.getState, h.id, ACTIVITE, { ...dompter, disciplineId });
+      return banc.getState().pendingActivity?.difficulty;
+    };
+    expect(difficulte('rapace', TOURNOIE)).toBe('difficile');
+    expect(difficulte('molosse', PISTAGE)).toBe('complexe');
+    expect(difficulte('rapace', COMMUNE)).toBe('complexe');
+    expect(difficulte('rapace', TOURNOIE, true)).toBe('difficile');
+  });
+
+  // DSLF 126 l.59
+  it.each([MOLOSSE, LIMIER])('%s apprend une discipline qui confère un Trait et le porte une seule fois, sur sa fiche comme au combat', (ref) => {
+    const { banc, h, bete } = unMaitreEtSaBete({ semaines: 3, ref: { id: ref }, competences: dresseurDe('molosse') });
+    pratiquer(banc.getState, h.id, ACTIVITE, { ...dompter, disciplineId: PISTAGE });
+    reussir(banc);
+    expect(bete().learnedTraits).toEqual([PISTAGE]);
+    const nombre = (traits: readonly { id: string }[] | undefined) => traits?.filter((t) => t.id === FLAIR).length;
+    expect(nombre(profilDeLaBete(bete()).traits)).toBe(1);
+    expect(nombre(projeterLaBete(bete(), undefined).traits)).toBe(1);
+  });
+
+  it('un Test raté n’apprend rien et l’Activité est dépensée', () => {
+    const { banc, h, bete } = unMaitreEtSaBete({ semaines: 3, ref: { id: RAPACE }, competences: dresseurDe('rapace') });
+    const restantes = banc.getState().interlude!.perHero[h.id].left;
+    pratiquer(banc.getState, h.id, ACTIVITE, { ...dompter, disciplineId: TOURNOIE });
+    banc.actions.jetLancer('activite');
+    banc.actions.jetImposerLeResultat('activite', 100);
+    banc.actions.jetValider('activite');
+    expect(bete().learnedTraits).toBeUndefined();
+    expect(banc.getState().interlude!.perHero[h.id].left).toBe(restantes - 1);
+  });
+
+  it('un chien acheté au maquignon se dresse à l’interlude, et sa fiche dit la discipline', () => {
+    const { banc, h } = unMaitreEtSaBete({ competences: dresseurDe('molosse'), regles: { 'marche-mode': 'sans-disponibilite' } });
+    const { getState, actions } = banc;
+    const etale: Scene = { ...SCENE, entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: MAQUIGNON as never }, settlement: 'cite' } }] };
+    banc.setState({ possessions: [], scene: etale });
+    creditBourse(getState, banc.setState, h.id, { gold: 50, silver: 0, brass: 0 });
+    actions.ouvrirLeMarchand('pnj');
+    actions.fenetreChoisir('marchand', 'ajouterAuPanier', MOLOSSE);
+    actions.fenetreChoisir('marchand', 'payer', true);
+    actions.fenetreChoisir('marchand', 'repartition', getState().merchant!.pendingDistribution![0].uid, h.id);
+    actions.fenetreValider('marchand');
+    const chien = () => getState().possessions.find((p): p is Bete => p.nature === 'bete' && p.ownerId === h.id)!;
+    expect(chien().ref).toEqual({ id: MOLOSSE });
+    actions.fenetreFermer('marchand');
+    banc.setState({ scene: SCENE });
+
+    actions.ouvrirLInterlude(3);
+    tirerSansEffet(getState);
+    pratiquer(getState, h.id, ACTIVITE, { animalUid: chien().uid, disciplineId: RABAT });
+    reussir(banc);
+    expect(chien().learnedTraits).toEqual([RABAT]);
+    expect(ficheDuPorteur(getState(), chien().uid)?.traits.map((t) => t.renvoi?.id)).toContain(RABAT);
   });
 });
 
 describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   const SEMAINE = joursParSemaine();
-  const DOMPTE = { talents: [SORCIER.talentId], appris: ['dresse-dompte'] };
+  const DOMPTE = { talents: [SORCIER.talentId], appris: [APPRIVOISE] };
 
   it('une semaine auprès de son propriétaire lanceur de Sorts lui apprend Dressé (Magie)', () => {
-    const { banc, h, bete, passer } = unChatDoue(DOMPTE);
+    const { banc, h, bete, passer } = unMaitreEtSaBete(DOMPTE);
     passer(SEMAINE - 1);
-    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE - 1 }, learnedTraits: ['dresse-dompte'] });
+    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE - 1 }, learnedTraits: [APPRIVOISE] });
     passer(1);
-    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: [APPRIVOISE, HARMONIE] });
     const apprises = () => banc.getState().journal.filter((l) => JSON.stringify(l).includes('disciplineApprise')).length;
     expect(apprises()).toBe(1);
-    banc.actions.remiserLaPossession('pos-chat');
+    banc.actions.remiserLaPossession('pos-bete');
     expect(bete().location.kind).toBe('au-lieu');
     passer(2);
     expect(bete().harmonie, 'l’harmonie acquise tient').toEqual({ avec: h.id, jours: SEMAINE });
@@ -302,52 +445,52 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   });
 
   it('une séparation remet le compte à zéro', () => {
-    const { banc, h, bete, passer } = unChatDoue(DOMPTE);
+    const { banc, h, bete, passer } = unMaitreEtSaBete(DOMPTE);
     passer(3);
-    banc.actions.remiserLaPossession('pos-chat');
+    banc.actions.remiserLaPossession('pos-bete');
     expect(bete().location.kind).toBe('au-lieu');
     passer(1);
     expect(bete().harmonie).toBeUndefined();
-    banc.actions.recupererLaPossession('pos-chat');
+    banc.actions.recupererLaPossession('pos-bete');
     passer(1);
     expect(bete().harmonie).toEqual({ avec: h.id, jours: 1 });
   });
 
   it('un autre propriétaire recommence l’harmonie, la bête garde Dressé (Magie)', () => {
-    const { banc, autre, bete, passer } = unChatDoue(DOMPTE);
+    const { banc, autre, bete, passer } = unMaitreEtSaBete(DOMPTE);
     passer(SEMAINE);
     banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, ownerId: autre.id })) }));
     passer(1);
-    expect(bete()).toMatchObject({ harmonie: { avec: autre.id, jours: 1 }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+    expect(bete()).toMatchObject({ harmonie: { avec: autre.id, jours: 1 }, learnedTraits: [APPRIVOISE, HARMONIE] });
     passer(SEMAINE - 1);
     expect(bete().harmonie).toEqual({ avec: autre.id, jours: SEMAINE });
-    expect(bete().learnedTraits).toEqual(['dresse-dompte', 'dresse-magie']);
+    expect(bete().learnedTraits).toEqual([APPRIVOISE, HARMONIE]);
   });
 
   it.each([
-    ['un propriétaire sans Talent de lanceur', { appris: ['dresse-dompte'] }],
-    ['un propriétaire qui ne lance que des Prières', { talents: ['beni'], appris: ['dresse-dompte'] }],
+    ['un propriétaire sans Talent de lanceur', { appris: [APPRIVOISE] }],
+    ['un propriétaire qui ne lance que des Prières', { talents: ['beni'], appris: [APPRIVOISE] }],
     ['une bête non domptée', { talents: [SORCIER.talentId] }],
   ])('%s ne crée aucune harmonie', (_cas, options) => {
-    const { bete, passer } = unChatDoue(options);
+    const { bete, passer } = unMaitreEtSaBete(options);
     passer(SEMAINE + 1);
     expect(bete()).not.toHaveProperty('harmonie');
-    expect(bete().learnedTraits ?? []).not.toContain('dresse-magie');
+    expect(bete().learnedTraits ?? []).not.toContain(HARMONIE);
   });
 
   it('une semaine d’interlude compte ses jours', () => {
-    const { banc, h, bete } = unChatDoue({ ...DOMPTE, semaines: 1 });
+    const { banc, h, bete } = unMaitreEtSaBete({ ...DOMPTE, semaines: 1 });
     clore(banc);
-    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+    expect(bete()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: [APPRIVOISE, HARMONIE] });
   });
 
   it.each([
-    { voie: 'Test', talents: [SORCIER.talentId], semaines: 1, jours: 0, appris: ['dresse-dompte'] },
-    { voie: 'Test', talents: [SORCIER.talentId], semaines: 2, jours: SEMAINE, appris: ['dresse-dompte', 'dresse-magie'] },
-    { voie: 'Affinité', talents: [SORCIER.talentId, 'affinite-avec-les-animaux'], semaines: 1, jours: 0, appris: ['dresse-dompte'] },
+    { voie: 'Test', talents: [SORCIER.talentId], semaines: 1, jours: 0, appris: [APPRIVOISE] },
+    { voie: 'Test', talents: [SORCIER.talentId], semaines: 2, jours: SEMAINE, appris: [APPRIVOISE, HARMONIE] },
+    { voie: 'Affinité', talents: [SORCIER.talentId, OFFICE], semaines: 1, jours: 0, appris: [APPRIVOISE] },
   ])('domptée par $voie dans un interlude de $semaines semaine(s) : la semaine du dressage ne compte pas, $jours jour(s)', ({ talents, semaines, jours, appris }) => {
-    const { banc, h, bete } = unChatDoue({ talents, semaines });
-    pratiquer(banc.getState, h.id, 'dressage', dompter);
+    const { banc, h, bete } = unMaitreEtSaBete({ talents, semaines });
+    pratiquer(banc.getState, h.id, ACTIVITE, dompter);
     if (banc.getState().pendingActivity) reussir(banc);
     else draineEtapes(banc.getState);
     clore(banc);
@@ -355,11 +498,11 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   });
 
   it('la semaine du dressage passe aussi bête séparée, puis la séparation remet le compte à zéro', () => {
-    const { banc, h, bete, passer } = unChatDoue({ talents: [SORCIER.talentId], semaines: 1 });
-    pratiquer(banc.getState, h.id, 'dressage', dompter);
+    const { banc, h, bete, passer } = unMaitreEtSaBete({ talents: [SORCIER.talentId], semaines: 1 });
+    pratiquer(banc.getState, h.id, ACTIVITE, dompter);
     reussir(banc);
     banc.setState({ interlude: null });
-    banc.actions.remiserLaPossession('pos-chat');
+    banc.actions.remiserLaPossession('pos-bete');
     expect(bete().location.kind).toBe('au-lieu');
     passer(SEMAINE);
     expect(bete().harmonie).toEqual({ avec: h.id, jours: 0 });
@@ -368,26 +511,26 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
   });
 
   it('une bête achetée domptée ne doit aucune semaine de dressage (ADE3 69 l.13)', () => {
-    const { banc, h } = unChatDoue({ talents: [SORCIER.talentId], semaines: 1 });
+    const { banc, h } = unMaitreEtSaBete({ talents: [SORCIER.talentId], semaines: 1 });
     banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney(x, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
-    banc.actions.commanderLObjet(h.id, 'chat-doue');
+    banc.actions.commanderLObjet(h.id, FELIN);
     clore(banc);
     banc.actions.ouvrirLInterlude(1);
     tirerSansEffet(banc.getState);
     const livree = () => banc.getState().possessions.find((p): p is Bete => p.nature === 'bete')!;
-    expect(livree().learnedTraits).toEqual(['dresse-dompte']);
+    expect(livree().learnedTraits).toEqual([APPRIVOISE]);
     expect(livree()).not.toHaveProperty('harmonie');
     clore(banc);
-    expect(livree()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: ['dresse-dompte', 'dresse-magie'] });
+    expect(livree()).toMatchObject({ harmonie: { avec: h.id, jours: SEMAINE }, learnedTraits: [APPRIVOISE, HARMONIE] });
   });
 
   it('une bête embarquée suit son hôte : remisé, il la sépare ; repris, elle recommence', () => {
-    const { banc, h, bete, passer } = unChatDoue(DOMPTE);
+    const { banc, h, bete, passer } = unMaitreEtSaBete(DOMPTE);
     const barque: Possession = {
       uid: 'pos-barque', nature: 'navire', vehicleId: 'barque-fluviale', naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } }, ownerId: h.id, items: [], location: { kind: 'avec-son-proprietaire' },
     };
     banc.setState((s) => ({ possessions: [...s.possessions, barque] }));
-    banc.actions.embarquer('pos-chat', barque.uid);
+    banc.actions.embarquer('pos-bete', barque.uid);
     expect(bete().location).toEqual({ kind: 'embarquee', hostUid: barque.uid });
     passer(2);
     expect(bete().harmonie).toEqual({ avec: h.id, jours: 2 });
@@ -401,15 +544,15 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
 
   it.each(['4e', '5e'] as const)('cœur %s : Dressé (Magie) annule Nerveux de l’animal doué, celui du cheval garde le bruit (LDB 85 l.110 ; CRB 115 l.350)', (coeur) => {
     const catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur });
-    const { bete } = unChatDoue({ appris: ['dresse-dompte', 'dresse-magie'] });
+    const douee: Bete = { uid: 'pos-bete', nature: 'bete', ownerId: 'maitre', items: [], location: { kind: 'avec-son-proprietaire' }, ref: { id: 'chat-doue' }, learnedTraits: ['dresse-dompte', 'dresse-magie'] };
     const brise = (p: Bete, startleCause: 'noise' | 'magic') => {
       const c = projeterLaBete(p, { x: 0, y: 0 }, catalogue);
       fireTriggers(ouvrirLeBanc({ graine: 7, catalogue }).getState, c, 'onStartled', { rng: makeRNG(1), startleCause });
       return stacks(c, COND.brise);
     };
-    const cheval: Bete = { ...bete(), ref: { id: 'cheval' } };
-    expect([brise(bete(), 'noise'), brise(bete(), 'magic')]).toEqual([0, 0]);
+    const cheval: Bete = { ...douee, ref: { id: 'cheval' } };
+    expect([brise(douee, 'noise'), brise(douee, 'magic')]).toEqual([0, 0]);
     expect([brise(cheval, 'noise'), brise(cheval, 'magic')]).toEqual([3, 0]);
-    expect(brise({ ...bete(), learnedTraits: ['dresse-dompte'] }, 'noise')).toBe(3);
+    expect(brise({ ...douee, learnedTraits: ['dresse-dompte'] }, 'noise')).toBe(3);
   });
 });

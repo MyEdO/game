@@ -312,14 +312,14 @@
     "type": "raw.manifest",
     "label": "Chiens de chasse et leurs dressages (Hounds)",
     "ticket": "#7466",
-    "bloque": "Profils et Traits au catalogue : l'apprentissage (DSLF 126 l.45), l'effet des six dressages (l.49-59) et l'aide au Test de chasse (l.61) ne se jouent pas."
+    "bloque": "L'ordre donné à la bête, ses Tests (DSLF 126 l.49-57) et l'aide au Test de chasse (l.61) ne se jouent pas."
   },
   {
     "id": "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
     "type": "raw.manifest",
     "label": "Faucons de chasse et leurs dressages (Hawks)",
     "ticket": "#7466",
-    "bloque": "Profils et Traits au catalogue : l'apprentissage (DSLF 127 l.33), l'effet des trois dressages (l.37-41) et l'aide au Test de chasse (l.43) ne se jouent pas."
+    "bloque": "L'ordre donné à la bête, ses Tests (DSLF 127 l.37-41) et l'aide au Test de chasse (l.43) ne se jouent pas."
   },
   {
     "id": "4e/chasse#braconnage-tolerance-gangs-et-peines",

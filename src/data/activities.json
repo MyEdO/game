@@ -2936,7 +2936,8 @@
         "effet": "ton animal apprend une Compétence, choisie parmi les Traits Dressé."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "dernieres-nouvelles",
@@ -3803,7 +3804,8 @@
         "effet": "une Compétence du Trait Dressé à ton animal."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Disciplines de chasse (DSLF 126 l.45, DSLF 127 l.33) : l’Activité les apprend comme les autres, une par Test réussi, aux seules bêtes des Spécialisations que nomme la discipline et à sa Difficulté d’apprentissage ; l’heure ou les trois heures de leçon et le jour de repos après un échec tiennent dans la semaine de l’Activité. À une bête adulte et encore sauvage d’un Groupe qui a sa propre voie (ADE3 70 l.5), la plus dure des deux Difficultés s’applique. Dressé (Dompté) d’abord (« should ») est un conseil : la discipline se propose en tête, sans être exigée. Les Tests que nomme chaque discipline (DSLF 126 l.49-57, DSLF 127 l.37-41) sont ceux de l’ordre donné, pas de l’apprentissage. Valeurs maison révisables."
   },
   {
     "id": "faites-moi-une-faveur-5e",
