@@ -76,6 +76,7 @@ export {
   combattreEnAuto,
   entrerEnCombat,
   jouerLeCombatDansLaPartie,
+  poserLesPreferences,
   poserLesPreferencesDuJoueur,
   reprendreLePilotage,
   ramassageDesLots,
