@@ -11,7 +11,7 @@
  * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
  * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { regionDeTest } from '../engine/lieuDeTest.testkit';
@@ -19,6 +19,7 @@ import { saisonSchema } from '../data/schemas/grammaire/valeurs';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
@@ -27,6 +28,8 @@ import { draineCascade } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { surfaceDesEtapes } from './rollSeam';
 import { etapesDuJour } from './travelFlow';
+import { epreuvesDeFaimDeLEtape } from './travelPostes';
+import { rationCount } from '../engine/provisions';
 import { auSiege } from '../hote/geste.testkit';
 import { jetSurfaced } from './sieges';
 import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
@@ -49,26 +52,35 @@ import {
 
 const VIDE = catalogueDeTest({});
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
-/** Les profils de fixture : la table du mal seule, ou au choix avec la table calme. */
-const [AU_TIRAGE, AU_CHOIX] = ['tirage-de-fixture', 'choix-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
-const [MAL, CALME, MAUX] = ['mal-de-fixture', 'calme-de-fixture', 'maux-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, VIDE));
+/** Les profils de fixture : la table du mal seule, au choix avec la table calme, la table du détour seule, ou
+ *  celle des vivres gâtés seule. */
+const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES] = ['tirage-de-fixture', 'choix-de-fixture', 'detour-de-fixture', 'vivres-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
+const [MAL, CALME, DETOUR, VIVRES, MAUX] = ['mal-de-fixture', 'calme-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'maux-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, VIDE));
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-d-etape-de-fixture', undefined, VIDE);
 const REGION = regionDeTest('region-des-etapes-au-tour');
 const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
 
+/** La feuille qui donne la maladie de fixture au héros qui porte sa branche. */
+const CONTAGION = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }] } };
+
 /** Une table d'Étape de fixture, sans catégorie : elle vaut à chaque Étape. */
-const tableDEtape = (id: string, ops: readonly unknown[]) => ({
+const tableDEtape = (id: string, ops: readonly unknown[], consequence?: object) => ({
   type: 'tables', kind: 'tiree', id, label: id, source, die: { n: 1, sides: 100 }, nature: 'rencontre',
-  enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 100, ops }],
+  enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 100, ops, ...(consequence ? { consequence } : {}) }],
 });
 
 poserLeBancDeLExpedition({
-  'profils-de-voyage.json': [AU_TIRAGE, AU_CHOIX].map((id) => ({
-    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape: id === AU_TIRAGE ? [MAL] : [MAL, CALME],
+  'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES] }).map(([id, tablesDEtape]) => ({
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape,
   })),
   'tables.json': [
     tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),
     tableDEtape(CALME, []),
+    tableDEtape(VIVRES, [{ op: 'vivresGates' }]),
+    tableDEtape(DETOUR, [], { kind: 'sequence', etapes: [
+      { kind: 'test', test: { characteristic: 'force', chacun: 'pourSoi' }, reussite: CONTAGION, echec: CONTAGION },
+      { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: 1 }] } },
+    ] }),
     { type: 'tables', kind: 'tiree', id: MAUX, label: 'Maux', source, die: { n: 1, sides: 100 }, entries: [{ id: `${MAUX}-rangee`, label: 'Maux', min: 1, max: 100, ops: [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }] }] },
   ],
   'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
@@ -125,12 +137,15 @@ const maladieDeLaBete = (s: Jeu, uid: string) => {
   return maladiesDe(p?.nature === 'bete' ? p.corps : undefined);
 };
 
+/** Les rations du sac de `h`, par uid. */
+const rationsDuSac = (h: Combatant): string[] => (h.items ?? []).filter((i) => i.trappingId === 'ration').map((i) => i.uid);
+
 /** Les Défricheurs en marche à la table `table` : avec `r1` détaché au siège présent, avec `r1` détaché d'une origine au
  *  siège 1 absent au départ puis revenu, sans détaché ; ou la compagnie du groupe, `g1` engagé. La partie rouverte par sa
  *  save n'en change rien. */
 type Porteur = 'groupe' | 'detache' | 'detache-absent-puis-revenu' | 'ia-seule';
-function enMarche(porteur: Porteur): { o: PartieAuGroupe; c: string } {
-  const o = lancerAuxEtapes();
+function enMarche(porteur: Porteur, profil = AU_TIRAGE): { o: PartieAuGroupe; c: string } {
+  const o = lancerAuxEtapes(profil);
   if (porteur === 'groupe') {
     o.partie.etat().recruterLeHeros(engage('g1'));
     o.partie.etat().ouvrirLeLieu();
@@ -192,6 +207,31 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(effectif.map((h) => maladiesDe(h).map(([id]) => id)), 'la rangée tirée joue sur chaque voyageur').toEqual(effectif.map(() => [MALADIE]));
     expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
     expect([premier, second], 'l’écran de chaque tour').toEqual(TENUE[porteur].map((tenue) => (tenue ? A_L_ECRAN : SANS_ECRAN)));
+  }, 120_000);
+
+  it.each(PORTEURS)('%s : la rangée qui ajoute une Étape allonge son trajet d’autant, et sa branche `pourSoi` touche chacun de ses voyageurs (Lustria 83 l.114-127)', (porteur) => {
+    const { o, c } = enMarche(porteur, AU_DETOUR);
+    ecranDuTour(o);
+    const { etapes, etapesOuvertes, heures, depart, arrivee } = trajetDe(o, c)!;
+    expect(etapesOuvertes, 'prémisse : une Étape ouverte').toBeGreaterThan(0);
+    expect({ etapes, heures, minutes: arrivee - depart }, 'deux Étapes d’une demi-heure, et une de plus par Étape ouverte')
+      .toEqual({ etapes: 2 + etapesOuvertes!, heures: etapes! / 2, minutes: etapes! * 30 });
+    const effectif = effectifDeLaCompagnie(o.partie.etat() as Jeu, c);
+    expect(effectif.map((h) => maladiesDe(h).map(([id]) => id)), 'la branche de chacun jouée sur lui').toEqual(effectif.map(() => [MALADIE]));
+  }, 120_000);
+
+  it.each(PORTEURS)('%s : la rangée des vivres gâtés posée, chaque Étape finit par un Test de Faim de chaque voyageur au sac vide (Lustria 83 l.119)', (porteur) => {
+    const { o, c } = enMarche(porteur, AUX_VIVRES);
+    const effectif = () => effectifDeLaCompagnie(o.partie.etat() as Jeu, c);
+    const relevees = espionnerLesEtapes(o, () => effectif().filter((h) => !rationCount(h)).map((h) => h.id));
+    ecranDuTour(o);
+    expect(trajetDe(o, c)?.vivresGates).toBe(true);
+    ecranDuTour(o);
+    expect(trajetDe(o, c), 'arrivée au second tour').toBeUndefined();
+    const affames = relevees.filter((r) => r.kind === 'etapeFinDEtape').map((r) => r.releve);
+    expect(affames.length, 'prémisse : une fin par Étape').toBe(2);
+    expect(affames.flat(), 'prémisse : des sacs vides').not.toHaveLength(0);
+    expect(relevees.filter((r) => r.kind === 'faim').map((r) => r.participants), 'chaque Étape, la dernière comprise').toEqual(affames.filter((ids) => ids.length));
   }, 120_000);
 
   it.each(PORTEURS)('%s : la surface de la chaîne suit la tenue de sa compagnie', (porteur) => {
@@ -283,6 +323,26 @@ describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)',
     expect(bilan, 'le bilan de la première Étape').toBeDefined();
     const recues = (bilan!.releve as [string, number][]).reduce((n, [, k]) => n + k, 0) - avant.reduce((n, [, k]) => n + (k as number), 0);
     expect(recues, 'les rations du fourrage de r1, données aux voyageurs').toBeGreaterThan(0);
+  }, 120_000);
+
+  it('le fourrage de l’Étape échappe aux vivres gâtés, et ceux qu’il ravitaille au Test de Faim de l’Étape ; le rationnement n’en dispense pas (Lustria 83 l.119)', () => {
+    const EMPORTEE = 'ration-du-depart';
+    const o = defricheursEnMarche(AUX_VIVRES);
+    const r = rouverte(o, JEU, (data) => avecLeHeros(data, 'r1', (h) => ({
+      ...h, items: [...(h.items ?? []), objetDeTest('ration', { uid: EMPORTEE })],
+      activeEffects: [...(h.activeEffects ?? []), { label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }],
+      travelRole: { activityId: 'approvisionnement' }, skills: [...(h.skills ?? []), { id: 'survie-en-exterieur', advances: 90 } as never],
+    })));
+    onTestFinished(() => r.partie.fermer());
+    resoudreLeTour(r);
+    const { ravitailles } = trajetDe(r, 'compagnie-1')!.stage!;
+    const effectif = effectifDeLaCompagnie(r.partie.etat() as Jeu, 'compagnie-1');
+    expect(Object.keys(ravitailles), 'prémisse : le fourrage ravitaille').not.toHaveLength(0);
+    const restantes = effectif.flatMap(rationsDuSac);
+    expect(restantes, 'la ration du départ se perd').not.toContain(EMPORTEE);
+    expect(restantes, 'celles du fourrage restent').toEqual(expect.arrayContaining(Object.values(ravitailles).flat()));
+    const testes = epreuvesDeFaimDeLEtape(() => r.partie.etat() as never, { compagnie: 'compagnie-1' as never }).flatMap((e) => (e.participants ?? []).map((p) => p.id));
+    expect(testes).toEqual(effectif.filter((h) => !ravitailles[h.id] && !rationCount(h)).map((h) => h.id));
   }, 120_000);
 
   it.each([['vide', false], ['non vide', true]] as const)('la Rencontre de l’Étape tire une fois sur la table des maux, sur chaque porteur de la compagnie, la compagnie du groupe %s', (_, garnie) => {

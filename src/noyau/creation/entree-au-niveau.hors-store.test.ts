@@ -13,7 +13,6 @@ import { prixDAchat } from '../merchantFlow';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { bourseOf } from '../../engine/bourse';
-import { t } from '../../i18n';
 import { tirerLaBourse } from './vueDeLaCreation';
 import { fromBrass, toBrass } from '../../engine/money';
 import { gagesHebdo } from '../../engine/gages';
@@ -24,7 +23,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { makeRNG } from '../../engine/dice';
-import type { RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 
 const livre = livreDe(catalogueDuBanc());
 let banc: Banc;
@@ -69,7 +68,7 @@ describe('entrée d’un héros au niveau N', () => {
     expect(draftStatus(d, 3, catalogue())).toEqual({ tier: 'argent', standing: 5 });
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros({ brouillon: d, niveau: 3 });
-    expect([banc.getState().party, banc.getState().prochainId, banc.getState().refus?.raison]).toEqual([[], avant, t('crea.tirerBourse')]);
+    expect([banc.getState().party, banc.getState().prochainId, banc.getState().refus?.raison]).toEqual([[], avant, { motif: 'creationInachevee', reste: 'bourse' }]);
     const leve = banc.getState().leverLeTirage(d, tirerLaBourse(3));
     const h = recruter(leve, 3);
     expect(leve.facesDeLaBourse).toHaveLength(5);
@@ -98,7 +97,7 @@ describe('entrée d’un héros au niveau N', () => {
     expect(banc.getState().prochainId).toBe(avant);
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g1', niveau: 1 }]);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
-    let refusDuRemplacement: RefusDuCanal | undefined;
+    let refusDuRemplacement: RaisonDuRefus | undefined;
     appliquerLIntentionDUnSiege(banc.getState, 1, 'remplacerLeHeros', ['g1', { brouillon: d, id: 'g1', niveau: 4 }], (texte) => { refusDuRemplacement = texte; });
     expect(refusDuRemplacement).toEqual(refus);
     expect(banc.getState().party.find((h) => h.id === 'g1')?.careerLevel).toBe(1);
@@ -149,7 +148,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
   it('un budget relève de la décision de groupe', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
     const avant = banc.getState().prochainId;
-    let refus: RefusDuCanal | undefined;
+    let refus: RaisonDuRefus | undefined;
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: brouillon('4e', 'chasseur'), id: 'g1', budget: budget(0) }], (texte) => { refus = texte; });
     expect(refus).toEqual(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState())));
     expect(banc.getState().party).toEqual([]);

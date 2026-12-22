@@ -94,7 +94,7 @@ describe('le cœur de règles de la partie', () => {
     const procedure5eSous4e: HerosEngage = { brouillon: brouillonSous(composerLeJeu({ regles: { 'creation-5e': true } })) };
     expect(procedure5eSous4e.brouillon.procedure).toBe('5e');
     for (const h of [pretire, brouillon4e, procedure5eSous4e]) expect(verdictDEngagement(etat, h)).not.toHaveProperty('refus');
-    expect(verdictDEngagement(etat, brouillon5e)).toEqual({ refus: t('crea.carriereHorsEspece') });
+    expect(verdictDEngagement(etat, brouillon5e)).toEqual({ refus: { motif: 'carriereHorsEspece' } });
     expect(verdictDEngagement({ ...etat, catalogue: composerLeJeu({ regles: { 'carrieres-crb': true } }) }, brouillon5e)).not.toHaveProperty('refus');
   });
 

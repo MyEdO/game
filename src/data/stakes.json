@@ -357,6 +357,23 @@
     }
   },
   {
+    "id": "maladie-epreuve-tiree",
+    "type": "stakes",
+    "label": "Accoutumance à la maladie",
+    "cascade": "nuit",
+    "template": "Every week a Character spends in Lustria, they should Test to avoid Thought Fog again, if they succeed they are not subject to it unless they spend time away from Lustria, and then return.",
+    "form": "verbatim",
+    "source": {
+      "book": "lustria",
+      "page": 187,
+      "note": "Lustria 79 l.126"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
+      "type": "regle"
+    }
+  },
+  {
     "id": "maladie-fin-de-symptome",
     "type": "stakes",
     "label": "Fin de symptôme",
@@ -1304,6 +1321,210 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 37,
       "note": "EDOC 08 l.227 (table des Rencontres dangereuses, 21-30)"
+    }
+  },
+  {
+    "id": "etape-rencontre-migration-de-lezards-tonnerre",
+    "type": "stakes",
+    "label": "Migration de lézards-tonnerre — esquiver les pas",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage s’écarte des pas du monstre. Échec : il est touché au corps, d’autant plus fort qu’il est petit.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.114"
+    }
+  },
+  {
+    "id": "etape-rencontre-pieges-des-hommes-lezards",
+    "type": "stakes",
+    "label": "Pièges des hommes-lézards — les repérer",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage voit le piège à temps. Échec : il est pris et touché à un endroit tiré au hasard, puis doit s’en dégager.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.115"
+    }
+  },
+  {
+    "id": "etape-rencontre-piege-desamorce",
+    "type": "stakes",
+    "label": "Pièges des hommes-lézards — s’en dégager",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage neutralise le piège. Échec : le piège le touche une seconde fois.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.115"
+    }
+  },
+  {
+    "id": "etape-rencontre-predateurs-a-l-affut",
+    "type": "stakes",
+    "label": "Prédateurs à l’affût — les tenir à distance",
+    "cascade": "voyage",
+    "template": "Réussi : la bête renonce. Échec : le Personnage est touché à un endroit tiré au hasard, ou perd son bien le plus précieux, au choix.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.116"
+    }
+  },
+  {
+    "id": "etape-rencontre-crues-subites",
+    "type": "stakes",
+    "label": "Crues subites — échapper au torrent",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage sort de l’eau. Échec : il perd 5 Blessures, ou son bien le plus précieux, au choix.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.117"
+    }
+  },
+  {
+    "id": "etape-rencontre-terre-avide",
+    "type": "stakes",
+    "label": "Terre avide — éviter les sables mouvants",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage contourne le piège. Échec : il s’enfonce et abandonne ses affaires jusqu’à n’en garder que 4 d’Encombrement.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.120"
+    }
+  },
+  {
+    "id": "etape-rencontre-malediction-magique",
+    "type": "stakes",
+    "label": "Malédiction magique — résister aux visions",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage garde son calme. Échec : il fuit les visions et reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.121"
+    }
+  },
+  {
+    "id": "etape-rencontre-pistes-mouvantes",
+    "type": "stakes",
+    "label": "Pistes mouvantes — retrouver un chemin",
+    "cascade": "voyage",
+    "template": "Réussi : un nouvel itinéraire est tracé. Échec : le voyage dure une Étape de plus.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.122"
+    }
+  },
+  {
+    "id": "etape-rencontre-nuage-de-spores",
+    "type": "stakes",
+    "label": "Nuage de spores — retenir son souffle",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage n’inhale rien. Échec : il perd 5 Blessures et entre en Frénésie à chaque combat de l’aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.123"
+    }
+  },
+  {
+    "id": "etape-rencontre-nuee-d-insectes",
+    "type": "stakes",
+    "label": "Nuée d’insectes — garder patience",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage supporte les mouches. Échec : il a −10 en Sociabilité jusqu’à la fin de l’aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.124"
+    }
+  },
+  {
+    "id": "etape-rencontre-mauvais-presages",
+    "type": "stakes",
+    "label": "Mauvais présages — ne pas se laisser abattre",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage chasse sa crainte. Échec : il ne dépense plus de point de Chance jusqu’à la fin de l’aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.126"
+    }
+  },
+  {
+    "id": "etape-rencontre-protections-de-desorientation",
+    "type": "stakes",
+    "label": "Protections de désorientation — garder le cap",
+    "cascade": "voyage",
+    "template": "Réussi par un seul Personnage : le groupe garde son cap. Échec de tous : le voyage dure une Étape de plus.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 205,
+      "note": "Lustria 83 l.127"
     }
   },
   {

@@ -17,7 +17,6 @@ import type { Jeu } from './etat';
 import { conversationRepond } from './dialogue';
 import { withActingSeat } from './netOwnership';
 import type { Dialogue } from './monde/scene';
-import { t } from '../i18n';
 
 const catalogue = catalogueDeTest({});
 let banc: Banc;
@@ -90,7 +89,7 @@ describe('conversationRepond — une surface qui tient la main suspend la conver
     temoin({ document: { genre: 'auteur', title: 'Lettre', text: '…', remise: 1 } });
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'oui');
     expect(banc.getState().dialogue?.nodeId).toBe('n1');
-    expect(banc.getState().refus?.raison).toBe(t('barre.mainTenue'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'mainTenue' });
   });
 
   it('file de journal ou commande d’interlude en souffrance : aucune surface, elle répond', () => {

@@ -89,7 +89,7 @@ describe('offresDExploration — les offres de toute entité À PORTÉE, sans su
     ) };
     banc.setState({ scene: { ...sc, seatAssignments } });
     const prises = offresDExploration(banc.getState())[0].offres;
-    expect(prises.map((o) => [o.id, o.gate])).toEqual([['sasseoir', { ok: false, reason: t('seating.occupied') }]]);
+    expect(prises.map((o) => [o.id, o.gate])).toEqual([['sasseoir', { ok: false, reason: { motif: 'sansPlaceLibre' } }]]);
   });
 
   it('l’invité qui conduit le monde reçoit le refus d’une place qu’il ne peut pas rejoindre', () => {
@@ -107,7 +107,7 @@ describe('offresDExploration — les offres de toute entité À PORTÉE, sans su
     });
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [table.pos, table.id], refus)).toBe('appliquee');
-    expect(refus.mock.calls).toEqual([[t('seating.mustReachApproach')]]);
+    expect(refus.mock.calls).toEqual([[{ motif: 'placeHorsDeLAbord' }]]);
     expect(banc.getState().journal).toEqual([]);
   });
 });

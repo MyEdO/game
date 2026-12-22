@@ -4,7 +4,7 @@ import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   brouillonDeLaPartie, buildHero, careersForSpecies, carriereSousLEdition, domainesEnVue, equiperDuPlan, especesOffertes, fabriqueLocale, lieuDuGroupe,
   makeRNG, rangeesDuTirageDEspece, refusDeRenvoyer, remettreEtPorter, withCareer, withSpecies,
-  type Catalogue, type Combatant, type DotationResolue, type FabriqueDId, type Id, type Partie, type RNG, refusDit,
+  type Catalogue, type Combatant, type DotationResolue, type FabriqueDId, type Id, type Partie, type RNG, humanizeRefus,
 } from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from './cote';
 
@@ -68,7 +68,7 @@ function candidat(partie: Pick<Partie, 'leverLeBrouillon'>, cat: Catalogue, grai
   const { espece, carrieres } = tirer(origines, rng);
   const { id: carriere, complement = [] } = tirer(carrieres, rng);
   const d = partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
-  if ('refus' in d) throw new Error(`${carriere} en Lustrie : ${refusDit(d.refus, cat)}`);
+  if ('refus' in d) throw new Error(`${carriere} en Lustrie : ${humanizeRefus(d.refus, cat)}`);
   // Valeurs d'adaptation : la targe du Soldat, l'arbalète de départ du Chasseur de primes (#4947)
   // et quatre rations pour l'expédition, en plus de la dotation de création et des pièces manquantes du plan.
   const ids = fabriqueLocale('apercu-colon');
@@ -105,8 +105,8 @@ export function recrues(o: PartieDeLHote) {
   // une seule recrue peut prendre la relève au comptoir même sans relais en fonction.
   const secours = s.party.every((h) => h.dead);
   const indisponible = !relais ? 'Bâtissez un relais pour recruter.' : relais.vacant ? 'Le relais est vacant.'
-    : relais.refus;
-  const refus = (secours ? null : indisponible) ?? (sortant ? refusDit(refusDeRenvoyer(s, sortant.id), s.catalogue) : null);
+    : humanizeRefus(relais.refus, s.catalogue);
+  const refus = (secours ? null : indisponible) ?? (sortant ? humanizeRefus(refusDeRenvoyer(s, sortant.id), s.catalogue) : null);
   return POSTES.map((poste) => ({
     id: 'recruter/' + poste, titre: 'Recruter · ' + METIERS[poste], refus,
     jouer: () => {

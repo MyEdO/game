@@ -52,12 +52,10 @@ export {
   probabiliteDeReussite,
   testSkillLabel,
   tirerLaBourse,
-  voiesDuTestDeScene,
   formatMoney,
   fromBrass,
   prixDAchat,
   humanizeRefus,
-  refusDit,
   refusDuMontant,
   refLabel,
   toBrass,
@@ -67,6 +65,7 @@ export {
   PA_PER_CO,
   type Money,
   type Prix,
+  voiesDuTestDeFlux,
 } from '../../../../src/noyau';
 export { deElide, t } from '../../../../src/i18n';
 export * from './heros';
@@ -79,6 +78,7 @@ export {
   combattreEnAuto,
   entrerEnCombat,
   jouerLeCombatDansLaPartie,
+  poserLesPreferences,
   poserLesPreferencesDuJoueur,
   reprendreLePilotage,
   ramassageDesLots,

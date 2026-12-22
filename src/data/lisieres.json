@@ -1535,5 +1535,86 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ruines-de-ville",
+    "type": "lisieres",
+    "label": "Abords d’une ville en ruine",
+    "bords": [
+      "nord",
+      "ouest",
+      "sud",
+      "est"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 1,
+        "densite": 0.12,
+        "decors": [
+          {
+            "decor": {
+              "id": "gravats"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "ossements"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "densite": 0.2,
+        "decors": [
+          {
+            "decor": {
+              "id": "gravats"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "arbre-mort"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "colonne-brisee"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "arche-ruine"
+            },
+            "poids": 1
+          },
+          {
+            "decor": {
+              "id": "souche"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
   }
 ]

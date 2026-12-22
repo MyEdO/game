@@ -40,7 +40,7 @@ import {
   rendreLesVerbes,
   replier,
 } from './vue';
-import { etatDeLaBarre, gestesDExploration, porteurEnVue, type Livre, refusDit } from '../../src/noyau/index';
+import { etatDeLaBarre, gestesDExploration, porteurEnVue, type Livre, humanizeRefus } from '../../src/noyau/index';
 import { t } from '../../src/i18n';
 
 /** Le disque que le lanceur prête, par NOM de partie : lire son fichier (`null` s'il n'existe pas), l'écrire, y ajouter ;
@@ -183,7 +183,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
       case 'offres': {
         if (etat.mode === 'exploration') return rendu(rendreLesGestes(gestesDExploration(etat), depuis));
         const barre = etatDeLaBarre(etat);
-        if (barre.forme !== 'ouverte') return rendu([`aucune offre : ${refusDit(barre.raison, etat.catalogue)}`]);
+        if (barre.forme !== 'ouverte') return rendu([t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, etat.catalogue), pistes: '' })]);
         return rendu(rendreLesOffres(etat, offresDeLaBarre(etat, PISTES_DU_TEXTE), { id, toutes: e.toutes ?? false, depuis }));
       }
     }
@@ -227,7 +227,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     const etat = r.partie.etat();
     const p = projection(r);
     const total = e.gestes.length;
-    const refusNeuf = etat.refus && etat.refus !== refusAvant ? ` · refus : ${refusDit(etat.refus.raison, etat.catalogue)}` : '';
+    const refusNeuf = etat.refus && etat.refus !== refusAvant ? ` · refus : ${humanizeRefus(etat.refus.raison, etat.catalogue)}` : '';
     const issue = appliques.length
       ? [`${appliques.length === total ? '' : `${appliques.length}/${total} `}appliqué${appliques.length > 1 ? 's' : ''} : ${appliques.join(' · ')}${jetons ? ` · ${jetons} jeton${jetons > 1 ? 's' : ''} repris` : ''}${leves.length ? ` · levé : ${leves.join(', ')}` : ''}${refusNeuf}`]
       : [];

@@ -163,9 +163,9 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
     for (const autre of [{ ...doc, version: 'autre-format' }, { kind: 'wfrp4-hero', v: 8, hero: doc.hero, wealth: doc.wealth }]) {
       const res = rosterImport(JSON.stringify(autre), cat);
       expect(res.entry).toBeUndefined();
-      expect(res.error).toContain('autre format');
+      expect(res.error).toEqual({ motif: 'personnageDAutreFormat' });
     }
-    expect(rosterImport(JSON.stringify(entry('h2')), cat).error).toBe('Fichier de personnage invalide.');
+    expect(rosterImport(JSON.stringify(entry('h2')), cat).error).toEqual({ motif: 'personnageIllisible' });
   });
 
   it('héros qui porte un État hors du registre : importé sans cet État, retrait rendu (#1463 LD.1)', () => {
@@ -187,7 +187,7 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
     ]) {
       const res = rosterImport(brut, cat);
       expect(res.entry, brut).toBeUndefined();
-      expect(res.error, brut).toBeTruthy();
+      expect(res.error, brut).toEqual({ motif: 'personnageIllisible' });
     }
   });
 });

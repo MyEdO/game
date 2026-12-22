@@ -145,6 +145,7 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > .impression.
   .atelier .grille-des-caracteristiques { font-size: 13px; }
 }
 @media (max-width: 560px) {
+  .atelier table.possessions :is(th, td) { padding-inline: 2px; overflow-wrap: anywhere; }
   .atelier .grilles { flex-direction: column; gap: 6px; }
   .atelier .grilles > table + table th:first-child { display: table-cell; }
 }

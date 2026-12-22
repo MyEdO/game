@@ -133,7 +133,8 @@ export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
   'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'creancierChange',
-  'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee',
+  'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee', 'marquer', 'demarquer',
+  'adherer', 'quotaAcquitte',
 ] as const satisfies readonly GameOp['op'][];
 export type OpDeLEntreprise = Extract<GameOp, { op: (typeof OPS_DE_L_ENTREPRISE)[number] }>;
 export const estOpDeLEntreprise = (o: GameOp): o is OpDeLEntreprise => (OPS_DE_L_ENTREPRISE as readonly string[]).includes(o.op);
@@ -147,10 +148,10 @@ const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'p
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
-/** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes,
+/** Les ops du TRAJET terrestre en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes, les vivres gâtés,
  *  l'Activité de voyage supplémentaire, l'embuscade de la route, le jour de retard et la monture en fuite, retrouvée ou
- *  perdue. EDOC 08 l.27, l.195, l.227, l.230, l.233 ; LDB 51 l.215 */
-const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'jourDeRetard', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
+ *  perdue. EDOC 08 l.27, l.195, l.227, l.230, l.233 ; LDB 51 l.215 ; Lustria 83 l.119 */
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'jourDeRetard', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET terrestre en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
@@ -258,6 +259,7 @@ interface ChampsDOp {
   rollTable: `tirage${number}`;
   rollThreshold: 'jet';
   intoxicate: 'ivresse';
+  wounds: 'localisation';
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -347,6 +349,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     ...(typeof o.count === 'object' && 'dice' in o.count ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre'), posee: true as const }] : []),
   ],
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
+  // LDB 13 l.137-145
+  wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),
   // LDB 09 l.475 ; CRB 028 l.212
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
     const cat = catalogueDu(ctx);
@@ -399,6 +403,7 @@ export function demandesDeDesDuMonde(ops: readonly GameOp[]): DemandeDe[] {
  * un appelant de DÉCIDER de son chemin (différable ou non) avant d'avoir de quoi annoncer.
  */
 export function opDemandeUnDe(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (op.op === 'wounds') return op.localisationAuHasard !== undefined;
   return op.op === 'rollTable' ? tableAvecIssue(op, cat) !== undefined : op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE;
 }
 

@@ -3,7 +3,7 @@
  * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
-import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait, type RefusDuCanal } from '../engine/journal';
+import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -15,6 +15,10 @@ import {
   choisirApparenceDObjet,
   contexteDeNaissanceDObjet,
   itemFromTrappingById,
+  itemFromTrappingRef,
+  type TrappingResolver,
+  retirerLesUnites,
+  ficheDObjetPorte,
   porteurALEquipementEffectif,
   recomputeLoadout,
   loadoutCreate,
@@ -33,6 +37,7 @@ import {
   objetTenu,
   unitesDeLObjet,
 } from '../engine/items';
+import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
@@ -114,6 +119,7 @@ import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { idDObjet } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
 import { rangDAjout, rangsDuGroupe, seatOwns, siegeDuHeros } from './sieges';
@@ -541,7 +547,7 @@ export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeD
 type ResolutionDAchat = {
   heros: Combatant; cout: number; acquis: FaitDAcquis; corruption?: number;
   mutation?: { carriere: string; niveau: number; risque: MutationDEntreeDeNiveau };
-} | { refus: RefusDuCanal };
+} | { refus: RaisonDuRefus };
 
 /** La remise de PX d'un achat, appliquée au seul sort (ACE 12 l.55). */
 type OptionsDAchat = { discountXp?: number };
@@ -572,7 +578,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
  *  se refuse, son Test n'étant pas simulé. LDB 19 l.70 */
 export function simulerAchatsDeProgression(
   s: EtatDAvancement, heros: Combatant, gestes: readonly GesteDAchatDeProgression[],
-): { heros: Combatant; couts: number[]; refus: RefusDuCanal | null } {
+): { heros: Combatant; couts: number[]; refus: RaisonDuRefus | null } {
   const cat = catalogueDu(s);
   let courant = heros;
   const couts: number[] = [];
@@ -594,7 +600,7 @@ export function simulerAchatsDeProgression(
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let acquis: FaitDAcquis | null = null;
-  let refus: RefusDuCanal | null = null;
+  let refus: RaisonDuRefus | null = null;
   let corruption = 0;
   let mutation: Extract<ResolutionDAchat, { heros: Combatant }>['mutation'];
   if (!depenserPx(get, set, geste.args[0], (heros) => {
@@ -804,11 +810,11 @@ function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue
 
 /** Refus d'acheter un composant pour `spellId` : la raison affichée, ou `null`. Verdict UNIQUE du geste
  *  `acheterLaComposante` et de la fiche. LDB 46 l.107-113 */
-export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const refus = refusDuSortDuComposant(hero, spellId, cat);
   if (refus) return refus;
   const sp = entreeDe('spells', spellId, cat)!;
-  return refusDeBourse(hero, coutDuComposant(sp, cat), 'pf.componentTooExpensive', { spell: sp.label });
+  return refusDeBourse(hero, coutDuComposant(sp, cat), (_, cout) => ({ motif: 'composantTropCher', sort: { id: sp.id }, cout }));
 }
 
 /** Refus de lier le composant `uid` du héros au Sort `spellId`, ou `null`. Verdict UNIQUE du geste
@@ -834,6 +840,41 @@ export function designerLeComposant(get: Get, set: Set, uid: string, spellId: st
   });
   const it = hero.items!.find((i) => i.uid === uid)!;
   get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: { quoi: 'composant', objet: objetTenu(it), sort: { id: spellId } } }));
+}
+
+/** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.548 */
+export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
+  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
+
+/** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
+ *  ZI 13 l.548-550 */
+export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver): RaisonDuRefus | null {
+  const objet = dataLabel(solvant.label);
+  if (!attendUnPoison(solvant, resolveTrapping)) return { motif: 'versementSansSolvant', objet };
+  const doses = dosesAVerser(hero, solvant, resolveTrapping);
+  return doses.some((d) => doseUid === undefined || d.uid === doseUid) ? null : { motif: 'versementSansDose', objet };
+}
+
+/** Le héros qui porte le solvant `uid` y verse une dose de son poison `doseUid` : le solvant devient l'antidote de ce
+ *  poison (`ItemInstance.spec`), la dose et le solvant nu partent. ZI 13 l.548 */
+export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): void {
+  if (refuseSi(get, set, refusDInventaire)) return;
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const etat = get();
+  const cat = etat.catalogue;
+  const hero = membreParId(etat, heroId)!;
+  const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
+  const solvant = hero.items!.find((i) => i.uid === uid)!;
+  if (refuseSi(get, set, () => refusDeVerser(hero, solvant, doseUid, resoudre))) return;
+  const dose = hero.items!.find((i) => i.uid === doseUid)!;
+  const spec = garanti(dose.trappingId, doseUid, 'poison du catalogue');
+  const antidote = garanti(itemFromTrappingRef({ id: garanti(idDObjet(solvant.trappingId, cat), uid, 'solvant du catalogue'), spec }, etat.forgerUnId, resoudre, contexteDeNaissanceDObjet(hero, cat), cat), uid, 'antidote');
+  mutLoadout(set, heroId, (c) => {
+    retirerLesUnites(c, { [uid]: 1, [doseUid]: 1 }, [], undefined, cat);
+    c.items!.push({ ...antidote, ...(solvant.inside !== undefined ? { inside: solvant.inside } : {}) });
+  });
+  get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'verser', objet: objetTenu(dose), dans: objetTenu(solvant) }));
 }
 
 const LONGUEUR_DE_LA_DESTINEE = 300;
@@ -1217,7 +1258,7 @@ function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie
  *  décide (`decidingSeat`) : le refus de son entrée (`entreeDuRecrute`) du héros qu'il bâtira, puis la raison qui refuse
  *  l'engagement lui-même (`verdictDEngagement`) ; `null` s'il se recrute. Verdict UNIQUE de `recruterLeHeros` et des
  *  écrans qui l'offrent. */
-export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): RefusDuCanal | null {
+export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const recrue = recrutement(s, heros, compagnie);
   return 'refus' in recrue ? recrue.refus : null;
 }
@@ -1225,7 +1266,7 @@ export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?
 /** Le recrutement de `heros` pour la compagnie `compagnie` par le siège qui décide : son entrée (`entreeDuRecrute`) et
  *  le héros engagé (`verdictDEngagement`), ou le refus de l'entrée puis celui de l'engagement. La résolution que
  *  `refusDeRecruter` et `recruterLeHeros` consomment. MyEdO/game#5251 */
-function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: RefusDuCanal } {
+function recrutement(s: EtatDeLEntree, heros: HerosEngage, compagnie: IdDeCompagnie | undefined): { entree: EntreeDuRecrute; seat: number } | { refus: RaisonDuRefus } {
   const verdict = verdictDEngagement(s, heros);
   const seat = decidingSeat(s);
   const entree = entreeDuRecrute(s, 'refus' in verdict ? undefined : verdict.id, compagnie, seat);
@@ -1548,7 +1589,7 @@ export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
 
 /** Le patch qui passe les héros engagés `ids` à la réserve de la compagnie du groupe, sans logement, leurs rangs
  *  (`net.rangs`) libérés. MyEdO/game#5251 ; MyEdO/game#5474 */
-function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
+export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
   const sortants = s.party.filter((h) => ids.includes(h.id));
   const rangs = rangsDuGroupe(s);
   for (const id of ids) delete rangs[id];
@@ -1779,6 +1820,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     remplacerLeHeros: (heroId, heros) => remplacerLeHeros(get, set, heroId, heros),
     equiperLObjet: (uid, porte) => equiperLObjet(get, set, uid, porte),
     rangerLObjet: (uid, containerUid) => rangerLObjet(get, set, uid, containerUid),
+    verserLaDose: (uid, doseUid) => verserLaDose(get, set, uid, doseUid),
     creerLaPanoplie: (heroId) => creerLaPanoplie(get, set, heroId),
     supprimerLaPanoplie: (heroId, id) => supprimerLaPanoplie(get, set, heroId, id),
     garnirLaPanoplie: (heroId, id, slot, uid) => garnirLaPanoplie(get, set, heroId, id, slot, uid),

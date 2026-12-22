@@ -29,6 +29,7 @@ import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } 
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 import type { Stockage } from '../lib/stockage';
+import { t } from '../i18n';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
@@ -266,9 +267,8 @@ describe('le roster d’un jeu, jugé sous le catalogue de ce jeu (MyEdO/game#52
       const rosterB = { stockage, jeu: JEU_B };
       expect(especesOffertes(b.partie.tirerUnBrouillon(), catB).map((e) => e.id), 'B n’offre pas l’espèce du livre de A').not.toContain(ESPECE_DU_LIVRE);
       expect(chargerLeRoster(rosterB, catB), 'B ne voit pas le roster de A').toEqual([]);
-      const refus = refusDuBrouillon(d, catB);
-      expect(refus, 'témoin : B refuse le brouillon de A').not.toBeNull();
-      expect(importerAuRoster(rosterB, catB, fichierDuHeros(rosterA, catA, entree.hero.id)!.texte)).toEqual({ refus });
+      expect(refusDuBrouillon(d, catB), 'témoin : B refuse le brouillon de A').toEqual({ motif: 'creationInachevee', reste: 'race' });
+      expect(importerAuRoster(rosterB, catB, fichierDuHeros(rosterA, catA, entree.hero.id)!.texte)).toEqual({ refus: t('refus.creationInachevee.race') });
       expect([chargerLeRoster(rosterB, catB), chargerLeRoster(rosterA, catA)]).toEqual([[], [entree]]);
     } finally {
       b.partie.fermer();

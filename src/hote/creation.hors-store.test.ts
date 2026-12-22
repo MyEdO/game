@@ -13,7 +13,6 @@ import {
   etatInitialDuJeu,
   pagesAtteignables,
   pagesDeCreation,
-  refusDeLaPage,
   type GesteDuBrouillon,
   type PageDeCreation,
 } from '../noyau/index';
@@ -366,7 +365,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const pages = pagesDeCreation(d);
     expect(titre.etapes!.map((b) => [b.id, b.libelle, b.presse])).toEqual(pages.map((p) => [p, t(`crea.page.${p}`), p === 'chars']));
     const atteignables = pagesAtteignables(d);
-    expect(titre.etapes!.map((b) => b.refus)).toEqual(pages.map((p) => (atteignables.includes(p) ? null : refusDeLaPage(d, 'chars'))));
+    expect(titre.etapes!.map((b) => b.refus)).toEqual(pages.map((p) => (atteignables.includes(p) ? null : t('refus.creationInachevee.caracteristiques'))));
   });
 
   it('le bouton qui ouvre la création ouvre le héros en création : un acquis par page jusqu’à l’ouverte, son gain', () => {

@@ -642,7 +642,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     jouerLaSequence();
     banc.reprendreTout();
     const depuis = { ...qui('h').pos! };
-    expect(fenetreDAttaque(g())?.annulation, 'la fenêtre ferme l’Annuler avec le texte du geste').toBe('La Charge est engagée : la cible a répondu, le Test de Corps à corps est dû.');
+    expect(fenetreDAttaque(g())?.annulation, 'la fenêtre ferme l’Annuler avec la raison du geste').toEqual({ motif: 'chargeEngagee' });
     g().jetAnnuler('attaque');
     expect([frappeOuverte()?.annulable, qui('h').pos, qui('h').chargedThisTurn], 'la cible a répondu : Annuler est refusé, la Charge reste').toEqual([false, depuis, true]);
   });

@@ -47,8 +47,7 @@ import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAlea
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
-import { t } from '../../i18n';
-import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
@@ -96,7 +95,7 @@ export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire } | { f
 
 /** Ce qui refuse la fiche `f` sous `cat` : une créature inconnue, ou son parcours refusé au porteur du profil de la
  *  créature (`refusDuParcours`) ; `null` si elle est admise. MyEdO/game#5958 */
-export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RefusDuCanal | null {
+export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefus | null {
   const creature = entreeDe('creatures', f.ref, cat);
   if (!creature) return { motif: 'ficheInconnue', id: f.ref };
   return (f.parcours && refusDuParcours(f.parcours, porteurDuProfil(creature, cat), cat)) ?? null;
@@ -111,14 +110,14 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RefusDuCanal
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`, dé manquant au niveau où il entre, `ilManqueUnDe`). MyEdO/game#5303 ;
  *  MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: RefusDuCanal } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
   return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
 }
 
 /** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
-function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: RefusDuCanal } {
+function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: RaisonDuRefus } {
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id) } : { refus: { motif: 'pretireInconnu', id: String(h.pretire) } };
@@ -141,7 +140,7 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
-  if (ilManqueUnDe(h.brouillon, niveauDeLEngagement(h, cat), cat)) return { refus: t('crea.tirerBourse') };
+  if (ilManqueUnDe(h.brouillon, niveauDeLEngagement(h, cat), cat)) return { refus: { motif: 'creationInachevee', reste: 'bourse' } };
   return { id: h.id };
 }
 
@@ -250,7 +249,7 @@ export interface PretireOffert {
   espece: string | null;
   carriere: string;
   recrutement: Intention;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** Chaque pré-tiré de la donnée (`pregens`, dans son ordre) tel que le groupe de `s` le recrute. */
@@ -274,7 +273,7 @@ export interface HerosDuRosterOffert {
   espece: string | null;
   carriere: string | null;
   recrutement: Intention;
-  refus: RefusDuCanal | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** Chaque entrée de `roster`, dans son ordre, telle que le groupe de `s` la recrute : son brouillon engagé sous l'id
@@ -366,7 +365,7 @@ export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree & Pick<Jeu, 'scene'
 /** Le refus d'engager `d` par l'entrée `entree` pour le siège qui décide : le refus de l'entrée
  *  (`refusDeLEntreeDeLEngagement`), puis son édition (`refusDeLEdition`), puis la première étape invalide
  *  (`refusDuBrouillon`). `null` s'il s'engage. #6168 */
-export function refusDEngagement(s: Parameters<typeof refusDeLEntreeDeLEngagement>[0] & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RefusDuCanal | null {
+export function refusDEngagement(s: Parameters<typeof refusDeLEntreeDeLEngagement>[0] & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDeLEntreeDeLEngagement(s, entree) ?? refusDeLEdition(d.procedure, cat) ?? refusDuBrouillon(d, cat);
 }

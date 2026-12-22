@@ -11,7 +11,7 @@ import { CATALOGUE_DES_SPECS as CAT, SANS as COMPETENCE } from '../../specs.test
 const parse = (schema: Parameters<typeof parserSousCatalogue>[0], valeur: unknown) => parserSousCatalogue(schema, valeur, CAT);
 const feuille = (on: string) => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'heal', amount: 1 }] } });
 const test = (chacun: boolean, echec: object = feuille('groupe')) => ({
-  kind: 'test', test: { skill: { id: COMPETENCE }, difficulty: 'intermediaire', ...(chacun ? { chacun: true } : {}) },
+  kind: 'test', test: { skill: { id: COMPETENCE }, difficulty: 'intermediaire', ...(chacun ? { chacun: 'tous' } : {}) },
   reussite: { kind: 'sequence', etapes: [] }, echec,
 });
 /** La conséquence d'une rangée de Rencontre (`tables.json`, `nature: rencontre`) : un Flow de `REGIMES_DE_SCENE`. */

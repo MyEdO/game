@@ -8,6 +8,8 @@
 .halte-de-nuit .etape-de-nuit .ruban { max-width:90%; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
 .halte-de-nuit .choix-de-nuit { min-height:0; overflow-y:auto; }
 .halte-de-nuit .choix-de-nuit > :not(:empty) { margin-bottom:9px; }
+/* la note de la nuit reste au pied des couchages, qui défilent dessous */
+.halte-de-nuit .choix-de-nuit > [data-id="repos/note"] { position:sticky; bottom:0; z-index:1; margin-bottom:0; background:var(--chene-nuit); }
 .halte-de-nuit .passer-la-nuit [data-zone="fenetre.gestes"] { display:grid; gap:6px; margin-top:auto; }
 .halte-de-nuit .passer-la-nuit .plaque,.halte-de-nuit .etape-de-nuit .plaque { height:auto; max-width:100%; }
 .halte-de-nuit .passer-la-nuit .plaque > div,.halte-de-nuit .etape-de-nuit .plaque > div { min-height:32px; white-space:normal; padding-block:6px; }
@@ -28,8 +30,8 @@
 .halte-de-nuit .carte-du-soir [data-element="liste"] { display:flex; align-items:center; gap:4px; }
 .halte-de-nuit .rang-heros .carte-du-soir { flex-flow:row wrap; align-content:flex-start; gap:1px 4px; overflow:auto; }
 .halte-de-nuit .carte-du-soir > * { flex:1 0 100%; min-width:0; }
-/* la pitance se règle sous la carte, avant les états */
-.halte-de-nuit .carte-du-soir > .etiquette { flex:1 1 auto; order:1; display:block; min-height:0; height:auto; max-width:100%; padding:0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; line-height:15px; letter-spacing:0; }
+/* sous la pitance, ce qui l'attend et ses États */
+.halte-de-nuit .carte-du-soir .puces-en-ligne .etiquette { height:15px; padding:0 5px; font-size:10px; line-height:13px; letter-spacing:0; }
 .halte-de-nuit .carte-du-soir .carte { width:100%; height:auto; min-height:0; }
 .halte-de-nuit .carte-du-soir .carte > div { gap:8px; padding:2px 6px; }
 .halte-de-nuit .carte-du-soir .carte .portrait { width:44px; height:55px; }
@@ -38,13 +40,16 @@
 .halte-de-nuit .carte-du-soir .defile .plaque > div { padding:2px 6px; font-size:13px; }
 .halte-de-nuit .carte-du-soir [aria-pressed=true]:not(.carte) { outline:1px solid var(--or-eclat); outline-offset:-2px; color:var(--or-eclat); }
 .halte-de-nuit .carte-du-soir [data-element="liste"] > .rub { font-size:11px; line-height:13px; }
+/* dès trois pitances, ses valeurs la nomment et prennent sa place */
+.halte-de-nuit .carte-du-soir [data-element="liste"]:has(.plaque:nth-child(3)) > .rub { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 /* une carte serrée : son nom, sa jauge sans libellé, puis sa pitance sur une ligne, que ses valeurs nomment */
 .halte-de-nuit .rang-heros.serre .carte-du-soir { overflow:hidden auto; }
 .halte-de-nuit .socle-compagnie .rang-heros.serre .carte .portrait { width:40px; height:50px; }
 .halte-de-nuit .socle-compagnie .rang-heros.serre .carte.a-corps .n { font-size:13px; line-height:13px; }
 .halte-de-nuit .rang-heros.serre .carte .c { display:none; }
 .halte-de-nuit .rang-heros.serre .carte-du-soir > [data-element] > .rub { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.halte-de-nuit .rang-heros.serre .carte-du-soir .defile .plaque > div { min-height:0; padding:0 4px; font-size:12px; line-height:13px; }
+.halte-de-nuit .rang-heros.serre .carte-du-soir .defile { gap:2px; }
+.halte-de-nuit .rang-heros.serre .carte-du-soir .defile .plaque > div { min-height:0; padding:0 3px; font-size:12px; line-height:13px; }
 .halte-de-nuit .socle-compagnie .rang-heros.serre .carte > div { padding:1px 4px; }
 .halte-de-nuit .socle-compagnie .rang-heros.serre .carte .etiquette { line-height:12px; }
 @media (max-width:899px) {

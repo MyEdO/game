@@ -2184,7 +2184,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
   const territoire: Consequence = {
     kind: 'choix', invite: 'Traverser la lande',
     oui: {
-      kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: true },
+      kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: true }] } },
     },

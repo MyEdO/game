@@ -140,7 +140,7 @@ import {
   entreesDesFiches,
   paquetDisqueDuJeu,
   type Livre,
-  humanizeRefus, refusDit,
+  humanizeRefus,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -533,7 +533,7 @@ export interface VueDuPont {
    * la projection commune aux hôtes (`projeter`, `src/hote/projection.ts`), sans borne : Godot reçoit chaque liste
    * entière. Ses champs sont des données, jamais du texte mis en forme. Elle porte notamment `fenetre`
    * (`fenetreDuJeu` : la clé de la fenêtre qui tient la main, son propriétaire, ses gestes, `fermes` (chaque geste que
-   * son flux de jet ferme maintenant, par sa clé, avec sa raison en mots du joueur, `fermeturesDeLaFenetre`), l'id de
+   * son flux de jet ferme maintenant, par sa clé, avec sa raison typée, `fermeturesDeLaFenetre`), l'id de
    * la rangée que ses gestes désignent), `jets` (`jetsEnVue`), et `combat`, avec `barre` (`etatDeLaBarre` :
    * `{ forme, raison }`), `offres` (`offresDeLActif`), `cibles` (`validTargets`), `apercu` (`battle.preview` :
    * `{ genre, cible, case, cout }`) et `voisins` (les combattants en vue, chacun avec ses États `{ id, valeur }`) ; hors
@@ -2074,7 +2074,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const enCours: OuvertureDuSalon = { enCours: 'heberger' };
         poserLOuverture(enCours);
         void leSalon.heberger(
-          o.partie.etat, (action, args, siege) => refusDit(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
+          o.partie.etat, (action, args, siege) => humanizeRefus(o.partie.envoyer({ type: action, args, siege } as Intention).refus ?? null, o.partie.etat().catalogue) ?? undefined, geste.nom,
           aviserA(o),
         ).then((issue) => {
           if (ouverture === enCours) poserLOuverture(issue === null ? null : { echec: issue });

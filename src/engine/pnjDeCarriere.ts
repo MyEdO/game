@@ -41,7 +41,7 @@ import { statusIncome } from './activities';
 import { actorStatus } from './social';
 import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
 import { toBrass } from './money';
-import { t } from '../i18n';
+import type { FauteDeDonnee } from './fauteDeDonnee';
 
 /** Le parcours d'un PNJ de carrière, tel que l'auteur l'écrit (`SceneEntity`). */
 export interface ParcoursDeCarriere {
@@ -126,27 +126,27 @@ function choixCompletes(dotations: Parameters<typeof emplacementsDeDotation>[0],
 /** Le refus du parcours `p` du porteur `porteur`, `undefined` s'il est admis : une carrière à un Niveau
  *  qu'elle n'a pas, un Talent qu'aucun Niveau atteint n'offre, une Compétence sans emplacement à choix libre qui la
  *  couvre, un choix de dotation hors des emplacements de la carrière actuelle ou de leurs valeurs. */
-export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, cat: Catalogue = catalogueDuProcessus()): FauteDeDonnee | undefined {
   const ids = Object.keys(p.carrieres);
-  if (!ids.length) return t('parcours.refus.vide');
+  if (!ids.length) return { motif: 'parcoursVide' };
   for (const [id, niveau] of Object.entries(p.carrieres)) {
-    if (!levelsForCareer(id, cat).some((l) => l.level === niveau)) return t('refus.niveauHorsCarriere', { carriere: id, niveau });
+    if (!levelsForCareer(id, cat).some((l) => l.level === niveau)) return { motif: 'parcoursNiveauInconnu', carriere: id, niveau };
   }
   const absente = Object.keys(p.talentsDeCarriere ?? {}).find((id) => !ids.includes(id));
-  if (absente) return t('parcours.refus.talentsHorsParcours', { carriere: absente });
+  if (absente) return { motif: 'parcoursTalentsHorsParcours', carriere: absente };
   const [refuse] = talentsDuParcours(p, cat).refuses;
-  if (refuse) return t('parcours.refus.talent', { ref: refKey(refuse.ref.id, refuse.ref.spec), carriere: refuse.carriere });
+  if (refuse) return { motif: 'parcoursTalentNonOffert', ref: refKey(refuse.ref.id, refuse.ref.spec), carriere: refuse.carriere };
   for (const [id, refs] of Object.entries(p.competencesDeCarriere ?? {})) {
-    if (!ids.includes(id)) return t('parcours.refus.competencesHorsParcours', { carriere: id });
+    if (!ids.includes(id)) return { motif: 'parcoursCompetencesHorsParcours', carriere: id };
     const [r] = designationsDeCarriere(id, p.carrieres[id], refs, cat).refusees;
-    if (r) return t('parcours.refus.competence', { competence: refKey(r.id, r.spec), carriere: id });
+    if (r) return { motif: 'parcoursCompetenceSansEmplacement', competence: refKey(r.id, r.spec), carriere: id };
   }
   const actuelle = carriereActuelle(p)!;
   const emplacements = new Map(emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).map((e) => [e.adresse as string, e]));
   for (const [adresse, v] of Object.entries(p.dotationsDeCarriere ?? {})) {
     const e = emplacements.get(adresse);
-    if (!e) return t('parcours.refus.emplacement', { adresse, carriere: actuelle.id, niveau: actuelle.niveau });
-    if (!valeursDeLEmplacement(e, porteur, cat).includes(v)) return t('parcours.refus.valeur', { valeur: v, adresse });
+    if (!e) return { motif: 'parcoursDotationSansEmplacement', adresse, carriere: actuelle.id, niveau: actuelle.niveau };
+    if (!valeursDeLEmplacement(e, porteur, cat).includes(v)) return { motif: 'parcoursDotationHorsValeurs', valeur: v, adresse };
   }
   return undefined;
 }

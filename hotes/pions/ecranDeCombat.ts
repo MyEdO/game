@@ -98,6 +98,23 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: bool
   sourcesDesFigurines.set(el, dessin);
 }
 
+/** Où un lanceur tient sa ligne, dans le repère de son pied : ses mains, devant lui. */
+const MAINS_DU_LANCEUR: Point = [0, -46];
+/** Ce dont fléchit une corde tendue, en part de sa longueur. */
+const FLECHE_DE_LA_CORDE = 0.06;
+
+/** La corde tendue du grappin `c`, de son anneau (`teteDeLaFigurine`) aux mains de son lanceur, à `[dx, dy]` de son pied
+ *  dans son repère : dessinée derrière sa figure (`.corde`), retirée quand personne ne la tient. MyEdO/game#7418 */
+function poserLaCorde(el: HTMLElement, c: CombattantProjete, lanceur: Point | null): void {
+  el.querySelector(':scope > svg.corde')?.remove();
+  if (!lanceur) return;
+  const [ax, ay] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+  const [bx, by] = [lanceur[0] + MAINS_DU_LANCEUR[0], lanceur[1] + MAINS_DU_LANCEUR[1]];
+  const milieu = [(ax + bx) / 2, (ay + by) / 2 + Math.hypot(bx - ax, by - ay) * FLECHE_DE_LA_CORDE];
+  const d = [`M${ax},${ay}`, `Q${milieu}`, `${bx},${by}`].join(' ');
+  el.insertAdjacentHTML('afterbegin', `<svg class="corde" viewBox="${-PIED_DU_PION[0]} ${-PIED_DU_PION[1]} 100 150" aria-hidden="true"><path class="cerne" d="${d}"/><path d="${d}"/><path class="toron" d="${d}"/></svg>`);
+}
+
 /** Le sol posé `sol` (`Plateau.svg`) devenu le dessin `svg` d'un plateau redessiné, sans reposer ce qui n'a pas changé :
  *  ses attributs repris, puis les enfants de ses définitions et ceux de son corps réconciliés (`reconcilier`). Le
  *  navigateur ne recalcule et ne repeint que les nœuds changés, quand le terrain que le groupe connaît change d'un pas à
@@ -159,7 +176,7 @@ const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
- *  montre lui-même (`TerrainEnVue.parLeMonde`), avec son nom en bulle, sa jauge de Blessures et sa marque
+ *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus) ; rend le plateau posé. */
 export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
   let plateau = dessines.get(conteneur);
@@ -193,6 +210,9 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     el.style.top = `${place.haut}px`;
     el.style.zIndex = String(place.rang);
     el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
+    const tenue = pions.find((l) => l.id === c.lanceur);
+    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2]);
+    poserLaCorde(el, c, mains ? [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle] : null);
     el.classList.toggle('gisant', gisant(c));
     el.classList.toggle('couche', seCouche(c, pas.marques[c.id]));
     el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));

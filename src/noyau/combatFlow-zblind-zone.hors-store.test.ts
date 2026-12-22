@@ -22,7 +22,6 @@ import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { initialNet } from './etat';
-import { t } from '../i18n';
 import { testScene } from '../scenes/test-fixture';
 import { drFixe } from '../engine/tests.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
@@ -91,7 +90,7 @@ describe('Placement de zone — z-blindness (#798)', () => {
     });
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 21, y: 15 }], refus)).toBe('appliquee');
-    expect(refus.mock.calls).toEqual([[t('cf.zoneHorsDePortee', { spell: PROJECTILE_DE_ZONE.label, range: 5 })]]);
+    expect(refus.mock.calls).toEqual([[{ motif: 'zoneHorsDePortee', sort: { id: PROJECTILE_DE_ZONE.id }, portee: 5 }]]);
     expect(banc.getState().journal).toEqual([]);
     expect(banc.getState().pendingCast?.zone?.placing).toBe(true);
   });

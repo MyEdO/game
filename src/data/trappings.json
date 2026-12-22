@@ -8612,7 +8612,19 @@
         "etapes": []
       }
     },
-    "reutilisable": true
+    "reutilisable": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.9 ; CRB 091 l.35"
+        }
+      }
+    ]
   },
   {
     "id": "necessaire-d-ecriture",
@@ -13582,6 +13594,7 @@
                             "id": "resistance"
                           },
                           "difficulty": "intermediaire",
+                          "menace": "poison",
                           "label": "Schlafenkraut"
                         },
                         "reussite": {
@@ -16460,11 +16473,7 @@
       }
     ],
     "desc": "Les bâtons pointus et les cailloux peuvent être utilisés comme munitions par un archer ou un tireur à la fronde à court de munitions spéciales. Un Personnage qui se trouve dans un lieu approprié peut se procurer un caillou adapté à une fronde en réussissant un Test étendu de **Survie en extérieur Facile (+40)** ou un Test étendu de **Perception Intermédiaire (+0)** qui nécessite un total de 5 DR.\n\nUn Personnage qui se trouve dans un lieu boisé peut se procurer un bâton pointu droit en réussissant un Test étendu de **Survie en extérieur Intermédiaire (+0)** qui nécessite un total de 10 DR. Cependant, méfiance, car comme elles n'ont pas été taillées par un fabricant de flèches professionnel, les flèches improvisées ont tendance à provoquer des Maladresses.",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "aux-armes",
       "page": 98
@@ -16630,11 +16639,7 @@
       }
     ],
     "desc": "Les bâtons pointus et les cailloux peuvent être utilisés comme munitions par un archer ou un tireur à la fronde à court de munitions spéciales. Un Personnage qui se trouve dans un lieu approprié peut se procurer un caillou adapté à une fronde en réussissant un Test étendu de **Survie en extérieur Facile (+40)** ou un Test étendu de **Perception Intermédiaire (+0)** qui nécessite un total de 5 DR.",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "aux-armes",
       "page": 98
@@ -19164,10 +19169,86 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 106
+      "page": 106,
+      "note": "ZI 13 l.548-550"
     },
     "desc": "Mélange d'alcool conservé une nuit dans un estomac de chèvre. Inutile en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance précise. L'antidote n'est efficace que contre exactement le même poison issu de la même préparation.",
-    "qualities": []
+    "qualities": [],
+    "specsSource": "poisons",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "origine": {
+              "id": "$arg"
+            }
+          }
+        ]
+      }
+    },
+    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 183,
+            "note": "CRB 040 l.5",
+            "quote": "correctly identifies the poison and the antidote required"
+          }
+        ],
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "guerison"
+            },
+            "difficulty": "complexe",
+            "ou": [
+              {
+                "skill": {
+                  "id": "metier",
+                  "spec": "empoisonneur"
+                },
+                "difficulty": "accessible"
+              }
+            ],
+            "label": "Solvant à bézoard",
+            "noSupport": false
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "origine": {
+                    "id": "$arg"
+                  },
+                  "sauf": [
+                    {
+                      "id": "extenue"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue à la prise de l’antidote, que son échec gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+      }
+    ]
   },
   {
     "id": "acide-de-troll",
@@ -19585,11 +19666,7 @@
       "id": "plate"
     },
     "availability": "rare",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 112
@@ -19832,11 +19909,7 @@
       "id": "deux-mains"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 115
@@ -19881,11 +19954,7 @@
       "id": "base"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -19927,11 +19996,7 @@
     },
     "shield": true,
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -19977,11 +20042,7 @@
       "id": "vetements-et-accessoires"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -19999,11 +20060,7 @@
       "id": "vetements-et-accessoires"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 116
@@ -20021,11 +20078,7 @@
       "id": "possessions-diverses"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117
@@ -20043,11 +20096,7 @@
       "id": "possessions-diverses"
     },
     "availability": "exotique",
-    "price": {
-      "gold": 0,
-      "silver": 0,
-      "brass": 0
-    },
+    "price": null,
     "source": {
       "book": "zoo-imperial",
       "page": 117

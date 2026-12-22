@@ -7,18 +7,95 @@
  * qu'après.
  */
 import {
-  apercuDuHeros, caracteristiquesTirees, careerCharKeys, careerSkillEntries, carrieresOffertes, careerTalentOptions, gainDeCarriere, gainDuProchainJet, charRollPairs, jetLu, gainDesCaracteristiques, choixDesYeux,
-  gainDeLaMethode, coastalSwapAvailable, draftChars, pointsARepartir, draftLevel, draftSpecies, draftPorteur, draftStatus, draftWealth, newDraft, pettySpellQuota, probeHero, repartition,
-  dotationsDuNiveauSuivantOffertes, dotationsParSource, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
+  apercuDuHeros,
+  caracteristiquesTirees,
+  careerCharKeys,
+  careerSkillEntries,
+  carrieresOffertes,
+  careerTalentOptions,
+  gainDeCarriere,
+  gainDuProchainJet,
+  charRollPairs,
+  jetLu,
+  gainDesCaracteristiques,
+  choixDesYeux,
+  gainDeLaMethode,
+  coastalSwapAvailable,
+  draftChars,
+  pointsARepartir,
+  draftLevel,
+  draftSpecies,
+  draftPorteur,
+  draftStatus,
+  draftWealth,
+  newDraft,
+  pettySpellQuota,
+  probeHero,
+  repartition,
+  dotationsDuNiveauSuivantOffertes,
+  dotationsParSource,
+  especesOffertes,
+  gainDEspece,
+  languesDEspece,
+  ohFickleFate,
+  pasDuCompteur,
+  plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
-  caracteristiquesARelancer, nomATirer, physiqueATirer,
-  ilManqueUnDe, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
-  speciesTalentChoiceEntries, speciesTalentFixedEntries, tiragesDeTalentAFaire, speciesTalentRandomDrawn, specialisationsLibres, avecLaSpecialisation, starXp, stepIds, varianteDuJet, astrologieTiree,
-  valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
-  withClasse, withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
-  withGrantedTalentSpec, withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
-  utilisationsOctroyees, withEntrepriseDeDepart, withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante, speciesTalentsAcquis,
-  type Compteur, type CreatorDraft, type SkillsSub, type StepId,
+  caracteristiquesARelancer,
+  nomATirer,
+  physiqueATirer,
+  ilManqueUnDe,
+  speciesSkillPick,
+  speciesSkillRefs,
+  speciesSkillTier,
+  speciesTalentChoiceEntries,
+  speciesTalentFixedEntries,
+  tiragesDeTalentAFaire,
+  speciesTalentRandomDrawn,
+  specialisationsLibres,
+  avecLaSpecialisation,
+  starXp,
+  stepIds,
+  varianteDuJet,
+  astrologieTiree,
+  valeurDuCompteur,
+  bornesDuCompteur,
+  validateStep,
+  withAssignment,
+  withCareer,
+  withCareerSkillSpec,
+  withCareerTalent,
+  withCharMode,
+  withClasse,
+  withCoastalSwap,
+  withCompteur,
+  withCouleurDesYeux,
+  withEvenCareerSkillAdvances,
+  withIgnoreRestrictions,
+  withPettySpellToggled,
+  withGrantedTalentSpec,
+  withRandomTalentSpec,
+  withSexe,
+  withSpecies,
+  withSpeciesSkillDefaults,
+  withSpeciesSkillSpec,
+  withSpeciesSkillTier,
+  withSpeciesTalentChoice,
+  utilisationsOctroyees,
+  withEntrepriseDeDepart,
+  withStar,
+  withTrappingChoice,
+  xpTotal,
+  quotasDEspece,
+  varianteATirer,
+  variantesOffertes,
+  withVariante,
+  speciesTalentsAcquis,
+  type Compteur,
+  type CreatorDraft,
+  type SkillsSub,
+  type StepId,
+  refusDuSousEcran,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
@@ -92,7 +169,7 @@ import { type CibleDuCompendium } from '../codex/registry';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
-import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { traitLisible } from '../../engine/traits/dispatch';
 import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
@@ -199,11 +276,11 @@ export const pagesDeCreation = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>
 const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills.') ? (p.slice('skills.'.length) as SkillsSub) : null);
 
 /** Le refus de quitter la page `p` vers la suivante : son étape invalide (`validateStep`), son sous-écran non soldé
- *  (`skillsSubMessage`) ; `null` sinon. */
-export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
+ *  (`refusDuSousEcran`) ; `null` sinon. */
+export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const sous = sousEcran(p);
   if (sous === null) return validateStep(d, p as StepId, cat);
-  return skillsSubDone(d, sous, cat) ? null : skillsSubMessage(d, sous, cat);
+  return refusDuSousEcran(d, sous, cat);
 }
 
 /** Une entité nommée : son id, son nom résolu. */

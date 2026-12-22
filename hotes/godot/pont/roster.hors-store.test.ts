@@ -118,7 +118,7 @@ describe('le roster par le pont', () => {
     const { appel, entrees, roster, catalogue } = tableAuRoster('Alda');
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     const refuse = suiteDe(appel('roster', { roster: { importe: '{"kind":"autre"}' } }));
-    expect(refuse.vue.zones['groupe.avis'].map((l) => [l.texte, l.ton])).toEqual([[t('picker.import.error'), 'alerte']]);
+    expect(refuse.vue.zones['groupe.avis'].map((l) => [l.texte, l.ton])).toEqual([['Fichier de personnage invalide.', 'alerte']]);
     expect(chargerLeRoster(roster, catalogue).map((e) => e.hero.id)).toEqual([entrees[0].hero.id]);
     expect(suiteDe(appel('roster', { roster: { importe: rosterExport(entrees[0]) } })).vue.zones['groupe.avis']).toEqual([]);
     expect(erreurDe(appel('roster', { roster: { importe: 3 } })).categorie, 'un texte, ou null').toBe('validation');

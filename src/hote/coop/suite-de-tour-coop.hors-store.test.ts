@@ -25,8 +25,8 @@ import { testScene } from '../../scenes/test-fixture';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { nomDe } from '../../engine/nom';
-import type { RefusDuCanal } from '../../engine/journal';
-import { refusDit } from '../../noyau/codex/refus';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { humanizeRefus } from '../../noyau/codex/refus';
 
 afterEach(resetCadence);
 
@@ -79,9 +79,9 @@ function relierLeBanc(banc: Pick<Banc, 'getState'>) {
       intentions.push(action);
       if (!hoteOuvert) return;
       const geste = withActingSeat(siege, () => gesteDuVerbe(banc.getState(), { type: action, args }, SANS_PISTE));
-      let refus: RefusDuCanal | undefined;
+      let refus: RaisonDuRefus | undefined;
       appliquerLIntentionDUnSiege(banc.getState, siege, geste.type, geste.args, (raison) => { refus = raison; });
-      return refus && refusDit(refus);
+      return refus && humanizeRefus(refus);
     },
     getSnapshot: () => instantaneDeLaCoop(banc.getState()),
   });
@@ -335,9 +335,9 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
       build: 'test',
       applyIntent: (action, args, siege) => {
         sieges.push(siege);
-        let refus: RefusDuCanal | undefined;
+        let refus: RaisonDuRefus | undefined;
         appliquerLIntentionDUnSiege(get, siege, action, args, (raison) => { refus = raison; });
-        return refus && refusDit(refus);
+        return refus && humanizeRefus(refus);
       },
       getSnapshot: () => instantaneDeLaCoop(get()),
     });
@@ -377,7 +377,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
     };
 
     const course = { x: 4, y: 10 };
-    const refusCourse = t('cs.refusCourseNonArmee');
+    const refusCourse = t('refus.courseNonArmee');
     auteur.cliquer(course, undefined, { confirm: true });
     verifier([refusCourse], []);
     auteur.cliquer(course, undefined, { confirm: true });
@@ -393,7 +393,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
     expect(auteur.etat().battle?.combatants[0].psychState).toBeUndefined();
     h.psychState = [{ type: PSY.frenesie }];
     auteur.cliquer(loin.pos!, loin.id, { confirm: true });
-    const refusAttaque = t('cs.frenzyMustAttack', { name: nomDe(h), foe: nomDe(proche) });
+    const refusAttaque = t('refus.frenzyMustAttack', { qui: nomDe(h), cible: nomDe(proche) });
     const pourLAuteur = [refusCourse, refusCourse, refusAttaque];
     verifier(pourLAuteur, []);
     expect(get().pendingAttack).toBeNull();
@@ -409,7 +409,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
 
     banc.setState({ net: { ...get().net, ownership: { [h.id]: 0 } } });
     get().cliquerLaCase(loin.pos!, loin.id, { confirm: true });
-    expect(get().refus?.raison).toBe(refusAttaque);
+    expect(get().refus?.raison).toEqual({ motif: 'frenzyMustAttack', qui: nomDe(h), cible: nomDe(proche) });
     host.broadcastSnapshot();
     expect([auteur.recus, tiers.recus]).toEqual([pourLAuteur, [refusPossession]]);
     expect([auteur.etat().refus, tiers.etat().refus]).toEqual([null, null]);
