@@ -203,6 +203,7 @@ import {
   type Ton,
   type Touche,
   TOUCHES_RAPIDES,
+  type ZoneDuKit,
   attenteDuChoix,
 } from './elements';
 import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } from './compendium';
@@ -316,16 +317,20 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    * main ou pendant une conversation.
    */
   'exploration.gestes': Bouton[];
+  /** la scène où le groupe se tient, son nom ; ce qu'on y vit en ligne `sous`. */
+  'exploration.lieu'?: ZoneDuKit<Entite[]>;
+  /** le héros qui parle pour le groupe, à une conversation : son portrait, son nom, ce qu'il y porte. */
+  'dialogue.heros'?: ZoneDuKit<Entite[]>;
   /**
    * la conversation en cours, `Projection.conversation`, quand aucune fenêtre ne la suspend : le nom de son
-   * interlocuteur.
+   * interlocuteur, son portrait et ce qu'il est à sa `page`.
    */
   'dialogue.orateur': Ligne[];
   /** la réplique du nœud. */
   'dialogue.replique': Ligne[];
   /**
    * chaque réponse visible en bouton qui la choisit : son Test annoncé, son libellé puis son coût, refusée avec sa
-   * raison.
+   * raison ; à sa `page`, son libellé nu, les puces `test` et `prix`.
    */
   'dialogue.reponses': Bouton[];
   /**

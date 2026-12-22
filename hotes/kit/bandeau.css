@@ -9,6 +9,7 @@
 .case-du-heros .pv{font-size:10.5px;color:#e6dabd;white-space:nowrap}
 .case-du-heros .jauge{margin-top:5px}
 .case-du-heros :is(.suite,.puces-en-ligne){margin-top:5px}
+.case-du-heros .qui>.etiquette{margin-top:9px}
 .case-du-heros .suite{display:flex;gap:4px;min-width:0;overflow:hidden}
 .case-du-heros .suite>*{flex:none}
 .case-du-heros .puces-en-ligne .etiquette{padding:0 7px;letter-spacing:.3px}

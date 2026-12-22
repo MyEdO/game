@@ -10,7 +10,7 @@
 #jet .place>.carte{width:100%;height:100%}
 #jet .place>.carte .c{-webkit-line-clamp:4}
 /* une plaque est un bloc ; seule dans sa place, elle en prend la largeur */
-#jet .plaque{display:block}
+#jet .plaque:not([hidden]){display:block}
 #jet .place>.plaque{width:100%}
 #jet #suites>.defile{position:absolute;inset:0}
 .camp{position:relative;display:flex;gap:14px;align-items:flex-start}
