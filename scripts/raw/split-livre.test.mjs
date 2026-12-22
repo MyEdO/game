@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { livreExtraitDe } from './_lib.mjs'
 import { livresForges } from './lib/livreForge.testkit.mjs'
@@ -40,4 +41,16 @@ test('un dossier qui porte un chapitre : le découpage réel refuse, nomme recou
 test('`--dry`, ou un dossier sans chapitre, ne se refuse pas à ce titre', () => {
   assert.doesNotMatch(decouper({ '01 - Garde.md': 'Un garde.\n' }, '--dry').issue.stderr, REFUS)
   assert.doesNotMatch(decouper({ '00 - Index.md': '# Index\n' }).issue.stderr, REFUS)
+})
+
+test('un livre hors registre dont le `dir` n’est pas ASCII se refuse, plutôt que de s’écrire sous un autre nom', () => {
+  const description = { id: 'hors-registre', titre: 'Forgé', pdf: 'absent', marker: 'marker', decoupe: 'liste.json', dir: 'forgé' }
+  const { racine, effacer } = livresForges({ '.': { 'livre.json': JSON.stringify(description) } })
+  try {
+    const issue = spawnSync(process.execPath, [fileURLToPath(SCRIPT), join(racine, 'livre.json')], { cwd: fileURLToPath(new URL('../..', import.meta.url)), encoding: 'utf8', timeout: 60_000 })
+    assert.equal(issue.status, 1)
+    assert.match(issue.stderr, /DOSSIER NON ASCII/)
+  } finally {
+    effacer()
+  }
 })

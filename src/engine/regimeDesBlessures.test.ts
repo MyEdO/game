@@ -102,7 +102,7 @@ const guerison = (coeur: Coeur, base: Moment, variante: Moment) => {
 const testsDeLaNuit = (cat: ReturnType<typeof guerison>) => {
   const dormeur = { ...blesseDeTest(1, { id: 'h', kind: 'heros' }), nightmares: true };
   const kinds: string[] = [];
-  nuitDuDormeur(dormeur, (spec) => { kinds.push(spec.kind); }, cat);
+  nuitDuDormeur(dormeur, (spec) => { kinds.push(spec.kind); }, { jour: 0 }, cat);
   return { kinds, blessures: dormeur.wounds.current };
 };
 

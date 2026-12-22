@@ -56,6 +56,7 @@
 .registre-des-regles.verrou .regle .c>*{opacity:.42;filter:grayscale(1)}
 /* les avis des règles, posés sur le bord du registre */
 .avis-des-regles{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;line-height:17px;text-align:center;color:var(--creme-2)}
+.avis-des-regles>.defile{margin-bottom:-3px;padding-bottom:3px}
 /* sur un écran étroit, dans le flux de la scène : les signets en rangs, les deux pages du registre l'une sous l'autre */
 @media (max-width: 899px) {
   [data-piece="colonne-gestion"].preferences>.fond{overflow:visible}

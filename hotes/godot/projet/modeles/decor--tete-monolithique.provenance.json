@@ -1,0 +1,13 @@
+{
+  "model": "decor--tete-monolithique.glb",
+  "model_sha256": "570b571a6ffd3a8d804218c03ec782f780e275c8091236147323ab77789df535",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

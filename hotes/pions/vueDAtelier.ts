@@ -24,9 +24,8 @@ export type OngletDAtelier =
   | { onglet: 'base'; profil: BaseDuPersonnage; recapitulatif: (FicheDuCatalogue | undefined)[];
       aides?: DonneesDuCatalogue<'aides'>; gabarits?: DonneesDuCatalogue<'gabarits'> }
   | { onglet: 'identite'; identite: Identite }
-  | { onglet: 'caracteristiques'; grille?: DonneesDuCatalogue<'grille'>; variation?: Parameters<typeof variation>;
-      espece?: DonneesDuCatalogue<'competencesDEspece'> } & ({ statbloc: Statbloc } | { competences: DonneesDuCatalogue<'competences'> })
-  | { onglet: 'talents'; espece?: DonneesDuCatalogue<'talentsDEspece'>; carriere?: DonneesDuCatalogue<'talentsDeCarriere'>;
+  | { onglet: 'caracteristiques'; grille?: DonneesDuCatalogue<'grille'>; variation?: Parameters<typeof variation> } & ({ statbloc: Statbloc } | { competences: DonneesDuCatalogue<'competences'> })
+  | { onglet: 'talents'; carriere?: DonneesDuCatalogue<'talentsDeCarriere'>;
       mutations: DonneesDuCatalogue<'liste'> } & ({ statbloc: { talents: Statbloc; traits: Statbloc } }
       | { talents: DonneesDuCatalogue<'talents'>; traits?: DonneesDuCatalogue<'traits'> })
   | { onglet: 'equipement'; possessions: DonneesDuCatalogue<'possessions'>; bourse: DonneesDuCatalogue<'bourse'> }
@@ -69,12 +68,11 @@ function blocsDeLOnglet(v: OngletDAtelier): string {
     });
     case 'caracteristiques': return [
       grilleDAtelier(v.grille), v.variation && variation(...v.variation),
-      v.espece && catalogue.competencesDEspece(...v.espece),
       'statbloc' in v ? entreesDuStatbloc(v.statbloc) : competencesDAtelier(v.competences),
     ].join('');
     case 'talents': return [
       'statbloc' in v ? entreesDuStatbloc(v.statbloc.talents) : catalogue.talents(...v.talents),
-      v.espece && catalogue.talentsDEspece(...v.espece), v.carriere && catalogue.talentsDeCarriere(...v.carriere),
+      v.carriere && catalogue.talentsDeCarriere(...v.carriere),
       'statbloc' in v ? entreesDuStatbloc(v.statbloc.traits) : v.traits && catalogue.traits(...v.traits),
       catalogue.liste(...v.mutations),
     ].join('');

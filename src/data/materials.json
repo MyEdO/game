@@ -678,6 +678,17 @@
     "face": "#565a61"
   },
   {
+    "id": "pieux",
+    "type": "materials",
+    "label": "Pieux",
+    "domain": "relief",
+    "built": true,
+    "face": "#5c4529",
+    "foot": "#35281a",
+    "slopeTop": "#8a6a40",
+    "shadeDark": 0.66
+  },
+  {
     "id": "aethyrique",
     "type": "materials",
     "label": "Aethyrique",

@@ -16,7 +16,6 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
-import { texteDe } from './journal.testkit';
 import { faitsDe, type Applique } from './faits';
 import { nomDe } from './nom';
 import { campOf } from './relations';
@@ -232,7 +231,7 @@ describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC
     syncDerivedConditions(c, cat);
     const log = applyOps(c, onFail(), { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
     expect(symptomIds(c), 'sans Fièvre, la chaîne ne descend pas jusqu’à Toxine').not.toContain('toxine');
-    expect(log.map((e) => texteDe(e)), 'rien à journaliser non plus').toEqual([]);
+    expect(log, 'rien à journaliser non plus').toEqual([]);
   });
 
   it('maladie non portée → `absent` (même verdict, même silence)', () => {

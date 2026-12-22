@@ -575,8 +575,8 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
 function ecrituresDeLaCloture(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const narratif = presser(presser(narratifMisEnPlace(), 'document/scene'), 'document/narratif');
-  const cloture = jouerLInspecteur(narratif, out, ['valeur/cloture/ajouter']);
-  const when = 'valeur/cloture/when/';
+  const cloture = ajouter(narratif, 'clotures', out);
+  const when = 'valeur/when/';
   const condition = gesteDuChoix(cloture, `${when}kind`, (v) => estObjet(v) && v.kind === 'etat');
   jouerLInspecteur(jouer(cloture, condition), out, [`${when}etat`, `${when}value`]);
   return out;
@@ -785,7 +785,7 @@ function glisse(s: SessionDEdition, suite: SessionDEdition, champ: Segment[], ou
 /** Les écritures du décor de la carte du monde de la session `s`, au-dessous des lieux et des routes du projet de test :
  *  une pose posée à l'outil Motif, au second motif de ses options, qui crée le décor ; une zone semée fermée sur son
  *  premier sommet à l'outil Étendue, à un motif semé de ses options, sa densité jouée avant que son motif change ; un tracé fini sur son dernier point à l'outil Tracé ; chacun joué à son inspecteur ; puis à
- *  la sélection, la pose, un sommet de la zone et un point du tracé glissés. #5630 */
+ *  la sélection, la pose, un sommet de la zone et un point du tracé glissés ; puis le terrain nu du décor, à l'inspecteur de la carte. #5630 */
 function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   const aMotif = presser(s, 'outil/motif');
   const motifs = boutonsDe(aMotif, 'motif/');
@@ -800,7 +800,8 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   d = presser(d, 'outil/select');
   d = glisse(d, glisserDe(d, 50, 80, 55, 85), ['pos'], out);
   d = glisse(d, glisserDe(d, 40, 65, 45, 60), ['contour'], out);
-  glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  d = glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  jouerLInspecteur(presser(presser(d, 'document/scene'), 'document/carte'), out, ['valeur/decor/']);
 }
 
 /** Un décalage de météo admis, au nord. EDOC 08 l.62-66 */
@@ -836,7 +837,7 @@ function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionD
 }
 
 /** Les registres du narratif, chacun ajouté à la zone Logique et joué à son inspecteur. */
-const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions'] as const;
+const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions', 'clotures'] as const;
 
 /** Les choix d'union d'un PNJ et d'un objet du narratif, chacun joué variante par variante (`jouerLesVariantes`) après
  *  les boutons qui l'offrent : l'option d'un profil (« swap »), la forme d'une dotation de lot, la portée d'une arme et

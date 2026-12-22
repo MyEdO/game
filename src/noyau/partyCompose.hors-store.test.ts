@@ -3,7 +3,9 @@
  * point d'entrée unique de l'écran d'équipe — quota par siège, doublons, bourse, possession.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { initialNet } from './etat';
 import { richesseDuPretire } from '../data/pregens';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
@@ -75,6 +77,13 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     ]);
     expect(refusDeRecruter(banc.getState(), { pretire: 'zz-inconnu' })).toEqual({ motif: 'pretireInconnu', id: 'zz-inconnu' });
     expect(refusDeRenvoyer(banc.getState(), idDuPretire(PRETIRE_DE_TEST.id))).toBeNull();
+  });
+
+  it('pretiresOfferts : aucun pré-tiré d’une édition que le cœur de la partie refuse (#7525)', () => {
+    poserLesPretires();
+    const banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livreDe(catalogueDuBanc()), coeur: '5e' }) });
+    expect(collectionDuCatalogue('pregens', banc.getState().catalogue).map((d) => d.id)).toEqual([PRETIRE_DE_TEST.id]);
+    expect(pretiresOfferts(banc.getState())).toEqual([]);
   });
 
   it('remplacerLeHeros par un pré-tiré : aucun dé tiré, la Bourse du remplacé portée', () => {

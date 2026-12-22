@@ -15,8 +15,7 @@ import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { donneeDe, texteDe } from '../engine/journal.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { dePoseDe, donneeDe } from '../engine/journal.testkit';
 import type { FaitApplique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -275,23 +274,22 @@ describe('une seule mémoire d’escalade, qui se dissipe d’un bloc passé N h
   });
 });
 
-describe('la peau de phoque portée retient l’échec de justesse au froid. MDG 14 l.279', () => {
-  const peau = { uid: 'peau-1', trappingId: 'peau-de-phoque', name: 'Peau de phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { sealskin: true } } as never;
-  const dr0 = (cible: number): number => { expect(cible % 10, 'un échec à DR 0 existe').not.toBe(9); return cible + 1; };
-  const drMoins1 = (cible: number): number => (Math.floor(cible / 10) + 1) * 10 + 5;
+describe('la peau de phoque portée ajoute son DR, l’échec reste un échec. MDG 14 l.279 ; LDB 12 l.13, l.94', () => {
+  const peau = { uid: 'peau-1', trappingId: 'peau-de-phoque', name: 'Peau de phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } } as never;
 
-  it('échec à DR 0 : tenu par la peau, le journal le dit, aucun effet ; le héros sans peau, même jet, est frappé', () => {
+  it('le héros à la peau et le héros sans peau ratent du même dé : la rangée nomme le DR, les deux sont frappés', () => {
     banc.setState({ party: [combattantDeTest({ id: 'p', label: 'Héros p', kind: 'heros', characteristics: { endurance: 40 }, items: [peau] }), heros('n')], journal: [] });
-    froidDeScene(dr0);
-    expect(effetsDe('p', 'froid')).toEqual([]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('exp.sealskinHeld', { name: 'Héros p' }));
-    expect(effetsDe('n', 'froid')).toEqual(FROID_1);
-  });
-
-  it('échec à DR −1 : la peau ne tient pas', () => {
-    banc.setState({ party: [combattantDeTest({ id: 'p', label: 'Héros p', kind: 'heros', characteristics: { endurance: 40 }, items: [peau] })] });
-    froidDeScene(drMoins1);
+    const vues: Record<string, unknown> = {};
+    banc.setState({ pendingCascade: null });
+    applyEffects(get, banc.setState, [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]);
+    draineEtapes(get, 20, (_etape, rangee) => {
+      if (!rangee) return undefined;
+      vues[rangee.id] = rangee.modsDR;
+      return rangee.target + 1;
+    });
+    expect(vues).toEqual({ p: [{ label: 'Peau de phoque', famille: 'jet', dr: 1, ref: { category: 'trappings', id: 'peau-de-phoque' } }], n: undefined });
     expect(effetsDe('p', 'froid')).toEqual(FROID_1);
+    expect(effetsDe('n', 'froid')).toEqual(FROID_1);
   });
 });
 
@@ -424,7 +422,7 @@ describe('l’échec d’Exposition au froid se dit par son fait de privation, p
     banc.setState({ party: [h] });
     const H = { cible: h.id, camp: 'groupe' } as const;
     const E = (fait: FaitApplique) => ({ sorte: 'fait', fait, nom: nomDe(h) });
-    const de = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), de: 'd100', n: 100 }));
+    const de = dePoseDe(nomDe(h), 100);
     const entrees = capterLesEntrees(banc);
     froidDeScene(() => 100);
     const premier = entrees.splice(0);

@@ -20,13 +20,58 @@ import type { ModeDEvaluation } from './merchantFlow';
 import type { Pt } from './monde/path';
 import type { GesteDeplacant } from './aretes';
 import type {
-  IdDeCombattant, IdDeHeros, IdDeMembre, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
-  IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDAmbition, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
-  IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDAffliction, IdDeFaveur,
-  IdDActivite, IdDObjetDuCatalogue, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
-  IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeServiceDuLieu, IdDOffreDuService, IdDeRoute,
-  IdDeModeDeVoyage, IdDeRoleABord, IdDeStation, IdDePoste, IdDeTraitNaval, IdDeCompetence, IdDAttaque, IdDeManoeuvre,
-  IdDObjetRamassable, IdDePreparation, IdDeRangeeDeSite, IdDeFouille,
+  IdDeCombattant,
+  IdDeHeros,
+  IdDeMembre,
+  IdDePatient,
+  IdDeHerosPlace,
+  IdDeCompagnie,
+  IdDeProfil,
+  IdDePorteur,
+  IdDePossession,
+  IdDObjet,
+  IdDEntiteDeScene,
+  IdDuClic,
+  IdDePorte,
+  IdDIndice,
+  IdDAmbition,
+  IdDIntention,
+  IdDIntimidation,
+  IdDeLigneDeButin,
+  IdDeCargaison,
+  IdDePorteurDeCargaison,
+  IdDOffreDeCargaison,
+  IdDeDepot,
+  IdDeSort,
+  IdDePanoplie,
+  IdDeCondition,
+  IdDAffliction,
+  IdDeFaveur,
+  IdDActivite,
+  IdDApparence,
+  IdDeTalent,
+  IdDeCarriere,
+  IdDeCreneau,
+  IdDeCompetenceOuDeTalent,
+  IdDActionDEntite,
+  IdDEchoppeDuLieu,
+  IdDHebergementDuLieu,
+  IdDeServiceDuLieu,
+  IdDOffreDuService,
+  IdDeRoute,
+  IdDeModeDeVoyage,
+  IdDeRoleABord,
+  IdDeStation,
+  IdDePoste,
+  IdDeTraitNaval,
+  IdDeCompetence,
+  IdDAttaque,
+  IdDeManoeuvre,
+  IdDObjetRamassable,
+  IdDePreparation,
+  IdDeRangeeDeSite,
+  IdDeFouille,
+  IdDArticle,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -81,6 +126,9 @@ export interface VerbesDeLaBarre {
   /** Action « cumuler l'Avantage » (LDB 09 l.305-308) : Test de la Compétence `skillId` (Intuition/
    *  Savoir/Survie/Prière) via la modale de Test standard ; sur réussite +1 Avantage plafonné. Coûte l'Action. */
   gagnerLAvantage: (skillId: IdDeCompetence) => void;
+  /** L'actif, libre de tout Engagement, sort de la rencontre par une issue du plateau (`refusDeQuitterLeCombat`), sa
+   *  monture ou son cavalier avec lui. MyEdO/game#7448 */
+  quitterLeCombat: () => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
@@ -205,7 +253,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (LDB 23 l.168) ; refusé et dit sur un autre dépôt. */
   deposerALaBanque: (heroId: IdDeHeros, kind: GenreDeDepot, amountBrass: number, indice?: IndiceDePlacement) => void;
   retirerDeLaBanque: (depotId: IdDeDepot) => void;
-  commanderLObjet: (heroId: IdDeHeros, trappingId: IdDObjetDuCatalogue) => void;
+  commanderLObjet: (heroId: IdDeHeros, articleId: IdDArticle) => void;
   /** Composition d'équipe : ajoute le héros que le noyau bâtit de `heros` (`herosDeLEngagement`), avec sa Richesse de
    *  départ, dans un emplacement du siège qui décide (`decidingSeat`) / retire un héros (propriétaire seul). Engagé à
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.

@@ -814,120 +814,140 @@
     },
     "entries": [
       {
+        "id": "une-cabane-sinistre-a-l-oree",
         "min": 1,
         "max": 5,
         "label": "Une cabane sinistre à l'orée des bois.",
         "ops": []
       },
       {
+        "id": "un-abattoir-dans-les-quartiers",
         "min": 6,
         "max": 10,
         "label": "Un abattoir dans les quartiers pauvres.",
         "ops": []
       },
       {
+        "id": "un-rucher-rempli-d-abeilles",
         "min": 11,
         "max": 15,
         "label": "Un rucher rempli d'abeilles très territoriales.",
         "ops": []
       },
       {
+        "id": "un-entrepot-qui-sent",
         "min": 16,
         "max": 20,
         "label": "Un entrepôt qui sent la poudre noire.",
         "ops": []
       },
       {
+        "id": "une-tour-de-signalisation",
         "min": 21,
         "max": 25,
         "label": "Une tour de signalisation impériale.",
         "ops": []
       },
       {
+        "id": "une-auberge-relais-ayant",
         "min": 26,
         "max": 30,
         "label": "Une auberge-relais ayant un excédent de produits porcins.",
         "ops": []
       },
       {
+        "id": "une-grande-maison-de-ville",
         "min": 31,
         "max": 35,
         "label": "Une grande maison de ville dans le style du Stirland, aux rideaux inhabituellement épais.",
         "ops": []
       },
       {
+        "id": "un-camp-militaire",
         "min": 36,
         "max": 40,
         "label": "Un camp militaire.",
         "ops": []
       },
       {
+        "id": "une-etable-luxueuse-abritant",
         "min": 41,
         "max": 45,
         "label": "Une étable luxueuse abritant deux étalons agressifs.",
         "ops": []
       },
       {
+        "id": "un-parc-a-bestiaux",
         "min": 46,
         "max": 50,
         "label": "Un parc à bestiaux abritant une meute de chiens affamés.",
         "ops": []
       },
       {
+        "id": "un-egout-a-l-odeur",
         "min": 51,
         "max": 55,
         "label": "Un égout à l'odeur épouvantable.",
         "ops": []
       },
       {
+        "id": "un-bureau-rempli-de-papiers",
         "min": 56,
         "max": 60,
         "label": "Un bureau rempli de papiers et de lampes à huile.",
         "ops": []
       },
       {
+        "id": "une-clairiere-sur-une-colline",
         "min": 61,
         "max": 65,
         "label": "Une clairière sur une colline avec une grande pierre levée.",
         "ops": []
       },
       {
+        "id": "une-fosse-de-combat",
         "min": 66,
         "max": 70,
         "label": "Une fosse de combat où des combats ont actuellement lieu.",
         "ops": []
       },
       {
+        "id": "une-caverne-jonchee-d-os",
         "min": 71,
         "max": 75,
         "label": "Une caverne jonchée d'os brisés.",
         "ops": []
       },
       {
+        "id": "un-cimetiere-dont-certaines",
         "min": 76,
         "max": 80,
         "label": "Un cimetière dont certaines tombes ont été récemment remuées.",
         "ops": []
       },
       {
+        "id": "une-tour-de-sorcier",
         "min": 81,
         "max": 85,
         "label": "Une tour de sorcier dont le rez-de-chaussée est couvert d'une substance inhabituelle.",
         "ops": []
       },
       {
+        "id": "un-temple-de-verena",
         "min": 86,
         "max": 90,
         "label": "Un temple de Verena abandonné.",
         "ops": []
       },
       {
+        "id": "une-cave-utilisee-comme",
         "min": 91,
         "max": 95,
         "label": "Une cave utilisée comme lieu de rendez-vous secret.",
         "ops": []
       },
       {
+        "id": "un-quai-pourri-a-plusieurs",
         "min": 96,
         "max": 100,
         "label": "Un quai pourri à plusieurs endroits.",
@@ -950,120 +970,140 @@
     },
     "entries": [
       {
+        "id": "un-coffre-verrouille-et-incroyablement",
         "min": 1,
         "max": 5,
         "label": "Un coffre verrouillé et incroyablement lourd.",
         "ops": []
       },
       {
+        "id": "plusieurs-sacs-d-epices",
         "min": 6,
         "max": 10,
         "label": "Plusieurs sacs d'épices rares d'Ind.",
         "ops": []
       },
       {
+        "id": "un-bocal-scelle-d-arabie",
         "min": 11,
         "max": 15,
         "label": "Un bocal scellé d'Arabie.",
         "ops": []
       },
       {
+        "id": "une-plaque-en-or",
         "min": 16,
         "max": 20,
         "label": "Une plaque en or prise dans les Terres du Sud.",
         "ops": []
       },
       {
+        "id": "une-epee-brisee-en-trois",
         "min": 21,
         "max": 25,
         "label": "Une épée brisée en trois morceaux.",
         "ops": []
       },
       {
+        "id": "un-magnifique-collier-d-obsidienne",
         "min": 26,
         "max": 30,
         "label": "Un magnifique collier d'obsidienne.",
         "ops": []
       },
       {
+        "id": "un-noble-enleve",
         "min": 31,
         "max": 35,
         "label": "Un noble enlevé.",
         "ops": []
       },
       {
+        "id": "une-sacoche-de-poudre",
         "min": 36,
         "max": 40,
         "label": "Une sacoche de poudre de malepierre.",
         "ops": []
       },
       {
+        "id": "un-titre-de-propriete",
         "min": 41,
         "max": 45,
         "label": "Un titre de propriété.",
         "ops": []
       },
       {
+        "id": "un-colis-de-decoctions",
         "min": 46,
         "max": 50,
         "label": "Un colis de décoctions d'apothicaire.",
         "ops": []
       },
       {
+        "id": "un-hors-la-loi",
         "min": 51,
         "max": 55,
         "label": "Un hors-la-loi emprisonné.",
         "ops": []
       },
       {
+        "id": "le-marteau-de-guerre",
         "min": 56,
         "max": 60,
         "label": "Le marteau de guerre ornementé d'un prêtre de Sigmar.",
         "ops": []
       },
       {
+        "id": "un-tome-interdit",
         "min": 61,
         "max": 65,
         "label": "Un tome interdit.",
         "ops": []
       },
       {
+        "id": "une-arme-a-feu",
         "min": 66,
         "max": 70,
         "label": "Une arme à feu naine.",
         "ops": []
       },
       {
+        "id": "un-enfant-disparu-en-pleurs",
         "min": 71,
         "max": 75,
         "label": "Un enfant disparu en pleurs.",
         "ops": []
       },
       {
+        "id": "un-crane-apparemment-constitue",
         "min": 76,
         "max": 80,
         "label": "Un crâne apparemment constitué de cristal.",
         "ops": []
       },
       {
+        "id": "un-talisman-de-jade",
         "min": 81,
         "max": 85,
         "label": "Un talisman de jade long comme le doigt sur lequel sont inscrites des runes étranges.",
         "ops": []
       },
       {
+        "id": "une-piece-d-armure",
         "min": 86,
         "max": 90,
         "label": "Une pièce d'armure, autrefois portée par un général célèbre.",
         "ops": []
       },
       {
+        "id": "une-carte-detaillant-certains",
         "min": 91,
         "max": 95,
         "label": "Une carte détaillant certains secrets.",
         "ops": []
       },
       {
+        "id": "un-appareil-d-ingenierie",
         "min": 96,
         "max": 100,
         "label": "Un appareil d'ingénierie naine.",
@@ -1086,120 +1126,140 @@
     },
     "entries": [
       {
+        "id": "un-incorrigible-romantique",
         "min": 1,
         "max": 5,
         "label": "Un incorrigible romantique.",
         "ops": []
       },
       {
+        "id": "un-ingenieur-nain-courrouce",
         "min": 6,
         "max": 10,
         "label": "Un ingénieur nain courroucé.",
         "ops": []
       },
       {
+        "id": "un-noble-a-la-vie",
         "min": 11,
         "max": 15,
         "label": "Un noble à la vie dissolue.",
         "ops": []
       },
       {
+        "id": "un-chef-cuisinier-halfling",
         "min": 16,
         "max": 20,
         "label": "Un chef cuisinier halfling désespéré.",
         "ops": []
       },
       {
+        "id": "un-chef-de-culte",
         "min": 21,
         "max": 25,
         "label": "Un chef de culte.",
         "ops": []
       },
       {
+        "id": "une-sentinelle-experimentee",
         "min": 26,
         "max": 30,
         "label": "Une sentinelle expérimentée.",
         "ops": []
       },
       {
+        "id": "un-diplomate-elfe",
         "min": 31,
         "max": 35,
         "label": "Un diplomate elfe.",
         "ops": []
       },
       {
+        "id": "un-ratier-paranoiaque",
         "min": 36,
         "max": 40,
         "label": "Un ratier paranoïaque.",
         "ops": []
       },
       {
+        "id": "un-orphelin-plaintif",
         "min": 41,
         "max": 45,
         "label": "Un orphelin plaintif.",
         "ops": []
       },
       {
+        "id": "un-noble-en-exil",
         "min": 46,
         "max": 50,
         "label": "Un noble en exil.",
         "ops": []
       },
       {
+        "id": "un-tueur-de-trolls",
         "min": 51,
         "max": 55,
         "label": "Un Tueur de Trolls furieux.",
         "ops": []
       },
       {
+        "id": "un-pretre-important",
         "min": 56,
         "max": 60,
         "label": "Un prêtre important.",
         "ops": []
       },
       {
+        "id": "un-enqueteur-halfling",
         "min": 61,
         "max": 65,
         "label": "Un enquêteur halfling.",
         "ops": []
       },
       {
+        "id": "un-elfe-encapuchonne-et-masque",
         "min": 66,
         "max": 70,
         "label": "Un elfe encapuchonné et masqué.",
         "ops": []
       },
       {
+        "id": "un-marchand-nerveux",
         "min": 71,
         "max": 75,
         "label": "Un marchand nerveux.",
         "ops": []
       },
       {
+        "id": "un-repurgateur-agressif",
         "min": 76,
         "max": 80,
         "label": "Un répurgateur agressif.",
         "ops": []
       },
       {
+        "id": "un-criminel-intimidant",
         "min": 81,
         "max": 85,
         "label": "Un criminel intimidant.",
         "ops": []
       },
       {
+        "id": "un-humble-enqueteur",
         "min": 86,
         "max": 90,
         "label": "Un humble enquêteur.",
         "ops": []
       },
       {
+        "id": "un-general-commandant-une-armee",
         "min": 91,
         "max": 95,
         "label": "Un général commandant une armée.",
         "ops": []
       },
       {
+        "id": "un-emissaire-imperial",
         "min": 96,
         "max": 100,
         "label": "Un émissaire impérial.",
