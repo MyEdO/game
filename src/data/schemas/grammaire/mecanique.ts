@@ -456,7 +456,7 @@ function refuserLaMarqueInconnue(sortes: readonly string[], marque: string, cat:
 /** Refuse la sorte `sorte` dont un héros ne peut être membre : elle ne fixe aucun quota (`lieux-services.json`,
  *  `quotaParNiveau`). DSLF 061 l.11 */
 function refuserSansQuota(sorte: string, cat: Catalogue, ctx: z.RefinementCtx): void {
-  if (!entreeDe('lieuxServices', sorte, cat)?.quotaParNiveau) ctx.addIssue({ code: 'custom', path: ['sorte'], message: `la sorte « ${sorte} » ne fixe aucun quota.` });
+  if (!entreeDe('lieuxServices', sorte, cat)?.quotaParNiveau) ctx.addIssue({ code: 'custom', path: ['sorte', 'id'], message: `la sorte « ${sorte} » ne fixe aucun quota.` });
 }
 
 /** Les champs d'une Source de revenu neuve : son id, son nom, ses Tests de gain, sans Difficulté (celle des Revenus vaut),
