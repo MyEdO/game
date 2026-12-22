@@ -75,7 +75,7 @@ describe('Cauchemar dans le repos en résolution directe', () => {
     });
     const bilan = { jets: [] as RestRoll[], constats: [] as EntreeDuJournal[] };
 
-    const journal = restRecovery(dormeur, deFixe(90), 1, bilan, catalogue);
+    const journal = restRecovery(dormeur, deFixe(90), [false], bilan, catalogue);
 
     expect(bilan.jets).toMatchObject([{ kind: 'cauchemar', base: 25, target: 65, roll: 90, success: false }]);
     expect(dormeur.conditions.filter((e) => e.id === 'extenue')).toMatchObject([{ value: pions }]);
@@ -88,7 +88,7 @@ describe('Cauchemar dans le repos en résolution directe', () => {
     const { catalogue } = banc.getState();
     const dormeur = combattantDeTest({ kind: 'heros', characteristics: { 'force-mentale': 35 }, conditions: [{ id: 'extenue', value: 2 }] });
     const bilan = { jets: [] as RestRoll[], constats: [] as EntreeDuJournal[] };
-    const journal = restRecovery(dormeur, deFixe(90), 2, bilan, catalogue);
+    const journal = restRecovery(dormeur, deFixe(90), [false, true], bilan, catalogue);
     const dissipe = [{ sorte: 'fait', fait: { genre: 'etat', cible: dormeur.id, id: 'extenue', valeur: -2 } }];
     expect(faitsDExtenue(journal), 'au journal').toMatchObject(dissipe);
     expect(faitsDExtenue(bilan.constats), 'au bilan').toMatchObject(dissipe);

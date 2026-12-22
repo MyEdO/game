@@ -1,5 +1,5 @@
-/** Trois points de reprise du négoce à Swamp Town et au comptoir. La recette suit les commandes du jeu et
- * charge la cogue par la halle. L'avance est réservée à cette partie de démonstration. #6506 */
+/** Quatre points de reprise du négoce à Swamp Town et au comptoir. La recette suit les commandes du jeu et
+ * charge la cogue par la halle. L'avance et le butin sont réservés à ces parties de démonstration. #6506, #6509 */
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { effetDArgentDuGroupe, fenetreDuJeu, flowFromEffects, marcheEnVue } from '../../../src/noyau';
@@ -23,7 +23,7 @@ function halle() {
   const { passer, choisir, agir, decider } = pilote(o);
   const jusqua = (cle: string) => () => fenetreDuJeu(etat())?.cle === cle;
   try {
-    for (const id of ['pyramides-des-lianes', NOM_DE_VERBE.entrerAuSite, 'fouille/', NOM_DE_VERBE.quitterLeSite, 'swamp-town']) choisir(id);
+    choisir('swamp-town');
     passer();
     agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
     choisir(NOM_DE_VERBE.ouvrirLeMarche);
@@ -44,6 +44,22 @@ function halle() {
   } finally { o.partie.fermer(); }
 }
 
+/** L'échoppe de Swamp Town ouverte à une compagnie qui rapporte les ornements d'une pyramide, le lot à 7 CO. Lustria 84 l.45 */
+function butin() {
+  const o = ouvrir(8);
+  const { passer, choisir, agir } = pilote(o);
+  try {
+    choisir('swamp-town');
+    passer();
+    agir(o.partie.jouerLeFlowDeScene({
+      label: 'Butin de la pyramide',
+      flow: flowFromEffects([{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'giveTrapping', objet: { id: 'ornements-d-or' }, price: { gold: 7, silver: 0, brass: 0 } }] }]),
+    }));
+    choisir('boutique/');
+    return sauvegarde(o);
+  } finally { o.partie.fermer(); }
+}
+
 /** À la fondation, la cogue est à quai et le marché maritime du comptoir est accessible. */
 function port() {
   const o = ouvrir(2);
@@ -55,4 +71,4 @@ function port() {
   } finally { o.partie.fermer(); }
 }
 
-if (import.meta.main) process.stdout.write(JSON.stringify({ ...halle(), port: port() }));
+if (import.meta.main) process.stdout.write(JSON.stringify({ ...halle(), butin: butin(), port: port() }));

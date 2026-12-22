@@ -45,6 +45,11 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     expect(banc.getState().pendingForceDoor).toBeNull(); // la porte a cédé
     expect(banc.getState().flags.cave_ouverte).toBe(true); // ouverture en jeu (flag de scène)
     expect(guard).toBeGreaterThanOrEqual(1);
+    const comptes = banc.getState().journal.flatMap((e) => (e.sorte === 'compte' && e.compte.flux === 'enfoncement' ? [e.compte] : []));
+    expect(comptes).toHaveLength(guard);
+    const [derniere, avant] = [...comptes].reverse();
+    expect(derniere).toMatchObject({ porte: 'Porte de la cave', reste: 0 });
+    expect(avant?.reste ?? 8, 'chaque compte reprend du reste précédent, sans passer sous zéro').toBeLessThanOrEqual(derniere.degats);
   });
 
   /**

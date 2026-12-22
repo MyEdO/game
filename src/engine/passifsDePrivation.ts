@@ -1,5 +1,5 @@
 import type { CharKey, Combatant } from './types';
-import { d10, type RNG } from './dice';
+import type { DiceSpec } from './dice';
 import type { ExposureKind } from './exposure';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -49,7 +49,20 @@ export function desavantagesDePrivation(c: Combatant, key: CharKey | undefined, 
     + parRegle('exposition', [touche('froid', echecs('froid'), key), touche('chaleur', echecs('chaleur'), key)]);
 }
 
-/** LDB 18 l.330-342 ; CRB 037 l.57-67 */
-export function degatsDePrivation(be: number, rng: RNG): number {
-  return Math.max(1, d10(rng) - be);
+/** Les Blessures que l'Exposition de genre `kind` a coûtées à `c` et qui lui manquent encore. MSRC 04 l.213 */
+export function blessuresDExposition(c: Pick<Combatant, 'blessuresDExposition' | 'wounds'>, kind: ExposureKind): number {
+  return Math.max(0, Math.min(c.blessuresDExposition?.[kind] ?? 0, c.wounds.max - c.wounds.current));
 }
+
+/** Relève sur `c` les `n` Blessures dues à l'Exposition de genre `kind`. Mute `c`. MSRC 04 l.213 */
+export function releverBlessuresDExposition(c: Combatant, kind: ExposureKind, n: number): void {
+  c.blessuresDExposition = { ...c.blessuresDExposition, [kind]: n };
+}
+
+/** LDB 18 l.330-342 ; CRB 037 l.57-67 */
+export function degatsDePrivation(be: number, jet: number): number {
+  return Math.max(1, jet - be);
+}
+
+/** Le dé que demande la `failures`-ième défaillance d'Exposition, `null` sans dé. LDB 18 l.330, l.334 ; CRB 037 l.57-59 */
+export const deDExposition = (failures: number): DiceSpec | null => (failures > 2 ? { n: 1, sides: 10 } : null);

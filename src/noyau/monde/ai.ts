@@ -36,6 +36,7 @@ import { chebyshev } from '../../engine/grid';
 import { corpsDe, footprintChebyshev, footprintN, distanceDeContact } from './footprint';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
+import { plateauAQuitter, surUneIssue } from '../combat/sortieDuCombat';
 import { cibleDegagee, couvertDuTir, makeLosMemo, pointVise, type LosMemo } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
 import { rangeBandId, canFireWhileEngaged, type AttackModOpts } from '../../engine/combat';
@@ -143,6 +144,7 @@ export type EnemyAction =
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
+  | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)
   | { kind: 'fin' }; // rien à faire, passe la main
 
 export interface EnemyTurnInput {
@@ -839,6 +841,8 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       const d = distOf(t);
       if (d > bestDist) { bestDist = d; best = t; }
     }
+    if (heroes[0] && tileKey(best.x, best.y, best.z ?? 0) === hereKey && campOf(enemy) !== 'groupe' && plateauAQuitter(input.scene)
+      && surUneIssue(input.scene, enemy, cat) && !isEngaged(enemy, input.combatants ?? input.heroes)) return { kind: 'sortieDuCombat' };
     return !heroes[0] || tileKey(best.x, best.y, best.z ?? 0) === hereKey ? { kind: 'fin' } : { kind: 'deplacement', to: best, thenTargetId: heroes[0].id, fuite: true };
   };
   // Dépense PROACTIVE de Détermination (LDB 17 l.57-61) pour se RESSAISIR : un acteur VERROUILLÉ

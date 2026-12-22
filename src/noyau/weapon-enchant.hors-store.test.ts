@@ -8,7 +8,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 const ARME = {
   id: 'arme-a-enchanter', type: 'trappings', label: 'Pertuisane/Fauchard', accord: 'feminin', categorie: 'melee',
@@ -98,7 +98,7 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
       expect(instance().enchants).toEqual(enchantements);
       expect(armeTenue()?.shape?.id).toBe(forme);
       expect(armeTenue()?.qualities.map((q) => q.id)).toEqual(qualites);
-      expect([getState().journal.map((e) => texteDe(e)).slice(debut), getState().refus?.raison]).toEqual([[], { motif: 'apparenceNonAdmise', objet: dataLabel(instance().label) }]);
+      expect([getState().journal.map((e) => texteRedige(e)).slice(debut), getState().refus?.raison]).toEqual([[], { motif: 'apparenceNonAdmise', objet: dataLabel(instance().label) }]);
     }
     if (forme === 'pertuisane_lance') {
       getState().poserLApparence(uid, 'pertuisane_lance_test');

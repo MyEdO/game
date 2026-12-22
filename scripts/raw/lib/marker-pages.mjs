@@ -319,12 +319,14 @@ export function couperAuxTitres(lignes, entrees) {
 /**
  * TRANCHES d'un flux paginé selon une LISTE DE DÉCOUPE : chaque entrée se cherche DANS sa page
  * déclarée (`couperAuxTitres`) et se retrouve par son RANG dans la liste, jamais par son titre —
- * une liste porte des titres homonymes (« Récompenses » ×13 au Rat Cornu).
+ * une liste porte des titres homonymes (« Récompenses » ×13 au Rat Cornu). `horsFichier` : les index des lignes
+ * non blanches d'avant la première coupe, qu'aucune tranche ne porte.
  * @template {{ page: number, ouverture?: string | null }} E
  * @param {string[]} lignes flux entier
  * @param {Map<number, [number, number]>} bornes page PDF → [première ligne, ligne d'après]
  * @param {E[]} liste
- * @returns {{ tranches: { entree: E, de: number, a: number }[], introuvables: { entree: E, ouverture: string }[] }}
+ * @returns {{ tranches: { entree: E, de: number, a: number }[], introuvables: { entree: E, ouverture: string }[],
+ *   horsFichier: number[] }}
  */
 export function tranchesDeListe(lignes, bornes, liste) {
   const { coupes, introuvables } = couperAuxTitres(lignes, liste.map((e, rang) => ({
@@ -333,7 +335,9 @@ export function tranchesDeListe(lignes, bornes, liste) {
     depuis: bornes.get(e.page)?.[0] ?? 0,
     avant: bornes.get(e.page)?.[1] ?? lignes.length,
   })))
+  const premiere = coupes[0]?.ligne ?? lignes.length
   return {
+    horsFichier: [...lignes.keys()].filter((i) => i < premiere && lignes[i].trim()),
     tranches: coupes.map((c, k) => ({
       entree: liste[c.cle],
       de: c.ligne,

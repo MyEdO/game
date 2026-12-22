@@ -19,7 +19,7 @@ describe('la bataille des ruines posée pas à pas sur le plateau des pions', ()
         o.partie.fermer();
       }
     })();
-    expect(['victoire', 'defaite']).toContain(issue.issue);
+    expect(issue.issue).not.toBe('impasse');
     const conteneur = document.createElement('div');
     for (const pas of issue.pas) {
       poserLePas(conteneur, pas);

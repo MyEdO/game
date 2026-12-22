@@ -10,16 +10,15 @@
  * `rollTest` inline). Décision requise = modale/cascade ; routine = sa ligne, au journal (au PV pour les bandes d'un
  * jour de mer).
  */
-import { avecSigne } from '../lib/avecSigne';
 import type { IconId } from '../data/schemas/icons';
-import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import type { NightEntry } from './restFlow';
 import type { RollBreakdown } from '../engine/combat';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estJete } from '../engine/tests';
+import { garanti } from '../lib/garanti';
 import { crewTestSuccess } from '../engine/crewMorale';
-import { t } from '../i18n';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CascadeStep } from './pendings';
@@ -149,21 +148,23 @@ function dayEntriesFromStep(get: Get, step: CascadeStep): NightEntry[] {
 
 /**
  * SEUL ÉCRIVAIN du compte rendu du jour en cours (`TravelPlan.procesVerbal`), appelé par `cascade.commitStep` pour
- * chaque bande commise sous `rowSurface: 'pv'` : ses entrées au trajet et, quand la bande porte un résultat agrégé,
- * son résumé DR au journal et aux lignes du jour de mer (`sea.lines`). « Aucun jet silencieux ».
+ * chaque étape commise sous `rowSurface: 'pv'` : les entrées d'une bande au trajet et, quand elle porte un résultat agrégé,
+ * son résumé DR au journal et aux lignes du jour de mer (`sea.lines`), où vont aussi les `traces` d'une étape qu'aucune
+ * fenêtre n'a montrée. « Aucun jet silencieux ».
  */
-export function noterAuProcesVerbal(get: Get, set: Set, step: CascadeStep): void {
+export function noterAuProcesVerbal(get: Get, set: Set, step: CascadeStep, traces: readonly EntreeDuJournal[]): void {
   const { catalogue, travelPlan: plan } = get();
   if (!plan) return;
   const entrees = dayEntriesFromStep(get, step);
   const dr = step.participants ? step.result?.sl : undefined;
   // MDG 14 l.13
-  const resume = dr === undefined ? [] : [ligneDeTexte(t('sv.crewTestSummary', { label: String(step.label), dr: avecSigne(dr), issue: crewTestSuccess(dr, catalogue) ? t('sv.success') : t('sv.failure') }))];
-  if (!entrees.length && !resume.length) return;
+  const resume: EntreeDuJournal[] = dr === undefined ? [] : [{ sorte: 'testDEquipage', libelle: garanti(step.label, step.id, 'libellé du Test d’équipage'), dr, reussi: crewTestSuccess(dr, catalogue) }];
+  const lignes = [...traces, ...resume];
+  if (!entrees.length && !lignes.length) return;
   if (resume.length) get().ecrireAuJournal(resume);
   set({ travelPlan: {
     ...plan,
     ...(entrees.length ? { procesVerbal: [...(plan.procesVerbal ?? []), ...entrees] } : {}),
-    ...(plan.sea && resume.length ? { sea: { ...plan.sea, lines: [...plan.sea.lines, ...resume] } } : {}),
+    ...(plan.sea && lignes.length ? { sea: { ...plan.sea, lines: [...plan.sea.lines, ...lignes] } } : {}),
   } });
 }

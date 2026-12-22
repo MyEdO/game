@@ -4,10 +4,10 @@
 // `sons/`, que le lecteur du kit lit à côté de chaque page (`hotes/kit/sons.ts`, `deposerLesSons`). #5804 #5971 #5792
 // Usage : node scripts/web/construire-le-site.mjs
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { construireUnePlanche } from './construire-une-page.mjs';
+import { construireUnePlanche, deposerLesEpingles } from './construire-une-page.mjs';
 import { PAGES } from './accueil/accueil.ts';
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 
@@ -17,19 +17,16 @@ const DEPOT = join(ICI, '../..');
 const SORTIE = join(DEPOT, 'dist/site');
 
 /**
- * Dépose sous `sortie` chaque fichier des sons d'effet du registre (`sonsDEffet`, musique exclue), pris au dossier des
- * sons du projet Godot, où la voie des fichiers épinglés les dépose, tirés de la Release des modèles et vérifiés par
- * leur SHA-256 (`recupererEpingles`).
+ * Dépose sous `sortie` chaque fichier des sons d'effet du registre (`sonsDEffet`, musique exclue), pris au dossier
+ * épinglé des sons du projet Godot (`deposerLesEpingles`).
  * @param {string} sortie
  */
 export async function deposerLesSons(sortie) {
-  const { recupererEpingles, DOSSIER_DES_SONS, sonsDEffet } = await chargerAssets([
+  const { recupererEpingles, DOSSIER_DES_SONS: dossier, sonsDEffet } = await chargerAssets([
     "export { recupererEpingles, DOSSIER_DES_SONS } from '/hotes/godot/asset/epingles.ts';",
     "export { sonsDEffet } from '/src/data/schemas/sons/registre.ts';",
   ]);
-  await recupererEpingles({ dossiers: [DOSSIER_DES_SONS] });
-  mkdirSync(sortie, { recursive: true });
-  for (const fichier of new Set(sonsDEffet.flatMap((d) => d.files))) copyFileSync(join(DOSSIER_DES_SONS, fichier), join(sortie, fichier));
+  await deposerLesEpingles({ dossier, fichiers: new Set(sonsDEffet.flatMap((d) => d.files)), sortie, recupererEpingles });
 }
 
 if (import.meta.main) {

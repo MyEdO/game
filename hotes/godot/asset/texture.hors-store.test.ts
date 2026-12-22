@@ -9,7 +9,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { matieresDe } from '../../../src/data/index.ts';
 import { matieresDeDecor, nomDeMatiere } from '../../../src/noyau/index.ts';
-import { DOSSIER_DES_TEXTURES, type ProvenanceFabriquee } from './epingles';
+import { DOSSIER_DES_TEXTURES } from './dossierDeProduction';
+import type { ProvenanceFabriquee } from './epingles';
 import {
   argumentsDeTraitement,
   epinglerLesTextures,
@@ -28,8 +29,21 @@ describe('rejouer une texture épinglée', () => {
     expect(origineDe(AMBIENTCG)).toEqual({ url: 'https://ambientcg.com/get?file=Fabric068_1K-JPG.zip', archive: 'Fabric068_1K-JPG.zip', fichier: 'Fabric068_1K-JPG_Color.jpg' });
     expect(origineDe('https://polyhaven.com/a/clay_plaster (clay_plaster_diff_1k.jpg, Amal Kumar)'))
       .toEqual({ url: 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_diff_1k.jpg', fichier: 'clay_plaster_diff_1k.jpg' });
+    expect(origineDe('https://polyhaven.com/a/cobblestone_floor_05 (cobblestone_floor_05_diff_2k.jpg, Rob Tuytel)'))
+      .toEqual({ url: 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_05/cobblestone_floor_05_diff_2k.jpg', fichier: 'cobblestone_floor_05_diff_2k.jpg' });
+    expect(() => origineDe('https://polyhaven.com/a/clay_plaster (clay_plaster_diff_4k.jpg, Amal Kumar)')).toThrow(/Poly Haven/);
     expect(origineDe(`${AMBIENTCG} ; dérivée de prop--laine.neutre.jpg`)).toEqual({ deriveeDe: 'prop--laine.neutre.jpg' });
     expect(() => origineDe('https://ailleurs.example/x.jpg')).toThrow(/ambientCG/);
+  });
+
+  it('lit des octets fournis à leur seule mention écrite, et le rejeu les refuse', async () => {
+    const page = 'https://polyhaven.com/a/rough_wood (rough_wood_diff_1k.jpg)';
+    const fournie = `${page} ; octets du prototype d'Ubersreik, dist/assets/ash.webp`;
+    expect(origineDe(fournie)).toEqual({ fournie: true });
+    expect(origineDe("image générée par Codex pour l'utilisateur, 2026-12-20, consigne : un ciel")).toEqual({ fournie: true });
+    for (const source of [page, `${page} ; octets d'ailleurs`, 'image générée']) expect(() => origineDe(source), source).toThrow(/Poly Haven/);
+    const provenance = { 'ash.webp': { sha256: 'a'.repeat(64), source: fournie, licence: LICENCE, traitement: 'Pillow : RGB' } };
+    await expect(rejouerLesTextures(['ash.webp'], provenance, tmpdir())).rejects.toThrow(/ash\.webp : octets fournis/);
   });
 
   it('lit les arguments d’un traitement, parenthèses comprises, et refuse un autre outil', () => {
@@ -37,10 +51,11 @@ describe('rejouer une texture épinglée', () => {
     expect(() => argumentsDeTraitement('ffmpeg : mono')).toThrow(/ImageMagick/);
   });
 
-  it('chaque entrée de la provenance commitée nomme une origine et un traitement rejouables, et une dérivée, une texture épinglée', () => {
+  it('chaque entrée de la provenance commitée nomme une origine, un traitement rejouable si ses octets ne sont pas fournis, et une dérivée, une texture épinglée', () => {
     const provenance = JSON.parse(readFileSync(join(DOSSIER_DES_TEXTURES, 'provenance.json'), 'utf8')) as Record<string, ProvenanceFabriquee>;
     for (const [nom, entree] of Object.entries(provenance)) {
       const origine = origineDe(entree.source);
+      if ('fournie' in origine) continue;
       expect(argumentsDeTraitement(entree.traitement).length, nom).toBeGreaterThan(0);
       if ('deriveeDe' in origine) expect(Object.keys(provenance), nom).toContain(origine.deriveeDe);
     }

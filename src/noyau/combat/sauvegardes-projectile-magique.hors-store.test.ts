@@ -59,7 +59,7 @@ function castMissile(caster: Combatant, target: Combatant): string[] {
   const spell = missileSpell();
   const mres = evaluateMissile(caster, target, spell, cr(4));
   applyCast(banc.getState, banc.setState, caster, [target], spell, mres, true, undefined, undefined);
-  return draineEtLit(banc.getState);
+  return draineEtLit(banc.getState, texteRedige);
 }
 
 /** Aura de Dôme portée par `warden`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
@@ -140,8 +140,8 @@ describe('LDB 47 l.410 — le Dôme couvre contre les attaques MAGIQUES, et son 
     const mage = mk('ennemi', 'mage', { pos: { x: 20, y: 5 } });
     setBattle([warden, cible, mage]);
     const lignes = castMissile(mage, cible);
-    const rate = lignes.findIndex((x) => /n’ignore pas le coup — sauvegarde 1d10 : \d+ < Démoniaque \(11\+\)\./.test(x));
-    const sauve = lignes.findIndex((x) => /ignore le coup — sauvegarde 1d10 : \d+ ≥ Protection \(1\+\) du Dôme\./.test(x));
+    const rate = lignes.findIndex((x) => /\d+ < Démoniaque \(11\+\)/.test(x));
+    const sauve = lignes.findIndex((x) => /\d+ ≥ Protection \(1\+\) du Dôme/.test(x));
     expect(rate, `la RATÉE du Trait propre manque : ${lignes.join(' | ')}`).toBeGreaterThanOrEqual(0);
     expect(sauve, `la RÉUSSIE du Dôme manque : ${lignes.join(' | ')}`).toBeGreaterThanOrEqual(0);
     expect(rate, 'les deux dés se lisent dans l’ordre où ils sont tombés').toBeLessThanOrEqual(sauve);
@@ -161,7 +161,7 @@ describe('LDB 47 l.410 — le Dôme couvre contre les attaques MAGIQUES, et son 
     castMissile(mage, demon);
     const lu = banc.getState().battle!.log.map((e) => texteRedige(e.entree)).join(' | ');
     expect(demon.wounds.current, 'aucun 1d10 n’atteint 11 : le coup porte').toBeLessThan(30);
-    expect(lu, 'le dé raté se lit').toContain('n’ignore pas le coup');
+    expect(lu, 'le dé raté se lit').toContain('< Démoniaque (11+)');
     expect(lu, 'et le dénouement de la touche AUSSI — la reprise ne le perd pas').toMatch(/Blessure/);
     expect(banc.getState().journal, 'rien ne part au journal d’exploration pendant un combat').toEqual([]);
   });

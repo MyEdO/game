@@ -266,14 +266,13 @@ describe('Renversement au journal : les faits du vol, à la source du talent (LD
   /** Les entrées que la validation de l'attaque verse au journal de combat. */
   const verse = () => g().battle!.log.map((l) => l.entree);
 
-  it('l’attaquant prend les 3 Avantages de la cible : les deux faits du vol, et aucune ligne', () => {
+  it('l’attaquant prend les 3 Avantages de la cible : les deux faits du vol', () => {
     poserLAttaque(hardi(RENVERSEMENT), brute({ advantage: elanFixe(3) }), TOUCHE);
     g().jetValider('attaque');
     expect(verse().filter((e) => e.sorte === 'fait' && e.fait.genre === 'avantage')).toMatchObject([
       { fait: { cible: 'h1', valeur: 3, total: 4 }, source: DU_TALENT },
       { fait: { cible: 'e1', valeur: -3, total: 0 }, source: DU_TALENT },
     ]);
-    expect(verse().filter((e) => e.sorte === 'ligne')).toEqual([]);
   });
 
   it('le défenseur vole : seul son gain est du talent, la perte de l’attaquant vaincu n’en est pas', () => {

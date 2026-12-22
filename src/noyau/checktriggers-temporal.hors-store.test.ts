@@ -5,7 +5,7 @@ import { flowFromEffects } from './monde/flow';
 import { emptyScene, type Scene, type Trigger } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { MOIS_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
 
 const cat = catalogueDeTest({
@@ -33,7 +33,7 @@ describe('temporalCondition — intégration checkTriggers (proximité ET fenêt
   function run(gameTime: number, partyPos = { x: 2, y: 2 }) {
     banc.setState({ scene: sceneWith(spotTrigger), partyPos, gameTime, journal: [], flags: {} });
     checkTriggers(banc.getState, banc.setState);
-    return banc.getState().journal.map((e) => texteDe(e)).join('|');
+    return banc.getState().journal.map((e) => texteRedige(e)).join('|');
   }
 
   it('dans la zone mais AVANT la fenêtre (21:29) → ne se déclenche pas', () => {
@@ -66,7 +66,7 @@ describe('Trigger.rect.z — étage (#803)', () => {
   function run(trigger: Trigger, partyPos: { x: number; y: number; z?: number }) {
     banc.setState({ scene: sceneWith(trigger), partyPos, journal: [], flags: {} });
     checkTriggers(banc.getState, banc.setState);
-    return banc.getState().journal.map((e) => texteDe(e)).join('|');
+    return banc.getState().journal.map((e) => texteRedige(e)).join('|');
   }
 
   it('trigger au rez (z absent) + groupe au rez (z absent) → se déclenche', () => {

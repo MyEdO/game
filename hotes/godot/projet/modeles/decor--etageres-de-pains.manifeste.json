@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etageres-de-pains"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "croute",
+      "palette": "accent",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "terre-cuite",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "fruits",
+      "palette": "accent",
+      "matiere": "prop--cire-a-cacheter"
+    }
+  ],
+  "glb": {
+    "sha256": "15f717a295d07a50ad7993511e80183e3bf2c9a181e1114078a9e04d06f51b74",
+    "octets": 210440
+  }
+}

@@ -140,7 +140,12 @@ const affiner = (lire: LecturesDuRaffinement) => {
 };
 
 /** L'entrée sans son enveloppe (`CLES_ENVELOPPE`), règles comprises. */
-export const compositionSchema = affinerAvecCatalogues(nommerChamps(z.strictObject(champs), metaDesChampsDuPreset), affiner);
+const champsDeComposition = nommerChamps(z.strictObject(champs), metaDesChampsDuPreset);
+export const compositionSchema = affinerAvecCatalogues(champsDeComposition, affiner);
+export const coiffureEtPiecesSchema = affinerAvecCatalogues(nommerChamps(
+  champsDeComposition.pick({ coiffure: true, pieces: true, variantesPieces: true }),
+  { coiffure: metaDesChampsDuPreset.coiffure, pieces: metaDesChampsDuPreset.pieces, variantesPieces: metaDesChampsDuPreset.variantesPieces },
+), affiner);
 export const surchargesDEmblemesSchema = z.record(z.string(), emblemeSchema.nullable());
 
 const doc = document(
