@@ -8,6 +8,7 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { propulsionDuNavire } from '../engine/shipBuild';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import { shipDefaultRoles } from './shipCrew';
 import { rollCrewRole } from './shipManeuver';
@@ -18,7 +19,7 @@ import { openSkillTest } from './combatEffects';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 
 const COMMANDEMENT = { id: 'commandement' };
-const LIEU = 'port-de-test' as IdDeLieu;
+const LIEU = lieuDeTest('port-de-test');
 const marin = (id: string, shipRole?: string, skills: Combatant['skills'] = [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 }]): Combatant => combattantDeTest({
   id, label: id, kind: 'heros', characteristics: { sociabilite: 40, agilite: 40 } as never, conditions: [], talents: [], shipRole, skills,
 });
@@ -80,7 +81,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
     expect(dr('cap')).toBe(0);
     aLieu(LIEU);
     expect(dr('cap')).toBe(2);
-    aLieu('ailleurs' as IdDeLieu);
+    aLieu(lieuDeTest('ailleurs'));
     expect(dr('cap')).toBe(0);
     aLieu(LIEU);
     banc.setState(patchDeLaMiseEnReserve(banc.getState(), ['cap']));
