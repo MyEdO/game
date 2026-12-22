@@ -95,7 +95,7 @@
  *    #1765 issuecomment-6195158339 L-A, recoupée par L-C).
  */
 import { fileURLToPath } from 'node:url';
-import type * as TS from 'typescript/unstable/ast';
+import type * as TS from 'typescript/ast';
 import { analyserCorpus, EXTENSIONS_DE_SCRIPT, typescript, type FichierSource } from './dialecte.mjs';
 import { estKitDeTest, estSuiteVitest } from './fichierVitest.mjs';
 import { readCorpus } from './sourceCorpus.mjs';

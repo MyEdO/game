@@ -1,9 +1,9 @@
-import test, { mock } from 'node:test'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { libererCache } from '../../guards/lib/fieldConsumers.mjs'
 import {
   loadSource,
@@ -18,7 +18,8 @@ import {
 } from './jsdocUnion.mjs'
 import { fileExports } from './engineExports.mjs'
 import { fileURLToPath } from 'node:url'
-import { API } from 'typescript/unstable/sync'
+import { API } from 'typescript/sync'
+import { espionner } from '../../guards/lib/apiTypeScript.testkit.mjs'
 
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url))
 
@@ -95,8 +96,7 @@ test('composition : union finale refusée explicitement, homonyme et masque de p
   const dossier = dossierTemporaire('jsdoc-opaque-')
   const chemin = join(dossier, 'schemas.ts')
   const imports = `import {z} from ${ZOD}; import {proseNommee} from '@/data/schemas/grammaire/prose.ts';`
-  const close = API.prototype.close
-  const fermetures = mock.method(API.prototype, 'close', function () { return close.call(this) })
+  const fermetures = espionner(API.prototype, 'close')
   try {
     writeFileSync(chemin, `${imports}\nexport const membre=proseNommee(z.strictObject({kind:z.literal('x')}),'journal.desc').or(z.strictObject({autre:z.number()}));`)
     assert.throws(() => indexerConstantes([chemin]), /sortie composée en union non représentable/)

@@ -66,8 +66,8 @@ export function sourcesSuivies(racine = RACINE) {
  * La résolution ramène toute graphie d'un spécificateur relatif au MÊME fichier, donc une source
  * qui acquiert deux fois la même cible ne rend qu'un arc par graphie écrite, jamais un par
  * extension possible.
- * @param {string} fichierAbsolu @param {string | import('typescript/unstable/ast').SourceFile} texte
- * @param {readonly import('typescript/unstable/sync').Diagnostic[]} [diagnostics]
+ * @param {string} fichierAbsolu @param {string | import('typescript/ast').SourceFile} texte
+ * @param {readonly import('typescript/sync').Diagnostic[]} [diagnostics]
  * @returns {import('./importGraph.mjs').Arc[]}
  */
 export const importsResolus = (fichierAbsolu, texte, diagnostics) => arcsDe(fichierAbsolu, texte, { diagnostics })

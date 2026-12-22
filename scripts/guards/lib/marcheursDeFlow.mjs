@@ -13,7 +13,7 @@ import { analyserCorpus } from './dialecte.mjs';
 //  - une clause `case 'sequence'` dont le PREMIER énoncé est un `return` qui marche quand même
 //    (`return f.etapes.forEach(…)`) ;
 //  - un `switch` porté par une méthode de classe ou un littéral d'objet hors déclaration de module.
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 import { parUnitesDeCode } from './lister.mjs';
 
 const ts = tsModule;

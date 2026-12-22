@@ -18,8 +18,9 @@ const HORS_COUTURE = `${RACINE_BANC}hooks/module.ts`
 const COUTURE = `${RACINE_BANC}hooks/ops.ts`
 const manifeste = (racine) => ({ filePath: `${racine}${MANIFESTE}`, code: '{}' })
 
-// #2278
-const module = (corps) => `import type { EngineInterface } from 'claude-code'\nimport { appel } from './ops'\nexport async function f($: EngineInterface, n: number, m: number, t: string, re: RegExp, q: unknown, lignes: string[], ids: string[], id: string, ms: number, i: number, nom: string, e: { at: string, test: string }) {\n${corps}\n}\n`
+// #2278 : `corps` dans une fonction, ses `import` et `export` statiques au premier niveau du module.
+const STATIQUE = /^(?:import|export)(?: type)? \{.*\n?/gm
+const module = (corps) => `import type { EngineInterface } from 'claude-code'\nimport { appel } from './ops'\n${(corps.match(STATIQUE) ?? []).map((l) => `${l.trimEnd()}\n`).join('')}export async function f($: EngineInterface, n: number, m: number, t: string, re: RegExp, q: unknown, lignes: string[], ids: string[], id: string, ms: number, i: number, nom: string, e: { at: string, test: string }) {\n${corps.replace(STATIQUE, '')}\n}\n`
 
 // #2278
 async function messagesDuMur(source, chemin) {

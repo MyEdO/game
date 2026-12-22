@@ -1,5 +1,5 @@
-import type { Checker, Diagnostic } from 'typescript/unstable/sync';
-import type { Node, SourceFile } from 'typescript/unstable/ast';
+import type { Checker, Diagnostic } from 'typescript/sync';
+import type { Node, SourceFile } from 'typescript/ast';
 import type { AnalyseEmpruntee, FichierSource } from './dialecte.mjs';
 import type { PasseDesProjets } from './serrureDesProjets.mjs';
 

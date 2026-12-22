@@ -1,4 +1,4 @@
-import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/unstable/sync';
+import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 // Mécanique de scan du garde-fou « tout champ d'un document édité a un chemin d'écriture d'auteur » (#841, #4234) :
 // pour chaque racine de `RACINES` (scène, carte du monde, narratif), l'éditeur Godot, méthode `editer` du pont
 // (`hotes/godot/pont/CONTRAT.md`, #3508 décision 8), est la seule interface d'auteur.
@@ -98,7 +98,7 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/unstable/sync';
 // Module ESM pur — consommé par les gardes des trois racines (`garderLaRacine`, `src/ecrituresJouees.testkit.ts`) et
 // par les preuves virtuelles de `src/scene-field-editability-guard.test.ts`.
 import path from 'node:path';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { repoProgram, libererSessions, membresDe } from './tsProgram.mjs';
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';
 import { dossierDe, porteeDeGarde } from './couches.mjs';
@@ -267,7 +267,7 @@ const isCustomSchema = (init) =>
  * corps des fabriques et annotations de type de la donnée compris, `z.custom` et types du moteur exclus
  * (cf. FRONTIÈRE en tête). Vide si le fichier du schéma n'est pas
  * dans le programme — les programmes VIRTUELS des preuves ne déclarent que le fichier du type.
- * @returns {Set<import('typescript/unstable/ast').Node>}
+ * @returns {Set<import('typescript/ast').Node>}
  */
 export function documentDeclarations(program, root, racine) {
   const checker = program.checker;
@@ -348,7 +348,7 @@ export function documentDeclarations(program, root, racine) {
 
 /**
  * Champs du DOCUMENT de la `racine`, dérivés de son type par le TypeChecker.
- * @returns {{ id: string, owner: string, field: string, decl: import('typescript/unstable/ast').Declaration }[]}
+ * @returns {{ id: string, owner: string, field: string, decl: import('typescript/ast').Declaration }[]}
  */
 export function perimetreDeLaRacine(program, root, racine) {
   const checker = program.checker;
@@ -1035,7 +1035,7 @@ function calleeDeclarations(checker, call) {
  *   - à l'inverse elle SUR-crédite : un callback jamais rappelé compte pour sa porteuse. La frontière mesurée est
  *     celle de la méthode `editer` : tout ce qu'elle appelle, l'essai de la scène compris.
  * Un pont présent au programme sans sa méthode `editer` lève : la racine Godot ne se perd pas en silence.
- * @returns {Set<import('typescript/unstable/ast').Node>}
+ * @returns {Set<import('typescript/ast').Node>}
  */
 function auteurReachableScopes(checker, program, root) {
   const reachable = new Set();

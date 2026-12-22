@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { analyserCorpus, ast, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
-import type * as TS from 'typescript/unstable/ast';
+import type * as TS from 'typescript/ast';
 import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUnique.mjs';
 import { join, posix } from 'node:path';
 import { buildAdvancementView } from './monde/advancement';

@@ -26,7 +26,7 @@
 //  - un paramètre SANS annotation explicite (`rng = makeRNG(1)`, type inféré par le compilateur) —
 //    invisible à un scan lexical de l'AST syntaxique seul ;
 //  - une réexportation `export * from` (angle mort de `tableDesExports`).
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 import { analyserCorpus, avecAnalyse } from './dialecte.mjs';
 import { contexteImports, estAppelDeclare, tableDesExports } from './canonUnique.mjs';
 import { readCorpus } from './sourceCorpus.mjs';
@@ -41,7 +41,7 @@ const ts = tsModule;
 /** Le `battleRng` vivant, par son module. */
 const RNG_VIVANT = { 'src/noyau/battleRng.ts': ['battleRng'] };
 
-/** Le type référence-t-il (nu ou en union/intersection) l'identifiant `RNG` ? @param {import('typescript/unstable/ast').TypeNode | undefined} t @returns {boolean} */
+/** Le type référence-t-il (nu ou en union/intersection) l'identifiant `RNG` ? @param {import('typescript/ast').TypeNode | undefined} t @returns {boolean} */
 function typeReferencesRng(t) {
   if (!t) return false;
   if (ts.isParenthesizedTypeNode(t)) return typeReferencesRng(t.type);
@@ -75,7 +75,7 @@ function resolveursARng(ctx) {
   const noms = new Set();
   for (const { sourceFile } of analyserCorpus(moteur)) {
     for (const st of sourceFile.statements) {
-      /** @type {[string, import('typescript/unstable/ast').NodeArray<import('typescript/unstable/ast').ParameterDeclaration>][]} */
+      /** @type {[string, import('typescript/ast').NodeArray<import('typescript/ast').ParameterDeclaration>][]} */
       const decls = [];
       if (ts.isFunctionDeclaration(st) && st.name && exporte(st)) decls.push([st.name.text, st.parameters]);
       if (ts.isVariableStatement(st) && exporte(st)) {
