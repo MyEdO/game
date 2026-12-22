@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { idDe, ref } from '../grammaire/ref';
-import { flowSchema } from '../grammaire/mecanique';
+import { flowSchema, noeudTest } from '../grammaire/mecanique';
 
 export const file = 'breath-types.json';
 export const famille = 'entite';
@@ -29,7 +29,9 @@ const doc = document(
     types: z.array(ref('breathType')).optional(),
     /** LDB 85 l.174, l.326-328 ; VDM 10 l.153 */
     typeDeDegats: ref('damageType').optional(),
-    /** LDB 51 l.17 ; ZI 03 l.27 */
+    /** EERC 024 l.31-37 */
+    testDesDegats: noeudTest(flowSchema, { difficulteRequise: true }).optional(),
+    /** LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.33 */
     effets: flowSchema.optional(),
     rendu: ref('rendu'),
   },
@@ -41,6 +43,7 @@ const doc = document(
     fumee: { label: 'Fumée', hint: 'La zone se remplit de fumée qui bloque les Lignes de vue pendant Bonus d’Endurance Rounds' },
     types: { label: 'Types composés', hint: 'Type imprimé qui en nomme plusieurs : le Souffle applique les règles de chacun' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Une cible qui a Immunité à ce Type ignore les Dégâts et la règle de ce Type de Souffle' },
+    testDesDegats: { label: 'Test qui décide des Dégâts', hint: 'Test de chaque cible touchée : ses Dégâts et la règle du Type ne s’appliquent qu’à l’échec' },
     effets: { label: 'Effets sur les cibles touchées', hint: 'Ce que le Type fait ensuite à chaque cible touchée, après ses Dégâts et ses règles' },
     rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore du Souffle de ce Type (`rendus.json`)' },
   },

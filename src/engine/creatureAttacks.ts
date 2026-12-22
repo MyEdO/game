@@ -136,7 +136,8 @@ function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxD
 
 /** La manœuvre `base` composée avec les règles, les effets et le rendu de son Type de Souffle ; sans Type, la manœuvre
  *  seule. Les règles suivent les Dégâts dans leur liste d'ops : elles lisent les Blessures subies (`woundsDealt`).
- *  LDB 85 l.320-329 ; EDOC 13 l.237 ; LDB 51 l.17 ; TT 10 l.169 */
+ *  Sous un Type à `testDesDegats`, Dégâts et règles ouvrent la branche d'échec de ce Test, que suivent les effets du Type.
+ *  LDB 85 l.320-329 ; EDOC 13 l.237 ; LDB 51 l.17 ; TT 10 l.169 ; EERC 024 l.31-37 */
 export function souffleDuType(
   base: ManeuverDef,
   typeId: string | undefined,
@@ -146,11 +147,18 @@ export function souffleDuType(
   const type = entreeDe('breathTypes', typeId, cat);
   const regles = type ? typesAppliques(type, cat) : [];
   const ignoreAP = regles.some((r) => r.ignoreAP);
-  const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
-    ? feuilleTypee({ ...n, effet: n.effet }, [
-      { ops: n.effet.ops.map((o) => (o.op === 'wounds' && ignoreAP ? { ...o, ignoreAP: true } : o)), typeDeDegats: type?.typeDeDegats },
-      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r.effets, typeDeDegats: r.typeDeDegats })),
+  const eprouve = regles.find((r) => r.testDesDegats);
+  const sousTest = (degats: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
+    ? enSequence([
+      { ...eprouve.testDesDegats, echec: enSequence([degats, eprouve.testDesDegats.echec]) },
+      ...(eprouve.effets ? [eprouve.effets] : []),
     ])
+    : degats);
+  const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
+    ? sousTest(feuilleTypee({ ...n, effet: n.effet }, [
+      { ops: n.effet.ops.map((o) => (o.op === 'wounds' && ignoreAP ? { ...o, ignoreAP: true } : o)), typeDeDegats: type?.typeDeDegats },
+      ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r === eprouve ? undefined : r.effets, typeDeDegats: r.typeDeDegats })),
+    ]))
     : n)) }));
   return {
     ...base,

@@ -6079,5 +6079,29 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "horreur-metamorphe",
+    "type": "traits",
+    "label": "Horreur métamorphe",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 85,
+      "note": "PDTC 58 l.13"
+    },
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "58",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "horreur-metamorphe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "31143c1c7a72638b"
+        }
+      ]
+    }
   }
 ]

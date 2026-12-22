@@ -134,6 +134,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['messager-ade3', 'ADE3 82 — familier, pas de système de familier'],
   ['partage-sensoriel', 'ADE3 82 — familier, pas de partage de perception entre entités'],
   ['invisibilite', 'ADE3 82 — aucun op ne vise le Test de Perception d’un observateur, ni d’activation une fois par jour (#5966)'],
+  ['horreur-metamorphe', 'PDTC 85 — `polymorph` et `transform` nomment une créature fixe : aucune op ne prend une forme choisie en jeu, ni celle d’un individu étudié'],
   ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 

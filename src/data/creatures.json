@@ -57890,6 +57890,84 @@
     "type": "creatures",
     "label": "Incendiaire de Tzeentch",
     "title": null,
+    "folder": "Démons, les armées baragouinantes",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 65,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 35,
+      "force-mentale": 55,
+      "sociabilite": 10,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "peau"
+      },
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "demoniaque",
+        "value": 9
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "souffle",
+        "arg": "maleflamme"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 21,
+      "note": "EERC 024 l.43-47"
+    },
+    "appearance": {
+      "species": "incendiaire-de-tzeentch"
+    },
+    "grantGroups": [
+      "demon",
+      "tzeentch"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "incendiaire-de-tzeentch-hcvm",
+    "type": "creatures",
+    "label": "Incendiaire de Tzeentch",
+    "title": null,
     "folder": "Démons de Tzeentch",
     "char": {
       "M": 6,
@@ -67352,6 +67430,87 @@
   },
   {
     "id": "plongeur-de-la-mort",
+    "type": "creatures",
+    "label": "Plongeur de la Mort",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 35,
+      "force": 35,
+      "endurance": 43,
+      "initiative": 46,
+      "agilite": 42,
+      "dexterite": 31,
+      "intelligence": 32,
+      "force-mentale": 25,
+      "sociabilite": 18,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "peau-verte"
+      },
+      {
+        "id": "arme",
+        "value": 4,
+        "arg": "couteau"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "calme",
+        "value": 37
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 38
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "couteau"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 32,
+      "note": "EERC 035 l.29-37"
+    },
+    "appearance": {
+      "species": "gobelin"
+    },
+    "grantGroups": [
+      "peau-verte"
+    ],
+    "milieux": [
+      "montagne",
+      "foret",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit le gobelin du LDB."
+    }
+  },
+  {
+    "id": "plongeur-de-la-mort-hcvm",
     "type": "creatures",
     "label": "Plongeur de la Mort",
     "title": "Niveau 2",
@@ -76950,6 +77109,80 @@
   },
   {
     "id": "colosse-necrofex",
+    "type": "creatures",
+    "label": "Colosse nécrofex",
+    "title": null,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": null,
+      "force": 70,
+      "endurance": 60,
+      "initiative": 10,
+      "agilite": 20,
+      "dexterite": 5,
+      "intelligence": 15,
+      "force-mentale": 30,
+      "sociabilite": null,
+      "B": 208
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 13,
+        "natural": true
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "terreur",
+        "value": 2
+      }
+    ],
+    "optionals": [
+      {
+        "id": "lanceur-de-sorts"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 64,
+      "note": "EERC 080 l.19-29"
+    },
+    "appearance": {
+      "species": "colosse-necrofex"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Colosse de guerre animé par un nécromancien : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "colosse-necrofex-hcvm",
     "type": "creatures",
     "label": "Colosse Necrofex",
     "title": "Niveau 2",
@@ -99671,5 +99904,1173 @@
     "grantGroups": [
       "humain"
     ]
+  },
+  {
+    "id": "changelin-de-tzeentch",
+    "type": "creatures",
+    "label": "Changelin de Tzeentch",
+    "title": null,
+    "folder": "Démons, les armées baragouinantes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 60,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 65,
+      "agilite": 60,
+      "dexterite": 35,
+      "intelligence": 75,
+      "force-mentale": 70,
+      "sociabilite": 65,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "natural": true
+      },
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "demoniaque",
+        "value": 8
+      },
+      {
+        "id": "horreur-metamorphe"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "Tzeentch"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 56,
+      "note": "EERC 072 l.13-17"
+    },
+    "alsoIn": [
+      {
+        "book": "pouvoir-derriere-le-trone-compagnon",
+        "page": 85,
+        "quote": "CHANGELIN DE TZEENTCH"
+      }
+    ],
+    "appearance": {
+      "species": "demon"
+    },
+    "grantGroups": [
+      "demon",
+      "tzeentch"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Démon, présent seulement s’il est convoqué (LDB 84 l.16) : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "mourngul",
+    "type": "creatures",
+    "label": "Mourngul",
+    "title": null,
+    "folder": "Les bêtes monstrueuses du Reikland",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": null,
+      "force": 50,
+      "endurance": 50,
+      "initiative": 30,
+      "agilite": 40,
+      "dexterite": 10,
+      "intelligence": 25,
+      "force-mentale": 50,
+      "sociabilite": 10,
+      "B": 40
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 13,
+        "arg": "Griffes glacées",
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 4,
+        "matiere": "peau"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "etreinte-glaciale"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "morsure",
+        "value": 9
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "terreur",
+        "value": 2
+      },
+      {
+        "id": "vampirique"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 61,
+      "note": "EERC 077 l.13-17"
+    },
+    "appearance": {
+      "species": "goule"
+    },
+    "grantGroups": [
+      "monstres"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 61
+      }
+    }
+  },
+  {
+    "id": "ettin-maudit",
+    "type": "creatures",
+    "label": "Ettin maudit",
+    "title": null,
+    "folder": "Les bêtes monstrueuses du Reikland",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 35,
+      "force": 65,
+      "endurance": 65,
+      "initiative": 20,
+      "agilite": 30,
+      "dexterite": 15,
+      "intelligence": 25,
+      "force-mentale": 40,
+      "sociabilite": 10,
+      "B": 88
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "peau"
+      },
+      {
+        "id": "haine",
+        "arg": "tout"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "regeneration"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "terreur",
+        "value": 1
+      }
+    ],
+    "optionals": [
+      {
+        "id": "armure",
+        "value": 5,
+        "matiere": "peau"
+      },
+      {
+        "id": "lanceur-de-sorts"
+      },
+      {
+        "id": "perturbant"
+      }
+    ],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 70
+      },
+      {
+        "id": "perception",
+        "value": 30
+      },
+      {
+        "id": "projectiles",
+        "spec": "lancer",
+        "value": 45
+      }
+    ],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 62,
+      "note": "EERC 078 l.21-31"
+    },
+    "appearance": {
+      "species": "geant"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le livre le dit vagabond sur les terres du Vieux Monde, sans terrain propre, ou lâché par qui le lie : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "squig-colossal",
+    "type": "creatures",
+    "label": "Squig colossal",
+    "title": null,
+    "folder": "Les bêtes monstrueuses du Reikland",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": null,
+      "force": 70,
+      "endurance": 50,
+      "initiative": 10,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 6,
+      "force-mentale": 20,
+      "sociabilite": null,
+      "B": 76
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Gueule dégoulinante de bave",
+        "natural": true
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "bond"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 63,
+      "note": "EERC 079 l.15-19"
+    },
+    "appearance": {
+      "species": "squig-des-cavernes"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 63
+      }
+    }
+  },
+  {
+    "id": "crane-volant",
+    "type": "creatures",
+    "label": "Crâne volant",
+    "title": null,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 35,
+      "endurance": 37,
+      "initiative": 41,
+      "agilite": 34,
+      "dexterite": 30,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "morsure",
+        "value": 4
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "taille",
+        "arg": "tresPetite"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "vol",
+        "value": 100
+      }
+    ],
+    "optionals": [
+      {
+        "id": "infecte"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 118,
+      "note": "EERC 123 l.9-15"
+    },
+    "alsoIn": [
+      {
+        "book": "rat-cornu-compagnon",
+        "page": 120,
+        "quote": "CRÂNES VOLANTS"
+      }
+    ],
+    "appearance": {
+      "species": "squelette"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Créé par un rituel et mené par son maître : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "spectre-invoque",
+    "type": "creatures",
+    "label": "Spectre invoqué",
+    "title": null,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": null,
+      "force": 35,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 30,
+      "dexterite": 25,
+      "intelligence": 25,
+      "force-mentale": 70,
+      "sociabilite": 15,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "ethere"
+      },
+      {
+        "id": "etreinte-glaciale"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "terreur",
+        "value": 3
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 118,
+      "note": "EERC 124 l.9-13"
+    },
+    "appearance": {
+      "species": "spectre-de-cairn"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Lié au service d’un maître plutôt qu’à une sépulture : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "terreur-abyssale",
+    "type": "creatures",
+    "label": "Terreur abyssale",
+    "title": null,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": null,
+      "force": 60,
+      "endurance": 55,
+      "initiative": 15,
+      "agilite": 45,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 50,
+      "sociabilite": null,
+      "B": 84
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 2,
+        "matiere": "peau"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "morsure",
+        "value": 10
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "peur",
+        "value": 2
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "vol",
+        "value": 75
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 118,
+      "note": "EERC 125 l.9-13"
+    },
+    "appearance": {
+      "species": "charognard"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
+    }
+  },
+  {
+    "id": "tintamarre-vert",
+    "type": "creatures",
+    "label": "Le Tintamarre vert",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 38,
+      "force": 30,
+      "endurance": 36,
+      "initiative": 30,
+      "agilite": 39,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "peau-verte"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "effraye",
+        "arg": "elfe"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 44
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 43
+      },
+      {
+        "id": "escalade",
+        "value": 37
+      },
+      {
+        "id": "esquive",
+        "value": 44
+      },
+      {
+        "id": "musicien",
+        "choix": [
+          "cor",
+          "cornemuse",
+          "tambour"
+        ],
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 41
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "instrument"
+      },
+      {
+        "id": "robes"
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 32,
+      "note": "EERC 034 l.11-19"
+    },
+    "appearance": {
+      "species": "gobelin"
+    },
+    "grantGroups": [
+      "peau-verte"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Musiciens attachés à la suite de leur chamane : jamais rencontrés au hasard."
+    }
+  },
+  {
+    "id": "diligence-animee",
+    "type": "creatures",
+    "label": "Diligence animée",
+    "title": null,
+    "folder": "Objets et carcasses animés",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 33,
+      "capacite-de-tir": null,
+      "force": 25,
+      "endurance": 25,
+      "initiative": 25,
+      "agilite": 20,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 32
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "Perches",
+        "count": 2,
+        "natural": true,
+        "profilDArme": {
+          "allonge": "Longue"
+        }
+      },
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 24,
+      "note": "EERC 028 l.7-15"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "grand-meuble-anime",
+    "type": "creatures",
+    "label": "Grand meuble animé",
+    "title": null,
+    "folder": "Objets et carcasses animés",
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 59,
+      "capacite-de-tir": null,
+      "force": 40,
+      "endurance": 50,
+      "initiative": 49,
+      "agilite": 20,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 36
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 24,
+      "note": "EERC 029 l.17-21"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "meuble-anime-moyen",
+    "type": "creatures",
+    "label": "Meuble animé moyen",
+    "title": null,
+    "folder": "Objets et carcasses animés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 39,
+      "capacite-de-tir": null,
+      "force": 25,
+      "endurance": 35,
+      "initiative": 49,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 4,
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 24,
+      "note": "EERC 029 l.29-33"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "petit-meuble-anime",
+    "type": "creatures",
+    "label": "Petit meuble animé",
+    "title": null,
+    "folder": "Objets et carcasses animés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 15,
+      "endurance": 20,
+      "initiative": 49,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 5
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 4,
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 24,
+      "note": "EERC 029 l.41-45"
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "carcasse-de-vache",
+    "type": "creatures",
+    "label": "Carcasse de vache",
+    "title": null,
+    "folder": "Objets et carcasses animés",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 33,
+      "endurance": 35,
+      "initiative": 25,
+      "agilite": 15,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "Plaquage",
+        "natural": true
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "regeneration"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.13-19"
+    },
+    "appearance": {
+      "species": "boeuf"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "carcasse-de-mouton",
+    "type": "creatures",
+    "label": "Carcasse de mouton",
+    "title": null,
+    "folder": "Objets et carcasses animés",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 33,
+      "capacite-de-tir": null,
+      "force": 25,
+      "endurance": 25,
+      "initiative": 25,
+      "agilite": 20,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 6
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 4,
+        "arg": "Plaquage",
+        "natural": true
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "regeneration"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.27-33"
+    },
+    "appearance": {
+      "species": "mouton"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
+    }
+  },
+  {
+    "id": "carcasse-de-porc",
+    "type": "creatures",
+    "label": "Carcasse de porc",
+    "title": null,
+    "folder": "Objets et carcasses animés",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 32,
+      "capacite-de-tir": null,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 15,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 9
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "Plaquage",
+        "natural": true
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "regeneration"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.43-49"
+    },
+    "appearance": {
+      "species": "cochon"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
+    }
   }
 ]

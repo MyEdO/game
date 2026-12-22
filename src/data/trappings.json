@@ -27599,6 +27599,8 @@
                     "sides": 10
                   }
                 },
+                "ignoreTB": false,
+                "ignoreAP": false,
                 "weaponHit": true
               }
             ]
