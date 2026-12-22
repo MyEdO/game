@@ -156,6 +156,16 @@ DSLF n'énonce pas lui-même cette correspondance ; voir [Difficulté — table 
 
 > « Part of the knowledge of outdoor survival is the ability to prepare a catch for eating, as well as knowing tricks for preserving the food over many days. » — DSLF 122 l.5
 
+**Terrain d'une province.** La table demande un terrain ; le livre qui décrit une province dit lequel elle porte.
+
+- Le Nordland (ADE I 01 l.87) :
+
+> « Depuis la communauté la plus à l'ouest à Hargendorf jusqu'à l'est à Neues Emskrank, la côte se compose de basses-terres sableuses entrecoupées de marécages et de tourbières. » — ADE I 01 l.87
+
+- Le Reikland (ADE I 01 l.301) :
+
+> « Il est largement recouvert par la forêt de Reikwald, bien que des humains y aient établi des routes, des villes et des fermes. » — ADE I 01 l.301
+
 **Implémente :** [État calculé](../implemente.generated.md#4echassegibier-terrains-et-difficultes-hunting-considerations)
 
 ---
