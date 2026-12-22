@@ -193,7 +193,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'aide' | 'air' | 'alea' | 'aleatoire' | 'aliments' | 'allie' | 'allies' | 'alors' | 'ambition' | 'amis' | 'amputer' | 'aneantissement' | 'animal' | 'animaux' | 'animosite'
   | 'anneau' | 'annoncer' | 'annulation' | 'apercu' | 'apport' | 'approche' | 'apres' | 'architecture' | 'arete' | 'argent' | 'arme' | 'armee' | 'armes' | 'armure' | 'arriere' | 'article'
   | 'aspersion' | 'asphyxie' | 'associe' | 'assures' | 'astrologie' | 'attaquant' | 'attaque' | 'attaques' | 'atteints' | 'attenuation' | 'attenue' | 'atout' | 'attitude' | 'attribut' | 'au' | 'auberge' | 'aura' | 'aucun' | 'aucune'
-  | 'augmentee' | 'auto' | 'autour' | 'avance' | 'aux' | 'avant' | 'avantage' | 'aventure' | 'averti' | 'b' | 'baisser' | 'balayage' | 'bancaire' | 'bandage' | 'bandages' | 'bande' | 'bannissement' | 'bas'
+  | 'augmentee' | 'auto' | 'autour' | 'avance' | 'aux' | 'avant' | 'avantage' | 'aventure' | 'averti' | 'b' | 'baisser' | 'balayage' | 'bancaire' | 'bandage' | 'bandages' | 'bande' | 'bannissement' | 'barreur' | 'bas'
   | 'base' | 'bataille' | 'batiment' | 'battement' | 'batterie' | 'benediction' | 'beneficiaire' | 'bete' | 'bilan' | 'blessure' | 'blessures' | 'bloquer' | 'bloque' | 'bois' | 'boisson'
   | 'bonus' | 'bord' | 'bordee' | 'bornes' | 'bouclier' | 'bourse' | 'bras' | 'breche' | 'brisee' | 'briser' | 'brut' | 'butin' | 'cacher'
   | 'cadre' | 'camera' | 'camp' | 'campagne' | 'campement' | 'camps' | 'canons' | 'capacite' | 'car' | 'caracteristique' | 'cargaison'

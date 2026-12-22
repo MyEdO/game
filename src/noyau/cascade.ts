@@ -1512,7 +1512,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // L'auteur des lignes de l'étape, et l'entité de son geste (`meta.source`) : son jet comme sa conséquence la nomment. #5876
   const auteur: AuteurDuGeste = step.actorId ? { actorId: step.actorId, entite: step.meta?.source } : {};
   journaliser(get, set, traces, 'information', auteur);
-  if (rowSurface) noterAuProcesVerbal(get, set, step);
+  if (rowSurface) noterAuProcesVerbal(get, set, step, traces);
   // FENÊTRE D'INSERTION (#1508) ouverte le temps que l'applier — et la continuation qui le suit —
   // tournent : une étape poussée pendant ce temps est la SUITE IMMÉDIATE de celle-ci, pas la fin de la
   // séquence. Rendue à sa valeur précédente ensuite (un applier peut en déclencher un autre).
@@ -2359,7 +2359,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * `ctx.rowSurface` : l'appelant DÉCLARE que les rangées de ses BANDES se montrent ailleurs qu'au
  * journal (procès-verbal structuré de traversée) — le socle n'en trace alors pas les dés (#1291) et écrit
  * chaque bande au compte rendu du trajet à son commit (`noterAuProcesVerbal`). Les étapes MONO du même
- * tableau gardent leur ligne : elles n'ont pas de rangée au PV.
+ * tableau gardent leur ligne au journal, et aux lignes du jour de mer : elles n'ont pas de rangée au PV.
  *
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`

@@ -33,6 +33,7 @@ import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
 import { TABLES as rollSeam } from './rollSeam';
+import { TABLES as shipManeuver } from './shipManeuver';
 import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
@@ -94,7 +95,7 @@ function assembler() {
   const appliers = disjointes('appliers', authorPerils.appliers, merchantFlow.appliers, massBattleFlow.appliers, travelPostes.appliers, rencontresDeVoyage.appliers, triggeredTest.appliers,
     riverVoyageFlow.appliers, travelFlow.appliers, journeeEnSelle.appliers, restFlow.appliers, seaVoyageFlow.appliers,
     combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, pursuitFlow.appliers, combatEffects.appliers,
-    corruptionFlow.appliers, shipwreck.appliers, roundHooks.appliers, initiativeDeCombat.appliers, turnHooks.appliers, combatFlow.appliers, combatSlice.appliers,
+    corruptionFlow.appliers, shipManeuver.appliers, shipwreck.appliers, roundHooks.appliers, initiativeDeCombat.appliers, turnHooks.appliers, combatFlow.appliers, combatSlice.appliers,
     seaActivities.appliers, interludeFlow.appliers, portFlow.appliers, landMarketFlow.appliers, lieuFlow.appliers,
     innFlow.appliers, trainDeVie.appliers, gages.appliers, travailDesCompagnies.appliers, deroute.appliers, sites.appliers, instructionDeDestinee.appliers, creationEnCours.appliers, rollSeam.appliers, gesteDArete.appliers, tourDeCampagne.appliers);
   const clotures = disjointes('clotures', combatEffects.clotures, combatFlow.clotures, conversation.clotures, horloge.clotures,

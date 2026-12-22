@@ -151,10 +151,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     get().partirEnVoyage('r1', 'mer', { seaPace: 1, cadence: 'jourParJour' });
     const vues: CascadeStep[] = [];
     const kinds = await runOneSeaDay(vues);
-    // Le recap du jour (halte de nuit) porte la journée ENTIÈRE — le journal, capé à 40 lignes,
-    // évince les lignes précoces comme « Forcer le rythme ».
-    const day = get().travelPlan!.log!.slice(-1)[0]!.lines.map((l) => texteDe(l.entree)).join('\n');
-    expect(day).toMatch(/Forcer le rythme/);
+    expect(vues.filter((st) => st.kind === 'mer-forcer-le-rythme')).toHaveLength(1);
     expect(kinds.indexOf('mer-epuisement')).toBeGreaterThan(kinds.indexOf('mer-forcer-le-rythme'));
     const bande = vues.find((st) => st.kind === 'mer-epuisement')!;
     expect(bande.participants!.find((r) => r.id === marin.id)?.difficulty, 'qui a forcé teste en Complexe').toBe('complexe');

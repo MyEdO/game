@@ -13,7 +13,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, portRepairVessel, synchroniserAvariesDuNavire, voyageShip } from './seaVoyageFlow';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { ouvrirLeTestDEquipage } from './navireOps';
-import { maneuverShip } from './shipManeuver';
+import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { buildRiverPlan, buildRiverDayCascade } from './riverVoyageFlow';
@@ -236,6 +236,12 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     get().jetLancer('manoeuvreDuNavire', 'helm');
     get().jetValider('manoeuvreDuNavire');
   }
+  /** La Manœuvre d'un navire de l'IA : son barreur n'est tenu par aucun siège. */
+  function manoeuvrerParLeBarreurDeLIA(): void {
+    const { battle } = get();
+    set({ party: [], battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === 'helm' ? { ...c, kind: 'pnj' } : c)) } } as never);
+    manoeuvrerParLeBarreur(get, set, 'ship', 0);
+  }
   const testsJoues = () => (get().pendingCascade?.participants ?? [])
     .filter((s) => s.kind === 'mer-reparation-temporaire' || s.kind === 'fleuve-reparation-temporaire').map((s) => `${s.kind}:${s.difficulty}`);
   const testsDeReparation = () => (get().pendingCascade?.participants ?? []).filter((s) => s.kind === 'mer-reparation-temporaire');
@@ -255,12 +261,12 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     expect(coqueDuCombat().wounds.current).toBe(avant - 6);
   });
 
-  it('la Manœuvre de l’IA et de l’Auto-combat (maneuverShip) est suivie du Test ; sans réparation, aucun', () => {
+  it('la Manœuvre du barreur seul, qu’aucun siège ne tient, est suivie du Test ; sans réparation, aucun', () => {
     poser(true);
-    expect(maneuverShip(get, set, 'ship', 0)).not.toBeNull();
+    manoeuvrerParLeBarreurDeLIA();
     expect(testsJoues()).toEqual([`mer-reparation-temporaire:${regle('mer-reparation-temporaire-difficulte', get().catalogue)}`]);
     poser(false);
-    expect(maneuverShip(get, set, 'ship', 0)).not.toBeNull();
+    manoeuvrerParLeBarreurDeLIA();
     expect(testsJoues()).toEqual([]);
   });
 

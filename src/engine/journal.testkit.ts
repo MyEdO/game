@@ -129,7 +129,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'compte': {
       const c = e.compte;
       if (c.flux === 'poursuite') return c.quoi === 'recalcul' ? c.sans.nom : '';
-      if (c.flux === 'batailleDeMasse') return '';
+      if (c.flux === 'batailleDeMasse' || c.flux === 'voyage') return '';
       if (c.flux === 'combat') return c.quoi === 'reserveAlimentee' ? c.par.nom : '';
       switch (c.quoi) {
         case 'touche': return `${c.lanceur.nom} ${c.rangee}`;

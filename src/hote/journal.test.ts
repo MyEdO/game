@@ -1421,6 +1421,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
     ['sanction ratée', SANCTION, 'Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.'],
     ['balayage', { flux: 'jeuDeTaverne', quoi: 'balayage', jeu: torchon, sobres: { joueur: 1, adversaire: 1 } }, 'Trop sobres : 1 de votre équipe, 1 en face — 1 et 1 points perdus.'],
+    ['rythme forcé', { flux: 'voyage', quoi: 'rythmeForce', m: 2 }, 'Rythme forcé : +2 M aujourd’hui.'],
     ['réserve du groupe alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'allies', n: 3, total: 4 }, 'Dragon donne 3 Avantages à la réserve de votre camp, soit 4.'],
     ['réserve adverse alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'adversaires', n: 1, total: 1 }, 'Dragon donne 1 Avantage à la réserve adverse, soit 1.'],
     ['domination du groupe', { flux: 'combat', quoi: 'domination', camp: 'allies', pris: true, reserves: { allies: 3, adversaires: 1 } }, 'Plus nombreux, votre camp prend 1 Avantage à la réserve adverse (3 contre 1).'],

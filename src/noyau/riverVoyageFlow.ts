@@ -996,7 +996,7 @@ const APPLIERS = {
     if (!step.result?.success) return;
     return { applique: etatDuBateau(get, set, (coque, cat) => retirerLEtat(coque, ECHOUE, 'tous', cat, { libelle: t('step.riverEchouage') })) };
   },
-  'fleuve-reparation-temporaire': (get, set, step) => appliquerLaReparationTemporaire(get, set, step, navigationFluviale(get().catalogue).temporaryRepair.failDamage),
+  'fleuve-reparation-temporaire': (get, _set, step) => appliquerLaReparationTemporaire(step, navigationFluviale(get().catalogue).temporaryRepair.failDamage),
 } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

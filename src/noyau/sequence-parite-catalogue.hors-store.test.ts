@@ -341,11 +341,6 @@ const V8C3: Site[] = [
     avant: `Changement de cap (dérive ${'bâbord'}) : ${RANGEE_DE_CAP}`,
     apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
   },
-  {
-    site: 'voyageCadence.ts — résumé DR d’un Test d’équipage (signe + issue en 2ᵉ clé)',
-    avant: `${'Rude épreuve'} : DR ${`+${2}`} → ${'succès'}.`,
-    apres: t('sv.crewTestSummary', { label: 'Rude épreuve', dr: `+${2}`, issue: t('sv.success') }),
-  },
 ];
 
 /* ── V8c₄ : les douze fichiers de la LONGUE TRAÎNE rendus au catalogue (invariant ZÉRO) ─────────
@@ -463,11 +458,6 @@ const V8C5: Site[] = [
     apres: t('trv.forcedMarchLabel', { skill: refLabel('skills', { id: 'resistance' }) }),
   },
   {
-    site: 'shipManeuver.ts — manœuvre ratée sans barreur nommé (repli « L’équipage »)',
-    avant: `${"L'équipage"} rate la manœuvre de ${'La Mouette'} (DR ${-2}) — le cap tient.`,
-    apres: t('shipManv.failLine', { helmsman: t('shipManv.crewFallback'), ship: 'La Mouette', dr: -2 }),
-  },
-  {
     site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.674)',
     avant: `${'La Mouette'} sombre corps et biens.`,
     apres: t('wreck.sinks', { ship: 'La Mouette' }),
@@ -527,10 +517,10 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(4);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(8);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(10);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(6);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(11);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(14);
-    expect(TOUS.length).toBe(70);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(13);
+    expect(TOUS.length).toBe(68);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

@@ -2448,6 +2448,23 @@
     }
   },
   {
+    "id": "manoeuvre-du-barreur",
+    "type": "stakes",
+    "label": "Manœuvre d’un navire",
+    "cascade": "combat",
+    "template": "Réussi : le navire vire. Réussi ou raté, il avance, selon le DR au tableau de progression.",
+    "form": "descripteur",
+    "rule": {
+      "id": "navigation-progression",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 105,
+      "note": "MDG 13 l.68-75, l.115-119"
+    }
+  },
+  {
     "id": "combat-psychologie",
     "type": "stakes",
     "label": "Psychologie en combat",

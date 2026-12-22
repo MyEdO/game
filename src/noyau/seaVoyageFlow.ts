@@ -888,7 +888,7 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
     // LDB 12 l.187-200
     groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
-    meta: { forcePace: sea.forcePace, ...(modificateurDR ? { modificateurDR } : {}) },
+    ...(modificateurDR ? { meta: { modificateurDR } } : {}),
   }, get().catalogue);
 }
 
@@ -1087,15 +1087,13 @@ export function etapeDeLaReparationTemporaire(
 
 /** Issue du Test d'Endurance d'une réparation temporaire : l'échec ouvre le dé `failDamage` des Dégâts de la
  *  coque qui a joué le Test (`reparation-temporaire-degats`). MDG 13 l.651 ; MSRC 7 l.117 */
-export function appliquerLaReparationTemporaire(get: Get, set: Set, step: CascadeStep, failDamage: Tirage): ReturnType<CascadeApplier> {
-  if (!step.result) return;
-  const line = ligneDeTexte(t(step.result.success ? 'sv.reparationTemporaireTient' : 'sv.reparationTemporaireCede'));
-  noteSeaLine(get, set, [line]);
-  const degats = step.result.success ? undefined : dieStep({
+export function appliquerLaReparationTemporaire(step: CascadeStep, failDamage: Tirage): ReturnType<CascadeApplier> {
+  if (!step.result || step.result.success) return;
+  const degats = dieStep({
     id: `${step.id}-degats`, kind: 'reparation-temporaire-degats', worldOwner: true, icon: 'voyage/reparer',
     label: t('sv.reparationTemporaireDegats'), spec: failDamage.dice, meta: { hullId: String(step.meta?.hullId) },
   });
-  return { applique: [line], ...(degats ? { insert: [degats] } : {}) };
+  return degats && { insert: [degats] };
 }
 
 /** Le Test d'Endurance de la coque `hull` tenue par une réparation temporaire, après le Test `apres` du jour ou de
@@ -2139,14 +2137,11 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 //    câblé par `buildSeaDayCascade`/`buildPostProgressionSteps`/`runSeaDay`) ────────────────────
 
 /** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
-function affalerConsequence(get: Get, set: Set, step: CascadeStep): Applique | undefined {
-  if (!step.result) return undefined;
-  // MDG 13 l.292
-  if (step.result.success) { const j = [ligneDeTexte(t('sv.sailsStruckInTime'))]; noteSeaLine(get, set, j); return j; }
+function affalerConsequence(get: Get, set: Set, step: CascadeStep): void {
+  if (!step.result || step.result.success) return;
   const rng = battleRng();
   const crit = rollShipCritical(affalerDe(get().catalogue).failCritLocation as ShipCritKey, rng, undefined, undefined, get().catalogue);
   applyVesselCritical(get, set, crit);
-  return undefined;
 }
 
 /** L'issue d'une manche de crise : celle du Test d'équipage, ou un échec au plancher de Manque de bras quand l'étape
@@ -3280,13 +3275,12 @@ export const TABLES = {
      *  `tell()` (pas `{journal}`) : la ligne rejoint le RECAP du jour (`sea.lines` → `TravelRecapDay.lines`). */
     'mer-forcer-le-rythme': (get, set, step) => {
       if (!step.result) return;
-      const won = step.result.success;
-      const forcePace = Number(step.meta?.forcePace ?? 0);
-      patchSea(get, set, { paceToday: won ? 'reussite' : 'echec' });
+      patchSea(get, set, { paceToday: step.result.success ? 'reussite' : 'echec' });
       noteManieurs(get, set, step);
-      const j = [ligneDeTexte(t('sv.stepIssue', { label: String(step.label), issue: won ? t('sv.paceWon', { m: forcePace }) : t('sv.paceLost') }))];
-      noteSeaLine(get, set, j);
-      return { applique: j };
+      if (!step.result.success) return;
+      const applique = [entreeDeCompte({ flux: 'voyage', quoi: 'rythmeForce', m: garanti(get().travelPlan?.sea?.forcePace, step.id, 'rythme forcé') })];
+      noteSeaLine(get, set, applique);
+      return { applique };
     },
     /** Scorbut (MDG 14 l.230) : BANDE — le verdict se lit RANGÉE PAR RANGÉE (patron Mal de mer ci-dessous) ;
      *  chaque rangée retrouve son porteur à bord (`porteursABord`), dont le mois de soupe repart à zéro. */
@@ -3391,12 +3385,7 @@ export const TABLES = {
     /** « Ça va lâcher, capitaine ! » (MDG 13 l.121-142, #443) : Dégâts de coque (`overspeedDamage`)
      *  routés par `damageVesselHull`. */
     'mer-survitesse': (get, set, step) => {
-      if (!step.result) return;
-      if (step.result.success) {
-        const j = [ligneDeTexte(t('sv.holdsPace', { label: String(step.label) }))];
-        noteSeaLine(get, set, j);
-        return { applique: j };
-      }
+      if (!step.result || step.result.success) return;
       const dmg = overspeedDamage(Number(step.meta?.overspeedDamage ?? 0), step.result.sl);
       const hull = get().travelPlan?.vehicle;
       // MDG 13 l.142
@@ -3468,7 +3457,7 @@ export const TABLES = {
     },
     [DEGATS_DE_REPARATION_FLUVIALE]: () => {},
     [DUREE_DE_REPARATION_FLUVIALE]: acheverLaReparationFluviale,
-    'mer-reparation-temporaire': (get, set, step) => appliquerLaReparationTemporaire(get, set, step, reparationMaritime(get().catalogue).temporaire.failDamage),
+    'mer-reparation-temporaire': (get, _set, step) => appliquerLaReparationTemporaire(step, reparationMaritime(get().catalogue).temporaire.failDamage),
     /** Dégâts de la réparation temporaire qui cède, à la coque qui a joué le Test, planchés à 0. MDG 13 l.651 ; MSRC 7 l.117 */
     'reparation-temporaire-degats': (get, set, step) => {
       if (!step.de?.result) return;
@@ -3480,7 +3469,7 @@ export const TABLES = {
       noteSeaLine(get, set, faits);
       return { applique: faits };
     },
-    'equipage-affaler': (get, set, step) => ({ applique: affalerConsequence(get, set, step) }),
+    'equipage-affaler': affalerConsequence,
     /** Test d'équipage d'un nœud `test` de Flow (`navireOps.ouvrirLeTestDEquipage`) : cascade AUTONOME
      *  (`purpose:'test'`), dont la branche du verdict se joue ici, sous le libellé et le DR du Flow qui l'a
      *  ouverte ; la suite du Flow est celle confiée à l'étape. MDG 14 l.13 */

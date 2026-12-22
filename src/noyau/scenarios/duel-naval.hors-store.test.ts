@@ -5,7 +5,7 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
 import { bearingPostes, mostArmedSide } from '../../noyau/monde/shipBattery';
-import { maneuverShip, shipManeuverParams } from '../../noyau/shipManeuver';
+import { manoeuvrerParLeBarreur, shipManeuverParams } from '../../noyau/shipManeuver';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import { entreeDeRefus } from '../../engine/journal';
 import { facingToward, DIR8_ORDER } from '../../geometry/dir8';
@@ -69,7 +69,7 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
     ? headingToBear(primary, facingToward(sh.pos!, tg.pos!))
     : facingToward(sh.pos!, tg.pos!);
   const d = (DIR8_ORDER.indexOf(desired) - DIR8_ORDER.indexOf(heading) + 8) % 8;
-  maneuverShip(banc.getState, banc.setState, shipId, Math.max(-2, Math.min(2, d <= 4 ? d : d - 8)));
+  manoeuvrerParLeBarreur(banc.getState, banc.setState, shipId, Math.max(-2, Math.min(2, d <= 4 ? d : d - 8)));
   settleCascade();
   checkBattleOver(banc.getState, banc.setState); // fin de tour : le vrai flux passe par advanceTurn
   return 'maneuver';
@@ -153,11 +153,11 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     // Coque d'esquif (Man +1), sans pièce qui la déséquilibre : une barre sans jet modifiée par Man avancerait de M+1.
     const combatants = b.combatants.map((c) => (ko.has(c.id) ? { ...c, conditions: [...c.conditions, { id: 'inconscient', value: 1 }] }
       : c.id === 'cogue-duel' ? { ...c, creatureId: 'esquif', postes: [] } : c));
-    banc.setState({ battle: { ...b, combatants, turn: b.order.indexOf('cogue-duel') }, journal: [] } as never);
+    banc.setState({ battle: { ...b, combatants, turn: b.order.indexOf('cogue-duel') } } as never);
     const cap = banc.getState().facing['cogue-duel'];
     const avant = { ...ship('cogue-duel').pos! };
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
-    expect(banc.getState().journal).toContainEqual(entreeDeRefus(refusPersonneNePeutTenter({ skill: shipManeuverParams(ship('cogue-duel'), 'maritime').competence })));
+    expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual(entreeDeRefus(refusPersonneNePeutTenter({ skill: shipManeuverParams(ship('cogue-duel'), 'maritime').competence })));
     expect(banc.getState().facing['cogue-duel'], 'échec : le cap tient').toBe(cap);
     const { baseM, manoeuvre } = shipManeuverParams(ship('cogue-duel'), 'maritime');
     expect(manoeuvre).toBeGreaterThan(0);

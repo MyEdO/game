@@ -823,6 +823,8 @@ type EffetsDeLaResolution =
  *  activités et jeux par leur donnée, les nombres bruts, l'argent en sous de cuivre. Un total courant n'y figure que
  *  là où aucune surface ne le montre, ou là où une maquette validée le montre au journal. */
 export type CompteDeFlux =
+  /** Les points de Mouvement `m` que l'équipage gagne pour la journée. MDG 13 l.95-107 */
+  | { flux: 'voyage'; quoi: 'rythmeForce'; m: number }
   /** La réserve d'Avantage du `camp` que `par` alimente de `n`. MDG 16 l.13 */
   | { flux: 'combat'; quoi: 'reserveAlimentee'; par: Designe; camp: AdvantageCamp; n: number; total: number }
   /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à l'autre réserve ou gagné ; `reserves`, après lui.

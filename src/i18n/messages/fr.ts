@@ -4076,18 +4076,12 @@ export const fr = {
   'recap.mer.cause.affale.face': 'Livré au vent, le navire dérive de {derive} milles, vent de face : loin de la destination.',
   'recap.fleuve.echoue': "Le bateau reste échoué : aucune progression tant qu'il n'est pas remis à l'eau.",
   'recap.mer.panne': 'Moteur immobilisé ~{minutes} min, {perdus} mille(s) perdu(s).',
-  'sv.crewTestSummary': '{label} : DR {dr} → {issue}.',
-  'sv.success': 'succès',
-  'sv.failure': 'échec',
   'sv.fastTitle': 'Voyage rapide — Rude épreuve',
   'sv.peril': 'Péripétie : {label}',
   'sv.weatherOfDay': 'Météo du jour : {weather} — vent de {from} (cap {heading}).',
   'sv.orientation': 'Orientation (DR {dr}) : {repere}',
   'sv.orientationAuPhare': 'Orientation (DR {dr}, {signal} +{bonus}) : {repere}',
   'sv.dayTitle': 'Journée en mer',
-  'sv.stepIssue': '{label} : {issue}',
-  'sv.paceWon': "+{m} M aujourd'hui.",
-  'sv.paceLost': 'le navire garde son allure.',
   // MDG 14 l.55
   'sv.waterBarrelTainted': 'Tonneau d’eau contaminé',
   'sv.waterBarrel': 'Tonneau d’eau',
@@ -4175,14 +4169,10 @@ export const fr = {
   'wm.departAvantAube': 'Route du jour faite : le groupe passe la nuit ici et part à l’aube.',
   'wm.dureeHeures': '≈ {duree}',
   'wm.dureeJours': '{jours} jours ({duree} de route/jour)',
-  'sv.reparationTemporaireTient': 'Réparation temporaire : elle tient.',
-  'sv.reparationTemporaireCede': 'Réparation temporaire : elle cède.',
   'sv.reparationTemporaireDegats': 'Dégâts de la réparation temporaire',
   'sv.exhaustion': 'Épuisement',
   'sv.exhaustionTitle': 'Entretien — Épuisement',
   'sv.steamBreakdown': 'PANNE DE VAPEUR — {label}.',
-  'sv.holdsPace': "{label} : le navire tient l'allure.",
-  'sv.sailsStruckInTime': 'Les voiles sont affalées à temps.',
   'sv.courseChange': 'Changement de cap (dérive {side}) : {desc}',
   // Les côtés d'un navire (`FireArc`). MDG 13 l.322
   'bord.tribord': 'tribord',
@@ -4867,6 +4857,7 @@ export const fr = {
   'journal.jalon.batailleDeMasse.cloture.superieure': "{vainqueur} l'emporte (Puissance supérieure). {vaincu} doit fuir sous peine d'être détruite.",
   'journal.jalon.tourbillon.ouverture': '{tourbillon} : Évasion = Test étendu de Manœuvre pour {cible} DR.',
   // Le mouvement d'un compteur de séquence (`texteDuCompte`, `src/hote/journal.ts`), par flux et sujet.
+  'journal.compte.voyage.rythmeForce': 'Rythme forcé : +{m} M aujourd’hui.',
   'journal.compte.poursuite.manche.gain': 'Manche {manche} : les poursuivis creusent l’écart ({ecart} → Distance {distance}/{evasion}).',
   'journal.compte.poursuite.manche.perte': 'Manche {manche} : les poursuivants gagnent du terrain ({ecart} → Distance {distance}/{evasion}).',
   'journal.compte.poursuite.recalcul': 'Distance recalculée sans {sans} : {ecart} → Distance {distance}/{evasion}.',
@@ -4954,10 +4945,6 @@ export const fr = {
   'journal.chargement.vide.cargaison': '{name} : −{n} Enc de {objet}{porteur}, plus aucune cargaison{src}.',
   'journal.chargement.porteur': ' (« {porteur} »)',
   'journal.amelioration': '{name} : {amelioration} installée{n}{src}.',
-
-  // ── #1318 V8c₅ — MANŒUVRE DE NAVIRE ratée (`noyau/shipManeuver.ts`, MDG 13).
-  'shipManv.failLine': '{helmsman} rate la manœuvre de {ship} (DR {dr}) — le cap tient.',
-  'shipManv.crewFallback': "L'équipage",
 
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',

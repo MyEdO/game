@@ -92,7 +92,6 @@ import {
   type PoseDe,
   type ChoisitCle,
   TESTE_DE_TEST,
-  lignesDeLApplier,
 } from './cascade.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { crewRoleValue } from '../engine/crewMorale';
@@ -1522,10 +1521,9 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().vessel!.criticals?.length ?? 0).toBeGreaterThan(0);
   });
 
-  it('affaler : réussite → aucun Critique, conséquence composée (#295 Lot 1)', () => {
+  it('affaler : réussite → aucun Critique, rien de plus à dire que le Test d’équipage', () => {
     planWithSea();
-    const out = apply('equipage-affaler', 3, true);
-    expect(lignesDeLApplier(out).join(' ')).toContain('affalées à temps');
+    expect(apply('equipage-affaler', 3, true)).toBeUndefined();
     expect(get().vessel!.criticals?.length ?? 0).toBe(0);
   });
 
@@ -1960,12 +1958,12 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv', arret: 'horsOrdres' });
     const joues = parque.participants.slice(0, parque.cursor);
     expect(joues.map((x) => x.kind)).toEqual(expect.arrayContaining(['equipage-progression', 'equipage-embuscade']));
-    const resumesDR = (lignes: string[]) => lignes.filter((l) => / : DR [+−]\d+ → (succès|échec)\.$/.test(l));
+    const resumesDR = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'testDEquipage');
     expect(get().travelPlan!.procesVerbal!.map((e) => e.id), 'à l’arrêt, le compte rendu du trajet ne porte pas les bandes déjà jouées, et elles seules').toEqual([
       'mer-equipage-progression-0-sorcier-de-test-0', 'mer-equipage-embuscade-0-sorcier-de-test-0',
     ]);
-    expect(resumesDR(get().journal.map((e) => texteDe(e))), 'à l’arrêt, une bande jouée n’a pas son résumé DR au journal').toHaveLength(2);
-    expect(resumesDR(get().travelPlan!.sea!.lines.map((e) => texteDe(e))), 'à l’arrêt, une bande jouée n’a pas son résumé DR aux lignes du jour').toEqual(resumesDR(get().journal.map((e) => texteDe(e))));
+    expect(resumesDR(get().journal), 'à l’arrêt, une bande jouée n’a pas son résumé DR au journal').toHaveLength(2);
+    expect(resumesDR(get().travelPlan!.sea!.lines), 'à l’arrêt, une bande jouée n’a pas son résumé DR aux lignes du jour').toEqual(resumesDR(get().journal));
 
     const battle = get().battle!;
     for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
@@ -1980,10 +1978,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const jourClos = get().travelPlan!.log!.slice(-1)[0]!;
     expect(jourClos.entries, 'le jour clos ne garde pas les rangées d’avant le combat puis celles du reste, chacune une fois, telles qu’à la base').toEqual(JOUR_CLOS_RELEVE);
     expect(get().travelPlan!.procesVerbal ?? [], 'le jour clos n’a pas emporté le compte rendu du trajet').toEqual([]);
-    const auJournal = resumesDR(get().journal.map((e) => texteDe(e)));
+    const auJournal = resumesDR(get().journal);
     expect(auJournal, 'un Test d’équipage n’a pas son résumé DR au journal').toHaveLength(new Set(jourClos.entries!.map((e) => e.group)).size);
-    expect(new Set(auJournal).size, `un résumé DR est écrit deux fois au journal :\n${auJournal.join('\n')}`).toBe(auJournal.length);
-    expect(resumesDR(jourClos.lines.map((l) => texteDe(l.entree))).sort(), 'un Test d’équipage n’a pas son résumé DR aux lignes du jour clos, une fois').toEqual([...auJournal].sort());
+    expect(new Set(auJournal.map((e) => JSON.stringify(e))).size, 'un résumé DR est écrit deux fois au journal').toBe(auJournal.length);
+    expect(resumesDR(jourClos.lines.map((l) => l.entree)), 'un Test d’équipage n’a pas son résumé DR aux lignes du jour clos, une fois').toEqual(auJournal);
     for (const e of jourClos.entries!) {
       const de = `${e.d!.roll}/${e.d!.target}`;
       expect(get().journal.filter((l) => texteDe(l).includes(de)), `le dé d’une bande au compte rendu est redit au journal (${e.id}, ${de})`).toEqual([]);
@@ -3641,6 +3639,8 @@ describe('Épuisement — les impliqués testent à la fin de la Période de tra
       const [capitaine] = equipage(['capitaine', 'vigie', 'repos'], [0]);
       const bande = bandeDuJour({ pace: 1, poser: (etape) => (etape.kind === 'mer-forcer-le-rythme' ? de : undefined) });
       expect(get().travelPlan!.sea!.paceToday, `rythme forcé : ${issue}`).toBe(issue);
+      expect(get().travelPlan!.sea!.lines.filter((e) => e.sorte === 'compte'), `le gain se dit au jour : ${issue}`)
+        .toEqual(issue === 'reussite' ? [{ sorte: 'compte', compte: { flux: 'voyage', quoi: 'rythmeForce', m: 1 } }] : []);
       expect(bande!.participants!.map((r) => r.id), 'le Capitaine a manié les voiles en forçant').toEqual([capitaine.id]);
       expect(bande!.participants!.map((r) => r.difficulty)).toEqual(['complexe']);
     }
@@ -4383,7 +4383,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const plan = planWithSea();
     plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
     const before = plan.vehicle!.wounds.current;
-    apply('mer-survitesse', 3, true, { overspeedDamage: 1 });
+    expect(apply('mer-survitesse', 3, true, { overspeedDamage: 1 })).toBeUndefined();
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(before);
   });
 
@@ -5419,7 +5419,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       uneJourneeComptee(cas);
       const recap = get().travelPlan!.log![0];
       const testDeProgression = String(entreeDe('crewTestTypes', 'progression', get().catalogue)!.label);
-      expect(etapes.includes('equipage-progression') || recap.lines.some((l) => texteDe(l.entree).startsWith(testDeProgression)), `l’équipage joue son Test de Progression (${cas})`).toBe(true);
+      expect(etapes.includes('equipage-progression') || recap.lines.some(({ entree: e }) => e.sorte === 'testDEquipage' && e.libelle === testDeProgression), `l’équipage joue son Test de Progression (${cas})`).toBe(true);
       expect(recap.sea!.progression, `Progression appliquée (${cas})`).toEqual({ cause: 'test' });
       expect(recap.kmTo, `milles parcourus (${cas})`).toBeGreaterThan(recap.kmFrom);
       expect(etapes.includes('equipage-orientation') || reperesDe(recap.lines.map((l) => l.entree)).length > 0, `l’Orientation suit (${cas})`).toBe(true);

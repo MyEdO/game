@@ -443,6 +443,7 @@ export function texteDeLaPiste(p: Piste): string {
 /** La phrase du mouvement de compteur `c`. */
 export function texteDuCompte(c: CompteDeFlux): string {
   switch (c.flux) {
+    case 'voyage': return t('journal.compte.voyage.rythmeForce', { m: c.m });
     case 'combat':
       switch (c.quoi) {
         case 'reserveAlimentee': return t(`journal.compte.combat.reserveAlimentee.${c.camp}`, { name: c.par.nom, n: c.n, s: pluriel(c.n), total: c.total });

@@ -28,14 +28,12 @@ const RESTANT: Record<string, number> = {
   'src/noyau/portFlow.ts': 2,
   'src/noyau/riverVoyageFlow.ts': 1,
   'src/noyau/seaActivities.ts': 2,
-  'src/noyau/seaVoyageFlow.ts': 9,
+  'src/noyau/seaVoyageFlow.ts': 5,
   'src/noyau/shipCrew.ts': 1,
-  'src/noyau/shipManeuver.ts': 1,
   'src/noyau/summonFlow.ts': 2,
   'src/noyau/tavernFlow.ts': 3,
   'src/noyau/testsDeScene.ts': 2,
   'src/noyau/travelFlow.ts': 1,
-  'src/noyau/voyageCadence.ts': 1,
 };
 
 function recensement(): Record<string, number> {
