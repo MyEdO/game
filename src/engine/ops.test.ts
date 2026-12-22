@@ -448,7 +448,7 @@ describe('applyOps — opérations unitaires', () => {
   it('giveTrapping : le prix tiré à la remise est posé sur l’objet reçu', () => {
     const c = hero({ items: [] });
     applyOps(c, [{ op: 'giveTrapping', custom: 'Ornement', price: { gold: { dice: { n: 1, sides: 10 } }, silver: 0, brass: 0 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(3) });
-    expect(c.items?.find((it) => it.label === 'Ornement')?.price).toEqual({ gold: 3, silver: 0, brass: 0 });
+    expect(c.items?.find((it) => it.label === 'Ornement')?.valeurDeMarche).toEqual({ gold: 3, silver: 0, brass: 0 });
   });
 
   it('giveTrapping : nom inconnu → objet CUSTOM (jamais null, comme l’Effet de scène)', () => {
@@ -593,6 +593,17 @@ describe('applyOps — opérations unitaires', () => {
     expect(c.activeEffects![0].testModMovementOnly).toBeUndefined();
     expect(c.activeEffects![1]).toMatchObject({ testMod: -10, testModChar: 'agilite', testModMovementOnly: true });
     expect(c.activeEffects![1].testModHand).toBeUndefined();
+  });
+
+  it('skillMod/testMod : `pourLaProchaineAventure` dure une aventure, `groupes` se copie sur l’effet', () => {
+    const c = hero();
+    const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds: 3 };
+    applyOps(c, [
+      { op: 'testMod', amount: 2, unite: 'dr', groupes: ['groupe-de-fixture' as never], pourLaProchaineAventure: 'jusquALaFin' },
+      { op: 'skillMod', skill: { id: 'charme' }, mod: 10, pourLaProchaineAventure: 'jusquALaFin' },
+    ], ctx);
+    expect(c.activeEffects!.map((e) => e.duration)).toEqual([{ scale: 'adventure' }, { scale: 'adventure' }]);
+    expect(c.activeEffects![0].testModGroupes).toEqual(['groupe-de-fixture']);
   });
 
   // (Un Test imbriqué est un nœud Flow `{kind:'test'}` résolu cadence-aware (héros manuel = jet

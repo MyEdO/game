@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
-  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
+  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -1289,20 +1289,4 @@ export interface Compendium {
   atelier?: { paires: ChampDeFormulaire[][]; absents: string[]; refus: string };
   index?: { familles: { nom: string; categories: number }[]; ouverte: FamilleDeLIndex; entrees: number };
   recherche?: { texte: string; groupes: { categorie: string; entrees: EntreeDuCompendium[] }[] };
-}
-
-/** La coop, sur la table : le titre, les quatre sièges de la tablée (leur joueur et les héros qu'il tient, ou à
- *  pourvoir), sa légende ; sans partie, rejoindre par le code et héberger ; en salon, l'invitation (le code, les joueurs
- *  connectés) et l'attribution des héros aux joueurs et du rôle de Maître du Jeu (à un joueur, ou `sans`). */
-export interface Coop {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'table';
-  titre: { nom: string; sous: string };
-  sieges: { joueur?: Joueur & { qualite: string }; heros: string[] }[];
-  legende: string;
-  rejoindre?: { code: string; indice: string; nom: string; geste: string };
-  heberger?: { aide: string; attente: string; geste: string; refus: string };
-  invitation?: { code: string; joueurs: Joueur[]; quitter: string };
-  attribution?: { joueurs: string[]; heros: { id: string; nom: string; carriere: string; joueur: string }[]; maitre: { sans: string; joueur?: string; note: string } };
 }

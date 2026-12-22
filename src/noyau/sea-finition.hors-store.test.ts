@@ -239,7 +239,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     const owner = get().party[0];
     const chart = (owner.items ?? []).find((it) => it.trappingId === 'carte-marine');
     expect(jet?.success, 'prémisse : la Cartographie réussit').toBe(true);
-    expect([chart?.spec, chart?.price]).toEqual(['r1', { gold: Math.max(0, jet!.sl), silver: 0, brass: 0 }]);
+    expect([chart?.spec, chart?.valeurDeMarche]).toEqual(['r1', { gold: Math.max(0, jet!.sl), silver: 0, brass: 0 }]);
     expect(get().pendingRest).toBeTruthy(); // la halte de nuit suit la confirmation
     expect(get().pendingSeaActivities).toBeNull();
   });
@@ -452,7 +452,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     acheterAuMarche(get, 'port', 'pos-mule', offer.cargoId, Math.min(10, offer.enc));
     expect(get().vessel!.cargo ?? []).toEqual([]);
     expect(partyMoneyTotal(get).gold).toBe(before);
-    expect(get().refus?.texte).toBe(t('port.horsDuNavire'));
+    expect(get().refus?.raison).toBe(t('port.horsDuNavire'));
   });
 
   it('le bradage de cargaison au port : deux lots du même bien, seul le lot désigné quitte la cale, à SON prix', () => {

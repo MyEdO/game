@@ -10,12 +10,11 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
-import type { ButDeCampagne } from '../engine/journal';
+import type { ButDeCampagne, RefusDuCanal } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne';
 
 /** Une recrue de la création : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
@@ -61,13 +60,13 @@ export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<Id
  *  carrière qu'aucune espèce n'offre ou que son espèce n'offre pas sous la procédure de création du catalogue branché
  *  (`especesQuiOffrent`), sa carrière et celle de son plan lues sous l'édition de la partie (`carriereSousLEdition`), plan
  *  d'une autre carrière, budget refusé (`refusDuBudget`) ; `null` si elle est admise. #1816 */
-function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | null {
+function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RefusDuCanal | null {
   if ('fiche' in r) return refusDeLaFiche(r.fiche, cat);
   if (!entreeDe('careers', r.carriere, cat)) return t('profil.carriereInconnue', { carriere: r.carriere });
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
   const offrent = especesQuiOffrent(newDraft(0, cat), carriere, cat);
-  if (r.espece === undefined && offrent.length === 0) return humanizeRefus({ motif: 'aucuneEspece', carriere: { id: r.carriere } }, cat);
+  if (r.espece === undefined && offrent.length === 0) return { motif: 'aucuneEspece', carriere: { id: r.carriere } };
   if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return t('profil.especeSansCarriere', { espece: r.espece, carriere: r.carriere });
   if (r.plan !== undefined) {
     const plan = entreeDe('plansDeCarriere', r.plan, cat);
@@ -75,17 +74,17 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | nul
     if (carriereSousLEdition(plan.carriere.id, cat) !== carriere) return t('profil.planHorsCarriere', { plan: r.plan, carriere: r.carriere });
   }
   const refus = refusDuBudget(r.budget);
-  return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus: humanizeRefus(refus, cat) });
+  return refus && { motif: 'budgetDeLaRecrue', carriere: { id: r.carriere }, raison: refus };
 }
 
 /** La première recrue refusée du profil (`refusDeLaRecrue`), mémoïsée par l'identité du profil, du catalogue et la
  *  version des datasets (`versionDesDatasets`) : la carte d'une partie rouverte est une copie neuve, le profil et le
  *  catalogue composé ne le sont pas. MyEdO/game#5982 */
-const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, string | null>();
+const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, RefusDuCanal | null>();
 
 /** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], un
  *  poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
-function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): string | null {
+function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RefusDuCanal | null {
   if (!Number.isFinite(o.portee) || o.portee <= 0) return t('profil.portee', { portee: o.portee });
   const seuil = o.seuilDeRepli;
   if (seuil !== undefined && !(seuil >= 0 && seuil <= 1)) return t('profil.seuilDeRepli', { seuil });
@@ -98,7 +97,7 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): str
  *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
  *  refusé (`refusDuTermeDeBareme`), des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
-export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): string | null {
+export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): RefusDuCanal | null {
   const allure = p.ordres?.heuresParJour;
   return refusDesRecrues(p, [cat, versionDesDatasets()], () => p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null) ?? null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : t('profil.effectif', { recrues: p.recrues.length, effectif: p.effectif }))

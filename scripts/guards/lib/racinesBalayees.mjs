@@ -103,7 +103,7 @@ const parcourirVarsDePortee = (ts, corps, poser) => {
  * Le LECTEUR d'expressions de chemin d'un module : `expr(noeud)` rend son `Expr`, constantes locales et
  * importées comprises (`lier`), paramètres des fonctions de premier niveau (`fonctions`) compris.
  * @param {string} rel chemin POSIX du module, relatif au dépôt
- * @param {import('typescript/unstable/ast').SourceFile} arbre
+ * @param {import('typescript/ast').SourceFile} arbre
  */
 export function lecteurDExpressions(rel, arbre) {
   const ts = typescript()
@@ -786,7 +786,7 @@ export function lecteurDExpressions(rel, arbre) {
  * Un site est une LECTURE (`lecture` : primitive ou porte git) ou l'appel d'une fonction nommée du
  * dépôt (`cible`), qui peut être un relais.
  * @param {string} rel chemin POSIX du module, relatif au dépôt
- * @param {import('typescript/unstable/ast').SourceFile} arbre
+ * @param {import('typescript/ast').SourceFile} arbre
  */
 export function lectureDeModule(rel, arbre) {
   const ts = typescript()
@@ -2315,9 +2315,9 @@ const parentsDe = (arbre) => {
  * Un chemin exact rend `{ fichier }`. Les liaisons se résolvent par portée lexicale ; une liaison multiple, un
  * paramètre (relais) ou une forme non lue rendent `non`.
  * @param {string} rel chemin POSIX du module, relatif au dépôt
- * @param {import('typescript/unstable/ast').SourceFile} arbre
- * @param {import('typescript/unstable/ast').Node | undefined} argument
- * @param {{ arbreDe: (rel: string) => import('typescript/unstable/ast').SourceFile | null, cible: (rel: string, spec: string) => string | null }} depot
+ * @param {import('typescript/ast').SourceFile} arbre
+ * @param {import('typescript/ast').Node | undefined} argument
+ * @param {{ arbreDe: (rel: string) => import('typescript/ast').SourceFile | null, cible: (rel: string, spec: string) => string | null }} depot
  *   l'arbre d'un module du dépôt (`null` s'il n'est pas lisible), et le module qu'un spécificateur d'un module désigne
  * @returns {({ fichier: string } | { dossier: string } | { specificateur: string } | { non: string })[]}
  */

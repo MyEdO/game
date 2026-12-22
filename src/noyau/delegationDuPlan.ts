@@ -4,6 +4,7 @@
  * joueur qui délègue comme du pilote IA (`jouerPourLIA`). Module feuille sous `fabriquesDuNoyau` : il compose le plan
  * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `lieuFlow`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -20,9 +21,9 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { bourseOf } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
+import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 
 /** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
 function empreinteDAchat(s: Jeu, heroId: string): string {
@@ -37,7 +38,7 @@ function fermerLEtal(actions: ActionsDuNoyau, get: Get): void {
 
 /** L'objet `id` à l'étal ouvert, payé de la bourse du héros `heroId`, rangé chez lui, l'étal fermé, puis porté s'il se porte
  *  (`gestesDeLObjet`). L'article ou le héros que son choix refuse (`refusDuChoixNomme`) rend ce refus, rien de payé. */
-function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): string | null {
+function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): RefusDuCanal | null {
   const article = refusDuChoixNomme(get(), 'marchand', 'ajouterAuPanier', id);
   if (article) return article;
   actions.fenetreChoisir('marchand', 'ajouterAuPanier', id);
@@ -60,14 +61,15 @@ function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: stri
  *  prend (`echoppesAchetables`, `refusDeLOffreDuService`, `prendreLOffre`) et dont l'étal le porte. L'étal est une
  *  décision de groupe (`refusDeDecisionDeGroupe`), refusée avant de l'ouvrir ; l'étal dont le tirage pose son jet au lieu
  *  de s'ouvrir (#273) rend `plan.refus.tirageEnAttente`. */
-function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): string | null {
+function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): RefusDuCanal | null {
   const duGroupe = refusDeDecisionDeGroupe(get());
-  if (duGroupe) return humanizeRefus(duGroupe, get().catalogue);
+  if (duGroupe) return duGroupe;
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
   for (const { echoppe: svc, offre } of echoppesAchetables(get(), compagnie).filter((x) => refusDeLOffreDuService(get(), x.echoppe.id, x.offre.id, compagnie) === null)) {
     actions.prendreLOffre(svc.id, offre.id, compagnie);
     if (!get().merchant && get().pendingCascade) return t('plan.refus.tirageEnAttente');
-    if (get().merchant?.stock.some((l) => l.id === a.ref.id && l.qty > 0)) return payerALEtal(actions, get, heroId, a.ref.id);
+    const article = refKey(a.ref.id, a.ref.spec);
+    if (get().merchant?.stock.some((l) => l.id === article && l.qty > 0)) return payerALEtal(actions, get, heroId, article);
     fermerLEtal(actions, get);
   }
   return null;
@@ -86,7 +88,7 @@ export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string):
       if (a.genre !== 'objet' && !offre) return t('plan.achatNonOffert', { name: nom });
       if (offre?.refus) return offre.refus;
       const avant = empreinteDAchat(get(), heroId);
-      let refus: string | null = null;
+      let refus: RefusDuCanal | null = null;
       if (offre) (actions[offre.geste.verbe] as (...x: unknown[]) => void)(...offre.geste.args);
       else if (a.genre === 'objet') refus = acheterLObjet(actions, get, heroId, a);
       fermerLEtal(actions, get);
@@ -99,7 +101,7 @@ export function canalDuNoyau(actions: ActionsDuNoyau, get: Get, heroId: string):
 /** Refus du verbe `suivreLePlanDuHeros` au membre `membreId` : membre inconnu, en combat, ou sous une fenêtre qui tient la
  *  main (`surfaceTientLaMain`, l'étal ouvert compris, son panier intact) ; `null` : il suit son plan. Verdict UNIQUE du
  *  verbe et de son offre (`planEnVue`). PUR. MyEdO/game#5214 */
-export function refusDeSuivreLePlan(s: Jeu, membreId: string): string | null {
+export function refusDeSuivreLePlan(s: Jeu, membreId: string): RefusDuCanal | null {
   if (!membreParId(s, membreId)) return t('if.herosInconnu', { id: membreId });
   if (s.battle) return t('plan.refus.enCombat');
   return surfaceTientLaMain(s) ? t('plan.refus.mainTenue') : null;

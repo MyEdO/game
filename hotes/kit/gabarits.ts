@@ -37,6 +37,7 @@ import { defile } from './pages';
 import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
 import { CARNET, carnet } from './carnet';
+import { SALON, salon } from './salon';
 import { SAUVEGARDES, sauvegardes } from './sauvegardes';
 import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
 import { OPTIONS, ecranDesOptions } from './options';
@@ -83,7 +84,7 @@ export interface Gabarit {
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
- *  sauvegarde (`sauvegardes`), un feuillet chacun. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
+ *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
@@ -94,6 +95,7 @@ const GABARITS_PAR_ZONES = {
   compendium: COMPENDIUM,
   carnet: CARNET,
   sauvegardes: SAUVEGARDES,
+  salon: SALON,
   accueil: ACCUEIL,
   menu: MENU,
   options: OPTIONS,
@@ -152,9 +154,13 @@ type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) |
 type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | (Gabarits[N] extends { titre: { fin: infer F } } ? F : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
   | (Gabarits[N] extends { geste: infer G } ? G : never), Zone>;
 
-/** Les éléments `els` d'une zone dans un cadre : chaque entité à son rang (`rangDeLEntite`), les autres éléments du kit. */
-const dessinerLaZone = (els: readonly Element[], d: DessinsDeLHote): string =>
-  els.map((e) => (e.type === 'entite' ? rangDeLEntite(e, d) : dessinerLesElements([e], d))).join('');
+/** Les éléments `els` d'une zone dans un cadre : chaque entité à son rang (`rangDeLEntite`), les autres éléments du kit ;
+ *  toutes au premier geste fermé de la même raison, elle se dit une fois au-dessus d'elles. MyEdO/game#7400 */
+const dessinerLaZone = (els: readonly Element[], d: DessinsDeLHote): string => {
+  const refus = new Set(els.flatMap((e) => (e.type === 'entite' ? [e.elements.find((x) => x.type === 'bouton')?.refus ?? null] : [])));
+  const [raison] = refus;
+  return (refus.size === 1 && raison ? glose({ texte: esc(raison), variante: 'avertissement' }) : '') + els.map((e) => (e.type === 'entite' ? rangDeLEntite(e, d) : dessinerLesElements([e], d))).join('');
+};
 
 /** Le texte d'un élément du titre au sous-titre : une ligne, une jauge (son libellé et son texte), une puce (son
  *  libellé et sa valeur). */
@@ -258,7 +264,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string } & TenueDuCompendium];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; enSaisie?: true } & TenueDuCompendium];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -281,6 +287,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
+  if (nom === 'salon') return salon(lues, d, o.enSaisie);
   if (nom === 'accueil') return ecranTitre(lues, d);
   if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   if (nom === 'options') return ecranDesOptions(lues, d, o);
@@ -296,11 +303,12 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
       valeurs: c.valeurs.map((b) => ({ libelle: esc(b.libelle), presse: b.presse, refus: b.refus === null ? null : esc(b.refus), attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
     })).join('');
     const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre', fin: regles })).join('');
-    const composer = (o.raccourcis ?? []).map((r) => bouton(r, d, 'appel')).join('');
+    const composer = (o.raccourcis ?? []).map((r, k) => bouton(r, d, k ? 'moyenne' : 'appel')).join('');
     const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
     const recruter = cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });
-    const rapide = composer ? composer + glose({ texte: esc(o.compagnie.raccourci) }) : '';
-    const debut = `<div class="choix-du-chef">${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}</div>`;
+    const rapide = composer + (composer && o.compagnie.raccourci ? glose({ texte: esc(o.compagnie.raccourci) }) : '');
+    // Avertie (`o.avis`), la compagnie attend une réponse : ses gestes sont les raccourcis seuls.
+    const debut = `<div class="choix-du-chef">${o.avis ? glose({ texte: esc(o.avis), variante: 'avertissement' }) + rapide : `${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}`}</div>`;
     const groupe = cadre(cartes.length ? `<div class="cartes-du-groupe">${cartes.join('')}</div>` : debut,
       { ruban: esc(o.compagnie.titre), fond: 'bois', classe: 'effectif' });
     return `<div class="fondation">${titreDeLaPhase}${recruter}${groupe}${actionDeCoin(bouton(o.geste, d, 'appel'), '')}</div>`;

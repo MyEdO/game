@@ -1,6 +1,6 @@
 /** Les six carrières de la tranche de Skeggi et Pahuax : un héros du joueur, créé sous le cœur 5e, prend la place qu'une
  *  compagnie de sa faction lui offre à son lieu, payé de ses gages par elle, et y fait son affaire ; ou il mène le groupe,
- *  payé de ses Revenus au travail. L'annonce de l'Ambition « Find a map » au tableau de la tour d'Eriksson.
+ *  payé de ses Revenus au travail. Les contrats du tableau d'annonces de la tour d'Eriksson.
  *  Lustria 81 l.11-27 ; LDB 75 ; CRB 048 l.143 ; MyEdO/game#7021 */
 import { afterAll, describe, expect, it } from 'vitest';
 import {
@@ -57,7 +57,7 @@ function ouvrir(): Partie {
 /** Le verbe `type` envoyé à `x`, exigé appliqué. */
 function jouer(x: Partie, type: string, ...args: unknown[]): void {
   const r = x.partie.envoyer({ type, args } as never);
-  expect([r.issue, x.partie.etat().refus?.texte ?? null], type).toEqual(['appliquee', null]);
+  expect([r.issue, x.partie.etat().refus?.raison ?? null], type).toEqual(['appliquee', null]);
 }
 
 /** Le brouillon de rang `rang` d'un héros de la carrière `carriere` de `x`, sous l'édition de la partie, d'une espèce
@@ -276,7 +276,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const s = x.partie.etat();
     expect(s.party.map((m) => m.id), 'il mène le groupe').toEqual([h]);
     expect(compagnieParId(s, g)!.reserve.map((m) => m.heros.gages?.payeeJusqua), 'la recrue à gages').toEqual([expect.any(Number)]);
-    const route = s.worldMap!.routes.find((r) => r.a.id === positionDuGroupe(s)!.lieu)!;
+    const route = s.worldMap!.routes.find((r) => r.a.id === positionDuGroupe(s)!.lieu && r.etapes)!;
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
     jouer(x, 'ordonner', g, ordre);
     expect(x.partie.etat().tourDeCampagne!.ordres[g]).toEqual(ordre);

@@ -21,7 +21,12 @@ import type {
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { SaisonDeMeteo } from '../engine/travelStages';
-import type { EntreeDuJournal, RefusNonTentable } from '../engine/journal';
+import type {
+  EntreeDuJournal,
+  RefusNonTentable,
+  RefusDuCanal,
+  RaisonDuRefus,
+} from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
@@ -37,7 +42,7 @@ import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQu
 import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
-import type { OupsResolved } from '../engine/oups';
+import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
 import type { StakeRef, SpellData } from '../data';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
@@ -1156,7 +1161,7 @@ export interface PendingDisengage {
   foeId: string; // adversaire de référence (meilleure CC) pour l'Esquive et la Fuite
   canSacrifice: boolean; // option « Utiliser l'Avantage » ouverte (`peutSacrifierLAvantage`)
   /** Raison qui ferme l'Esquive (`refusDEsquiveDeDesengagement`, `noyau/combat/desengagement.ts`). Absente = ouverte. */
-  refusEsquive?: string;
+  refusEsquive?: RaisonDuRefus;
   /** Fuite ouverte (`peutFuir`, LDB 15 l.61). Absente = ouverte. */
   canFuir?: boolean;
   /** Représentation (Acrobaties) offerte au lieu de l'Esquive (`acrobatiesOffertes`). CRB 035 l.49 */
@@ -1672,7 +1677,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1707,6 +1712,10 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
+  /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
+   *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
+  bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
+  rangeeDeSuite?: string;
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
@@ -2245,13 +2254,13 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  de Déviation Critique du fuyard) ; une fois le Critique tranché, l'applier `mouvementDeFuite` complète la
    *  fuite (États Brisés + libération des Engagements + budget de Course) — jamais avant. */
   fuite?: { moverId: string; foeId: string; broken: number };
-  /** Étape-JET « Maladresse » (LDB 14, Tableau des Oups !) : SOURCE UNIQUE de la maladresse — l'arme
-   *  utilisée + le résultat tiré vivent ICI (l'acteur est `actorId`). Plus de `pendingFumble` top-level
+  /** Étape-JET « Maladresse » (LDB 14, Tableau des Oups ! ; CRB 036 l.102) : SOURCE UNIQUE de la maladresse — l'arme
+   *  utilisée, sa table (`tableau`) et le résultat tiré vivent ICI (l'acteur est `actorId`). Plus de `pendingFumble` top-level
    *  parallèle à désynchroniser : si l'étape existe la donnée existe, si la cascade ferme la maladresse
    *  s'en va — orphelin structurellement impossible. Flux : `jetLancer('maladresse')` (rollOups → result),
    *  `jetValider('maladresse')` (applyOups). `coup` = la queue du coup dont cette Maladresse est un temps
    *  d'après-coup : `jetValider('maladresse')` la reprend une fois la Maladresse appliquée. */
-  maladresse?: { weapon: Weapon; result: OupsResolved | null; coup?: QueueDuCoup };
+  maladresse?: { weapon: Weapon; tableau: TableauDeMaladresse; result: OupsResolved | null; coup?: QueueDuCoup };
   /** DÉCLARATION d'une BANDE de Psychologie À LA RENCONTRE (LDB 21) : l'entrée de règle mise en jeu
    *  — type psy + source + cible + Indice — face à laquelle les héros appelés à l'entrée de scène sont
    *  les RANGÉES (`participants`, `aggregate:'none'`). L'applier 'psychologieDeRencontre' pose le `psychState`
@@ -2269,7 +2278,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
    *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). */
-  options?: { key: string; label: PlayerText; detail?: string; refus?: string }[];
+  options?: { key: string; label: PlayerText; detail?: string; refus?: RefusDuCanal }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade

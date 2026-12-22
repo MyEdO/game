@@ -67,7 +67,7 @@ describe('Effet fall — chute', () => {
     banc.setState({ mode: 'exploration', scene: balconScene(), partyPos: { x: 5, y: 5, z: 1 }, journal: [], pendingCascade: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4, to: { x: 5, y: 8, z: 1 } }] as Effect[]);
     expect(banc.getState().partyPos).toEqual({ x: 5, y: 5, z: 1 });
-    expect(banc.getState().refus?.texte).toBe(t('refus.atterrissageImpossible'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'atterrissageImpossible' });
     expect(t('refus.atterrissageImpossible')).not.toMatch(/[0-9]/);
     expect(banc.getState().pendingCascade, 'aucun dé de chute ouvert').toBeNull();
     draineCascade(banc.getState);

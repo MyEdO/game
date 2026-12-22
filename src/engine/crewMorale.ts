@@ -29,7 +29,6 @@ import { talentTestSLBonus } from './magic';
 import { skillDRBonus } from './ops';
 import { priceToMoney, toBrass } from './money';
 import { effectRef, type Combatant, type Difficulty } from './types';
-import { avecSigne } from '../lib/avecSigne';
 import type { ModLine } from './combat';
 import type { PairedSense } from './ops';
 import { precipitationTestMods } from './seaWeather';
@@ -191,7 +190,6 @@ export interface CrewTestResult {
   moraleDR: number;
   /** DR final = somme des contributions + DR de Moral + `extraDR` (ex. Manque de bras). */
   total: number;
-  lines: string[];
 }
 
 /**
@@ -217,12 +215,7 @@ export function resolveCrewTest(
   const baseTotal = contributions.reduce((s, c) => s + c.counted, 0);
   const moraleDR = moraleBand(moraleScore, cat).crewTestDR;
   const total = baseTotal + moraleDR + extraDR;
-  const lines = contributions.map((c) => (c.refus != null
-    ? `${c.label} : ${c.refus}`
-    : `${c.label} : ${avecSigne(c.sl)} DR${c.essential ? ` (essentiel ×2 → ${c.counted})` : ''}.`));
-  if (moraleDR) lines.push(`Moral : ${avecSigne(moraleDR)} DR.`);
-  if (extraDR) lines.push(`Modificateur : ${avecSigne(extraDR)} DR.`);
-  return { contributions, baseTotal, moraleDR, total, lines };
+  return { contributions, baseTotal, moraleDR, total };
 }
 
 /** Pénalité de MANQUE DE BRAS d'un navire (MDG 14 l.55). */
@@ -438,10 +431,6 @@ export function resolveCrewTestByRoles(
     };
   });
   const res = resolveCrewTest(contributors, difficulty, moraleScore, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0), cat);
-  const capped = capToSuccesMinime(res.total);
-  if (opts.understaffed && res.total > capped) {
-    // MDG 14 l.55 · LDB 12 l.110
-    return { ...res, total: capped, lines: [...res.lines, `Manque de bras : jamais mieux qu’un Succès Minime (DR total plafonné à ${capped}).`] };
-  }
-  return res;
+  // MDG 14 l.55 · LDB 12 l.110
+  return opts.understaffed ? { ...res, total: capToSuccesMinime(res.total) } : res;
 }

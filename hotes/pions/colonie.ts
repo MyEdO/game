@@ -7,7 +7,7 @@ import { chargerLesPreferences } from '../../src/hote/preferences';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { avisDeRemplacement, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
@@ -134,7 +134,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const coup = 'issue' in r ? jouerLeResultat(o, r, panneau) : jouerLeJeu(o, r, panneau);
     panneau = coup.panneau;
     lignes.push(...coup.journal);
-    refus = coup.resultats.find((x) => x.refus)?.refus ?? null;
+    refus = refusDesResultats(o, coup.resultats);
     page = 'jeu';
     destination = batiment = undefined;
     if (refus) return;

@@ -3925,6 +3925,61 @@
     ]
   },
   {
+    "id": "remedes-du-commerce",
+    "type": "regles",
+    "label": "Remèdes du commerce",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cures-and-tonics",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "effect-of-pre-prepared-cures",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "e9efb46a60393049"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 182,
+      "note": "CRB 039 l.205-215 ; CRB 097 l.15-17"
+    },
+    "groupesDeSymptomes": [
+      {
+        "id": "groupe-1",
+        "prix": {
+          "gold": 0,
+          "silver": 2,
+          "brass": 0
+        },
+        "difficulte": "accessible"
+      },
+      {
+        "id": "groupe-2",
+        "prix": {
+          "gold": 0,
+          "silver": 3,
+          "brass": 0
+        },
+        "difficulte": "complexe"
+      },
+      {
+        "id": "groupe-3",
+        "prix": {
+          "gold": 0,
+          "silver": 4,
+          "brass": 0
+        },
+        "difficulte": "difficile"
+      }
+    ]
+  },
+  {
     "id": "mouvement",
     "type": "regles",
     "label": "Mouvement au cours d'un Combat",
@@ -4226,6 +4281,24 @@
         "amount": 1
       }
     },
+    "degatsDeChute": {
+      "parMetre": 3,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "auDelaDuBE": {
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ]
+      }
+    },
     "variants": [
       {
         "when": {
@@ -4248,7 +4321,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 157,
-          "note": "CRB 032 l.41-43"
+          "note": "CRB 032 l.41-43 ; CRB 037 l.45"
         },
         "tests": [
           {
@@ -4273,6 +4346,70 @@
             "every": 1,
             "amount": 1,
             "apresLePremier": true
+          }
+        },
+        "degatsDeChute": {
+          "parMetre": 3,
+          "auDelaDuBE": {
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          },
+                          "value": 1
+                        },
+                        {
+                          "op": "blessureCritique",
+                          "lieu": "jambe"
+                        }
+                      ],
+                      "on": "target"
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -5
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "blessureCritique",
+                            "lieu": "aleatoire"
+                          }
+                        ],
+                        "on": "target"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
       }
@@ -8729,6 +8866,31 @@
       "page": 41,
       "note": "CRB 017 l.23, l.25"
     },
-    "maison": "Le livre confie au MJ le jugement du progrès réel (CRB 017 l.23) ; sans MJ, le jeu le constate sur une Ambition découpée en étapes : une étape soldée dans la séance vaut progrès réel, la dernière étape soldée vaut accomplissement, et la séance qui solde la dernière paie les deux récompenses « additional », 50 + 250 PX (décision D7 de MyEdO/game#7019, 2026-12-16)."
+    "maison": "Le livre confie au MJ le jugement du progrès réel (CRB 017 l.23) ; sans MJ, le jeu le constate sur une Ambition découpée en étapes : une étape soldée dans la séance vaut progrès réel, la dernière étape soldée vaut accomplissement, payé aussitôt, et le progrès se paie à la fin de la séance, récompenses « additional » qui se cumulent, 250 + 50 PX (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20)."
+  },
+  {
+    "id": "moment-de-seance",
+    "type": "regles",
+    "label": "Fin d’une séance de jeu",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "076",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fate-and-fortune",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "74ecc2acf448a9ed"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 265,
+      "note": "CRB 076 l.73 ; CRB 017 l.13, l.23"
+    },
+    "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
   }
 ]

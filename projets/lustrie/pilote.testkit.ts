@@ -4,7 +4,7 @@
 import { zonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Jeu } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
 import { fenetreDuJeu, type ResultatDeLAppel } from '../../src/noyau';
 import { apres, cycle } from './cycle';
@@ -23,7 +23,7 @@ export function pilote(o: PartieDeLHote) {
     const avant = etat();
     const coup = 'issue' in jeu ? jouerLeResultat(o, jeu, null) : jouerLeJeu(o, jeu, null);
     const suite = apres(o, 'issue' in jeu ? undefined : jeu, avant);
-    const refus = coup.resultats.find((r) => r.refus)?.refus ?? suite.refus;
+    const refus = refusDesResultats(o, coup.resultats) ?? suite.refus;
     if (refus) throw new Error(refus);
     return [...coup.journal, ...suite.journal];
   }

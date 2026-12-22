@@ -169,9 +169,12 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
-import type { ActorView, TriggeredEffect } from './flowCore';
+import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
+import { dosageDe } from './size';
+import type { FlowTestNode } from './flowCore';
 import {
   type ActiveEffect,
+  effectRef,
   EffectSource,
   CharKey,
   Combatant,
@@ -180,6 +183,7 @@ import {
   type LigneDeModificateur,
   HitLocation,
   ItemInstance,
+  WeaponEnchant,
   Weapon,
   type BodyShape,
 } from './types';
@@ -209,7 +213,6 @@ export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
 export {
   cleDeDe,
-  D10_CHUTE,
   demandesDeDes,
   demandesDeDesDuMonde,
   estNomDAttaquesSubies,
@@ -889,10 +892,16 @@ export interface OpsCtx {
   /** Gain de Corruption de `cible` AVEC seuil → mutation (`noyau/corruptionFlow.crochetsDeCorruption`) ;
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
   onCorruption?: (cible: Combatant, n: number, align?: ChaosAlign) => Applique;
-  /** Perte de Blessures de l'op `wounds` hors d'un coup (`noyau/combatFlow.crochetDePerteHorsCoup`), suivie de ses Blessures
+  /** Perte de Blessures de l'op `wounds` hors d'un coup (`noyau/combat/perteHorsCoup.crochetsDeBlessure`), suivie de ses Blessures
    *  critiques sous un régime de Critiques qui la compte ; rend les Blessures perdues. Sans crochet (moteur pur), la perte
    *  seule. CRB 038 l.9 */
   onPerteHorsCoup?: (cible: Combatant, perte: PerteHorsCoup, sortie: Applique) => number;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : INFLIGE la Blessure critique de l'op
+   *  `blessureCritique`. Sans crochet (moteur pur), l'op reste inerte. CRB 037 l.45 */
+  onBlessureCritique?: (cible: Combatant, lieu: Extract<GameOp, { op: 'blessureCritique' }>['lieu'], sortie: Applique) => void;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
+   *  `source` impose à `cible`. CRB 037 l.45 */
+  onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
    *  `campGain` : seul point de gain en combat, AA 11 l.11-13, LDB 10 l.364). Absent : `engine/elan.gagnerLElan`. */
   onGainAdvantage?: (c: Combatant, n: number) => void;
@@ -1042,7 +1051,7 @@ const ligneDeRefusSansDuree = (op: keyof typeof REFUS_SANS_DUREE, id: string): E
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`) ou effets déclenchés (`effects`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. Les ops récurrentes doivent être round-safe (valeurs littérales) — pas de résolution de formule/`perSL` au tick. */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'effectId'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -1066,6 +1075,26 @@ function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRoun
 function stampSource(effects: TriggeredEffect[], source?: EffectSource): TriggeredEffect[] {
   if (!source) return effects;
   return effects.map((e) => (e.source ? e : { ...e, source }));
+}
+
+/** Ajoute une dose à l'enchant que l'origine `origine` a posé sur `item`, quand un effet à la touche de cet enchant résiste à
+ *  la menace que dose le cœur de `cat` : chacun de ces Tests y gagne une dose. Rend cet enchant, rien sinon.
+ *  CRB 040 l.11 */
+function ajouterUneDose(item: ItemInstance, origine: CodexTarget | undefined, cat: Catalogue): WeaponEnchant | undefined {
+  const menace = dosageDe(cat)?.menace;
+  if (!menace || !origine) return undefined;
+  for (const enchant of item.enchants ?? []) {
+    let dose = false;
+    const onHitEffects = enchant.onHitEffects?.map((e) => (!memeSource(effectRef(e), origine) ? e : { ...e, flow: reecrireFlow(e.flow, (n) => {
+      if (n.kind !== 'test' || n.test.menace !== menace) return n;
+      dose = true;
+      return { ...n, test: { ...n.test, doses: (n.test.doses ?? 1) + 1 } };
+    }) }));
+    if (!dose) continue;
+    enchant.onHitEffects = onHitEffects;
+    return enchant;
+  }
+  return undefined;
 }
 
 /**
@@ -1110,7 +1139,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1281,6 +1310,8 @@ export type RaisonSansObjet =
   | { motif: 'zoneSansPlace' }
   /** Aucune case libre pour l'invocation. */
   | { motif: 'invocationSansCase' }
+  /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */
+  | { motif: 'invocationSansRenfort'; invoque: string }
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** La Cible retenue pour un Trait psychologique acquis n'est pas l'une de celles offertes. ADE II 09 l.9, l.15 */
@@ -1918,6 +1949,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'augmentWeapon': {
         const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
         const item = armeAEnchanter(target, o, cat)!; // `opSansObjet` : une arme tenue l'admet
+        const { damageBonus: _bonus, ...enchant } = o;
+        const dosee = ajouterUneDose(item, effectRef(ctx), cat);
+        if (dosee) {
+          recomputeLoadout(target, cat);
+          const pose = target.activeEffects?.find((e) => e.enchantRef?.enchantId === dosee.id);
+          appliquer({ ...enchant, ...(dmg ? { damageBonus: dmg } : {}) }, pose?.duration, objetTenu(item));
+          break;
+        }
         const enchantId = ctx.idNeuf('it');
         item.enchants = [
           ...(item.enchants ?? []),
@@ -1941,7 +1980,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           enchantRef: { itemUid: item.uid, enchantId },
         });
         recomputeLoadout(target, cat); // replie l'enchant dans l'arme active (visible + appliqué)
-        const { damageBonus: _bonus, ...enchant } = o;
         appliquer({ ...enchant, ...(dmg ? { damageBonus: dmg } : {}) }, duree, objetTenu(item));
         break;
       }
@@ -1981,6 +2019,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat);
         break;
       }
+      case 'blessureCritique': ctx.onBlessureCritique?.(target, o.lieu, sortie); break;
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countPerSL));
         absorber(cureCriticalWounds(target, n, cat));
@@ -2172,7 +2211,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'testMod': {
-        const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         // `characteristic` présent = modificateur QUALIFIÉ (Mystracine « +10 aux Tests d'Endurance et de FM,
         // −10 Ag/I/Int », LDB 71 l.33) → `testModChar`, lu par `testValue` pour les seuls Tests de cette
         // Caractéristique ; absent = mod GLOBAL (lu par `effectGlobalTestMod`, qui EXCLUT les qualifiés).
@@ -2186,6 +2225,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.movementOnly ? { testModMovementOnly: true } : {}),
           ...(o.contexte ? { testModContexte: o.contexte } : {}),
           ...(o.psych ? { testModPsych: o.psych } : {}),
+          ...(o.groupes ? { testModGroupes: o.groupes } : {}),
         });
         const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         appliquer(charge, duree);
@@ -2333,7 +2373,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'effetsDeclenches': {
-        poserUnPorteur(target, { effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)) }, ctx);
+        if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
+        poserUnPorteur(target, {
+          effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)), ...(o.effet ? { effectId: o.effet } : {}),
+        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined);
         break;
       }
       case 'rollThreshold': {
@@ -2487,7 +2530,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'fall': {
         const { hauteur, table } = hauteurDeChute(o, target, ctx);
-        // Les DEUX dés de la chute (hauteur MDG 13 l.684, Dégâts LDB 15 l.80) passent par la porte quand
+        // Les dés de la chute (hauteur MDG 13 l.684, Dégâts `degatsDeChute`) passent par la porte quand
         // un applier les y a ouverts (`demandesDeDes` → étape à dé nu → `ctx.des`) : le dé POSÉ remplace
         // le tirage, sans consommer de rng. Sans canal (pilote headless), l'op tire aux mêmes points.
         const declares = desDeclaresDe(o, target, ctx);
@@ -2496,12 +2539,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const metres = declares.some((d) => d.champ === 'hauteur')
           ? de('hauteur')
           : formuleDuCtx(hauteur, sujets, ctx);
-        const d10Chute = de('degats');
-        // Le fait de la chute, puis ceux que `applyFall` émet (LDB 15 l.80, l.84).
-        const chute: Applique = [];
-        applyFall(target, metres, d10Chute, chute, cat);
+        const pertes: Applique = [];
+        const suite = applyFall(target, metres, declares.some((d) => d.champ === 'degats') ? de('degats') : 0, (blessures, mitigation) => {
+          if (ctx.onPerteHorsCoup) ctx.onPerteHorsCoup(target, { blessures, lieu: 'corps', auteur: null, mitigation }, pertes);
+          else loseWounds(target, blessures, null, pertes, mitigation, cat);
+        }, cat);
         emettre(target, faitDeChute(target, metres, table));
-        absorber(chute);
+        absorber(pertes);
+        if (suite?.ops) absorber(applyOps(target, suite.ops, imbrique()));
+        if (suite?.test && !target.dead) garanti(ctx.onTestImpose, 'fall', 'porte du Test qu’impose la chute')(target, suite.test, { kind: 'regle', id: 'chute' });
         break;
       }
       case 'zone': {
@@ -2619,6 +2665,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'suiteDEvenement':
       case 'suiteLevee':
       case 'faveurRabaissee':
+      case 'marquer':
+      case 'demarquer':
+      case 'adherer':
+      case 'quotaAcquitte':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':
@@ -2684,7 +2734,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'skillMod': {
-        const duree = durationFromCtx(ctx);
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -3013,7 +3063,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Toute op qui bouge un fait SOURCE d'État dérivé passe par ici (`aggravateSymptom`/`attenuateSymptom`/
   // `grantSymptom`/`contractDisease`/`suppressSymptom`…) : la réconciliation clôt l'application, une fois,
   // au lieu d'être recopiée sur chaque case. IDEMPOTENTE — les descentes imbriquées n'écrivent rien de plus.
-  absorber(syncDerivedConditions(target, cat));
+  absorber(syncDerivedConditions(target, cat, ctx.now));
   reconcilierLesBlessures(target, sortie, cat);
   return sortie;
 }

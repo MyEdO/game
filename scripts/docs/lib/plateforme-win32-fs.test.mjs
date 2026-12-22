@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { serverFS } from 'typescript/fs'
 import { fsSousWin32 } from './plateforme-win32-fs.mjs'
 
-const callbacks = ['readFile', 'fileExists', 'directoryExists', 'getAccessibleEntries', 'realpath']
+const callbacks = ['readFile', 'fileExists', 'directoryExists', 'getAccessibleEntries', 'realpath', 'stat']
 const lecteur = 'C' + ':'
 function racineDuBanc() { return '/depot' }
 export const CONTRATS_DE_DERIVATION = [{ fonction: racineDuBanc, namespace: '/depot' }]
@@ -13,51 +14,23 @@ const windows = lecteur + racineDuBanc().replace(/\//g, '\\') + '\\src\\é.ts'
 const posix = `${racineDuBanc()}/src/é.ts`
 
 for (const nom of callbacks) {
-  test(`${nom} : le callback original reçoit Windows avant la délégation POSIX`, () => {
+  test(`${nom} : le disque reçoit le chemin POSIX du chemin Windows`, () => {
     const appels = []
     const valeur = nom === 'realpath' ? '/depot/cible/é.ts' : { temoin: nom }
-    const adapte = fsSousWin32({ [nom]: (chemin) => { appels.push(['original', chemin]); return undefined } }, {
-      [nom]: (chemin) => { appels.push(['disque', chemin]); return valeur },
-    })
+    const adapte = fsSousWin32({ [nom]: (chemin) => { appels.push(chemin); return valeur } })
     assert.deepEqual(adapte[nom](windows), nom === 'realpath' ? lecteur + '\\depot\\cible\\é.ts' : valeur)
-    assert.deepEqual(appels, [['original', windows], ['disque', posix]])
+    assert.deepEqual(appels, [posix])
   })
 
-  test(`${nom} : null, false, chaîne vide et entrées vides ferment le recouvrement`, () => {
-    for (const valeur of [null, false, '', { files: [], directories: [] }]) {
-      const adapte = fsSousWin32({ [nom]: () => valeur }, {
-        [nom]: () => assert.fail('le disque ne doit pas être consulté'),
-      })
-      assert.equal(adapte[nom](windows), valeur)
-    }
-  })
-
-  test(`${nom} : une exception originale reste visible, sans accès disque`, () => {
-    const erreur = new Error(nom)
-    const adapte = fsSousWin32({ [nom]: () => { throw erreur } }, {
-      [nom]: () => assert.fail('le disque ne doit pas être consulté'),
-    })
-    assert.throws(() => adapte[nom](windows), (e) => e === erreur)
-  })
-
-  test(`${nom} : callback absent, la délégation disque est explicite`, () => {
-    const adapte = fsSousWin32({}, { [nom]: (chemin) => { assert.equal(chemin, posix); return undefined } })
-    assert.equal(adapte[nom](windows), undefined)
-  })
-
-  test(`${nom} : une exception disque après undefined reste visible`, () => {
+  test(`${nom} : une exception du disque reste visible`, () => {
     const erreur = new Error(`disque ${nom}`)
-    const adapte = fsSousWin32({ [nom]: () => undefined }, { [nom]: () => { throw erreur } })
-    assert.throws(() => adapte[nom](windows), (e) => e === erreur)
+    assert.throws(() => fsSousWin32({ [nom]: () => { throw erreur } })[nom](windows), (e) => e === erreur)
   })
 }
 
-test('readFile injecté : BOM, CRLF et unités UTF16 restent identiques, y compris une chaîne vide', () => {
-  const texte = '\uFEFFconst x = "\uD800\uFEFFé😀";\r\n'
-  for (const valeur of [texte, '']) {
-    const adapte = fsSousWin32({}, { readFile: () => valeur })
-    assert.equal(adapte.readFile(windows), valeur)
-  }
+test('readFile et stat du disque par défaut : un chemin absent vaut `undefined`', () => {
+  const adapte = fsSousWin32()
+  for (const nom of ['readFile', 'stat']) assert.equal(adapte[nom](lecteur + '/absent/é.ts'), undefined)
 })
 
 const corps = 'é😀\r\n'
@@ -90,35 +63,23 @@ for (const [nom, octets, attendu] of [
   })
 }
 
-test('realpath : retour disque Windows, relatif inchangé, callback original prioritaire', () => {
+test('realpath : retour disque Windows, relatif inchangé', () => {
   for (const [lue, attendu] of [['/cible/x', lecteur + '\\cible\\x'], ['relatif/x', 'relatif/x']]) {
-    assert.equal(fsSousWin32({}, { realpath: () => lue }).realpath(windows), attendu)
+    assert.equal(fsSousWin32({ realpath: () => lue }).realpath(windows), attendu)
   }
-  assert.equal(fsSousWin32({ realpath: () => windows }, { realpath: () => assert.fail() }).realpath(windows), windows)
 })
 
-test('getAccessibleEntries : les noms simples délégués restent intacts', () => {
-  const entrees = { files: ['A.ts', 'é.ts'], directories: ['sous-dossier'] }
-  assert.equal(fsSousWin32({}, { getAccessibleEntries: () => entrees }).getAccessibleEntries(lecteur + '/depot'), entrees)
+test('une écriture ou une suppression est une erreur du serveur', () => {
+  const adapte = fsSousWin32()
+  assert.equal(adapte.writeFile, serverFS.error)
+  assert.equal(adapte.removeFile, serverFS.error)
 })
 
-test('les effets hors des cinq callbacks sont conservés sans adaptation', () => {
-  const writeFile = () => {}
-  const removeFile = () => {}
-  const original = { writeFile, removeFile }
-  const adapte = fsSousWin32(original, {})
-  assert.equal(adapte.writeFile, writeFile)
-  assert.equal(adapte.removeFile, removeFile)
-  assert.deepEqual(original, { writeFile, removeFile })
-})
-
-test('les séparateurs Windows sont convertis uniquement pour le disque', () => {
+test('les séparateurs Windows sont convertis pour le disque', () => {
   for (const [entree, attendu] of [[lecteur + posix, posix], [windows, posix], ['src\\é.ts', 'src/é.ts'], [posix, posix]]) {
     const appels = []
-    const adapte = fsSousWin32({ readFile: (nom) => { appels.push(nom); return undefined } }, {
-      readFile: (nom) => { appels.push(nom); return '' },
-    })
+    const adapte = fsSousWin32({ readFile: (nom) => { appels.push(nom); return '' } })
     assert.equal(adapte.readFile(entree), '')
-    assert.deepEqual(appels, [entree, attendu])
+    assert.deepEqual(appels, [attendu])
   }
 })

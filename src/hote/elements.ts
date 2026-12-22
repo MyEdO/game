@@ -7,6 +7,7 @@
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import {
+  refusDit, type RefusDuCanal,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
   formatMoney,
@@ -15,6 +16,7 @@ import {
   jourImperial,
   memoByRef,
   toDate,
+  verbeDeJetDe,
   type Catalogue,
   type Coeur,
 } from '../noyau/index';
@@ -63,9 +65,17 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
+  code?: ChampDuKit<string>;
+  /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
+  joueur?: ChampDuKit<JoueurDuSalon>;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
 }
+
+/** Un joueur à la table en ligne : son nom, ce qu'il y est (`qualite`), s'il est l'hôte, s'il est celui qui regarde, s'il se reconnecte, les héros
+ *  que tient son siège, chacun sa carrière (`null` sans carrière). */
+export interface JoueurDuSalon { nom: string; qualite: string; hote: boolean; vous: boolean; absent: boolean; heros: { id: string; carriere: string | null }[] }
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
 export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 'rapide_5', 'rapide_6'] as const;
@@ -73,9 +83,10 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 /** Le nom d'une action d'entrée de l'hôte (son `InputMap`), qui dit la touche qu'il y lie. */
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
-/** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, le premier paragraphe de son texte au livre
- *  (Markdown) et sa source au pied (`apercuDuTerme`, `src/hote/ficheDePnj.ts`). */
-export interface Apercu { nom: string; nature?: string; texte?: string; pied?: string }
+/** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, ses faits en ligne (ses chiffres, ses
+ *  qualités), le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
+ *  `src/hote/ficheDePnj.ts`). */
+export interface Apercu { nom: string; nature?: string; faits?: string; texte?: string; pied?: string }
 
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur
@@ -456,14 +467,14 @@ export const bouton = (id: string, libelle: string, jeu: Jeu, presse = false, re
 export const boutonDeGeste = (id: string, libelle: string, g: GesteDuNoyau, refus: string | null, presse = false): Bouton =>
   bouton(id, libelle, { type: g.verbe, args: g.args }, presse, refus);
 
-/** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies`. */
-export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: string | null }, saisies: Saisie[]): Formulaire {
+/** Un formulaire d'un geste du noyau : chaque argument que le geste pose en saisie fixe, puis `saisies` ; son refus rédigé sous `cat`. */
+export function formulaireDuNoyau(id: string, libelle: string, f: { geste: { verbe: string; args: unknown[] }; refus: RefusDuCanal | null }, saisies: Saisie[], cat: Catalogue): Formulaire {
   const fixes = f.geste.args.map((valeur, i): Saisie => ({ type: 'fixe', id: `${id}/${i}`, nom: String(i), optionnel: false, valeur }));
-  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: f.refus, champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
+  return { type: 'formulaire', id, libelle, verbe: f.geste.verbe, focus: false, refus: refusDit(f.refus, cat), champs: [...fixes, ...saisies.map((x) => ({ ...x, id: `${id}/${x.id}` }))] };
 }
 
-/** Un geste du noyau nommé en bouton (`boutonDeGeste`). */
-export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }): Bouton => boutonDeGeste(id, g.libelle, g.geste, g.refus);
+/** Un geste du noyau nommé en bouton (`boutonDeGeste`), son refus rédigé sous `cat`. */
+export const boutonDuNoyau = (id: string, g: GesteFermable & { libelle: string }, cat: Catalogue): Bouton => boutonDeGeste(id, g.libelle, g.geste, refusDit(g.refus, cat));
 
 
 /** Un choix (ou une liste) parmi les boutons `valeurs`. */
@@ -532,6 +543,12 @@ const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
     presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
   }));
 
+/** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */
+const seuleConsentie = (g: GesteDeLaFenetre): boolean => {
+  const valeurs = g.arguments.find((a) => a.nom === g.aChoisir)?.valeurs;
+  return valeurs?.length === 1 && valeurs[0].valeur === true;
+};
+
 /** Ce qui ferme un formulaire tant que sa saisie à choix requise `libelle` attend sa valeur. MyEdO/game#5742 */
 export const attenteDuChoix = (libelle: string): string => t('ecran.formulaire.aChoisir', { libelle });
 
@@ -551,18 +568,25 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   }
 }
 
+/** Les verbes qui font avancer une fenêtre : hors d'un jet, ou son lancer et sa validation. */
+const DEROULE_LE_JET: ReadonlySet<ReturnType<typeof verbeDeJetDe>> = new Set([null, 'lancer', 'valider']);
+
 /** Les gestes ouverts de la fenêtre, chacun en élément d'après son rendu, refusé avec sa raison. Le geste que le
  *  drive de la fenêtre joue maintenant (`attendu`) prend le focus quand il en prend un (une rangée de choix n'en prend pas), à
- *  défaut le premier bouton qui n'est pas un réglage. */
+ *  défaut le premier bouton qui n'est pas un réglage et, parmi les verbes de jet, celui qui lance ou qui valide. */
 export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton | Choix | Formulaire)[] {
   const ouverts = gestes.filter((g) => g.ouvert);
-  const focus = ouverts.find((g) => g.attendu && g.rendu !== 'choix' && g.rendu !== 'selection') ?? ouverts.find((g) => g.rendu === 'bouton' && !g.reglage);
+  const focus = ouverts.find((g) => g.attendu && g.rendu !== 'choix' && g.rendu !== 'selection') ?? ouverts.find((g) => g.rendu === 'bouton' && !g.reglage && DEROULE_LE_JET.has(verbeDeJetDe(g.verbe)));
   return ouverts.map((g) => {
     const enFocus = g === focus;
     switch (g.rendu) {
       case 'bouton': return { type: 'bouton', id: g.cle, libelle: g.libelle, jeu: appelDuGeste(g), presse: false, focus: enFocus, detail: null, touche: null, refus: g.raison };
-      case 'choix':
-      case 'liste': return { type: g.rendu, id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs: valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!) };
+      case 'choix': {
+        const valeurs = valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!);
+        const nommee = seuleConsentie(g) ? { libelle: '', valeurs: valeurs.map((v) => ({ ...v, libelle: g.libelle })) } : { libelle: g.libelle, valeurs };
+        return { type: 'choix', id: g.cle, ton: 'neutre', focus: enFocus, refus: g.raison, ...nommee };
+      }
+      case 'liste': return { type: 'liste', id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs: valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!) };
       case 'selection': {
         const valeurs = valeursDuChoix(g, g.arguments.find((a) => a.nom === g.aChoisir)!);
         return { type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: g.cle, ton: 'neutre', libelle: g.libelle, focus: enFocus, refus: g.raison, valeurs };

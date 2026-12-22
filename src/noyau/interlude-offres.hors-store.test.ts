@@ -108,7 +108,7 @@ describe('Recherche de savoir — la Compétence avancée du preneur (LDB 09 l.3
     const avant = restantes(banc, a.id);
     const n = banc.getState().journal.length;
     pratiquer(banc.getState, a.id, 'recherche-de-savoir-5e');
-    expect([journalDepuis(banc, n), banc.getState().refus?.texte]).toEqual([[], 'A ne peut pas tenter le Test de Recherche.']);
+    expect([journalDepuis(banc, n), banc.getState().refus?.raison]).toEqual([[], { motif: 'nonTentable', qui: 'A', quoi: { skill: { id: 'recherche' } } }]);
     expect([banc.getState().pendingTest, restantes(banc, a.id)]).toEqual([null, avant]);
   });
 

@@ -32,10 +32,9 @@ import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { humanizeRefus, refusDit } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { pushDie } from './rollSeam';
 import { cloturer, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
@@ -79,7 +78,7 @@ export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: Medic
 
 /** L'offre de soigner le patient `patientId` (`ouvrirLeMedecin`) : son refus, `refusDeSoins`. PUR. */
 export function gesteDeSoins(s: EtatDesPatients, patientId: string): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDit(refusDeSoins(s, patientId), catalogueDu(s)) };
+  return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
 }
 
 /** Le premier patient que l'infirmerie soigne (`porteursDuGroupe`, `refusDuPatient`, MyEdO/game#5251). */
@@ -90,7 +89,7 @@ const patientParDefaut = (s: EtatDesPatients, npc?: MedicNpc): string | undefine
  *  refus (`refusDeSoins`). Patient : celui demandé, sinon le premier qui s'offre. */
 export function ouvrirLeMedecin(get: Get, set: Set, patientId?: string, npc?: MedicNpc): void {
   const refus = refusDeSoins(get(), patientId, npc);
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) return void refuserGeste(get, set, refus);
   set({ medic: { npc, patientId: patientId ?? garanti(patientParDefaut(get(), npc), undefined, 'patient de l’infirmerie') } });
 }
 
@@ -207,7 +206,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
       log.push(...applyOps(patient, penalty, {
         idNeuf, rng: battleRng(), auteurId: null, critiqueId, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
-        source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetDePerteHorsCoup(get, set),
+        source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
       }));
     }
     solderLesCritiques(patient, get().catalogue);
@@ -274,7 +273,7 @@ export function lancerLActeDeSoin(get: Get, set: Set, p: PendingHeal): boolean {
   const etat = get();
   const refus = refusDeLActeALInfirmerie(etat, p.mode);
   if (refus) {
-    refuserGesteDuSiege(get, set, humanizeRefus(refus, etat.catalogue));
+    refuserGesteDuSiege(get, set, refus);
     return false;
   }
   const m = garanti(etat.medic, p.mode, 'infirmerie du lancer');

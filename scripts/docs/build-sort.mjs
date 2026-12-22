@@ -19,7 +19,7 @@
  *   node scripts/docs/build-sort.mjs
  */
 import { readFileSync, existsSync } from 'node:fs'
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { loadSource, indexerConstantes, renderFields, jsdocRole, noyauZod, estOptionnel } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 

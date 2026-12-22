@@ -78,8 +78,8 @@ export const CI_SEULEMENT_DE_GATE = {
     gates: ['godot:rendus'],
   },
   [COMMANDE_NAVIGATEUR_EPINGLE]: {
-    raison: 'navigateur épinglé de `roguelite:recette` et de `lustrie:recette`, sautable avec la gate qu’il sert dans son job',
-    gates: ['roguelite:recette', 'lustrie:recette'],
+    raison: 'navigateur épinglé de `roguelite:recette`, de `malepierre:recette` et de `lustrie:recette`, sautable avec les gates qu’il sert dans son job',
+    gates: ['roguelite:recette', 'malepierre:recette', 'lustrie:recette'],
   },
 }
 
@@ -105,6 +105,9 @@ export const CONDITION_PRODUIT = `steps.${ID_PROLOGUE}.outputs.produit != 'false
 /** Fragment de la condition `if` d'un step qui saute avec la gate `nom` : `outputs.sautees` est ` <nom> <nom> … `, un
  *  output vide ou absent ne saute rien (fail-closed). */
 export const conditionDeSaut = (nom) => `!contains(steps.${ID_PROLOGUE}.outputs.sautees, ' ${nom} ')`
+
+/** Condition `if:` d'un step qui sert `noms` dans son job : il saute quand toutes sautent. */
+export const conditionDeSautDe = (noms) => (noms.length === 1 ? conditionDeSaut(noms[0]) : `(${noms.map(conditionDeSaut).join(' || ')})`)
 
 /** Deux chemins CHEVAUCHENT quand l'un est préfixe de l'autre : `.claude/` et `.claude/memory/`. */
 const chevauche = (a, b) => a.startsWith(b) || b.startsWith(a)

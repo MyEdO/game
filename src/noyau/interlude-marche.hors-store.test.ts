@@ -393,14 +393,14 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.etat().quitterLaScene(ICI_INCONNU);
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(ICI_INCONNU), 'commercer'] });
       partie = reprendreAuLieu(partie, ICI_INCONNU, (etat) => ({ merchant: { ...etat.merchant!, cart: [{ id: ALIMENT, qty: 1 }] } }));
-      const devisIndeterminable = t('if.prixDesAlimentsRegionInconnue');
+      const devisIndeterminable = { motif: 'prixDesAlimentsRegionInconnue' };
       const s = partie.etat();
-      expect(lignesDAchat(s, s.merchant!).find((l) => l.id === ALIMENT)?.refus).toBe(devisIndeterminable);
+      expect(lignesDAchat(s, s.merchant!).find((l) => l.id === ALIMENT)?.refus).toEqual(devisIndeterminable);
       const bourse = () => partie.etat().party.reduce((total, h) => total + toBrass(bourseOf(h)), 0);
       const avant = bourse();
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
       expect(bourse()).toBe(avant);
-      expect(marchandEnVue(partie.etat())!.panier.payer.refus).toBe(devisIndeterminable);
+      expect(marchandEnVue(partie.etat())!.panier.payer.refus).toEqual(devisIndeterminable);
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'retirerDuPanier', ALIMENT] });
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterAuPanier', BOISSON] });
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
@@ -424,19 +424,19 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(lieu), 'commercer'] });
       const objet = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: false });
       const nourriture = objet(ALIMENT);
-      const prisee = { ...objet(ALIMENT), price: fromBrass(7) };
+      const prisee = { ...objet(ALIMENT), valeurDeMarche: fromBrass(7) };
       const boisson = objet(BOISSON);
       const repas = objet('repas-auberge');
       const tonnelet = Array.from({ length: 8 }, () => objet(BOISSON));
-      const demande: DemandeDeTroc = { giveHeroId: PAYEUR, giveTrappingId: BOISSON, getStockId: ALIMENT };
-      const motif = lieu === ICI_INCONNU ? t('if.prixDesAlimentsRegionInconnue') : null;
+      const demande: DemandeDeTroc = { giveHeroId: PAYEUR, giveArticle: BOISSON, getStockId: ALIMENT };
+      const motif = lieu === ICI_INCONNU ? { motif: 'prixDesAlimentsRegionInconnue' } : null;
       partie = reprendreAuLieu(partie, lieu, (etat) => ({
         party: etat.party.map((h) => h.id !== PAYEUR ? h : {
           ...h, items: [...(h.items ?? []), nourriture, prisee, boisson, ...tonnelet, repas],
         }),
         merchant: motif ? {
           ...etat.merchant!, sellCart: [{ uid: nourriture.uid, heroId: PAYEUR }, { uid: prisee.uid, heroId: PAYEUR }],
-          troc: { cede: { heroId: PAYEUR, trappingId: BOISSON }, recu: ALIMENT, quantite: 1 },
+          troc: { cede: { heroId: PAYEUR, article: BOISSON }, recu: ALIMENT, quantite: 1 },
         } : etat.merchant,
       }));
 
@@ -451,11 +451,11 @@ describe('conditions du marché pour la prochaine aventure', () => {
       const choisir = (...args: ArgumentsDuChoix) => partie.envoyer({ type: 'fenetreChoisir', args });
       const avant = bourse();
 
-      expect(ligneDeVente(nourriture.uid).refus).toBe(motif);
-      expect(ligneDeVente(prisee.uid).refus).toBe(motif);
+      expect(ligneDeVente(nourriture.uid).refus).toEqual(motif);
+      expect(ligneDeVente(prisee.uid).refus).toEqual(motif);
       expect(ligneDeVente(boisson.uid).refus).toBeNull();
       if (motif) {
-        expect(vueVente().vendre.refus).toBe(motif);
+        expect(vueVente().vendre.refus).toEqual(motif);
         choisir('marchand', 'vendre', true);
         expect(bourse()).toBe(avant);
       } else {
@@ -473,13 +473,13 @@ describe('conditions du marché pour la prochaine aventure', () => {
       expect(porte(nourriture.uid)).toBe(motif !== null);
       expect(porte(prisee.uid)).toBe(motif !== null);
 
-      expect(devis().refus).toBe(motif);
+      expect(devis().refus).toEqual(motif);
       expect(devis().quote?.giveCount ?? null).toBe(bieres);
-      const deuxAliments = devis({ ...demande, giveTrappingId: 'repas-auberge' });
+      const deuxAliments = devis({ ...demande, giveArticle: 'repas-auberge' });
       expect(deuxAliments.quote?.giveCount ?? null).toBe(motif ? null : 1);
-      const donneUnAliment = devis({ ...demande, giveTrappingId: 'repas-auberge', getStockId: BOISSON, getCount: 9 });
+      const donneUnAliment = devis({ ...demande, giveArticle: 'repas-auberge', getStockId: BOISSON, getCount: 9 });
       expect(donneUnAliment.quote?.giveCount ?? null).toBe(aliments);
-      if (motif) expect(donneUnAliment.refus).toBe(motif);
+      if (motif) expect(donneUnAliment.refus).toEqual(motif);
 
       const stockAvant = stock();
       const portefeuille = bourse();

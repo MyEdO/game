@@ -4,7 +4,7 @@
  * préférences sur leur volet, les domaines des règles maison en signets, le feuillet ouvert du registre à deux pages,
  * la croix. Chaînes HTML que dessine `options.css`.
  */
-import type { Bouton, Choix, Curseur, Element, Entite, Jeu, Ligne } from '../../src/hote/elements';
+import type { Bouton, Choix, Curseur, Element, Entite, Ligne } from '../../src/hote/elements';
 import type { ZonesDeLaPageDesReglages, ZonesDesReglages } from '../../src/hote/reglages';
 import { CADRES, cartoucheAuTitre, ecran, place } from './ecran';
 import { designe, gesteDuBouton, type DessinsDeLHote } from './elements';
@@ -49,11 +49,11 @@ const ouvre = (id: string) => `data-a="onglet" data-k="${esc(id)}"`;
  *  pas, la valeur tenue entre celle d'avant et celle d'après ; un curseur en réglette de `largeur`, sa lecture `texte`. */
 function valeurDu(c: Controle, d: DessinsDeLHote, largeur: number, texte: string): string {
   if (c.type === 'curseur') {
-    return `<span class="curseur" ${designe('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments, min: c.min, max: c.max, pas: c.pas }))}">${reglette((c.valeur - c.min) / (c.max - c.min), largeur)}<span class="val gothique">${esc(texte)}</span></span>`;
+    return `<span class="curseur" ${designe('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${reglette((c.valeur - c.min) / (c.max - c.min), largeur, { prise: `min="${c.min}" max="${c.max}" step="${c.pas}" value="${c.valeur}" aria-label="${esc(c.libelle)}" aria-valuetext="${esc(texte)}"${c.refus ? ' disabled' : ''}` })}<span class="val gothique">${esc(texte)}</span></span>`;
   }
   const tenue = c.valeurs.findIndex((v) => v.presse);
   if (c.type === 'liste') {
-    const pas = (v: Bouton | undefined, icone: string) => `<span class="pas"${v && !v.refus ? ` ${gesteDuBouton(v)}` : ''}>${picto(d.icone(icone), 15, '#5a4530', 2)}</span>`;
+    const pas = (v: Bouton | undefined, icone: string) => `<button type="button" class="pas"${v && !v.refus ? ` ${gesteDuBouton(v)} aria-label="${esc(v.libelle)}"` : ' disabled'}>${picto(d.icone(icone), 15, '#5a4530', 2)}</button>`;
     return `<span class="pas-a-pas" ${designe(c.type, c.id, c.ton, c.refus)}>${pas(c.valeurs[tenue - 1], 'interface/precedent')}<b class="rubrique">${esc(c.valeurs[tenue]?.libelle ?? '')}</b>${pas(c.valeurs[tenue + 1], 'interface/suivant')}</span>`;
   }
   const parCle = new Map(c.valeurs.map((v) => [v.id, v]));
@@ -123,7 +123,8 @@ const duDomaine = (feuillets: readonly Entite[], rang: number): Entite => ({
  *  en signets, chacun ouvrant son premier feuillet ; le registre au feuillet ouvert (`o.pressee`, son id, le premier
  *  sans elle), la règle pointée (`o.survol`, son id) lisant son aide ; l'avis des règles retirées ; la croix du geste
  *  qui ferme. `o.rang` : le registre porte les règles du domaine ouvert depuis ce rang, que la page répartit à leur
- *  hauteur (`repartirLesRegles`), au lieu du feuillet de l'hôte. */
+ *  hauteur (`repartirLesRegles`), au lieu du feuillet de l'hôte. Sans règle, les préférences seules se posent sur le jeu
+ *  qu'elles voilent. */
 export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesReglages>, d: DessinsDeLHote, o: { pressee?: string; survol?: string; rang?: number } = {}): string {
   const nomme = z['reglages.titre']?.[0];
   const domaines = (z['reglages.regles'] ?? []).map((e) => ({ e, feuillets: entitesDe(e) })).filter((x) => x.feuillets.length);
@@ -132,7 +133,7 @@ export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesRe
   const avis = z['reglages.avis'] ?? [];
   const fermer = z['reglages.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
-    nomme ? cartoucheAuTitre({ icone: d.icone(OPTIONS.titre.icone), nom: esc(nomme.nom), sous: esc(ligneDe(nomme, 'sous')?.texte ?? ''), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }) : '',
+    nomme ? cartoucheAuTitre({ icone: d.icone(OPTIONS.titre.icone), nom: esc(nomme.nom), sous: ouvert ? esc(ligneDe(nomme, 'sous')?.texte ?? '') : '', cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }) : '',
     cadre((z['reglages.volets'] ?? []).map((v) => volet(v, d)).join(filet()), { fond: OPTIONS.cadres[0].fond, ruban: OPTIONS.cadres[0].ruban, classe: 'preferences', attrs: `data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
     signets(domaines.map(({ e, feuillets }) => ({ id: esc(feuillets[0].id), nom: esc(e.nom), compte: Number(ligneDe(e, 'nombre')?.texte), marque: e.elements.some((x) => x.type === 'icone') })),
       ouvert ? esc(ouvert.feuillets[0].id) : '', { attrs: `data-piece="signets" ${place(CADRES.signets)}` }),
@@ -141,7 +142,7 @@ export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesRe
     avis.length ? `<div class="avis-des-regles ombre" data-piece="avis" ${place(CADRES.avis)}${releve('avis')}>${avis.map((l) => esc(l.texte)).join(' ')}</div>` : '',
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
   ].join('');
-  return ecran({ nom: nomme?.nom ?? '', cadres });
+  return ecran({ nom: nomme?.nom ?? '', cadres, classe: ouvert ? undefined : 'sur-le-jeu' });
 }
 
 /** L'id du feuillet qu'ouvre un clic sur `cible` : un signet, le feuillet d'avant ou d'après ; `null` ailleurs. */
@@ -193,17 +194,4 @@ export function repartirLesRegles(racine: HTMLElement): void {
   if (rang + montrees < total) suivant.dataset.page = String(rang + montrees);
   else suivant.closest('.suite')!.remove();
   if (!reglesDe(droite).length && rang + montrees >= total) droite.replaceChildren();
-}
-
-/** Le jeu d'un clic sur la réglette d'un curseur des options, à l'abscisse `x` du pointeur : son verbe sur ses
- *  arguments puis la valeur pointée, arrondie à son pas entre ses bornes ; `null` hors d'une réglette, ou sur un curseur
- *  refusé. */
-export function jeuDeLaReglette(cible: EventTarget | null, x: number): Jeu | null {
-  const barre = cible instanceof Element ? cible.closest<HTMLElement>('.reglette') : null;
-  const place = barre?.closest<HTMLElement>('[data-curseur]');
-  if (!barre || !place || place.dataset.bulle) return null;
-  const { type, args, min, max, pas } = JSON.parse(place.dataset.curseur!) as { type: string; args: (string | number | boolean)[]; min: number; max: number; pas: number };
-  const cadre = barre.getBoundingClientRect();
-  const part = Math.max(0, Math.min(1, (x - cadre.left) / cadre.width));
-  return { type, args: [...args, min + Math.round((part * (max - min)) / pas) * pas] };
 }

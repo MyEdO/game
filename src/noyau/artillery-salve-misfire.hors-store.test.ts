@@ -79,7 +79,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
       },
     }));
     const arme = { ...salveGun, chambered: 5 };
-    expect(applyOups(get, set, chef, arme, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' })).toBe(MAIN_RENDUE);
+    expect(applyOups(get, set, chef, arme, { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } })).toBe(MAIN_RENDUE);
     expect(tableStepDef(TABLE_SALVE_MISFIRE, get().catalogue)?.die).toEqual({ n: 1, sides: 6 });
     expect(tableStepDef(TABLE_SALVE_MISFIRE, avant)?.die).toEqual({ n: 1, sides: 10 });
     const step = etapeCourante()!;
@@ -94,7 +94,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   it("arme à Atout Salve : le tireur encaisse ET journalise l'Incident par Salve en plus du misfire générique", () => {
     const chef = mkHero('chef');
     const { get, set } = setup(chef);
-    const issue = applyOups(get, set, chef, { ...salveGun, chambered: 5 }, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' });
+    const issue = applyOups(get, set, chef, { ...salveGun, chambered: 5 }, { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } });
     expect(issue, 'le d10 de la table part à la porte : rien n’est appliqué avant').toBe(MAIN_RENDUE);
     expect(chef.wounds.current, 'aucune Blessure tant que le dé n’est pas tombé').toBe(20);
     expect(etapeCourante()?.table?.tableId).toBe('artillerie-salve-incident');
@@ -109,7 +109,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'] } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
-    const issue = applyOups(get, set, chef, { ...salveGun, chambered: 0 }, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' });
+    const issue = applyOups(get, set, chef, { ...salveGun, chambered: 0 }, { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } });
     expect(issue).toBe(MAIN_RENDUE);
     expect(aide.wounds.current, 'l’équipage n’encaisse rien avant le dé').toBe(20);
     poserLesDes(2);
@@ -121,7 +121,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     const chef = mkHero('chef');
     const { get, set } = setup(chef);
     const sansLibelle = { ...salveGun, chambered: 5, label: undefined } as unknown as Weapon;
-    expect(applyOups(get, set, chef, sansLibelle, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' })).toBe(MAIN_RENDUE);
+    expect(applyOups(get, set, chef, sansLibelle, { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } })).toBe(MAIN_RENDUE);
     poserLesDes(2);
     expect(chef.wounds.current, 'le dé tombé est appliqué : l’arme est en jeu, libellé ou non').toBeLessThan(20);
   });
@@ -133,7 +133,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     for (const [de, brisee] of [[9, false], [2, true]] as const) {
       const chef = mkHero('chef', { weapons: [piece] });
       const { get, set } = setup(chef);
-      expect(applyOups(get, set, chef, piece, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' })).toBe(MAIN_RENDUE);
+      expect(applyOups(get, set, chef, piece, { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } })).toBe(MAIN_RENDUE);
       expect(etapeCourante()?.de?.seuil?.indice, `dé ${de} : le 1ᵉʳ dé est LA Sauvegarde Solide`).toBe(9);
       expect(poserLesDes(de), `dé ${de} : la sauvegarde, puis la table — aucun second dé Solide`).toEqual(['casseDArme', 'casseDArme']);
       expect(!chef.weapons.includes(piece), `dé ${de} : la pièce brisée quitte les mains`).toBe(brisee);
@@ -147,7 +147,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     const gun: Weapon = { name: 'Arbalète', label: 'Arbalète', trappingId: 'arbalete', type: 'distance', damage: { flat: 8, plusBF: false }, qualities: [] } as unknown as Weapon;
     const chef = mkHero('chef');
     const { get, set } = setup(chef);
-    const issue = applyOups(get, set, chef, gun, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' });
+    const issue = applyOups(get, set, chef, gun, { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } });
     expect(issue, 'aucun dé à ouvrir : la Maladresse s’applique sur place, l’arme brisée en fait').toEqual({
       faits: [{ genre: 'objet', cible: 'chef', camp: 'groupe', objet: { id: 'arbalete', nom: 'Arbalète' }, valeur: -1, issue: 'brisee' }],
     });
@@ -168,7 +168,7 @@ describe('pièce SERVIE en poste, détruite par l’Incident de tir par Salve', 
     const piece = chef.weapons.find((w) => w.uid === poste.item.uid)!;
     expect(piece, 'le chef sert la pièce').toBeDefined();
     const { get, set } = setup(chef);
-    expect(applyOups(get, set, chef, piece, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' })).toBe(MAIN_RENDUE);
+    expect(applyOups(get, set, chef, piece, { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } })).toBe(MAIN_RENDUE);
     poserLesDes(2);
     expect(poste.item.destroyed, 'la destruction persiste sur l’objet du poste').toBe(true);
     recomputeLoadout(chef);

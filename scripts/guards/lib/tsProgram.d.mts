@@ -1,4 +1,4 @@
-import type { Program, Checker, Type } from 'typescript/unstable/sync';
+import type { Program, Checker, Type } from 'typescript/sync';
 import type { PasseDesProjets } from './serrureDesProjets.mjs';
 
 export interface SessionProgramme {

@@ -23,12 +23,13 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
-import type { IndiceTemplate } from './indiceDeLInstance';
+import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
   EffetDeclencheMoteur,
   JetDecidable,
+  Opposition,
   Condition,
   effectTargetingSchema,
   effectTriggerSchema,
@@ -38,8 +39,8 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { toDate } from './clock';
-import type { CharKey, EffectSource, HitLocation } from './types';
+import { rangDuMois, toDate } from './clock';
+import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
@@ -67,8 +68,10 @@ import {
   type CarteTenue,
   type MondeEnLecture,
   type TrajetEnLecture,
+  etablissementsDesHeros,
+  etablissementsDeLAdhesion,
 } from './factions';
-import { croissanceDuLieu, etablissementsBatis, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from './croissances';
+import { croissanceDuLieu, etablissementsBatis, marquesActives, niveauEnVue, niveauPour, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -440,8 +443,18 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
-      const vacants = cond.enFonction ? structuresVacantes(lieu, monde) : new Set<string>();
-      return etablissementsBatis(lieu, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)).length >= cond.min;
+      const { adhesion, sortes } = cond;
+      const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
+      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
+      return lieux.flatMap((l) => {
+        const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
+        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
+          && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
+          && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
+          && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
+      }).length >= cond.min;
     }
     case 'croissance': {
       const monde = ctx.monde;
@@ -585,8 +598,9 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
  *  (`data/schemas/grammaire/mecanique.ts`), sans les branches (portées par le nœud Flow `test`), dont l'enjeu
  *  s'élargit aux formes du MOTEUR (`StakeRef` : valeurs calculées, enjeu dérivé du porteur). Sa décision
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
-export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | keyof JetDecidable>, JetDecidable {
+export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | 'opposed' | keyof JetDecidable>, JetDecidable {
   stake?: StakeRef;
+  opposed?: Opposition;
   /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
   /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
@@ -625,7 +639,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
 /** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
- *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `withArg` (`noyau/triggeredEffects`) avant
+ *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
  *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
 export const ARG_TEMPLATE = '$arg';
 
@@ -1029,6 +1043,49 @@ export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => G
   return reecrireFlow(flow, (n) => (n.kind === 'effet' && isEffectOp(n.effet)
     ? { ...n, effet: { ...n.effet, ops: n.effet.ops.flatMap((o) => f(o) ?? []) } }
     : n));
+}
+
+/** Le paramètre d'INSTANCE d'une entité porteuse que lisent ses gabarits : son argument (`ARG_TEMPLATE`), son Indice
+ *  (`INDICE_TEMPLATE`) et la Difficulté que son porteur résout pour son argument (`argDifficulty`). */
+export interface ArgumentDInstance {
+  readonly arg?: string;
+  readonly valeur?: number;
+  readonly difficulte?: Difficulty;
+}
+
+/** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
+const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
+
+/** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
+ *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
+ *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
+export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, difficulte }: ArgumentDInstance): Flow<E> {
+  const substOp = (op: GameOp): GameOp | null => {
+    if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
+      return valeur === undefined ? null : substOp({ ...op, escapeStrength: valeur });
+    }
+    if (op.op === 'condition' && op.argDifficulty) {
+      const pose = { ...op };
+      delete pose.argDifficulty;
+      return difficulte ? { ...pose, difficulte } : pose;
+    }
+    if (op.op === 'exposeDisease' && 'id' in op.disease && designeLArgument(op.disease)) {
+      return arg === undefined ? null : { ...op, disease: { id: arg } };
+    }
+    if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
+      return arg === undefined ? null : { ...op, symptom: { id: arg } };
+    }
+    if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
+      return valeur === undefined ? null : { ...op, amount: valeur };
+    }
+    return op;
+  };
+  const visit = (f: Flow<E>): Flow<E> => {
+    if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
+    if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
+    return f;
+  };
+  return reecrireLesOps(reecrireFlow(flow, visit), substOp);
 }
 
 /** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops.ts`) : leurs définitions `{tire, de}` par nom, et les

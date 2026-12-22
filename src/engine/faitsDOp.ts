@@ -12,6 +12,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from './catalogueDu';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
+import { degatsDeChute } from './movement';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -132,7 +133,8 @@ export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
   'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'creancierChange',
-  'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee',
+  'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee', 'marquer', 'demarquer',
+  'adherer', 'quotaAcquitte',
 ] as const satisfies readonly GameOp['op'][];
 export type OpDeLEntreprise = Extract<GameOp, { op: (typeof OPS_DE_L_ENTREPRISE)[number] }>;
 export const estOpDeLEntreprise = (o: GameOp): o is OpDeLEntreprise => (OPS_DE_L_ENTREPRISE as readonly string[]).includes(o.op);
@@ -269,9 +271,6 @@ export interface DeDeclare<C extends string = string> {
   posee?: true;
 }
 
-/** LDB 15 l.80 */
-export const D10_CHUTE: DiceSpec = Object.freeze({ n: 1, sides: 10 }); // #2097
-
 /**
  * HAUTEUR déclarée d'une chute d'op `fall` — LECTURE UNIQUE de (table × Taille de coque × station du
  * tombant), MDG 13 l.684-688. Partagée par la DÉCLARATION (qui annonce le dé) et par le `case 'fall'`
@@ -330,12 +329,13 @@ export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`
 const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, target: Combatant, ctx: OpsCtx, avant: readonly GameOp[]) => DeDeclare<ChampsDOp[K]>[] } = {
   fall: (o, target, ctx): DeDeclare<ChampsDOp['fall']>[] => {
     const { hauteur, table } = hauteurDeChute(o, target, ctx);
+    const { de } = degatsDeChute(catalogueDu(ctx));
     return [
       // MDG 13 l.684
       ...(typeof hauteur === 'object' && 'dice' in hauteur
         ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: table === undefined ? t('op.chute.deHauteur.sansTable') : t('op.chute.deHauteur', { table: findFallTable(table.id, catalogueDu(ctx))?.label ?? table.id }), unite: 'm' }]
         : []),
-      { champ: 'degats' as const, spec: D10_CHUTE, libelle: t('op.chute.deDegats') },
+      ...(de ? [{ champ: 'degats' as const, spec: de, libelle: t('op.chute.deDegats') }] : []),
     ];
   },
   // #4202

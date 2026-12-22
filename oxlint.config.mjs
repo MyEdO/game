@@ -95,6 +95,11 @@ const VERROU_LISTAGE = [
 
 const STOCKAGES_WEB = ['localStorage', 'sessionStorage'];
 const MSG_STOCKAGE_WEB = 'Stockage web (#1897) : le `localStorage` et le `sessionStorage` ne se touchent que par `stockageWeb(genre)` (`src/hote/stockageWeb.ts`), quel que soit l’objet porteur (`window`, `globalThis`, `self`, déstructuration, accès indexé).';
+// #6853
+const REFUS_REDIGE = {
+  cibles: ['src/noyau', 'src/noyau/index{,.ts}', 'src/noyau/codex/refus{,.ts}'],
+  message: 'le noyau rend la raison typée du refus (#6853) : l’hôte la rédige au bord (`refusDit`).',
+};
 // #1897, #4929 — les pilotes Node d'un navigateur : le champ `localStorage` d'un `storageState` Playwright n'est pas le stockage web d'un hôte.
 const PILOTES_DE_NAVIGATEUR = ['projets/*/recette/**'];
 
@@ -675,13 +680,20 @@ const BLOCS_LINT = [
     rules: { 'murs/reexportation': 'error' },
   },
   {
+    // #6853 — hors du banc : la surface des hôtes, les levées au lancement, un choix d'éditeur, les fautes d'auteur.
+    files: ['src/noyau/**'],
+    excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/index.ts', 'src/noyau/lancementDeScenario.ts',
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene.ts', 'src/noyau/combatEffects.ts'],
+    rules: { 'murs/quarantaine': ['error', REFUS_REDIGE] },
+  },
+  {
     // #328
     files: ['src/noyau/cascade.ts', 'src/noyau/pendings.ts'],
     rules: {
       'murs/quarantaine': ['error', {
         cibles: ['**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*', '**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*/**'],
         message: 'le batch générique de cascade (#328) n’importe rien du domaine naval : le flux propriétaire résout la présentation du participant à la construction (`BatchParticipant`).',
-      }],
+      }, REFUS_REDIGE],
     },
   },
   {

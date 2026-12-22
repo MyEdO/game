@@ -7,7 +7,7 @@
  * fabrique DÉRIVANTE, qui marque ce qu'elle dérive de ce paramètre. Lecture : la porte `produits.ts`.
  */
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { ast } from '../../../../scripts/guards/lib/dialecte.mjs';
 import { readCorpus, type CorpusFile } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { z } from 'zod';

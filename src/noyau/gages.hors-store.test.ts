@@ -31,8 +31,6 @@ import { testScene } from '../scenes/test-fixture';
 import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
-import { humanizeRefus } from './codex/refus';
-import { t } from '../i18n';
 
 const RICHE = 100_000;
 
@@ -78,7 +76,7 @@ describe('l’embauche à gages', () => {
     const cout = gagesHebdo(carriereDeLEngagement(engage('m')));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
-    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: cout }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout });
   });
 
   it('payée d’avance par les autres membres, jamais par le salarié', () => {
@@ -129,8 +127,8 @@ describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#
 
   it('refusé quand les bourses de la Bande ne couvrent pas la semaine : la raison dite, personne ne bouge', () => {
     const { annonce, s, avant, candidats } = transfert({ aGages: true }, true);
-    const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(avant.semaine) });
-    expect(s.refus?.texte, 'le refus dit').toBe(refus);
+    const refus = { motif: 'bourseInsuffisante', cout: fromBrass(avant.semaine) };
+    expect(s.refus?.raison, 'le refus dit').toEqual(refus);
     expect(annonce, 'le refus annoncé est celui que rend le verbe').toEqual({ motif: 'bourseInsuffisante', cout: fromBrass(avant.semaine) });
     expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: candidats });
     expect(bourseDans(s, 'b1') + bourseDans(s, 'b2')).toBe(avant.bande);
@@ -321,12 +319,12 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     const ia = dernier(banc.getState().compagnies)!.id;
     banc.getState().recruterLeHeros(engage('i1'), ia);
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === ia ? { ...c, pilotage: { profil: 'profil-de-fixture', dernierTour: 0 } } : c)) }));
-    const tenue = t('refus.tenueParLIA', { compagnie: 'Pilotée' });
+    const tenue = { motif: 'tenueParLIA', compagnie: 'Pilotée' };
     const p = creerPartie(banc.getState(), ENTREES_DU_BANC);
     try {
       p.envoyer({ type: 'changerDeCompagnie', args: ['c1', ia, { aGages: true }] });
-      expect([p.etat().refus?.texte, placeDuHeros(p.etat(), 'c1')]).toEqual([tenue, expect.objectContaining({ compagnie: candidats })]);
-      expect(candidatsOfferts(p.etat()).find((c) => c.id === 'i1')?.refus, 'le héros de l’IA, refusé à l’affichage comme à l’action').toEqual({ motif: 'tenueParLIA', compagnie: 'Pilotée' });
+      expect([p.etat().refus?.raison, placeDuHeros(p.etat(), 'c1')]).toEqual([tenue, expect.objectContaining({ compagnie: candidats })]);
+      expect(candidatsOfferts(p.etat()).find((c) => c.id === 'i1')?.refus, 'le héros de l’IA, refusé à l’affichage comme à l’action').toEqual(tenue);
       const offerte = garanti(placesOffertes(p.etat()).find((o) => o.engagement.args[1] === ia), ia, 'place chez l’IA');
       expect(offerte.refus, 'la place offerte au héros du groupe').toBeNull();
       p.envoyer(offerte.engagement);

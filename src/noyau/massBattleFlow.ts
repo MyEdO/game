@@ -29,6 +29,7 @@ import {
   type FermetureDuJet,
   type RaisonDuRefus,
   entreeDeDonnee,
+  type RefusDuCanal,
 } from '../engine/journal';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -452,7 +453,7 @@ export function battlePrepEntries(mb: MassBattleState, cat: Catalogue = catalogu
  *  (`battlePrepEntries`, l.73/104), puis un meneur qui ne peut pas tenter le Test (`peutTenterAction`).
  *  Verdict UNIQUE d'`openMassBattleActivity` et du volet ; l'Activité restante se juge à part
  *  (`refusDActivite`). ADE II 8 l.65-67, LDB 09 l.30 */
-export function refusDePrepaDeBataille(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDePrepaDeBataille(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const entry = battlePrepEntries(mb, cat).find((e) => e.def.id === def.id);
   if (entry?.done) return t('mbf.prepDone');
   return entry?.blocked ?? (peutTenterAction(hero, def, cat) ? null : refusTenterAction([hero], def));
@@ -500,12 +501,12 @@ export function peutTenterAction(c: Combatant, def: ActivityDef, cat: Catalogue 
 
 /** Refus NOMMÉ d'une action de bataille que ses postés `posted` ne peuvent tenter (`peutTenterAction`).
  *  ADE II 8 l.65, l.116 ; LDB 09 l.30. */
-export function refusTenterAction(posted: Combatant[], def: ActivityDef): string {
+export function refusTenterAction(posted: Combatant[], def: ActivityDef): RefusDuCanal {
   return t('mbf.postedCannot', { names: posted.map(nomDe).join(', '), action: def.label });
 }
 
 /** Refus NOMMÉ de l'action sans PJ posté, ou que ses postés ne peuvent tenter ; `null` sinon. ADE II 08 l.118 */
-function battleActionRefus(mb: MassBattleState, party: Combatant[], def: ActivityDef, cat: Catalogue): string | null {
+function battleActionRefus(mb: MassBattleState, party: Combatant[], def: ActivityDef, cat: Catalogue): RefusDuCanal | null {
   const posted = assignedHeroesFor(mb, party, def.id);
   if (!posted.length) return t('mbf.aucunPoste', { action: def.label });
   return posted.some((c) => peutTenterAction(c, def, cat)) ? null : refusTenterAction(posted, def);
@@ -558,7 +559,7 @@ export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): C
  *  de ce qu'un hôte montre : une Scène de la situation du Round, ni déjà résolue, ni après le Test spectaculaire ; une
  *  Scène de combat engage tout le groupe ; une autre attend un PJ libre qui puisse la tenter, et une position
  *  rompue ne se tient plus. ADE II 8 l.116-118, l.161 */
-export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sceneId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sceneId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const mb = s.massBattle;
   const scene = battleSceneById(sceneId, cat);
   if (!mb || mb.phase !== 'round' || !scene || !mb.situation.includes(sceneId)) return t('mbf.sceneHorsSituation');
@@ -606,7 +607,7 @@ function heroDuRassemblement(mb: MassBattleState, party: readonly Combatant[]): 
 
 /** Raison du refus du Rassemblement (entre les Rounds, un PJ qui ne l'a pas tenté), ou `null` — verdict
  *  UNIQUE du choix `batailleDeMasse.rallier`. ADE II 08 l.122 */
-export function refusDeRassemblement(s: Pick<Jeu, 'massBattle' | 'party'>): string | null {
+export function refusDeRassemblement(s: Pick<Jeu, 'massBattle' | 'party'>): RefusDuCanal | null {
   const mb = s.massBattle;
   if (!mb || mb.phase !== 'round' || !mb.awaitingNext) return t('mbf.rallyHorsPhase');
   return heroDuRassemblement(mb, s.party) ? null : t('mbf.rallyNobody');
@@ -854,7 +855,7 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
 // ── Aléa, Test spectaculaire, Rounds, issue (l.120-124/309) ──────────────────────────────────────
 
 /** Refus de poser le facteur environnemental du Round, tiré ou choisi : la raison, ou `null`. ADE II 08 l.309 */
-export function refusDAlea(s: Pick<Jeu, 'massBattle'>, cat: Catalogue): string | null {
+export function refusDAlea(s: Pick<Jeu, 'massBattle'>, cat: Catalogue): RefusDuCanal | null {
   const mb = s.massBattle;
   if (!mb || mb.phase !== 'round') return t('mbf.aleaHorsRound');
   if (mb.awaitingNext) return t('mbf.roundJoue');
@@ -876,7 +877,7 @@ function tirerLAlea(get: Get, set: Set): void {
 }
 
 /** Refus du Test spectaculaire de Puissance du Round : déjà joué, le Round suivant attend. ADE II 08 l.120-124 */
-export function refusDeMelee(s: Pick<Jeu, 'massBattle'>): string | null {
+export function refusDeMelee(s: Pick<Jeu, 'massBattle'>): RefusDuCanal | null {
   return s.massBattle?.awaitingNext ? t('mbf.roundJoue') : null;
 }
 

@@ -23,7 +23,6 @@ import {
   catalogEntryOf, contexteDAchat, devisDuPanier, prixDeLigne, coutDeReparation, objetsAReparer, devisDeTroc, devisDeVente, sellGain,
 } from './merchantFlow';
 import { composerLeJeu } from '../hote/catalogue';
-import { humanizeRefus } from './codex/refus';
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
 
@@ -152,7 +151,7 @@ describe('#5277 — conditions de cotation du marché', () => {
         rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId },
       });
       expect(devis.lignes[0]?.uniteEnRabais).toEqual(fromBrass(8));
-      expect(devis.refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: devis.total }));
+      expect(devis.refus).toEqual({ motif: 'bourseInsuffisante', cout: devis.total });
       expect(devis.rabaisApplique).toBeUndefined();
     } finally {
       partie.fermer();
@@ -272,12 +271,12 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     ouverte.fermer();
     const partie = creerPartie(etat, { graine: 4, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
     try {
-      const demande = { giveHeroId: etat.party[0].id, giveTrappingId: 'corde', getStockId: 'hallebarde', getCount: 1 };
+      const demande = { giveHeroId: etat.party[0].id, giveArticle: 'corde', getStockId: 'hallebarde', getCount: 1 };
       const texte = 'Troc : il faut 5 × Corde à céder (1 disponible(s)).';
       expect(devisDeTroc(etat.merchant, etat, demande, findTrappingById).refus).toBe(texte);
       for (const args of choixDuTroc(etat, demande)) partie.envoyer({ type: 'fenetreChoisir', args });
       expect(partie.etat().merchant!.stock).toEqual([{ id: 'hallebarde', qty: 3 }]);
-      expect(partie.etat().refus?.texte).toBe(texte);
+      expect(partie.etat().refus?.raison).toBe(texte);
     } finally {
       partie.fermer();
     }
@@ -333,7 +332,7 @@ describe('#3059 — l’échoppe au siège du monde : chez l’hôte, l’intent
         partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'vendre', true], siege: 1 }),
         partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'troquer', true], siege: 1 }),
       ].map((r) => r.refus);
-      expect(refus).toEqual(Array(6).fill(t('refus.jetFerme.horsSiege')));
+      expect(refus).toEqual(Array(6).fill({ motif: 'jetFerme', fermeture: 'horsSiege' }));
       const apres = partie.etat();
       expect(apres.merchant!.cart).toEqual([]);
       expect(apres.merchant!.sellCart ?? []).toEqual([]);

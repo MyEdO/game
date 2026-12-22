@@ -31,7 +31,7 @@ const activiteDe = (resolver: string): string => ACTIVITIES.find((a) => a.resolv
 function forge(carriere = 'artisan') {
   const { banc, id } = bancDeLInterlude(carriere);
   const vue = () => interludeEnVue(banc.getState())!.heros[0];
-  const dernier = () => banc.getState().refus?.texte;
+  const dernier = () => banc.getState().refus?.raison;
   return { banc, id, vue, dernier };
 }
 

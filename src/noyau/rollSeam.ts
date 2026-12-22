@@ -36,18 +36,17 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { Combatant, CharKey, Difficulty, Weapon, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
+import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, QueueDuCoup, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
+  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { designeDuSujet, rollLine, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
-import type { OupsResolved } from '../engine/oups';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { ModLine } from '../engine/combat';
@@ -66,7 +65,7 @@ import {
   roulerDe,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import { campDuJet, type EntreeDuJournal, type RefusNonTentable } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal, type RefusNonTentable, type RefusDuCanal } from '../engine/journal';
 import { contexteDuJet, type VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -640,6 +639,7 @@ export interface LigneDuGroupe {
   modificateurs?: SujetContextualise['modificateurs'];
   contexte?: ContexteDeTest;
   menace?: MenaceId;
+  groupes?: SujetContextualise['groupes'];
   surLaCible?: ModLine[];
   pont?: string;
   whenHolds?: RollLineSpec['whenHolds'];
@@ -686,7 +686,7 @@ export function candidatsDuTest(
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, groupes: ligne.groupes };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -731,7 +731,7 @@ export function candidatsDuTest(
   const candidats = resultat.candidats.map(monter);
   const acteur = resultat.propose.actor;
   const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(sansAidantPropose ? [] : resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined));
-  if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${proposeLeJet.refus})`);
+  if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${JSON.stringify(proposeLeJet.refus)})`);
   return { propose: proposeLeJet, acteur, candidats };
 }
 
@@ -741,11 +741,11 @@ export function candidatsDuTest(
  *  participants ne composent pas le jet. `porteur` nomme un participant. LDB 12 l.189, l.195-198 ; CRB 024 l.144-146 ; CRB 076 l.115 */
 export function composerLeJet(
   candidats: readonly CandidatDuTest[], participants: readonly string[], porteur: (id: string) => Combatant | undefined,
-): JetDuGroupe | { refus: string } {
+): JetDuGroupe | { refus: RefusDuCanal } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
-  if (!jeteur) return { refus: t('jet.refus.participants.sansJeteur') };
+  if (!jeteur) return { refus: { motif: 'sansJeteur' } };
   const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));
   if (autre !== undefined) return { refus: t('jet.refus.participants.pasAidant', { name: nom(autre), jeteur: nom(jeteur.id) }) };
   const aidants = jeteur.eligibles.filter((a) => retenus.has(a.id));
@@ -1153,7 +1153,7 @@ export interface ChoiceSpec {
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
    *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`). */
-  options: readonly { key: string; label: PlayerText; detail?: string; refus?: string }[];
+  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RefusDuCanal }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */
@@ -1209,7 +1209,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.actorId ? { actorId: spec.actorId } : {}),
-    options: spec.options.map((o) => ({ ...o })),
+    options: spec.options.map((o) => structuredClone(o)), // #2097
     ...(defaut != null ? { defaultChoice: defaut } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.stakeRule ? { stakeRule: spec.stakeRule } : {}),
@@ -1816,7 +1816,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
-    ...(spec.rollLabel ? { rollLabel: spec.rollLabel } : {}),
+    rollLabel: spec.rollLabel ?? spec.label,
     base: spec.cible,
     target: spec.cible,
     evaluation: 'seuil',
@@ -1888,7 +1888,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
     de: {
-      spec: spec.spec,
+      spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),
       ...(spec.modPerActor ? { modPerActor: spec.modPerActor } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
@@ -1967,7 +1967,7 @@ type HostOwner =
 /** DÉCLARATION d'une étape HÔTE — union DISCRIMINÉE par `jet` : la Maladresse exige sa charge (elle
  *  n'a pas de pending), les huit autres n'en portent aucune (la leur vit dans leur `pending*`). */
 export type HostSpec = HostOwner & (
-  | (HostBase & { jet: 'maladresse'; maladresse: { weapon: Weapon; result: OupsResolved | null; coup?: QueueDuCoup } })
+  | (HostBase & { jet: 'maladresse'; maladresse: NonNullable<CascadeStep['maladresse']> })
   | (HostBase & { jet: Exclude<HostJet, 'maladresse'>; maladresse?: never })
 );
 

@@ -1,7 +1,7 @@
 /** La campagne du comptoir (MyEdO/game#6497, #6504, #6506, #6509). Les choix du trajet,
  * du marché et de la fouille restent ceux de la partie. Aucune progression parallèle à la sauvegarde. */
 import type { Jeu, Ligne } from '../../src/hote/elements';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   COND, devisDeTrajet, encumbrancePenalties, flowFromEffects, gesteDuRepos, hasCondition, refusDeSoins,
@@ -48,7 +48,7 @@ function halte(s: Etat): Commande[] {
   if (!bloque) return [reprise];
   const repos = gesteDuRepos(s);
   return [
-    { id: repos.geste.verbe, titre: 'Faire halte pour la nuit', refus: repos.refus, jouer: () => ({ type: repos.geste.verbe, args: repos.geste.args }) },
+    { id: repos.geste.verbe, titre: 'Faire halte pour la nuit', refus: refusDit(repos.refus, s.catalogue), jouer: () => ({ type: repos.geste.verbe, args: repos.geste.args }) },
     { id: NOM_DE_VERBE.ouvrirLeMedecin, titre: 'Soigner les blessés', refus: refusDit(refusDeSoins(s)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLeMedecin, args: [] }) },
     ...s.party.filter((h) => !h.dead).map((h) => ({
       id: 'inventaire/' + h.id, titre: 'Inventaire · ' + (nomEnVue(s, h.id) ?? h.id), refus: null,
@@ -79,7 +79,7 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
     if (salle) for (const h of s.party.filter((m) => !m.dead)) {
       offres.push({
         id: 'progression/' + h.id, titre: salle.nom + ' · ' + (nomEnVue(s, h.id) ?? h.id),
-        refus: salle.vacant ? 'La salle d’armes est vacante.' : salle.refus,
+        refus: salle.vacant ? 'La salle d’armes est vacante.' : refusDit(salle.refus, s.catalogue),
         jouer: () => ({ fiche: { porteur: h.id } }),
       });
     }
@@ -99,7 +99,7 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
       offres.push({
         id: 'depart/' + trajet.route + '/' + mode.id, destination: trajet.destination,
         titre: trajet.vers + ' · ' + mode.nom + duree,
-        refus, jouer: () => ({ type: geste.verbe, args: geste.args }),
+        refus: refusDit(refus, s.catalogue), jouer: () => ({ type: geste.verbe, args: geste.args }),
       });
     }
   }
@@ -129,7 +129,7 @@ function queteDeSemaine(s: Etat): [string, string] {
   const actif = vue.heros.find((h) => h.restantes && h.pratiquer);
   if (actif?.pratiquer) return [
     'Confier une activité à ' + actif.nom,
-    (actif.pratiquer.refus ?? 'Validez avec « ' + actif.pratiquer.libelle + ' », puis passez au héros suivant.') + perte,
+    (refusDit(actif.pratiquer.refus, s.catalogue) ?? 'Validez avec « ' + actif.pratiquer.libelle + ' », puis passez au héros suivant.') + perte,
   ];
   if (or && planque) return [
     'Mettre l’or à l’abri',
@@ -241,16 +241,16 @@ export function apres(o: PartieDeLHote, _jeu?: Jeu, avant?: Etat): { journal: Li
     ]) {
       const coup = jouer();
       journal.push(...coup.journal);
-      const refus = coup.resultats.find((r) => r.refus)?.refus;
+      const refus = refusDesResultats(o, coup.resultats);
       if (refus) return { journal, refus };
     }
     return { journal };
   }
   if (trajet?.status !== 'arrived' || etat.travelRecap || fenetreDuJeu(etat)?.cle !== 'ecranDuLieu') return { journal: [] };
   const entree = jouerLeJeu(o, { type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] }, null);
-  const refus = entree.resultats.find((r) => r.refus)?.refus;
+  const refus = refusDesResultats(o, entree.resultats);
   if (refus) return { journal: entree.journal, refus };
   if (trajet.arrivee !== COLONIE || lieuDuGroupe(o.partie.etat())?.id !== COLONIE) return { journal: entree.journal };
   const semaine = jouerLeResultat(o, ouvrirLInterlude(o), null);
-  return { journal: [...entree.journal, ...semaine.journal], refus: semaine.resultats.find((r) => r.refus)?.refus };
+  return { journal: [...entree.journal, ...semaine.journal], refus: refusDesResultats(o, semaine.resultats) ?? undefined };
 }

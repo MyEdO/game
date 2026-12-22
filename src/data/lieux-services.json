@@ -3267,5 +3267,269 @@
         }
       }
     ]
+  },
+  {
+    "id": "gang",
+    "type": "lieux-services",
+    "label": "Gang",
+    "icon": "objet/dague",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 58,
+      "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 120
+          },
+          "payeur": "heros"
+        },
+        "recel": 2400,
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 59,
+          "note": "DSLF 059 l.18 ; DSLF 066 l.32"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 240
+          },
+          "payeur": "heros"
+        },
+        "recel": 4800,
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 59,
+          "note": "DSLF 059 l.19 ; DSLF 066 l.33"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 2400
+          },
+          "payeur": "heros"
+        },
+        "recel": 9600,
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 59,
+          "note": "DSLF 059 l.20 ; DSLF 066 l.34"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 24000
+          },
+          "payeur": "heros"
+        },
+        "recel": 19200,
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 59,
+          "note": "DSLF 059 l.21 ; DSLF 066 l.35"
+        }
+      }
+    ],
+    "bienDeHeros": true,
+    "entretien": {
+      "id": "organiser-le-crime"
+    },
+    "evenementDInterlude": {
+      "table": {
+        "id": "evenements-criminels"
+      }
+    },
+    "marques": [
+      {
+        "id": "guet-corrompu",
+        "label": "Guet corrompu",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "interdit": [
+          "organiser-le-crime",
+          "entretenir-son-influence"
+        ],
+        "leveePar": [
+          "revenus",
+          "revenus-5e"
+        ]
+      },
+      {
+        "id": "rival-guet",
+        "label": "Rival soutenu par le Guet"
+      },
+      {
+        "id": "repaire-perdu",
+        "label": "Repaire perdu",
+        "duree": {
+          "borne": "aventure",
+          "n": 3
+        },
+        "niveau": {
+          "ecart": -1,
+          "pour": [
+            "organiser-le-crime"
+          ]
+        }
+      },
+      {
+        "id": "repression",
+        "label": "Répression du Guet",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "interdit": [
+          "organiser-le-crime"
+        ]
+      },
+      {
+        "id": "coup-d-eclat",
+        "label": "Coup d’éclat",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "profil-bas",
+        "label": "Profil bas",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "desLInterludeSuivant": true,
+        "interdit": [
+          "organiser-le-crime"
+        ]
+      },
+      {
+        "id": "rival-transfuge",
+        "label": "Rival transfuge"
+      },
+      {
+        "id": "marche-tari",
+        "label": "Marché tari",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "clemence",
+        "label": "Clémence du chef",
+        "duree": {
+          "borne": "aventure",
+          "n": 1
+        },
+        "niveau": {
+          "ecart": -1
+        }
+      },
+      {
+        "id": "pretre",
+        "label": "Prêtre de Ranald",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "informateur-au-guet",
+        "label": "Informateur au Guet"
+      },
+      {
+        "id": "appui-du-guet",
+        "label": "Le Guet contre le rival",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "bonne-volonte",
+        "label": "Bonne volonté du Guet"
+      },
+      {
+        "id": "affaire-classee",
+        "label": "Affaire classée",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "informateur-chez-le-rival",
+        "label": "Informateur chez le rival"
+      },
+      {
+        "id": "nouveau-marche",
+        "label": "Nouveau marché",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "territoire-cede",
+        "label": "Territoire cédé",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "interdit": [
+          "organiser-le-crime"
+        ]
+      },
+      {
+        "id": "gros-bras-perdus",
+        "label": "Gros bras perdus"
+      },
+      {
+        "id": "guerre",
+        "label": "Guerre des gangs",
+        "interdit": [
+          "agrandir-son-gang"
+        ],
+        "suite": "crime-guerre-ouverte"
+      },
+      {
+        "id": "guerre-gang",
+        "label": "DR du gang à la guerre"
+      },
+      {
+        "id": "guerre-rival",
+        "label": "DR du rival à la guerre"
+      },
+      {
+        "id": "treve",
+        "label": "Paix des gangs",
+        "duree": {
+          "borne": "cloture",
+          "n": 5
+        },
+        "desLInterludeSuivant": true
+      },
+      {
+        "id": "regicide",
+        "label": "Succession contestée",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "interdit": [
+          "agrandir-son-gang"
+        ]
+      }
+    ],
+    "quotaParNiveau": 1
   }
 ]

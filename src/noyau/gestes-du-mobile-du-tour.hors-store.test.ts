@@ -70,7 +70,7 @@ describe('gestesDuMobileDuTour — le bord du tablier en combat (#5217)', () => 
     expect(gestesDuMobileDuTour(g())).toEqual([]);
     g().franchirLArete({ x: 7, y: 5, z: 1 }, 'chute');
     expect(g().pendingCascade).toBeNull();
-    expect(g().refus?.texte).toBe(t('refus.mouvementEpuise', { qui: nomDe(H) }));
+    expect(g().refus?.raison).toBe(t('refus.mouvementEpuise', { qui: nomDe(H) }));
   });
 });
 

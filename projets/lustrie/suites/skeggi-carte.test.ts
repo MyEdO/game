@@ -57,6 +57,7 @@ describe('la carte de Skeggi et Pahuax', () => {
     const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire());
+      page.querySelector<HTMLElement>('[data-id="jouer"]')!.click();
       expect([lieux(), sortie()?.textContent], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
       sortie()!.click();
       expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE, VILLE.id].sort(), null]);

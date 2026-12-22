@@ -27,7 +27,8 @@ import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { combatAutomatique } from './cadence';
-import { poserLaMain, retirerLaMain } from './mainDuJoueur';
+import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { esc, portrait, rondsDuZoom, ruban } from '../kit/kit';
@@ -47,7 +48,6 @@ import {
   type Point,
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
-import { repartirLesRegles } from '../kit/options';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, poserALEchelle, TETE, type Plateau } from './plateau';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
@@ -56,6 +56,7 @@ import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon, vitesseDuCombat } from '../../src/hote/preferences';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
+import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type OptionsTenues } from './pause';
 import { t } from '../../src/i18n';
@@ -241,13 +242,16 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> 
 };
 
 /** La source vivante ouverte : la partie, le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
- *  rendue (`null` avant), le panneau tenu et le refus du dernier geste. */
+ *  rendue (`null` avant), le panneau tenu et le refus du dernier geste ; les clés des valeurs que la fenêtre retient avant de
+ *  les jouer (`clesARetenir`) et celle que le joueur a retenue. */
 interface Vivant extends SourceVivante {
   releve: ReturnType<typeof releveDuCombat>;
   clore: ReturnType<typeof temoinDeLaRencontre>;
   close: RencontreClose | null;
   panneau: PanneauDeLHote;
   refus: string | null;
+  aRetenir: ReadonlySet<string>;
+  retenue: string | null;
 }
 
 /** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
@@ -349,7 +353,7 @@ function garderLActifEnVue(anime = false) {
   const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
   const [px, py] = piedDe(actif);
   const cadre = $('.plateau-cadre');
-  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>(':is(.main, .attente-du-tour) :is(#barre, .barre-du-tour)')?.getBoundingClientRect().height ?? 0);
+  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>(':is(.main, .attente-du-tour) :is(#barre, #jet)')?.getBoundingClientRect().height ?? 0);
   if (!champ.clientWidth) return;
   champ.scrollTo({
     left: cadre.offsetLeft + (px - plateau.cadrage.x) * k - champ.clientWidth / 2,
@@ -401,6 +405,10 @@ function brancherLesClics(ecran: HTMLElement) {
     if (enCours.pause !== null) return 'type' in jeu ? regler(jeu) : undefined;
     if ('finDuCombat' in jeu) return fermerLeCombat();
     const v = enCours.vivant;
+    if (v?.aRetenir.has(cleDuJeu(jeu)) && v.retenue !== cleDuJeu(jeu)) {
+      v.retenue = cleDuJeu(jeu);
+      return rattraper();
+    }
     if (v) jouerDansLaPartie(() => jouerLeJeu(v.partie, jeu, v.panneau, v.releve.relever));
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
@@ -463,7 +471,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null };
+  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, aRetenir: new Set() };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   poserLeRondDuMenu();
   for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
@@ -480,6 +488,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   if (v.close) return;
   const rattrapee = r.i >= r.pas.length - 1;
   v.refus = null;
+  v.retenue = null;
   try {
     const c = coup();
     if (c) v.panneau = c.panneau;
@@ -487,7 +496,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
     v.refus = e instanceof Error ? e.message : String(e);
   }
   v.close = v.clore(v.partie.partie.etat());
-  retirerLaMain($('.plateau'), $('.main'));
+  retirerLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'));
   ajusterLeRecit();
   const p = r.pas[r.i];
   if (p && (p['journal.lignes'].length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
@@ -522,11 +531,11 @@ function tenirLaPause(pause: NonNullable<typeof enCours>['pause']) {
   if (pause === null) place.replaceChildren();
   planifier();
   if (pause === null) return;
-  if (pause === 'menu') poserLeMenu(place, menuDuCombat(), dessinsDeLaPause());
-  else poserLesOptions(place, menuDuCombat(), pause, dessinsDeLaPause());
-  ajusterLaScene(HAUTEUR_DE_LA_SCENE);
-  if (pause === 'menu') repriseDuMenu(place)?.focus();
-  else repartirLesRegles(place);
+  const ajuster = () => ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+  if (pause !== 'menu') return poserLesOptions(place, menuDuCombat(), pause, dessinsDeLaPause(), ajuster);
+  poserLeMenu(place, menuDuCombat(), dessinsDeLaPause());
+  ajuster();
+  repriseDuMenu(place)?.focus();
 }
 
 /** Joue le réglage `reglage` pressé dans les options de la pause, persisté au stockage de l'écran (`jouerUnReglage`), un
@@ -536,7 +545,7 @@ function regler(reglage: Appel) {
   const r = enCours!;
   const v = r.vivant;
   try {
-    const reprise = jouerUnReglage(r.stockage, {}, reglage, v?.partie.partie ?? null).reprise;
+    const reprise = jouerUnReglage(r.stockage, reglesDuStockage(r.stockage), reglage, v?.partie.partie ?? null).reprise;
     if (v && reprise) jouerDansLaPartie(() => jouerLeResultat(v.partie, reprise, v.panneau, v.releve.relever));
   } catch (e) {
     if (!(e instanceof ErreurDeGeste)) throw e;
@@ -579,10 +588,11 @@ function rattraper() {
   if (!v) return terminerLeCombat();
   if (!v.close) {
     $('.attente-du-tour').replaceChildren();
-    const jeteurs = poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue);
+    v.aRetenir = aRetenir;
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
-    for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>('[data-entite][data-id^="ordre/"]')) {
-      rang.classList.toggle('au-jet', jeteurs.includes(rang.dataset.id!.slice('ordre/'.length)));
+    for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>(RANGS_A_JOUER)) {
+      rang.classList.toggle('au-jet', jeteurs.includes(idDuRang(rang)));
     }
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
     garderLActifEnVue();
@@ -632,7 +642,7 @@ function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: str
   if (!sur) return;
   const el = sur instanceof HTMLElement ? sur : repere(sur);
   const f = document.createElement('span');
-  f.className = `flottant ${genre}`;
+  f.className = `flottant ${genre}${/\d/.test(texte) ? ' chiffres' : ''}`;
   f.textContent = texte;
   if (couleur) f.style.color = couleur;
   el.append(f);
@@ -1084,8 +1094,7 @@ function cliquer(ev: MouseEvent) {
   if (geste === REPRENDRE) return tenirLaPause(null);
   if (r.pause !== null) {
     const suite = r.pause === 'menu' ? null : clicAuxOptions(r.pause, ev);
-    if (suite && 'rangs' in suite) return tenirLaPause(suite);
-    if (suite && 'type' in suite) regler(suite);
+    if (suite) tenirLaPause(suite);
     return;
   }
   const rond = cible.closest<HTMLElement>('[data-zoom]');

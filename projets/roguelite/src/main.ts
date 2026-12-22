@@ -13,7 +13,6 @@ import {
   NOM_DE_SALLE,
   recitEnCarton,
   recommencerEnCarton,
-  reglagesEnCarton,
   routeDeLaSalle,
   type ChoixDeSalle,
 } from './ui/lieux';
@@ -24,7 +23,7 @@ type Panneau = { type: 'batiment'; id: J.IdEtablissement } | { type: 'heros'; id
 let etat: J.PartieDuRoguelite;
 let panneau: Panneau | null = null;
 type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
-let ouvert: Recit | { type: 'reset'; coeur: J.Coeur; aGarder: boolean } | { type: 'reglages' } | null = null;
+let ouvert: Recit | { type: 'reset'; coeur: J.Coeur; aGarder: boolean } | null = null;
 /** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes et revoir son combat. */
 let derniereSalle: Recit | null = null;
 /** Le héros que servent la forge, l'hospice et la salle d'armes. */
@@ -92,7 +91,7 @@ function serviceOuvert() {
 
 // ─── Écrans ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-const vueDuCarton = () => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton(ouvert.coeur, ouvert.aGarder) : ouvert.type === 'reglages' ? reglagesEnCarton(etat) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
+const vueDuCarton = () => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton(ouvert.coeur, ouvert.aGarder) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
 
 function vue() {
   return etat.expedition ? ecranDeLExpedition(etat, ficheOuverte(), serviceOuvert(), vueDuCarton(), choixDAction, !!derniereSalle) : ecranDuHameau(etat, ficheOuverte(), serviceOuvert(), vueDuCarton());
@@ -123,13 +122,13 @@ export function demarrer(): void {
   etat = sauvee ?? J.nouvellePartie(Date.now() % 100000);
   if (!sauvee) ouvert = { type: 'reset', coeur: coeurDeLaPartie(etat.etat.catalogue), aGarder: false };
   rendre = monterLAventure({
-    taille, vue, cartonOuvert: () => !!ouvert,
+    taille, partie: () => etat.session.partie, tutorielEnCours: () => J.tutorielEnCours(etat), vue, cartonOuvert: () => !!ouvert,
     catalogue: {
       batiments: J.ETABLISSEMENTS.map((b) => b.id), onglets: ONGLETS, emplacements: EMPLACEMENTS,
       caracteristiques: CARACS_DU_PROFIL, soins: J.TARIFS_DE_L_HOSPICE, rangs: J.RANGS, actions: { ...J.ACTIONS_A_JET, passer: true, reposer: true },
     },
     echapper: () => {
-      if ((ouvert?.type === 'reset' && ouvert.aGarder) || ouvert?.type === 'reglages') { ouvert = null; return rendre(); }
+      if (ouvert?.type === 'reset' && ouvert.aGarder) { ouvert = null; return rendre(); }
       if (panneau) { panneau = null; rendre(); }
     },
     gestes: {
@@ -267,7 +266,6 @@ export function demarrer(): void {
       fermer() { ouvert = null; return rendre(); },
       relire() { if (derniereSalle) ouvert = derniereSalle; return rendre(); },
       reset(coeur) { ouvert = { type: 'reset', coeur: coeur ?? coeurDeLaPartie(etat.etat.catalogue), aGarder: ouvert?.type === 'reset' ? ouvert.aGarder : true }; return rendre(); },
-      reglages() { ouvert = { type: 'reglages' }; return rendre(); },
       'passer-tutoriel'() { J.passerLeTutoriel(etat); ouvert = null; sauver(etat); return rendre(); },
       'reset-ok'() {
         const coeur = ouvert?.type === 'reset' ? ouvert.coeur : undefined;

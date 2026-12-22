@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listProdFiles, scanFieldReads } from '../scripts/guards/lib/fieldConsumers.mjs';
-import type * as TS from 'typescript/unstable/ast';
+import type * as TS from 'typescript/ast';
 import { ast, typescript } from '../scripts/guards/lib/dialecte.mjs';
 import { detenteur } from './lib/detenteur.testkit';
 

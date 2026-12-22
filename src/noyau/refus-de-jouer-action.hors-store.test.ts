@@ -24,12 +24,12 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/refus';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
+import { avecLesMaladiesASoigner, maladieDeclareeDeTest, PESTE_DE_TEST, PLAIE_DE_TEST } from '../engine/maladieASoigner.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -63,7 +63,7 @@ const SANS_NIVEAU = idDeFixtureSousCatalogue('serviceDeLieu', 'sans-niveau-de-fi
 const offreDuPorteur = (porteur = SOEUR) =>
   gestesDExploration(banc.getState()).find((g) => g.gestes[0]?.verbe === 'jouerAction' && g.gestes[0].args[0] === porteur);
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const derniereLigne = () => banc.getState().refus?.texte;
+const derniereLigne = () => banc.getState().refus?.raison;
 
 /** Joue l'offre du porteur ; rend son refus à l'offre, la ligne que le verbe a dite et ce que le refus a laissé. */
 function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
@@ -77,6 +77,8 @@ function jouerLOffre(porteur = SOEUR, actionId = 'soigner') {
 type ActePayant = Exclude<ActeDuCorps, 'bandage'> | 'hemorragique' | 'munition-logee';
 const PATIENTS: Record<ActePayant, () => Combatant> = {
   infection: () => heros({ infectionsDePlaie: 1 }), // CRB 038 l.31
+  maladie: () => heros({ diseases: [maladieDeclareeDeTest(PLAIE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.67
+  incision: () => heros({ diseases: [maladieDeclareeDeTest(PESTE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.153
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragique: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
   traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
@@ -88,7 +90,7 @@ const ACTES = Object.keys(PATIENTS) as (keyof typeof PATIENTS)[];
 
 describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que le verbe dit', () => {
   it.each(ACTES)('%s : soigné quand le patient en porte le besoin, refusé sinon, sans horloge ni usage', (acte) => {
-    if (acte === 'infection') banc.recomposer(catalogueDuJeu5e());
+    if (acte === 'infection' || acte === 'maladie' || acte === 'incision') banc.recomposer(avecLesMaladiesASoigner(catalogueDuJeu5e()));
     const flow = effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: acte }] });
     poser(flow, [PATIENTS[acte]()]);
     const offerte = jouerLOffre();
@@ -102,8 +104,8 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     const autre = acte === 'blessures' ? 'hemorragique' : 'blessures';
     poser(flow, [PATIENTS[autre]()]);
     const refusee = jouerLOffre();
-    expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(t('refus.acteNonPropose', { qui: 'Sœur' }));
-    expect(refusee.dit, 'le verbe dit le refus de l’offre').toBe(refusee.refus);
+    expect(refusee.refus, 'un patient que l’acte ne traite pas').toEqual({ motif: 'acteNonPropose', qui: 'Sœur' });
+    expect(refusee.dit, 'le verbe dit le refus de l’offre').toEqual(refusee.refus);
     expect(refusee.minutes, 'un soin refusé ne coûte pas d’horloge').toBe(0);
     expect(refusee.toujoursOfferte, 'une action `unique` refusée reste offerte').toBe(true);
     expect(banc.getState().medic).toBeNull();
@@ -112,7 +114,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
   it('un groupe sans blessure : « personne à soigner », dit par l’offre et par le verbe', () => {
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }] }), [heros()]);
     const r = jouerLOffre();
-    expect(r).toEqual({ refus: t('refus.personneASoigner'), dit: t('refus.personneASoigner'), minutes: 0, toujoursOfferte: true });
+    expect(r).toEqual({ refus: { motif: 'personneASoigner' }, dit: { motif: 'personneASoigner' }, minutes: 0, toujoursOfferte: true });
   });
 });
 
@@ -122,11 +124,11 @@ describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
     poser(flow, [PATIENTS.chirurgie()], soeur(false));
     expect(EFFECT_HANDLERS.medicalAid.refusDOuverture({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] }, banc.getState())).toEqual({ motif: 'sansActeDeSoin', qui: fixtureText('Sœur') });
     const r = jouerLOffre();
-    expect(r.refus).toBe(t('refus.sansActeDeSoin', { qui: 'Sœur' }));
-    expect(r.dit).toBe(r.refus);
+    expect(r.refus).toEqual({ motif: 'sansActeDeSoin', qui: 'Sœur' });
+    expect(r.dit).toEqual(r.refus);
 
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }, { act: 'chirurgie' }] }), [PATIENTS.chirurgie()], soeur(false));
-    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(t('refus.acteNonPropose', { qui: 'Sœur' }));
+    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toEqual({ motif: 'acteNonPropose', qui: 'Sœur' });
 
     const ctx = { catalogue: banc.getState().catalogue, sceneIds: new Set<string>(), entityIds: new Set([SOEUR]), npcSheet: () => combattantDeTest({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] }), within: () => true, walkable: () => true };
     expect(EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] }, ctx).map((i) => i.level)).toEqual(['error']);
@@ -139,7 +141,7 @@ describe('la Guérison d’un PNJ soigneur (LDB 09 l.30)', () => {
     const e: Effect = { type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }] };
     poser(effet(e), [PATIENTS.blessures()], sansGuerison);
     expect(EFFECT_HANDLERS.medicalAid.refusDOuverture(e as Extract<Effect, { type: 'medicalAid' }>, banc.getState())).toEqual({ motif: 'sansCompetenceDeSoin', qui: fixtureText('Sœur') });
-    expect(jouerLOffre().refus).toBe(t('refus.sansCompetenceDeSoin', { qui: 'Sœur' }));
+    expect(jouerLOffre().refus).toEqual({ motif: 'sansCompetenceDeSoin', qui: 'Sœur' });
   });
 });
 
@@ -210,8 +212,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     poser(effet(e), [heros()], soeur(true), pose);
     expect(raisonDuHandler(e), 'la raison du handler').toEqual(raison);
     const r = jouerLOffre();
-    expect(r.refus, 'l’offre la rédige').toBe(humanizeRefus(raison));
-    expect(r.dit, 'le verbe dit le refus de l’offre').toBe(r.refus);
+    expect([r.refus, r.dit], 'l’offre la porte, le verbe la dit').toEqual([raison, raison]);
     expect(r.minutes).toBe(0);
   });
 
@@ -257,8 +258,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     banc.setState({ journal: [] });
     expect(raisonDuHandler(e), 'la raison du handler').toEqual(raison);
     const r = jouerLOffre();
-    expect(r.refus, 'l’offre la rédige').toBe(humanizeRefus(raison));
-    expect(r.dit, 'le verbe dit le refus de l’offre').toBe(r.refus);
+    expect([r.refus, r.dit], 'l’offre la porte, le verbe la dit').toEqual([raison, raison]);
     expect(r.minutes).toBe(0);
     expect(r.toujoursOfferte).toBe(true);
   });
@@ -286,8 +286,8 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
   it('une `sequence` dont CHAQUE étape est refusée est refusée, et dit le refus de la première', () => {
     poser({ kind: 'sequence', etapes: [effet({ type: 'transitionBack' }), effet({ type: 'endDialogue' })] }, [heros()], soeur(true), { previousScene: null });
     const r = jouerLOffre();
-    expect(r.refus).toBe(humanizeRefus({ motif: 'aucuneSceneDOrigine' }));
-    expect(r.dit).toBe(r.refus);
+    expect(r.refus).toEqual({ motif: 'aucuneSceneDOrigine' });
+    expect(r.dit).toEqual(r.refus);
     expect(r.minutes).toBe(0);
   });
 
@@ -304,7 +304,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     const partie = creerPartie(banc.getState(), ENTREES_DU_BANC);
     try {
       const resultat = partie.jouerLeFlowDeScene({ flow: effet({ type: 'endDialogue' }) });
-      expect([resultat.issue, resultat.refus]).toEqual(['refusee', humanizeRefus({ motif: 'aucunDialogue' })]);
+      expect([resultat.issue, resultat.refus]).toEqual(['refusee', { motif: 'aucunDialogue' }]);
     } finally {
       partie.fermer();
     }

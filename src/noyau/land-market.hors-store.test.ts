@@ -151,7 +151,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 200); // > 80 → refusé
     expect(carrierCargo().length).toBe(0);
     expect(partyMoneyTotal(get).gold).toBe(before);
-    expect(get().refus?.texte).toMatch(/ne peut plus charger/);
+    expect(get().refus?.raison).toEqual({ motif: 'contenance', porteur: 'Diligence', libre: 80, capacite: 80 });
   });
 
   it('l’achat de cargaison REFUSE si le groupe n’a AUCUN porteur (bête/véhicule/navire)', () => {
@@ -163,7 +163,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 20), 'aucun porteur à désigner').toBe(t('choix.refus.valeur'));
     get().fenetreChoisir('marcheDeTerre', 'acheter', true);
     expect(partyMoneyTotal(get).gold).toBe(before);
-    expect(get().refus?.texte).toMatch(/Aucune bête de somme ni véhicule/);
+    expect(get().refus?.raison).toMatch(/Aucune bête de somme ni véhicule/);
   });
 
   it('la vente de cargaison trouve un acheteur et crédite la bourse (Demande = Taille×10 +30 Commerce)', () => {
@@ -357,7 +357,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const wine = get().landMarket!.offers.find((o) => o.wine)!;
     set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((sk) => sk.id !== 'evaluation') })) });
     get().evaluerLeVin(wine.cargoId);
-    expect(get().refus?.texte).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
+    expect(get().refus?.raison).toEqual({ motif: 'nonTentable', qui: null, quoi: { skill: { id: 'evaluation' } } });
     expect(get().pendingCascade).toBeNull();
     expect(get().landMarket!.offers.find((o) => o.cargoId === wine.cargoId)!.vinEvalue).toBeUndefined();
   });

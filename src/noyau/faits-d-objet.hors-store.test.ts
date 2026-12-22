@@ -26,6 +26,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import type { OupsResolved } from '../engine/oups';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -158,9 +159,9 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
 
 describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   /** Hilda a tiré `r` aux Oups ! avec `arme` : l'étape attend sa validation, une garde derrière elle. */
-  function tirer(arme: Weapon, r: { roll: number; kind: 'weaponDamageActLast' | 'actionPenalty' | 'selfWound' | 'hitAlly' | 'misfire'; label: string }, over: Partial<Combatant> = {}, autres: Combatant[] = []): void {
+  function tirer(arme: Weapon, r: OupsResolved, over: Partial<Combatant> = {}, autres: Combatant[] = []): void {
     setBattle([mk('heros', 'hilda', { weapons: [arme], ...over }), ...autres]);
-    banc.setState({ pendingCascade: cascadeDeTest([{ id: 'cons-maladresse-hilda', kind: 'jetDeMaladresse', jet: 'maladresse', actorId: 'hilda', maladresse: { weapon: g().battle!.combatants[0].weapons[0], result: r } }], { title: '', purpose: 'combat' }) });
+    banc.setState({ pendingCascade: cascadeDeTest([{ id: 'cons-maladresse-hilda', kind: 'jetDeMaladresse', jet: 'maladresse', actorId: 'hilda', maladresse: { weapon: g().battle!.combatants[0].weapons[0], tableau: 'oups', result: r } }], { title: '', purpose: 'combat' }) });
     pushDisplay(banc.setState, { id: 'garde', kind: 'issueDuPiegeALame', worldOwner: true, icon: 'melee/fuir', label: fixtureText('Garde') });
   }
   const prevus = () => jetsEnVue(g()).find((j) => j.flux === 'maladresse')?.lignes[0].consequences?.map(({ genre, valeur, detail }) => ({ genre, valeur, detail }));
@@ -227,7 +228,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   });
 
   it('Incident de tir (LDB 14 l.34 ; LDB 13 l.159) : la fenêtre prévoit l’arme brisée et les Blessures du porteur, que la validation applique', () => {
-    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 96, kind: 'misfire', label: 'x' }, { advantage: elanFixe(1)});
+    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 96, kind: 'misfire', label: 'x', explosion: { dr: 6 } }, { advantage: elanFixe(1)});
     const attendus = [['objet', -1], ['blessures', -7], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
     g().jetValider('maladresse');
@@ -236,7 +237,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
 
   it('Incident de tir d’une arme d’équipe (MDG 12 l.464) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
     const arme = { ...gourdin, trappingId: 'gourdin', qualities: [{ id: 'arme-d-equipe' }] } as Weapon;
-    tirer(arme, { roll: 96, kind: 'misfire', label: 'x' }, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { kind: 'ranged' } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })]);
+    tirer(arme, { roll: 96, kind: 'misfire', label: 'x', explosion: { dr: 6 } }, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { kind: 'ranged' } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })]);
     const attendus = [['objet', -1], ['blessures', -7], ['blessures', -7], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
     g().jetValider('maladresse');

@@ -215,7 +215,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
     expect(banc.getState().pendingActivity).toBeNull();
-    expect(banc.getState().refus?.texte).toMatch(/Savoir \(Magie\)/);
+    expect(banc.getState().refus?.raison).toMatch(/Savoir \(Magie\)/);
   });
 
   it('C9b — un Test de Savoir (Magie) Intermédiaire, l’Activité consommée (ADE II 04 l.41)', () => {

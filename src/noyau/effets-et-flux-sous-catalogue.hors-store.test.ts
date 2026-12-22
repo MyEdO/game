@@ -3,6 +3,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Flow, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
+import { CHUTE_DE_TEST } from '../engine/chute.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
@@ -36,7 +37,7 @@ function cataloguePrive(classeDeLaCarriere: typeof classeVisee, prive: boolean):
     ...LIVRE_DE_LA_PSYCHOLOGIE,
     'classes.json': [classeVisee, autreClasse].map((id) => ({ id, type: 'classes', label: id, desc: '', source, trappings: [] })),
     'careers.json': [{ id: carriere, type: 'careers', label: 'Carrière du test', desc: '', source, class: { id: classeDeLaCarriere } }],
-    'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
+    'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], CHUTE_DE_TEST],
     'stakes.json': [{
       id: 'rencontre-psychologie', type: 'stakes', cascade: 'combat', form: 'descripteur',
       label: 'Rencontre du test', template: 'Surmonter la vision.', source,
@@ -166,7 +167,7 @@ it('le solde de l’objectif lit la classe du groupe et archive le même objecti
 
 it('la chute à la porte lit le Bonus d’Endurance du Trait privé et publie la perte', () => {
   expect(sousCatalogue((banc, cat) => {
-    ouvrirChute(banc.setState, banc.getState().party[0], 1);
+    ouvrirChute(banc.getState, banc.setState, banc.getState().party[0], 1);
     avanceEtapeCascade(banc.getState, () => 5);
     const s = banc.getState();
     const perte = faitsDe(s.journal).filter((f) => f.genre === 'blessures').find((f) => f.cible === 'h');

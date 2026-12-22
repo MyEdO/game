@@ -13112,6 +13112,82 @@
     "saisons": [
       "automne",
       "hiver"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "complexe",
+                          "onlyGroups": [
+                            "mort-vivant"
+                          ],
+                          "menace": "poison"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "empoisonne"
+                                },
+                                "value": 1,
+                                "onlyGroups": [
+                                  "mort-vivant"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "diseaseTestMod",
+                "diseases": [
+                  "blessure-purulente"
+                ],
+                "amount": 20
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {
@@ -23130,6 +23206,15 @@
                 "every": 1,
                 "amount": 1,
                 "onFailure": true
+              },
+              "carried": true,
+              "durationHours": {
+                "times": {
+                  "of": {
+                    "sl": true
+                  },
+                  "factor": -1
+                }
               }
             }
           ]
@@ -23491,6 +23576,7 @@
     "damage": null,
     "qualities": [],
     "price": null,
+    "specsSource": "remedes",
     "source": {
       "book": "core-rulebook-5e",
       "page": 314,
@@ -23515,11 +23601,6 @@
         "when": {
           "coeur": "5e"
         },
-        "price": {
-          "gold": 0,
-          "silver": 2,
-          "brass": 0
-        },
         "dose": "jour",
         "consumableDuration": {
           "hours": 24
@@ -23530,8 +23611,7 @@
             "skill": {
               "id": "resistance"
             },
-            "difficulty": "accessible",
-            "label": "Remède (Infection)"
+            "argDifficulty": true
           },
           "reussite": {
             "kind": "effet",
@@ -23541,7 +23621,7 @@
                 {
                   "op": "suppressSymptom",
                   "symptom": {
-                    "id": "blesse"
+                    "id": "$arg"
                   }
                 }
               ]

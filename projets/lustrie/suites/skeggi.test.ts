@@ -14,7 +14,7 @@ import {
   paquetDuJeu,
   toBrass,
   totalDesBourses,
-  type SaveGame,
+  type SaveGame, type RefusDuCanal,
 } from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
@@ -121,9 +121,9 @@ function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
 }
 
 /** Le preneur `compagnie` prend la chasse au tableau, par le verbe ; le refus qu'il reçoit, `null` quand il la prend. */
-function prendreLaChasse(x: typeof o, compagnie: string): string | null {
+function prendreLaChasse(x: typeof o, compagnie: string): RefusDuCanal | null {
   x.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, CHASSE, compagnie] } as never);
-  return x.partie.etat().refus?.texte ?? null;
+  return x.partie.etat().refus?.raison ?? null;
 }
 
 /** L'offre de la chasse au paquet. */
@@ -165,8 +165,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
   it('sans compagnie de la Bande à la tour : refusée, rien de posé', () => {
     const { x, preneur } = aLaTour({ butin: true, bande: false });
     try {
-      const faction = entreeDe('factions', 'bande-du-sterk', x.partie.etat().catalogue)!.label;
-      expect(prendreLaChasse(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
+      expect(prendreLaChasse(x, preneur)).toEqual({ motif: 'poseurAbsent', faction: { id: 'bande-du-sterk' } });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
@@ -237,9 +236,9 @@ function auStockade({ butin, garnison = true, ia = false }: { butin: boolean; ga
 }
 
 /** La compagnie `compagnie` prend la garde au Stockade, par le verbe ; le refus qu'elle reçoit, `null` quand elle la prend. */
-function prendreLaGarde(x: typeof o, compagnie: string): string | null {
+function prendreLaGarde(x: typeof o, compagnie: string): RefusDuCanal | null {
   x.partie.envoyer({ type: 'prendreLOffre', args: [STOCKADE, GARDE, compagnie] } as never);
-  return x.partie.etat().refus?.texte ?? null;
+  return x.partie.etat().refus?.raison ?? null;
 }
 
 /** L'offre de la garde au paquet. */
@@ -276,21 +275,21 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
   it('sans la garnison au Stockade : refusée, rien de posé', () => {
     const { x, preneur } = auStockade({ butin: true, garnison: false });
     try {
-      const faction = entreeDe('factions', 'dodvakt', x.partie.etat().catalogue)!.label;
-      expect(prendreLaGarde(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
+      expect(prendreLaGarde(x, preneur)).toEqual({ motif: 'poseurAbsent', faction: { id: 'dodvakt' } });
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
     }
   });
 
-  it('prise par la compagnie de l’IA, qui reste au Stockade et le tient sept jours : la garnison lui paie 2 CO, et la garde se ferme pour elle', () => {
-    const { x, preneur, garnison } = auStockade({ butin: true, ia: true });
+  it('prise par une compagnie de l’IA, qui reste au Stockade et le tient sept jours : la garnison lui paie 2 CO, et la garde se ferme pour elle', () => {
+    const { x, garnison } = auStockade({ butin: true, ia: true });
     try {
       partie.jouerLeTour(x);
       const s = x.partie.etat();
       const [garde] = contrats(s);
-      expect(garde, 'au premier tour, elle sert au Stockade').toMatchObject({ id: 'garde-du-stockade', porteur: { compagnie: preneur }, poseur: garnison, montantAuSolde: 2 * PA_PER_CO });
+      expect(garde, 'au premier tour, elle sert au Stockade').toMatchObject({ id: 'garde-du-stockade', porteur: { compagnie: expect.any(String) }, poseur: garnison, montantAuSolde: 2 * PA_PER_CO });
+      const { compagnie: preneur } = garde!.porteur as { compagnie: string };
       expect(garde!.tenue, 'tenue depuis la relecture de ce tour').toEqual({ minutes: 7 * MINUTES_PER_DAY, depuis: s.gameTime });
       const { journal } = partie.jouerLeTour(x);
       const apres = x.partie.etat();
@@ -305,22 +304,24 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
 });
 
 /** La chasse prise par le groupe d'un héros recruté (`recruterLeHeros`), à la tour avec les Défricheurs de la Baie qui
- *  portent l'or de Pahuax : remplie, son solde ouvre la fin de séance (`auSolde` du paquet), que sa validation ferme.
- *  MyEdO/game#7093 */
-describe('la fin d’une affaire ouvre la fin de séance', () => {
-  it('le groupe remplit la chasse : la fin de séance s’ouvre, sa validation la ferme', () => {
+ *  portent l'or de Pahuax : remplie, son solde passe la séance (`auSolde` du paquet) sans fenêtre sous le cœur 5e, et paie
+ *  au héros le progrès de l'Ambition que ce butin fait avancer. CRB 017 l.23 ; MyEdO/game#7093, MyEdO/game#7315 */
+describe('la fin d’une affaire passe la séance', () => {
+  it('le groupe remplit la chasse : l’Ambition du héros avance et la séance paie son progrès, sans fenêtre', () => {
     let x = leGroupeALaTour();
+    const heros = () => x.partie.etat().party[0]!;
     try {
+      x.partie.envoyer({ type: 'fixerLAmbition', args: ['tresor-de-pahuax', heros().id] } as never);
       expect(prendreLaChasse(x, x.partie.etat().compagnieDuGroupe)).toBeNull();
-      expect(x.partie.etat().finDeSeance).toBeNull();
       x = rechargerAvec(x, (data) => ({
         ...data, party: data.party.map((h, k) => (k ? h : { ...h, items: h.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(data.gameTime) })) })),
       }));
+      const avant = heros().xp;
       prendreLaChasse(x, x.partie.etat().compagnieDuGroupe);
-      expect(x.partie.etat().objectifsSoldes.map((o) => [o.id, o.porteur ?? 'partie', o.issue ?? 'atteint'])).toEqual([['chasse-au-butin', 'partie', 'atteint']]);
-      expect(x.partie.etat().finDeSeance).toEqual({ heros: {}, groupe: {} });
-      x.partie.envoyer({ type: 'fenetreValider', args: ['finDeSeance'] } as never);
-      expect(x.partie.etat().finDeSeance).toBeNull();
+      const s = x.partie.etat();
+      expect(s.objectifsSoldes.map((o) => [o.id, o.porteur ?? 'partie', o.issue ?? 'atteint'])).toContainEqual(['chasse-au-butin', 'partie', 'atteint']);
+      expect(s.finDeSeance).toBeNull();
+      expect(heros().xp, 'le progrès réel de la séance').toBe((avant ?? 0) + 50);
     } finally {
       x.partie.fermer();
     }
@@ -377,7 +378,6 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       expect(services.flatMap(offresDe), 'prise, sa seule annonce quitte le tableau, et le tableau l’écran du lieu').toEqual([]);
       const debut = Math.floor(s.gameTime / MINUTES_PER_DAY);
       const carnet = dansLeDom(monterLeGabarit('carnet', zones(x), DESSINS, { pressee: 'objectif/chasse-au-butin' }));
-      expect(x.partie.etat().campaignNarratif?.affaires ?? [], 'aucune affaire d’enquête : le titre vient des engagements').toEqual([]);
       expect(carnet.querySelector('[data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
       const pris = x.partie.etat().objectives.find((o) => o.id === 'chasse-au-butin')!;
       expect(carnet.querySelector('#rail [data-id="objectif/chasse-au-butin"]')?.textContent, 'l’objectif au rail, à son titre').toBe(pris.titre);

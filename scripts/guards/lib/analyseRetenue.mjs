@@ -54,7 +54,7 @@
 // corpus sont confondus (le point fixe est par NOM exporté) ; un index DÉRIVÉ d'un AST par une boucle
 // (liste de constats, table de noms remplie hors des formes 3 et 4) n'est pas teint.
 import { posix, resolve } from 'node:path'
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { analyserCorpus } from './dialecte.mjs'
 import { estSuiteVitest, MOTIF_D_EXTENSION } from './fichierVitest.mjs'
 import { contexteImports, origineImportee } from './canonUnique.mjs'
@@ -64,9 +64,10 @@ export const FABRIQUES_D_ANALYSE = Object.freeze([
   ...FABRIQUES_DE_PROGRAMME,
   'analyserTexte',
   'analyserCorpus',
-  'updateSnapshot',
+  'createSnapshot',
   'getProjects',
   'getProject',
+  'getConfiguredProject',
   'getDefaultProjectForFile',
   'createProgram',
   'createIncrementalProgram',
@@ -178,7 +179,7 @@ function ressourceDeFabrique(expression, ctx) {
   if (!e) return undefined
   if (estFonction(e) || ts.isFunctionDeclaration(e)) return ressourceRendue(e, ctx)
   const origine = origineImportee(e, ctx.sf, ctx.imports)
-  if (origine?.module === 'typescript/unstable/sync' && origine.nom === 'API') return 'close'
+  if (origine?.module === 'typescript/sync' && origine.nom === 'API') return 'close'
   if (origine?.module === moduleProgramme && FABRIQUES_DE_PROGRAMME.includes(origine.nom)) return 'dispose'
   if (origine) return ctx.exportees?.ressources?.get(cleRessource(origine.module, origine.nom))
   if (!ts.isIdentifier(e)) return undefined
@@ -197,7 +198,7 @@ function ressourceDe(expression, ctx) {
   if (ts.isCallExpression(e) || ts.isNewExpression(e)) {
     const fabrique = ressourceDeFabrique(e.expression, ctx)
     if (fabrique) return fabrique
-    if (ts.isPropertyAccessExpression(e.expression) && e.expression.name.text === 'updateSnapshot' && ressourceDe(e.expression.expression, ctx) === 'close') return 'dispose'
+    if (ts.isPropertyAccessExpression(e.expression) && e.expression.name.text === 'createSnapshot' && ressourceDe(e.expression.expression, ctx) === 'close') return 'dispose'
   }
   if (ts.isArrayLiteralExpression(e)) return e.elements.map(x => ressourceDe(x, ctx)).find(Boolean)
   if (ts.isConditionalExpression(e)) {

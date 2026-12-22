@@ -67,8 +67,9 @@ function element(html: string): HTMLElement {
 function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Apercu) {
   const corps = document.createElement('div');
   corps.className = 'corps-apercu';
-  if (a.texte) corps.append(...texte(a.texte));
-  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: a.texte ? corps.outerHTML : '', planche: a.planche, pied: a.pied && esc(a.pied) }));
+  const dits = [a.faits, a.texte].filter(Boolean).join('\n\n');
+  if (dits) corps.append(...texte(dits));
+  const rendu = element(apercuDuKit({ nom: esc(a.nom), nature: a.nature && esc(a.nature), corps: dits ? corps.outerHTML : '', planche: a.planche, pied: a.pied && esc(a.pied) }));
   apercu.className = `${rendu.className} apercu-du-jeu`;
   apercu.replaceChildren(...rendu.childNodes);
   apercu.hidden = false;

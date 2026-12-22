@@ -36,7 +36,7 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 // Angle mort de CE scanner : un import RENOMMÉ (`import { d100 as des } from '../engine/dice'`) lui
 // échappe — il reconnaît le nom APPELÉ. La garde SŒUR (`scanDesHorsPorte`, #1508) reconnaît l'appel
 // par sa liaison d'import (`estAppelDeclare`) et le voit.
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 import { parUnitesDeCode } from './lister.mjs'
 import { contexteImports, estAppelDeclare, tableDesExports } from './canonUnique.mjs'
 
@@ -247,7 +247,7 @@ export function scanPendingJetFabrication(relPath, contenu, sourceFile) {
 }
 
 /** Fonction (déclaration ou `const f = (…) => …`) portée par ce nœud, sinon null.
- *  @returns {{ name: string, body: import('typescript/unstable/ast').Node, exported: boolean }|null} */
+ *  @returns {{ name: string, body: import('typescript/ast').Node, exported: boolean }|null} */
 function functionOf(node) {
   if (ts.isFunctionDeclaration(node) && node.name && node.body) {
     return { name: node.name.text, body: node.body, exported: !!node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) };
@@ -287,7 +287,7 @@ export const DES_HORS_PORTE_RX = new RegExp(`\\b(?:${AMORCE_DES.join('|')}|int)\
  * `defs-scenes/worldmap.ts` 4, `defs/props.ts` 1, `defs/surincantation.ts` 6, `defs/vehicles.ts` 1,
  * `grammaire/avancement.ts` 1, `grammaire/ref.ts` 1, `grammaire/valeurs.ts` 4 ; et `git grep ".int("`
  * sur `src/` ne rend AUCUN `.int(` zod porteur d'argument, ni aucun dé `.int()` nu.
- * @param {import('typescript/unstable/ast').CallExpression} node @returns {boolean} */
+ * @param {import('typescript/ast').CallExpression} node @returns {boolean} */
 function estAppelDeDe(node) {
   const e = node.expression;
   return ts.isPropertyAccessExpression(e) && e.name.text === 'int'

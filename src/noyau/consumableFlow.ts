@@ -14,12 +14,13 @@
  * garde son échéance quel que soit l'exécuteur qui la reprend (`applyLeafOps`/`leafOpsCtx`). Les ops
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
-import { consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, prendreLaDose, type PeriodeDeDose } from '../engine/consumables';
+import { cleDeDose, consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, prendreLaDose, type PeriodeDeDose } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { evalCondition, executerFlow, type ArretDeFlow, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, executerFlow, type ArretDeFlow, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -81,7 +82,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       const cc = drinkerCtx(get(), hero);
       // Test non joué (Bonnet de fou : `exceptGroups: ['peau-verte']`, LDB 71 l.20) : la séquence
       // continue dans CETTE exécution.
-      if (!resoudreFlowTest(node.test, { cc, sujet: hero }).joue) return undefined;
+      if (!resoudreFlowTest(node.test, { cc, sujet: hero, catalogue: get().catalogue }).joue) return undefined;
       const after = reste();
       // Le BUVEUR encaisse seul ce que le produit lui fait (LDB 12 l.197) — défaut de la VOIE,
       // tri-état : la donnée le rouvre là où le Test n'est pas une résistance (`noSupport:false`,
@@ -101,19 +102,19 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
   });
 }
 
-/** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`) et chaque `choix` par ses
- *  deux branches : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
+/** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas
+ *  (`joue`) sauté et chaque `choix` par ses deux branches : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
  *  (`'toutes'`) ; `null` si une feuille atteinte n'est pas une op : son effet ne se lit pas en ops. */
-function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes'): GameOp[] | null {
+function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', joue: (test: FlowTest) => boolean): GameOp[] | null {
   const de = (fs: (Flow | undefined)[]): GameOp[] | null => {
-    const parts = fs.filter((x): x is Flow => !!x).map((x) => opsAtteintes(x, cc, issues));
+    const parts = fs.filter((x): x is Flow => !!x).map((x) => opsAtteintes(x, cc, issues, joue));
     return parts.some((p) => p == null) ? null : parts.flatMap((p) => p!);
   };
   switch (f.kind) {
     case 'effet': return f.effet.type === 'ops' ? f.effet.ops : null;
     case 'sequence': return de(f.etapes);
     case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
-    case 'test': return de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
+    case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
     case 'choix': return de([f.oui, f.non]);
   }
 }
@@ -122,15 +123,15 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes'):
  *  héros en jeu (`acteursEnJeu`). */
 type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
 
-/** Période de la Dose de `item` et jour de jeu qui la date, lus de sa fiche courante ; `null` sans Dose. */
-function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string; periode: PeriodeDeDose; jour: number } | null {
+/** Clé (`cleDeDose`), période de la Dose de `item` et jour de jeu qui la date, lus de sa fiche courante ; `null` sans Dose. */
+function doseDe(s: EtatDeConsommation, item: ItemInstance): { cle: string; periode: PeriodeDeDose; jour: number } | null {
   const periode = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)))?.dose;
-  return periode && item.trappingId ? { trappingId: item.trappingId, periode, jour: dayIndex(s.gameTime) } : null;
+  return periode && item.trappingId ? { cle: cleDeDose({ ...item, trappingId: item.trappingId }), periode, jour: dayIndex(s.gameTime) } : null;
 }
 
 /** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la
  *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
-export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): string | null {
+export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RefusDuCanal | null {
   if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
   return s.party.some((h) => h.id === hero.id) ? t('cs.consommableHorsRencontre', { name: nomDe(hero) }) : t('pf.objetHorsDesHeros');
 }
@@ -140,14 +141,15 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test au boire) : l'objet n'est pas
  *  perdu pour rien. Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation.
  *  LDB 72 l.24 */
-export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): string | null {
+export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow): RefusDuCanal | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   const dose = doseDe(s, item);
-  if (dose && doseDejaPrise(hero, dose.trappingId, dose.periode, dose.jour)) return t(`cs.doseDejaPrise.${dose.periode}`, { name: nomDe(hero), item: item.label });
+  if (dose && doseDejaPrise(hero, dose.cle, dose.periode, dose.jour)) return t(`cs.doseDejaPrise.${dose.periode}`, { name: nomDe(hero), item: item.label });
   const cc = drinkerCtx(s, hero);
-  if (opsAtteintes(flow, cc, 'toutes')?.length === 0) return t('cs.consommableSansEffet', { name: nomDe(hero), item: item.label });
-  const ops = opsAtteintes(flow, cc, 'reussite');
+  const joue = (test: FlowTest): boolean => resoudreFlowTest(test, { cc, sujet: hero, catalogue: catalogueDu(s) }).joue;
+  if (opsAtteintes(flow, cc, 'toutes', joue)?.length === 0) return t('cs.consommableSansEffet', { name: nomDe(hero), item: item.label });
+  const ops = opsAtteintes(flow, cc, 'reussite', joue);
   const source: EffectSource | undefined = item.trappingId ? { kind: 'objet', id: item.trappingId } : undefined;
   const raison = ops ? reussiteSansObjet(hero, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
   return raison ? t('cs.consommableSansObjet', { raison: humanizeSansObjet(raison, nomDe(hero), catalogueDu(s)), item: item.label }) : null;
@@ -156,13 +158,13 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
 /** Consigne sur `hero` la dose de `item` qu'il prend, quand sa fiche en porte une. LDB 72 l.22-30 */
 export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance): void {
   const dose = doseDe(s, item);
-  if (dose) prendreLaDose(hero, dose.trappingId, dose.periode, dose.jour);
+  if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
 }
 
 /** Exécute le Flow d'un consommable sur son buveur (durée résolue + bake, puis la voie du contexte). */
 export function runConsumable(
   get: Get, set: SetFn, hero: Combatant, item: ItemInstance,
-  flow = consommableDe(item, objetDuNarratif(get().campaignNarratif, get().catalogue)),
+  flow = consommableDe(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue),
 ): void {
   if (!flow) return;
   const now = get().gameTime;

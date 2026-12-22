@@ -12,7 +12,7 @@ import { zonesDeLaPause, type JeuQuiRelitSesSauvegardes } from '../../src/hote/s
 import type { Stockage } from '../../src/lib/stockage';
 import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
-import { feuilletDuClic, jeuDeLaReglette, pageDuClic } from '../kit/options';
+import { feuilletDuClic, pageDuClic, repartirLesRegles } from '../kit/options';
 
 /** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
  *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`). */
@@ -46,18 +46,31 @@ export const repriseDuMenu = (place: ParentNode): HTMLElement | null => place.qu
  *  de la première règle de chaque page tournée, la montrée en dernier. */
 export interface OptionsTenues { domaine?: string; rangs: number[] }
 
-/** Pose dans `place` les options du menu `menu`, telles que la page les tient (`tenues`). */
-export function poserLesOptions(place: HTMLElement, menu: Menu, tenues: OptionsTenues, dessins: DessinsDeLHote): void {
+/** Ce qui se règle au clavier sous l'élément d'id `id`. */
+const prises = (place: ParentNode, id: string) =>
+  [...[...place.querySelectorAll<HTMLElement>('[data-id]')].find((e) => e.dataset.id === id)?.querySelectorAll<HTMLElement>(':is(button, input):enabled') ?? []];
+
+/** Pose dans `place` les options du menu `menu`, telles que la page les tient (`tenues`), leur scène ajustée à l'écran
+ *  (`ajuster`) puis leurs règles réparties (`repartirLesRegles`) ; le réglage que tenait le clavier le garde. */
+export function poserLesOptions(place: HTMLElement, menu: Menu, tenues: OptionsTenues, dessins: DessinsDeLHote, ajuster: () => void): void {
+  const tenu = document.activeElement;
+  const id = tenu instanceof HTMLElement && place.contains(tenu) ? tenu.parentElement?.closest<HTMLElement>('[data-id]')?.dataset.id : undefined;
+  const rang = id === undefined ? -1 : prises(place, id).indexOf(tenu as HTMLElement);
   place.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: tenues.domaine, rang: tenues.rangs[tenues.rangs.length - 1] });
+  ajuster();
+  repartirLesRegles(place);
+  if (id !== undefined) {
+    const apres = prises(place, id);
+    (apres[rang] ?? apres[0])?.focus({ preventScroll: true });
+  }
 }
 
 /** Ce qu'un clic change aux options tenues `tenues` : ce que la page en tient ensuite (un signet ouvre son domaine, un
- *  rond du pied tourne la page), le réglage que joue la réglette d'un curseur, ou `null`. */
-export function clicAuxOptions(tenues: OptionsTenues, ev: MouseEvent): OptionsTenues | Jeu | null {
+ *  rond du pied tourne la page), ou `null`. */
+export function clicAuxOptions(tenues: OptionsTenues, ev: MouseEvent): OptionsTenues | null {
   const domaine = feuilletDuClic(ev.target);
   if (domaine) return { domaine, rangs: [0] };
   const page = pageDuClic(ev.target);
   if (page === 'avant') return { ...tenues, rangs: tenues.rangs.slice(0, -1) };
-  if (page !== null) return { ...tenues, rangs: [...tenues.rangs, page] };
-  return jeuDeLaReglette(ev.target, ev.clientX);
+  return page === null ? null : { ...tenues, rangs: [...tenues.rangs, page] };
 }

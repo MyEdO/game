@@ -6,7 +6,6 @@
  * de l'hôte (`intentAllowedFor`).
  */
 import { describe, it, expect, vi } from 'vitest';
-import { refusDit } from './codex/refus';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
 import { ACTIONS_DU_MONDE } from './classesDesActions';
@@ -18,9 +17,9 @@ import { etatAttable } from './taverneAttablee.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
-import { t } from '../i18n';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import type { RefusDuCanal } from '../engine/journal';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
@@ -30,7 +29,7 @@ const enSession = (etat: EtatDeJeu, net: Partial<NetState>): EtatDeJeu => ({ ...
 /** L'intention d'un verbe envoyée sans argument : le refus du siège passe avant toute lecture des arguments. */
 const sansArgument = (verbe: string, siege?: number): Intention => ({ type: verbe, args: [], ...(siege === undefined ? {} : { siege }) }) as unknown as Intention;
 /** Le refus du dernier geste de `partie`, dit à l’écran (`refuserGeste`). */
-const derniere = (partie: Partie): string | undefined => partie.etat().refus?.texte;
+const derniere = (partie: Partie): RefusDuCanal | undefined => partie.etat().refus?.raison;
 /** L'état sans fonction ni journal, ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
 const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 
@@ -63,7 +62,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
         expect([0, 1, 2].filter((x) => intentAllowedFor(s, x, verbe, [])), `${verbe} : la route`).toEqual(admis);
         for (const siege of [0, 1, 2]) {
           const local: Jeu = { ...s, net: { ...s.net, mode: siege === 0 ? 'hote' : 'invite', mySeat: siege } };
-          expect(refusDit(refusDeLIntention(local, { type: verbe })), `${verbe} au siège ${siege}`).toBe(admis.includes(siege) ? null : refusAuSiegeDuMonde(local));
+          expect(refusDeLIntention(local, { type: verbe }), `${verbe} au siège ${siege}`).toEqual(admis.includes(siege) ? null : refusAuSiegeDuMonde(local));
         }
       }
     } finally {
@@ -78,7 +77,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
         const avant = horsJournal(partie);
         const appel = partie.envoyer(sansArgument(verbe));
         expect(appel.issue, verbe).toBe('appliquee');
-        expect(derniere(partie), verbe).toBe(t('refus.decideParUnAutreSiege', { siege: 'Meneuse' }));
+        expect(derniere(partie), verbe).toEqual({ motif: 'decideParUnAutreSiege', siege: 'Meneuse' });
         expect(horsJournal(partie), `${verbe} s’est joué chez l’hôte`).toBe(avant);
       }
     } finally {
@@ -103,7 +102,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
       joueur.etat().transmettreLesIntentions(envoi);
       joueur.envoyer(sansArgument(verbe));
       expect(envoi, 'le verbe est parti d’un siège qui ne tient pas le monde').not.toHaveBeenCalled();
-      expect(derniere(joueur)).toBe(t('refus.decideParUnAutreSiege', { siege: 'Meneuse' }));
+      expect(derniere(joueur)).toEqual({ motif: 'decideParUnAutreSiege', siege: 'Meneuse' });
     } finally {
       joueur.fermer();
     }
@@ -145,7 +144,7 @@ describe('#4813 — les gestes de fenêtre déclarés au monde', () => {
     const partie = creerPartie(s, ENTREES);
     try {
       partie.envoyer({ type: 'fenetreChoisir', args: CHOIX } as unknown as Intention);
-      expect(derniere(partie)).toBe(t('refus.decideParUnAutreSiege', { siege: 'Meneuse' }));
+      expect(derniere(partie)).toEqual({ motif: 'decideParUnAutreSiege', siege: 'Meneuse' });
       expect(partie.envoyer({ type: 'fenetreChoisir', args: CHOIX, siege: 1 } as unknown as Intention).issue).toBe('appliquee');
       expect(partie.etat().landMarket?.achat, 'le siège MJ compose l’achat').toMatchObject({ offre: 'metal' });
     } finally {
@@ -170,7 +169,7 @@ describe('#4813 — les gestes de fenêtre déclarés au monde', () => {
     const repos = { places: { camp: true }, lieu: { nom: 'x' }, quality: 'normale', days: 1, perHero: {}, phase: 'setup', readyBySeat: { 0: true, 1: true, 2: true } };
     const partie = creerPartie({ ...enSession(etatAttable(), { mode: 'hote', mySeat: 0, gmSeat: 1, slots: [0, 0, 0, 0] }), pendingRest: repos } as unknown as EtatDeJeu, ENTREES);
     try {
-      expect(refusDeLaValidationNommee(partie.etat(), 'repos'), 'à l’appel de l’hôte, le quorum attend le monde').toBe(t('refus.jetFerme.quorumAttendu'));
+      expect(refusDeLaValidationNommee(partie.etat(), 'repos'), 'à l’appel de l’hôte, le quorum attend le monde').toEqual({ motif: 'jetFerme', fermeture: 'quorumAttendu' });
       partie.envoyer({ type: 'fenetreValider', args: ['repos'], siege: 1 } as unknown as Intention);
       expect(partie.etat().pendingRest, 'le siège MJ ferme la nuit').toBeNull();
     } finally {

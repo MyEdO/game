@@ -13,6 +13,7 @@ import {
   catalogueDu,
   coeurDeLaPartie,
   compagnieParId,
+  ficheDuCombattant,
   formatMoney,
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
@@ -20,6 +21,7 @@ import {
   nomDeLaScene,
   paquetDuJeu,
   partieEnCours,
+  placeDuHeros,
   pretiresOfferts,
   refusDeLancer,
   type BuiltinCampaign,
@@ -40,6 +42,7 @@ import {
   jauge,
   ligne,
   puce,
+  type Apercu,
   type Bouton,
   type Choix,
   type Entite,
@@ -125,6 +128,18 @@ const carte = (id: string, h: { nom: string; espece: string | null; carriere: st
   type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...elements],
 });
 
+/** Ce que le candidat `c` montre au survol : son espèce et sa carrière, ses Blessures et ses armes avec la valeur de leur
+ *  Test, son profil et ses Talents (`ficheDuCombattant`). */
+function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
+  const f = garanti(ficheDuCombattant(garanti(placeDuHeros(etat, c.id), c.id, 'place du candidat').heros, () => undefined, cat), c.id, 'fiche du candidat');
+  const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
+  return {
+    nom: c.nom, nature: suite([c.espece, c.carriere].filter((x) => x !== null)),
+    faits: suite([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)]),
+    texte: [suite(f.caracteristiques.map((x) => `${x.abrege} ${x.valeur}`)), suite(f.talents.map((x) => x.libelle))].filter(Boolean).join('\n\n'),
+  };
+}
+
 /** Le héros du pré-tiré offert `p`, ouvert : son portrait et sa carrière. */
 const herosDuPretire = (p: { id: string; nom: string; carriere: string }): Entite => {
   const id = idDuPretire(p.id);
@@ -158,7 +173,7 @@ export const zonesDuMenuDeLaPartie = (instant?: Entite): Pick<ZonesDeLaPartie, '
  *  (`offreLesPretires`) et du roster `roster` de l'hôte, `null` pour un jeu sans roster, et la campagne à lancer,
  *  parmi les campagnes `campagnes` du jeu. */
 export function zonesDeLaPartie(
-  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires' | 'gameTime'> & { readonly catalogue?: Catalogue },
+  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires' | 'gameTime' | 'party' | 'compagnies'> & { readonly catalogue?: Catalogue },
   roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
@@ -181,11 +196,11 @@ export function zonesDeLaPartie(
     'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
-      bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, refusDit(c.refus, catalogueDu(etat))),
+      { ...bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, refusDit(c.refus, catalogueDu(etat))), apercu: apercuDuCandidat(c, etat, catalogueDu(etat)) },
     ])),
-    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)]), page: herosDuPretire(p) })),
+    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, refusDit(p.refus, catalogueDu(etat)))]), page: herosDuPretire(p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
-      bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, h.refus),
+      bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, refusDit(h.refus, catalogueDu(etat))),
       bouton(`retirer/${h.id}`, t('picker.hero.delete'), { roster: { retirer: h.id } }),
       bouton(`exporter/${h.id}`, t('picker.hero.export'), { roster: { exporter: h.id } }),
     ])),

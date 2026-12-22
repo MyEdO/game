@@ -6,16 +6,18 @@
  * (`sellRefusal`), puis le lot (`devisDeVente`), son total et la vente (`marchand.vendre`). Prix en `Money`, ids du
  * marchand et des objets. Lecteur PUR, lu par la projection des hôtes (`hote/projection.ts`).
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { AVAILABILITIES } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import {
   catalogEntryOf,
+  ficheDeLArticle,
   contexteDAchat,
   devisDeVente,
   devisDuPanier,
@@ -46,7 +48,7 @@ export interface LigneDuPanierEnVue { id: string; nom: string; qty: number; unit
 
 /** Une possession d'un héros, vendable à l'échoppe : son uid, l'id du trapping dont elle dérive (`null` : objet custom),
  *  son gain, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui l'y met ou l'en retire. */
-export interface PossessionAVendre { uid: string; objet: string | null; nom: string; gain: Money; refus: string | null; auLot: boolean; basculer: GesteDuNoyau }
+export interface PossessionAVendre { uid: string; objet: string | null; nom: string; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau }
 
 /** Les possessions d'un héros. */
 export interface HerosVendeur { id: string; nom: PlayerText; possessions: PossessionAVendre[] }
@@ -86,9 +88,9 @@ const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
 export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProcessus()): string {
   const familles = indexDesFamilles(cat);
   if (catalogEntryOf(id, cat)?.unit) return familles.unites ?? familles.repli;
-  const objet = entreeDe('trappings', id, cat);
+  const objet = ficheDeLArticle(id, cat);
   if (!objet) return familles.repli;
-  if (isShieldTrapping(id, undefined, cat)) return familles.boucliers ?? familles.repli;
+  if (isShieldTrapping(objet.id, undefined, cat)) return familles.boucliers ?? familles.repli;
   return familles.parCategorie.get(objet.categorie) ?? familles.repli;
 }
 
