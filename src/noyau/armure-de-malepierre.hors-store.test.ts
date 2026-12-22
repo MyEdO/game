@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { engage, isEngagedWith, setEngaged } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { armureUtilisable, endommagerLEquipementPorte } from '../engine/items';
+import { endommagerLEquipementPorte } from '../engine/items';
+import { armureUtilisable } from '../engine/pieceDArmure';
 import type { Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
@@ -96,7 +97,7 @@ describe('Armure de malepierre — MDG 16 l.506, arbitrage du 2026-11-16 (#4372)
 
     banc.getState().fenetreValider('debutDuRound');
     for (let coup = 0; coup < 3; coup++) endommagerLEquipementPorte(porteur());
-    expect(piecesDeMalepierre(porteur()).filter(armureUtilisable)).toEqual([]);
+    expect(piecesDeMalepierre(porteur()).filter((p) => armureUtilisable(p))).toEqual([]);
     engage(heros()[0], porteur());
     finDuDernierTour(banc);
     expect(expositions(banc)).toEqual([]);

@@ -1180,13 +1180,14 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ],
     critiqueEcartee: [
       [{ motif: 'critiqueEcartee', cause: 'vehiculeRoutier' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
-      [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
-      [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
+      [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'tete' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('tete') })],
+      [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
     ],
     imparfaiteAbsorbee: [
       [{ motif: 'imparfaiteAbsorbee' }, t('cf.composanteAbsorbe', { name: 'Cobaye' })],
       [{ motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: 'talent-du-banc' } }, `Cobaye : ${libelleDeLEntite({ kind: 'talent', id: 'talent-du-banc' })}, aucune Incantation Imparfaite sur le double réussi.`],
     ],
+    etatEcarte: [[{ motif: 'etatEcarte', etat: 'en-flammes', localisation: 'corps' }, t('cf.etatEcarteParLArmure', { name: 'Cobaye', loc: locationLabel('corps'), etat: 'En flammes' })]],
     immuniteAuDomaine: [[{ motif: 'immuniteAuDomaine', sort: 'sort-du-banc' }, t('cf.immuniteAuDomaine', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     sortResiste: [[{ motif: 'sortResiste', sort: 'sort-du-banc' }, `Cobaye résiste à ${sort('sort-du-banc')} (Test opposé).`]],

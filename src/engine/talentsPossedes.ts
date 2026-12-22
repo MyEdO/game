@@ -5,7 +5,7 @@ import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { qualitesPortees } from './qualities/dispatch';
+import { qualitesPortees } from './pieceDArmure';
 import { sourceSuspended } from './suspension';
 import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
 

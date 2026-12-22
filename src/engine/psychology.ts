@@ -39,7 +39,7 @@ import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
-import { qualitesPortees } from './qualities/dispatch';
+import { qualitesPortees } from './pieceDArmure';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';

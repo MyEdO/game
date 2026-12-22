@@ -28,10 +28,10 @@ const PEUR = 'effrayant-fx';
 const livre = {
   'qualities.json': [
     qualite('prompte-fx', {}),
-    qualite('vive-fx', { selonLArme: {
-      melee: { confere: [{ id: 'prompte-fx' }], passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }] },
-      distance: { passive: [{ op: 'weaponRollMod', phase: 'caracteristiqueDInitiative', flatMod: 10 }] },
-    } }),
+    qualite('vive-fx', { selonLObjet: [
+      { type: 'melee', confere: [{ id: 'prompte-fx' }], passive: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 }] },
+      { type: 'distance', passive: [{ op: 'weaponRollMod', phase: 'caracteristiqueDInitiative', flatMod: 10 }] },
+    ] }),
     qualite('hardie-fx', { auFourreau: true, capabilities: { immunitePsyEnvers: ['peur'] } }),
     qualite('hardie-en-main-fx', { capabilities: { immunitePsyEnvers: ['peur'] } }),
     qualite('vigoureuse-fx', { passive: [{ op: 'ignoreStatePenalties', etats: ['extenue'], enCombat: true }] }),

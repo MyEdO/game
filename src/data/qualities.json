@@ -355,7 +355,7 @@
       "page": 298
     },
     "capabilities": {
-      "bonusDOpposition": true
+      "bonusDOpposition": 1
     },
     "variants": [
       {
@@ -2046,6 +2046,9 @@
       "book": "livre-de-base",
       "page": 300
     },
+    "capabilities": {
+      "critiquesIgnores": "jetImpair"
+    },
     "variants": [
       {
         "when": {
@@ -2749,15 +2752,17 @@
       "page": 59,
       "note": "ADE II 04 l.224"
     },
-    "selonLArme": {
-      "melee": {
+    "selonLObjet": [
+      {
+        "type": "melee",
         "confere": [
           {
             "id": "rapide"
           }
         ]
       },
-      "distance": {
+      {
+        "type": "distance",
         "passive": [
           {
             "op": "weaponRollMod",
@@ -2766,7 +2771,7 @@
           }
         ]
       }
-    },
+    ],
     "capabilities": {
       "objetMagique": true
     },
@@ -2968,8 +2973,9 @@
       "page": 59,
       "note": "ADE II 04 l.228"
     },
-    "selonLArme": {
-      "melee": {
+    "selonLObjet": [
+      {
+        "type": "melee",
         "passive": [
           {
             "op": "grantTalent",
@@ -2991,7 +2997,8 @@
           }
         ]
       },
-      "distance": {
+      {
+        "type": "distance",
         "passive": [
           {
             "op": "grantTalent",
@@ -3013,7 +3020,7 @@
           }
         ]
       }
-    },
+    ],
     "capabilities": {
       "objetMagique": true
     },
@@ -3167,8 +3174,9 @@
       "page": 59,
       "note": "ADE II 04 l.233"
     },
-    "selonLArme": {
-      "melee": {
+    "selonLObjet": [
+      {
+        "type": "melee",
         "passive": [
           {
             "op": "charMod",
@@ -3177,7 +3185,8 @@
           }
         ]
       },
-      "distance": {
+      {
+        "type": "distance",
         "passive": [
           {
             "op": "charMod",
@@ -3186,7 +3195,7 @@
           }
         ]
       }
-    },
+    ],
     "capabilities": {
       "objetMagique": true
     },

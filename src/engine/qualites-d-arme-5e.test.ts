@@ -35,7 +35,7 @@ const qualite = (id: string, mecanique: Partial<Qualite>, variante5e: Partial<Qu
 
 const FIXTURES: Omit<LivreDeTest, 'regles'> = {
   'qualities.json': [
-    qualite(DEFENSIVE, { capabilities: { bonusDOpposition: true } }),
+    qualite(DEFENSIVE, { capabilities: { bonusDOpposition: 1 } }),
     qualite(DESEQUILIBREE, { passive: [{ op: 'weaponRollMod', phase: 'paradeDuDefenseur', drMod: -1 }] }, { capabilities: { beats: [idDeFixture('quality', DEFENSIVE)] } }),
     qualite(PERFORANTE, { passive: [{ op: 'armourPierce', amount: 1, bypass: 'nonMetal' }] }, { passive: [{ op: 'armourPierce', amount: 2 }] }),
     qualite(INOFFENSIVE, { passive: [{ op: 'weaponDamageMod', negateAtouts: true, armureDoublee: true, sansMinimumDeBlessure: true }] }),
@@ -66,11 +66,11 @@ const lignesDeRegle = (m: ModificateursDuTest, regle: string): unknown[] =>
 describe('Défensive (CRB 086 l.220)', () => {
   it('sous 5e : un seul +1 DR, quel que soit le nombre d’armes Défensives tenues', () => {
     const d = combattantDeTest({ weapons: [arme('a', [DEFENSIVE]), arme('b', [DEFENSIVE], { hand: 'secondaire' })] });
-    expect(bonusDOpposition(d, 'parade', undefined, CAT['5e'])).toBe(1);
+    expect(bonusDOpposition(d, 'parade', undefined, 'melee', CAT['5e'])).toBe(1);
   });
   it('sous 5e, Déséquilibrée l’emporte sur Défensive ; sous 4e, l’arme garde son bonus', () => {
     const d = combattantDeTest({ weapons: [arme('a', [DEFENSIVE, DESEQUILIBREE])] });
-    expect({ '5e': bonusDOpposition(d, 'parade', undefined, CAT['5e']), '4e': bonusDOpposition(d, 'parade', undefined, CAT['4e']) })
+    expect({ '5e': bonusDOpposition(d, 'parade', undefined, 'melee', CAT['5e']), '4e': bonusDOpposition(d, 'parade', undefined, 'melee', CAT['4e']) })
       .toEqual({ '5e': 0, '4e': 1 });
   });
 });

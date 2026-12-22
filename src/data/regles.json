@@ -9006,7 +9006,8 @@
       "dr": 20,
       "talent": {
         "id": "magie-des-arcanes"
-      }
+      },
+      "capacitesMax": 5
     }
   }
 ]

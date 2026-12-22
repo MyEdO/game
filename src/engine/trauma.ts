@@ -54,7 +54,7 @@ import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './pass
 import { drunkCharPenalties } from './passifsDIvresse';
 import { hasActiveFlag } from './activeFlags';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
-import { qualitesPortees } from './qualities/dispatch';
+import { qualitesPortees } from './pieceDArmure';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
