@@ -1,10 +1,14 @@
 /**
  * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : ce que lisent les règles du terrain où se tient un lieu ou une
- * route, déclaré par sa région ou dessiné par le décor de son cadre. PUR. VDM 12 l.147 ; MSRC 04 l.17
+ * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { croisement, dansLeContour, longueurHorsDe, traceDansLaMer } from './decorDeCarte';
+import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
+import type { Combatant } from '../engine/types';
+import { milieuDuVoyage } from '../engine/shipBuild';
 import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, regionDe, type OuSurLaCarte, type WorldMap } from './worldMap';
+import { trouveDans } from '../engine/milieux';
 
 type Point = { x: number; y: number };
 
@@ -20,11 +24,11 @@ function sortDesContours(points: readonly Point[], contours: readonly (readonly 
   return points.length === 1 ? !dans(points[0]) : points.slice(1).some((b, i) => longueurHorsDe(points[i], b, { contours, dans }, []) > 0);
 }
 
-/** Les milieux du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
+/** Les milieux de terre du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
  *  au décor de son cadre (`cadreDe`), les zones qui contiennent le lieu ou que touche le tracé de la route, celle de mer
  *  par la mer (`traceDansLaMer`), chacune par son `milieu` ou celui de son motif, et celui du terrain nu du décor pour le
  *  lieu ou la part de route qu'aucune de ces zones ne couvre. MSRC 04 l.61 ; MyEdO/game#7466 */
-export function milieuxAuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
+function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
   const declares = milieuxDe(carte, regionDe(carte, ou));
   if (declares.length || !carte || !ou) return declares;
   const cadre = cadreDe(carte, ou);
@@ -41,4 +45,34 @@ export function milieuxAuSite(carte: WorldMap | null | undefined, ou: OuSurLaCar
   });
   const nu = decor.milieu && sortDesContours(points, touchees.map((z) => z.contour)) ? [decor.milieu.id] : [];
   return [...new Set([...touchees.map((z) => z.milieu), ...nu])];
+}
+
+/** Les milieux d'eau du site `ou` de la carte `carte` : celui dont la `voie` est l'eau de la route (`MapRoute.sea`,
+ *  `MapRoute.river`), ou d'une route qui finit au lieu. LDB 10 l.915 */
+function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
+  const routes = !ou ? [] : (carte?.routes ?? []).filter((r) => (r.sea || r.river) && ('route' in ou ? r.id === ou.route : r.a.id === ou.lieu || r.b.id === ou.lieu));
+  const voies = new Set(routes.map(milieuDuVoyage));
+  return collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie)).map((m) => m.id);
+}
+
+/** Les milieux du site `ou` de la carte `carte` : ceux de sa terre (`terresDuSite`) et de ses eaux (`eauxDuSite`).
+ *  VDM 12 l.147 ; MSRC 04 l.61 ; LDB 10 l.915 */
+export const milieuxAuSite = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] =>
+  [...new Set([...terresDuSite(carte, ou, cat), ...eauxDuSite(carte, ou, cat)])];
+
+/** Ceux de `bouches`, tous les `membres` par défaut, que nourrit le Talent d'un des `membres` (`nourrisParLesSiens`) à l'un
+ *  des `sites`, dont un milieu est de ceux de l'op ; sous `partout`, l'eau du site (`eauxDuSite`) ou chacune de ses terres.
+ *  Une op `enRoute` ne vaut que sur une route, hors d'une marche forcée. LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 ;
+ *  DSLF 118 l.17 */
+export function nourrisAuSite(
+  carte: WorldMap | null | undefined, sites: readonly OuSurLaCarte[], membres: readonly Combatant[],
+  { marcheForcee, partout, bouches = membres }: { marcheForcee: boolean; partout?: true; bouches?: readonly Combatant[] }, cat: Catalogue,
+): Map<string, Combatant> {
+  const permise = (op: OpDeSubsistance): boolean => sites.some((ou) => {
+    if (op.enRoute && (!('route' in ou) || marcheForcee)) return false;
+    if (!partout) return trouveDans(milieuxAuSite(carte, ou, cat), op.milieux, cat);
+    const terres = terresDuSite(carte, ou, cat);
+    return trouveDans(eauxDuSite(carte, ou, cat), op.milieux, cat) || (terres.length > 0 && terres.every((m) => trouveDans([m], op.milieux, cat)));
+  });
+  return nourrisParLesSiens(membres, bouches, permise, cat);
 }

@@ -55,7 +55,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/flowCore';
 import { drDuSoin } from './drDuSoin';
 import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
@@ -360,9 +360,9 @@ function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack
  *  Condition `roundDeCombat`), PLUS les +DR d'effet actif/trait par Compétence (`skillDRBonus`,
  *  MDG 09 l.232) et par Caractéristique (`charDRBonusOf`, MDG 09 l.236), le −DR hors de son terrain
  *  (MDG 16 l.17), et le Niveau du Chef de guerre en vue (`drDuChefDeGuerreEnVue`, LDB 10 l.1085). Lu par le jet naturel
- *  et par l'inversion, du Test de scène comme du soin. */
-function drDeReussiteDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combatant, test: SujetDuJet): number {
-  const whenHolds = (cond: Condition) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle });
+ *  et par l'inversion, du Test de scène comme du soin, et par la bande des postes d'une Étape (`bandeDePostes`). */
+export function drDeReussiteDuTest(s: Jeu & Partial<CatalogueDeLaPartie>, actor: Combatant, test: SujetDuJet, activiteDuTest?: ActiviteDuTest): number {
+  const whenHolds = (cond: Condition) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest });
   const cat = catalogueDu(s);
   return talentTestSLBonus(actor, test, whenHolds, cat)
     + (test.skill ? skillDRBonus(actor, test.skill, undefined, cat) : 0)
@@ -772,7 +772,7 @@ function issueApresLOutil(p: PendingTest, actor: Combatant | undefined, avant: T
 /** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : +DR de réussite (`drDeReussiteDuTest`, LDB 10) sur un d100
  *  réussi, Capricieux (MSRC 15 l.149-159). */
 const avantLOutil = (s: Jeu, p: PendingTest, actor: Combatant | undefined, d: TestResult): TestResult =>
-  bumpSL(d, (d.success && actor ? drDeReussiteDuTest(s, actor, p.sujet ?? {}) : 0) + (p.capriciousDR ?? 0));
+  bumpSL(d, (d.success && actor ? drDeReussiteDuTest(s, actor, p.sujet ?? {}, p.porteur?.activiteDuTest) : 0) + (p.capriciousDR ?? 0));
 
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé
  *  imposé et de l'inversion : issue d'avant l'outil (`avantLOutil`), puis l'outil et le seuil (`issueApresLOutil`). */

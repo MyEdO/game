@@ -17,6 +17,7 @@ import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
+import { dayIndex } from '../engine/clock';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -144,6 +145,15 @@ export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagni
  *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
   ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, ...c }) => ({ ...c, position })) });
+
+/** Le patch où la compagnie `compagnie` garde la route `route` qu'elle vient de finir à la minute `fin`
+ *  (`Compagnie.routesFinies`), et au tour ses heures à pied du jour, sans celles dont l'entretien a jugé le jour
+ *  (`EtatDeJeu.lastUpkeepDay`) : l'écriture unique des routes finies, que passent l'arrivée du groupe et celle d'une
+ *  compagnie du tour. LDB 10 l.864 */
+export const avecLaRouteFinie = (s: Pick<Jeu, 'compagnies' | 'lastUpkeepDay'>, compagnie: IdDeCompagnie, route: string, fin: number, heures?: number): Pick<Jeu, 'compagnies'> =>
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({
+    ...c, routesFinies: [...(c.routesFinies ?? []).filter(({ jour }) => jour >= s.lastUpkeepDay), { route, jour: dayIndex(fin - 1), ...(heures === undefined ? {} : { heures }) }],
+  })) });
 
 /** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
  *  MyEdO/game#5753 */

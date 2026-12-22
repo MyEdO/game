@@ -591,6 +591,10 @@ export interface Compagnie {
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
   readonly flags?: Record<string, boolean>;
+  /** Absent : aucun trajet fini. Les routes que la compagnie a finies et dont l'entretien n'avait pas jugé le jour à la
+   *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
+   *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
+  readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */

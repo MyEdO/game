@@ -5,7 +5,8 @@
  */
 import { positionDuGroupe } from './compagnies';
 import { milieuxAuSite } from './milieuxDeLaCarte';
-import { auNouveauMonde, lieuDuGroupe, niveauQuiSuit, ouSeTient, regionDe, trouveDans, type PlaceService } from './worldMap';
+import { auNouveauMonde, lieuDuGroupe, niveauQuiSuit, ouSeTient, regionDe, type PlaceService } from './worldMap';
+import { trouveDans } from '../engine/milieux';
 import { avecLaBenediction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
 import { biensDesHeros, refusDeBatir, refusDeDevelopper } from './developpement';
 import { refusDeLaMarque } from './marques';

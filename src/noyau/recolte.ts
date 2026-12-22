@@ -9,9 +9,11 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ChoiceSpec } from './rollSeam';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
-import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, trouveDans, type MapRoute, type OuSurLaCarte } from './worldMap';
+import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, type MapRoute, type OuSurLaCarte } from './worldMap';
+import { trouveDans } from '../engine/milieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activities';
+import type { ActiviteDuTest } from '../engine/flowCore';
 import { currentSeason, priseDeChasse } from '../engine/travelStages';
 import { libelleDeDifficulte, type Availability, type Combatant } from '../engine/types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -145,10 +147,18 @@ export function choixDeChasse(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   };
 }
 
+/** L'Activité dont l'option `choix` de la chasse `c` joue le Test, le gibier qu'elle vise et les milieux des sites à une
+ *  journée (`sitesAUneJournee`). DSLF 118 l.17 ; DSLF 121 l.13-17 */
+export const activiteDuChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, c: Chasse, choix: string): ActiviteDuTest =>
+  ({ id: c.activite.id, gibier: gibierDuChoix(choix), milieux: [...new Set(sitesAUneJournee(s).flatMap((ou) => milieuxAuSite(s.worldMap, ou, catalogueDu(s))))] });
+
+/** Le gibier de l'option `choix` ; aucun au petit gibier. DSLF 121 l.13-15 */
+const gibierDuChoix = (choix: string): string | undefined => (choix === PETIT_GIBIER ? undefined : choix);
+
 /** Le Flow d'un Test de la chasse `c` que joue `chasseur` sur l'option `choix` : la prise à la réussite (`priseDeChasse`),
  *  rien à l'échec, puis la chasse aux Tests qui restent. DSLF 121 l.17 */
 export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): Flow {
-  const gibier = choix === PETIT_GIBIER ? undefined : choix;
+  const gibier = gibierDuChoix(choix);
   const { def, spec } = testDeChasse(chasseur, c, gibier, cat);
   const prise = priseDeChasse(garanti(def.fourrage, def.id, 'méthode de fourrage'), gibier, cat);
   return { kind: 'sequence', etapes: [

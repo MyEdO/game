@@ -20,6 +20,10 @@ const CAT = catalogueDeTest({
     id: 'desarmer', type: 'actions', label: 'Action du banc', icon: 'melee/au-contact', surface: 'situation', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
     run: 'tenterDeDesarmer', coutAction: 'action', source, rendu: null,
   }],
+  'activities.json': [{
+    id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
+    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], source,
+  }],
   'factions.json': [{
     id: idDeFixtureSousCatalogue('faction', 'faction-du-banc-de-l-atelier', undefined, VIDE),
     type: 'factions', label: 'Faction du banc', source,

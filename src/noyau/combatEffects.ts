@@ -141,6 +141,7 @@ import {
   CHASSE,
   choixDeChasse,
   choixDeRecolte,
+  activiteDuChoix,
   flowDeLaChasse,
   herbesARecolter,
   RECOLTE,
@@ -3906,7 +3907,7 @@ export const TABLES = {
       const activite = porteur.activite === undefined ? undefined : activityById(porteur.activite, cat);
       jouerFlowEntier(runFlow(get, set, activite
         ? flowDeLActivite({ ...activite, flow }, undefined, undefined, { periode: periodeDuFlow(get(), porteur.heroId, activite.id) })
-        : flow, activite?.label, undefined, porteur));
+        : flow, activite?.label, undefined, { ...porteur, activiteDuTest: activiteDuChoix(get(), chasse, step.chosen) }));
       return { applique: [] };
     },
     chuteDe: (get, set, step, hero) => {

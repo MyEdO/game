@@ -161,6 +161,21 @@ export function deFormule(f: Formula, cat: Catalogue = catalogueDuProcessus()): 
  *  pluriel (jamais garanti « un » à l'affichage). Jamais le pluriel-code « (s) ». */
 export const plural = (n: unknown, singular: string, pluralForm: string): string => (n === 1 ? singular : pluralForm);
 
+/** Les libellés des entrées `ids` du registre `categorie`, liés par « ou ». */
+const ouLesLibelles = (categorie: 'milieux' | 'trappings', ids: readonly string[], cat: Catalogue): string =>
+  ids.map((id) => refLabel(categorie, { id }, undefined, cat)).join(t('codex.ou'));
+
+/** L'objet `id` et l'article indéfini de son `accord`. */
+const nomAvecArticle = (id: string, cat: Catalogue): string =>
+  t(`codex.un.${garanti(entreeDe('trappings', id, cat), id, 'objet nommé').accord}` as const, { nom: refLabel('trappings', { id }, undefined, cat) });
+
+/** « une autre personne », « 2 autres personnes », « autant d’autres personnes que son Bonus d’Initiative ». */
+function autresPersonnes(f: Formula, cat: Catalogue): string {
+  if (typeof f === 'number') return t(f === 1 ? 'codex.autres.une' : 'codex.autres.nombre', { n: f });
+  if ('bonusOf' in f) return t('codex.autres.bonus', { car: deElide(CHAR_LABELS[f.bonusOf]) });
+  return t('codex.autres.formule', { formule: humanizeFormula(f, cat) });
+}
+
 /** DURÉE PROPRE d'une op à trois échelles exclusives (`condition`, `charMod` — `durationFromOp`,
  *  engine/ops) : « 3 heures », « 1 minute », « 2 Rounds » ; `undefined` sans durée propre (celle du
  *  contexte). SOURCE UNIQUE de la pastille (`opRows`) et du résumé d'atelier (`opSummary`). */
@@ -417,6 +432,13 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'etapeEnSaisonFroide': return t(neg ? 'codex.c.etapeEnSaisonFroide.non' : 'codex.c.etapeEnSaisonFroide');
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });
+    case 'testDActivite': {
+      const activite = refLabel('activities', c.activite, undefined, cat);
+      const terrain = c.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', c.milieux, cat) }) : '';
+      if (c.gibier === undefined) return t(neg ? 'codex.c.testDActivite.non' : 'codex.c.testDActivite', { activite, terrain });
+      const gibier = c.gibier ? nomAvecArticle(c.gibier.id, cat) : t('codex.c.petitGibier');
+      return t(neg ? 'codex.c.testDActivite.gibier.non' : 'codex.c.testDActivite.gibier', { activite, gibier, terrain });
+    }
     case 'crewTest': return t(neg ? 'codex.c.crewTest.non' : 'codex.c.crewTest');
     case 'roundDeCombat': return t(neg ? 'codex.c.roundDeCombat.non' : 'codex.c.roundDeCombat');
     case 'nearestFoe': return t('codex.c.nearestFoe', { op: opWord(c.op, neg), valeur: c.value });
@@ -722,6 +744,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'noHunger': return t('codex.op.sansFaim');
     case 'subsisterAvecPeu': return t('codex.op.moitieDesRations');
     case 'nourriParLeFourrage': return t('codex.op.nourriParLeFourrage');
+    case 'nourrirLesSiens': return t(o.enRoute ? 'codex.op.nourrirLesSiens.enRoute' : 'codex.op.nourrirLesSiens', {
+      autres: autresPersonnes(o.autres, cat),
+      milieux: ouLesLibelles('milieux', o.milieux, cat),
+      outils: ouLesLibelles('trappings', o.outils, cat),
+    });
     case 'ignoreAnimosity': return t('codex.op.ignorerLAnimosite');
     case 'testMod': {
       if (o.duBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });

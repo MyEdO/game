@@ -69,6 +69,16 @@ const FOURRAGE = {
 } satisfies RegleDeTest;
 const OUTILS = { id: 'fourrage-outils', type: 'reglesOptionnelles', label: 'Outils de fixture', ref: 'CRB 030 l.27', maison: 'Témoin.', group: 'Voyage', kind: 'flag', default: true, coeur: '5e' } as const;
 
+const TRAQUEUR = 'traqueur-de-fixture';
+/** Le Talent de fixture dont la ligne « Tests » compte la chasse, hors du cerf. LDB 10 l.19, l.864 */
+const TALENT = {
+  id: TRAQUEUR, type: 'talents', label: 'Traqueur', source: SOURCE, max: 5, specs: [],
+  test: { raw: 'La chasse, sauf au cerf', matches: [{ skill: { id: 'survie-en-exterieur' }, when: { kind: 'all', of: [
+    { kind: 'testDActivite', activite: { id: 'chasse' }, milieux: [CONIFERES] },
+    { kind: 'not', of: { kind: 'testDActivite', activite: { id: 'chasse' }, gibier: { id: CERF } } },
+  ] } }] },
+} as unknown as NonNullable<LivreDeTest['talents.json']>[number]; // ids de fixture hors de l'index des ids
+
 /** La rencontre « Temps libre » de fixture : chaque héros choisit une Activité de voyage supplémentaire. EDOC 08 l.195 */
 const TEMPS_LIBRE: RangeeDEtape['consequence'] = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] } };
 
@@ -85,6 +95,7 @@ function composer({ coeur = '4e', outils, tempsLibre, enjeu }: { coeur?: '4e' | 
     'activities.json': enjeu ? ACTIVITES.map((a) => ({ ...a, stake: ENJEU, stakeForm: 'descripteur' })) : ACTIVITES,
     'milieux.json': [...(fond['milieux.json'] ?? []), ...LIVRE_DES_MILIEUX['milieux.json']],
     'trappings.json': [...fond['trappings.json']!, objet(ARC), objet(PIEGE), ...GIBIER],
+    'talents.json': [...(fond['talents.json'] ?? []), TALENT],
     'regles.json': [...fond['regles.json']!.filter((r) => r.id !== FOURRAGE.id), FOURRAGE],
     'reglesOptionnelles.json': [...fond['reglesOptionnelles.json']!.filter((r) => r.id !== OUTILS.id), OUTILS],
     'weather.json': { ...fond['weather.json']!, seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }], { n: 1, sides: 100 }) },
@@ -184,6 +195,41 @@ describe('l’Étape joue la méthode de l’Activité tenue', () => {
     expect(rangeeDuPoste()?.meta?.activityId).toBe('recherche');
     jouer(30);
     expect([rationsRecues(), extenues()]).toEqual([[3], 0]);
+  });
+});
+
+describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau en DR au Test réussi (LDB 10 l.19, l.864)', () => {
+  // Survie 50 au dé de 30 : 2 DR, 4 au Traqueur de niveau 2.
+  for (const { poste, attendu } of [
+    { poste: { activityId: 'chasse' }, attendu: 2 + 2 * 4 },
+    { poste: { activityId: 'recherche' }, attendu: 1 + 2 },
+  ]) it(`${poste.activityId} : ${attendu} rations`, () => {
+    composer();
+    poser({ ...heros([ARC], poste), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    partir();
+    jouer(30);
+    expect(rationsRecues()).toEqual([attendu]);
+  });
+
+  it.each([[CERF, undefined], [OURS, 2]])('la chasse qui vise %s : +DR %s', (gibier, bonus) => {
+    composer();
+    poserAu('bois', 'bois', { ...heros([ARC], { activityId: 'chasse', gibier }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    partir();
+    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBe(bonus);
+  });
+
+  it('hors de son terrain, aucun bonus', () => {
+    composer();
+    poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), talents: [{ talentId: TRAQUEUR, times: 2 }] });
+    partir();
+    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBeUndefined();
+  });
+
+  it('un effet qui donne des DR à la Compétence compte aussi (`drDeReussiteDuTest`)', () => {
+    composer();
+    poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), activeEffects: [{ label: 'Pisteur', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'survie-en-exterieur' }, bonus: 1 }] }] as never });
+    partir();
+    expect(rangeeDuPoste()?.bonusSlOnSuccess).toBe(1);
   });
 });
 

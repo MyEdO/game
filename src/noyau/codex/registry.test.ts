@@ -142,6 +142,17 @@ describe('Codex registry', () => {
   });
 });
 
+describe('Codex registry — modificateurs passifs d’un Talent (#7466)', () => {
+  it.each([
+    ['brouet', 'Modificateurs passifs'],
+    ['oeil-du-chasseur', 'Modificateurs passifs, à chaque niveau'],
+  ])('%s : « %s »', (id, titre) => {
+    const cat = catalogueDuProcessus();
+    const item = categoryByKey('talents', livreDe(cat), cat)!.items.find((i) => i.id === id)!;
+    expect((item.sections ?? []).map((s) => s.title).filter((x) => x?.startsWith('Modificateurs passifs'))).toEqual([titre]);
+  });
+});
+
 describe('Codex registry — références INVERSES (relations.ts → fiches)', () => {
   it('la fiche d’un trait liste « Créatures ayant ce trait » (inversion bout-en-bout)', () => {
     // Donnée → attendu : une créature réelle + son 1er trait → la fiche du trait DOIT la lister.

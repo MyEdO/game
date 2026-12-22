@@ -48,12 +48,13 @@ import {
   leseDuSite,
 } from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
-import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import {
   avecLaCompagnie,
   avecLaReserve,
   compagnieParId,
+  avecLaRouteFinie,
   compagniesQuiTiennent,
   detachesDeLaCompagnie,
   estUnePlaceDeLaCompagnie,
@@ -99,7 +100,17 @@ import {
   travelArrivalCare,
   type DevisDeTrajet,
 } from './travelFlow';
-import { etatInitialDEtape, marcheursDe, minuteDeMarche, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
+import {
+  etatInitialDEtape,
+  heuresDuJour,
+  heuresMarchees,
+  marcheursDe,
+  minuteDeMarche,
+  trajetDEtape,
+  tranchesFinissantEntre,
+  type EtatDEtape,
+  type TrancheDeMarche,
+} from './voyageursDuTrajet';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
@@ -851,11 +862,6 @@ function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLi
   });
 }
 
-/** Heures marchées au bout de `tau` minutes de marche à `H` heures de route par jour, plan § 3.13 : la loi de
- *  `travelPlanCalc` (`src/engine/travel.ts`), `H` heures au début de chaque tranche de 24 h. PUR. */
-const heuresMarchees = (tau: number, H: number): number =>
-  Math.floor(tau / MINUTES_PER_DAY) * H + Math.min(tau % MINUTES_PER_DAY, 60 * H) / 60;
-
 /** La part de sa route que le trajet `tr` a faite depuis `depuis` à la minute `t`. PUR. */
 const partFaite = (tr: TrajetDuTour, t: number): number =>
   1 - (heuresMarchees(tr.arrivee - tr.depart, tr.H) - heuresMarchees(t - tr.depart, tr.H)) / tr.heures;
@@ -879,23 +885,6 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
-
-/** Une tranche de 24 h d'un trajet : son rang (`rang`, son jour de marche compté de 0 depuis le départ), ses heures
- *  marchées et la minute où sa marche finit (`fin`, à la fin de ses heures ou à l'arrivée). */
-interface TrancheDeMarche { rang: number; heures: number; fin: number }
-
-/** Les tranches du trajet `tr` (loi de `heuresMarchees`, comptée de son départ) dont la marche finit dans la fenêtre
- *  ]`debut`, `fin`]. PUR. */
-function tranchesFinissantEntre(tr: TrajetDuTour, debut: number, fin: number): TrancheDeMarche[] {
-  const total = heuresMarchees(tr.arrivee - tr.depart, tr.H);
-  const tranches: TrancheDeMarche[] = [];
-  for (let rang = 0; rang * tr.H < total - 1e-9; rang++) {
-    const heures = Math.min(tr.H, total - rang * tr.H);
-    const finDeMarche = Math.min(tr.depart + rang * MINUTES_PER_DAY + Math.round(heures * 60), tr.arrivee);
-    if (finDeMarche > debut && finDeMarche <= fin) tranches.push({ rang, heures, fin: finDeMarche });
-  }
-  return tranches;
-}
 
 /** Les tranches à pied (`TrajetDuTour.mode`) non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id`
  *  au tour de `s` qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
@@ -1287,7 +1276,7 @@ function arriverALaMinute(get: Get, set: Set): void {
 /** La fin du trajet de la compagnie `id`, sa dernière Étape finie : sous la règle `voyage-etapes` (`EtatDEtape`), la Phase
  *  d'arrivée de ses voyageurs (`travelArrivalCare`,
  *  `declareArrivalDiseases`) ; puis la compagnie à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette minute, son
- *  trajet retiré (`entrerAuLieu`). EDOC 09 l.19, l.21 ; MyEdO/game#6083, MyEdO/game#7127 */
+ *  trajet retiré et sa route gardée (`avecLaRouteFinie`, `entrerAuLieu`). EDOC 09 l.19, l.21 ; LDB 10 l.864 ; MyEdO/game#6083, MyEdO/game#7127 */
 function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   const trajet = garanti(get().tourDeCampagne!.trajets[id], id, 'trajet qui arrive');
   if (trajet.diseasesAtStart) {
@@ -1296,6 +1285,7 @@ function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
     if (care.length) get().ecrireAuJournal(care);
   }
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
+  set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);
 }
 

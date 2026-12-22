@@ -44,6 +44,8 @@ import {
   type RaisonDuRefus,
 } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { milieuxAuSite } from './milieuxDeLaCarte';
 import { gibierAuxSites, sitesAUneJournee } from './recolte';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -59,7 +61,7 @@ import { dayIndex } from '../engine/clock';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { SourceDuFait } from '../engine/journal';
 import { deferredUpkeepSteps } from './restFlow';
-import { testDeFaim } from './upkeep';
+import { nourrisDuJour, testDeFaim } from './upkeep';
 import { effectiveSkillCharKey } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
@@ -262,6 +264,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   // 2026-07-11 : « chacun a son propre jet », pas de séquence « jet 1/5 »). Primitive #328 (`BatchParticipant`,
   // flux `cascadeEnBande`). Postes SANS Test → pas d'affichage à conséquence immédiate.
   const batchParts: BatchParticipant[] = [];
+  const milieux = plan ? milieuxAuSite(get().worldMap, { route: plan.routeId }, cat) : [];
   for (const [hero, posting] of postes) {
     const def = activityById(posting.activityId, cat);
     if (!def) continue;
@@ -291,6 +294,8 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
       const pMod = weatherTestMods(weather, char, cat).reduce((s, l) => s + l.value, 0); // CANAL UNIQUE (#341)
       const mods = [...spec.mods, ...(stageActivityMods(weather, wMod, pMod, cat) ?? [])];
       const difficulty = spec.difficulty;
+      // LDB 10 l.19
+      const bonusSlOnSuccess = drDeReussiteDuTest(get(), hero, spec.test, { id: def.id, gibier: posting.gibier, milieux });
       batchParts.push({
         id: hero.id,
         label: testSkillLabel(spec.test, cat),
@@ -302,6 +307,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
         // Les mods de MÉTÉO (`wMod`/`pMod`) s'ajoutent à la CIBLE, ils ne sont pas dans la valeur. Poste
         // qu'il ne peut pas tenter (`spec.refus`) : la ligne naît `ECHEC_SANS_JET` (LDB 09 l.30 ; #2588 Q1).
         ...rollStep({ actor: hero, test: spec.test, valeur: spec.value, difficulty, surLaCible: mods, refus: spec.refus }, cat),
+        ...(bonusSlOnSuccess ? { bonusSlOnSuccess } : {}),
         ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
       });
     }
@@ -612,7 +618,8 @@ export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet,
 }
 
 /** Les Tests de Faim de la fin de l'Étape en cours des `voyageurs` dont les vivres ont gâté : un par héros en route que le
- *  fourrage de l'Étape n'a pas ravitaillé et dont le sac est vide. Lustria 83 l.119 */
+ *  fourrage de l'Étape n'a pas ravitaillé, que le Talent d'un des siens ne nourrit pas (`nourrisDuJour`) et dont le sac est
+ *  vide. Lustria 83 l.119 */
 export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
   const s = get();
   const { catalogue: cat } = s;
@@ -620,7 +627,12 @@ export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): 
   const enRoute = voyageursEnRoute(s, voyageurs);
   if (!trajet?.vivresGates) return [];
   const stage = garanti(trajet.stage, 'vivresGates', 'Étape en cours');
-  const dus = enRoute.filter((h) => !stage.ravitailles[h.id] && !joursDeVivres(h, cat)).map((h) => testDeFaim(h, dayIndex(s.gameTime), cat));
+  const jour = dayIndex(s.gameTime);
+  // LDB 51 l.195 ; #340
+  const jourDeLEffort = voyageurs === 'groupe' && (s.travelPlan?.mode === 'pied' || s.travelPlan?.mode === 'monture') ? s.travelDayHours.day : jour;
+  const demunis = enRoute.filter((h) => !stage.ravitailles[h.id] && !joursDeVivres(h, cat));
+  const nourris = nourrisDuJour(s, voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie, enRoute, jourDeLEffort, demunis);
+  const dus = demunis.filter((h) => !nourris.has(h.id)).map((h) => testDeFaim(h, jour, cat));
   return nightBands(deferredUpkeepSteps(s, dus, stage.index * enRoute.length, cat), get);
 }
 

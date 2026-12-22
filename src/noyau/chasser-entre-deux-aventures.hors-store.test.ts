@@ -25,6 +25,7 @@ import { carteEcrite } from './worldMap';
 import { refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
 
 const source = { book: 'deft-steps-light-fingers', page: 130 };
 const MONTAGNE = idDeFixtureSousCatalogue('milieu', 'montagne-de-fixture', undefined, catalogueDeTest({}));
@@ -36,6 +37,7 @@ const ARC = 'arc-de-fixture';
 const CERF = 'cerf-de-fixture';
 const LAPIN = 'lapin-de-fixture';
 const CHAMOIS = 'chamois-de-fixture';
+const PECHEUR = 'pecheur-de-fixture';
 const ENJEU = [{ genre: 'reussite', titre: 'Réussite', effet: 'Une prise de fixture.' }];
 const objet = (id: string, extra: object = {}) => ({
   type: 'trappings', id, label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source, ...extra,
@@ -58,6 +60,10 @@ function catalogue(coeur: Coeur) {
       objet(LAPIN, { gibier: { jours: 1, difficulty: 'intermediaire' }, milieux: [PRAIRIE] }),
       objet(CHAMOIS, { gibier: { jours: 5, difficulty: 'complexe' }, milieux: [MONTAGNE] }),
     ],
+    'talents.json': [{
+      type: 'talents', id: PECHEUR, label: 'Pêcheur', source, max: 5, specs: [],
+      test: { raw: 'Le petit gibier', matches: [{ skill: { id: 'survie-en-exterieur' }, when: { kind: 'testDActivite', activite: { id: CHASSE_DE_VOYAGE }, gibier: null, milieux: [CONIFERES, MONTAGNE] } }] },
+    }],
     'activities.json': [
       {
         type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
@@ -85,10 +91,11 @@ const carte = (kmh: number) => carteEcrite({
 
 const H = 'chasseur';
 /** Le banc d'un interlude ouvert au `depart`, ou sans carte, et son chasseur, avec ou sans arc. */
-function interlude({ arc = true, coeur = '4e' as Coeur, depart = 'hameau' as string | null } = {}): Banc {
+function interlude({ arc = true, coeur = '4e' as Coeur, depart = 'hameau' as string | null, niveau = 0 } = {}): Banc {
   const cat = catalogue(coeur);
   const h = combattantDeTest({
     id: H, label: 'Chasseur', kind: 'heros', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 20 }],
+    talents: niveau ? [{ talentId: PECHEUR, times: niveau }] : [],
     items: arc ? [garanti(itemFromTrappingById(ARC, idsDeTest, undefined, undefined, cat), ARC, 'arc de fixture')] : [],
   });
   const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], screen: 'interlude' } });
@@ -103,6 +110,7 @@ function chasse(options?: Parameters<typeof interlude>[0]): Banc {
   return banc;
 }
 const etape = (banc: Banc) => { const p = banc.getState().pendingCascade; return p?.participants[p.cursor]; };
+const drDe = (banc: Banc) => garanti(banc.getState().pendingTest?.sl, 'pendingTest', 'DR du Test lancé');
 /** Les options du choix de gibier ouvert, `[]` sans lui. */
 const options = (banc: Banc) => (etape(banc)?.kind === 'chasse' ? etape(banc)?.options ?? [] : []);
 const offertes = (banc: Banc) => options(banc).map((o) => o.key);
@@ -135,6 +143,17 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     const banc = chasse();
     tenter(banc, CERF, true, 0);
     expect(sac(banc)).toEqual({ [CERF]: 1 });
+  });
+
+  it('le Talent dont la ligne « Tests » nomme le petit gibier y ajoute son niveau en DR, pas à la bête visée (LDB 10 l.19, l.915)', () => {
+    const drs = (cle: string, niveau: number, depart: string | null = 'hameau') => {
+      const banc = chasse({ niveau, depart });
+      choisir(banc, cle);
+      lesDesA(1, 10, () => banc.actions.jetLancer('test'));
+      return drDe(banc);
+    };
+    expect([drs('petitGibier', 2) - drs('petitGibier', 0), drs(LAPIN, 2) - drs(LAPIN, 0)]).toEqual([2, 0]);
+    expect(drs('petitGibier', 2, null) - drs('petitGibier', 0, null), 'sans site connu').toBe(0);
   });
 
   it('chaque choix dit les Tests qui restent ; « Rentrer » après un Test clôt la chasse et garde la prise', () => {
