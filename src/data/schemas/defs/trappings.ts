@@ -35,7 +35,15 @@ import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
 import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
-import { effetsDArmeDe, flowDeConsommableSchema, lectureDeSortSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  effetsDArmeDe,
+  flowDeConsommableSchema,
+  lectureDeSortSchema,
+  mecaniqueDe,
+  passifsDe,
+  REGIMES_DES_EFFETS_DECLENCHES,
+  triggeredEffectSchema,
+} from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
   manieAussiSchema,
