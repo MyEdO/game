@@ -10,6 +10,7 @@ import {
   estCharKey,
   montantAffiche,
   verser,
+  type Difficulty,
   type LigneDeModificateur,
   type LigneDeSource,
   type ModificateursDuTest,
@@ -526,9 +527,11 @@ export interface OptionsDuGroupe {
   tenter?: (c: Combatant) => boolean;
 }
 
-/** Une voie d'un Test au choix : le Test, et les modificateurs qu'il pose sur la cible. */
+/** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
+ *  Test), et les modificateurs qu'il pose sur la cible. CRB 040 l.5 */
 export interface VoieDuTest {
   test: SujetDuJet;
+  difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
 }
 
