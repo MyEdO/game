@@ -28,7 +28,7 @@ import { t, type MsgKey } from '../i18n';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
-import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
+import { ecrireLeTexte, lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
 import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne, type ZoneDuKit } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
 
@@ -79,13 +79,7 @@ export function prendreLesRetraitsDeSauvegardes(stockage: Stockage | null, jeu: 
 /** Écrit `save` à l'emplacement `slot` du jeu `jeu` dans `stockage` ; `true` si la relecture la confirme (quota plein →
  *  `false`). */
 export function ecrireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot, save: SaveGame): boolean {
-  if (!stockage) return false;
-  try {
-    stockage.setItem(cleDEmplacement(jeu, slot), JSON.stringify(save));
-    return stockage.getItem(cleDEmplacement(jeu, slot)) != null;
-  } catch {
-    return false;
-  }
+  return ecrireLeTexte(stockage, cleDEmplacement(jeu, slot), JSON.stringify(save));
 }
 
 /** La save de l'emplacement `slot` du jeu `jeu` dans `stockage`, au `FORMAT_SAVE` et au format du contenu du jeu, lue

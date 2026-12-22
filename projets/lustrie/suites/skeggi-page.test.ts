@@ -39,6 +39,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       x.partie.fermer();
 
       demarrer(page, stockage);
+      clic('[data-id="jouer"]');
       clic('[data-panneau=lieux]');
       [...page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')].find((e) => e.textContent?.includes('Eriksson'))!.querySelector('button')!.click();
       clic('[data-jouer-ici]');

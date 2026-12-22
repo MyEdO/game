@@ -1,8 +1,9 @@
 /* La page d'un jeu de campagne (`pageDeCampagne.ts`) : l'écran de la carte du monde plein page, le contenu de ses
    panneaux (la chronique des tours, les rencontres jouées) et, par-dessus, l'écran de combat qui revoit une rencontre jouée. */
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit); color: var(--ivoire); }
-.page-de-campagne .attente-de-campagne { width: min(390px, 90vw); margin: 20vh auto 0; }
-.attente-de-campagne > .fond { display: grid; gap: 12px; text-align: center; }
+.annonce-de-campagne > .fond { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
+.annonce-de-campagne .glose { font-size: 17px; }
+.annonce-de-campagne .gestes { justify-content: center; }
 .ecran-de-la-carte .avertissement-de-la-carte .glose { background: var(--chene-nuit); padding: 4px 8px; }
 .ecran-de-la-carte .gauche-de-la-carte { flex-direction: column; gap: 6px; pointer-events: none; }
 .ecran-de-la-carte .gauche-de-la-carte > * { pointer-events: auto; }
