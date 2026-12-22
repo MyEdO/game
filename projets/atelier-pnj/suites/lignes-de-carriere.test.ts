@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+/** L'atelier devant une carrière à cinq niveaux et une carrière qui en prolonge une autre. MyEdO/game#5817 ; #7492 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { lignesJouablesDeTest, poserLesLignesJouables } from '../../../src/data/carriereDeTest.testkit';
+import { carrieresOuvertes, competencesDuPersonnage, niveauxDeLaCarriere, talentsDeCarriereNonPris, type SceneEntity } from '../atelier';
+import { choisir, cles, ecrite, page, POS, presser } from './page.testkit';
+
+const lignes = lignesJouablesDeTest('humain');
+const { etude, suite, autre, talentDe } = lignes;
+poserLesLignesJouables(lignes);
+beforeEach(() => localStorage.clear());
+
+const ESPECE = 'humains-reiklander';
+const ouverte = (id: string, avant?: Record<string, number>, ignorer = false) => carrieresOuvertes(ESPECE, ignorer, avant).some((c) => c.id === id);
+const pnj = (carrieres: Record<string, number>): SceneEntity => ({ id: 'pnj', kind: 'personnage', pos: POS, creature: { id: 'humain' }, carrieres });
+
+describe('les niveaux déclarés', () => {
+  it('se proposent tous, et eux seuls', () => {
+    expect([etude, suite, autre].map((c) => niveauxDeLaCarriere(c).map((n) => n.niveau))).toEqual([[1, 2, 3, 4, 5], [3, 4, 5], [1, 2, 3, 4]]);
+  });
+
+  it('une carrière qui en prolonge une autre ne s’ouvre qu’après elle, à son rang', () => {
+    expect([ouverte(etude), ouverte(suite), ouverte(suite, {}, true), ouverte(suite, { [etude]: 1 }), ouverte(suite, { [etude]: 2 })]).toEqual([true, false, false, false, true]);
+  });
+
+  it('les Talents non pris se rangent au rang de leur niveau', () => {
+    const deSuite = talentsDeCarriereNonPris({ ...pnj({ [etude]: 2, [suite]: 4 }), talentsDeCarriere: { [suite]: [{ id: talentDe(`${suite}-3`) }, { id: talentDe(`${suite}-4`) }] } }).filter((n) => n.carriere === suite);
+    expect(deSuite.map((n) => [n.niveau, n.libelle])).toEqual([[3, 'Rang 3'], [4, 'Rang 4']]);
+  });
+
+  it('les Compétences prolongées restent de carrière', () => {
+    const deCarriere = competencesDuPersonnage(pnj({ [etude]: 2, [suite]: 3 }))!.filter((c) => c.deCarriere).map((c) => c.id);
+    expect(deCarriere).toEqual(expect.arrayContaining(lignes.livre['skills.json'].map((s) => s.id)));
+  });
+});
+
+describe('la page', () => {
+  /** La page d'un PNJ de carrière à `etude` au Niveau 2. */
+  const depart = () => {
+    const racine = page();
+    choisir(racine, 'profil', 'humain');
+    presser(racine, 'mode', 'carriere');
+    choisir(racine, 'carriere', etude);
+    choisir(racine, 'niveau', '2');
+    return racine;
+  };
+
+  it('pose la carrière suivante à son premier niveau', () => {
+    const racine = depart();
+    presser(racine, 'ajouterCarriere');
+    choisir(racine, 'carriere', suite, { rang: 1 });
+    expect(ecrite(racine).carrieres).toEqual({ [etude]: 2, [suite]: 3 });
+    expect(cles(racine, 'carriere')).not.toContain(suite);
+  });
+
+  it('le PNJ au hasard à sa carrière figée garde le parcours qu’elle prolonge, à un niveau qu’elle déclare', () => {
+    const racine = depart();
+    presser(racine, 'ajouterCarriere');
+    choisir(racine, 'carriere', suite, { rang: 1 });
+    presser(racine, 'cadenas', 'carriere');
+    presser(racine, 'auHasard');
+    const { [etude]: rang, [suite]: niveau, ...reste } = ecrite(racine).carrieres!;
+    expect([rang, reste]).toEqual([2, {}]);
+    expect([3, 4]).toContain(niveau);
+  });
+});

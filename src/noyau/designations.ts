@@ -181,6 +181,8 @@ export type IdDApparence = string;
 export type IdDeTalent = string;
 /** Une Carrière du catalogue (`careers.json`). */
 export type IdDeCarriere = string;
+/** Un Niveau de Carrière du catalogue (`careerLevels.json`), alternatif compris. #7492 */
+export type IdDeNiveau = string;
 /** Un plan de carrière du catalogue (`plans-de-carriere.json`). MyEdO/game#5849 */
 export type IdDePlanDeCarriere = string;
 /** Un emplacement de carrière d'un héros du groupe (`creneauxDuHeros`, `partyFlow.ts`), par sa clé. */
@@ -281,7 +283,7 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
 const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
-const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'plansDeCarriere' | 'skills' |
+const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
   'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'vehicles' | 'gods'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
@@ -503,6 +505,7 @@ export const DESIGNATIONS = {
   },
   IdDeTalent: { mot: 'id de Talent', ...designationDeCollection('talents') },
   IdDeCarriere: { mot: 'id de Carrière', ...designationDeCollection('careers') },
+  IdDeNiveau: { mot: 'id de Niveau de Carrière', ...designationDeCollection('careerLevels') },
   IdDePlanDeCarriere: { mot: 'id de plan de carrière', ...designationDeCollection('plansDeCarriere') },
   IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(herosHorsScene(s).flatMap((h) => creneauxDuHeros(h, catalogueDu(s)))), nom: (_s) => sansNom },
   IdDeCompetenceOuDeTalent: {

@@ -142,6 +142,11 @@ describe('une carrière qui en prolonge une autre', () => {
     expect(niveauAcheve(heros(suite, 4, 19, 20, undefined, { careerSlotChoices }), suite, 4, CAT), 'le rang 4 : 5 par rang').toBe(false);
   });
 
+  it('remonte à son premier niveau, au coût du passage, qui est tombé dessous', () => {
+    expect(changer(heros(suite, 2, 0, 0, undefined, { careerHistory: { [etude]: 2, [suite]: 3 } }), suite, 3)).toEqual({ ok: true, cost: 100 });
+    expect(changer(heros(etude, 0, 0, 0), etude, 1)).toEqual({ ok: true, cost: 100 });
+  });
+
   it('gagne par la Compétence de gain de son premier niveau, et ne descend pas dessous', () => {
     expect(competenceDeGain({ career: suite }, CAT)?.options[0].optionId).toBe('ligne-p');
     expect(changer(heros(suite, 3, 50, 50), suite, 2)).toMatchObject({ ok: false, reason: { motif: 'unknownLevel' } });
@@ -160,6 +165,15 @@ describe('un niveau alternatif', () => {
     designer(humain, 'h');
     expect(changer(humain, etude, 2, variante)).toMatchObject({ ok: false, reason: { motif: 'niveauFerme' } });
     expect(changer(nain(2), etude, 3, variante)).toMatchObject({ ok: false, reason: { motif: 'unknownLevel' } });
+  });
+
+  it('laisse à son niveau l’offrande faite, qu’un autre niveau efface', () => {
+    const offrandes = [[2, variante], [3, undefined]] as const;
+    expect(offrandes.map(([rang, alternatif]) => {
+      const h = Object.assign(nain(2), { offrandeAuNiveau: true as const });
+      expect(changer(h, etude, rang, alternatif).ok).toBe(true);
+      return h.offrandeAuNiveau;
+    })).toEqual([true, undefined]);
   });
 
   it('se prend au même rang, niveau courant achevé, au coût du passage ; on y revient ; l’entrée tenue se refuse', () => {

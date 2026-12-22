@@ -53,7 +53,8 @@ const verifierLesNiveaux = raffinementDeCatalogue((lire) => {
       if (doublons.length)
         refuser(`la carrière « ${carriere} » ouvre deux fois [${doublons.join(', ')}] — chaque caractéristique du Schéma de Progression porte une seule marque.`);
     }
-    for (const [rang, { id, alternatifA = [], characteristics }] of v.entries())
+    for (const [rang, { id, alternatifA = [], characteristics }] of v.entries()) {
+      const parCarriereRemplacee = new Map<string, string>();
       for (const remplace of alternatifA) {
         const cible = parId.get(remplace);
         if (cible?.alternatifA)
@@ -62,7 +63,13 @@ const verifierLesNiveaux = raffinementDeCatalogue((lire) => {
           refuser(`« ${id} » remplace « ${remplace} », premier niveau de sa carrière — un alternatif remplace un niveau suivant.`, [rang, 'alternatifA']);
         else if (cible?.characteristics && characteristics && characteristics.length !== cible.characteristics.length)
           refuser(`« ${id} » ouvre ${characteristics.length} caractéristique(s) — le niveau remplacé « ${remplace} » en ouvre ${cible.characteristics.length}.`, [rang, 'characteristics']);
+        if (!cible?.career) continue;
+        const premier = parCarriereRemplacee.get(cible.career.id);
+        if (premier)
+          refuser(`« ${id} » remplace « ${premier} » et « ${remplace} », deux niveaux de la carrière « ${cible.career.id} » — un alternatif en remplace un seul par carrière.`, [rang, 'alternatifA']);
+        parCarriereRemplacee.set(cible.career.id, remplace);
       }
+    }
   };
 });
 

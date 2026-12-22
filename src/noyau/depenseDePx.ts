@@ -146,11 +146,11 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
   };
 }
 
-/** Refus de changer de Carrière : combat, cible fermée (`validateCareerChange`), puis PX — la raison que
- *  rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
+/** Refus de changer de Carrière vers l'entrée visée (`contexteDeChangement`) : combat, cible fermée (`validateCareerChange`),
+ *  puis PX — la raison que rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
 export function refusDeChangerDeCarriere(
-  s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean,
+  s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string,
 ): RaisonDuRefus | null {
-  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s)));
+  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s), alternatif));
   return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : { motif: 'careerRefused', qui: nomDe(hero), raison: v.reason });
 }

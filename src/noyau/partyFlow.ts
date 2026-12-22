@@ -116,7 +116,7 @@ import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corru
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
-import { niveauxDeCompetence } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, niveauxDeCompetence } from '../data/schemas/catalogue/porteurs';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
@@ -539,7 +539,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
       return { heros: apres, cout, acquis: faitDAcquis(apres, { quoi: 'main' }, false) };
     }
     case 'acheterLeSort': return resoudreAchatDuSort(heros, geste.args[1], opts, catalogueDu(s));
-    case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2]);
+    case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2], geste.args[3]);
   }
 }
 
@@ -1161,25 +1161,25 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
   if (refus) refuserGeste(get, set, refus);
 }
 
-/** Change la carrière de `heroId` ; dans l'interlude, l'Activité qui porte le changement (`activiteDuChangement`) est
+/** Change la carrière de `heroId`, à l'entrée `alternatif` du niveau s'il est donné, à celle d'origine sinon ; dans l'interlude, l'Activité qui porte le changement (`activiteDuChangement`) est
  *  dépensée. CRB 048 l.45, l.72 */
-export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number): void {
+export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string): void {
   const etat = get();
   const h = etat.party.find((x) => x.id === heroId);
   const activite = h && etat.interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel, etat.catalogue) : undefined;
-  if (jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel] }) && activite) depenserDesActivites(get, set, heroId, activite);
+  if (jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }) && activite) depenserDesActivites(get, set, heroId, activite);
 }
 
-/** Le changement de `heros` vers le niveau `newLevel` de `newCareer` avec ses PX et les refus de l'état `s` : le héros
+/** Le changement de `heros` vers le niveau `newLevel` de `newCareer`, à l'entrée `alternatif` ou d'origine, avec ses PX et les refus de l'état `s` : le héros
  *  changé, son coût et son message, ou le refus. LDB 07 l.137, l.144-148 */
-function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number): ResolutionDAchat {
+function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newCareer: string, newLevel: number, alternatif?: string): ResolutionDAchat {
   const clone: Combatant = structuredClone(heros);
   const cat = catalogueDu(s);
   const completed = niveauAcheve(clone, clone.career ?? '', clone.careerLevel ?? 1, cat);
-  const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed);
+  const refus = refusDuChangementDeCarriere(s, clone, newCareer, newLevel, completed, alternatif);
   if (refus) return { refus };
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
-  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat), cat);
+  const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat, alternatif), cat, alternatif);
   if (!r.ok) return { refus: { motif: 'careerRefused', qui: nomDe(clone), raison: r.reason } };
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
   return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), acquis: faitDAcquis(clone, { quoi: 'carriere', carriere, niveau: newLevel }, false) };
@@ -1369,9 +1369,10 @@ export function poserLOffrande(get: Get, set: Set, heros: readonly Combatant[]):
 function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void {
   const hero = membreParId(get(), heroId);
   if (!hero) return;
+  const cat = get().catalogue;
   for (const [carriere, atteint] of Object.entries(carrieresAtteintes(hero))) {
-    const risque = entreeDe('careers', carriere, get().catalogue)?.mutationALEntreeDeNiveau;
-    if (risque) for (let niveau = 1; niveau <= atteint; niveau++) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, carriere, niveau, risque);
+    const risque = entreeDe('careers', carriere, cat)?.mutationALEntreeDeNiveau;
+    if (risque) for (const { level } of levelsForCareer(carriere, cat)) if (level <= atteint) ouvrirLaMutationDEntreeDeNiveau(get, set, hero, carriere, level, risque);
   }
 }
 
@@ -1839,7 +1840,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
     fixerLaDestinee: (heroId, texteAttendu, accord) => fixerLaDestinee(get, set, heroId, texteAttendu, accord),
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
-    changerDeCarriere: (heroId, newCareer, newLevel) => changerDeCarriere(get, set, heroId, newCareer, newLevel),
+    changerDeCarriere: (heroId, newCareer, newLevel, alternatif) => changerDeCarriere(get, set, heroId, newCareer, newLevel, alternatif),
     fixerLeGroupe: (p) => {
       get().marquerLesIdsPortes(p);
       const s = get();

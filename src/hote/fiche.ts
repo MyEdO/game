@@ -307,7 +307,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
       ...(vue.mainSecondaire ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang }), vue.mainSecondaire, cat)] : []),
     ],
     parts: [
-      ...(autres.length ? [choix('autresNiveaux', t('ecran.progression.autresNiveaux'), autres.map((o) => auChoix(String(o.level), o.label, { ...o, cout: o.cost })), 'liste')] : []),
+      ...(autres.length ? [choix('autresNiveaux', t('ecran.progression.autresNiveaux'), autres.map((o) => auChoix(o.id, o.label, { ...o, cout: o.cost })), 'liste')] : []),
       ...classes.map((c) => choix(`classe/${c.id}`, t('ecran.progression.changer', { classe: c.label }), c.offres.map((o) => auChoix(o.id, o.label, o)), 'liste')),
     ],
   });

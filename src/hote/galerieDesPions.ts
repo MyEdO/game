@@ -5,7 +5,7 @@
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
-import { arena, catalogueDu, ficheDEntite, type Catalogue, type SceneEntity } from '../noyau';
+import { arena, catalogueDu, ficheDEntite, premierNiveau, type Catalogue, type SceneEntity } from '../noyau';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
@@ -61,11 +61,13 @@ function races(cat: Catalogue): SectionDeLaGalerie {
 
 /** Même modèle de carrière pour la galerie et les figurants anonymes des décors. */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
-  const libelle = entreeDe('careers', id, cat)?.label ?? id;
-  return pion(id, libelle, { creature: { id: 'humain' }, carrieres: { [id]: 1 } }, cat);
+  const carriere = entreeDe('careers', id, cat);
+  const premier = premierNiveau(id, cat)?.level ?? 1;
+  const carrieres = { ...(carriere?.prolonge ? { [carriere.prolonge.id]: premier - 1 } : {}), [id]: premier };
+  return pion(id, carriere?.label ?? id, { creature: { id: 'humain' }, carrieres }, cat);
 }
 
-/** Chaque carrière, au Niveau 1, sur la créature `humain`, groupée par classe. */
+/** Chaque carrière, à son premier Niveau, sur la créature `humain`, groupée par classe. */
 function carrieres(cat: Catalogue): SectionDeLaGalerie {
   const groupes = grouper(collectionDuCatalogue('careers', cat), (c) => c.class.id).map(([classe, liste]) => ({
     titre: entreeDe('classes', classe, cat)?.label ?? classe,

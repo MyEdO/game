@@ -463,11 +463,11 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières offertes au choix du brouillon (`careersForSpecies`) : celles ouvertes à son espèce, toutes celles
- *  qu'ouvre leur règle sans le filtre de race ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
+ *  qu'ouvre leur règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
 export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
-  return careersForSpecies(sp, d.ignoreRestrictions, cat);
+  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge);
 }
 
 /** Bascule Riverains ↔ Côtiers (MDG 09 l.9 : « avant de lancer les dés ») — VERROUILLÉE dès qu'un

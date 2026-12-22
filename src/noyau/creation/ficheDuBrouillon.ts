@@ -7,25 +7,28 @@ import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '..
 import { buildAdvancementView } from '../monde/advancement';
 import { divinitesDeLaCarriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
 import { simulerAchatsDeProgression } from '../partyFlow';
+import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { unitesDeLObjet } from '../../engine/items';
 import { baseWithTalents } from '../../engine/talentsPossedes';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import { CHAR_KEYS, type Combatant, type ItemInstance } from '../../engine/types';
+import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualityInstance } from '../../data/schemas/catalogue/objets';
+import { premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { ficheDeHerosSchema, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 
-/** `c` pris au Niveau 1 de la carrière `carriere`, hors partie : le coût du changement (`changeCostFor`) crédité puis
+/** `c` pris au premier Niveau de la carrière `carriere`, hors partie : le coût du changement (`changeCostFor`) crédité puis
  *  dépensé par le geste `changerDeCarriere` (`simulerAchatsDeProgression`). Lève sur son refus. LDB 07 l.144 ;
  *  CRB 048 l.72 */
 function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Combatant {
   const etat = { ...HORS_COMBAT, catalogue: cat };
   const cout = buildAdvancementView(etat, c).changeCostFor(carriere);
-  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, 1] }]);
+  const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: 'changerDeCarriere', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, 'premier niveau de la carrière').level] }]);
   if (r.refus !== null) throw new Error(`Fiche du brouillon : ${carriere} refusée (${JSON.stringify(r.refus)})`);
   return r.heros;
 }
@@ -84,8 +87,9 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
 
 /** La fiche de héros du brouillon `d` (`ficheDeHerosSchema`), au parcours `carrieres` (absent : la carrière du brouillon
  *  au Niveau 1) : le héros qu'il bâtit (`buildHero`), porté au Niveau de sa carrière (`porterAuNiveau`, sous `selection`),
- *  puis chaque carrière suivante prise à son Niveau 1 (`changerDeCarriere`) et portée à son Niveau. Lève sur un parcours
- *  qui ne commence pas par la carrière du brouillon, ou que la progression refuse. */
+ *  puis chaque carrière suivante prise à son premier Niveau (`changerDeCarriere`) et portée à son Niveau ; le Niveau dont une
+ *  carrière suivante exige l'achèvement (`prolongementManquant`) est achevé avant d'en changer. Lève sur un parcours
+ *  qui ne commence pas par la carrière du brouillon, ou que la progression refuse. #7492 */
 export function ficheDeHerosDuBrouillon(
   d: CreatorDraft,
   carrieres: ParcoursDeCarriere['carrieres'] = { [d.careerId]: 1 },
@@ -96,7 +100,10 @@ export function ficheDeHerosDuBrouillon(
   if (etapes[0]?.[0] !== d.careerId) throw new Error(`Fiche du brouillon : le parcours commence par ${etapes[0]?.[0]}, pas par la carrière du brouillon ${d.careerId}`);
   const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
   let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
-  for (const [rang, [carriere, niveau]] of etapes.entries()) c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat, selection);
+  for (const [rang, [carriere, niveau]] of etapes.entries()) {
+    c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat, selection);
+    if (etapes.slice(rang + 1).some(([suivante]) => prolongementManquant(c, suivante, cat)?.carriere.id === carriere)) c = porterAuNiveau(c, niveau, idNeuf, cat, selection, true);
+  }
   const sp = draftSpecies(d, cat);
   const pose = d.variante && sp ? poseDeLaVariante(sp, d.variante, cat) : undefined;
   const talentDeTaille = pose && talentDeLaTaille(pose, cat);

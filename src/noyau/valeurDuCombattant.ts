@@ -8,6 +8,7 @@ import type { Combatant } from '../engine/types';
 import { CHAR_KEYS } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { garanti } from '../lib/garanti';
 import { estUnHeros } from '../engine/relations';
 import { indiceDuTrait, traitsDevantLEquipement } from '../engine/creatureEquip';
@@ -82,7 +83,7 @@ function pxDesCarrieres(c: Combatant, cat: Catalogue): number {
   const etapes = Object.entries(carrieresAtteintes(c));
   const classe = (id: string) => entreeDe('careers', id, cat)?.class.id;
   return etapes.reduce((px, [id, niveau], i) =>
-    px + (niveau - 1) * modeleDe(c).passage.cout + (i === 0 ? 0 : coutDuChangement(c, true, classe(id) === classe(etapes[i - 1][0]))), 0);
+    px + (niveau - (premierNiveau(id, cat)?.level ?? 1)) * modeleDe(c).passage.cout + (i === 0 ? 0 : coutDuChangement(c, true, classe(id) === classe(etapes[i - 1][0]))), 0);
 }
 
 /** La valeur des Traits de `c` devant son équipement (`traitsDevantLEquipement`) : pour chacun, la `valeur` de son entrée,

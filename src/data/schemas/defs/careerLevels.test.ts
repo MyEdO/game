@@ -130,6 +130,7 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
     ['un alternatif à gain', avec(variante, { skills: [gain], gain }), `« ${variante} » est un niveau alternatif et porte \`gain\``],
     ['un alternatif d’un premier niveau', avec(variante, { alternatifA: [`${suite}-3`] }), `« ${variante} » remplace « ${suite}-3 », premier niveau de sa carrière`],
     ['un alternatif d’un alternatif', [...niveaux, alternatifDeTest('second-de-test', [variante])], `« second-de-test » remplace « ${variante} », lui-même alternatif`],
+    ['un alternatif de deux niveaux d’une même carrière', avec(variante, { alternatifA: [`${etude}-2`, `${autre}-2`, `${etude}-3`] }), `« ${variante} » remplace « ${etude}-2 » et « ${etude}-3 », deux niveaux de la carrière « ${etude} »`],
     ['un alternatif à deux marques', avec(variante, { characteristics: ['force', 'agilite'] }), `« ${variante} » ouvre 2 caractéristique(s) — le niveau remplacé « ${etude}-2 » en ouvre 1`],
     ['un alternatif d’un niveau inconnu', avec(variante, { alternatifA: ['niveau-inconnu'] }), '« niveau-inconnu » est absent du catalogue des niveaux de carrière'],
   ])('%s est refusé, nommé', (_cas, entrees, message) => {

@@ -253,9 +253,11 @@ export {
   designationsDeCarriere,
   parcoursDe,
   parcoursRetouche,
+  refusDuParcours,
   talentsDuParcours,
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
+export { texteDeLaFaute } from '../engine/fauteDeDonnee';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
@@ -844,6 +846,7 @@ export {
   apercuDuHeros,
   ID_D_APERCU,
   buildHero,
+  carrieresOffertes,
   especesOffertes,
   newDraft,
   rangeesDuTirageDEspece,
@@ -961,7 +964,7 @@ export { catalogueDu } from '../engine/catalogueDu';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
-export { alternatifsDe, levelsForCareer, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+export { alternatifsDe, levelsForCareer, ligneDuHeros, niveauxDeCompetence, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';

@@ -43,6 +43,36 @@ export function lignesDeTest() {
   return { etude, suite, autre, variante, livre };
 }
 
+/** Les lignes de `lignesDeTest` jouables : chaque niveau a son Talent (`talentDe`), le niveau 1 de `etude` et de `autre` les
+ *  mêmes huit Compétences, le premier niveau de `suite` 5 Augmentations de Caractéristique pour seuil ; `suite` ouverte à `race`. */
+export function lignesJouablesDeTest(race: Id<'race'>) {
+  const { livre, ...ids } = lignesDeTest();
+  const competences = Array.from({ length: 8 }, (_, i) => idDeFixture('skill', `competence-de-ligne-${i + 1}`));
+  const talentDe = (niveau: string) => idDeFixture('talent', `talent-de-${niveau}`);
+  const niveaux = livre['careerLevels.json'];
+  return {
+    ...ids, talentDe,
+    livre: {
+      'careers.json': livre['careers.json'].map((c) => ({ ...c, races: [race] })),
+      'careerLevels.json': niveaux.map((n) => ({
+        ...n, talents: [{ id: talentDe(n.id) }],
+        ...(n.level === 1 ? { skills: competences.map((id) => ({ id })), gain: { id: competences[0] } } : {}),
+        ...(n.id === `${ids.suite}-3` ? { augmentationsDeCaracteristique: 5 } : {}),
+      })),
+      'skills.json': competences.map((id) => ({ id, type: 'skills' as const, label: id, characteristic: 'intelligence' as const, acces: 'base' as const, specs: [], source: SOURCE })),
+      'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents' as const, label: talentDe(n.id), max: 1, test: null, specs: [], source: SOURCE })),
+    } satisfies LivreDeTest,
+  };
+}
+
+/** Pose `livre` de `lignesJouablesDeTest` au seam du registre, pour chaque test du fichier. */
+export function poserLesLignesJouables({ livre }: ReturnType<typeof lignesJouablesDeTest>): void {
+  poserLeDataset('skills', (l) => [...l, ...livre['skills.json']]);
+  poserLeDataset('talents', (l) => [...l, ...livre['talents.json']]);
+  poserLeDataset('careers', (l) => [...l, ...livre['careers.json']]);
+  poserLeDataset('careerLevels', (l) => [...l, ...livre['careerLevels.json']]);
+}
+
 /** Pose pour chaque test du fichier la carrière de fixture `nom`, un niveau par Statut de `statuts` (par défaut, un seul
  *  niveau, Bronze 1), sa Compétence, de gain, et son Talent ; rend l'id de la carrière et celui du Talent. */
 export function poserLaCarriereDeTest(nom: string, statuts: readonly Status[] = [{ tier: 'bronze', standing: 1 }]): { carriere: string; talent: string } {

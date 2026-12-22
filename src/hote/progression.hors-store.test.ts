@@ -183,7 +183,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
     try {
       const v = volet(o.partie.etat(), 'carriere');
       const niveaux = v.page!.elements.find((e): e is Choix => e.type === 'liste' && e.id === 'autresNiveaux');
-      expect(niveaux?.valeurs.map((b) => b.id)).toEqual(saut ? ['1', '4'] : ['1']);
+      expect(niveaux?.valeurs.map((b) => b.id)).toEqual(saut ? ['sorcier-1', 'sorcier-4'] : ['sorcier-1']);
       expect(boutonDe(v.elements, 'niveau')?.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, 'sorcier', 3] });
     } finally { o.partie.fermer(); }
   });

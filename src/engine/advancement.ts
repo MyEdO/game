@@ -252,7 +252,7 @@ function tientLEmplacement(slot: CareerSlot, designations: Record<string, string
 export type ContexteDeCompletion = Parameters<typeof isCareerLevelComplete>[2];
 
 /** Le contexte de la carrière `career` au rang `level` : la ligne du héros, son entrée courante à ce rang, ses emplacements. */
-export interface ContexteDeCarriere extends ContexteDeCompletion {
+interface ContexteDeCarriere extends ContexteDeCompletion {
   career: string;
   level: number;
   levels: readonly NiveauDeCarriere[];
@@ -275,10 +275,10 @@ export function contexteDeCarriere(hero: Combatant, careerId: string, rang: numb
 }
 
 /** Le niveau `rang` de la carrière `careerId`, courante ou non, est-il achevé par `hero`, selon le critère de son modèle
- *  (`PassageDeNiveau`) ? LDB 07 l.124 ; CRB 048 l.45 */
+ *  (`PassageDeNiveau`) ? Un rang sous le premier niveau n'a rien à achever. LDB 07 l.124 ; LDB 23 l.141 ; CRB 048 l.45 */
 export function niveauAcheve(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   const ctx = contexteDeCarriere(hero, careerId, rang, cat);
-  if (!ctx.niveau) return false;
+  if (!ctx.niveau) return ctx.levels.length > 0 && rang < ctx.levels[0].level;
   const passage = modeleDe(hero).passage;
   switch (passage.type) {
     case 'completion': return isCareerLevelComplete(hero, rang, ctx, cat);
@@ -401,9 +401,9 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
   const history = carrieresAtteintes(hero);
   const niveau = niveauVise(newCareer, newLevel, alternatif, cat);
   if (niveau) inscrireLeNiveauPris(hero, niveau, !niveauNeuf(hero, newCareer, newLevel), cat);
+  if (newCareer !== hero.career || newLevel !== hero.careerLevel) delete hero.offrandeAuNiveau;
   hero.careerHistory = { ...history, [newCareer]: Math.max(history[newCareer] ?? 0, newLevel) };
   hero.career = newCareer;
   hero.careerLevel = newLevel;
-  delete hero.offrandeAuNiveau;
   return { ok: true, cost: v.cost };
 }
