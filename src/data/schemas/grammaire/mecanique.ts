@@ -705,7 +705,9 @@ export type PartDeLEntreprise = z.output<typeof montantDeLEntrepriseSchema>['deL
 /** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`), à montant en sous de cuivre. */
 export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<PrixDuChoix['montant'], { brass: unknown }> };
 
-const nomDOpManann = { op: z.literal('manann') };
+const nomDOpJauge = { op: z.literal('jauge') };
+/** Le facteur d'une op `jauge`, l'un de ceux de sa jauge : le formulaire les offre au point (`noeudDuChampAuPoint`). */
+export const facteurDeLaJaugeSchema = ref(z.string().min(1));
 const nomDOpCargaison = { op: z.literal('cargaison') };
 const nomDOpEquipage = { op: z.literal('equipage') };
 const nomDOpPerilDeMer = { op: z.literal('perilDeMer') };
@@ -1381,15 +1383,21 @@ const DECLARATIONS_D_OPS = {
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
-  /** MDG 15 l.97-124 */
-  manann: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpManann, delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
-    nommerChamps(z.strictObject({ ...nomDOpManann, facteur: ref('manannFactor') }), { op: { label: "opération"  }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
+  /** `jauge` — MDG 15 l.97-124 */
+  jauge: z.union([
+    nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }),
+    nommerChamps(affinerAvecCatalogues(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), facteur: facteurDeLaJaugeSchema }), (lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return (o, ctx) => {
+        const jauge = entreeDe('jauges', o.jauge.id, cat());
+        if (jauge && !jauge.facteurs.some((f) => f.id === o.facteur.id)) ctx.addIssue({ code: 'custom', path: ['facteur', 'id'], message: `« ${o.facteur.id} » n’est pas un facteur de la jauge « ${jauge.label} ».` });
+      };
+    }), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
   ], {
     error: (iss) => {
       const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown };
       return (v.delta === undefined) === (v.facteur === undefined)
-        ? 'Humeur EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur du tableau) — exactement un des deux.'
+        ? 'Jauge EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur de la jauge) — exactement un des deux.'
         : messageDeFormes(iss);
     },
   }),
@@ -3615,7 +3623,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   intoxicate: 'Ivresse (échec de Résistance à l’alcool, ou Ivre d’emblée)',
   narrative: 'Effet narratif (texte libre)',
   shipMorale: 'Moral de l’équipage du navire',
-  manann: 'Humeur de Manann',
+  jauge: 'Jauge du navire',
   shipCritical: 'Coup critique au navire',
   navireMod: 'Modificateur du navire (M, Manœuvre)',
   meteoImposee: 'Météo imposée au navire',

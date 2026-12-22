@@ -405,6 +405,12 @@
         },
         {
           "files": [
+            "jauges.json"
+          ],
+          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
+        },
+        {
+          "files": [
             "croissances.json"
           ],
           "desc": "Croissances d'un lieu (`paliers` : la Taille ou la Richesse que prend le lieu dont le prérequis est vrai ; `partoutSous` : la règle optionnelle sous laquelle elle vaut pour toute agglomération) ; désignées par `ref('croissance')` depuis les lieux de la carte et la Condition `croissance`"

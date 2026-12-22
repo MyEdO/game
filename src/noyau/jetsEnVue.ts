@@ -455,7 +455,7 @@ export interface DetailDuRetrait {
  * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
  */
 export interface DetailDeJauge {
-  /** Le score du navire : `moral`, `manann` ou `salissures`. */
+  /** Le score du navire : une jauge du catalogue, id et libellé, ou `moral`, ou `salissures`. */
   jauge: FaitDeJauge['jauge'];
   /** La jauge après le fait. */
   total: number;

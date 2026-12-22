@@ -1317,12 +1317,15 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'amelioration': return t('journal.amelioration', {
       name, amelioration: f.amelioration.nom, n: f.valeur > 1 ? ` ×${f.valeur}` : '', src: source ? ` (${source})` : '',
     });
-    case 'jauge': return t(`journal.jauge.${f.jauge}`, {
-      name, delta: avecSigne(f.valeur), total: f.total,
-      facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',
-      bande: f.bande ? t('journal.jauge.bande', { bande: f.bande.nom }) : '',
-      src: source ? ` (${source})` : '',
-    });
+    case 'jauge': {
+      const valeurs = {
+        name, delta: avecSigne(f.valeur), total: f.total,
+        facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',
+        bande: f.bande ? t('journal.jauge.bande', { bande: f.bande.nom }) : '',
+        src: source ? ` (${source})` : '',
+      };
+      return typeof f.jauge === 'string' ? t(`journal.jauge.${f.jauge}`, valeurs) : t('journal.jauge', { ...valeurs, jauge: f.jauge.nom });
+    }
     case 'equipage': return t(`journal.equipage.${f.raison}`, {
       name, n: Math.abs(f.valeur), delta: avecSigne(f.valeur), effectif: f.effectif, nominal: f.nominal,
       role: f.role ? t('journal.equipage.role', { role: f.role.nom }) : '',
