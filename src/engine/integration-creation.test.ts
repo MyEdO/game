@@ -56,7 +56,7 @@ describe('création ↔ règles 2.5 (registre combatFeatures, LDB 10)', () => {
       careerTalent: { id: 'coup-puissant' },
     }, cat);
     expect(h.talents.some((t) => refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat) === 'Coup puissant')).toBe(true);
-    expect(featuresOf(h).some(({ def }) => def.meleeDamageBonus)).toBe(true); // câblé, pas juste affiché
+    expect(featuresOf(h).some(({ def }) => def.degatsEnPlus?.some((d) => d.canal === 'melee'))).toBe(true); // câblé, pas juste affiché
   });
 });
 

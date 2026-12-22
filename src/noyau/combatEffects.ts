@@ -63,7 +63,8 @@ import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
-import { degatsDeChute } from '../engine/movement';
+import { degatsDeChute, fallFromTest } from '../engine/movement';
+import { chuteToujoursDeliberee } from '../engine/combatFeatures/dispatch';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { acteurOuPnjDeScene, ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import {
@@ -203,7 +204,7 @@ import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMo
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import type { Pt } from './monde/path';
 import { placerLeCouple, spawnEnemy } from './monde/spawn';
 import { refuserGeste } from './refusVisible';
@@ -250,6 +251,7 @@ import {
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
+  buildBand,
   candidatsDuTest,
   choiceStep,
   rollStep,
@@ -281,6 +283,7 @@ import {
   apresLeReport,
   coqueParId,
   ecrireActeur,
+  estDebout,
   inBattleId,
   meneurDeboutDuMonde,
   meneurDuMonde,
@@ -303,6 +306,7 @@ import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
 import { composerLeJet, ouiOuNon, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { flowStakeRef } from '../data';
 import { actionsAuthorees, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
 import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantagePool';
@@ -1095,20 +1099,43 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
   };
 }
 
-/** Joue la chute de `cible` sur `metres` par l'op `fall`, foyer unique de la règle, `de` : le dé de Dégâts tombé. */
+/** Joue la chute de `cible` sur `metres`, son Test joué ou sans objet, par l'op `fall`, foyer unique de la règle, `de` : le dé de Dégâts tombé. */
 function jouerLaChute(get: Get, set: SetFn, cible: Combatant, metres: number, de?: number): EntreeDuJournal[] {
   const { forgerUnId, gameTime, catalogue } = get();
   return applyOps(cible, [{ op: 'fall', hauteur: { metres } }], {
-    idNeuf: forgerUnId, rng: battleRng(), auteurId: null, now: gameTime, catalogue, ...crochetsDeBlessure(get, set),
+    idNeuf: forgerUnId, rng: battleRng(), auteurId: null, now: gameTime, catalogue, ...crochetsDeBlessure(get, set), onChute: undefined,
     ...(de === undefined ? {} : { des: new Map([[cleDeDe(0, 'degats'), de]]) }),
   });
 }
 
-/**
- * La chute d'une hauteur CONNUE — effondrement d'une passerelle, chute de selle, Effet d'auteur. Le dé de Dégâts de la
- * règle (`degatsDeChute`) s'OUVRE à la porte, comme celui d'un Critique ; une règle sans dé se joue aussitôt.
- */
+/** Le genre d'étape du Test d'une chute subie qui compte comme délibérée. CRB 021 l.109 */
+const CHUTE_RATTRAPEE = 'chuteRattrapee';
+
+/** Ouvre le Test de chute volontaire (fiche `chute`) de `cible`, debout, dont toute chute compte comme délibérée, sans
+ *  coût d'Action : son applier joue la chute réduite (`fallFromTest`). `false` : la chute se subit entière.
+ *  CRB 021 l.109 ; CRB 032 l.43 */
+export function rattraperLaChute(get: Get, set: SetFn, cible: Combatant, metres: number): boolean {
+  const { catalogue: cat } = get();
+  if (metres <= 0 || !estDebout(cible) || !chuteToujoursDeliberee(cible, cat)) return false;
+  const test = testDeRegle('chute', 'tenter', cat);
+  pushStep(set, (index) => buildBand(get, {
+    id: `${CHUTE_RATTRAPEE}-${cible.id}-${index}`, kind: CHUTE_RATTRAPEE, label: dataLabel(test.label), difficulty: test.difficulty,
+    porteurs: [{ actor: cible, ligne: { test } }],
+    stake: flowStakeRef('chute-test', { values: { metres } }),
+    meta: { differeLaSuite: true, chuteMetres: metres },
+  }), revealPurpose('sequence', false));
+  return true;
+}
+
+/** La chute subie d'une hauteur CONNUE (effondrement d'une passerelle, chute de selle, Effet d'auteur) : rattrapée par
+ *  qui la fait compter comme délibérée (`rattraperLaChute`), sinon entière. CRB 021 l.109 */
 export function ouvrirChute(get: Get, set: SetFn, cible: Combatant, metres: number): void {
+  if (!rattraperLaChute(get, set, cible, metres)) ouvrirLesDegatsDeChute(get, set, cible, metres);
+}
+
+/** Les Dégâts d'une chute de `metres`, son Test joué ou sans objet. Le dé de Dégâts de la règle (`degatsDeChute`) s'OUVRE
+ *  à la porte, comme celui d'un Critique ; une règle sans dé se joue aussitôt. */
+export function ouvrirLesDegatsDeChute(get: Get, set: SetFn, cible: Combatant, metres: number): void {
   const { de } = degatsDeChute(get().catalogue);
   if (!de) {
     const lignes = jouerLaChute(get, set, cible, metres);
@@ -3775,7 +3802,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDeTrait', 'chuteDe', CHUTE_RATTRAPEE, 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3961,6 +3988,17 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, activite
         ? flowDeLActivite({ ...activite, flow }, undefined, undefined, { periode: periodeDuFlow(get(), porteur.heroId, activite.id) })
         : flow, activite?.label, undefined, porteur));
+      return { applique: [] };
+    },
+    [CHUTE_RATTRAPEE]: (get, set, step) => {
+      const metres = step.meta?.chuteMetres;
+      const rangee = step.participants?.[0];
+      if (typeof metres !== 'number' || !rangee || !estJete(rangee.result)) return;
+      const cible = porteurParId(get(), rangee.id);
+      if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      const { effectiveMetres } = fallFromTest(rangee.result, metres, get().catalogue);
+      if (effectiveMetres <= 0) return { applique: [entreeDeSansObjet(nomDe(cible), { motif: 'chuteSansDegat' })] };
+      ouvrirLesDegatsDeChute(get, set, cible, effectiveMetres);
       return { applique: [] };
     },
     chuteDe: (get, set, step, hero) => {

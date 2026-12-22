@@ -34,7 +34,8 @@ import { makeRNG } from '../engine/dice';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { GameOp, OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { EMPTY_FLOW, walkFlow } from '../engine/flowCore';
+import { EMPTY_FLOW, walkFlow, type Condition } from '../engine/flowCore';
+import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
@@ -149,18 +150,41 @@ function sousLeFlowDe(n: Noeud, op: GameOp['op']): boolean {
   return false;
 }
 
+/** Les étages traversés en descendant le `chemin` du nœud dans son entrée : chaque objet, et la clé prise pour en sortir. */
+function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
+  let o: unknown = n.entree;
+  for (const [, nom, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+    const cle = nom ?? rang;
+    yield { o, cle };
+    o = (o as Record<string, unknown>)[cle];
+  }
+}
+
 /** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
  *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
 function noeudDeLaPrise(n: Noeud): Noeud {
-  let o: unknown = n.entree;
-  for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+  for (const { o, cle } of descenteVers(n)) {
     if (cle === 'consumable') {
       const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
       return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
     }
-    o = (o as Record<string, unknown>)[cle ?? rang];
   }
   return n;
+}
+
+/** Ce qu'exigent du sujet les `si` au-dessus du nœud, lu en descendant son `chemin` dans son entrée : la Compétence d'une
+ *  préparation, l'effet encore actif d'un objet déjà pris. */
+function exigencesDuNoeud(n: Noeud): { skills: Combatant['skills']; activeEffects: ActiveEffect[] } {
+  const conditions: Condition[] = [];
+  for (const { o, cle } of descenteVers(n)) {
+    const si = o as { kind?: unknown; condition: Condition };
+    if (cle === 'alors' && si.kind === 'si') conditions.push(si.condition);
+  }
+  return {
+    skills: conditions.flatMap((c) => (c.kind === 'skill' ? [{ id: c.id, ...(c.spec ? { spec: c.spec } : {}), characteristic: 'dexterite' as const, advances: 1 }] : [])),
+    activeEffects: conditions.flatMap((c) => (c.kind === 'has' && c.what === 'objet'
+      ? [{ label: c.ref.id, bonus: 0, duration: { scale: 'clock' as const, until: get().gameTime + 60 }, source: { kind: 'objet' as const, id: c.ref.id } }] : [])),
+  };
 }
 
 /** Ce que la porte a joué : `jouee` = la gate de la donnée était ouverte (sinon no-op légitime) ;
@@ -176,18 +200,23 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  `maladie` : le sujet contracte la maladie qui porte le nœud (`rendreMalade`).
  *
  *  Le SUJET reçoit ce que le nœud PRÉSUPPOSE, lu dans sa donnée : les Groupes que ses `onlyGroups`
- *  exigent (Test ou op) et les États que ses ops `removeCondition` retirent. */
+ *  exigent (Test ou op), les États que ses ops `removeCondition`, ou celles du produit bu, retirent, et ce que demandent les `si` qui le portent
+ *  (`exigencesDuNoeud`). */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
   const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: drFixe(-10), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
-  const aRetirer = ops.flatMap((o) => (o.op === 'removeCondition' ? [o.id] : []));
+  const duProduit = porteDe(n) === 'consommable' ? opsDesBranches((n.entree as { consumable?: Flow }).consumable) : [];
+  const aRetirer = [...ops, ...duProduit].flatMap((o) => (o.op === 'removeCondition' && o.id ? [o.id.id] : []));
+  const { skills, activeEffects } = exigencesDuNoeud(n);
   set({ party: get().party.map((c) => (c.id === 'h3' ? {
     ...c,
     ...(groupes.length ? { groups: [...new Set([...(c.groups ?? []), ...groupes])] } : {}),
     conditions: [...c.conditions, ...aRetirer.map((id) => ({ id, value: 1 }))],
+    skills: [...c.skills, ...skills],
+    activeEffects: [...(c.activeEffects ?? []), ...activeEffects],
   } : c)) as never });
   if (porteDe(n) === 'maladie') {
     set({ party: get().party.map((c) => (c.id === 'h3' ? rendreMalade(c, n) : c)) as never });
@@ -255,6 +284,8 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       return { jouee: true, poses };
     }
     case 'consommable': {
+      // Le Test de soin d'un remède se jette par le soigneur, jamais par le sujet : hors de la classe (`remede.hors-store.test.ts`).
+      if (testDeSoinDe(n.node as Parameters<typeof testDeSoinDe>[0])) return { jouee: false, poses };
       const it = itemFromTrappingById(n.entryId, idsDeTest);
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';

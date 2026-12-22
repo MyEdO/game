@@ -4435,7 +4435,8 @@
               "skill": {
                 "id": "athletisme"
               },
-              "difficulty": "intermediaire"
+              "difficulty": "intermediaire",
+              "contexte": "chute"
             }
           }
         ],

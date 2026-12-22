@@ -12,6 +12,7 @@ import {
   verser,
   type Difficulty,
   type LigneDeModificateur,
+  type ContexteDeTest,
   type LigneDeSource,
   type ModificateursDuTest,
 } from './types';
@@ -40,7 +41,8 @@ import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSk
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
-import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
+import type { MenaceId } from './menace';
+import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
@@ -527,6 +529,12 @@ export interface OptionsDuGroupe {
   /** Qui peut mener ou jeter seul le Test au lieu de qui possède sa Compétence (`possesses`), la mise hors d'action
    *  restant exclue ; les aidants n'en dépendent pas (`aidantsEligibles`). LDB 46 l.156 ; LDB 85 l.205-207 */
   tenter?: (c: Combatant) => boolean;
+  /** Ce qui décide les sources d'Avantage de chaque membre, que sa chance compte : le contexte du Test et ses Conditions
+   *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */
+  contexte?: ContexteDeTest;
+  menace?: MenaceId;
+  whenHolds?: (cond: Condition) => boolean;
+  sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le

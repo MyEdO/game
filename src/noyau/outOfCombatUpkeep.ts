@@ -44,6 +44,7 @@ import { libererLesPnjsHeberges } from './cascade';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
 import { TIME_COST } from '../engine/timeCost';
+import { instantDuRound } from './sortieDeLEtat';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
@@ -117,9 +118,6 @@ function faitPasserUnRound(c: Combatant, fin: number, cat: Catalogue): boolean {
 function escaladeHorsCombat(c: Combatant): boolean {
   return !!c.traumas?.some((t) => escaladeEnCours(t, 'horsCombat'));
 }
-
-/** La minute où se joue le premier des `rounds` Rounds qui restent jusqu'à `fin`. */
-const instantDuRound = ({ rounds, fin }: Pick<RepriseEntretienDesRounds, 'rounds' | 'fin'>): number => fin - (rounds - 1) * TIME_COST.combatRound;
 
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });

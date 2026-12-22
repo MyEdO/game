@@ -236,6 +236,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
       ? t('journal.geste.joue.cible', { name, entite: libelleDeLEntite(g.entite), cible: g.cible.nom })
       : t('journal.geste.joue', { name, entite: libelleDeLEntite(g.entite) });
     case 'utiliser': return t('journal.geste.utiliser', { name, objet: g.objet.nom });
+    case 'administrer': return g.traitement
+      ? t('journal.geste.administrer.traitement', { name, objet: g.objet.nom, a: g.a.nom, n: g.traitement.n, sur: g.traitement.sur })
+      : t('journal.geste.administrer', { name, objet: g.objet.nom, a: g.a.nom });
     case 'degainer': return g.armes.length
       ? t('journal.geste.degainer', { name, armes: listeEt(g.armes.map((a) => a.nom)) })
       : t('journal.geste.degainer.mainsNues', { name });
@@ -832,6 +835,8 @@ function teteDuCoup(e: EntreeDuCoup): string {
     case 'sansDefense': return t('touche.sansDefense', { attaquant: i.attaquant, cible: i.cible });
     // CRB 021 l.195
     case 'desarmement': return t('cf.desarmement', { name: i.attaquant, foe: i.cible });
+    // CRB 021 l.191
+    case 'coupBas': return t('cf.coupBas', { name: i.attaquant, foe: i.cible });
   }
 }
 

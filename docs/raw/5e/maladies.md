@@ -26,7 +26,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 
 Soigner un poison, c'est l'identifier puis administrer son antidote. L'identification est un Test de Heal Difficult (-1 SL) ou de Trade (Poisoner) Average (+2 SL). La nature de l'antidote est laissée ouverte **[au MJ]**.
 
-**Arbitrage révisable.** L'antidote est le solvant à bézoard (`ZI 13 l.548`), le seul que les livres décrivent : une dose du poison versée dedans en fait l'antidote de ce poison. Le Test d'identification se joue à sa prise, sur la voie retenue parmi les deux, chacune à sa Difficulté ; son échec gâche l'antidote.
+**Arbitrage révisable.** L'antidote est le solvant à bézoard (`ZI 13 l.548`), le seul que les livres décrivent : une dose du poison versée dedans en fait l'antidote de ce poison. Le Test d'identification se joue quand un soigneur l'administre, à autrui ou à lui-même, sur la voie retenue parmi les deux, chacune à sa Difficulté ; son échec gâche l'antidote.
 
 **Portée.** L'antidote lève tout ce que ce poison a posé : les États, au premier rang desquels *Poisoned* (`CRB 040 l.7`), les Symptômes et les modificateurs. Le *Fatigued* dû au poison reste : il « requires a night's sleep » (`CRB 042 l.95`). Les États d'un autre poison ou d'une autre cause restent.
 

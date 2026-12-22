@@ -312,9 +312,9 @@ function poserEtatSansBascule(
 ): FaitDAvantage | null {
   etatExige(id, cat);
   if (entreeDe('etats', id, cat) && !entreeOfferteDe('etats', id, cat)) return null;
-  const premiers = pionsDuPremierGain(c, id, value, pose, cat);
-  if (premiers <= 0) return null;
-  const pions = premiers + pionsDeLaSurcharge(c, id, pose, cat);
+  const gagnes = pionsDuGain(c, id, value, pose, cat);
+  if (gagnes <= 0) return null;
+  const pions = gagnes + pionsDeLaSurcharge(c, id, pose, cat);
   const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
   const aLaPose = regleDElanJoue('etat', cat);
   const perteALaPose = elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat) : null; // LDB 16 l.7
@@ -329,11 +329,13 @@ function poserEtatSansBascule(
   return perteALaPose ?? perteAuGain;
 }
 
-/** Les `value` pions de l'État `id` que gagne `c`, un de moins au premier gain de la rencontre d'un État que l'une de ses
- *  capacités réduit (`premierGainReduit`), compté dans `premiersGainsDeRencontre`. CRB 021 l.624 */
-function pionsDuPremierGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
-  if (value <= 0 || pose.derivedFrom || c.premiersGainsDeRencontre?.includes(id)) return value;
-  if (!featuresOf(c, cat).some(({ def }) => def.premierGainReduit?.some((r) => r === id))) return value;
+/** Les `value` pions de l'État `id` que gagne `c`, un de moins quand l'une de ses capacités réduit ce gain (`gainReduit`) :
+ *  à chaque gain, ou au premier de la rencontre, compté dans `premiersGainsDeRencontre`. CRB 021 l.332, l.624 */
+function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
+  if (value <= 0 || pose.derivedFrom) return value;
+  const reduits = featuresOf(c, cat).flatMap(({ def }) => (def.gainReduit?.etats.some((r) => r === id) ? [def.gainReduit] : []));
+  if (reduits.some((g) => !g.premier)) return value - 1;
+  if (!reduits.length || c.premiersGainsDeRencontre?.includes(id)) return value;
   c.premiersGainsDeRencontre = [...(c.premiersGainsDeRencontre ?? []), id];
   return value - 1;
 }
