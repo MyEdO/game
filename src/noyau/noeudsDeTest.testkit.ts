@@ -96,7 +96,7 @@ export function noeudsDeTest(): Noeud[] {
         if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
-        const o = typeof brut.kind === 'string' && Object.hasOwn(KINDS_DE_FLOW, brut.kind) && tiragesDuFlow(brut).definitions.size
+        const o = typeof brut.kind === 'string' && brut.kind in KINDS_DE_FLOW && tiragesDuFlow(brut).definitions.size
           ? lierLesTirages(brut as unknown as Flow, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {
