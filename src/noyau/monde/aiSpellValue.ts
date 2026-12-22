@@ -43,7 +43,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 const AVG_DR = 1;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
-const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR };
+const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR, drDOption: MED_DR };
 /** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
  *  l'ordre des évaluations, ni des dés de la partie. */
 const GRAINE_DU_CLONE = 1;
@@ -119,13 +119,13 @@ const bodyPA = (target: Combatant, cat: Catalogue): number => Math.max(0, armour
 /** Blessures réellement RÉCUPÉRABLES par un soin (PB manquants, ≥0). */
 const missingWounds = (c: Combatant): number => Math.max(0, c.wounds.max - c.wounds.current);
 
-/** Composante de Projectile magique (flag `missile`, hors `GameOp`) : `Dégâts + BFM + DR moyen`, mitigée
+/** Composante de Projectile magique (flag `missile`, hors `GameOp`) : `Dégâts + BFM + DR moyen + option`, mitigée
  *  BE/PA selon `ignoreBE/ignorePA` (LDB 46 l.99-101), plancher 0. 0 si non-missile (ou pas de cible). */
 function missileComponent(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue): number {
   const md = missileDamage(spell);
   if (!md) return 0;
   const bfm = finite(bonus(effectiveChar(caster, 'force-mentale', cat)), 0);
-  let dmg = md.damage + bfm + AVG_DR;
+  let dmg = md.damage + bfm + AVG_DR + slBonus(DRS_MEDIANS, spell.damagePerSL);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + (md.ignorePA ? 0 : bodyPA(target, cat));
   return Math.max(0, dmg);
 }
@@ -197,10 +197,11 @@ function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): numb
 
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe (RNG semé à neuf,
  *  `GRAINE_DU_CLONE`). Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
- *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre. */
-export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
+ *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre ; `drs` : les DR que
+ *  lisent ses échelles. */
+export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx = {}): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE), source, catalogue: cat });
+  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE), source, catalogue: cat, ...drs });
   return clone;
 }
 
@@ -208,7 +209,7 @@ export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: Ef
  *  Δ(meilleure EV d'attaque AVEC l'op − SANS)`. Un buff qui n'améliore pas le combat → ≈0 → non lancé. */
 function marginalBuff(subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): number {
   const before = bestAttackEV(subject, ctx.refEnemy, cat);
-  const after = bestAttackEV(cloneSousLesOps(subject, [op], undefined, cat), ctx.refEnemy, cat);
+  const after = bestAttackEV(cloneSousLesOps(subject, [op], undefined, cat, DRS_MEDIANS), ctx.refEnemy, cat);
   return ctx.horizon * Math.max(0, after - before);
 }
 
@@ -234,7 +235,7 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
 export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
-  if (opSansObjet(subject, op, { catalogue: cat })) return 0;
+  if (opSansObjet(subject, op, { ...DRS_MEDIANS, catalogue: cat })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':

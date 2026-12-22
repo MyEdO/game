@@ -93,7 +93,7 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, undefined, undefined, VDM);
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
-    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7, 5, VDM));
+    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
   });
 
   it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
