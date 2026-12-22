@@ -12,7 +12,14 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type { IdDeCapDePoussee, IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
-import { blessuresContreDREnAttente, capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, estCapDePoussee, sortARegler } from './reglagesDIncantation';
+import {
+  blessuresContreDREnAttente,
+  capsDePousseeEnAttente,
+  choixDeCiblesEnAttente,
+  choixDeCiblesRetenu,
+  estCapDePoussee,
+  sortARegler,
+} from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
