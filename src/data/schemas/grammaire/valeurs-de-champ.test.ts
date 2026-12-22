@@ -429,6 +429,8 @@ const NOMMES = [
   // #6164. Régime de la variante et offre du réglage associé dans le livre de la partie.
   'coeur|aa',
   'supplement|crb',
+  // `tableTirableSchema` (`grammaire/generateur.ts`, MyEdO/game#7489) : ce que tire une étape de générateur.
+  'table|especesAleatoires',
   // `refDEtatSchema` (`grammaire/mecanique.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.
   'petrifie',
   // `signalDuPortSchema` (#4357) : le signal d'un port, phare ou clocher (MDG 13 l.333-351).

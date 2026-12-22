@@ -242,6 +242,12 @@
         },
         {
           "files": [
+            "generateurs.json"
+          ],
+          "desc": "Générateurs composés (`etapes` : des tables tirées dans l'ordre, chacune pouvant lire une étape antérieure ; `sortie` : un PNJ ou une affaire) ; désignés par `ref('generateur')` depuis le tirage qu'un PNJ de scène garde"
+        },
+        {
+          "files": [
             "tables.json"
           ],
           "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos ; tables de rencontre de voyage (`nature: 'rencontre'` : EDOC 08, Péripéties du LDB 51, CRB 076, Lustria 83)"

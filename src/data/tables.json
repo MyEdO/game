@@ -1212,6 +1212,96 @@
     }
   },
   {
+    "id": "niveau-de-pnj",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Niveau d’un PNJ tiré",
+    "maison": "EDO 11 l.17-21 laisse à l’auteur le Niveau de carrière d’un PNJ. Valeur d’adaptation arbitrée pour l’atelier des PNJ (MyEdO/game#5817) : sur 1d6, 1, 1, 2, 2, 3, 4.",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 144,
+      "note": "EDO 11 l.17-21"
+    },
+    "die": {
+      "n": 1,
+      "sides": 6
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-pnj"
+      }
+    },
+    "entries": [
+      {
+        "id": "pnj-niveau-1",
+        "min": 1,
+        "max": 2,
+        "label": "Niveau 1",
+        "ops": []
+      },
+      {
+        "id": "pnj-niveau-2",
+        "min": 3,
+        "max": 4,
+        "label": "Niveau 2",
+        "ops": []
+      },
+      {
+        "id": "pnj-niveau-3",
+        "min": 5,
+        "max": 5,
+        "label": "Niveau 3",
+        "ops": []
+      },
+      {
+        "id": "pnj-niveau-4",
+        "min": 6,
+        "max": 6,
+        "label": "Niveau 4",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "sexe-de-pnj",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Sexe d’un PNJ tiré",
+    "maison": "Aucun livre ne tire le sexe d’un PNJ. Valeur d’adaptation (MyEdO/game#7489) : une chance sur deux.",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 144,
+      "note": "EDO 11 l.17-21"
+    },
+    "die": {
+      "n": 1,
+      "sides": 2
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "flux",
+        "kind": "tirage-de-pnj"
+      }
+    },
+    "entries": [
+      {
+        "id": "pnj-sexe-masculin",
+        "min": 1,
+        "max": 1,
+        "label": "Masculin",
+        "ops": []
+      },
+      {
+        "id": "pnj-sexe-feminin",
+        "min": 2,
+        "max": 2,
+        "label": "Féminin",
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "vdm-incantateur-hasardeux-domaine",
     "type": "tables",
     "kind": "tiree",

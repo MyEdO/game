@@ -26,6 +26,7 @@ import type {
   Terrain,
 } from '../../data/schemas/defs-scenes/scene';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
+import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
   ambianceSchema, architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
@@ -133,6 +134,8 @@ export interface SceneEntity {
   talentsDeCarriere?: ParcoursDeCarriere['talentsDeCarriere'];
   competencesDeCarriere?: ParcoursDeCarriere['competencesDeCarriere'];
   dotationsDeCarriere?: ParcoursDeCarriere['dotationsDeCarriere'];
+  /** PERSONNAGE : le tirage du générateur dont il est né (`avecLePnj`, `noyau/generateur.ts`). MyEdO/game#7489 */
+  tirage?: TirageDuGenerateur;
   /** Source de lumière (brouillard de guerre) : rayon d'éclairage en MÈTRES, la même unité qu'au
    *  catalogue (`PropData.light`, #1507) — c'est `rayonEnCases` (`noyau/monde/vision.ts`) qui le ramène aux
    *  cases de la scène. Override de l'instance ; sinon le rayon vient du TYPE de prop

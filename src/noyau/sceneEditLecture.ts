@@ -32,6 +32,7 @@ import {
   dialogueSchema,
   encounterDefSchema,
   CLES_DU_CORPS,
+  PROFILS_D_AUTEUR,
   HORS_DE_LA_FICHE_DE_HEROS,
   optionalDeSceneSchema,
   sceneEffectZoneSchema,
@@ -705,10 +706,6 @@ const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.ma
  *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`) et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; ses objets hors catalogue ; sa contrepartie d'amateur
  *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son apparence, son animation. */
 const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['appearance'], ['anim']];
-
-/** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
- *  et sa fiche de héros. */
-const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId', 'heros'];
 
 /** Ce qu'exclut la fiche de héros écrite d'un personnage : ses corps (`CLES_DU_CORPS`), ses autres profils d'auteur
  *  (`PROFILS_D_AUTEUR`) et ce que son formulaire n'offre plus (`HORS_DU_FORMULAIRE_DU_HEROS`), refusés à côté d'elle

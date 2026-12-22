@@ -3531,6 +3531,20 @@
     }
   },
   {
+    "id": "tirage-de-pnj",
+    "type": "stakes",
+    "label": "Tirage d’un PNJ",
+    "cascade": "flux",
+    "template": "Un jet sur une table de PNJ : la rangée atteinte dit un trait du personnage tiré.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 144,
+      "note": "EDO 11 l.17-21"
+    }
+  },
+  {
     "id": "variante-de-carriere",
     "type": "stakes",
     "label": "Jet optionnel de la carrière",

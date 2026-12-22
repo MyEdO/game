@@ -1,0 +1,87 @@
+[
+  {
+    "id": "pnj-de-l-empire",
+    "type": "generateurs",
+    "label": "PNJ de l’Empire",
+    "maison": "Composition d’adaptation (MyEdO/game#7489) : le Tableau des Races aléatoires et celui des Classes et Carrières aléatoires, écrits pour un héros, tirent ici un PNJ de carrière (EDO 11 l.17-21) ; son Niveau et son sexe se tirent sur des tables maison.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 24,
+      "note": "LDB 04 l.91-101"
+    },
+    "etapes": [
+      {
+        "id": "espece",
+        "label": "Espèce",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "races-ldb",
+            "type": "especesAleatoires"
+          }
+        }
+      },
+      {
+        "id": "carriere",
+        "label": "Carrière",
+        "tirage": {
+          "sur": "carrieres",
+          "etape": {
+            "id": "espece"
+          }
+        }
+      },
+      {
+        "id": "niveau",
+        "label": "Niveau",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "niveau-de-pnj",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "sexe",
+        "label": "Sexe",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "sexe-de-pnj",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "pnj",
+      "espece": {
+        "id": "espece"
+      },
+      "carriere": {
+        "id": "carriere"
+      },
+      "niveau": {
+        "etape": {
+          "id": "niveau"
+        },
+        "parRangee": {
+          "pnj-niveau-1": 1,
+          "pnj-niveau-2": 2,
+          "pnj-niveau-3": 3,
+          "pnj-niveau-4": 4
+        }
+      },
+      "sexe": {
+        "etape": {
+          "id": "sexe"
+        },
+        "parRangee": {
+          "pnj-sexe-masculin": "M",
+          "pnj-sexe-feminin": "F"
+        }
+      }
+    }
+  }
+]
