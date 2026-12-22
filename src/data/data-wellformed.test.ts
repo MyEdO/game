@@ -50,21 +50,22 @@ const FORMULA_FIELDS = [
   'durationMinutes', 'durationHours', 'afterMinutes', 'afterHours', 'afterDays', 'forMinutes', 'forHours', 'forDays',
 ];
 
-/** Templates d'instance substitués au runtime par `withArg` (noyau/triggeredEffects), PAR FICHIER — un
- *  template n'est légitime que là où le paramètre existe :
- *  - `traits.json` : `$arg` (arg d'instance, « Venin (Difficile) ») ET `$indice` — un Trait porte les deux.
- *  - `qualities.json` : `$indice` SEUL. La branche QUALITÉ d'`effectSourcesOf` appelle `withArg(effects,
- *    undefined, indice)` : une qualité n'a pas d'arg, et un `$arg` y serait DROPPÉ en silence (`substOp`
- *    rend l'op inerte, le coût d'un `choix` resterait template → nœud non offert).
- *  Ailleurs = bug.
- *  PÉRIMÈTRE DÉCLARÉ : la porte est le FICHIER + le chemin `effects`, pas le champ ; un template posé sous
- *  un autre champ d'`effects` de ces deux fichiers passerait ici et serait DROPPÉ au runtime, pas détecté. */
-const TEMPLATES_PAR_FICHIER: Record<string, readonly string[]> = {
-  'traits.json': [ARG_TEMPLATE, INDICE_TEMPLATE],
-  'qualities.json': [INDICE_TEMPLATE],
+/** Templates d'instance substitués au runtime par `avecLArgument` (`engine/flowCore`), PAR FICHIER et sous le champ que
+ *  son porteur paramètre — un template n'est légitime que là où le paramètre existe :
+ *  - `traits.json` : `$arg` (arg d'instance, « Venin (Difficile) ») ET `$indice` sous `effects` — un Trait porte les deux.
+ *  - `qualities.json` : `$indice` SEUL sous `effects`. La branche QUALITÉ d'`effectSourcesOf` passe l'Indice sans arg :
+ *    un `$arg` y serait DROPPÉ en silence (l'op rendue inerte, le coût d'un `choix` resté template → nœud non offert).
+ *  - `trappings.json` : `$arg` SEUL sous `consumable` — la spécialisation de l'objet (`consommableDe`, `engine/consumables`).
+ *  Ailleurs = bug. PÉRIMÈTRE DÉCLARÉ : la porte est le FICHIER + le chemin du champ, pas le champ de l'op. */
+const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: string }> = {
+  'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: 'effects' },
+  'qualities.json': { templates: [INDICE_TEMPLATE], sous: 'effects' },
+  'trappings.json': { templates: [ARG_TEMPLATE], sous: 'consumable' },
 };
-const isTemplate = (v: unknown, file: string, path: string): boolean =>
-  typeof v === 'string' && (TEMPLATES_PAR_FICHIER[file] ?? []).includes(v) && path.includes('effects');
+const isTemplate = (v: unknown, file: string, path: string): boolean => {
+  const porte = TEMPLATES_PAR_FICHIER[file];
+  return typeof v === 'string' && !!porte && porte.templates.includes(v) && path.includes(porte.sous);
+};
 
 /** Un objet est-il une `GameOp` à valider ? `op` string ET PAS de `kind` (les Conditions `compare`/… ont
  *  un `kind` et réutilisent la clé `op` pour un opérateur — jamais une GameOp). */

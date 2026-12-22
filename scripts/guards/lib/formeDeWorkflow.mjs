@@ -139,7 +139,7 @@ export function referencesLibres(sf, nom) {
 
 /**
  * A3 — le mot-clé `export` de `export const meta` de PREMIER niveau, ou `null`.
- * @returns {import('typescript/unstable/ast').Node | null}
+ * @returns {import('typescript/ast').Node | null}
  */
 export function exportDeMeta(sf) {
   const ts = typescript()

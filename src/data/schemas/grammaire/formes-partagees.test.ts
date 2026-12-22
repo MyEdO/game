@@ -49,6 +49,7 @@ import { CRITIQUE_DOCS } from '../../criticals';
 import { auChemin } from '../../../lib/objet.mjs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDeTest, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { versDisque } from './prose';
 
 
@@ -141,9 +142,35 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
     expect(parserSousCatalogue(trappingRefSchema, { pick: 2, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('refuse une branche `{ id, choix }` ou `{ id, spec, choix }` : `of` n’admet que les formes de dotation', () => {
-    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague', choix: true }] }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(trappingRefSchema, { pick: 1, of: [{ id: 'dague', spec: 'x', choix: ['a'] }] }, catalogueDuProcessus()).success).toBe(false);
+  describe('la spécialisation au choix `{ id, choix: true }` d’une dotation (CRB 018 l.1385)', () => {
+    type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
+    const objet = (id: string, plus: { specsSource?: 'remedes' } = {}): ObjetDeTest => ({
+      id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [],
+      price: null, source: { book: 'livre-de-base', page: 1 }, ...plus,
+    });
+    const cat = catalogueDeTest({ 'trappings.json': [objet('objet-a-specs', { specsSource: 'remedes' }), objet('objet-sans-specs')] });
+    type Ecart = { code: string; path: PropertyKey[]; message: string; values?: unknown[]; errors?: Ecart[][] };
+    /** Les écarts du parse de `ref` sous le catalogue de fixture, ceux des branches d'union dépliés ; `[]` : admis. */
+    const ecarts = (ref: unknown): Ecart[] => {
+      const r = parserSousCatalogue(trappingRefSchema, ref, cat);
+      const feuilles = (liste: Ecart[]): Ecart[] => liste.flatMap((e) => (e.errors ? feuilles(e.errors.flat()) : [e]));
+      return r.success ? [] : feuilles(r.error.issues as Ecart[]);
+    };
+
+    it('admet le choix libre sur un objet qui déclare sa source de spécialisations, en dotation comme en branche', () => {
+      expect([ecarts({ id: 'objet-a-specs', choix: true }), ecarts({ pick: 1, of: [{ id: 'objet-a-specs', choix: true }, { id: 'objet-sans-specs' }] })]).toEqual([[], []]);
+    });
+
+    /** Le choix borné des compétences (`{ id, choix: [ids] }`, `avancement.ts`) n'est pas une forme de dotation : `choix`
+     *  n'y admet que `true`. */
+    it('refuse en branche le choix borné `choix: [ids]` : la dotation ne connaît que le choix libre', () => {
+      expect(ecarts({ pick: 1, of: [{ id: 'objet-a-specs', choix: ['a'] }] })).toContainEqual(expect.objectContaining({ code: 'invalid_value', path: ['choix'], values: [true] }));
+    });
+
+    it('refuse le choix à côté d’une précision, et sur un objet sans source de spécialisations', () => {
+      expect(ecarts({ pick: 1, of: [{ id: 'objet-a-specs', spec: 'x', choix: true }] })).toEqual([expect.objectContaining({ code: 'custom', path: ['of', 0, 'choix'], message: expect.stringContaining('« spec »') })]);
+      expect(ecarts({ id: 'objet-sans-specs', choix: true })).toEqual([expect.objectContaining({ code: 'custom', path: ['choix'], message: expect.stringContaining('« specsSource »') })]);
+    });
   });
 
   it('refuse la graphie `{ choice }`', () => {

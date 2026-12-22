@@ -17,7 +17,7 @@ runs:
   using: composite
   steps:
     - id: memos
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: node_modules/.cache/perimetre
         key: perimetre-${{ hashFiles('scripts/**', 'package-lock.json', 'tsconfig.json') }}

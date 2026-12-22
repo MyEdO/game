@@ -4,7 +4,7 @@ import { syntaxProgram, VIRTUAL_ROOT, libererSessions } from './tsProgram.mjs';
 
 const require = createRequire(import.meta.url);
 let compilateur;
-export const typescript = () => (compilateur ??= require('typescript/unstable/ast'));
+export const typescript = () => (compilateur ??= require('typescript/ast'));
 const KIND_DE_SCRIPT = { ts: 'TS', mts: 'TS', cts: 'TS', tsx: 'TSX', js: 'JS', mjs: 'JS', cjs: 'JS', jsx: 'JSX' };
 /** Les EXTENSIONS d'un script du dépôt, liste UNIQUE : `fichierVitest.mjs` en compose son motif, `lintStage.mjs`
  *  et `perimetre.mjs` la consomment. */
@@ -80,7 +80,7 @@ export function ast(fichier, options) {
  *  une fonction ou une classe `export default` anonyme et pour `export default <expression>` ; `''`
  *  hors de toute déclaration nommée (déstructuration comprise). Clé d'un SITE d'exemption, stable à
  *  toute édition en amont (#2200) : une table qui la lit REFUSE la clé vide, qui vaudrait clé de fichier.
- *  @param {import('typescript/unstable/ast').SourceFile} sf @param {number} ligne @returns {string} */
+ *  @param {import('typescript/ast').SourceFile} sf @param {number} ligne @returns {string} */
 export function declarationQuiPorte(sf, ligne) {
   const ts = typescript();
   const ligneDe = (pos) => sf.getLineAndCharacterOfPosition(pos).line + 1;

@@ -1,5 +1,5 @@
-import type { SourceFile } from 'typescript/unstable/ast';
-import type { Diagnostic } from 'typescript/unstable/sync';
+import type { SourceFile } from 'typescript/ast';
+import type { Diagnostic } from 'typescript/sync';
 
 /** Racine du dépôt, chemin absolu (en-tête de `modulesFeuilles.mjs`). */
 export const RACINE: string;

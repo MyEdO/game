@@ -14,8 +14,8 @@
 //   node scripts/gen-combattants-de-l-etat.mjs --check    compare sans écrire
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import * as ts from 'typescript/unstable/ast'
-import { TypeFlags } from 'typescript/unstable/sync'
+import * as ts from 'typescript/ast'
+import { TypeFlags } from 'typescript/sync'
 import { SORTIE_COMBATTANTS_DE_L_ETAT as SORTIE } from './docs/lib/cibles-registres.mjs'
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs'
 import { libererSessions, repoProgram } from './guards/lib/tsProgram.mjs'

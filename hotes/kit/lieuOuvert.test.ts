@@ -45,6 +45,7 @@ describe('lieuOuvert', () => {
     expect(fermes.querySelector('[data-jeu*="partirEnVoyage"]')).toBeNull();
     const ouverts = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
     expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-jeu*="partirEnVoyage"]')].map((b) => b.disabled)).toEqual([false, true]);
+    expect([...ouverts.querySelectorAll('[data-entite] > .rang > .qui')].map((q) => q.textContent!.includes('Le port') || q.textContent!.includes('Le moulin')), 'l’entité à son rang, dont les gestes passent sous le nom (MyEdO/game#7392)').toEqual([true, true]);
   });
 
   it('le rôle de marche de chaque membre se dit sous son nom et se déplie sur ceux qui s’offrent, les Compétences à pratiquer sous leur titre', () => {

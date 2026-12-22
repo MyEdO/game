@@ -35,8 +35,9 @@ export const PAYSAGE_DU_SOIR: readonly Paysage['paysage'][number][] = ['ciel-soi
 
 /** La décision qui tient la main hors de tout lieu : la fenêtre (`decisionDuGroupe` à sa `disposition`, sinon
  *  `fenetreEnBandeau`) à son rôle (`fenetreAuRole`) devant le paysage, l'`avis` au-dessus d'elle, et à gauche chaque
- *  héros qui a lui-même à choisir. Vide sans fenêtre ouverte. MyEdO/game#7160 */
-export function decisionEnScene(z: Zones & Pick<ZonesDeLEcran, 'groupe.heros'>, d: DessinsDeLHote, disposition: string, avis = ''): string {
+ *  héros qui a lui-même à choisir ; `surLaCarte`, la page montre déjà la carte dessous, le paysage ne se pose pas. Vide sans
+ *  fenêtre ouverte. MyEdO/game#7160, MyEdO/game#7392 */
+export function decisionEnScene(z: Zones & Pick<ZonesDeLEcran, 'groupe.heros'>, d: DessinsDeLHote, disposition: string, avis = '', surLaCarte = false): string {
   if (!z['fenetre.titre'].length) return '';
   const decideurs = z['groupe.heros'].flatMap((h) => {
     const siens = h.elements.filter((e) => !dansLaCarte(e));
@@ -44,7 +45,7 @@ export function decisionEnScene(z: Zones & Pick<ZonesDeLEcran, 'groupe.heros'>, 
   });
   const nom = z['fenetre.titre'].map((l) => l.texte).join(' · ');
   return ecran({
-    nom, classe: 'lieu', decor: d.paysage(PAYSAGE_DU_SOIR),
+    nom, classe: 'lieu', decor: surLaCarte ? '' : d.paysage(PAYSAGE_DU_SOIR),
     cadres: (decideurs.length ? cadreA(CADRES['colonne-gauche'], decideurs.join(''), { ruban: 'La compagnie', fond: 'bois', classe: 'decideurs' }) : '')
       + fenetreAuRole(avis + (decisionDuGroupe(z, d, disposition) || fenetreEnBandeau(z, d)), 'decision-en-scene'),
   });

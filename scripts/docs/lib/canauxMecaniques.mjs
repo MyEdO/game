@@ -11,7 +11,7 @@ import { analyserCorpus } from '../../guards/lib/dialecte.mjs';
  * un canal d'effet déclenché, `WeaponGroupData.combat: 'melee' | 'distance'` n'est pas un drapeau de
  * capacité. C'est le type déclaré qui tranche, pas le nom.
  */
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { readFileSync } from 'node:fs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
 
