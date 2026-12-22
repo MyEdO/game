@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectTables, qualities } from './index';
 import { applyOps, type GameOp } from '../engine/ops';
-import { capacitesMagiques, encDeLObjet } from '../engine/qualities/dispatch';
+import { capacitesDeLObjet, encDeLObjet } from '../engine/qualities/dispatch';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
@@ -40,10 +40,10 @@ describe('Atouts d’Armure magique (ADE II 04 l.358-371)', () => {
   it('légendaire en chaîne : cinq capacités au plus (l.371)', () => {
     const objet = tirer(ATOUTS, 'plastron', [100, 100, 100, 100, 100, 33, 45, 52, 59, 77, 90]);
     expect(objet.qualities.map((q) => q.id)).toEqual(['armure-en-gromril', 'armure-de-soulagement', 'armure-sans-faille', 'armure-en-ecailles-de-dragon', 'armure-du-farceur']);
-    expect(capacitesMagiques(objet, catalogueDuProcessus())).toHaveLength(5);
+    expect(capacitesDeLObjet(objet, catalogueDuProcessus())).toHaveLength(5);
   });
   it('l’armure simplement magique, qu’une autre capacité confère, ne compte pas en plus', () => {
-    expect(capacitesMagiques({ ...itemFromTrappingById('plastron', idsDeTest)!, qualities: [{ id: 'armure-magique' }, { id: 'armure-de-chance' }] }, catalogueDuProcessus()).map((q) => q.id)).toEqual(['armure-de-chance']);
+    expect(capacitesDeLObjet({ ...itemFromTrappingById('plastron', idsDeTest)!, qualities: [{ id: 'armure-magique' }, { id: 'armure-de-chance' }] }, catalogueDuProcessus()).map((q) => q.id)).toEqual(['armure-de-chance']);
   });
 });
 
@@ -66,7 +66,7 @@ describe('les pièces, l’espèce et la taille (ADE II 04 l.306-337, l.378-383)
     expect(encDeLObjet(tirer('tailles-d-armure-magique', 'plastron', [8]))).toBe(encDeLObjet(itemFromTrappingById('plastron', idsDeTest)!) + 1);
   });
   it('chaque capacité magique d’armure ou de bouclier est posée par une rangée', () => {
-    const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? o.qualites.map((q) => q.id) : [])))));
+    const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualites ?? []).map((q) => q.id) : [])))));
     expect(qualities.filter((q) => q.artefacts?.some((a) => a === 'armure' || a === 'bouclier') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
   });
 });

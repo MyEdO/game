@@ -34,10 +34,10 @@ import {
   craftCatalog,
   entrainementOptions,
   learnableTalents,
-  qualitesDArtisanat,
   type ActivityDef,
 } from '../engine/activities';
 import { describeQuality } from '../engine/qualities/describe';
+import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
@@ -46,7 +46,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe, brouillonDe, ciblesDActivite, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
+  activiteDuVerbe, brouillonDe, capacitesDeLOuvrage, ciblesDActivite, estUnArtefact, objetASpecialiser, ouvertureDe, ouvragesASpecialiser, benedictionsABatir, divinitesABatir, etablissementsAViser, viseUnEtablissement, refusDeLaComposition, refusDeLaValeur, sortesABatir, navireAConstruire, bornesDuMontant, developpeLEntreprise, niveauAFinancer, type AxeDuBrouillon, type EtablissementVise,
   type CompositionDActivite,
 } from './verdictsDInterlude';
 import {
@@ -232,19 +232,21 @@ export const activitesComposables = (
   .filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
 
 /** Ce que lit une cible de la composition pour retenir l'Activité composée `def` : elle-même (son résolveur, son Flow),
- *  et l'Artisanat en cours du héros `h`. */
-type LueDeLaComposition = (def: ActivityDef, h: Combatant, cat: Catalogue) => boolean;
+ *  l'Artisanat en cours du héros `h`, et la composition `c`. */
+type LueDeLaComposition = (def: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite) => boolean;
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand `lue` la retient. */
 const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposition, cat: Catalogue) => {
   const c = pid === undefined ? undefined : s.interlude?.perHero[pid]?.composition;
   const h = c && s.party.find((x) => x.id === pid);
   const def = c && activityById(c.activite, cat);
-  return h && c && def && lue(def, h, cat) ? { h, c, def } : null;
+  return h && c && def && lue(def, h, cat, c) ? { h, c, def } : null;
 };
 /** Une Activité du catalogue, hors de ce que l'Artisanat, l'Apprentissage et l'Entraînement composent à part. */
 const duCatalogue: LueDeLaComposition = (d) => d.resolver !== 'craftExtended' && d.resolver !== 'learnTalent' && d.resolver !== 'entrainement';
 /** L'ouvrage d'Artisanat à engager, le héros n'en ayant pas en cours. LDB 23 l.76 */
 const aEngager: LueDeLaComposition = (d, h) => d.resolver === 'craftExtended' && !h.craft;
+/** L'artefact que compose ou poursuit l'Artisanat du héros (`estUnArtefact`). ADE II 04 l.98 */
+const creeUnArtefact: LueDeLaComposition = (d, h, cat, c) => d.resolver === 'craftExtended' && !h.craft?.etape && estUnArtefact(h.craft?.atouts ?? c.atouts, cat);
 /** L'invention à planifier, le héros n'ayant pas d'Artisanat en cours. CRB 048 l.163 */
 const aPlanifier: LueDeLaComposition = (d, h) => d.resolver === 'invention' && !h.craft;
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.364 */
@@ -281,7 +283,7 @@ const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Comb
 /** LDB 23 l.132-136 */
 const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 */
-const OUVRAGE = aCout({ lue: aEngager, liste: (h, _activite, _s, _c, cat) => craftCatalog(cat, h.size), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
+const OUVRAGE = aCout({ lue: aEngager, liste: (h, _activite, _s, c, cat) => craftCatalog(cat, h.size, c.atouts, c.defauts), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
 /** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
 const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
@@ -377,17 +379,21 @@ const coutsDe = <T>(c: CibleACout<T>) => (
 };
 /** Un Atout ou un Défaut d'Artisanat, nommé. */
 const qualite = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat').label);
-/** Les qualités que vise l'ouvrage composé (`retenue`), parmi les Atouts puis les Défauts. LDB 23 l.95 */
-const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', retenue: (c: CompositionDActivite, q: string) => boolean) =>
+/** Les qualités `lire` de l'ouvrage que compose le héros. LDB 23 l.95 */
+const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: (c: CompositionDActivite, cat: Catalogue) => readonly string[]) =>
   reglage('interlude', axe, (s, pid, cat) => {
     const lu = composee(s, pid, aEngager, cat);
-    const { atouts, defauts } = qualitesDArtisanat(cat);
-    return lu ? [...atouts, ...defauts].filter((q) => retenue(lu.c, q)).map((id) => qualite(id, cat)) : [];
+    return lu ? lire(lu.c, cat).map((id) => qualite(id, cat)) : [];
   });
+/** Les qualités que peut encore viser l'ouvrage composé `c` : les Atouts, les Défauts, puis les capacités magiques
+ *  (`capacitesDeLOuvrage`). LDB 23 l.95 ; ADE II 04 l.25-36 */
+const qualitesAAjouter = (c: CompositionDActivite, cat: Catalogue): string[] => {
+  const { atouts, defauts } = qualitesDArtisanat(cat);
+  return [...[...atouts, ...defauts].filter((q) => !c.atouts.includes(q) && !c.defauts.includes(q)), ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts)];
+};
 /** Les compagnies du lieu où le groupe joue `axe`, partir avec elle ou la quitter (`gestesAupresDesCompagnies`). MyEdO/game#7024 */
 const aupresDUneCompagnie = (axe: GesteAupresDUneCompagnie['axe']) => reglage('ecranDuLieu', axe, (s) =>
   gestesAupresDesCompagnies(s).flatMap((g) => (g.axe === axe ? [ouverte(g.compagnie, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, g.refus)] : [])));
-const visee = (c: CompositionDActivite, q: string): boolean => c.atouts.includes(q) || c.defauts.includes(q);
 /** Les choix du marché de cargaison `fenetre` ouvert : chaque offre, et sur l'achat en composition (`cargaison.ts`) chaque
  *  porteur du groupe fermé par la raison du marché, l'Enc borné par le devis, la conclusion fermée par sa raison ; chaque
  *  lot des porteurs du groupe, sa vente et son bradage fermés par la raison du marché. */
@@ -599,9 +605,9 @@ export const OUVERTS_DU_CHOIX = {
     ouvrage: reglage('interlude', 'ouvrage', (s, pid, cat) => [
       ...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat), ...valeursDeLaCible('ouvrage', SPECIALISATION)(s, pid, cat),
     ],
-      (s, pid, cat) => composee(s, pid, (d, h, c) => [aEngager, aPlanifier, aSpecialiser].some((lue) => lue(d, h, c)), cat)?.c.ouvrage ?? null),
-    ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (c, q) => !visee(c, q)),
-    retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', visee),
+      (s, pid, cat) => composee(s, pid, (...lu) => [aEngager, aPlanifier, aSpecialiser].some((lue) => lue(...lu)), cat)?.c.ouvrage ?? null),
+    ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', qualitesAAjouter),
+    retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', (c) => [...c.atouts, ...c.defauts]),
     objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => { const { armes, artefacts } = ciblesDActivite(h, def, cat); return [...armes, ...artefacts]; }, valeur: (i) => i.uid, libelle: (i) => i.label }),
     sort: cibleDuCatalogue('sort', 'spellId', SORT),
     traitPsychologique: cibleDuCatalogue('traitPsychologique', 'traitPsy', {
@@ -630,12 +636,12 @@ export const OUVERTS_DU_CHOIX = {
     // Lustria 88 l.33, l.76
     montant: quantite('interlude', 'montant', (s, pid, cat) => bornesDeLaComposee(s, pid, cat) ?? null,
       (s, pid, cat) => composee(s, pid, () => true, cat)?.c.montant ?? bornesDeLaComposee(s, pid, cat)?.min ?? 0),
-    // ADE3 06 l.22, l.24 ; ADE3 08 l.7
+    // ADE3 06 l.22, l.24 ; ADE3 08 l.7 ; ADE II 04 l.98
     associe: reglage('interlude', 'associe', (s, pid, cat) => {
-      const lu = financee(s, pid, cat);
+      const lu = financee(s, pid, cat) ?? composee(s, pid, creeUnArtefact, cat);
       const etat = { ...s, catalogue: cat };
       return lu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]).map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDeLaValeur(etat, lu.h.id, lu.c, 'associe', h.id))) : [];
-    }, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu && pid !== undefined ? associeDe(lu.c, pid) : null; }),
+    }, (s, pid, cat) => { const lu = financee(s, pid, cat) ?? composee(s, pid, creeUnArtefact, cat); return lu && pid !== undefined ? associeDe(lu.c, pid) : null; }),
     apport: quantite('interlude', 'apport', bornesDeLApport, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu?.c.apports?.[associeDe(lu.c, pid)] ?? 0; }),
     creancier: reglage('interlude', 'creancier', (s, pid, cat) => {
       const lu = financee(s, pid, cat);

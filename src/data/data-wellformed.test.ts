@@ -53,18 +53,17 @@ const FORMULA_FIELDS = [
 /** Templates d'instance substitués au runtime par `avecLArgument` (`engine/flowCore`), PAR FICHIER et sous le champ que
  *  son porteur paramètre — un template n'est légitime que là où le paramètre existe :
  *  - `traits.json` : `$arg` (arg d'instance, « Venin (Difficile) ») ET `$indice` sous `effects` — un Trait porte les deux.
- *  - `qualities.json` : `$indice` SEUL sous `effects`. La branche QUALITÉ d'`effectSourcesOf` passe l'Indice sans arg :
- *    un `$arg` y serait DROPPÉ en silence (l'op rendue inerte, le coût d'un `choix` resté template → nœud non offert).
+ *  - `qualities.json` : `$arg` et `$indice` sous `effects` et `passive` (`effectSourcesOf`, `resolveQualities`).
  *  - `trappings.json` : `$arg` SEUL sous `consumable` — la spécialisation de l'objet (`consommableDe`, `engine/consumables`).
  *  Ailleurs = bug. PÉRIMÈTRE DÉCLARÉ : la porte est le FICHIER + le chemin du champ, pas le champ de l'op. */
-const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: string }> = {
-  'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: 'effects' },
-  'qualities.json': { templates: [INDICE_TEMPLATE], sous: 'effects' },
-  'trappings.json': { templates: [ARG_TEMPLATE], sous: 'consumable' },
+const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: readonly string[] }> = {
+  'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects'] },
+  'qualities.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects', 'passive'] },
+  'trappings.json': { templates: [ARG_TEMPLATE], sous: ['consumable'] },
 };
 const isTemplate = (v: unknown, file: string, path: string): boolean => {
   const porte = TEMPLATES_PAR_FICHIER[file];
-  return typeof v === 'string' && !!porte && porte.templates.includes(v) && path.includes(porte.sous);
+  return typeof v === 'string' && !!porte && porte.templates.includes(v) && porte.sous.some((champ) => path.includes(champ));
 };
 
 /** Un objet est-il une `GameOp` à valider ? `op` string ET PAS de `kind` (les Conditions `compare`/… ont
@@ -126,7 +125,7 @@ describe('Intégrité des données src/data/*.json', () => {
   it("4 — aucune string $… non substituée (sauf template $arg/$indice dans les effects de traits.json / qualities.json)", () => {
     expect(scan.badPlaceholders, `Placeholder(s) $… qui fuiraient au runtime :\n${fmt(scan.badPlaceholders)}`).toEqual([]);
   });
-  it("4bis — le périmètre de template est PAR FICHIER : `$arg` dans une qualité est un placeholder (contre-épreuve)", () => {
+  it("4bis — le périmètre de template est PAR FICHIER : `$arg` hors de ses porteurs est un placeholder (contre-épreuve)", () => {
     const probe = (file: string, gabarit: string) => {
       const s: Scan = { parseErrors: [], unknownOps: [], badFormulas: [], badPlaceholders: [] };
       walk({ effects: [{ trigger: 'onCrit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, durationRounds: gabarit }] } } }] }, file, '', s);
@@ -135,10 +134,8 @@ describe('Intégrité des données src/data/*.json', () => {
     expect(probe('traits.json', '$arg'), 'un Trait porte un `$arg` : `withArg` le substitue.').toEqual([]);
     expect(probe('traits.json', '$indice'), 'un Trait porte un `$indice`.').toEqual([]);
     expect(probe('qualities.json', '$indice'), 'une qualité porte son Indice (`AA 08 l.87`).').toEqual([]);
-    expect(
-      probe('qualities.json', '$arg'),
-      '`$arg` toléré dans une qualité : la branche QUALITÉ passe `arg: undefined`, il serait DROPPÉ en silence.',
-    ).toHaveLength(1);
+    expect(probe('qualities.json', '$arg'), 'une qualité porte son argument (ADE II 04 l.118-133).').toEqual([]);
+    expect(probe('spells.json', '$arg'), 'un sort n’a pas d’argument d’instance.').toHaveLength(1);
     expect(probe('spells.json', '$indice'), 'un template hors des deux fichiers porteurs doit rester un placeholder.').toHaveLength(1);
   });
   it("8 — activities.json : chaque Activité porte une icône du registre (ActivityDef.icon ∈ ICON_DEFS)", () => {

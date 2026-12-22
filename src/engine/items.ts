@@ -1391,7 +1391,7 @@ function qualitesHorsGabarit(qualites: QualityInstance[], imprimees: TrappingDat
   const reste = [...qualites];
   for (const ref of imprimees) {
     const q = qualityInstance(ref);
-    const i = reste.findIndex((e) => e.id === q.id && e.value === q.value && e.majoration === q.majoration);
+    const i = reste.findIndex((e) => e.id === q.id && e.arg === q.arg && e.value === q.value && e.majoration === q.majoration);
     if (i >= 0) reste.splice(i, 1);
   }
   return reste;
@@ -2622,11 +2622,11 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
   const a = ammo.damage;
   const qualities: QualityInstance[] = weapon.qualities.map((q) => ({ ...q }));
   for (const q of ammo.qualities) {
-    const i = qualities.findIndex((x) => x.id === q.id);
+    const i = qualities.findIndex((x) => x.id === q.id && x.arg === q.arg);
     const deLArme = i < 0 ? undefined : qualities[i];
     const fusionnee: QualityInstance = q.majoration != null ? { id: q.id, value: (deLArme?.value ?? 0) + q.majoration }
-      : q.value != null ? { id: q.id, value: q.value }
-        : deLArme ?? { id: q.id };
+      : q.value != null ? { ...q }
+        : deLArme ?? { ...q };
     if (i < 0) qualities.push(fusionnee);
     else qualities[i] = fusionnee;
   }

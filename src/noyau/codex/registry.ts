@@ -607,6 +607,7 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
     // Les ops de la bande se RENDENT (primitive `opRows` — chips codex-liées, phrase humanisée, et un
     // `rollTable` expansé en ses rangées), jamais un compte. Même projection que « Tables d'effets ».
     if (b.ops?.length) rows.push(...opRows(b.ops, undefined, cat));
+    rows.push(...spellFlowSection(b.consequence, ETATS_DU_CODEX, tr('codex.fiche.issuesParDegresDeReussite'), cat)?.rows ?? []);
     for (const o of b.battle ?? [])
       rows.push({ t: 'kv', k: tr('codex.fiche.bataille'), v: `${libelleDeValeur(battleOutcomeTargetSchema, o.target)} ${libelleDeValeur(battleOutcomeScaleSchema, o.scale)} ${avecSigne(o.amount)}${o.side ? ` (${libelleDeValeur(equipeSchema, o.side)})` : ''}` });
     if (b.chains?.length) rows.push({ t: 'kv', k: tr('codex.fiche.enchaine'), v: b.chains.join(', ') });
@@ -1759,6 +1760,7 @@ const CODEX_SPECS = {
           : null),
         fact(tr('codex.fiche.tempsDeCreation'), a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines, s: pluriel(a.semaines) }) : null),
         fact(tr('codex.fiche.unites'), a.unites),
+        fact(tr('codex.fiche.possessionsCouvertes'), [...(a.categories ?? []).map((c) => libelleDeValeur(trappingCategorieSchema, c)), ...(a.shield ? [tr('codex.fiche.bouclier')] : [])].join(', ') || null),
       ),
       sections: sections(...reverseSections('artefacts', a.id, bibliotheque, cat)),
     }, cat)),
@@ -1769,6 +1771,7 @@ const CODEX_SPECS = {
       sub: join(
         refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
         q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
+        traitArgSkeleton({ specsSource: q.specsSource }) ?? '',
       ),
       sections: sections(chips(tr('codex.fiche.qualitesConferees'), (q.confere ?? []).map((c) => idRefRow('qualities', c.id, undefined, qualityRefLabel(c, cat), cat))), passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
     }, cat)),

@@ -6,7 +6,13 @@ import { qualityRefSchema } from '../grammaire/reference';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
-import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
+import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import {
+  enumNomme,
+  polariteSchema,
+  sangleDeBouclierSchema,
+  specsSourceSchema,
+} from '../grammaire/valeurs';
 import { clauseDuGroupeDe, protectriceMajoreeSchema, sauvegardeDObjetSchema } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
@@ -169,7 +175,7 @@ const doc = document(
   famille,
   {
     /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
-    polarite: z.enum(['atout', 'defaut']),
+    polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
     effects: z.array(triggeredEffectSchema).optional(),
@@ -177,6 +183,8 @@ const doc = document(
     capabilities: qualityCapabilitiesSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
+    /** ADE II 04 l.118-133, l.159, l.167 */
+    specsSource: specsSourceSchema.optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparences.ts`. */
     aspect: z.literal(true).optional(),
     /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 04 l.25-36 */
@@ -200,6 +208,7 @@ const doc = document(
       label: 'Qualité indicée',
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
     },
+    specsSource: { label: 'Registre de spécialisations', hint: 'Catalogue partagé (Groupes, Cultes, astres…) d’où provient l’argument de la Qualité' },
     aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se voit sur l’objet : une apparence peut naître d’elle' },
     artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
     confere: { label: 'Qualités conférées', inverseCodex: { detail: 'Conférée' }, hint: 'Les Atouts et Défauts que cette Qualité donne à l’objet' },
@@ -225,6 +234,8 @@ const doc = document(
           };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+          if (!v.specsSource && JSON.stringify([v.effects, v.passive, variants]).includes(`"${ARG_TEMPLATE}"`))
+            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
           const conferees = [

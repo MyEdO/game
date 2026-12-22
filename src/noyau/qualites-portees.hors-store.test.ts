@@ -25,6 +25,7 @@ const CATALOGUE = catalogueAvec({ 'qualities.json': [
   qualite('critique-fx', 'arme', effet('onCrit', 'victime', 'hemorragique')),
   qualite('resolue-fx', 'arme', effet('onAttackResolved', 'victime', 'hemorragique')),
   qualite('veille-fx', 'objet', effet('onRoundStart', 'soi', 'hemorragique')),
+  { ...qualite('dediee-fx', 'objet', effet('onRoundStart', 'soi', 'hemorragique')), specsSource: 'cultBlessings' },
 ] as never });
 
 const objet = (uid: string, kind: ItemInstance['kind'], ids: string[], over: Partial<ItemInstance> = {}): ItemInstance =>
@@ -108,5 +109,12 @@ describe('effet de porteur d’une Qualité, quel que soit son sous-type', () =>
     expect(cles(H, 'dague')).toEqual(['qual:veille-fx']);
     debutDuRound(H);
     expect(pions('h', 'hemorragique')).toBe(1);
+  });
+  it('la même Qualité vouée à deux dieux tire pour chacun (ADE II 04 l.159)', () => {
+    const relique = (uid: string, arg: string) => objet(uid, 'misc', [], { qualities: [{ id: 'dediee-fx', arg }] });
+    const { H } = combat(relique('anneau', 'ulric'), relique('amulette', 'sigmar'), relique('broche', 'sigmar'));
+    expect(cles(H)).toEqual(['qual:dediee-fx|ulric', 'qual:dediee-fx|sigmar']);
+    debutDuRound(H);
+    expect(pions('h', 'hemorragique')).toBe(2);
   });
 });
