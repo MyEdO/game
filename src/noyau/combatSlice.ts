@@ -2350,7 +2350,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const s = get();
       const battle = s.battle;
       const porteur = membreParId(s, porteurId);
-      if (!porteur) return void refuserGesteDuSiege(get, set, t('pf.objetHorsDesHeros'));
+      if (!porteur) return void refuserGesteDuSiege(get, set, { motif: 'objetHorsDesHeros' });
       if (refuseSi(get, set, (s) => refusHorsDuJeu(s, porteur))) return;
       if (battle) {
         const refus = refusDuTourDe(s, porteurId, t('cs.consommableHorsDuTour', { name: nomDe(porteur) }));

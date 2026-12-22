@@ -58,7 +58,7 @@ describe('le plan conseillé d’un héros en vue (MyEdO/game#5214 D2)', () => {
     lu.stockTire();
     lu.banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     const vue = garanti(planEnVue(lu.banc.getState(), 'a1'), 'a1', 'plan en vue');
-    expect(vue.objets).toEqual([{ ...ARTICLE, refus: { genre: 'etal', refus: t('mf.bourseDuPayeurInsuffisante', { name: nomDe(lu.heros('a1')), cost: '1/–' }) } }]);
+    expect(vue.objets).toEqual([{ ...ARTICLE, refus: { genre: 'etal', refus: { motif: 'bourseDuPayeurInsuffisante', qui: nomDe(lu.heros('a1')), cout: { gold: 0, silver: 1, brass: 0 } } } }]);
     expect(vue.suivre.refus, 'ses PX paient la première étape').toBeNull();
   });
 

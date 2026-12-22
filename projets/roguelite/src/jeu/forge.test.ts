@@ -279,7 +279,7 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
       expect(acheterUneProvision(e, id, potion)).toBeNull();
       expect(acheterUneProvision(e, id, potion)).toBeNull();
       h().c.wounds.current = 1;
-      expect(portee().refus).toBe(t('pf.objetHorsDesHeros'));
+      expect(portee().refus).toBe(t('refus.objetHorsDesHeros'));
 
       expect(partir(e, 'reikwald', [id])).toBeNull();
       expect(portee().refus).toBeNull();

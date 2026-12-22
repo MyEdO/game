@@ -18,7 +18,6 @@ import { customTrapping, objetLePlusPrecieux } from '../engine/items';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
 import type { ActiveEffect, Combatant } from '../engine/types';
-import { t } from '../i18n';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
@@ -337,7 +336,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, aLOp('depotsRestreints'));
     const roublard = opDe(r, 'depotsRestreints')!.classes![0] === 'roublards' ? 'charlatan' : 'soldat';
     const { s, h } = unHeros5e(r, roublard);
-    expect(devisDeDepot(s(), 'A', 'investir', 100).refus).toBe(t('if.depotRestreint', { name: nomDe(h('A')) }));
+    expect(devisDeDepot(s(), 'A', 'investir', 100).refus).toEqual({ motif: 'depotRestreint', qui: nomDe(h('A')) });
     expect(devisDeDepot(s(), 'A', 'planque', 100).refus).toBeNull();
   });
 

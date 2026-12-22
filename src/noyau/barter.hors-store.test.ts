@@ -56,7 +56,7 @@ describe('marchand.troquer', () => {
     banc.setState({ party: [hero], merchant: merchant([{ id: 'hallebarde', qty: 5 }]) });
     troquer(banc.getState, { giveHeroId: hero.id, giveTrappingId: 'dague', getStockId: 'hallebarde', getCount: 1 });
     expect((banc.getState().party[0].items ?? []).some((i) => i.trappingId === 'hallebarde')).toBe(false);
-    expect(banc.getState().refus?.raison).toMatch(/il faut \d+ × Dague à céder \(1 disponible/);
+    expect(banc.getState().refus?.raison).toMatchObject({ motif: 'trocExige', objet: 'Dague', dispo: 1 });
   });
 
   it('le troc conclu vide son brouillon ; sans bien cédé, l’échange ne s’offre pas', () => {

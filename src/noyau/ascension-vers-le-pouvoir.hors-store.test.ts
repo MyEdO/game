@@ -18,7 +18,6 @@ import { nomDe } from '../engine/nom';
 import { engage } from './creation/engagement.testkit';
 import { newDraft, withCareer, withSpecies } from './creation/brouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { RefusDuCanal } from '../engine/journal';
 
@@ -64,7 +63,7 @@ function bancDu(party: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
 
 const membre = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
 const refusDit = (banc: Banc): RefusDuCanal | undefined => banc.getState().refus?.raison;
-const refusDOffrande = (h: Combatant): string => t('refus.careerRefused', { qui: nomDe(h), raison: t('adv.offrandeExigee') });
+const refusDOffrande = (h: Combatant): RefusDuCanal => ({ motif: 'careerRefused', qui: nomDe(h), raison: { motif: 'offrandeExigee' } });
 
 describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
   it('sans offrande, la montée au niveau suivant d’une carrière d’ascension est refusée', () => {

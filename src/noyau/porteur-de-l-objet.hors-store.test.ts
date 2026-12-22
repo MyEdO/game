@@ -141,7 +141,7 @@ describe('un objet que personne ne porte : chaque verbe le refuse et le dit', ()
   it('un objet d’une possession, pour un geste de héros (ses PX, sa bourse) : refusé et dit', () => {
     banc.setState({ party: [heros('a', { xp: 300 })], possessions: [mule([{ ...itemFromTrappingById('fausse-jambe', idsDeTest)!, uid: 'fj' }])] });
     g().entrainerLaProthese('fj');
-    expect([dernier(), g().party[0].xp]).toEqual([t('pf.objetHorsDesHeros'), 300]);
+    expect([dernier(), g().party[0].xp]).toEqual([{ motif: 'objetHorsDesHeros' }, 300]);
   });
 });
 
@@ -167,7 +167,7 @@ describe('marchand.reparer : chaque refus est dit', () => {
   });
   it('un objet qui ne se répare pas', () => {
     avec(objet({ uid: 'm', label: 'Corde', kind: 'misc', damageTaken: 1 }));
-    expect(dernier()).toBe(t('mf.irreparable', { label: 'Corde' }));
+    expect(dernier()).toEqual({ motif: 'irreparable', objet: 'Corde' });
   });
 });
 
@@ -235,7 +235,7 @@ describe('evaluerLObjet : chaque refus est dit', () => {
   it('la Détection déjà tentée par chaque détecteur (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] })] });
     g().evaluerLObjet('inconnu', 'detection');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.detectionDejaTentee', { label: 'Anneau' }), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Anneau' }, undefined]);
   });
 
   it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.336)', () => {

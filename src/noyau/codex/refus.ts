@@ -12,9 +12,10 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { acteDeDeverrouillageSchema } from '../../data/schemas/grammaire/valeurs';
-import { deElide, t, type MsgKey, type Trous } from '../../i18n';
+import { acteDeDeverrouillageSchema, availabilitySchema } from '../../data/schemas/grammaire/valeurs';
+import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
+import { humanizeSansObjet, libelleDeLEvenement } from './humanize';
 
 /** Le refus de chaque motif. */
 type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
@@ -80,6 +81,9 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'defenseNonGagnee': return `refus.defenseNonGagnee.${r.geste}`;
     case 'elanInsuffisant': return `refus.elanInsuffisant.${uniteDElan(cat)}`;
     case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
+    case 'choixAFaire': return `refus.choixAFaire.${r.choix}`;
+    case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
+    case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';
     default: return `refus.${r.motif}`;
   }
 }
@@ -100,11 +104,30 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };
     case 'careerRefused': case 'designateRefused': return { qui: r.qui, raison: humanizeRefus(r.raison, cat) };
     case 'repartitionDesPoints': case 'sellRefused': case 'barterRefused': case 'craftRefused': case 'orderRefused': return { raison: humanizeRefus(r.raison, cat) };
+    case 'choixAFaire': case 'creationInachevee': return {};
+    case 'reussiteSansObjet': return { sansObjet: humanizeSansObjet(r.sansObjet, r.qui, cat), activite: r.activite };
+    case 'incomeBlocked': return { qui: r.qui, evenement: libelleDeLEvenement(r.evenement, cat) };
+    case 'sourceInterdite': return { source: r.source, evenement: libelleDeLEvenement(r.evenement, cat) };
+    case 'apportHorsBourse': case 'reputationPurseKo': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante': case 'trainDeVieHorsBourse':
+      return { qui: r.qui, cout: formatMoney(r.cout) };
+    case 'orderTooExpensive': case 'apportHorsRichesse': case 'apportAuDela': return { cout: formatMoney(r.cout) };
+    case 'apportMinimal': return { minimum: formatMoney(r.minimum) };
+    case 'mecenatMin': return { min: formatMoney(r.min) };
+    case 'craftBusy': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
+    case 'equipementInconnu': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': return { objet: refLabel('trappings', r.objet, undefined, cat) };
+    case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
+    case 'rituelNoFormula': return { sort: refLabel('spells', r.sort, undefined, cat), formule: entreeDe('spells', r.sort.id, cat)?.ritual?.cnFrom ?? '?' };
+    case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: formatMoney(r.cout) };
+    case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: formatMoney(r.cout) };
+    case 'contrepartieInsolvable': return { compagnie: r.compagnie, montant: formatMoney(r.montant) };
+    case 'dotationsDuNiveauSuivant': return { n: r.n, s: pluriel(r.n), actuel: r.actuel };
+    case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
     case 'budgetDeLaRecrue': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), raison: humanizeRefus(r.raison, cat) };
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
-    case 'talentOutOfCareer': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
-    case 'maxiAtteint': return { talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'talentOutOfCareer': case 'talentNonApprenable': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereAbsent': case 'talentCarriereSansSpec':
+    case 'talentCarriereNonCouvert': return { talent: refLabel('talents', r.talent, undefined, cat) };
     case 'budgetInvalide': return { px: r.px, or: r.argent.gold, argent: r.argent.silver, cuivre: r.argent.brass };
     case 'editionHorsCoeur': return { edition: r.edition, coeur: r.coeur };
     case 'niveauHorsCarriere': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau };
@@ -116,11 +139,11 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
-    case 'componentArcaneOnly': case 'horsListes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue':
+    case 'componentArcaneOnly': case 'horsListes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown':
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': case 'rituelAlreadyStarted':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
@@ -128,7 +151,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
     case 'roleSansTitulaire': return { role: refLabel('crewRoles', r.role, undefined, cat) };
     case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
-    case 'sansNiveau': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
+    case 'sansNiveau': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
     case 'talentRetireParLePeche':
       return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };
@@ -145,7 +168,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
-    case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
+    case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue': case 'archetypeInconnu':
       return { id: r.id };
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };

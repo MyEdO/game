@@ -181,7 +181,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     const h = hero();
     banc.getState().deposerALaBanque(h.id, 'mecenat', 100); // < 5 CO → refus
     expect(banc.getState().bank).toHaveLength(0);
-    expect(banc.getState().refus?.raison).toMatch(/mise minimale/);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'mecenatMin', min: { gold: 5, silver: 0, brass: 0 } });
     const stake = 5 * PA_PER_CO;
     banc.getState().deposerALaBanque(h.id, 'mecenat', stake);
     expect(banc.getState().bank).toEqual([{ uid: expect.any(String), heroId: h.id, kind: 'mecenat', brass: stake, rate: 0 }]);

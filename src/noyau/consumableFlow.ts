@@ -133,7 +133,7 @@ function doseDe(s: EtatDeConsommation, item: ItemInstance): { trappingId: string
  *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
 export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RefusDuCanal | null {
   if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
-  return s.party.some((h) => h.id === hero.id) ? t('cs.consommableHorsRencontre', { name: nomDe(hero) }) : t('pf.objetHorsDesHeros');
+  return s.party.some((h) => h.id === hero.id) ? t('cs.consommableHorsRencontre', { name: nomDe(hero) }) : { motif: 'objetHorsDesHeros' };
 }
 
 /** Refus de consommer `item` quand `hero` n'est pas en jeu (`refusHorsDuJeu`), quand il en a déjà pris sa dose dans

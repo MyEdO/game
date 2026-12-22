@@ -41,7 +41,6 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import { marchandEnVue } from './marchandEnVue';
 import { jouerPourLIA } from './cascade';
-import { t } from '../i18n';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
@@ -333,7 +332,7 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
 
   it('la recherche active est refusée à la compagnie qui visite', () => {
     g().ouvrirLaBoutique(ECHOPPE, B);
-    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([t('mf.rechercheHorsDuGroupe')]);
+    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([{ motif: 'rechercheHorsDuGroupe' }]);
   });
 
   it('le rabais d’intermède se propose aux seuls membres de la compagnie qui visite', () => {

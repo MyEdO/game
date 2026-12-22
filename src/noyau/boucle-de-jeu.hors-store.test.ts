@@ -1995,7 +1995,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect([line.effect!.detectTriedBy, line.effect!.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
     expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
-    expect(banc.getState().refus?.raison).toBe(t('mf.detectionDejaTentee', { label: line.label }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'detectionDejaTentee', objet: line.label });
   });
 
   it('Détection d’artefact (LDB 10 l.336) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {

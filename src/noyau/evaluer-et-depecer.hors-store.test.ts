@@ -82,13 +82,13 @@ describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre'
   it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
     g().evaluerLObjet('L0', 'detection');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.detectionDejaTentee', { label: 'Épée' }), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Épée' }, undefined]);
   });
 
   it('l’Évaluation d’une ligne manquée ce jour, tant que court le délai maison (`marche-evaluation-delai-jours`)', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { appraiseTriedDay: dayIndex(g().gameTime) })] } } as never);
     g().evaluerLObjet('L0');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.evaluationARetenter', { label: 'Épée', jours: 1 }), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'evaluationARetenter', objet: 'Épée', jours: 1 }, undefined]);
   });
 });
 
@@ -97,7 +97,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
   const label = 'Bague';
   const regle = 'marche-evaluation-delai-jours';
 
-  function ouvrirEvaluation(refus: string | null) {
+  function ouvrirEvaluation(refus: { motif: 'evaluationARetenter'; objet: string; jours: number } | null) {
     if (porteur === 'inventaire') {
       expect(gestesDeLObjet(g(), 'a', uid)?.evaluer).toEqual({
         geste: { verbe: 'evaluerLObjet', args: [uid] }, refus,
@@ -135,7 +135,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
     expect(g().pendingCascade).toBeNull();
   }
 
-  const attendre = (jours: number) => ouvrirEvaluation(t('mf.evaluationARetenter', { label, jours }));
+  const attendre = (jours: number) => ouvrirEvaluation({ motif: 'evaluationARetenter', objet: label, jours });
   afterEach(() => resetRule(regle));
 
   it('rouvre immédiatement après un échec à DR 0 (LDB 12 l.94)', () => {

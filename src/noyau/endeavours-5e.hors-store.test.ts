@@ -204,7 +204,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
   it('héros 5e sans expert : refusée, et le refus le dit', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
-    expect(refusDeCommande(banc.getState(), lui(banc).id, OBJET)).toBe(`H : ${COMMANDE.label} demande d’abord de connaître un expert.`);
+    expect(refusDeCommande(banc.getState(), lui(banc).id, OBJET)).toEqual({ motif: 'expertRequis', qui: 'H', activite: COMMANDE.label });
   });
 
   it('héros 5e qui connaît un expert : la commande part, un Endeavour', () => {
@@ -235,7 +235,7 @@ describe('Training d’une Compétence avancée : l’expert, sauf Teacher, Teac
   it('sans expert : refusé', () => {
     const banc = bancDe(heros('soldat-5e', '5e'));
     ouvrir(banc);
-    expect(refusDEntrainement(banc.getState(), lui(banc).id, 'entrainement-5e', avancee(lui(banc)))).toMatch(/connaître un expert/);
+    expect(refusDEntrainement(banc.getState(), lui(banc).id, 'entrainement-5e', avancee(lui(banc)))).toEqual({ motif: 'expertRequis', qui: 'H', activite: 'Entraînement (5e)' });
   });
 
   it('Teacher, Teacher! : la période lève l’expert', () => {
