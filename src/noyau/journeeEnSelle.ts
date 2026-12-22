@@ -39,11 +39,11 @@ interface Suite { applique: Applique; insert: BuiltCascadeStep[] }
 /** La table tirable des Incidents de monte du catalogue lu. EDOC 07 l.148-155 */
 const tableDesIncidents = memoParIdentite((cat: Catalogue) => {
   const rangees = collectionDuCatalogue('incidentsMonture', cat);
-  return new Map<string, TableStepDef>([[INCIDENTS_DE_MONTE, {
+  return new Map<string, TableStepDef>(rangees.length ? [[INCIDENTS_DE_MONTE, {
     label: t('step.incidentDeMonte'), die: mountIncidentDie(cat),
     rows: rangees.map(({ id, min, max }) => ({ id, min, max })),
     lines: (die) => [dataLabel(findTableEntry(rangees, die).label)],
-  }]]);
+  }]] : []);
 });
 
 /** La bête `uid` du registre, encore en vie. */

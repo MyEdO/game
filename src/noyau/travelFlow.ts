@@ -1151,11 +1151,11 @@ const PROBLEMES_DE_VEHICULE = 'problemes-vehicule';
 /** La table tirable des Problèmes de véhicule du catalogue lu. EDOC 07 l.259-264 */
 const tableDesProblemes = memoParIdentite((cat: Catalogue) => {
   const rangees = collectionDuCatalogue('problemesVehicule', cat);
-  return new Map<string, TableStepDef>([[PROBLEMES_DE_VEHICULE, {
+  return new Map<string, TableStepDef>(rangees.length ? [[PROBLEMES_DE_VEHICULE, {
     label: t('step.problemeDeVehicule'), die: vehicleProblemDie(cat),
     rows: rangees.map(({ id, min, max }) => ({ id, min, max })),
     lines: (die) => [dataLabel(findTableEntry(rangees, die).label)],
-  }]]);
+  }]] : []);
 });
 
 /** La rangée `id` des Problèmes de véhicule, et l'entrée qui dit que le véhicule du trajet la subit. */
