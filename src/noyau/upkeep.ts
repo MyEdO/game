@@ -14,12 +14,12 @@
  *     depuis le début de la journée soldée, `enSceneDepuis`, `veilleursDeLaScene`, LDB 09 l.265) ;
  *  3. CONVALESCENCE des Blessures critiques (LDB 18 l.222 : « un nombre de jours égal à 30 – votre Bonus d'Endurance »,
  *     calendaire) — `tickTraumaRecovery`.
- *  4. effets déclenchés d'HORLOGE authorés en DONNÉE (`onDayStart`, et `onWake` le jour d'une nuit
- *     jouée) — `fireClockTriggers` (noyau/clockHooks), sans code par KIND de porteur.
+ *  4. effets du RÉVEIL authorés en DONNÉE (`onWake`, le jour d'une nuit jouée) — `fireClockTriggers`
+ *     (noyau/clockHooks), sans code par KIND de porteur.
  *  5. TRAIN DE VIE : jours comptés et semaines jugées — `jugerLesTrainsDeVie` (noyau/trainDeVie), LDB 08 l.93-101.
  *  6. GAGES : chaque semaine franchie, la solde des membres à gages — `reglerLesGages` (noyau/gages), LDB 75 l.5.
  * (Corruption : AUCUN déclencheur temporel dans LDB 19 — rien à câbler, vérifié à la source ; les
- * mutations à cadence quotidienne des suppléments passent par leurs `effects: onDayStart`.)
+ * mutations à cadence quotidienne des suppléments passent par leurs effets `onHorloge`, que joue l'avance de l'horloge.)
  *
  * `purgeClockEffects` (appelé à CHAQUE passage, même sans franchissement de jour) dissipe les effets
  * à durée d'HORLOGE arrivés à échéance : contrecoups d'incantation `castPenalties.untilTime`
@@ -228,7 +228,8 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   return { lignes, mute: reveilDiffere || geles.length > 0 };
 }
 
-/** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) : ses
+/** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) ou d'une
+ *  échéance (`jouerLesEcheances`) : ses
  *  dissipations attendent le prochain bilan comme celles de la couture du temps (`purgeSurAvanceDHorloge`). */
 export function purgerLHorlogeAuRound(get: Get, set: Set, h: Combatant, a: number): EntreeDuJournal[] {
   const { lignes } = purgerLHorlogeDuPorteur(get, set, h, a);
@@ -241,12 +242,12 @@ function garderSousLeursScenes(get: Get, set: Set, gardees: readonly FicheDePnjG
   for (const sceneId of new Set(gardees.map((g) => g.sceneId))) garderLesFichesDesPnj(get, set, gardees.flatMap((g) => (g.sceneId === sceneId ? [g.fiche] : [])), sceneId);
 }
 
-/** Dissipations d'horloge PRODUITES par la couture du temps (`avancerLHorloge`) et pas encore
- *  reprises dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
+/** Dissipations et effets d'horloge PRODUITS par la couture du temps (`avancerLHorloge`) et pas encore
+ *  repris dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
 const dissipationsDHorloge = new WeakMap<Get, LigneDEntretien[]>();
 
 /** Les dissipations d'horloge de l'état `get` qui attendent leur bilan (`dissipationsDHorloge`). */
-function dissipationsEnAttente(get: Get): LigneDEntretien[] {
+export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
   const enAttente = dissipationsDHorloge.get(get) ?? [];
   dissipationsDHorloge.set(get, enAttente);
   return enAttente;
@@ -783,7 +784,6 @@ export function runDailyUpkeep(
         recuperer(h, d, defer, false);
         lines.push(...lignesDuJour);
       }
-      lines.push(...fireClockTriggers(get, 'onDayStart', { rng }, [...party, ...reserveDuJour.map(({ heros }) => heros)]));
       if (!quotidien && d === etat.lastNightDay) lines.push(...fireClockTriggers(get, 'onWake', { rng }, party));
     }
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;
