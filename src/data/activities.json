@@ -10210,5 +10210,728 @@
       "type": "regle"
     },
     "defense": 1
+  },
+  {
+    "id": "defendre-la-forteresse",
+    "type": "activities",
+    "label": "Défendre la forteresse",
+    "icon": "scenario/siege",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "01-04-infestation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "83c773315857051c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.9"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "resolver": "income",
+    "statut": {
+      "tier": "argent",
+      "standing": 1,
+      "impose": true
+    },
+    "compteCommeRevenus": "toutes",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Les Revenus, au Statut Argent 1, quel que soit le tien."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la totalité."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la moitié."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec Stupéfiant (−6 DR)",
+        "effet": "rien."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "interlude",
+          "rangee": "karak-infestation"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "classeDeCarriere",
+            "classes": [
+              "guerriers"
+            ]
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un héros qui n’est pas de la Classe Guerriers peut rejoindre ces combats, quand la forteresse est assaillie par en dessous.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 61
+      }
+    },
+    "maison": "Infestation (LSS 41 l.9) : la Difficulté et les issues sont celles des Revenus, dont le livre ne change que la Compétence et le Statut."
+  },
+  {
+    "id": "suivre-l-ost",
+    "type": "activities",
+    "label": "Suivre l’ost",
+    "icon": "action/attaquer",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "35-38-call-to-arms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "633b6e9e979bc5ff"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 62,
+      "note": "LSS 41 l.53"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "projectiles"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "resolver": "income",
+    "compteCommeRevenus": "toutes",
+    "outcomes": [
+      {
+        "on": "reussite",
+        "resolver": "income",
+        "payoutPct": 150,
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "majeure"
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "resolver": "income",
+        "payoutPct": 150,
+        "ops": [
+          {
+            "op": "faveurAcquise",
+            "level": "majeure",
+            "sens": "due"
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Les Revenus de ton Statut, augmentés de moitié."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un combattant te doit une Faveur Majeure."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "tu dois une Faveur Majeure."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "interlude",
+          "rangee": "karak-appel-aux-armes"
+        },
+        {
+          "kind": "classeDeCarriere",
+          "classes": [
+            "guerriers"
+          ]
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un héros de la Classe Guerriers peut suivre l’ost, quand les cors appellent les clans à la guerre.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 62
+      }
+    },
+    "maison": "Call to Arms (LSS 41 l.53) : la solde normale est la totalité des Revenus, que le Test soit réussi ou raté."
+  },
+  {
+    "id": "deblayer-l-eboulement",
+    "type": "activities",
+    "label": "Déblayer l’éboulement",
+    "icon": "voyage/reparer",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "05-07-cave-in",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "42a1acf1476d2ef0"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.13"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile"
+      },
+      {
+        "skill": {
+          "id": "savoir",
+          "spec": "geologie"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "reussite",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’allié enseveli est dégagé vivant."
+          }
+        ]
+      },
+      {
+        "on": "echec",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’allié reste sous les pierres."
+          }
+        ]
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "l’allié enseveli est dégagé vivant."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il reste sous les pierres, et y périt si nul ne réussit avant la fin de l’intermède."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "interlude",
+      "rangee": "karak-eboulement"
+    },
+    "refus": {
+      "texte": "Seul un éboulement dans la forteresse ouvre cette Activité.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 61
+      }
+    }
+  },
+  {
+    "id": "prononcer-le-serment-de-tueur",
+    "type": "activities",
+    "label": "Prononcer le Serment de Tueur",
+    "icon": "objet/hache",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "take-the-slayer-oath",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "035f93bfcdd8010c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 67,
+      "note": "LSS 42 l.122-128"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "entrerEnCarriere",
+            "carrieres": [
+              "tueur",
+              "tueur-5e"
+            ],
+            "plusHaut": {
+              "niveau": {
+                "rule": "interlude-serment-de-tueur-niveau"
+              },
+              "px": 100
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "nain"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "career",
+                "id": "tueur"
+              },
+              {
+                "kind": "career",
+                "id": "tueur-5e"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un Nain qui n’est pas encore Tueur peut prononcer ce Serment.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 67
+      }
+    },
+    "maison": "Take the Slayer Oath (LSS 42 l.122-128) : l’entrée à un Niveau supérieur pour 100 PX, laissée au MJ, suit une règle optionnelle ; qui n’a pas ces PX entre au premier Niveau. Les biens dont le Nain se défait tiennent en récit : il garde son équipement."
+  },
+  {
+    "id": "tatouer-les-gardes-de-grimnir",
+    "type": "activities",
+    "label": "Tatouer les Gardes de Grimnir",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "50",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wards-of-grimnir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "8272d15a10cfec49"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 77,
+      "note": "LSS 50 l.31-47"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "theologie"
+        },
+        "difficulty": "tresDifficile"
+      },
+      "reussite": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "runes"
+          },
+          "difficulty": "difficile"
+        },
+        "reussite": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "art",
+              "spec": "tatouage"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "resistance-a-la-magie"
+                  },
+                  "enPlus": 2
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Les Gardes de Grimnir sont confuses ou inachevées : tout est à reprendre.",
+              "adapteDe": {
+                "book": "lords-of-stone-and-steel",
+                "page": 77
+              }
+            }
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "journal",
+            "desc": "Les tatouages impressionnent, mais les runes sont fausses : ils n’écartent aucune magie.",
+            "adapteDe": {
+              "book": "lords-of-stone-and-steel",
+              "page": 77
+            }
+          }
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "journal",
+          "desc": "Les tatouages impressionnent, mais la légende de Grimnir y est trahie : ils n’écartent aucune magie.",
+          "adapteDe": {
+            "book": "lords-of-stone-and-steel",
+            "page": 77
+          }
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "career",
+              "id": "tueur"
+            },
+            {
+              "kind": "career",
+              "id": "tueur-5e"
+            }
+          ]
+        },
+        {
+          "kind": "skill",
+          "id": "savoir",
+          "spec": "theologie",
+          "advances": 1
+        },
+        {
+          "kind": "skill",
+          "id": "savoir",
+          "spec": "runes",
+          "advances": 1
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un Tueur versé en Savoir (Théologie) et en Savoir (Runes) peut graver les Gardes de Grimnir.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 77
+      }
+    },
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "",
+        "effet": "Trois Tests à la suite : Théologie, Runes, puis Tatouage."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Trois réussites",
+        "effet": "2 niveaux de plus à ton Talent Résistance à la magie, si tu le possèdes."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les tatouages n’apportent rien."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Wards of Grimnir (LSS 50 l.31-47) : le Tueur se tatoue lui-même, en une Activité (10 + 2d10 heures moins le Bonus de Dextérité, l.43), où qu’il soit et sans avoir à trouver les tatoueurs du Sanctuaire de Grimnir (l.35) ; la tradition qui réserve les Gardes aux prêtres du destin et aux Tueurs éprouvés (l.33) tient en la Carrière de Tueur. Un échec, Art (Tatouage) compris, à n’importe quel Test, laisse recommencer la suite entière par une nouvelle Activité. Porter les Gardes deux fois n’ajoute rien."
+  },
+  {
+    "id": "concocter-du-feu-dragon",
+    "type": "activities",
+    "label": "Concocter du feu-dragon",
+    "icon": "objet/munition",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concoct-drakefire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "25f3259daa33f5c8"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.75-79"
+    },
+    "prix": {
+      "montant": {
+        "brass": 24
+      },
+      "payeur": "heros"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "feu-dragon"
+              },
+              "count": 12,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              },
+              "aLUnite": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "maladresse"
+        },
+        "alors": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "journal",
+                "desc": "Le mélange explose.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 66
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        4
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique"
+          }
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "laboratoire-alchimique-portatif"
+          }
+        },
+        {
+          "kind": "talent",
+          "id": "concocter"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il faut un laboratoire alchimique, ou le Talent Concocter.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 66
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "12 tirs de feu-dragon, et un de plus par DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les ingrédients sont perdus."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "le mélange explose : 1d10 + 4 Dégâts à une Localisation au hasard."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Concoct Drakefire (LSS 42 l.75-79) : l’accès à un laboratoire est celui que le héros porte ; les réparations du laboratoire après l’explosion (« probably ») tiennent en récit."
   }
 ]

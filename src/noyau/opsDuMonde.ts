@@ -539,12 +539,13 @@ function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 't
 }
 
 /** Les ops de `o` jouées sur chaque héros visé vivant quand le d100 posé (`des`, clé de `demandesDeDesDuMonde`) tombe à sa
- *  chance ou moins. Lustria 87 l.83 */
+ *  chance ou moins, ses ops `sinon` au-delà. Lustria 87 l.83 ; LSS 41 l.65 */
 function jouerParChance(get: Get, set: Set, o: Extract<GameOp, { op: 'parChance' }>, ctx: ContexteDuMonde): [] {
   const [demande] = demandesDeDesDuMonde([o]);
-  if (ctx.des!.get(demande.cle)! > o.chance) return [];
+  const ops = ctx.des!.get(demande.cle)! > o.chance ? o.sinon : o.ops;
+  if (!ops?.length) return [];
   const vises = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []).filter((h) => !h.dead);
-  for (const h of vises) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: o.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
+  for (const h of vises) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [];
 }
 

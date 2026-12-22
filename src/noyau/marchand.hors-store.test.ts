@@ -221,7 +221,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
       const abimee = heros.items!.find((i) => i.uid === 'abimee')!;
       // LDB 62 l.135 : 10 % du coût de l'arme par point de Dégâts — hallebarde 2 CO = 480 sous, 2 Dégâts → 96 sous.
       const cout = 96;
-      expect(toBrass(coutDeReparation(abimee, findTrappingById))).toBe(cout);
+      expect(toBrass(coutDeReparation(partie.etat(), abimee, findTrappingById))).toBe(cout);
       const avant = bourseDuGroupe(partie);
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', 'abimee'] });
       expect(avant - bourseDuGroupe(partie)).toBe(cout);
@@ -238,12 +238,12 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     try {
       const ligne = () => objetsAReparer(partie.etat(), partie.etat().merchant!, findTrappingById).find(({ item }) => item.uid === briseEpee.uid)!;
       expect(ligne().refus).toBeNull();
-      const cout = toBrass(coutDeReparation(ligne().item, findTrappingById));
+      const cout = toBrass(coutDeReparation(partie.etat(), ligne().item, findTrappingById));
       expect(cout).toBeGreaterThan(0);
 
       reglerUneRegleMaison(null, {}, partie, 'combat-aa-armement', true);
       expect(ligne().refus).toEqual({ motif: 'irreparable', objet: briseEpee.label });
-      expect(toBrass(coutDeReparation(ligne().item, findTrappingById))).toBe(0);
+      expect(toBrass(coutDeReparation(partie.etat(), ligne().item, findTrappingById))).toBe(0);
       const avant = bourseDuGroupe(partie);
       partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'reparer', briseEpee.uid] });
       expect(bourseDuGroupe(partie)).toBe(avant);

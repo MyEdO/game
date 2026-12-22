@@ -59,6 +59,7 @@ export type Possession = PossessionCommon &
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         corps?: CorpsDeLaBete; // #6143
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
+        convalescente?: true; // gardée au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
         valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338

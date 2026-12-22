@@ -112,7 +112,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
   },
   reprendre: {
     condition: (p) => {
-      if (p.location.kind === 'au-lieu') return null;
+      if (p.location.kind === 'au-lieu') return p.nature === 'bete' && p.convalescente ? { motif: 'beteConvalescente' } : null;
       return p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'reprendreEmbarquee' };
     },
     autreBout: (p) => p,

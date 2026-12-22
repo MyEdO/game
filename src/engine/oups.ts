@@ -11,7 +11,7 @@ import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { oupsTable, oupsMisfire, oupsDie, incidentDeTirDuCoeur, tableDIncidentDeTir, type OupsKind } from '../data/schemas/catalogue/oups';
-import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatch';
+import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './ops';
@@ -50,11 +50,15 @@ export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()):
 }
 
 /** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou `aTirer` sur sa
- *  table (`rollOups`) ; `null` hors incident. LDB 14 l.19, l.34 ; CRB 036 l.102 */
+ *  table (`rollOups`) ; `null` hors incident, ou hors d'un double pair sous `incidentSurDoublePair`. LDB 14 l.19, l.34 ;
+ *  CRB 036 l.102 ; DPG 27 l.58 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus()): OupsResolved | 'aTirer' | null {
   if (!armeAPoudre(arme, cat)) return null;
   const { jets } = incidentDeTirDuCoeur(cat);
-  if (!(jets === 'pairs' ? jetDeMaladresse % 2 === 0 : jets.includes(jetDeMaladresse))) return null;
+  const pair = jetDeMaladresse % 2 === 0;
+  const incident = qualiteACapacite(arme, 'incidentSurDoublePair', cat) ? pair && isDoubleRoll(jetDeMaladresse)
+    : jets === 'pairs' ? pair : jets.includes(jetDeMaladresse);
+  if (!incident) return null;
   if (tableDIncidentDeTir(cat)) return 'aTirer';
   return { roll: jetDeMaladresse, kind: 'misfire', label: oupsMisfire(cat).label, explosion: { dr: jetDeMaladresse % 10 } };
 }

@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { provenanceDeValeurSchema } from '../grammaire/route';
+import { releveSchema } from '../grammaire/releveGeographique';
 import { tailleDuLieuSchema } from '../defs-scenes/worldmap';
 
 export const file = 'locations.json';
@@ -25,6 +26,7 @@ const doc = document(
     suffix: z.string().nullable(),
     taille: tailleDuLieuSchema.optional(),
     provenanceDeLaTaille: provenanceDeValeurSchema.optional(),
+    releve: releveSchema.optional(),
   },
   {
     parent: { label: 'Lieu parent', inverseCodex: true, hint: 'Lieu englobant dans la hiérarchie de la carte ; absent = racine' },
@@ -32,6 +34,7 @@ const doc = document(
     suffix: { label: 'Suffixe du nom', hint: 'Aucun consommateur mesuré hors de ce document' },
     taille: { label: 'Taille', hint: 'Indice de Taille de la communauté (1 hameau, 2 village, 3 ville, 4 grande ville), MSRC 13 l.44-50' },
     provenanceDeLaTaille: { label: 'Provenance de la taille', hint: 'Le livre et la page, ou la raison maison de la Taille' },
+    releve: { label: 'Relevé géographique', hint: 'La ligne que l’index géographique d’un livre donne au lieu : dirigeant, population, Richesse, production, garnison et milice' },
   },
   {
     codex: { keys: ['locations'] },

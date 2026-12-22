@@ -2,7 +2,7 @@ import { combatStakeRef, dataLabel } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estSpecialisable } from '../data/schemas/catalogue/ids';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { betesQuiPeuventLePorter, mountProfileForCreature } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { OpDeLaBete } from '../engine/ops';
@@ -12,6 +12,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { pushStep, purposeDeLaCascadeEnCours, type CascadeApplier } from './cascade';
+import { positionDuGroupe } from './compagnies';
 import { animauxDuHeros, specialisationDeLaBete, type EtatDesBetesDInterlude } from './dressageDInterlude';
 import type { Get, Set } from './flowTypes';
 import { detruireLaPossession } from './possessionsFlow';
@@ -92,6 +93,27 @@ export function jouerLOpDeLaBete(get: Get, set: Set, o: OpDeLaBete, heroIds: rea
   return [];
 }
 
+/** La bête `bete` reste au lieu du groupe, convalescente ; hors d'un lieu de la carte, elle suit son propriétaire. LSS 41 l.45 */
+function garderLaBeteMalade(get: Get, set: Set, bete: Bete): EntreeDuJournal[] {
+  const lieu = positionDuGroupe(get())?.lieu;
+  if (!lieu) return [];
+  set({ possessions: get().possessions.map((p) => (p.uid === bete.uid && p.nature === 'bete' ? { ...p, convalescente: true, location: { kind: 'au-lieu', ref: { lieu } } } : p)) });
+  return [ligneDeTexte(t('bete.convalescente', { animal: dataLabel(possessionLabel(bete, get().catalogue)) }))];
+}
+
+/** Rend à leur propriétaire, à l'ouverture de l'intermède, les bêtes convalescentes des héros du groupe. LSS 41 l.45 */
+export function rendreLesBetesGueries(get: Get, set: Set): EntreeDuJournal[] {
+  const { party, possessions, catalogue } = get();
+  const gueries = possessions.filter((p) => p.nature === 'bete' && p.convalescente && !p.destroyed && party.some((h) => h.id === p.ownerId));
+  if (!gueries.length) return [];
+  set({ possessions: possessions.map((p) => {
+    if (p.nature !== 'bete' || !gueries.includes(p)) return p;
+    const { convalescente: _, ...guerie } = p;
+    return { ...guerie, location: { kind: 'avec-son-proprietaire' } };
+  }) });
+  return gueries.map((p) => ligneDeTexte(t('bete.guerie', { animal: dataLabel(possessionLabel(p, catalogue)) })));
+}
+
 export const appliquerLeChoixDeBete: CascadeApplier = (get, _set, step, heros) => {
   const incident = step.meta?.incidentDeBete?.[0];
   const rangee = step.meta?.rangeeDeLIncident;
@@ -104,9 +126,10 @@ export const appliquerLeChoixDeBete: CascadeApplier = (get, _set, step, heros) =
 export const appliquerLeTestDeBete: CascadeApplier = (get, set, step, heros) => {
   const incident = step.meta?.incidentDeBete?.[0];
   const rangee = step.meta?.rangeeDeLIncident;
-  if (!heros || !incident || !rangee || !step.result || step.result.success) return;
+  if (!heros || !incident || !rangee || !step.result) return;
   const bete = betesVisees(get(), heros, incident, step.meta?.beteLiee)[0];
   if (!bete) return;
+  if (step.result.success) return incident.convalescence && { applique: garderLaBeteMalade(get, set, bete) };
   // LDB 22 l.24 ; EDOC 08 l.233
   return { applique: detruireLaPossession(get, set, bete.uid, { libelle: refLabel('effectTableRows', { id: rangee }, undefined, catalogueDu(get())) }) };
 };

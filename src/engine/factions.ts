@@ -53,6 +53,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   readonly enInterlude: boolean;
+  /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
+  readonly rangeesTirees: readonly string[];
   readonly contenanceAFlot: number;
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];

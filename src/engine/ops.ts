@@ -16,8 +16,8 @@
 import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { careerLabelFor, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
@@ -83,6 +83,7 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
 import { deDeTirageDe } from '../data/schemas/rangees';
 import {
   entreeDeFait,
+  faitDAcquis, faitDePx,
   faitDePossession,
   objetPossede,
   faitDArgent,
@@ -127,7 +128,8 @@ import {
   fateSaveOrDie,
   constaterDeces,
 } from './fortune';
-import { acquerirTalent } from './careerSlots';
+import { acquerirTalent, refKey } from './careerSlots';
+import { poserLaCarriere } from './advancement';
 import {
   contexteDeNaissanceDObjet,
   damageLeatherArmour,
@@ -369,6 +371,8 @@ export type FormuleDe<J> =
   /** TAILLE du lieu où se tient le groupe (`tailleDuLieu`, `noyau/worldMap.ts`), figée en littéral à la composition de
    *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.118 */
   | { tailleDuLieu: true }
+  /** STANDING du référent dans son Échelon (`actorStatus`, `engine/social`). LSS 41 l.41 */
+  | { standing: true }
   | SurLaCible<J>;
 
 /** Le contenu lu sur la CIBLE de l'op, et non sur le lanceur : un terme d'application, admis dans la seule grammaire
@@ -404,7 +408,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'standing', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -1271,6 +1275,8 @@ export type RaisonSansObjet =
   | { op: 'augmentWeapon' | 'damageArmour' | 'suppressPsych' | 'deitySkillMod' }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
+  /** Le porteur suit déjà la Carrière, ou aucune des listées n'est de son édition. LSS 42 l.122-128 */
+  | { op: 'entrerEnCarriere' }
   /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
   | { op: 'disarm'; fixee?: ObjetTenu }
   /** Protection à la Localisation touchée, sans Localisation dans le contexte. VDM 05 */
@@ -1947,7 +1953,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
           ...(o.contexte ? { contexte: o.contexte } : {}), ...(o.illimite ? { illimite: true } : {}), ...(o.sens ? { sens: o.sens } : {}),
           ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
-          ...(o.sort ? { sort: o.sort.id } : {}),
+          ...(o.sort ? { sort: o.sort.id } : {}), ...(o.competenceDeGain ? { competenceDeGain: true } : {}),
         } });
         appliquer(sansDuree(o), duree.scale === 'adventure' ? undefined : duree);
         break;
@@ -2084,21 +2090,44 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'grantTalent': {
-        const dur = durationFromCtx(ctx);
+        const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         // Octroi SANS échéance (VDM 02 l.238) : acquisition structurelle, `acquerirTalent` (engine/careerSlots.ts).
-        if (dur.scale === 'permanent') {
+        if (dur.scale === 'permanent' && !o.enPlus) {
           const acquis = acquerirTalent(target, o.talent, cat);
           if (acquis) appliquer(o);
           else lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
           break;
         }
+        const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(o.enPlus ? { enPlus: o.enPlus } : {}) };
         target.activeEffects = target.activeEffects ?? [];
+        if (dur.scale === 'permanent' && target.activeEffects.some((e) => e.duration.scale === 'permanent' && e.grantedTalent && refKey(e.grantedTalent.talentId, e.grantedTalent.spec) === refKey(accorde.talentId, accorde.spec) && (e.grantedTalent.enPlus ?? 0) >= (accorde.enPlus ?? 0))) {
+          lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
+          break;
+        }
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: dur,
-          grantedTalent: { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}) },
+          grantedTalent: accorde,
         });
-        appliquer(o, dur);
+        appliquer(o, dur.scale === 'permanent' ? undefined : dur);
+        break;
+      }
+      case 'entrerEnCarriere': {
+        const careers = collectionDuCatalogue('careers', cat);
+        const carriere = o.carrieres.flatMap((id) => careers.find((c) => c.id === id) ?? []).find((c) => entreeDeLEdition(c, careers, coeurDeLaPartie(cat), cat));
+        if (!carriere || target.career === carriere.id) {
+          lines.push(entreeSansObjet(target, { op: 'entrerEnCarriere' }));
+          break;
+        }
+        const vise = o.plusHaut ? formuleDuCtx(o.plusHaut.niveau, sujets, ctx) : 1;
+        const px = vise > 1 ? o.plusHaut?.px ?? 0 : 0;
+        const niveau = (target.xp ?? 0) >= px ? vise : 1;
+        if (niveau > 1) {
+          target.xp = (target.xp ?? 0) - px;
+          emettre(target, faitDePx(target, -px));
+        }
+        poserLaCarriere(target, carriere.id, niveau);
+        emettre(target, faitDAcquis(target, { quoi: 'carriere', carriere: { id: carriere.id, nom: careerLabelFor(target, cat) }, niveau }, false));
         break;
       }
       case 'suppressTalents': {
@@ -2380,10 +2409,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = Math.max(1, (o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.perSL));
         const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, sujets, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, sujets, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, sujets, ctx)) };
         let unites = 0;
-        for (let i = 0; i < n; i++) {
+        for (let i = 0; i < (o.aLUnite ? 1 : n); i++) {
           const objet = itemFromGive(
             { ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
           );
+          if (o.aLUnite) objet.qty = n;
           recevoirLObjet(target, objet, cat);
           unites += unitesDeLObjet(objet);
         }
@@ -2458,6 +2488,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           target.characteristics[o.characteristic] = Math.max(0, before - n);
           appliquer({ ...o, amount: before - target.characteristics[o.characteristic] });
         }
+        break;
+      }
+      case 'copierCaracteristique': {
+        for (const c of o.characteristics) target.characteristics[c] = ref.characteristics[c];
+        appliquer(o);
         break;
       }
       case 'grantNaturalWeapon': {
@@ -2656,6 +2691,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'defricher':
       case 'tirageCommun':
       case 'attaquesSubies':
+      case 'reparerUnObjet':
       case 'perteDeBourse':
       case 'revenusDIntermede':
       case 'revenusInterdits':

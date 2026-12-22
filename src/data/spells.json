@@ -43023,5 +43023,265 @@
       "page": 64,
       "note": "ADE3 56 l.159"
     }
+  },
+  {
+    "id": "eveiller-l-idole",
+    "type": "spells",
+    "label": "Éveiller l’idole de Gork (ou Mork)",
+    "ecole": "Rituel",
+    "subType": null,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.29-47"
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "Waaagh! Magic",
+      "domains": [
+        "waaagh-mineure",
+        "waaagh-majeure"
+      ],
+      "xp": 0,
+      "components": "None",
+      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
+      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
+      "consequences": "The ritual fails."
+    },
+    "cn": 100,
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ingredients-none",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "f8d3bbe69ed4f919"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "idole-sauvage"
+            },
+            "count": 1
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "reaction-eveiller-l-idole",
+            "effects": [
+              {
+                "trigger": "onDeath",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "reaction-de-l-idole"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+  },
+  {
+    "id": "eveiller-l-idole-enorme",
+    "type": "spells",
+    "label": "Éveiller l’idole de Gork (ou Mork) (Énorme)",
+    "ecole": "Rituel",
+    "subType": null,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.29-47"
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "Waaagh! Magic",
+      "domains": [
+        "waaagh-mineure",
+        "waaagh-majeure"
+      ],
+      "xp": 0,
+      "components": "None",
+      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
+      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
+      "consequences": "The ritual fails."
+    },
+    "cn": 200,
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ingredients-none",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "f8d3bbe69ed4f919"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "idole-sauvage"
+            },
+            "count": 1,
+            "size": "enorme"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "reaction-eveiller-l-idole-enorme",
+            "effects": [
+              {
+                "trigger": "onDeath",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "reaction-de-l-idole"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+  },
+  {
+    "id": "eveiller-l-idole-monstrueuse",
+    "type": "spells",
+    "label": "Éveiller l’idole de Gork (ou Mork) (Monstrueuse)",
+    "ecole": "Rituel",
+    "subType": null,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.29-47"
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "Waaagh! Magic",
+      "domains": [
+        "waaagh-mineure",
+        "waaagh-majeure"
+      ],
+      "xp": 0,
+      "components": "None",
+      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
+      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
+      "consequences": "The ritual fails."
+    },
+    "cn": 400,
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ingredients-none",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "f8d3bbe69ed4f919"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "idole-sauvage"
+            },
+            "count": 1,
+            "size": "monstrueuse"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "reaction-eveiller-l-idole-monstrueuse",
+            "effects": [
+              {
+                "trigger": "onDeath",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "reaction-de-l-idole"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
   }
 ]

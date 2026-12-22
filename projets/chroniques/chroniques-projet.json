@@ -45539,9 +45539,15 @@
      "x": 16.64,
      "y": 45.35
     },
+    "taille": 4,
     "motif": "lieu/forteresse-naine",
     "scene": {
      "id": "plateau-forteresse-naine"
+    },
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
+     }
     }
    },
    {
@@ -45551,9 +45557,16 @@
      "x": 47.08,
      "y": 69
     },
+    "taille": 4,
+    "richesse": 4,
     "motif": "lieu/forteresse-naine",
     "scene": {
      "id": "plateau-forteresse-naine"
+    },
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
+     }
     }
    },
    {

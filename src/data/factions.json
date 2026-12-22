@@ -563,5 +563,34 @@
         "attitude": "hostile"
       }
     ]
+  },
+  {
+    "id": "royaumes-nains",
+    "type": "factions",
+    "label": "Royaumes nains",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 60,
+      "note": "LSS 40 l.7-11"
+    },
+    "accueil": {
+      "groupes": [
+        "nain"
+      ],
+      "exceptions": {
+        "regle": {
+          "id": "interlude-hospitalite-naine"
+        },
+        "activites": [
+          "entrainement-au-combat",
+          "entrainement-au-combat-5e",
+          "craft",
+          "craft-5e",
+          "consulter-un-expert",
+          "consulter-un-expert-5e"
+        ]
+      },
+      "maison": "Dwarf Hospitality (LSS 40 l.7-11) : les exceptions que le livre donne en exemple s’ouvrent toutes ensemble, sous leur règle optionnelle, sauf « certain kinds of Income », dont le livre ne dit pas lesquels. L’accueil plus large de Barak Varr, de Karak Kadrin, de Karak aux Huit Pics et des amis des Nains n’est pas distingué."
+    }
   }
 ]
