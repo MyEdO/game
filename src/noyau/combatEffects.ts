@@ -207,7 +207,7 @@ import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
 import { estEntiteDeNavire } from './planDeNavire';
 import { porterLeNavire } from './shipManeuver';
 import { bus, EVT } from './bus';
-import { distanceDeContact } from './monde/footprint';
+import { auContact } from './monde/footprint';
 import {
   type CascadeApplier,
   type TableStepDef,
@@ -2047,7 +2047,7 @@ export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur:
   if (!lui?.pos) return undefined;
   return (c) => {
     const lautre = inBattleId(s.battle, c.id);
-    return !!lautre?.pos && distanceDeContact(s.scene, lui, lautre, cat) <= 1;
+    return !!lautre?.pos && auContact(s.scene, lui, lautre, cat);
   };
 }
 
@@ -2215,7 +2215,7 @@ function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string
   return { refus: { motif: verdict === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(who), sort: { id: sp.id } } };
 }
 
-/** Les cibles du souffle `e` dans le disque (Chebyshev, `combatantsWithinRadius`) : en combat par position de chaque
+/** Les cibles du souffle `e` dans le disque (`combatantsWithinRadius`) : en combat par position de chaque
  *  combattant ; hors combat, le groupe entier est à partyPos. PUR. */
 function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Combatant[] {
   const pp = s.partyPos;
@@ -2227,7 +2227,7 @@ function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Com
   // le groupe dès que `pp.z` n'est pas 0 (bombe posée à l'étage, #opera). En combat, le centre
   // reste tel qu'authoré (les combattants réels portent chacun leur propre étage).
   const center = s.battle ? e.center : { ...e.center, z: pp.z };
-  return combatantsWithinRadius(center, e.radius, pool, (c) => !c.dead);
+  return combatantsWithinRadius(s.scene, center, e.radius, pool, (c) => !c.dead);
 }
 
 /** Le héros de l'effet `inflictDisease` porte-t-il déjà la maladie ? */

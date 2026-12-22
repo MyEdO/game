@@ -69,7 +69,7 @@ const byId = (b: BattleState, id: string) => b.combatants.find((c) => c.id === i
  *  (`pathTo`) ; `false` sans chemin. */
 function marcherJusquA(id: string, dest: Pt): boolean {
   const mobile = byId(banc.getState().battle!, id);
-  const chemin = pathTo(banc.getState().scene!, mobile.pos!, dest, moveEnv(banc.getState().battle!, mobile, banc.getState().catalogue));
+  const chemin = pathTo(banc.getState().scene!, mobile.pos!, dest, moveEnv(null, banc.getState().battle!, mobile, banc.getState().catalogue));
   if (!chemin) return false;
   for (const pas of chemin.slice(1)) {
     donnerUnTourNeuf(banc, id);

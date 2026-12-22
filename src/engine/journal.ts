@@ -602,7 +602,7 @@ export type RaisonDuRefus =
   | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' }
   | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' }
   | { motif: 'horsDePas' | 'formationAvantLeCombat' | 'herosVivantAttendu' | 'meneurEnCombat' | 'sautHorsDeLaCaseDuGroupe'
-      | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' }
+      | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' | 'corpsDansLaPorte' }
   | { motif: 'autreEtage'; etage: number }
   | { motif: 'tempsEnRounds' | 'tempsParLeTour' | 'dureeNonEntiere' }
   | { motif: 'planEnCombat' | 'tirageEnAttente' | 'echoppesSansObjet' }

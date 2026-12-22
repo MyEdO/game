@@ -57,17 +57,17 @@ describe('moveEnv — dérive swim du mover (requiredTerrains)', () => {
   const battle = (c: Combatant): BattleState => ({ combatants: [c] } as unknown as BattleState);
 
   it('un mover Aquatique reçoit swim={eau}', () => {
-    const env = moveEnv(battle(mk([{ id: 'aquatique' }])), mk([{ id: 'aquatique' }]), catalogueDuProcessus());
+    const env = moveEnv(null, battle(mk([{ id: 'aquatique' }])), mk([{ id: 'aquatique' }]), catalogueDuProcessus());
     expect(env.swim && [...env.swim]).toEqual(['eau']);
   });
 
   it('un mover Amphibie reçoit swim={eau} (élection sans malus)', () => {
-    const env = moveEnv(battle(mk([{ id: 'amphibie' }])), mk([{ id: 'amphibie' }]), catalogueDuProcessus());
+    const env = moveEnv(null, battle(mk([{ id: 'amphibie' }])), mk([{ id: 'amphibie' }]), catalogueDuProcessus());
     expect(env.swim && [...env.swim]).toEqual(['eau']);
   });
 
   it('un mover terrestre n’a pas de swim', () => {
-    const env = moveEnv(battle(mk([{ id: 'coriace' }])), mk([{ id: 'coriace' }]), catalogueDuProcessus());
+    const env = moveEnv(null, battle(mk([{ id: 'coriace' }])), mk([{ id: 'coriace' }]), catalogueDuProcessus());
     expect(env.swim).toBeUndefined();
   });
 });

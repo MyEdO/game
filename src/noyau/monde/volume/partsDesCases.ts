@@ -4,10 +4,10 @@
  * `RAYON_DE_L_OEIL_M`, et, pour chaque case, sa PART PRINCIPALE : la plus grande composante 4-connexe de ses points
  * libres. Le pas local de la sonde `regles-de-grille.mjs` / `cases-couvertes.mjs`. Lu par les cases couvertes. PUR.
  */
-import { dansLeContour, enveloppeConvexe } from '../../decorDeCarte';
+import { RAYON_DE_L_OEIL_M } from '../relief';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { carreDeLaDistanceAuSegment, contourDuNiveau, contourRecule, seCoupent } from '../../../geometry/contour';
+import { carreDeLaDistanceAuSegment, contourDuNiveau, contourRecule, dansLeContour, enveloppeConvexe, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../../geometry/indexDeBoites';
 import { battantDePorte, vantauxDePorte } from '../bati/charniere';
@@ -24,8 +24,6 @@ import { buildPropVolumes, decorEnVolume } from './propVolumes';
 
 /** Le pas du raster, en mètres. */
 const PAS_M = 0.25;
-/** La marge dont chaque emprise est dilatée, en mètres : le rayon de l'œil. */
-export const RAYON_DE_L_OEIL_M = 0.36;
 
 /** Le raster de l'œil sur la boîte des emprises d'une scène. Les cases de la boîte se rangent rangée par rangée depuis
  *  (`x0`, `y0`) ; les points de même, `largeur · parCote` par rangée, le point (0, 0) au coin nord-ouest de la case

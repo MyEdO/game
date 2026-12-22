@@ -7,7 +7,7 @@ import type { TestScenario } from '../../scenes/test-scenarios/_shared';
 import { creerEmprise } from './bati/tracerEmprise';
 import { batiDeLaScene, deposerLeBati, espaceDeLaScene } from './espaceDeLaScene';
 import type { Emprise, Scene } from './scene';
-import { RAYON_DE_L_OEIL_M as HOMME_M } from './volume/partsDesCases';
+import { RAYON_DE_L_OEIL_M as HOMME_M } from './relief';
 
 const cat = catalogueDuProcessus();
 const M = 2, repere = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: M };

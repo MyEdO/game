@@ -246,7 +246,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
     banc.setState({ battle: { ...battle, combatants: [lanceur, cible, jamaisVu] } });
 
     expect(combattantEnVue(banc.getState(), jamaisVu)).toBe(false);
-    expect(personneDuDecideurAuto(cible, personnesCandidates(banc.getState(), cible))?.id).toBe(jamaisVu.id);
+    expect(personneDuDecideurAuto(null, cible, personnesCandidates(banc.getState(), cible))?.id).toBe(jamaisVu.id);
     expect(personnesConnues(banc.getState(), cible).map((p) => p.id)).toEqual([lanceur.id]);
     runCombatFlow({
       get: banc.getState, set: banc.setState, caster: lanceur, target: cible, label: 'Colérique', opsCtx: { source: SOURCE },

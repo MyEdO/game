@@ -598,7 +598,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               dedans et dehors, sans case, sur le bâti que la 3D dessine (`deposerLeBati`) ; `Pt.z` y
                               est l'étage, fractionnaire sur une volée. Ses chemins et leur portée viennent du graphe
                               de visibilité de `monde/cheminsLibres.ts`, ses bâtiments de `monde/batiment/`
-                              (`plan.ts`, `espaceLibre.ts`). Lu par `immersion`
+                              (`plan.ts`, `espaceLibre.ts`). Il dit ce qui sépare deux corps, leur niveau
+                              (`memeNiveau`) et les portes au contact. Lu par `immersion` et par les distances, les
+                              poses et les portes du noyau (`footprint.ts`, `spawn.ts`, `roomPortals.ts`)
   monde/campaignNarratif.ts NARRATIF VIDE d'un paquet de campagne (#765) : `emptyNarratif` pose une liste vide par
                             registre (`REGISTRES_NARRATIFS`). Le bloc (`NarratifBlock` et ses types frères) vit
                             avec son schéma, `data/schemas/defs-scenes/narratif.ts` : EMBARQUÉ dans le JSON du

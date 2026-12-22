@@ -56,6 +56,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev } from '../../engine/grid';
+import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 
 /**
@@ -934,6 +935,17 @@ export function toggleDoorIn<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S,
   if (!seg) return scene;
   return setDoorOpen(scene, x, y, side, z, !doorIsOpen(scene, seg));
 }
+
+/** Clé de flag d'état d'une porte bâtie (`PorteDuBati.id`) : ce que `doorKey` est à une porte d'arête. */
+const porteBatieKey = (id: string): string => `__door_${id}`;
+
+/** La porte bâtie est-elle ouverte ? Flag runtime prioritaire, sinon son état de départ. */
+export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): boolean =>
+  scene.flags?.[porteBatieKey(porte.id)] ?? !!porte.ouverteAuDepart;
+
+/** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
+export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
+  ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
 
 export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
 

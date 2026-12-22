@@ -853,7 +853,7 @@ function designerLaPersonne(ctx: ExecCtx, cible: Combatant, effet: EffectOp, oc:
   }
   const auto = surface ? undefined : tenuParUnHumain(etat, decideur.id)
     ? personneConnueParDefaut(etat, cible, personnesConnues(etat, cible))
-    : personneDuDecideurAuto(cible, personnesCandidates(etat, cible));
+    : personneDuDecideurAuto(etat.scene, cible, personnesCandidates(etat, cible));
   enfilerAuJournal(ctx.get, ctx.set, [ligneDeDesignation(cible, auto, oc)], cible.id);
   return fluxDEnvers(effet, auto, !!auto && sontAmis(cible, auto));
 }

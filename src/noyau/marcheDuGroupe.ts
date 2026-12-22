@@ -1,9 +1,9 @@
 /** Marche du groupe en exploration : pas, pivot, pas relatif au regard, saut et porte. */
-import { groupePosable, toggleDoorIn, type Scene } from './monde/scene';
+import { basculerLaPorteBatie, groupePosable, toggleDoorIn, type Scene } from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
-import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout } from './monde/combatants';
+import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout, inBattleId } from './monde/combatants';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
-import { echelleDe } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import { checkTriggers, jouerFlowEntier, runFlow } from './combatEffects';
 import { mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest } from './monde/exploreNav';
@@ -18,7 +18,10 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
-import { portalsForParty, type RoomPortal } from './monde/roomPortals';
+import { portalsForParty, portesBatiesAuContact, type PorteBatie, type RoomPortal } from './monde/roomPortals';
+import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
+import { corpsEnPlace } from './monde/combatGeometry';
+import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
 import { activeCombatant } from './combatFlow';
 import type { IdDePorte } from './designations';
 
@@ -114,16 +117,27 @@ export function marcherLeChemin(get: Get, chemin: readonly Pt[]): void {
   if (meneur && parcouru.length > 1 && get().scene?.id === sceneId) bus.emit(EVT.ANIM_MOVE, { id: meneur.id, path: parcouru });
 }
 
-/** L'accès s'actionne-t-il ? En combat tout battant (un passage n'en a pas), en exploration la porte fermée seule :
- *  un accès ouvert se franchit en marchant. */
-export const porteActionnable = (mode: Jeu['mode'], portail: Pick<RoomPortal, 'kind'>): boolean =>
-  mode === 'battle' ? portail.kind !== 'passage' : mode === 'exploration' && portail.kind === 'door-closed';
+/** L'accès s'actionne-t-il ? En combat tout battant (un passage n'en a pas), en exploration la porte fermée seule, un
+ *  accès ouvert se franchissant en marchant ; une porte du bâti s'ouvre et se ferme dans les deux. */
+export const porteActionnable = (mode: Jeu['mode'], portail: Pick<RoomPortal, 'kind' | 'edge'> | PorteBatie): boolean =>
+  mode === 'battle' ? portail.kind !== 'passage' : mode === 'exploration' && (!('edge' in portail) || portail.kind === 'door-closed');
 
-/** Les accès que le mobile du monde emprunte (`portalsForParty`) : depuis la case du groupe, en combat depuis celle de
- *  l'actif. */
-export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle'> & Partial<CatalogueDeLaPartie>): RoomPortal[] {
+/** Les accès que le mobile du monde emprunte (`portalsForParty`, `portesBatiesAuContact`) : depuis la case du groupe, en
+ *  combat depuis celle de l'actif. */
+export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle'> & Partial<CatalogueDeLaPartie>): (RoomPortal | PorteBatie)[] {
   const depuis = s.mode === 'battle' ? (s.battle && activeCombatant(s.battle))?.pos : s.partyPos;
-  return s.scene && depuis ? portalsForParty(s.scene, depuis, catalogueDu(s)) : [];
+  return s.scene && depuis ? [...portalsForParty(s.scene, depuis, catalogueDu(s)), ...portesBatiesAuContact(s.scene, depuis, catalogueDu(s))] : [];
+}
+
+/** Les corps que porte une scène au déplacement libre : les combattants, hors combat le meneur, et les personnages que
+ *  la bataille ne tient pas. */
+function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
+  const mpt = sceneMetresPerTile(scene);
+  return [
+    ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s) ?? {}, mpt, cat) }]),
+    ...scene.entities.filter((e) => e.kind === 'personnage' && !inBattleId(s.battle, e.id))
+      .map((e) => ({ p: { ...e.pos, z: e.z ?? 0 }, rayonM: rayonDeLEntite(e, mpt, cat) })),
+  ];
 }
 
 /** Le geste qu'ouvre l'activation d'un accès. */
@@ -212,7 +226,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       return false;
     },
     actionnerLaPorte: (porte) => {
-      const { scene, mode, dialogue } = get();
+      const { scene, mode, dialogue, catalogue } = get();
       if (dialogue || !scene) return false;
       const portail = portesDuMobile(get()).find((p) => p.id === porte);
       if (!portail) { refuserGeste(get, set, { motif: 'accesHorsDePortee' }); return false; }
@@ -220,7 +234,11 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         if (mode === 'exploration') refuserGeste(get, set, { motif: 'accesDejaOuvert' });
         return false;
       }
-      set({ scene: toggleDoorIn(scene, portail.edge.x, portail.edge.y, portail.edge.side, portail.z) });
+      if (!('edge' in portail) && !espaceDeLaScene(scene, catalogue).courseLibre(portail.porte, corpsDuMonde(get(), scene, catalogue))) {
+        refuserGeste(get, set, { motif: 'corpsDansLaPorte' });
+        return false;
+      }
+      set({ scene: 'edge' in portail ? toggleDoorIn(scene, portail.edge.x, portail.edge.y, portail.edge.side, portail.z) : basculerLaPorteBatie(scene, portail.porte) });
       bus.emit(EVT.SCENE_DIRTY);
       return true;
     },

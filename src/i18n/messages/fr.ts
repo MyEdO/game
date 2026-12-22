@@ -3097,6 +3097,7 @@ export const fr = {
   'refus.aucunSautVersLaCase': 'Saut refusé : aucun saut ne mène à cette case.',
   'refus.accesHorsDePortee': 'Porte refusée : cet accès n’est pas à portée.',
   'refus.accesDejaOuvert': 'Porte refusée : cet accès est déjà ouvert, le groupe le franchit en marchant.',
+  'refus.corpsDansLaPorte': 'Porte refusée : quelqu’un se tient sur la course du battant.',
   'refus.tempsEnRounds': 'En combat, le temps se compte en Rounds.',
   'refus.tempsParLeTour': 'Au tour de campagne, le temps passe par le tour.',
   'refus.dureeNonEntiere': 'Durée refusée : un nombre entier de minutes, au moins une.',

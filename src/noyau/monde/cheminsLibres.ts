@@ -5,7 +5,7 @@
  */
 import { aireOrientee, carreDeLaDistanceAuSegment } from '../../geometry/contour';
 import { indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
-import { EYE_H } from './iso';
+import { EYE_H } from './relief';
 
 interface Point { x: number; y: number }
 /** Un corps au sol : son point (m) et la cote de son pied (m), `marche` s'il est sur une volée. */

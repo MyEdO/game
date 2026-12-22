@@ -9,6 +9,7 @@ import { DIR8_ORDER } from '../../geometry/dir8';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { chebyshev } from '../../engine/grid';
+import type { CorpsEnPlace } from './espaceDeLaScene';
 
 export interface Pt {
   x: number;
@@ -291,7 +292,7 @@ function footFits(scene: Scene, x: number, y: number, z: number, foot: number, b
 /**
  * Contraintes de déplacement d'un mover sur la grille. Objet UNIQUE passé en dernier argument à
  * toutes les fonctions de portée/chemin — chacune lit le sous-ensemble pertinent, les champs inertes
- * sont ignorés. Côté combat, assemblé en UN point par `moveEnv(battle, mover)` (combatGeometry).
+ * sont ignorés. Côté combat, assemblé en UN point par `moveEnv` (combatGeometry).
  *
  * - `blocked` : cases infranchissables (TRANSIT) — TOUTES les fonctions.
  * - `foot`    : côté d'empreinte N×N (défaut 1) — portée + `pathTo`.
@@ -303,9 +304,11 @@ function footFits(scene: Scene, x: number, y: number, z: number, foot: number, b
  * - `swim`    : terrains d'ÉLECTION du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
  *               marine) qu'il TRAVERSE bien que `walkable:false` (RAW « pleine vitesse dans l'eau ») —
  *               toutes les fonctions de mouvement PROPRE (reachable/fly/pathTo) ; absent = terrain nu.
- *               Assemblé par `moveEnv(battle, mover)` via `requiredTerrains(mover)`.
+ *               Assemblé par `moveEnv` via `requiredTerrains(mover)`.
  * - `traverse`: capacités de TRAVERSÉE (`TraverseCapability` — Grimpant) — `reachable`/`pathTo` seulement.
- *               Assemblée par `moveEnv(battle, mover)` via `climbTraverseFor(mover.traits)`.
+ *               Assemblée par `moveEnv` via `climbTraverseFor(mover.traits)`.
+ * - `corps`, `corpsTraverses`, `rayonM` : au déplacement libre, ce que `blocked`, `noStop` et `foot` disent en cases : les
+ *               corps qu'on contourne, ceux qu'on traverse sans s'y arrêter, et le rayon (m) du mover.
  */
 export interface MoveEnv {
   blocked: Set<string>;
@@ -314,6 +317,9 @@ export interface MoveEnv {
   jump?: number;
   swim?: ReadonlySet<string>;
   traverse?: TraverseCapability;
+  corps?: readonly CorpsEnPlace[];
+  corpsTraverses?: readonly CorpsEnPlace[];
+  rayonM?: number;
 }
 
 /** `TraverseCapability` d'un mover, dérivée UNE fois de ses traits (Grimpant) — SOURCE UNIQUE consommée

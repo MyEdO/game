@@ -320,19 +320,19 @@ describe('aPorteeDe — la portée d’un geste d’exploration, étage COMPRIS'
        usable: { actions: [{ id: 'fouiller', flow: emptyFlow, unique: true }] } }) as SceneEntity;
 
   it('8-adjacent de plain-pied : à portée ; une case de plus : hors de portée', () => {
-    expect(aPorteeDe({ x: 4, y: 4 }, coffre({ x: 4, y: 3 })), 'orthogonal').toBe(true);
-    expect(aPorteeDe({ x: 4, y: 4 }, coffre({ x: 3, y: 3 })), 'diagonale : le 8-voisinage compte').toBe(true);
-    expect(aPorteeDe({ x: 4, y: 4 }, coffre({ x: 4, y: 4 })), 'sous les pieds').toBe(true);
-    expect(aPorteeDe({ x: 4, y: 4 }, coffre({ x: 4, y: 2 })), 'deux cases : le clic marche, il ne joue pas').toBe(false);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 3 })), 'orthogonal').toBe(true);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 3, y: 3 })), 'diagonale : le 8-voisinage compte').toBe(true);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 4 })), 'sous les pieds').toBe(true);
+    expect(aPorteeDe(null, { x: 4, y: 4 }, coffre({ x: 4, y: 2 })), 'deux cases : le clic marche, il ne joue pas').toBe(false);
   });
 
   it('l’ÉTAGE fait partie de la portée : superposé n’est pas adjacent', () => {
     // Chebyshev 1 dans le plan, un plancher entre les deux : le geste ne s’ouvre pas à travers.
-    expect(aPorteeDe({ x: 4, y: 4, z: 0 }, coffre({ x: 4, y: 3, z: 1 })), 'un étage au-dessus').toBe(false);
-    expect(aPorteeDe({ x: 4, y: 4, z: 1 }, coffre({ x: 4, y: 3 })), 'le groupe en haut, la chose en bas').toBe(false);
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 0 }, coffre({ x: 4, y: 3, z: 1 })), 'un étage au-dessus').toBe(false);
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 1 }, coffre({ x: 4, y: 3 })), 'le groupe en haut, la chose en bas').toBe(false);
     // Chebyshev 0 — la superposition exacte, cas que le seul plan ne peut PAS distinguer.
-    expect(aPorteeDe({ x: 4, y: 4, z: 0 }, coffre({ x: 4, y: 4, z: 1 })), 'pile au-dessus de la tête').toBe(false);
-    expect(aPorteeDe({ x: 4, y: 4, z: 1 }, coffre({ x: 4, y: 3, z: 1 })), 'même étage, adjacent : à portée').toBe(true);
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 0 }, coffre({ x: 4, y: 4, z: 1 })), 'pile au-dessus de la tête').toBe(false);
+    expect(aPorteeDe(null, { x: 4, y: 4, z: 1 }, coffre({ x: 4, y: 3, z: 1 })), 'même étage, adjacent : à portée').toBe(true);
   });
 
   it('`exploreMoveDest` s’en sert : un décor de l’étage se REJOINT au lieu d’être servi sur place', () => {

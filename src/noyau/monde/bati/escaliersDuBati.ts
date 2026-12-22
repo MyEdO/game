@@ -1,9 +1,7 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { carreDeLaDistanceAuSegment } from '../../../geometry/contour';
-import { dansLeContour } from '../../decorDeCarte';
-import { EYE_H } from '../iso';
+import { carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
+import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import type { Emprise, Scene } from '../scene';
-import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
 import { CONTREMARCHE_M } from '../volume/pente';
 import { emprisesDuBati, planAuNiveau, type Emprise3 } from './angles';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './charniere';

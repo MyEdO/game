@@ -1,5 +1,5 @@
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
-import { EYE_H } from '../iso';
+import { EYE_H } from '../relief';
 import type { Scene } from '../scene';
 import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
 import { atelierDeBati, flush } from './atelier';

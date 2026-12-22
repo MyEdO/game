@@ -4,7 +4,8 @@
  * la case (`oeilDeLaCase`, #4106) ne lit que le plancher de sa propre case.
  */
 import { describe, expect, it } from 'vitest';
-import { EYE_H, hauteurDeLOeil, MARGE_SOUS_PLAFOND_M, oeilDeLaCase } from './iso';
+import { EYE_H } from './relief';
+import { hauteurDeLOeil, MARGE_SOUS_PLAFOND_M, oeilDeLaCase } from './iso';
 import { emptyScene, tileAt, type Scene } from './scene';
 import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
 import { catalogueDuBanc } from '../banc.testkit';
