@@ -8,9 +8,9 @@ import { CADRES, cadreA, ecran, place, PLACES_SUR_LA_SURFACE } from './ecran';
 import { carteDeLEntite, dansLaCarte, designe, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote } from './elements';
 import { cartouche, rang } from './figures';
 import { cadre, esc, medaillon, plaque, retour, rond } from './kit';
-import { glose, nom, rubrique } from './textes';
+import { etiquette, glose, nom, rubrique } from './textes';
 
-const MOTS = { surPlace: 'Sur place', recit: 'Le lieu', partir: 'Partir', journal: 'Journal', rien: 'Aucun service en ce lieu.' };
+const MOTS = { surPlace: 'Sur place', recit: 'Le lieu', partir: 'Partir', journal: 'Journal', roles: 'Rôles de marche', changer: 'Changer', rien: 'Aucun service en ce lieu.' };
 
 type Zones = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.corps' | 'fenetre.gestes' | 'groupe.heros' | 'carnet.titre'> & Partial<ZonesDeLaSuite>;
 
@@ -38,12 +38,24 @@ function departs(ts: readonly Entite[], d: DessinsDeLHote): string {
   })}</div>`).join('');
 }
 
+/** Le rôle de marche de chaque membre `ms` (`marche/`) : le sien, que presser déplie sur ceux qui s'offrent à lui, puis
+ *  sous leur titre les Compétences qu'il peut y pratiquer. MyEdO/game#7024 */
+const marcheurs = (ms: readonly Entite[], d: DessinsDeLHote): string => ms.map((m) => {
+  const [sien, ...autres] = m.elements.flatMap((x) => (x.type === 'choix' || x.type === 'liste' ? [x] : []));
+  if (!sien) return '';
+  return `<details ${designe('entite', m.id, m.ton)}><summary>${rang({ portrait: '', nom: esc(m.nom), gothique: 'petit', sous: esc(sien.libelle), fin: etiquette({ texte: MOTS.changer }) })}</summary>${
+    dessinerLesElements(sien.valeurs, d)}${autres.map((x) => rubrique({ texte: esc(x.libelle) }) + dessinerLesElements(x.valeurs, d)).join('')}</details>`;
+}).join('');
+
 /** Ce que montre le panneau : ce qu'on fait sur place et d'où l'on part, le récit du lieu, ou le journal. */
 export type VoletDuLieu = 'surPlace' | 'recit' | 'journal';
 /** Ce que la page pose à l'écran du lieu : `sortie`, ses gestes à côté du cartouche, à la place du geste du lieu qui
  *  ouvre la carte ; `appel`, celui au-dessus du coin du socle ; `avis`, ce qui vient d'arriver au groupe, ce qu'un geste a
  *  refusé, la consigne du moment ; le `volet` ouvert. */
 export interface PagesDuLieu { sortie?: string; appel?: string; avis?: string; volet?: VoletDuLieu }
+
+/** Les cartes des héros `hs` au socle d'un écran sur la carte. */
+export const cartesDesHeros = (hs: readonly Entite[], d: DessinsDeLHote): string[] => hs.map((h) => carteDeLEntite({ ...h, elements: h.elements.filter(dansLaCarte) }, d));
 
 /** L'écran du lieu sur la carte `carte` où il se tient, qui prend tout l'écran. */
 export function lieuOuvert(z: Zones, d: DessinsDeLHote, carte: string, o: PagesDuLieu = {}): string {
@@ -54,6 +66,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, carte: string, o: PagesD
   const recit = deType('ligne', 'lieu/description');
   const ouvrirLaCarte = o.sortie ? undefined : deType('bouton', 'lieu/carte');
   const trajets = famille('trajet/');
+  const roles = famille('marche/');
   const lignes = z['journal.lignes'] ?? [];
   const services = famille('service/').map((e) => service(e, d)).join('') + famille('poi/').map((e) => rangDeLEntite(e, d)).join('') + dessinerLesElements(famille('domaine/'), d);
   const volets: Partial<Record<VoletDuLieu, { nom: string; zone: string; icone: string; contenu: string }>> = {
@@ -61,7 +74,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, carte: string, o: PagesD
     ...(lignes.length && { journal: { nom: MOTS.journal, zone: 'journal.lignes', icone: 'navigation/journal', contenu: dessinerLesElements(lignes, d) } }),
   };
   const montre = volets[o.volet ?? 'surPlace'];
-  const contenu = montre?.contenu ?? (services || glose({ texte: MOTS.rien, variante: 'vide' })) + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '');
+  const contenu = montre?.contenu ?? (services || glose({ texte: MOTS.rien, variante: 'vide' })) + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (roles.length ? rubrique({ texte: MOTS.roles }) + marcheurs(roles, d) : '');
   const ronds = Object.entries(volets).map(([id, v]) => rond(d.icone(v.icone), v.nom, `data-volet="${id}" aria-pressed="${v === montre}"`, 'grand', { arme: v === montre }))
     .concat(ouvrirLaCarte ? rond(d.icone('expedition/cartographie'), esc(ouvrirLaCarte.libelle), gesteDuBouton(ouvrirLaCarte), 'grand', { ferme: ouvrirLaCarte.refus !== null }) : '')
     .concat(z['carnet.titre'].map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"', 'grand')));
@@ -73,5 +86,5 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, carte: string, o: PagesD
     o.appel ? `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appelLong)}>${o.appel}</div>` : '',
     ...z['fenetre.gestes'].map((g) => (g.type === 'bouton' ? retour(esc(g.libelle), d.icone('voyage/boussole'), `${place(CADRES.retour)} ${attributs(g)}`) : dessinerLesElements([g], d))),
   ].join('');
-  return `<div class="ecran-a-surface lieu-ouvert"><div class="surface-de-l-ecran">${carte}</div>${ecran({ nom: titre, classe: 'lieu', cadres, socle: { cartes: z['groupe.heros'].map((h) => carteDeLEntite({ ...h, elements: h.elements.filter(dansLaCarte) }, d)) } })}</div>`;
+  return `<div class="ecran-a-surface lieu-ouvert"><div class="surface-de-l-ecran">${carte}</div>${ecran({ nom: titre, classe: 'lieu', cadres, socle: { cartes: cartesDesHeros(z['groupe.heros'], d) } })}</div>`;
 }
