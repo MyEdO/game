@@ -116,7 +116,7 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 
   it.each([
     ['sans eau au relevé', undefined],
-    ['à la rivière vide', { river: [], plan: { centre: [0, -2.5, 0], dimensions: [100, 100] } }],
+    ['à l’eau servie sans fleuve', { plan: { centre: [0, -2.5, 0], dimensions: [100, 100] } }],
   ])('%s, elle s’ouvre, sans miroir d’eau, et le visiteur y marche', async (_, eau) => {
     const v = await val(eau && { 'ville/releve/eau.json': JSON.stringify(eau) });
     expect(v.immersion.scene.getObjectByName('Eau')).toBeUndefined();

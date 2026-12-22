@@ -80,7 +80,8 @@ export function atelierDuMonde(scene: Scene, decors: DecorsDuBati, avancer?: (pa
   const dehors = atelierDeBati();
   poserClotures(dehors, scene, clotures);
   const vis = etape(escaliersDuBati(scene, portes, dehors));
-  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres: releverLesVitres(croisees.pieces, emprisesDuBati(scene)), souches: toiture.souches }));
+  const vitres = releverLesVitres(croisees.pieces, emprisesDuBati(scene));
+  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches }));
   const escaliers = [...vis, ...tourelles];
   plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0]));
   const paliers = tourelles.map((tour) => ({ tour, sol: coteDuPalier(tour, 1), hauteurRampe: HAUTEUR_RAMPE }));
@@ -94,5 +95,5 @@ export function atelierDuMonde(scene: Scene, decors: DecorsDuBati, avancer?: (pa
   portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
   const lots = etape(flush(pieces, origine));
-  return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans, sansAcces };
+  return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans, sansAcces, vitres };
 }

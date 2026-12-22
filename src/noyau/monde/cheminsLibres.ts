@@ -1,0 +1,285 @@
+/**
+ * LES CHEMINS SANS CASES (MyEdO/game#7456, conception D6) : le graphe de visibilité d'un espace continu. Ses nœuds sont
+ * les coins des pleins écartés du rayon du corps, les deux côtés des baies et les points des volées, nés par cellule ; une
+ * arête, un trajet libre qu'on ne juge qu'au moment de l'emprunter, et qu'on retient. Coût : les mètres au sol. PUR.
+ */
+import { aireOrientee, carreDeLaDistanceAuSegment } from '../../geometry/contour';
+import { indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
+import { EYE_H } from './iso';
+
+interface Point { x: number; y: number }
+/** Un corps au sol : son point (m) et la cote de son pied (m), `marche` s'il est sur une volée. */
+export interface Pied extends Point { h: number; marche?: true }
+/** Où un nœud peut naître. Sans cote, au sol du rez. */
+export interface Ebauche extends Point {
+  h?: number;
+  /** Les directions des deux côtés du coin contourné. */
+  cotes?: readonly [Point, Point];
+  /** Sur une volée : ne se rejoint que par ses liens. */
+  marche?: true;
+  liens?: Ebauche[];
+}
+/** Un autre corps, que le trajet contourne. */
+export interface CorpsPose extends Pied { rayonM: number }
+/** Ce qu'un espace dit d'un corps : où il tient, et ce qu'il franchit. */
+export interface Terrain {
+  rayonM: number;
+  /** Le pied posé en `p` à la cote `h` près, ou au sol du rez ; `null` s'il n'y tient pas. */
+  tenir(p: Point, h?: number): Pied | null;
+  /** Le corps va-t-il droit de `a` à `b`, au même étage ? */
+  droit(a: Pied, b: Pied): boolean;
+  /** Va-t-il de `a` à `b` pas à pas, marches comprises ? */
+  monter(a: Pied, b: Pied): boolean;
+}
+
+/** Le côté (m) d'une cellule du graphe. */
+const CELLULE_M = 16;
+/** La plus longue arête (m), sauf au départ : deux cellules, qu'un relais au milieu de chacune prolonge à découvert. */
+const ARETE_M = 2 * CELLULE_M;
+/** Le jour (m) d'un nœud au plein qu'il contourne. */
+const JOUR_M = 0.01;
+/** Le plus long trajet (m) d'un bout de chemin à un nœud de volée. */
+const PORTEE_DES_MARCHES_M = 8;
+/** L'écart (sinus) sous lequel une arête longe le côté d'un coin. */
+const TANGENCE = 0.02;
+/** L'écart de cote (m) d'une arête droite. */
+const DENIVELE_M = 0.45;
+/** Les nœuds autour d'un corps, et leur recul en part des deux rayons : la corde entre deux voisins reste hors du disque. */
+const AUTOUR_D_UN_CORPS = 8, RECUL_AUTOUR_D_UN_CORPS = 0.8 / 0.72;
+/** Les arêtes jugées entre deux pauses. */
+const ARETES_PAR_PAUSE = 16;
+/** Les nœuds joints à un but au-delà desquels il n'est pas enclos. */
+const ENCLOS = 64;
+
+const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
+const cellule = (v: number) => Math.floor(v / CELLULE_M);
+const cleDeCellule = (i: number, j: number) => `${i},${j}`;
+
+/** Les ébauches aux coins saillants de `contour`, à `rayonM` de lui ; un coin aigu en donne deux, que son arc passe entre
+ *  elles. `dedans` : les coins de l'intérieur, tous. */
+export function ebauchesDesCoins(contour: readonly Point[], rayonM: number, h?: number, dedans = false): Ebauche[] {
+  const sens = Math.sign(aireOrientee(contour)) * (dedans ? -1 : 1), r = rayonM + JOUR_M, n = contour.length;
+  return contour.flatMap((b, i): Ebauche[] => {
+    const a = contour[(i + n - 1) % n], c = contour[(i + 1) % n], l = distance(a, b), m = distance(b, c);
+    if (!l || !m) return [];
+    const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, v = { x: (c.x - b.x) / m, y: (c.y - b.y) / m };
+    const dehors = ({ x, y }: Point) => ({ x: sens * y, y: -sens * x });
+    const p = dehors(u), q = dehors(v), k = 1 + p.x * q.x + p.y * q.y;
+    /** Le point écarté de `r` des deux droites de normales `s` et `t`. */
+    const onglet = (s: Point, t: Point) => {
+      const f = r / (1 + s.x * t.x + s.y * t.y);
+      return { x: b.x + (s.x + t.x) * f, y: b.y + (s.y + t.y) * f };
+    };
+    if (dedans) return k > 0.2 ? [{ ...onglet(p, q), h }] : [];
+    const tourne = p.x * v.x + p.y * v.y;
+    if (tourne > -1e-6 && k > 1e-6) return [];
+    const retour = { x: -u.x, y: -u.y };
+    if (k >= 0.5) return [{ ...onglet(p, q), h, cotes: [retour, v] }];
+    const e = Math.hypot(u.x - v.x, u.y - v.y), milieu = { x: (u.x - v.x) / e, y: (u.y - v.y) / e };
+    const biseau = { x: -sens * milieu.y, y: sens * milieu.x };
+    return [{ ...onglet(p, milieu), h, cotes: [retour, biseau] }, { ...onglet(milieu, q), h, cotes: [{ x: -biseau.x, y: -biseau.y }, v] }];
+  });
+}
+
+interface Noeud extends Pied {
+  cotes?: Ebauche['cotes'];
+  liens?: Ebauche[];
+  /** Un milieu de cellule, que le chemin saute dès qu'il le peut. */
+  relais?: true;
+  /** Un bout de chemin ou un tour de corps, propre à une recherche. */
+  passager?: true;
+  /** Les arêtes jugées. */
+  vus: Map<Noeud, boolean>;
+}
+interface Etape { n: Noeud; cout: number; de?: Etape }
+
+/** Une file rendue par clé croissante. */
+function fileDePriorite<T>() {
+  const tas: { cle: number; valeur: T }[] = [];
+  const echanger = (i: number, j: number) => { [tas[i], tas[j]] = [tas[j], tas[i]]; };
+  return {
+    premiere: () => tas[0]?.cle ?? Infinity,
+    poser(cle: number, valeur: T) {
+      let i = tas.push({ cle, valeur }) - 1;
+      for (let p = (i - 1) >> 1; i > 0 && tas[p].cle > tas[i].cle; i = p, p = (i - 1) >> 1) echanger(p, i);
+    },
+    tirer(): T | undefined {
+      if (!tas.length) return;
+      echanger(0, tas.length - 1);
+      const { valeur } = tas.pop()!;
+      for (let i = 0; ;) {
+        const g = 2 * i + 1, d = g + 1, f = d < tas.length && tas[d].cle < tas[g].cle ? d : g;
+        if (f >= tas.length || tas[f].cle >= tas[i].cle) return valeur;
+        echanger(f, i);
+        i = f;
+      }
+    },
+  };
+}
+
+/** Une droite de direction `u` (unitaire) laisse-t-elle le coin d'un seul côté : seule celle-là borde un plus court chemin. */
+function tangente(cotes: Ebauche['cotes'], u: Point): boolean {
+  if (!cotes) return true;
+  const [s, t] = cotes.map((c) => u.x * c.y - u.y * c.x);
+  return (s >= -TANGENCE && t >= -TANGENCE) || (s <= TANGENCE && t <= TANGENCE);
+}
+
+/** De quoi semer des ébauches, et la boîte (m) où elles tombent toutes. */
+export type SourceDEbauches = readonly [BoiteDuPlan, () => Iterable<Ebauche>];
+/** Les ébauches d'une cellule du graphe, chaque point une fois. */
+export type EbauchesParCellule = (i: number, j: number) => readonly Ebauche[];
+
+/** Les ébauches des `sources`, chacune semée quand on en lit la première cellule. */
+export function semerLesEbauches(sources: Iterable<SourceDEbauches>): EbauchesParCellule {
+  const parCellule = new Map<string, Map<string, Ebauche>>(), semees = new Set<SourceDEbauches[1]>();
+  const uneSource = indexDeBoites(sources, CELLULE_M);
+  function ranger(e: Ebauche) {
+    const c = cleDeCellule(cellule(e.x), cellule(e.y));
+    const siennes = parCellule.get(c) ?? parCellule.set(c, new Map()).get(c)!;
+    const cle = `${Math.round(e.x * 50)},${Math.round(e.y * 50)},${e.h ?? ''},${e.marche ?? ''}`, jumelle = siennes.get(cle);
+    siennes.set(cle, jumelle && !e.liens ? { ...jumelle, cotes: undefined } : e);
+  }
+  return (i, j) => {
+    uneSource({ x: i * CELLULE_M, y: j * CELLULE_M }, { x: (i + 1) * CELLULE_M, y: (j + 1) * CELLULE_M }, (semer) => {
+      if (!semees.has(semer)) {
+        semees.add(semer);
+        for (const e of semer()) ranger(e);
+      }
+      return false;
+    });
+    return [...parCellule.get(cleDeCellule(i, j))?.values() ?? []];
+  };
+}
+
+/** Un chemin, bouts compris, et sa longueur (m) au sol. */
+export interface Chemin { pieds: Pied[]; cout: number }
+export interface OptionsDesChemins { corps?: readonly CorpsPose[]; budget?: number }
+
+export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule) {
+  const nes = new Map<Ebauche, Noeud | null>(), cellules = new Map<string, readonly Noeud[]>();
+  const naitre = (e: Ebauche): Noeud | null => {
+    if (nes.has(e)) return nes.get(e)!;
+    const pied = terrain.tenir(e, e.h), n = pied && { ...pied, cotes: e.cotes, marche: e.marche, liens: e.liens, vus: new Map() };
+    nes.set(e, n);
+    return n;
+  };
+  function noeudsDe(i: number, j: number): readonly Noeud[] {
+    const cle = cleDeCellule(i, j), deja = cellules.get(cle);
+    if (deja) return deja;
+    const nees = ebauches(i, j).flatMap((e) => naitre(e) ?? []);
+    const milieu = terrain.tenir({ x: (i + 0.5) * CELLULE_M, y: (j + 0.5) * CELLULE_M });
+    if (milieu) nees.push({ ...milieu, relais: true, vus: new Map() });
+    cellules.set(cle, nees);
+    return nees;
+  }
+
+  function cheminsDepuis(depart: Pied, { corps = [], budget = Infinity }: OptionsDesChemins = {}) {
+    const passager = (p: Pied): Noeud => ({ ...p, passager: true, vus: new Map() });
+    const racine: Etape = { n: passager(depart), cout: 0 };
+    const portees = corps.map((c) => ({ ...c, portee: c.rayonM + terrain.rayonM }));
+    /** L'arête passe-t-elle à l'écart des autres corps ? Au départ, on ne s'en rapproche pas. */
+    const horsDesCorps = (a: Pied, b: Pied) => portees.every((c) => c.h >= Math.max(a.h, b.h) + EYE_H || c.h + EYE_H <= Math.min(a.h, b.h)
+      || carreDeLaDistanceAuSegment(c, a, b) >= (a === racine.n ? Math.min(c.portee, distance(a, c)) : c.portee) ** 2 - 1e-9);
+    const tours = portees.flatMap((c) => Array.from({ length: AUTOUR_D_UN_CORPS }, (_, k) => {
+      const angle = 2 * Math.PI * k / AUTOUR_D_UN_CORPS, r = c.portee * RECUL_AUTOUR_D_UN_CORPS;
+      return terrain.tenir({ x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) }, c.h);
+    })).flatMap((p) => p && horsDesCorps(p, p) ? [passager(p)] : []);
+
+    function franchit(a: Noeud, b: Noeud, lien = false): boolean {
+      const passagere = a.passager || b.passager, juge = a.vus.get(b);
+      const libre = juge || ((lien || juge === undefined) && (lien || a.marche || b.marche ? terrain.monter(a, b) : terrain.droit(a, b)));
+      if (!passagere) { a.vus.set(b, libre); b.vus.set(a, libre); }
+      return libre && horsDesCorps(a, b);
+    }
+    /** `b` se rejoint-il d'un trait depuis `a`, à `d` mètres, sans juger ce qui les sépare ? `etape` : on le contourne, on ne s'y rend pas. */
+    function candidate(a: Noeud, b: Noeud, d: number, etape = false): boolean {
+      if (a.marche || b.marche) return !!(a.passager || b.passager) && d <= PORTEE_DES_MARCHES_M && Math.abs(a.h - b.h) <= d + DENIVELE_M;
+      if (Math.abs(a.h - b.h) > DENIVELE_M || d < 1e-6) return false;
+      const u = { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
+      return tangente(a.cotes, u) && (!etape || tangente(b.cotes, u));
+    }
+    /** Le chemin saute le relais d'où il vient quand il le peut. */
+    function etape(n: Noeud, de: Etape): Etape {
+      let avant = de;
+      while (avant.n.relais && avant.de && Math.abs(avant.de.n.h - n.h) <= DENIVELE_M && franchit(avant.de.n, n)) avant = avant.de;
+      return { n, de: avant, cout: avant.cout + distance(avant.n, n) };
+    }
+
+    /** Étend les plus courts chemins de `racine` jusqu'à `but`, ou jusqu'au `budget` ; rend la main par à-coups. */
+    function* etendre(racine: Etape, faites: Map<Noeud, Etape>, but?: Noeud): Generator<void, Etape | undefined> {
+      const file = fileDePriorite<{ n: Noeud; de: Etape; lien: boolean }>(), reste = (p: Point) => but ? distance(p, but) : 0;
+      let jugees = 0;
+      const poser = (n: Noeud, de: Etape, lien = false) => {
+        const estime = de.cout + distance(de.n, n) + reste(n);
+        if (estime <= budget) file.poser(estime, { n, de, lien });
+      };
+      function* ouvrir(ici: Etape): Generator<void> {
+        faites.set(ici.n, ici);
+        const { x, y } = ici.n, portee = Math.min(ARETE_M, budget - ici.cout);
+        for (let i = cellule(x - portee); i <= cellule(x + portee); i++) for (let j = cellule(y - portee); j <= cellule(y + portee); j++) {
+          if (!cellules.has(cleDeCellule(i, j))) yield;
+          for (const n of noeudsDe(i, j)) proposer(n);
+        }
+        tours.forEach(proposer);
+        for (const e of ici.n.liens ?? []) {
+          const n = naitre(e);
+          if (n && !faites.has(n)) poser(n, ici, true);
+        }
+        if (but && (ici === racine || distance(ici.n, but) <= ARETE_M) && candidate(ici.n, but, distance(ici.n, but))) poser(but, ici);
+        function proposer(n: Noeud) {
+          if (faites.has(n)) return;
+          const d = distance(ici.n, n);
+          if (d <= portee && candidate(ici.n, n, d, !!but)) poser(n, ici);
+        }
+      }
+      yield* ouvrir(racine);
+      for (let essai = file.tirer(); essai; essai = file.tirer()) {
+        if (faites.has(essai.n)) continue;
+        if (++jugees % ARETES_PAR_PAUSE === 0) yield;
+        if (!franchit(essai.de.n, essai.n, essai.lien)) continue;
+        const ici = etape(essai.n, essai.de);
+        if (ici.n === but) return ici;
+        yield* ouvrir(ici);
+      }
+    }
+    const remonter = (e: Etape): Chemin => {
+      const pieds: Pied[] = [];
+      for (let ici: Etape | undefined = e; ici; ici = ici.de) pieds.push(ici.n);
+      return { pieds: pieds.reverse(), cout: e.cout };
+    };
+    const surPlace = (a: Pied, b: Pied) => distance(a, b) < 1e-6 && Math.abs(a.h - b.h) < 0.05;
+    let atteintes: Map<Noeud, Etape> | undefined;
+    /** Tout ce qui s'atteint dans le budget. */
+    function portee(): ReadonlyMap<Noeud, Etape> {
+      if (atteintes) return atteintes;
+      atteintes = new Map();
+      for (const recherche = etendre(racine, atteintes); !recherche.next().done;);
+      return atteintes;
+    }
+    function* vers(but: Pied): Generator<void, Chemin | null> {
+      const n = passager(but);
+      if (!horsDesCorps(n, n)) return null;
+      if (surPlace(depart, n)) return { pieds: [depart, but], cout: 0 };
+      if (atteintes) {
+        const essais = [...atteintes.values()].map((de) => ({ de, d: distance(de.n, n) }))
+          .filter(({ de, d }) => de.cout + d <= budget && (de === racine || d <= ARETE_M) && (surPlace(de.n, n) || candidate(de.n, n, d)))
+          .sort((a, b) => a.de.cout + a.d - b.de.cout - b.d);
+        const essai = essais.find(({ de }) => surPlace(de.n, n) || franchit(de.n, n));
+        return essai ? remonter(etape(n, essai.de)) : null;
+      }
+      // Un but enclos se dit d'abord depuis le but : sans quoi toute la ville se parcourrait avant de le refuser.
+      const autour = new Map<Noeud, Etape>(), retour = etendre({ n, cout: 0 }, autour, racine.n);
+      while (autour.size < ENCLOS) {
+        const { done, value } = retour.next();
+        if (!done) { yield; continue; }
+        if (!value) return null;
+        const { pieds, cout } = remonter(value);
+        return { pieds: pieds.reverse(), cout };
+      }
+      const fin = yield* etendre(racine, new Map(), n);
+      return fin ? remonter(fin) : null;
+    }
+    return { vers, portee: () => [...portee().values()].map(({ n, cout }): { pied: Pied; cout: number } => ({ pied: n, cout })) };
+  }
+  return { cheminsDepuis };
+}

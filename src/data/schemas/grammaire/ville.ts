@@ -4,7 +4,7 @@
  * ville (`defs-scenes/ville.ts`) seul les compose.
  */
 import { z } from 'zod';
-import { empriseSchema, origineDuReleveSchema, pontonLibreSchema, quaiSchema } from './bati';
+import { empriseSchema, fleuveSchema, origineDuReleveSchema, pontonLibreSchema, quaiSchema } from './bati';
 import { batimentSchema, PORTEES_DES_BATIMENTS } from './batiment';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { decorsPosesSchema } from './entiteDeScene';
@@ -25,6 +25,7 @@ export const sceneDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject
   ambiance: ambianceSchema,
   northDeg: z.number(),
   origineDuReleve: origineDuReleveSchema,
+  fleuve: fleuveSchema.optional(),
   heroStart: cell2Schema,
 }), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
@@ -35,6 +36,7 @@ export const sceneDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject
   ambiance: { label: 'ambiance' },
   northDeg: { label: 'orientation du nord' },
   origineDuReleve: { label: 'origine du relevé' },
+  fleuve: { label: 'fleuve' },
   heroStart: { label: 'départ du groupe' },
 }), DE_LA_VILLE);
 

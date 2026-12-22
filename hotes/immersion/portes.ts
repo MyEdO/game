@@ -79,7 +79,7 @@ export async function poserLesPortes(
   const { origine } = milieu;
   const murs = milieu.contours.map((contour) => contour.map(plan));
   const yeux = () => ({ x: camera.position.x + origine.x, z: camera.position.z + origine.z });
-  const ouvertes = new Set(portes.filter((p) => p.ouverteAuDepart).map((p) => p.id));
+  let ouvertes: ReadonlySet<string> = new Set(portes.filter((p) => p.ouverteAuDepart).map((p) => p.id));
   const animations = new Map<number, { ouvre: boolean; temps: number }>();
   const estOuverte = (p: PorteDuBati) => ouvertes.has(p.id);
   const matrice = new Matrix4();
@@ -225,14 +225,16 @@ export async function poserLesPortes(
         return true;
       }
       animations.set(i, { ouvre: !estOuverte(p), temps: 0 });
-      ouvertes.delete(p.id);
+      ouvertes = new Set([...ouvertes].filter((id) => id !== p.id));
       aide.hidden = true;
     }
     return true;
   };
   aide.onclick = () => actionner();
   return {
-    estOuverte, actionner, indiquer,
+    actionner, indiquer,
+    /** Les portes ouvertes (`PorteDuBati.id`), un ensemble neuf à chaque changement. */
+    ouvertes: () => ouvertes,
     horsDebattement(x: number, z: number) {
       const point = { x, z };
       return !debattements.some((_, i) => !portes[i].baseM && occupee(i, point));
@@ -252,7 +254,7 @@ export async function poserLesPortes(
         const f = t * t * (3 - 2 * t);
         placer(i, mouvement.ouvre ? f : 1 - f);
         if (t === 1) {
-          if (mouvement.ouvre) ouvertes.add(p.id);
+          if (mouvement.ouvre) ouvertes = new Set([...ouvertes, p.id]);
           animations.delete(i);
         }
       }
