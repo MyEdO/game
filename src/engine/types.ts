@@ -1282,6 +1282,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   damageTaken?: number;
   /** PA perdus par une pièce d'ARMURE, par Emplacement endommagé. LDB 63 l.19, l.21 */
   usure?: Partial<Record<HitLocation, number>>;
+  /** L'objet a déjà ignoré son premier Dégât du jour (`premierDegatDuJourIgnore`) ; effacé au jour suivant
+   *  (`purgeClockEffects`). ADE II 04 l.349 */
+  premierDegatDuJour?: true;
   /** Arme détruite (Incident de Tir) : non équipable. */
   destroyed?: boolean;
   /** Réserve de NI d'énergie magique RESTANTE sur CET objet (`VDM 02 l.165` : « garder une trace du
@@ -2109,8 +2112,8 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
- *  `poison` ADE II 04 l.483. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'dissipation' | 'poison' | Amateur;
+ *  `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'dissipation' | 'poison' | 'contraction' | 'document' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

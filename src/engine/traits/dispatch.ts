@@ -12,7 +12,6 @@ import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
-import type { DiceSpec } from '../dice';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -215,36 +214,40 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 // ── Mathématique de combat ────────────────────────────────────────────────────────────────────────
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
  *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`), une QUALITÉ de l'objet
- *  (Solide `LDB 60 l.30`, contre la cassure instantanée) ou un OBJET porté (ADE II 04 l.479). Id STABLE + son dataset : la
- *  LOGIQUE ne connaît que ceux-là, la graphie se rend ici. JSON-sérialisable (il voyage sur l'étape). */
+ *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 04 l.368`) ou un OBJET porté
+ *  (`ADE II 04 l.479`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
+ *  JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
   kind: 'trait' | 'qualite' | 'objet';
   id: string;
 }
 
-/** La lecture d'un dé de sauvegarde : 1d10 qui atteint `indice`, ou, à `chance`, 1d100 qui ne le dépasse pas.
- *  LDB 85 l.98 ; ADE II 04 l.479 */
-export interface LectureDeSauvegarde {
-  indice: number;
-  chance?: true;
+/** Le dé d'une sauvegarde, et le sens où son total sauve : au moins l'Indice, ou au plus. */
+export interface DeDeSauvegarde {
+  faces: number;
+  sens: 'auMoins' | 'auPlus';
 }
 
-/** Le dé que jette la sauvegarde. */
-export const deDeSauvegarde = ({ chance }: Pick<LectureDeSauvegarde, 'chance'>): DiceSpec => ({ n: 1, sides: chance ? 100 : 10 });
+/** Le « 1d10 ≥ Indice » des Traits et de Solide. LDB 85 l.98, l.278 ; LDB 60 l.30 */
+export const D10_AU_MOINS: DeDeSauvegarde = Object.freeze({ faces: 10, sens: 'auMoins' });
+/** Le « 1d100 ≤ Indice » d'un objet qui a tant de chances sur cent. ADE II 04 l.479 */
+export const D100_AU_PLUS: DeDeSauvegarde = Object.freeze({ faces: 100, sens: 'auPlus' });
 
-/** Le total `total` sauve-t-il ? */
-export const seuilAtteint = ({ indice, chance }: LectureDeSauvegarde, total: number): boolean => (chance ? total <= indice : total >= indice);
+/** Le total `total` sauve-t-il à ce seuil ? */
+export const sauveA = (seuil: Pick<DeDeSauvegarde, 'sens'> & { indice: number }, total: number): boolean =>
+  (seuil.sens === 'auMoins' ? total >= seuil.indice : total <= seuil.indice);
 
-/** Le signe qui range le total devant le seuil. */
-export const signeDuSeuil = (s: LectureDeSauvegarde, total: number): string => (s.chance ? (seuilAtteint(s, total) ? '≤' : '>') : seuilAtteint(s, total) ? '≥' : '<');
+/** Le signe qui compare le total `total` à l'Indice de `seuil`. */
+export const signeDuSeuil = (seuil: Pick<DeDeSauvegarde, 'sens'> & { indice: number }, total: number): string =>
+  (seuil.sens === 'auMoins' ? (sauveA(seuil, total) ? '≥' : '<') : sauveA(seuil, total) ? '≤' : '>');
 
-/** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.479 */
+/** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.395, l.479 */
 export function formatWardSave(
-  { source, indice, chance }: { source: SourceDeSauvegarde; indice: number | string; chance?: true }, cat: Catalogue = catalogueDuProcessus(),
+  { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
     : dataLabel(entreeDe(source.kind === 'objet' ? 'trappings' : 'qualities', source.id, cat)?.label ?? source.id);
-  return `${label} (${chance ? `${indice} %` : `${indice}+`})`;
+  return `${label} (${indice}${sens === 'auMoins' ? '+' : faces === 100 ? ' %' : '−'})`;
 }
 
 /** Les seuils des sauvegardes « 1d10 ≥ Indice → coup ignoré » de `traits` contre un coup, magique ou non.

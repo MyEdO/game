@@ -25,7 +25,14 @@ import { nomDe } from '../../engine/nom';
 import { rollTest, jeterLeTest, bumpSL, cibleDe, opposedBranchSuccess, auDRRequis, type TestResult } from '../../engine/tests';
 import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
 import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
-import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
+import type { Environnement } from '../../data/schemas/grammaire/valeurs';
+import {
+  auteurDeLEffet,
+  auteurDuFlow,
+  incomingTestLines,
+  type ContexteDOps,
+  type OpsCtx,
+} from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
@@ -60,7 +67,7 @@ import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, OpposedFreeze, PendingTest, Cloture } from '../pendings';
 import { battleRng } from '../battleRng';
-import { openSkillTest, applyLeafOps, voiesDuTestDeFlux, drainPendingLog, enfilerAuJournal,
+import { openSkillTest, applyLeafOps, apresLesOpsDuMonde, voiesDuTestDeFlux, drainPendingLog, enfilerAuJournal,
   confierLaSuite, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
@@ -365,7 +372,7 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  * (l'applier `testDeclencheEnBande` rejoue la branche `onSuccess`/`onFail` par rangée, la branche
  * pouvant appendre à la cascade le second Test du SEUL défenseur concerné). Ligne montée par le MONTEUR
  * CANONIQUE (`rollSeam.rollStep`) HORS canal combat, comme la voie MONO opposée : la valeur testée est
- * `testValue`. GÉNÉRIQUE : aucune entité nommée ; défenseurs, `FlowTest` et branches viennent du
+ * `testValue`, modifiée par ce qu'impose l'attaquant sous l'environnement `milieu` (`incomingTestLines`). GÉNÉRIQUE : aucune entité nommée ; défenseurs, `FlowTest` et branches viennent du
  * producteur. Les défenseurs dont la gate du Test est fermée sont écartés (même décision que
  * `resolveFlowTest`) ; `undefined` s'il ne reste personne.
  *
@@ -376,7 +383,7 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  */
 export function frozenOpposedBatchStep(
   defenders: Combatant[], ft: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
-  attacker: Combatant, aT: TestResult, cat: Catalogue = catalogueDuProcessus(),
+  attacker: Combatant, aT: TestResult, cat: Catalogue = catalogueDuProcessus(), milieu?: Environnement,
 ): BuiltCascadeStep | undefined {
   const opp = ft.opposed;
   if (!opp) throw new Error('frozenOpposedBatchStep : le FlowTest doit déclarer son opposition (`opposed`).');
@@ -393,7 +400,7 @@ export function frozenOpposedBatchStep(
     const { difficulty } = decision;
     participants.push({
       id: c.id, interactive: true, result: null, difficulty,
-      ...rollStep({ actor: c, test: decision.sujet, difficulty }, cat),
+      ...rollStep({ actor: c, test: decision.sujet, difficulty, surLaCible: incomingTestLines(attacker, decision.sujet, milieu, cat) }, cat),
       ...(ft.menace ? { menace: ft.menace } : {}),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
@@ -560,7 +567,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     conditions: () => conditionsDuFlow(vivant, catalogue),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
-      const unit = node.effet.on === 'caster' ? ctx.caster : ctx.target;
+      const unit = node.effet.on === 'caster' ? vivant.caster : vivant.target;
       if (!unit) return undefined;
       // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
@@ -590,6 +597,9 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // `applyLeafOps` = SOURCE UNIQUE d'application d'une feuille : contexte de FEUILLE
       // (untilTime/label bakés — consommable) + programmation des ops IMPURES `delayed`.
       const lines = applyLeafOps(ctx.get, ctx.set, unit, node.effet, oc);
+      vivant.target = apresLesOpsDuMonde(ctx.get, vivant.target, node.effet.ops);
+      oc.caster = apresLesOpsDuMonde(ctx.get, oc.caster, node.effet.ops);
+      vivant.caster = apresLesOpsDuMonde(ctx.get, vivant.caster, node.effet.ops);
       // Feuille partie à la PORTE (#1508) : le reste de la pile est SA continuation — MÊME geste
       // que le `test` ci-dessous, et pour la même raison. Poursuivre ici appliquerait les
       // nœuds suivants AVANT la conséquence qui attend son dé, inversant l'ordre de l'auteur.
@@ -662,16 +672,18 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const label = dataLabel(ft.label, skillLabel);
-  // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : 0
-  // (l'op `opposedTest` jetait `testValue` brut des deux côtés ; `testValue` porte déjà la pénalité d'État).
-  const penalty = opp ? 0 : combatTestPenalty(c, { skill: ft.skill?.id, characteristic: effectiveSkillCharKey(c, ft, undefined, cat), contexte: ft.contexte }, cat);
+  // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : ce qu'impose
+  // l'adversaire (`incomingTestLines`), `testValue` portant déjà la pénalité d'État.
+  const milieu = ctx.get().scene?.environment;
+  const contreLePorteur = opp && ctx.caster ? incomingTestLines(ctx.caster, decision.sujet, milieu, cat) : [];
+  const penalty = opp ? contreLePorteur.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, { skill: ft.skill?.id, characteristic: effectiveSkillCharKey(c, ft, undefined, cat), contexte: ft.contexte }, cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const aT: TestResult | undefined = opp && attacker
-    ? (ctx.opposedFreeze ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, opp.attackerBonusSL, cat))
+    ? (ctx.opposedFreeze ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, opp.attackerBonusSL, cat, { surLaCible: incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat) }))
     : undefined;
   // Piège-lame : on COMPLÈTE le freeze avec le DR de l'attaquant que CE Test jette (`aT`), pour que la
   // conséquence `breakBlade` recompose la marge nette sans re-jeter l'attaquant.
@@ -692,7 +704,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const step = aT && attacker
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
-        actor: c, ligne: { test: decision.sujet }, label, difficulty,
+        actor: c, ligne: { test: decision.sujet, surLaCible: contreLePorteur }, label, difficulty,
         stake: ft.stake,
         meta: { onSuccess: node.reussite, onFail: node.echec, after, opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp!), difficulty: decision.declaree, ...(ft.bonusSL ? { bonusSL: ft.bonusSL } : {}), ...(opp!.defenderMustWin ? { defenderMustWin: true } : {}) }, ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),

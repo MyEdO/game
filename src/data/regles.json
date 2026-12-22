@@ -9009,7 +9009,8 @@
       },
       "produitFini": {
         "id": "produit-fini"
-      }
+      },
+      "capacitesMax": 5
     }
   }
 ]

@@ -81,6 +81,7 @@ import {
   qualiteACapacite,
   type QualityCarrier,
 } from './qualities/dispatch';
+import { armureUtilisableA, paDeLaPiece, paNette, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { rollDice, type RNG } from './dice';
 import { reverseRoll } from './tests';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
@@ -1028,6 +1029,12 @@ export function isWearable(it: GabaritDObjet, cat: Catalogue = catalogueDuProces
   return sePorteAReception(it) || peutSeSangler(it, cat);
 }
 
+/** L'objet se met en usage sur la fiche : il se porte (`isWearable`), ou il sert à son porteur tant qu'il l'emploie, par ses
+ *  passifs ou ses effets déclenchés. ADE II 04 l.494-505 */
+export function seMetEnUsage(it: GabaritDObjet, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return isWearable(it, cat) || (it.kind === 'misc' && (!!it.passive?.length || !!ficheDObjetPorte(it, resolveTrapping)?.effects?.length));
+}
+
 /** Les objets portés dès la remise. LDB 61 l.21 ; AA 08 l.234 */
 export function sePorteAReception(it: GabaritDObjet): boolean {
   if (it.kind === 'armor' || estUnGanteletVerrouille(it)) return true;
@@ -1959,21 +1966,16 @@ export function consommerLaCapacite(
   }
 }
 
-/** PA d'une pièce d'armure à `loc`, nette des Dégâts subis à cet Emplacement. LDB 63 l.19 */
-export function paNette(it: Pick<ItemInstance, 'pa' | 'usure'>, loc: HitLocation): number {
-  return Math.max(0, (it.pa ?? 0) - (it.usure?.[loc] ?? 0));
-}
-
 /** Les PA nets de la pièce `it` à `loc` par matière : par strate d'une armure d'une pièce (`stratesDeLaBande`), de
  *  l'intérieure à l'extérieure, les Dégâts pris d'abord à l'extérieure ; sinon la matière de son type. Une strate de
  *  matières mêlées n'en a aucune. CRB 070 l.143 ; CRB 087 l.89 ; LDB 63 l.19 ; #6986 */
 export function paParMatiereA(
-  it: Pick<ItemInstance, 'pa' | 'usure' | 'trappingId' | 'subType'>,
+  it: QualityCarrier & Pick<ItemInstance, 'pa' | 'usure' | 'trappingId' | 'subType'>,
   loc: HitLocation,
   cat: Catalogue = catalogueDuProcessus(),
 ): { matiere: MatiereDArmure | undefined; pa: number }[] {
   const strates = it.trappingId ? stratesDeLaBande(it.trappingId, cat) : [];
-  let reste = paNette(it, loc);
+  let reste = paNette(it, loc, cat);
   if (strates.length < 2) return [{ matiere: matiereDuGroupe(it.subType, cat), pa: reste }];
   return strates.map((s, i) => {
     const pa = i === strates.length - 1 ? reste : Math.min(s.pa, reste);
@@ -1983,9 +1985,18 @@ export function paParMatiereA(
   });
 }
 
+/** Le premier Dégât du jour de `it` s'ignore-t-il ? L'use alors (`premierDegatDuJour`). ADE II 04 l.349, l.376 */
+function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): boolean {
+  if (it.premierDegatDuJour || !resolveQualities(it, cat).some((q) => q.caps?.premierDegatDuJourIgnore)) return false;
+  it.premierDegatDuJour = true;
+  return true;
+}
+
 /** 1 Dégât à la pièce d'armure `it`, à l'Emplacement `loc`. L'appelant re-dérive. LDB 63 l.19 */
-function endommagerLaPieceA(it: ItemInstance, loc: HitLocation): void {
+function endommagerLaPieceA(it: ItemInstance, loc: HitLocation, cat: Catalogue): 'epargnee' | 'usee' | 'brisee' {
+  if (ignorerLePremierDegat(it, cat)) return 'epargnee';
   it.usure = { ...it.usure, [loc]: (it.usure?.[loc] ?? 0) + 1 };
+  return armureUtilisableA(it, loc, cat) ? 'usee' : 'brisee';
 }
 
 /** Un emplacement de la fiche : la pièce qui l'occupe, et celles qui peuvent l'occuper. */
@@ -2017,14 +2028,15 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
  *  LDB 63 l.60, l.74 ; #4820 */
 export function wornArmourPoints<I extends GabaritDObjet>(
   items: readonly I[],
-  retenus: (it: I, loc: HitLocation) => number = paNette,
+  retenus: ((it: I, loc: HitLocation) => number) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ArmourPoints {
+  const pa = retenus ?? ((it: I, loc: HitLocation) => paNette(it, loc, cat));
   const couches = tableTotale(COUCHES_D_ARMURE, () => emptyArmour());
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     const couche = couches[armourLayer(it, cat)];
-    for (const l of it.locs) couche[l] = Math.max(couche[l], retenus(it, l));
+    for (const l of it.locs) couche[l] = Math.max(couche[l], pa(it, l));
   }
   const armour = emptyArmour();
   for (const l of Object.keys(armour) as HitLocation[]) armour[l] = COUCHES_D_ARMURE.reduce((n, c) => n + couches[c][l], 0);
@@ -2045,66 +2057,45 @@ export function ignoredArmourAP(
   if (!items.length) return 0;
   const even = hit.roll % 2 === 0;
   const localisationPaire = reverseRoll(hit.roll) % 2 === 0;
-  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ caps }) => !!caps && (
+  const ignored = (it: ItemInstance): boolean => qualitesEnVigueur(c, it, cat).some(({ caps }) => !!caps && (
     (caps.apIgnoredOnEven && even) || (caps.apIgnoredOnEvenLocation && localisationPaire) || (caps.apIgnoredOnCrit && hit.critical)
     || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse)));
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && ignored(it))) return 0;
-  return Math.max(0, wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, (it, l) => (ignored(it) ? 0 : paNette(it, l)), cat)[loc]);
-}
-
-/** La localisation `loc` est-elle protégée par une pièce Impénétrable ? LDB 63 l.78. */
-export function impenetrableAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return piecesPorteesA(c, loc).some((i) => hasQuality(i, 'impenetrable', cat));
-}
-
-/** La pièce d'armure `i` est-elle utilisable à `loc` : PA nette ≥ 0 à cet Emplacement. LDB 63 l.19, l.21 */
-export function armureUtilisableA(i: ItemInstance, loc: HitLocation): boolean {
-  return !i.destroyed && (i.pa ?? 0) - (i.usure?.[loc] ?? 0) >= 0;
-}
-
-/** La pièce d'armure `i` est-elle utilisable à l'un de ses Emplacements ? LDB 63 l.21, l.64 */
-export function armureUtilisable(i: ItemInstance): boolean {
-  return (i.locs ?? []).some((l) => armureUtilisableA(i, l));
-}
-
-/** Pièces d'armure équipées et utilisables qui protègent `loc`. */
-export function piecesPorteesA(c: Combatant, loc: HitLocation): ItemInstance[] {
-  return (c.items ?? []).filter((i) => i.equipped && i.kind === 'armor' && (i.pa ?? 0) > 0 && !!i.locs?.includes(loc) && armureUtilisableA(i, loc));
+  return Math.max(0, wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, (it, l) => (ignored(it) ? 0 : paNette(it, l, cat)), cat)[loc]);
 }
 
 /** Le dommage `endommager` subi par la pièce portée `piece` à `loc`, sauf si un objet porté se brise à sa place
  *  (`briseALaPlaceDeLArmure`) : rend le fait de ce qui l'a pris. ADE II 04 l.480 */
-function subirLeDommage(c: Combatant, piece: ItemInstance, loc: HitLocation, endommager: () => void, cat: Catalogue): FaitDObjet {
+function subirLeDommage(c: Combatant, piece: ItemInstance, loc: HitLocation, endommager: () => ReturnType<typeof endommagerLaPieceA>, cat: Catalogue): FaitDObjet {
   const protecteur = passifsDesObjetsPortes(c, cat).find(({ objet, ops }) => objet !== piece && ops.some((o) => o.op === 'briseALaPlaceDeLArmure'))?.objet;
   if (protecteur) {
     protecteur.destroyed = true;
     protecteur.equipped = false;
     return faitDObjet(c, objetTenu(protecteur), 'brisee');
   }
-  endommager();
-  return faitDObjet(c, { armure: loc }, armureUtilisableA(piece, loc) ? 'usee' : 'brisee');
+  return faitDObjet(c, { armure: loc }, endommager());
 }
 
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const piece = piecesPorteesA(c, loc).find((i) => hasQuality(i, 'bacle', cat));
+  const piece = piecesPorteesA(c, loc, cat).find((i) => hasQuality(i, 'bacle', cat));
   if (!piece) return null;
-  const fait = subirLeDommage(c, piece, loc, () => { piece.usure = tableTotale(piece.locs ?? [], () => (piece.pa ?? 0) + 1); }, cat);
+  const fait = subirLeDommage(c, piece, loc, () => { piece.usure = tableTotale(piece.locs ?? [], () => paDeLaPiece(piece, cat) + 1); return 'brisee'; }, cat);
   recomputeLoadout(c, cat);
   return fait;
 }
 
 /** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 */
 export function deviatableArmourAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return piecesPorteesA(c, loc).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) > 0;
+  return piecesPorteesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) > 0;
 }
 
 /** LDB 63 l.19-21 */
 export function damageArmour(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const pieces = piecesPorteesA(c, loc);
+  const pieces = piecesPorteesA(c, loc, cat);
   if (pieces.length) {
-    const piece = pieces.sort((a, b) => paNette(b, loc) - paNette(a, loc))[0];
-    const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc), cat);
+    const piece = pieces.sort((a, b) => paNette(b, loc, cat) - paNette(a, loc, cat))[0];
+    const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc, cat), cat);
     recomputeLoadout(c, cat);
     return fait;
   }
@@ -2142,10 +2133,10 @@ function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): b
 export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet[] {
   const faits: FaitDObjet[] = [];
   const locs = LOCALISATIONS_DE_COUP;
-  const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc) }));
+  const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc, cat) }));
   for (const { loc, pieces } of portees) {
     for (const piece of pieces) {
-      faits.push(subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc), cat));
+      faits.push(subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc, cat), cat));
     }
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
@@ -2179,8 +2170,9 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
 }
 
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */
-function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'usee' | 'brisee' {
+function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (isUnbreakable(it, cat)) return 'intacte';
+  if (ignorerLePremierDegat(it, cat)) return 'epargnee';
   const deja = !!it.destroyed;
   if (it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
   it.damageTaken = (it.damageTaken ?? 0) + 1;
@@ -2188,7 +2180,7 @@ function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'us
 }
 
 /** LDB 62 l.135, l.262 */
-export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): 'intacte' | 'usee' | 'brisee' {
+export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (weapon.natural) return 'intacte';
   const it = objetSourceDeLArme(c, weapon);
   if (it) {
@@ -2212,7 +2204,7 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
 export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor' || matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
-    const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l) && paNette(piece, l) > 0);
+    const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
     if (loc) return { loc, piece };
   }
   const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
@@ -2228,7 +2220,7 @@ export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuPr
     userLePADuTrait(c, loc, cat);
     return faitDObjet(c, { armure: loc }, 'usee');
   }
-  const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc), cat);
+  const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc, cat), cat);
   recomputeLoadout(c, cat);
   return fait;
 }
@@ -2324,15 +2316,15 @@ export const estUneArmureDuPorteur = (i: ItemInstance): boolean => i.kind === 'a
 /** Porte chaque armure de `candidates` sans conflit de port chez `tenant` (`equipConflicts`), meilleure PA d'abord.
  *  LDB 63 l.60, l.74 */
 function porterLesArmures(tenant: Pick<Combatant, 'items'>, candidates: readonly ItemInstance[], cat: Catalogue): void {
-  for (const a of [...candidates].sort((x, y) => (y.pa ?? 0) - (x.pa ?? 0))) if (!equipConflicts(tenant, a, cat).length) a.equipped = true;
+  for (const a of [...candidates].sort((x, y) => paDeLaPiece(y, cat) - paDeLaPiece(x, cat))) if (!equipConflicts(tenant, a, cat).length) a.equipped = true;
 }
 
 /** Dégâts de l'armure d'une pièce de PA `pa` née de la fonte de `pieces`. #4208 */
-function usureDeLaFonte(pa: number, pieces: readonly ItemInstance[]): ItemInstance['usure'] {
+function usureDeLaFonte(pa: number, pieces: readonly ItemInstance[], cat: Catalogue): ItemInstance['usure'] {
   const usure: Partial<Record<HitLocation, number>> = {};
   for (const loc of LOCALISATIONS_DE_COUP) {
     const la = pieces.filter((p) => p.locs?.includes(loc));
-    const perdus = la.some((p) => !armureUtilisableA(p, loc)) ? pa + 1 : Math.min(pa, Math.max(0, ...la.map((p) => p.usure?.[loc] ?? 0)));
+    const perdus = la.some((p) => !armureUtilisableA(p, loc, cat)) ? pa + 1 : Math.min(pa, Math.max(0, ...la.map((p) => p.usure?.[loc] ?? 0)));
     if (perdus) usure[loc] = perdus;
   }
   return Object.keys(usure).length ? usure : undefined;
@@ -2353,7 +2345,7 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
       bande.qualities.push({ ...q });
     }
   }
-  const usure = usureDeLaFonte(bande.pa ?? 0, fondues);
+  const usure = usureDeLaFonte(paDeLaPiece(bande, cat), fondues, cat);
   const { sizeFor } = reprise;
   const inconnue = fondues.find((p) => p.identified === false);
   const resultat: ItemInstance = {

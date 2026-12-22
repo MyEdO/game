@@ -120,7 +120,6 @@ import {
   unarmedWeapon,
   buildWeapon,
   damageArmour,
-  impenetrableAt,
   casserLaPieceBaclee,
   estUneVraieArme,
   fixeeALaMain,
@@ -142,7 +141,7 @@ import {
   vsDefenseDRAdjust,
   rapideParryMod,
   pareLesTirs,
-  protectriceAP,
+  protectriceQuiCompte,
   bouclierQuiCompte,
   bonusDOpposition,
   estDefensive,
@@ -151,6 +150,8 @@ import {
   resolveQualities,
   initiativeAdjust,
   qualiteACapacite,
+  estUnObjetMagique,
+  type ObjetQuiProtege,
 } from './qualities/dispatch';
 import { RULE_REF, RANGEES_DE_REGLE } from './ruleRefs';
 import { ligneDeRegle, ligneDeValeur, ligneParSeuil, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
@@ -176,7 +177,9 @@ import {
   critWoundLocation,
   type CauseCoupCritique,
   type CompteDesCritiques,
+  type OrigineCritique,
 } from './critical';
+import { capacitesDeLArmureA } from './pieceDArmure';
 import { objetSourceDeLArme } from './weaponLoad';
 
 /** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques que la Blessure critique
@@ -633,13 +636,22 @@ export interface TirageDeLocalisation {
   catalogue?: Catalogue;
 }
 
-/** Un terme de PA externe d'un coup : son montant, aux `localisations` qu'il couvre (absentes : toutes). Donnée
- *  sérialisable, voyage avec la touche. LDB 62 l.296 ; CRB 087 l.34, l.38 */
-export interface PaExterne { montant: number; localisations?: HitLocation[] }
+/** Un terme de PA externe d'un coup : son montant, aux `localisations` qu'il couvre (absentes : toutes),
+ *  `magique` s'il vient d'un objet magique. Donnée sérialisable, voyage avec la touche. LDB 62 l.296 ; CRB 087 l.34, l.38 ;
+ *  ADE II 04 l.385 */
+export interface PaExterne { montant: number; localisations?: HitLocation[]; magique?: true }
+
+/** Le terme de PA de l'objet `o` opposé au coup. LDB 62 l.296 ; CRB 087 l.34, l.38 ; ADE II 04 l.385 */
+const paDOppositionDe = ({ arme, pa, localisations }: ObjetQuiProtege, cat: Catalogue): PaExterne =>
+  ({ montant: pa, ...(localisations ? { localisations } : {}), ...(estUnObjetMagique(arme, cat) ? { magique: true as const } : {}) });
 
 /** La somme des termes de `termes` qui couvrent `loc`. */
 export const paExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLocation | undefined): number =>
   (termes ?? []).reduce((n, t) => (!t.localisations || (loc !== undefined && t.localisations.includes(loc)) ? n + t.montant : n), 0);
+
+/** La part magique de cette somme. ADE II 04 l.385 */
+const paMagiqueExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLocation | undefined): number =>
+  paExterneA(termes?.filter((t) => t.magique), loc);
 
 export interface AttackResult {
   hit: boolean;
@@ -1214,7 +1226,7 @@ export interface AttackOptions {
   /** L'attaque frappe par le FLANC ou le DERRIÈRE de la cible (facing établi par combatFlow) : active le
    *  bonus SUPPLÉMENTAIRE d'Assourdi (+10, LDB 16 l.29) dans `meleeAttackerBonus`. Absent = de face. */
   flankRear?: boolean;
-  /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceAP`,
+  /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceQuiCompte`,
    *  `bouclierQuiCompte`). ZI 13 l.193 */
   bouclierDuBinome?: Weapon;
 }
@@ -1437,7 +1449,7 @@ export function finishMelee(
  * d'attaque `atkBd` (libellé « Corps à corps » vs « Projectiles », construit par l'appelant avec SES
  * mods : la mêlée via `finishMelee`, le tir DÉFENDU via `resolveRanged`). Ajustements de DR hors lignes :
  * `vsDefenseDRAdjust`, `bonusDOpposition`, `parryDRAdjust`, `craftTestDRAdjust`, `offTerrainTestDR`, `attackTestDR` ;
- * `protectriceAP` et `bouclierQuiCompte` aux dégâts.
+ * `protectriceQuiCompte` et `bouclierQuiCompte` aux dégâts.
  * LDB 62 l.223, l.240, l.296, l.331 ; LDB 12 l.160 ; CRB 087 l.34
  */
 function combineOpposed(
@@ -1460,7 +1472,7 @@ function combineOpposed(
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
   const defBd = { ...bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode), ...(opts.sub ? { substituteSkillId: opts.sub.skillId } : {}) };
   const atkSL = attackTestDR(attacker, defender, weapon, atkBd, weapon.type === 'distance' ? 'distance' : 'melee', cat);
-  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, cat)
+  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, weapon.type, cat)
     + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0)
     + offTerrainTestDR(defender, cat);
   const policy = getTestPolicy(cat);
@@ -1510,12 +1522,11 @@ function combineOpposed(
   }
   const critical = atk.isDouble && atkBd.success;
   // LDB 62 l.296 ; CRB 087 l.34 ; ZI 13 l.193
-  const protectrice = defenseMode === 'parade' ? protectriceAP(parryWeapon, opts.bouclierDuBinome, cat) : 0;
-  const bouclier = defenseMode === 'social' ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, cat);
-  const montant = Math.max(protectrice, bouclier?.pa ?? 0);
-  const localisations = bouclier && bouclier.pa > protectrice ? bouclier.localisations : undefined;
+  const protectrice = defenseMode === 'parade' ? protectriceQuiCompte(parryWeapon, opts.bouclierDuBinome, weapon.type, cat) : undefined;
+  const bouclier = defenseMode === 'social' ? undefined : bouclierQuiCompte(defender, opts.bouclierDuBinome, weapon.type, cat);
+  const oppose = bouclier && bouclier.pa > (protectrice?.pa ?? 0) ? bouclier : protectrice;
   const res = applyHit(attacker, defender, weapon, atkLine, opp.netSL, critical, { ...tirage, catalogue: cat },
-    location, dmgProxy, montant ? { montant, ...(localisations ? { localisations } : {}) } : undefined, opts.withhold);
+    location, dmgProxy, oppose && paDOppositionDe(oppose, cat), opts.withhold);
   res.defenderRoll = def.roll;
   res.defenderDetail = defLine;
   res.parryWeapon = usedParry;
@@ -1702,7 +1713,7 @@ export function rangedDefenseModes(
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193
   if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (l.62)
-  if ((bouclierQuiCompte(defender, bouclierDuBinome, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
+  if ((bouclierQuiCompte(defender, bouclierDuBinome, weapon.type, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
   if (sansEsquive(defender)) modes.delete('esquive');
   return [...modes];
 }
@@ -1896,12 +1907,23 @@ export function apresDeviations(
   return copie;
 }
 
-/** LDB 63 l.78 ; #1595 c.6221792068 Q3, c.6228496170 Q3, Q4a. */
-export function sansLeCoupCritiqueIgnore(
-  compte: CompteDesCritiques, jet: number, cible: Combatant, lieu: HitLocation, cat: Catalogue = catalogueDuProcessus(),
+/** L'armure que `cible` porte à `lieu` ignore-t-elle cette Blessure critique d'un coup au jet `jet`
+ *  (`critiquesIgnores`) ? LDB 63 l.78 ; ADE II 04 l.343 ; #1595 c.6221792068 Q3, c.6228496170 Q3, Q4a. */
+export function critiqueIgnore(
+  { origine, relance }: { origine: OrigineCritique; relance: boolean }, jet: number, cible: Combatant, lieu: HitLocation, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  return capacitesDeLArmureA(cible, lieu, cat).some(({ critiquesIgnores: motif }) =>
+    (motif === 'jetImpair' && relance && estUnCoupCritique(origine) && jet % 2 === 1) || (motif === 'avantZeroBlessure' && cible.wounds.current > 0));
+}
+
+/** Le compte sans les Blessures critiques que l'armure ignore, chacune à sa Localisation. */
+export function sansLesCritiquesIgnores(
+  compte: CompteDesCritiques, jet: number, porteurA: (origine: OrigineCritique) => { cible: Combatant; lieu: HitLocation }, cat: Catalogue = catalogueDuProcessus(),
 ): CompteDesCritiques {
-  if (jet % 2 !== 1 || !impenetrableAt(cible, lieu, cat)) return compte;
-  return { ...compte, critiques: compte.critiques.filter((c) => !estUnCoupCritique(c.origine)) };
+  return { ...compte, critiques: compte.critiques.filter(({ origine }) => {
+    const { cible, lieu } = porteurA(origine);
+    return !critiqueIgnore({ origine, relance: compte.relance }, jet, cible, lieu, cat);
+  }) };
 }
 
 /** Le coup touche AVEC PRISE (`sansPrise` absent) : seul un tel coup porte ses Blessures et son Critique.
@@ -1949,12 +1971,13 @@ export function compteDuCoup(
   const devie = apresDeviations(cible, lieu, n, undefined, cat);
   let blessures = coup.prise ? (res.woundsLost ?? 0) : 0;
   if (relance && !lieuDuDouble) {
-    blessures = woundsAtCritLocation(res, arme, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
+    blessures = woundsAtCritLocation(res, arme, attaquant, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
   } else if (coup.prise && n > 0 && !res.degatsTransferes) {
     const dmg = res.damage ?? 0;
     const pa = paExterneA(res.paExterne, lieu);
-    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant.size, cat);
-    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant.size, cat);
+    const magiques = paMagiqueExterneA(res.paExterne, lieu);
+    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant, cat, magiques);
+    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant, cat, magiques);
     blessures += Math.max(0, apres - avant);
   }
   blessures = blessuresApresAbsorption(blessures, res);
@@ -1965,7 +1988,8 @@ export function compteDuCoup(
   }
   const coupCritique = compte.critiques.some((c) => estUnCoupCritique(c.origine));
   return {
-    compte: relance ? sansLeCoupCritiqueIgnore(compte, res.attackerRoll, lieuDuDouble ? cible : devie, lieuDuDouble ?? lieu, cat) : compte,
+    compte: sansLesCritiquesIgnores(compte, res.attackerRoll, (origine) =>
+      (lieuDuDouble && estUnCoupCritique(origine) ? { cible, lieu: lieuDuDouble } : { cible: devie, lieu }), cat),
     ...lieux, coupCritique,
   };
 }
@@ -2157,7 +2181,7 @@ function applyHit(
   const woundsLost = hullBlocked || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)))
     // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
-    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker.size, cat); // MDG 12 l.232
+    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc)); // MDG 12 l.232
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
@@ -2186,17 +2210,16 @@ function applyHit(
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.
  *  LDB 18 l.53, l.55 ; LDB 62 l.135 ; LDB 63 l.86, l.90. */
 export function woundsAtCritLocation(
-  res: AttackResult, weapon: Weapon, defender: Combatant, location: HitLocation, cat: Catalogue = catalogueDuProcessus(),
+  res: AttackResult, weapon: Weapon, attaquant: Combatant | undefined, defender: Combatant, location: HitLocation, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  // AA 10 l.105 — ce site re-tire une Localisation : une Structure ne peut pas y passer, et la Taille de
-  // l'attaquant (`AA 10 l.98`) n'y a donc aucun terme à compter (passée `undefined`, jamais omise).
+  // AA 10 l.105
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
   if (res.degatsTransferes) return 0;
   const profil = profilDuCoup(weapon, !!res.retenu, cat);
   const ignoredAP = ignoredArmourAP(defender, location, {
     roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse', cat),
   }, cat);
-  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, undefined, cat);
+  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, attaquant, cat, paMagiqueExterneA(res.paExterne, location));
 }
 
 

@@ -100,7 +100,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|distrait|gros-bras|vents-defavorables-ignores',
+  'accuse-de-sorcellerie|battue|distrait|sang-frais|gros-bras|vents-defavorables-ignores',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -315,7 +315,9 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
-  'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre|dissipation|poison',
+  'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
+  // `environnementSchema` : l'environnement d'une Scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; ADE II 04 l.504
+  'rural|urbain|sauvage',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
@@ -334,6 +336,11 @@ const NOMMES = [
   'repousse|battement|desarmement',
   'test|combat|threat|hold|rally',
   'any|all',
+  // `capabilities` d'un objet magique (#740) : `sauvegarde`, `protectriceMajoree`, `critiquesIgnores`. ADE II 04 l.343, l.368, l.394-395
+  'auMoins|auPlus',
+  'projectileMagique',
+  'distance',
+  'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative',
   'attaque|defense',
@@ -376,7 +383,7 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|lieuxDeLaCarte',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|lieuxDeLaCarte|groupesDAppartenance',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne',
@@ -403,8 +410,8 @@ const NOMMES = [
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364
-  'arcaneDomains|sorts|potions|remedes|poisons|lieuxDeLaCarte',
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; ADE II 04 l.468
+  'arcaneDomains|sorts|potions|remedes|poisons|lieuxDeLaCarte|groupesDAppartenance',
   // `marqueurDeGroupeSchema` : le marqueur de groupe d'arme que lit la Condition `armeDuGroupe`. CRB 086 l.232-234
   'poudre|lancee',
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).
@@ -558,7 +565,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'reserve|choix',
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
-  'rural|urbain|sauvage',
   'ship-criticals|river-criticals',
   'sort|rituel',
   'source|group|any',

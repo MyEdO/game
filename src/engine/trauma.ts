@@ -38,6 +38,7 @@ import { RNG } from './dice';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { opAvecLArgument, type FlowTestNode } from './flowCore';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { poserEnjeu } from './enjeuDuTest';
@@ -1261,16 +1262,16 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
   return pmods(c, 'moveMod', undefined, cat).reduce((s, o) => s + o.mod, 0);
 }
 
-/** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) s'appliquant au Test `skill`
- *  (skillId STABLE) — match EXACT par id. Lu par `testValue` ; distinct des pénalités de séquelles
+/** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) dont la Compétence couvre celle du
+ *  Test `skill` (`refCouvre`). Lu par `testValue` ; distinct des pénalités de séquelles
  *  (`traumaSkillPenalty`). */
-export function passiveSkillParts(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+export function passiveSkillParts(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
-  return pmodsFull(c, 'skillMod', true, cat).filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === skill);
+  return pmodsFull(c, 'skillMod', true, cat).filter((m) => refCouvre((m.op as Extract<GameOp, { op: 'skillMod' }>).skill, skill));
 }
 
 /** Σ de `passiveSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function passiveSkillSum(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function passiveSkillSum(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return passiveSkillParts(c, skill, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }
 

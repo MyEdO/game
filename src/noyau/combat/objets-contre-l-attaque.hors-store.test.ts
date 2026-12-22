@@ -24,7 +24,7 @@ import { sortDeTest } from '../sortDeTest.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
-const objet = (id: string, champs: Pick<Objet, 'passive' | 'recharge'>): Objet => ({
+const objet = (id: string, champs: Pick<Objet, 'passive' | 'recharge' | 'specsSource'>): Objet => ({
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...champs,
 });
 const effects: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } };
@@ -32,8 +32,10 @@ const PROJECTILE = sortDeTest('trait-hostile', { missile: true, damage: 8 }) as 
 const HOSTILE = sortDeTest('sort-hostile', { effects }) as SpellData;
 const PRIERE = sortDeTest('priere-hostile', { effects, family: 'beni' }) as SpellData;
 const catalogue = catalogueAvec({
+  'groups.json': [{ id: 'grenouilles-742', type: 'groups', label: 'Grenouilles' }],
   'trappings.json': [
     objet('opale', { passive: [{ op: 'mitigateIncoming', mode: 'blessures', dice: { n: 1, sides: 10 } }], recharge: { heures: 24 } }),
+    objet('bague', { specsSource: 'groupesDAppartenance', passive: [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }] }),
     objet('obsidienne', { passive: [{ op: 'echecDuSortHostile', chance: 30 }] }),
   ],
 });
@@ -94,6 +96,18 @@ describe('l’objet qui retranche un dé des Blessures', () => {
     frapper(c, 0);
     expect(c.banc.getState().pendingCascade).toBeNull();
     expect(c.porteur().items![0].usagesDePouvoir).toBeUndefined();
+  });
+});
+
+describe('l’objet qui divise les Blessures d’une créature (ADE II 04 l.468)', () => {
+  it.each([['l’ennemi du Groupe visé', ['grenouilles-742'], 2], ['un autre ennemi', [], 1]] as const)('%s, par le Projectile qu’il lance', (_, groups, par) => {
+    const { banc, ennemi, porteur } = combat('bague');
+    porteur().items![0].spec = 'grenouilles-742';
+    ennemi.groups = [...groups];
+    const nu = combattantDeTest({ id: 'n', kind: 'heros' });
+    const entieres = evaluateMissile(ennemi, nu, PROJECTILE, INCANTATION, undefined, 0, catalogue).woundsLost!;
+    applyCast(banc.getState, banc.setState, ennemi, [porteur()], PROJECTILE, evaluateMissile(ennemi, porteur(), PROJECTILE, INCANTATION, undefined, 0, catalogue), true);
+    expect(30 - porteur().wounds.current).toBe(Math.ceil(entieres / par));
   });
 });
 

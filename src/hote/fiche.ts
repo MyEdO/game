@@ -56,6 +56,7 @@ import {
   type PossessionDeLaFiche,
   type Renvoyable,
   type OffreDeTalent,
+  paDeLaPiece,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -615,7 +616,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     if (!it) {
       const candidats = e.candidats.flatMap((x) => {
         const porter = gestesDeLObjet(etat, f.id, x.uid)?.porter;
-        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, humanizeRefus(porter.refus, cat)), detail: x.pa ? `${t('ecran.fiche.pa')} ${x.pa}` : null }] : [];
+        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, humanizeRefus(porter.refus, cat)), detail: x.pa ? `${t('ecran.fiche.pa')} ${paDeLaPiece(x, cat)}` : null }] : [];
       });
       return ouvrir(puce(id, libelle, null), () => voletDuTerme(ou, { libelle: lieu.nom, renvoi: null }, ICONE_DE_LOCALISATION, cat, {
         sous: couche === null ? undefined : t('ecran.fiche.coucheVide', { couche }),

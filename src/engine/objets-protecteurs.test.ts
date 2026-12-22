@@ -1,6 +1,7 @@
 /**
  * Ce qu'un objet porté évite à son porteur : les Dégâts d'une attaque, l'usure de l'armure, un Trait Psychologique, le
- * premier État ou la première Blessure Critique d'une période, et la portée de ses `testMod`. ADE II 04 l.479-485
+ * premier État ou la première Blessure Critique d'une période, la portée de ses `testMod`, et la part des Blessures
+ * qu'inflige un membre du Groupe qu'il vise. ADE II 04 l.468, l.479-485
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -8,9 +9,11 @@ import type { SpellData } from '../data';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { combatTestPenalty, poserLEtat, testStatePenalty } from './conditions';
+import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { damageArmour, damageLeatherArmour, itemFromTrappingById, recomputeLoadout } from './items';
 import { evaluateMissile, type CastResult } from './magic';
+import { applyOps } from './ops';
 import { eviterLePremier } from './premierEvite';
 import { psychImmuneToFrom, sourceCombattant } from './psychology';
 import { drFixe } from './tests.testkit';
@@ -19,19 +22,22 @@ import { woundsFromHit } from './woundsCalc';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
-const objet = (id: string, passive: Objet['passive']): Objet => ({
-  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, passive,
+const objet = (id: string, passive: Objet['passive'], champs: Pick<Objet, 'specsSource'> = {}): Objet => ({
+  id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, passive, ...champs,
 });
 const veste = (id: string): Objet => ({
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 1, loc: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
 });
+const GRENOUILLES = 'grenouilles-742';
 const cat = catalogueAvec({
+  'groups.json': [{ id: GRENOUILLES, type: 'groups', label: 'Grenouilles' }, { id: 'crapauds-742', type: 'groups', label: 'Crapauds' }],
   'trappings.json': [
     objet('cuivre', [{ op: 'mitigateIncoming', mode: 'degats', amount: 2 }, { op: 'testMod', amount: 30, skills: [{ id: 'resistance' }], contexte: 'poison' }]),
     objet('aube', [{ op: 'briseALaPlaceDeLArmure' }]),
     objet('argent', [{ op: 'immunitePsy', psych: ['peur'] }]),
     objet('charme', [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'extenue' }, periode: 'jour' }]),
     objet('coupe', [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }]),
+    objet('bague', [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }], { specsSource: 'groupesDAppartenance' }),
     veste('veste'),
   ],
 });
@@ -56,6 +62,48 @@ describe('Dégâts en moins (ADE II 04 l.483)', () => {
     expect(coup(nu, 12) - coup(protege, 12)).toBe(2);
     expect(coup(protege, 1)).toBe(1);
     expect(parProjectile(nu) - parProjectile(protege)).toBe(2);
+  });
+});
+
+describe('Blessures divisées contre une créature (ADE II 04 l.468)', () => {
+  const PROJECTILE = { id: 'projectile', type: 'spells', label: 'Projectile', missile: true, damage: 12 } as unknown as SpellData;
+  const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
+  const auteurDe = (...groups: string[]): Combatant => combattantDeTest({ id: 'a', kind: 'ennemi', groups });
+  const grenouille = auteurDe(GRENOUILLES);
+  /** Le porteur d'une bague par Groupe de `specs`, `undefined` pour une bague sans Groupe. */
+  const bague = (...specs: (string | undefined)[]): Combatant => {
+    const c = porteur(...specs.map(() => 'bague'));
+    c.items!.forEach((i, k) => { i.uid = `bague-${k}`; if (specs[k]) i.spec = specs[k]; });
+    return c;
+  };
+  const parCoup = (c: Combatant, auteur: Combatant | undefined): number => woundsFromHit(undefined, c, 'corps', 12, 0, 1, auteur, cat);
+  const parProjectile = (c: Combatant, auteur: Combatant): number => evaluateMissile(auteur, c, PROJECTILE, INCANTATION, undefined, 0, cat).woundsLost!;
+  const parOp = (c: Combatant, auteur: Combatant): number => {
+    const avant = c.wounds.current;
+    applyOps(c, [{ op: 'wounds', amount: 5 }], { auteurId: auteur.id, caster: auteur, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat });
+    return avant - c.wounds.current;
+  };
+
+  it('le coup, le Projectile magique et l’effet du membre du Groupe perdent la moitié, arrondie au supérieur', () => {
+    expect([parCoup(porteur(), grenouille), parCoup(bague(GRENOUILLES), grenouille)]).toEqual([9, 5]);
+    expect(parProjectile(bague(GRENOUILLES), grenouille)).toBe(Math.ceil(parProjectile(porteur(), grenouille) / 2));
+    expect([parOp(porteur(), grenouille), parOp(bague(GRENOUILLES), grenouille)]).toEqual([5, 3]);
+  });
+  it.each([
+    ['une autre créature', bague(GRENOUILLES), auteurDe('crapauds-742')],
+    ['un auteur inconnu', bague(GRENOUILLES), undefined],
+    ['une bague sans Groupe', bague(undefined), grenouille],
+  ])('%s : les Blessures restent entières', (_, c, auteur) => {
+    expect(parCoup(c, auteur)).toBe(9);
+  });
+  it('le porteur du Groupe qu’il vise se blesse en entier', () => {
+    const c = Object.assign(bague(GRENOUILLES), { groups: [GRENOUILLES] });
+    expect(parOp(c, c)).toBe(5);
+  });
+  it('deux bagues contre le même Groupe divisent une fois, une par Groupe protège des deux', () => {
+    expect(parCoup(bague(GRENOUILLES, GRENOUILLES), grenouille)).toBe(5);
+    const c = bague(GRENOUILLES, 'crapauds-742');
+    expect([parCoup(c, grenouille), parCoup(c, auteurDe('crapauds-742'))]).toEqual([5, 5]);
   });
 });
 

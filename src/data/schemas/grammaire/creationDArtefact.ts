@@ -26,13 +26,15 @@ export const coutDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObjec
   ni: { label: 'NI sans Sort', hint: 'Le NI compté pour un objet qui ne porte aucun Sort' },
 }), admission('le coût d’un genre d’artefact : seul `artefacts.json` le déclare'));
 
-/** ADE II 04 l.94, l.98, l.102-115 ; ZI 13 l.878 */
+/** ADE II 04 l.94, l.98, l.102-115, l.251, l.371 ; ZI 13 l.878 */
 export const creationDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: z.number().int().positive(),
   talent: ref('talent'),
   produitFini: ref('activity'),
+  capacitesMax: z.number().int().positive(),
 }), {
   dr: { label: 'DR du Test étendu' },
   talent: { label: 'Talent exigé' },
   produitFini: { label: 'Produit fini', hint: 'L’Activité dont les issues disent ce que devient l’ouvrage achevé' },
+  capacitesMax: { label: 'Capacités magiques au plus' },
 }), admission('les valeurs de la création d’un artefact : seule sa fiche de `regles.json` les déclare'));

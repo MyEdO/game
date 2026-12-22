@@ -31,7 +31,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
-import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
+import { roll, d100, formatDice, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
@@ -58,7 +58,11 @@ import type {
   SeuilDeSauvegarde,
 } from './pendings';
 import type { RollParticipant } from './rollFlowFactory';
-import { formatWardSave, seuilAtteint } from '../engine/traits/dispatch';
+import {
+  formatWardSave,
+  signeDuSeuil,
+  sauveA,
+} from '../engine/traits/dispatch';
 import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
@@ -453,21 +457,25 @@ function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeRes
 /**
  * LA LECTURE EN SEUIL d'un dé déjà tombé (#1508) — JUMELLE de `lireEnTable` : même tirage (`roulerDe`),
  * troisième lecture. Ici le total est confronté à un INDICE déclaré SUR l'étape (`CascadeDeDecl.seuil`) :
- * `seuilAtteint` → sauvé (`LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`, `ADE II 04 l.479`). Le TOTAL est le dé EFFECTIF,
+ * il sauve au moins ou au plus à cet Indice (`sauveA`, `LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`, `ADE II 04 l.395`, `ADE II 04 l.479`). Le TOTAL est le dé EFFECTIF,
  * comme il l'est pour le lookup d'une table — la même convention pour les trois lectures.
  *
  * La LIGNE de journal est rendue ICI, à l'unique graphie du seuil (`formatWardSave`) : un dé JETÉ s'ÉCRIT,
  * qu'il sauve ou non — sans la ligne du raté, le porteur voit ses Blessures tomber sous sa propre
  * protection sans que rien ne le lui explique. PURE (aucun état lu).
  */
-export function lireEnSeuil(seuil: SeuilDeSauvegarde, de: CascadeDeResult, nom: PlayerText): { sauve: boolean; ligne: string } {
-  const sauve = seuilAtteint(seuil, de.total);
+export function lireEnSeuil(
+  seuil: SeuilDeSauvegarde, de: CascadeDeResult, nom: PlayerText, cat: Catalogue = catalogueDuProcessus(),
+): { sauve: boolean; ligne: string } {
+  const sauve = sauveA(seuil, de.total);
   return {
     sauve,
-    ligne: t(seuil.chance ? (sauve ? 'cf.sortDejoue' : 'cf.sortNonDejoue') : sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
+    ligne: t(seuil.source.kind === 'objet' ? (sauve ? 'cf.sortDejoue' : 'cf.sortNonDejoue') : sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
       name: nom,
+      de: formatDice({ n: 1, sides: seuil.faces }),
       roll: de.total,
-      trait: formatWardSave(seuil),
+      signe: signeDuSeuil(seuil, de.total),
+      trait: formatWardSave(seuil, cat),
       src: seuil.dome ? t('cf.sauvegardeDuDome') : '',
     }),
   };

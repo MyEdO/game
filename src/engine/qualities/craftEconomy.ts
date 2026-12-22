@@ -54,11 +54,11 @@ export function shiftAvailability(
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
 }
 
-/** Le genre d'artefact (`artefacts.json`) dont relève l'objet `t` : le sien, ou celui qui le couvre quand on l'enchante
- *  (`categories`, `shield`) ; `undefined` : aucun. ADE II 04 l.25-36 */
+/** Le genre d'artefact de l'objet `t` : le sien, sinon celui qui le couvre quand on l'enchante (`artefacts.json`, `categories`,
+ *  `shield`) ; `undefined` : aucun. ADE II 04 l.25-36 */
 export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'artefacts'> | undefined =>
   collectionDuCatalogue('artefacts', cat).find(({ id, categories, shield }) =>
-    (t.artefact ? t.artefact.id === id : t.shield ? shield : categories?.includes(t.categorie)));
+    (t.artefact ? id === t.artefact.id : t.shield ? shield : categories?.includes(t.categorie)));
 
 /** Les Qualités de polarité `polarite` qu'on peut encore choisir pour l'objet `c` : celles d'un ouvrage d'Artisanat
  *  (`qualitesDArtisanat`) qu'il n'a pas. ADE II 04 l.109, l.113 */

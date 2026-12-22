@@ -1,7 +1,14 @@
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 48. */
 import { z } from 'zod';
-import { castingKindSchema, charKeySchema, couleurHexSchema, enumNomme, sourceRefSchema } from '../grammaire/valeurs';
+import {
+  castingKindSchema,
+  charKeySchema,
+  couleurHexSchema,
+  enumNomme,
+  sourceRefSchema,
+  environnementSchema,
+} from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
@@ -86,7 +93,7 @@ const doc = document(
       bonus: { label: 'bonus' },
     }).optional(),
 
-    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(z.string()), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
+    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(environnementSchema).min(1), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
     /** LDB 49. */
     sorcery: z.boolean().optional(),
     /** MDG 02 l.178-186. */

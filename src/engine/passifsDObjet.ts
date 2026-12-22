@@ -5,9 +5,10 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { OpPassive } from './ops';
 import { refKey } from './careerSlots';
-import { resolveQualities } from './qualities/dispatch';
+import type { OpPassive } from './ops';
+import { qualitesEnVigueur } from './pieceDArmure';
+import { passifsDeLInstance } from './qualities/dispatch';
 import type { EffectSource, ItemInstance, Main } from './types';
 import { isHeld } from './weaponLoad';
 
@@ -29,16 +30,17 @@ export interface PassifsDObjet {
   ops: readonly OpPassive[];
 }
 
-/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue. */
+/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
+ *  spécialisation. ADE II 04 l.468 */
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
   (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && objetAgissant(c, objet)
-    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.passive }] : []));
+    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? objet.passive : passifsDeLInstance(objet.passive, { arg: objet.spec }) }] : []));
 
 /** Les passifs des Qualités des objets portés ou tenus de `c`, chaque Qualité une fois par argument. LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
   const vues = new Set<string>();
-  return (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((objet) => resolveQualities(objet, cat).flatMap((q) => {
+  return (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => {
     const cle = refKey(q.id, q.instance.arg);
     if (vues.has(cle)) return [];
     vues.add(cle);

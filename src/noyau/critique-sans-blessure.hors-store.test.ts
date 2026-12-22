@@ -157,7 +157,7 @@ describe('Critique d’une Structure (AA 10 l.114)', () => {
   it('double sur un Mur en pierres sèches : Critique de Structure SSI la touche retire au moins 25 % des Blessures restantes', () => {
     const issue = (blessures: number) => {
       const { S, H } = mur('mur-en-pierres-seches', 2);
-      const damage = Array.from({ length: 200 }, (_, d) => d).find((d) => woundsFromHit(fleche, S, 'corps', d, 0, 1, H.size) === blessures)!;
+      const damage = Array.from({ length: 200 }, (_, d) => d).find((d) => woundsFromHit(fleche, S, 'corps', d, 0, 1, H) === blessures)!;
       const res: AttackResult = { hit: true, attackerRoll: 44, netSL: 2, damage, woundsLost: blessures, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
       applyAttackResult(banc.getState, banc.setState, H, S, fleche, res);
       draineCascade(banc.getState);
