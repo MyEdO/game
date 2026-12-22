@@ -228,7 +228,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     chercher('.panneau-a-gauche', 'gue');
     expect([visibles('.panneau-a-gauche'), visibles('.panneau-de-la-carte')], 'chaque recherche filtre son registre').toEqual([['gue'], ['bourg', 'gue']]);
     clic('.panneau-a-gauche [data-domaine="gue"]');
-    expect([q('.panneau-de-la-carte [data-fiche-domaine] .rub')!.textContent, visibles('.panneau-a-gauche')], 'la fiche à droite, la liste à gauche').toEqual([expect.stringContaining('Le Gué'), ['gue']]);
+    expect([q('.panneau-de-la-carte .ruban')!.textContent, visibles('.panneau-a-gauche')], 'la fiche à droite sous le nom du lieu, la liste à gauche').toEqual([expect.stringContaining('Le Gué'), ['gue']]);
     expect(document.activeElement, 'le clavier suit à droite').toBe(q('.panneau-de-la-carte [data-registre]'));
     clic('.panneau-de-la-carte [data-registre]');
     expect([q('.panneau-de-la-carte'), visibles('.panneau-a-gauche')], 'la liste reste à gauche').toEqual([null, ['gue']]);

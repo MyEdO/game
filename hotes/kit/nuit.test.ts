@@ -37,7 +37,7 @@ it.each(['halte-feu', 'halte-toit'] as const)('conserve tous les gestes et le re
   expect(page.querySelector('#dortoir')?.textContent).toContain('Prix du repas');
   expect(page.querySelector('[role=alert]')?.textContent).toBe('Avis');
   expect(jeux(page)).toEqual(expect.arrayContaining([dormir.jeu, partir.jeu, chambre('a').jeu, ...['a', 'b'].flatMap((id) => [ration(id).jeu, fiche(id).jeu])]));
-  expect(jeux(page)).toHaveLength(8);
+  expect(jeux(page)).toHaveLength(7);
   expect(jeuDuClic(page.querySelector('.dormeur[aria-pressed=true]'))).toEqual(chambre('a').jeu);
   expect(page.querySelector('.dormeur:disabled')?.getAttribute('data-bulle')).toBe('b : Pleine');
   expect(page.querySelector('button button')).toBeNull();

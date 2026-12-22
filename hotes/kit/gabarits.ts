@@ -384,7 +384,7 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
     const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre', fin: regles })).join('');
     const composer = (o.raccourcis ?? []).map((r, k) => bouton(r, d, k ? 'moyenne' : 'appel')).join('');
     const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
-    const recruter = cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });
+    const recruter = candidats && cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });
     const rapide = composer + (composer && o.compagnie.raccourci ? glose({ texte: esc(o.compagnie.raccourci) }) : '');
     // Avertie (`o.avis`), la compagnie attend une réponse : ses gestes sont les raccourcis seuls.
     const debut = `<div class="choix-du-chef">${o.avis ? glose({ texte: esc(o.avis), variante: 'avertissement' }) + rapide : `${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}`}</div>`;

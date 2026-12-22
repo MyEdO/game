@@ -14,6 +14,9 @@
 .scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
+/* le cartouche suivi de ses gestes se serre sur son nom, qu'il garde entier */
+.place-cadre > .cadre.de-titre:has(+ .gestes) { flex: none; width: auto; }
+.place-cadre > .de-titre + .gestes { flex: none; align-self: center; }
 .place-cadre > .cadre.pan > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; }
 /* un cadre posé à son rôle de la scène (`data-piece`) reste à son rect (sous 900 px, la règle des pièces posées le remet
    dans le flux), son fond le remplit ; celui de la fenêtre du bas (`fenetreDuBas`) sans la marge d'un cadre de page : ses
