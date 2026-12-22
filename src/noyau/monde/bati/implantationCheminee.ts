@@ -6,10 +6,9 @@ import { passageEntreConduits, RAYON_DE_L_OEIL_M } from '../volume/partsDesCases
 import { normaleDehors, type Emprise3 } from './angles';
 import { distanceAuDebattement, vantauxDePorte } from './charniere';
 import type { Conduit } from './cheminees';
-import {
-  coteDuPalier, DEMI_PALIER_RAD, HAUTEUR_RAMPE, ligneDeFoulee, MARGE_SOUS_TOIT_M, SORTIE_DU_PALIER_M,
-  type combleHabitable, type EscalierDuBati,
-} from './escaliersDuBati';
+import { type Comble, MARGE_SOUS_TOIT_M } from './combleHabitable';
+import { coteDuPalier, DEMI_PALIER_RAD, HAUTEUR_RAMPE, ligneDeFoulee, SORTIE_DU_PALIER_M, type EscalierDuBati } from './escaliersDuBati';
+import { boutsDeVolee, entrePoints, HAUTEUR_DE_TETE_M, type PlanDuBatiment } from '../batiment/plan';
 import type { PorteDuBati } from './portesDuBati';
 import type { Souche } from './toiture';
 
@@ -39,16 +38,10 @@ export function contourDuFoyer(x: number, z: number, a: number, largeur: number,
 
 const marge = RETOUR_DE_POSE_M + RAYON_DE_L_OEIL_M;
 const passage = marge + RAYON_DE_L_OEIL_M;
-function sortie(c: EscalierDuBati, haut = true): Point {
-  if (c.droite) {
-    const [x, , y] = c.droite.trajet[haut ? 3 : 0];
-    return { x, y };
-  }
-  return {
-    x: c.x + Math.cos(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
-    y: c.z + Math.sin(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
-  };
-}
+const sortie = (c: EscalierDuBati): Point => ({
+  x: c.x + Math.cos(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
+  y: c.z + Math.sin(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
+});
 
 function ecart2(contour: readonly Point[], a: Point, b: Point) {
   if (dansLeContour(a, contour)) return 0;
@@ -61,7 +54,7 @@ function ecart2(contour: readonly Point[], a: Point, b: Point) {
   return d;
 }
 
-export function passageDuConduit(plan: Emprise3, escalier?: EscalierDuBati) {
+export function passageDuConduit(plan: Emprise3, dedans: DedansDeMaison) {
   const niveaux = plan.niveaux?.map(({ anneau, bas, haut }) => ({ bas, haut, mur: anneau.map(([x, y]) => ({ x, y })) }));
   return (conduits: readonly Conduit[]) => {
     if (niveaux) for (const { bas, haut, mur } of niveaux) {
@@ -71,29 +64,51 @@ export function passageDuConduit(plan: Emprise3, escalier?: EscalierDuBati) {
           || mur.some((a, i) => ecart2(c.contour, a, mur[(i + 1) % mur.length]) < RETOUR_DE_POSE_M ** 2)) return false;
       }
     }
-    return !escalier || passageEscalierDegage(escalier, conduits);
+    return dedansDegage(dedans, conduits);
   };
 }
 
-function cagesEtLiaisons(escalier: EscalierDuBati) {
-  const annexes = escalier.prolongement ? [escalier.prolongement] : escalier.comble?.tours ?? [];
-  const liaisons = annexes.map((c) => ({ a: sortie(escalier), b: sortie(c, false), sol: coteDuPalier(c, 0) }));
-  return { cages: [escalier, ...annexes], liaisons };
+/** Ce qu'un conduit laisse libre dans une maison : la vis d'une tour, ou le plan de son dedans et les vis de ses tourelles. */
+export interface DedansDeMaison { vis?: EscalierDuBati; plan?: PlanDuBatiment; tourelles?: readonly EscalierDuBati[] }
+
+function cagesEtLiaisons({ vis, plan, tourelles = [] }: DedansDeMaison) {
+  const liaisons = tourelles.flatMap((c) => {
+    const sol = coteDuPalier(c, 0), b = sortie(c);
+    const arrivees = (plan?.volees ?? []).filter((v) => v.haut === sol).map((v) => boutsDeVolee(v).tete);
+    const a = arrivees.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
+    return a ? [{ a, b, sol }] : [];
+  });
+  return { cages: [...vis ? [vis] : [], ...tourelles], liaisons };
 }
 
-export function passageEscalierDegage(escalier: EscalierDuBati, conduits: readonly Conduit[]): boolean {
+/** Les conduits laissent-ils passer un corps sur les volées, à leurs bouts, par les portes, et le long des cloisons ? */
+function planDegage({ volees, planchers }: PlanDuBatiment, conduits: readonly Conduit[]): boolean {
+  const libre = (a: Point, b: Point, bas: number, haut: number, rayon: number) =>
+    !conduits.some((c) => c.bas < haut && c.haut > bas && ecart2(c.contour, a, b) < rayon ** 2);
+  const corps = RAYON_DE_L_OEIL_M + 0.04;
+  return volees.every((v) => {
+    const { pied, tete } = boutsDeVolee(v);
+    return v.troncons.every((t) => libre(t.a, t.b, t.bas - 0.3, t.haut + HAUTEUR_DE_TETE_M, v.largeur / 2 + 0.05))
+      && libre(v.troncons[0].a, pied, v.bas, v.bas + HAUTEUR_DE_TETE_M, corps)
+      && libre(v.troncons[v.troncons.length - 1].b, tete, v.haut, v.haut + HAUTEUR_DE_TETE_M, corps);
+  }) && planchers.every(({ sol, parois }) => parois.every(({ nature, a, b, epaisseur, bas, haut, baies }) => {
+    if (nature === 'cloison' && !libre(a, b, bas, haut, epaisseur / 2 + 0.05)) return false;
+    const l = Math.hypot(b.x - a.x, b.y - a.y), n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l };
+    return baies.every((o) => {
+      const m = entrePoints(a, b, (o.debut + o.fin) / 2 / l);
+      return libre({ x: m.x + 0.9 * n.x, y: m.y + 0.9 * n.y }, { x: m.x - 0.9 * n.x, y: m.y - 0.9 * n.y }, sol, sol + HAUTEUR_DE_TETE_M, corps);
+    });
+  }));
+}
+
+export function dedansDegage(dedans: DedansDeMaison, conduits: readonly Conduit[]): boolean {
+  if (dedans.plan && !planDegage(dedans.plan, conduits)) return false;
   const tete = EYE_H + MARGE_SOUS_TOIT_M;
-  const { cages, liaisons } = cagesEtLiaisons(escalier);
+  const { cages, liaisons } = cagesEtLiaisons(dedans);
   for (const { a, b, sol } of liaisons) if (!passageEntreConduits(conduits, sol, tete, a, b)) return false;
   for (const c of cages) {
     const axe = { x: c.x, y: c.z };
     const sommet = coteDuPalier(c, c.niveaux - 1), base = coteDuPalier(c, 0);
-    if (c.droite) {
-      const a = sortie(c, false), b = sortie(c);
-      const rayon = Math.max(RAYON_DE_L_OEIL_M, c.droite.demiLargeur);
-      if (conduits.some((p) => p.haut > base && p.bas < sommet + tete && ecart2(p.contour, a, b) < rayon ** 2)) return false;
-      continue;
-    }
     const voisins = conduits.filter((p) => p.haut > base && p.bas < sommet + tete
       && ecart2(p.contour, axe, axe) < (c.rayon + SORTIE_DU_PALIER_M + RAYON_DE_L_OEIL_M) ** 2);
     if (!voisins.length) continue;
@@ -120,8 +135,8 @@ export function passageEscalierDegage(escalier: EscalierDuBati, conduits: readon
 }
 
 /** Projections sur les murs et aplombs voisins, sans rasteriser l'emprise. */
-export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly PorteDuBati[], escalier?: EscalierDuBati,
-  obstacles: readonly (readonly Point[])[] = [], fenetres: readonly Fenetre[] = [], comble?: ReturnType<typeof combleHabitable>,
+export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly PorteDuBati[], dedans: DedansDeMaison = {},
+  obstacles: readonly (readonly Point[])[] = [], fenetres: readonly Fenetre[] = [], comble?: Comble,
   accepte?: (foyer: FoyerDuBati) => boolean): FoyerDuBati | undefined {
   const cible = { x: s.centre[0], y: s.centre[1] };
   const piece = plan.anneau.map(([x, y]) => ({ x, y }));
@@ -142,19 +157,16 @@ export function implantationCheminee(s: Souche, plan: Emprise3, portes: readonly
     });
     return b;
   });
-  const { cages, liaisons } = escalier ? cagesEtLiaisons(escalier) : { cages: [], liaisons: [] };
-  axes.push(...liaisons);
-  const reservations = cages.map((c) => {
-    const a = c.droite ? sortie(c, false) : { x: c.x, y: c.z };
-    const b = sortie(c);
+  const { vis } = dedans, volees = dedans.plan?.volees.filter((v) => v.bas === 0) ?? [];
+  const reservations = volees.flatMap((v) => v.troncons.filter((t) => t.bas < HAUTEUR_DE_TETE_M).map(({ a, b }) => ({ a, b, rayon: v.largeur / 2 })));
+  const departs = volees.map((v) => boutsDeVolee(v).pied);
+  if (vis) {
+    const a = { x: vis.x, y: vis.z }, b = sortie(vis);
     axes.push({ a, b });
-    return { a, b: c.droite ? b : a, rayon: c.rayon };
-  });
-  const trajets: Segment[] = [];
-  if (escalier) {
-    const bas = sortie(escalier, false);
-    for (const b of entrees) trajets.push({ a: bas, b });
-  } else for (const b of entrees.slice(1)) trajets.push({ a: entrees[0], b });
+    reservations.push({ a, b: a, rayon: vis.rayon });
+    departs.push(b);
+  }
+  const trajets: Segment[] = (departs.length ? departs : entrees.slice(0, 1)).flatMap((a) => entrees.filter((b) => b !== a).map((b) => ({ a, b })));
   const xs = piece.map((p) => p.x), ys = piece.map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const proches = obstacles.filter((o) => o.some((p) => p.x >= x0) && o.some((p) => p.x <= x1)

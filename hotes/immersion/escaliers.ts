@@ -1,8 +1,8 @@
 import type { PerspectiveCamera } from 'three';
 import { carreDeLaDistanceAuSegment, seCoupent } from '../../src/geometry/contour';
 import {
-  combleHabitable, coteDuPalier, dansLeContour, DEMI_PALIER_RAD, ligneDeFoulee, MARGE_SOUS_TOIT_M, obstaclesDeLaVolee, RAYON_DE_L_OEIL_M, RETOUR_DE_POSE_M,
-  passageEntreConduits, SORTIE_DU_PALIER_M, type Conduit, type EscalierDuBati, type Scene,
+  combleHabitable, coteDuPalier, dansLeContour, DEMI_PALIER_RAD, ENJAMBEE_M, ligneDeFoulee, MARGE_SOUS_TOIT_M, RAYON_DE_L_OEIL_M, RETOUR_DE_POSE_M,
+  passageEntreConduits, SORTIE_DU_PALIER_M, toucheLaVis, type Conduit, type EscalierDeTour, type EscalierDuBati, type Scene,
 } from '../../src/noyau/index';
 
 type Point = { x: number; y: number };
@@ -13,12 +13,10 @@ type Cage = EscalierDuBati & {
   centre: Point;
   contour: Point[];
   conduits: Conduit[];
-  principale?: Cage;
+  /** Le nom de la tourelle de toit où monte cette vis, posée dans un comble. */
   nomTour?: string;
-  paliersDuSommet?: Cage[];
   paliersDeRonde?: Cage[];
   piste?: Pas[];
-  touche: ReturnType<typeof obstaclesDeLaVolee>;
 };
 type Volee = {
   cage: Cage;
@@ -48,8 +46,8 @@ const adoucir = (t: number) => t * t * (3 - 2 * t);
 const entre = (a: number, b: number, t: number) => a + (b - a) * t;
 const combleAuNiveau = (c: Cage, i: number) => i === c.niveaux - 1 ? c.comble : undefined;
 function nom(c: Cage, i: number): string {
-  if (!i && c.principale) return nom(c.principale, c.principale.niveaux - 1);
-  return c.nomTour ?? (combleAuNiveau(c, i) ? 'Combles' : i === 0 ? 'Rez-de-chaussée' : i === 1 ? '1er étage' : `${i}e étage`);
+  if (c.nomTour) return i ? c.nomTour : 'Combles';
+  return combleAuNiveau(c, i) ? 'Combles' : i === 0 ? 'Rez-de-chaussée' : i === 1 ? '1er étage' : `${i}e étage`;
 }
 const polaire = (c: Cage, rayon: number, delta = 0) => ({
   x: c.centre.x + rayon * Math.cos(c.angle + delta),
@@ -57,42 +55,6 @@ const polaire = (c: Cage, rayon: number, delta = 0) => ({
 });
 
 const sortieDuPalier = (c: Cage) => polaire(c, c.rayon + SORTIE_DU_PALIER_M);
-
-function approcheDroite(c: Cage, de: Point, monte: boolean, course = false) {
-  const nez = c.piste![monte ? 1 : 2];
-  const dx = (monte ? 1 : -1) * Math.cos(c.angle), dy = (monte ? 1 : -1) * Math.sin(c.angle);
-  const x = nez.x - de.x, y = nez.y - de.y;
-  const recul = x * dx + y * dy;
-  const aPortee = recul >= 0 && recul <= (course ? 1 : 0.7) && Math.abs(x * dy - y * dx) <= c.droite!.demiLargeur;
-  return { dx, dy, recul, aPortee };
-}
-
-function regardEnSortie(c: Cage, arrivee: number) {
-  const face = -c.angle - Math.PI / 2;
-  const paliers = c.principale && arrivee === 0 ? [c.principale]
-    : arrivee === c.niveaux - 1 && c.paliersDuSommet;
-  if (!paliers) return face;
-  const de = sortieDuPalier(c);
-  let minimum = Infinity, regard = face;
-  for (const autre of paliers) {
-    if (autre === c) continue;
-    const sortie = autre.droite ? autre.piste![autre === c.principale ? 3 : 0] : sortieDuPalier(autre);
-    const distance = Math.hypot(sortie.x - de.x, sortie.y - de.y);
-    if (distance >= minimum) continue;
-    minimum = distance;
-    if (autre.droite && autre.principale === c && approcheDroite(autre, de, true).aPortee) {
-      regard = -autre.angle - Math.PI / 2;
-      continue;
-    }
-    let vers = sortie;
-    if (autre.droite) {
-      if (autre === c.principale && distance < 0.05) vers = autre.piste![2];
-      if (autre.principale === c && distance < 1) vers = autre.piste![1];
-    } else if (distance < SORTIE_DU_PALIER_M) vers = autre.centre;
-    regard = Math.atan2(de.x - vers.x, de.y - vers.y);
-  }
-  return regard;
-}
 
 const contourDeLaSalle = (c: Cage, niveau: number) => c.contoursParNiveau?.[niveau] ?? c.contour;
 
@@ -172,57 +134,49 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
   const local = (p: Point) => ({ x: p.x - origine.x, y: p.y - origine.z });
   const contours = new Map(scene.emprises?.map((e) => [e.id, e.contour.map(({ x, y }) => ({ x: x * mpc, y: y * mpc }))]));
-  function preparerCage(e: EscalierDuBati, principale?: Cage): Cage {
-    const cage: Cage = {
-      ...e, principale, touche: obstaclesDeLaVolee(e, oeilM), centre: { x: e.x - origine.x, y: e.z - origine.z },
-      contour: principale?.contour ?? contours.get(e.emprise)!,
-      contoursParNiveau: principale ? undefined : e.contoursParNiveau?.map((anneau) => anneau.map(local)),
+  const tourellesDe = new Map<string, number>();
+  for (const { emprise, baseM } of escaliers) if (baseM !== undefined) tourellesDe.set(emprise, (tourellesDe.get(emprise) ?? 0) + 1);
+  const cages = escaliers.map((e): Cage => {
+    const tourelle = 'indice' in e ? e as EscalierDeTour : undefined;
+    return {
+      ...e, centre: { x: e.x - origine.x, y: e.z - origine.z },
+      contour: tourelle?.contour.map(local) ?? contours.get(e.emprise)!,
+      nomTour: tourelle && (tourellesDe.get(e.emprise)! > 1 ? `Tour ${tourelle.indice + 1}` : 'Tour'),
+      contoursParNiveau: e.contoursParNiveau?.map((anneau) => anneau.map(local)),
       ronde: e.ronde && { ...e.ronde, contours: e.ronde.contours.map((boucle) => boucle.map(local)) },
-      piste: (e.visExterieure ?? e.droite)?.trajet.map(([x, sol, z]) => ({ x: x - origine.x, y: z - origine.z, sol })),
-      conduits: principale?.conduits ?? conduits.filter((c) => c.emprise === e.emprise),
+      piste: e.visExterieure?.trajet.map(([x, sol, z]) => ({ x: x - origine.x, y: z - origine.z, sol })),
+      conduits: conduits.filter((c) => c.emprise === e.emprise),
     };
-    if (e.prolongement) cage.paliersDuSommet = [cage, preparerCage(e.prolongement, cage)];
-    const tours = e.comble?.tours;
-    if (tours?.length) cage.paliersDuSommet = [cage, ...tours.map((t) => ({
-      ...t, touche: obstaclesDeLaVolee(t, oeilM), centre: { x: t.x - origine.x, y: t.z - origine.z },
-      conduits: cage.conduits, contour: t.contour.map(local),
-      principale: cage, nomTour: tours.length > 1 ? `Tour ${t.indice + 1}` : 'Tour',
-    }))];
-    return cage;
-  }
-  const cages = escaliers.map((e) => preparerCage(e));
+  });
   const combles = new Map<string, ReturnType<typeof combleHabitable>>();
   function combleDe(id: string) {
     if (!combles.has(id)) combles.set(id, combleHabitable(scene.emprises!.find((e) => e.id === id)!, scene));
     return combles.get(id);
   }
-  const paliersAuNiveau = (c: Cage, i: number) => i === c.niveaux - 1 && c.paliersDuSommet ? c.paliersDuSommet : [c];
   for (const principale of cages) {
     const ronde = principale.ronde;
     if (ronde) principale.paliersDeRonde = [principale, ...cages.filter((c) =>
-      c !== principale && c.ronde?.niveau === ronde.niveau && ronde.voisines.includes(c.emprise))]
-      .flatMap((c) => paliersAuNiveau(c, ronde.niveau));
+      c !== principale && c.ronde?.niveau === ronde.niveau && ronde.voisines.includes(c.emprise))];
   }
   const exterieures = cages.filter((c) => c.visExterieure);
   const ici = () => ({ x: camera.position.x, y: camera.position.z });
   const enCases = (p: Point) => ({ x: p.x / mpc, y: p.y / mpc });
   const auReleve = (p: Point) => ({ x: origine.x + p.x, y: origine.z + p.y });
   let etage = 0, maison: Cage | undefined, volee: Volee | undefined;
-  const niveau = (c: Cage) => c.principale && c !== maison ? 0 : etage;
   function paliers() {
-    if (!maison) return cages;
-    if (maison.paliersDeRonde && maison.ronde?.niveau === etage) return maison.paliersDeRonde;
-    return paliersAuNiveau(maison, etage);
+    if (!maison) return cages.filter((c) => Math.abs(coteDuPalier(c, 0) - (camera.position.y - oeilM)) < ENJAMBEE_M);
+    return maison.paliersDeRonde && maison.ronde?.niveau === etage ? maison.paliersDeRonde : [maison];
   }
   function sansTremie(de: Point, vers: Point, sauf?: Cage) {
     if (!maison) return true;
     const a = auReleve(de), b = auReleve(vers);
-    return !paliers().some((c) => c !== sauf && c.touche(a, b, niveau(c)));
+    return !paliers().some((c) => c !== sauf && toucheLaVis(c, a, b));
   }
-  function degage(de: Point, vers: Point, saufEmprise?: string) {
-    if (!maison) return libreAuRez(enCases(de), enCases(vers), saufEmprise);
+  function degage(de: Point, vers: Point, vis?: Cage) {
+    if (!maison && vis?.nomTour) return passageEntreConduits(vis.conduits, coteDuPalier(vis, 0), oeilM, auReleve(de), auReleve(vers))
+      && !!combleDe(vis.emprise)?.trajetDegage?.(auReleve(de), auReleve(vers), oeilM + MARGE_SOUS_TOIT_M);
+    if (!maison) return libreAuRez(enCases(de), enCases(vers), vis?.emprise);
     for (const c of maison.ronde?.niveau === etage ? paliers() : [maison]) {
-      if (c !== maison && c.principale) continue;
       if (c.conduits.length && !passageEntreConduits(c.conduits, coteDuPalier(c, etage), oeilM, auReleve(de), auReleve(vers))) return false;
     }
     const comble = combleAuNiveau(maison, etage) && combleDe(maison.emprise);
@@ -240,23 +194,7 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
     const de = ici();
     let proche: Cage | undefined, minimum = Infinity;
     for (const c of paliers()) {
-      if (niveau(c) + sens < 0 || niveau(c) + sens >= c.niveaux) continue;
-      if (c.droite) {
-        const monte = niveau(c) === 0;
-        const entree = c.piste![monte ? 0 : 3];
-        const distance = (de.x - entree.x) ** 2 + (de.y - entree.y) ** 2;
-        if (distance > 1.9 ** 2 || (distance >= minimum && !(marche !== undefined && c.principale))) continue;
-        const { dx, dy, recul, aPortee } = approcheDroite(c, de, monte, marche);
-        if (recul < 0 && !(c.principale && monte && marche === undefined)) continue;
-        if (!maison && !dansLeContour(de, contourDeLaSalle(c, 0))) continue;
-        if (marche !== undefined && (!aPortee
-          || -Math.sin(camera.rotation.y) * dx - Math.cos(camera.rotation.y) * dy <= 0.82)) continue;
-        if (distance > 1e-12 && (!degage(de, entree) || !sansTremie(de, entree))) continue;
-        if (marche !== undefined && c.principale) return { cage: c, exterieur: false };
-        proche = c;
-        minimum = distance;
-        continue;
-      }
+      if (etage + sens < 0 || etage + sens >= c.niveaux) continue;
       const x = de.x - c.centre.x, y = de.y - c.centre.y;
       if (x * x + y * y > (c.rayon + 1.9) ** 2 || Math.abs(ecartAngulaire(Math.atan2(y, x) - c.angle)) > DEMI_PALIER_RAD) continue;
       if (marche !== undefined) {
@@ -264,10 +202,10 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
         const vise = Math.sin(camera.rotation.y) * x + Math.cos(camera.rotation.y) * y;
         if (distance > c.rayon + (marche ? 0.91 : 0.64) || vise <= 0.82 * distance) continue;
       }
-      if (!maison && !dansLeContour(de, contourDeLaSalle(c, 0))) continue;
+      if (!maison && !c.nomTour && !dansLeContour(de, contourDeLaSalle(c, 0))) continue;
       const entree = polaire(c, ligneDeFoulee(c));
       const distance = (de.x - entree.x) ** 2 + (de.y - entree.y) ** 2;
-      if (distance >= minimum || !degage(de, entree, c.emprise) || !sansTremie(de, entree, c)) continue;
+      if (distance >= minimum || !degage(de, entree, c) || !sansTremie(de, entree, c)) continue;
       proche = c;
       minimum = distance;
     }
@@ -308,13 +246,13 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
     const haut = volee ?? palier(1);
     const bas = volee ?? (maison && palier(-1));
     const surArche = !volee && maison?.ronde?.niveau === etage
-      && !paliers().some((c) => !c.principale && dansLeContour(ici(), contourDeLaSalle(c, etage)));
+      && !paliers().some((c) => dansLeContour(ici(), contourDeLaSalle(c, etage)));
     const c = haut?.cage ?? bas?.cage ?? ((maison?.nomTour || surArche) && maison);
     cadre.hidden = !c;
     if (!c) return;
     monter.hidden = !haut;
     descendre.hidden = !bas;
-    const depart = volee?.niveau ?? niveau(c);
+    const depart = volee?.niveau ?? etage;
     const destination = haut?.exterieur ? 'F · Monter par l’extérieur'
       : c.nomTour ? 'F · Monter dans la tour'
       : combleAuNiveau(c, volee?.sens === -1 ? depart : depart + 1) ? 'F · Monter aux combles' : 'F · Monter';
@@ -327,13 +265,13 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
   function engager(c: Cage, sens: number, automatique: number, exterieur = false) {
     const depart = ici(), milieu = polaire(c, ligneDeFoulee(c));
     const entree = Math.hypot(depart.x - milieu.x, depart.y - milieu.y) / ALLURE_M_S + 0.36;
-    volee = { cage: c, exterieur, niveau: niveau(c), arrivee: niveau(c) + sens, depart, sens, temps: 0, entree, duree: entree + c.marches * 0.155 + 0.86,
-      regardInitial: camera.rotation.y, regardFinal: regardEnSortie(c, niveau(c) + sens), inclinaisonInitiale: camera.rotation.x,
+    volee = { cage: c, exterieur, niveau: etage, arrivee: etage + sens, depart, sens, temps: 0, entree, duree: entree + c.marches * 0.155 + 0.86,
+      regardInitial: camera.rotation.y, regardFinal: -c.angle - Math.PI / 2, inclinaisonInitiale: camera.rotation.x,
       automatique, lacet: camera.rotation.y, tangage: camera.rotation.x };
-    if (exterieur || c.droite) {
+    if (exterieur) {
       const piste = sens > 0 ? c.piste! : [...c.piste!].reverse();
       const { longueur, position } = parcourir([{ ...depart, sol: camera.position.y - oeilM }, ...piste]);
-      if (exterieur) volee.arrivee = sens > 0 ? c.visExterieure!.niveau : 0;
+      volee.arrivee = sens > 0 ? c.visExterieure!.niveau : 0;
       volee.duree = longueur / ALLURE_M_S;
       volee.trace = position;
     }
@@ -350,7 +288,7 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
   function avancer(dt: number, avant: number, course: boolean) {
     if (!volee && avant > 0) {
       const c = palier(0, course)?.cage;
-      if (c) engager(c, niveau(c) === c.niveaux - 1 ? -1 : 1, 0);
+      if (c) engager(c, etage === c.niveaux - 1 ? -1 : 1, 0);
     }
     if (!volee) return;
     const v = volee, c = v.cage;
@@ -363,10 +301,7 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
     if (v.temps === 0 || v.temps === v.duree) {
       if (v.temps) {
         etage = v.arrivee;
-        if (c.principale && !etage) {
-          maison = c.principale;
-          etage = maison.niveaux - 1;
-        } else maison = etage ? c : undefined;
+        maison = etage ? c : undefined;
       }
       volee = undefined;
     }
@@ -376,8 +311,7 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
     const d = v.temps * ALLURE_M_S;
     const p = position(d), avant = position(d - 0.45), apres = position(d + 0.45);
     camera.position.set(p.x, p.sol + oeilM, p.y);
-    const direction = v.cage.droite ? -v.cage.angle - v.sens * Math.PI / 2
-      : Math.atan2(avant.x - apres.x, avant.y - apres.y);
+    const direction = Math.atan2(avant.x - apres.x, avant.y - apres.y);
     const prise = adoucir(Math.min(1, v.temps / 0.6));
     const sortie = adoucir(Math.max(0, 1 - (v.duree - v.temps) / 0.6));
     const regard = v.regardInitial + ecartAngulaire(direction - v.regardInitial) * prise;

@@ -1,8 +1,7 @@
-import { carreDeLaDistanceAuSegment } from '../../../geometry/contour';
-import type { Emprise, Scene } from '../scene';
+import type { Scene } from '../scene';
 import { emprisesDuBati, EPS, planAuNiveau, type Emprise3 } from './angles';
 import { coteDuPalier, type EscalierDuBati } from './escaliersDuBati';
-import { repereDeBalcon } from './visExterieure';
+import { toursDeLEnceinte } from './enceinte';
 
 type Point = { x: number; y: number };
 type Centre = { x: number; z: number };
@@ -14,7 +13,7 @@ type Tour = {
   voisines: Set<Tour>;
 };
 export interface BaieDeRonde {
-  emprise: string; cote: number; debut: Point; fin: Point; sol: number; hauteurM?: number;
+  emprise: string; cote: number; debut: Point; fin: Point; sol: number;
 }
 export interface TraveeDeRonde {
   emprise: string; centre: Centre; angle: number; sol: number; type: 'arche' | 'chenal' | 'courtine' | 'passage';
@@ -178,63 +177,15 @@ function assembler(composante: Set<Tour>, suite: Map<Point, Point>) {
   }
 }
 
-function tracerBalcons(plan: PlanDeRonde, e: Emprise, reference: Emprise3, escalier: EscalierDuBati) {
-  for (const dalle of e.ajouts ?? []) {
-    if (dalle.type !== 'boite' || !dalle.acces || dalle.cote === undefined) continue;
-    const { niveau, largeurM, hauteurM } = dalle.acces, cote = dalle.cote;
-    const { point, tx, ty, demi, saillie } = repereDeBalcon(reference, dalle, cote, niveau);
-    const r = largeurM / 2;
-    const debut = point(-r), fin = point(r);
-    const bord = demi > r + EPS ? [
-      debut, point(-r, 0.04), point(-demi, 0.04), point(-demi, saillie),
-      point(demi, saillie), point(demi, 0.04), point(r, 0.04), fin,
-    ] : [debut, point(-r, saillie), point(r, saillie), fin];
-    function prolonger(contour: Point[]) {
-      const i = contour.findIndex((a, j) => {
-        const b = contour[(j + 1) % contour.length];
-        return carreDeLaDistanceAuSegment(debut, a, b) < EPS ** 2 && carreDeLaDistanceAuSegment(fin, a, b) < EPS ** 2;
-      });
-      if (i < 0) return false;
-      const a = contour[i], b = contour[(i + 1) % contour.length];
-      contour.splice(i + 1, 0, ...((b.x - a.x) * tx + (b.y - a.y) * ty > 0 ? bord : bord.slice().reverse()));
-      return true;
-    }
-    escalier.contoursParNiveau ??= Array.from({ length: escalier.niveaux }, (_, i) => planAuNiveau(reference, i).anneau.map(([x, y]) => ({ x, y })));
-    if (!prolonger(escalier.contoursParNiveau[niveau])
-      || (escalier.ronde?.niveau === niveau && !escalier.ronde.contours.some(prolonger))) {
-      throw new Error(`La baie du balcon ne tient pas sur le pan ${cote} de ${e.id}.`);
-    }
-    plan.baies.push({ emprise: e.id, cote, debut, fin, sol: coteDuPalier(escalier, niveau), hauteurM });
-  }
-}
-
-export function toursDeRive(scene: Scene): Set<string> {
-  const rives = new Set<string>();
-  for (const { batisseur: b } of scene.emprises ?? []) {
-    if (b?.type === 'maisonMarchande' && b.tourDeTreuil) rives.add(b.tourDeTreuil.riveVers);
-  }
-  return rives;
-}
-
 export function tracerRondes(scene: Scene, escaliers: readonly EscalierDuBati[]): PlanDeRonde {
   const plan: PlanDeRonde = { travees: [], baies: [] };
-  const rives = toursDeRive(scene);
-  const reliees = new Set(rives);
-  for (const { id, batisseur: b } of scene.emprises ?? []) {
-    if (b?.type !== 'maisonMarchande') continue;
-    if (b.courtineVers) {
-      reliees.add(id);
-      reliees.add(b.courtineVers);
-    }
-    if (b.tourDeTreuil?.chenalVers) reliees.add(b.tourDeTreuil.chenalVers);
-  }
-  const emprises = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonMarchande'
-    && (e.batisseur.tourDeTreuil || reliees.has(e.id) || e.ajouts?.some((a) => a.type === 'boite' && a.acces)));
+  const enceinte = toursDeLEnceinte(scene);
+  const emprises = (scene.emprises ?? []).filter((e) => enceinte.has(e.id));
   const plans = emprisesDuBati({ ...scene, emprises });
   const tours = new Map<string, Tour>();
   for (const e of emprises) {
     const b = e.batisseur, reference = plans.get(e.id);
-    if (!reference || !e.repere || b?.type !== 'maisonMarchande' || (!b.tourDeTreuil && !reliees.has(e.id))) continue;
+    if (!reference || !e.repere || b?.type !== 'maisonMarchande') continue;
     const escalier = escaliers.find((s) => s.emprise === e.id), niveau = b.niveauDeRonde ?? b.floors - 1;
     const p = planAuNiveau(reference, niveau);
     const sol = escalier ? coteDuPalier(escalier, niveau) : niveau * b.story;
@@ -271,10 +222,6 @@ export function tracerRondes(scene: Scene, escaliers: readonly EscalierDuBati[])
       for (const voisine of tour.voisines) composante.add(voisine);
     }
     assembler(composante, suite);
-  }
-  for (const e of emprises) {
-    const p = plans.get(e.id), escalier = escaliers.find((s) => s.emprise === e.id);
-    if (p && escalier) tracerBalcons(plan, e, p, escalier);
   }
   return plan;
 }

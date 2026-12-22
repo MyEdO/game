@@ -408,15 +408,17 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       aDessiner = true;
       rendu.shadowMap.needsUpdate = true;
     }
-    /** La marche libre où un bâtiment porte un plan : la cote de l'œil au point visé (repère de la scène), `null` arrêté, `undefined` hors des plans. */
+    /** La marche libre où un bâtiment porte un plan : la place de l'œil au bout du pas (repère de la scène), `null` arrêté, `undefined` hors des plans. */
     function marcheDansLesBatiments(libre: typeof passageAuRez, hauteur: (x: number, y: number, depuis: number) => number | null, oeilM: number) {
       const vers = (p: { x: number; y: number }) => ({ x: (p.x - origine.x) / mpc, y: (p.y - origine.z) / mpc });
       const combles = new Map<string, ReturnType<typeof combleHabitable>>();
       const combleDe = (id: string) => combles.has(id) ? combles.get(id) : combles.set(id, combleHabitable(scene3d.emprises!.find((e) => e.id === id)!, scene3d)).get(id);
       const parId = new Map(portes.map((p) => [p.id, p]));
+      const vis = escaliers.filter((e) => e.baseM !== undefined).map(({ x, z, rayon, baseM = 0, story }) => ({ bas: baseM, haut: baseM + story,
+        contour: Array.from({ length: 12 }, (_, i) => ({ x: x + rayon * Math.cos(i * Math.PI / 6), y: z + rayon * Math.sin(i * Math.PI / 6) })) }));
       const espace = espaceLibre(plans, {
-        ouverte: (id) => battants?.estOuverte(parId.get(id)!) ?? true, obstacles: conduits,
-        sousLeToit: ({ emprise }, p) => combleDe(emprise!)?.hauteurLibre(p.x, p.y) ?? 0,
+        ouverte: (id) => battants?.estOuverte(parId.get(id)!) ?? true, obstacles: [...conduits, ...vis],
+        comble: ({ emprise }) => combleDe(emprise!),
         dehors(p, y) {
           const { x, y: rang } = vers(p), h = hauteur(x, rang, y);
           return h === null ? null : h - oeilM;
@@ -426,9 +428,11 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
         if (etages && !etages.auRez()) return undefined;
         const de = { x: camera.position.x + origine.x, y: camera.position.z + origine.z }, a = { x: u + origine.x, y: v + origine.z };
         if (!espace.touche(de) && !espace.touche(a)) return undefined;
-        const y = camera.position.y - oeilM, cote = espace.aller(de, a, y);
-        if (cote === null || !(battants?.passageLibre(u, v) ?? true)) return null;
-        return Math.abs(y) < ENJAMBEE_M && Math.abs(cote) < ENJAMBEE_M && !libre(vers(de), vers(a)) ? null : cote + oeilM;
+        const y = camera.position.y - oeilM, pas = espace.avancer(de, a, y);
+        if (!pas) return null;
+        const place = { x: pas.p.x - origine.x, y: pas.y + oeilM, z: pas.p.y - origine.z };
+        if (!(battants?.passageLibre(place.x, place.z) ?? true)) return null;
+        return Math.abs(y) < ENJAMBEE_M && Math.abs(pas.y) < ENJAMBEE_M && !libre(vers(de), vers(pas.p)) ? null : place;
       };
     }
     const enCases = marche?.cases ?? ((x: number, z: number) => ({ x: (x - origine.x) / mpc, y: (z - origine.z) / mpc }));

@@ -4,27 +4,26 @@ import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { atelierDuMonde, decorsAuSol } from '../../noyau/monde/bati/atelierDuMonde';
 import { signalementsDuBatiment } from '../../noyau/monde/batiment/verifications';
+import type { Scene } from '../../noyau/monde/scene';
 import { lireVille, scenarioDeVille } from './ville';
 
 const cat = catalogueDuProcessus();
 const fichiers = listerDossier(import.meta.dirname).filter((f) => f.endsWith('.json'));
 
+const etagesDe = ({ batisseur: b }: NonNullable<Scene['emprises']>[number]) => b?.type === 'maisonMarchande' ? b.floors : 0;
+
 describe.each(fichiers)('%s', (fichier) => {
-  it('dessert chaque maison à étages : par un escalier, ou par toutes les pièces de son bâtiment décrit', () => {
+  it('dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments', () => {
     const ville = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat);
     const defauts = ville.secteurs.flatMap(({ id }) => {
       let n = 0;
       const { scene } = scenarioDeVille(ville, id).construire(() => `e${n++}`, cat);
-      const maisons = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonMarchande' && e.batisseur.floors > 1);
+      const maisons = (scene.emprises ?? []).filter((e) => etagesDe(e) > 1);
       if (!maisons.length) return [];
-      const { escaliers, plans } = atelierDuMonde(scene, decorsAuSol(scene, cat));
-      const desservies = new Set(escaliers.map((s) => s.emprise));
-      const signalements = plans.flatMap((plan) => {
-        const b = scene.batiments!.find(({ id: batiment }) => batiment === plan.id)!;
-        b.emprises.forEach((e) => desservies.add(e));
-        return signalementsDuBatiment(b, plan);
-      });
-      return [...signalements, ...maisons.filter((e) => !desservies.has(e.id)).map((e) => e.id)];
+      const { escaliers, batiments, plans, sansAcces } = atelierDuMonde(scene, decorsAuSol(scene, cat));
+      const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
+      const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
+      return [...batiments.flatMap((b, i) => signalementsDuBatiment(b, plans[i])), ...isoles.map((e) => e.id)];
     });
     expect(defauts).toEqual([]);
   }, 180_000);

@@ -1,73 +1,11 @@
-import type { Emprise } from '../scene';
 import { CONTREMARCHE_M } from '../volume/pente';
-import { normaleDehors, planAuNiveau, type Emprise3 } from './angles';
+import { normaleDehors, type Emprise3 } from './angles';
 import type { AtelierDeBati, PointDeBati } from './atelier';
-import { couleur, type Plan } from './lot';
+import type { Plan } from './lot';
 import type { MaisonMarchande } from './maison';
 
 type Axe = { x: number; z: number };
 export type VisExterieure = { niveau: number; demiLargeur: number; trajet: PointDeBati[] };
-
-type Dalle = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'boite' }>;
-
-export function repereDeBalcon(reference: Emprise3, dalle: Dalle, cote: number, niveau: number) {
-  const p = planAuNiveau(reference, niveau);
-  const [x, y] = p.anneau[cote], [u, v] = p.anneau[(cote + 1) % p.anneau.length];
-  const longueur = Math.hypot(u - x, v - y), tx = (u - x) / longueur, ty = (v - y) / longueur;
-  const [nx, , ny] = normaleDehors(p, cote);
-  const axe = longueur / 2 - dalle.x, demi = dalle.w / 2, saillie = dalle.z * p.sens + dalle.d / 2;
-  const point = (t: number, d = 0) => ({ x: x + (axe + t) * tx + d * nx, y: y + (axe + t) * ty + d * ny });
-  return { point, tx, ty, longueur, demi, saillie };
-}
-
-export function poserEscalierDeBalcon(a: AtelierDeBati, plan: Emprise3, e: Emprise, story: number, hauteurRampe: number): VisExterieure | undefined {
-  for (const dalle of e.ajouts ?? []) {
-    if (dalle.type !== 'boite' || !dalle.acces?.escalier || dalle.cote === undefined) continue;
-    const { niveau, escalier } = dalle.acces;
-    const { point, tx, ty, longueur, demi, saillie } = repereDeBalcon(plan, dalle, dalle.cote, niveau);
-    const sens = escalier === 'versDebut' ? 1 : -1;
-    const hauteur = dalle.y + dalle.h / 2, n = Math.ceil(hauteur / CONTREMARCHE_M), pas = hauteur / n;
-    const giron = 0.3, course = n * giron, pied = sens * (demi + course);
-    if (Math.max(Math.abs(dalle.x) + demi, Math.abs(dalle.x + pied)) > longueur / 2)
-      throw new Error(`La volée extérieure ou son palier dépasse le mur de ${e.id}.`);
-    const centre = point(0), axe = saillie / 2, pierre = couleur(dalle.couleur), fer = 0x443d37;
-    a.rattacher(e.id, dalle.cote, 'habillage');
-    a.base(centre.x, centre.y, Math.atan2(-ty, -tx));
-    const local = (x: number, y: number, d: number): PointDeBati => [x, y, d * plan.sens];
-    const foulee = (x: number, y: number, d = axe) => a.pt(...local(x, y, d));
-    const trajet = [foulee(pied + sens * 0.7, 0)];
-    const garde = (x: number, y: number, d: number, X: number, Y: number, D: number) => {
-      for (const h of [hauteurRampe, hauteurRampe / 2])
-        a.rod(local(x, y + h, d), local(X, Y + h, D), 0.055, 0.055, fer, 'iron');
-    };
-    const montant = (x: number, y: number, d: number) =>
-      a.rod(local(x, y - 0.06, d), local(x, y + hauteurRampe, d), 0.065, 0.065, fer, 'iron');
-    const largeur = 1.6, bord = largeur / 2 - 0.05;
-    for (let i = 0; i < n; i++) {
-      const x = pied - sens * i * giron, milieu = x - sens * giron / 2, y = (i + 1) * pas;
-      const ep = Math.min(y, pas + 0.08);
-      a.box(milieu, y - ep / 2, axe * plan.sens, giron, ep, largeur, 'stone', pierre);
-      const bas = y - ep;
-      a.face('stone', pierre, [[milieu - giron / 2, bas, axe * plan.sens - largeur / 2],
-        [milieu + giron / 2, bas, axe * plan.sens - largeur / 2], [milieu + giron / 2, bas, axe * plan.sens + largeur / 2],
-        [milieu - giron / 2, bas, axe * plan.sens + largeur / 2]], giron / 2, largeur / 2);
-      trajet.push(foulee(milieu, y));
-      if (i % 3 === 0) for (const d of [axe - bord, axe + bord]) montant(x, i * pas, d);
-    }
-    const arrivee = sens * demi, fond = -sens * (demi - 0.05);
-    for (const d of [axe - bord, axe + bord]) {
-      a.rod(local(pied, 0, d), local(arrivee, hauteur - pas, d), 0.19, 0.16, pierre, 'stone');
-      garde(pied, 0, d, arrivee, hauteur, d);
-      montant(arrivee, hauteur, d);
-    }
-    const dehors = saillie - 0.05;
-    garde(arrivee, hauteur, axe + bord, fond, hauteur, dehors);
-    garde(fond, hauteur, dehors, fond, hauteur, 0);
-    montant(fond, hauteur, dehors);
-    trajet.push(foulee(0, hauteur), foulee(0, story, 0), foulee(0, story, -1.4));
-    return { niveau, demiLargeur: largeur / 2, trajet };
-  }
-}
 
 export function profilDeTour(plan: Emprise3, centre: Axe, b: MaisonMarchande) {
   const vis = b.visExterieure!;

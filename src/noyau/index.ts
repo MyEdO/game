@@ -439,12 +439,12 @@ export {
   completerParallelogramme, creerEmprise, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit,
   trajetDeVis, verifierLargeurDesPortes,
 } from './monde/bati/tracerEmprise';
+export { combleHabitable, MARGE_SOUS_TOIT_M } from './monde/bati/combleHabitable';
 export {
-  combleHabitable,
   coteDuPalier,
   DEMI_PALIER_RAD,
+  type EscalierDeTour,
   ligneDeFoulee,
-  MARGE_SOUS_TOIT_M,
   SORTIE_DU_PALIER_M,
   type EscalierDuBati,
 } from './monde/bati/escaliersDuBati';
@@ -474,7 +474,7 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { obstaclesDeLaVolee, passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M } from './monde/volume/partsDesCases';
+export { passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M, toucheLaVis } from './monde/volume/partsDesCases';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';

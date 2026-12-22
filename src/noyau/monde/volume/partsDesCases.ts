@@ -64,30 +64,9 @@ export function toucheLeBati(contour: readonly Point[], r2: number, depart: Poin
   });
 }
 
-/** Longueur au sol de la partie de volée trop basse pour passer sous le limon. */
-export const longueurSousLimon = (longueur: number, denivele: number, hauteur: number) =>
-  longueur * Math.min((hauteur + 0.28) / denivele, 1);
-
-/** Obstacles de la cage en mètres du relevé, au pied et à la trémie. */
-export function obstaclesDeLaVolee(c: EscalierDuBati, oeilM: number): (de: Point, vers: Point, niveau: number) => boolean {
-  if (!c.droite) {
-    const centre = { x: c.x, y: c.z }, r2 = (c.rayon + 0.3) ** 2;
-    return (de, vers) => carreDeLaDistanceAuSegment(centre, de, vers) < r2;
-  }
-  const { demiLargeur, debutTremie, trajet } = c.droite;
-  const [, [x, bas, z], [u, haut, v]] = trajet;
-  const longueur = Math.hypot(u - x, v - z);
-  const dx = Math.cos(c.angle), dy = Math.sin(c.angle);
-  const bord = (d: number, cote: number) => ({
-    x: x + d * dx - cote * dy,
-    y: z + d * dy + cote * dx,
-  });
-  const rectangle = (de: number, a: number) =>
-    [bord(de, demiLargeur), bord(a, demiLargeur), bord(a, -demiLargeur), bord(de, -demiLargeur)];
-  const pied = rectangle(0, longueurSousLimon(longueur, haut - bas, oeilM));
-  const tremie = rectangle(debutTremie, longueur);
-  return (de, vers, niveau) => toucheLeBati(niveau ? tremie : pied, RAYON_DE_L_OEIL_M ** 2, de, vers);
-}
+/** Le corps d'une vis, en mètres du relevé. */
+export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'rayon'>, de: Point, vers: Point) =>
+  carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + 0.3) ** 2;
 
 export type ContourDeDecor = Point[] & { sommetM: number };
 
@@ -189,7 +168,7 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
   type Maison = {
     murs: Point[][];
     conduits: Conduit[];
-    cage?: { emprise: string; droite: boolean; touche: ReturnType<typeof obstaclesDeLaVolee> };
+    cage?: EscalierDuBati;
     battants: Battant[];
   };
   type Obstacle = {
@@ -224,7 +203,7 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
   }
   const cages = new Map<string, Maison['cage']>();
   if (z === 0) for (const c of escaliers) {
-    if (!c.baseM) cages.set(c.emprise, { emprise: c.emprise, droite: !!c.droite, touche: obstaclesDeLaVolee(c, oeilM) });
+    if (!c.baseM) cages.set(c.emprise, c);
   }
   for (const contour of contoursDesDecors(scene, cat, z, oeilM)) indexer(contour, contour, contour.sommetM);
   for (const { emprise, plein, ouverte } of maisonsAuPied(scene, z, portes, conduits, enCases, mpc)) {
@@ -264,7 +243,7 @@ export function passageDeLOeil(scene: Scene, cat: Catalogue, z: number, oeilM: n
           if (m.conduits.length || m.cage) {
             de.x = origine.x + depart.x * mpc; de.y = origine.z + depart.y * mpc;
             vers.x = origine.x + arrivee.x * mpc; vers.y = origine.z + arrivee.y * mpc;
-            if (m.cage && (m.cage.droite || m.cage.emprise !== saufEmprise) && m.cage.touche(de, vers, 0)) return false;
+            if (m.cage && m.cage.emprise !== saufEmprise && toucheLaVis(m.cage, de, vers)) return false;
             if (m.conduits.length && !passageEntreConduits(m.conduits, 0, oeilM, de, vers)) return false;
           }
         }

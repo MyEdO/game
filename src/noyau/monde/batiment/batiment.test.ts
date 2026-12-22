@@ -112,6 +112,13 @@ describe('espaceLibre', () => {
     expect(toutes.pieceA(tete, 3)).toEqual({ batiment: 'essai', niveau: 1, piece: 'chambre' });
   });
 
+  it('garde sur la volée un marcheur qui pousse contre son mur, et l’arrête ailleurs', () => {
+    let ici = { p: { x: 9.2, y: 6.2 }, y: 0 };
+    for (let i = 0; i < 80; i++) ici = toutes.avancer(ici.p, { x: ici.p.x + 0.05, y: ici.p.y - 0.1 }, ici.y) ?? ici;
+    expect([ici.y, ici.p.y < 1.5]).toEqual([3, true]);
+    expect(toutes.avancer({ x: 4.5, y: 3 }, { x: 4.6, y: 3 }, 0)).toBeNull();
+  });
+
   it('ne tombe pas dans la trémie, et n’entre pas dans la volée par le côté', () => {
     expect(toutes.aller({ x: 7, y: 3 }, { x: 9.2, y: 3 }, 3)).toBeNull();
     expect(toutes.aller({ x: 7, y: 4.5 }, { x: 9.2, y: 4.5 }, 0)).toBeNull();

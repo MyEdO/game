@@ -56,11 +56,12 @@ export function piecesAtteintes(plan: PlanDuBatiment, interdite: (piece: string)
   return rez.length ? atteintes : new Set();
 }
 
-/** Les signalements d'un bâtiment, en français, prêts pour l'Atelier. */
+/** Les signalements d'un bâtiment, en français, prêts pour l'Atelier ; sans pièce, son dedans n'est pas décrit. */
 export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment): string[] {
   const pieces = b.pieces ?? [], dits: string[] = [];
   const nom = (id: string) => pieces.find((p) => p.id === id)?.label ?? id;
   const lieu = (id: string) => `« ${nom(id)} » (${id})`;
+  if (!pieces.length) return (b.locaux ?? []).map((local) => `Le local « ${local.label} » n’a aucune pièce.`);
   const atteintes = piecesAtteintes(plan);
   for (const p of pieces) if (!atteintes.has(p.id)) dits.push(`La pièce ${lieu(p.id)} ne s’atteint pas depuis la rue.`);
   for (const local of b.locaux ?? []) {

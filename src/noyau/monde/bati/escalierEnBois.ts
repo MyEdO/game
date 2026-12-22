@@ -12,13 +12,6 @@ const angleDeMarche = (e: EscalierDuBati, i: number) =>
 
 /** La trémie suit le bord des marches. Le secteur de palier reste solidaire du plancher. */
 export function tremie(e: EscalierDuBati): Plan[] {
-  if (e.droite) {
-    const { demiLargeur, debutTremie, trajet: [, pied, haut] } = e.droite;
-    const c = Math.cos(e.angle), s = Math.sin(e.angle);
-    const coin = (p: PointDeBati, u: number, v: number): Plan => [p[0] + c * u - s * v, p[2] + s * u + c * v];
-    return [coin(pied, debutTremie, -demiLargeur), coin(haut, 0, -demiLargeur),
-      coin(haut, 0, demiLargeur), coin(pied, debutTremie, demiLargeur)];
-  }
   const contour: Plan[] = [[e.x, e.z]];
   const bord = e.rayon - RETRAIT_DU_BORD;
   for (let i = 0; i <= e.marches; i++) {
@@ -28,60 +21,8 @@ export function tremie(e: EscalierDuBati): Plan[] {
   return contour;
 }
 
-function voleeDroite(a: AtelierDeBati, droite: NonNullable<EscalierDuBati['droite']>, marches: number, sol: number) {
-  const { demiLargeur: bord, debutTremie: debut, trajet: [, pied, arrivee] } = droite;
-  const longueur = Math.hypot(arrivee[0] - pied[0], arrivee[2] - pied[2]);
-  const haut = arrivee[1], giron = longueur / marches, pas = (haut - sol) / marches;
-  const pente = (x: number) => sol + x * pas / giron;
-  const sommet = haut + HAUTEUR_RAMPE, rive = bord - 0.04;
-  const potelet = (x: number, z: number, bas: number, fin: number, ep: number) =>
-    a.box(x, (bas + fin) / 2, z, ep, fin - bas, ep, 'oak', NOYAU);
-
-  for (let i = 0; i < marches; i++) {
-    const x = (i + 0.5) * giron, y = sol + (i + 1) * pas;
-    const largeur = 2 * (bord - (i === marches - 1 ? 0.076 : 0.084));
-    a.box(x, y - 0.037, 0, giron, 0.074, largeur, 'oak', i % 2 ? 0xbb8556 : 0xb47c4c);
-    a.face('oak', CHENE, [[x - giron / 2, y - 0.074, -largeur / 2], [x + giron / 2, y - 0.074, -largeur / 2],
-      [x + giron / 2, y - 0.074, largeur / 2], [x - giron / 2, y - 0.074, largeur / 2]], giron / 2, largeur / 2);
-  }
-
-  const premier = debut + 0.04, dernier = longueur - 0.04;
-  const dessous = 0.035 + 0.085 * Math.hypot(1, pas / giron);
-  for (const sens of [-1, 1]) {
-    const z = sens * rive, rampe = sens * (bord - 0.115);
-    const limon = sens * (bord - 0.14);
-    a.rod([0.075, pente(0.075) - dessous, limon], [longueur - 0.075, pente(longueur - 0.075) - dessous, limon],
-      0.17, 0.096, NOYAU, 'oak');
-    a.rod([0.04, pente(0.04) + HAUTEUR_RAMPE, rampe], [dernier, sommet, rampe], 0.064, 0.058, MAIN_COURANTE, 'oak');
-    for (let i = 0; i < marches; i++) {
-      const x = i * giron + 0.04;
-      const y = sol + (i + 1) * pas;
-      const appui = Math.max(sol, pente(x) - 0.065);
-      a.box(x + 0.034, (appui + y - 0.07) / 2, limon, 0.11, y - 0.07 - appui, 0.075, 'oak', CHENE);
-      if (i % 2 === 0) potelet(x, rampe, y - 0.035, pente(x) + HAUTEUR_RAMPE, i ? 0.045 : 0.068);
-    }
-    potelet(dernier, rampe, haut - 0.05, sommet, 0.064);
-    a.rod([dernier, sommet, rampe], [dernier, sommet, z], 0.056, 0.054, MAIN_COURANTE, 'oak');
-    a.box((debut + longueur) / 2, haut - 0.074, z, longueur - debut, 0.14, 0.08, 'oak', NOYAU);
-    a.rod([premier, sommet, z], [dernier, sommet, z], 0.062, 0.066, MAIN_COURANTE, 'oak');
-    const intervalles = Math.max(1, Math.ceil((dernier - premier) / 0.43));
-    for (let i = 0; i <= intervalles; i++) {
-      const x = premier + (dernier - premier) * i / intervalles;
-      potelet(x, z, haut - 0.045, sommet, i === 0 || i === intervalles ? 0.066 : 0.043);
-    }
-  }
-  a.box(premier, haut - 0.074, 0, 0.08, 0.14, 2 * bord - 0.16, 'oak', NOYAU);
-  a.rod([premier, sommet, -rive], [premier, sommet, rive], 0.066, 0.064, MAIN_COURANTE, 'oak');
-  const intervalles = Math.ceil(2 * rive / 0.43);
-  for (let i = 1; i < intervalles; i++) potelet(premier, rive * (2 * i / intervalles - 1), haut - 0.045, sommet, 0.043);
-}
-
 export function escalierEnBois(a: AtelierDeBati, e: EscalierDuBati, sol: number) {
   a.rattacher(e.emprise, null, 'habillage');
-  if (e.droite) {
-    a.base(e.x, e.z, e.angle);
-    return voleeDroite(a, e.droite, e.marches, sol);
-  }
   a.base(e.x, e.z);
   const { rayon, marches, niveaux } = e;
   const sommet = coteDuPalier(e, niveaux - 1) + HAUTEUR_RAMPE;

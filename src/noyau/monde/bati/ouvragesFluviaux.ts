@@ -4,7 +4,8 @@ import type { Scene } from '../scene';
 import { emprisesDuBati, EPS, type Emprise3 } from './angles';
 import { poserArchesFluviales } from './archesFluviales';
 import type { AtelierDeBati, PointDeBati } from './atelier';
-import { toursDeRive, type PlanDeRonde } from './ronde';
+import { toursDeRive } from './enceinte';
+import type { PlanDeRonde } from './ronde';
 import type { MaisonMarchande } from './maison';
 
 type Point = { x: number; y: number };

@@ -12,6 +12,9 @@ const ECART_DES_BALUSTRES_M = 0.24;
 /** Le jour (m) entre la tête d'une cloison et le plancher qui la couvre. */
 const JOUR_DE_TETE_M = 0.02;
 const POTEAU_M = 0.14;
+/** Le giron (m) sous lequel une volée est une échelle de meunier : ni contremarche ni rampe. */
+const GIRON_D_ECHELLE_M = 0.15;
+const FER = 0x443d37;
 
 /** Le plancher `contour` à la cote `y`, moins ses `trous` ; le même fil de bois pour toute la pièce. */
 export function plancherPerce(a: AtelierDeBati, contour: readonly Point[], y: number, trous: readonly Point[][], mat = 'worn', teinte = 0xb28b62) {
@@ -72,10 +75,20 @@ function rampe(a: AtelierDeBati, p: Point, q: Point, y0: number, y1: number) {
   }
 }
 
-function gardeCorps(a: AtelierDeBati, { a: p, b: q, bas, baies }: Paroi) {
+/** Deux lisses de fer de `p` à `q` sur leurs montants. */
+function rampeDeFer(a: AtelierDeBati, p: Point, q: Point, y0: number, y1: number) {
+  const n = Math.max(1, Math.round(Math.hypot(q.x - p.x, q.y - p.y) / 0.9)), h = HAUTEUR_DE_GARDE_CORPS_M;
+  for (const k of [h, h / 2]) a.rod([p.x, y0 + k, p.y], [q.x, y1 + k, q.y], 0.055, 0.055, FER, 'iron');
+  for (let i = 0; i <= n; i++) {
+    const { x, y } = entrePoints(p, q, i / n), pied = y0 + (y1 - y0) * i / n;
+    a.rod([x, pied - 0.06, y], [x, pied + h, y], 0.065, 0.065, FER, 'iron');
+  }
+}
+
+function gardeCorps(a: AtelierDeBati, { a: p, b: q, bas, baies }: Paroi, lisse = rampe) {
   const l = selon(a, p, q);
   let debut = 0;
-  const jusqua = (fin: number) => { if (fin - debut > 0.08) rampe(a, { x: debut, y: 0 }, { x: fin, y: 0 }, bas, bas); };
+  const jusqua = (fin: number) => { if (fin - debut > 0.08) lisse(a, { x: debut, y: 0 }, { x: fin, y: 0 }, bas, bas); };
   for (const { debut: g, fin: d } of [...baies].sort((m, n) => m.debut - n.debut)) {
     jusqua(Math.min(l, g));
     debut = Math.max(debut, d);
@@ -87,7 +100,7 @@ const longeUnMur = (murs: readonly Paroi[], p: Point, y: number) =>
   murs.some((m) => m.bas <= y && m.haut > y && Math.sqrt(carreDeLaDistanceAuSegment(p, m.a, m.b)) < m.epaisseur / 2 + 0.2);
 
 /** Marches, limons et rampes ; une rive longée d'un mur n'a pas de rampe. */
-function volee(a: AtelierDeBati, { troncons, largeur }: VoleeDuPlan, murs: readonly Paroi[]) {
+function volee(a: AtelierDeBati, { troncons, largeur, pierre }: VoleeDuPlan, murs: readonly Paroi[]) {
   const r = largeur / 2;
   const longe = (p: Point, y: number) => longeUnMur(murs, p, y);
   const voisin = (p: Point) => troncons.filter((t) => carreDeLaDistanceAuSegment(p, t.a, t.b) < (r + 0.04) ** 2).length > 1;
@@ -106,6 +119,22 @@ function volee(a: AtelierDeBati, { troncons, largeur }: VoleeDuPlan, murs: reado
       continue;
     }
     const giron = l / marches, pas = (haut - bas) / marches, pente = (x: number) => bas + x * pas / giron;
+    if (pierre) {
+      for (let i = 0; i < marches; i++) {
+        const y = bas + (i + 1) * pas, ep = Math.min(y - bas, pas + 0.08);
+        a.box((i + 0.5) * giron, y - ep / 2, 0, giron, ep, largeur, 'stone', TEINTES.stone);
+      }
+      for (const z of [-r + 0.05, r - 0.05]) {
+        a.rod([0, bas, z], [l, haut - pas, z], 0.19, 0.16, TEINTES.stone, 'stone');
+        if (!longe(auPlan(l / 2, z), pente(l / 2) + 1)) rampeDeFer(a, { x: 0, y: z }, { x: l, y: z }, bas, haut);
+      }
+      continue;
+    }
+    if (giron < GIRON_D_ECHELLE_M) {
+      for (let i = 1; i <= marches; i++) a.box((i - 0.5) * giron, bas + i * pas - 0.02, 0, Math.max(0.1, giron), 0.04, largeur - 0.08, 'oak', i % 2 ? 0xbb8556 : 0xb47c4c);
+      for (const z of [-r + 0.03, r - 0.03]) a.rod([-giron / 2, bas, z], [l, haut + 0.25, z], 0.13, 0.055, NOYAU, 'oak');
+      continue;
+    }
     for (let i = 0; i < marches; i++) {
       const x = (i + 0.5) * giron, y = bas + (i + 1) * pas;
       a.box(x, y - 0.025, 0, giron + 0.025, 0.05, largeur - 0.08, 'oak', i % 2 ? 0xbb8556 : 0xb47c4c);
@@ -141,7 +170,7 @@ function poteauxDesPaliers(a: AtelierDeBati, { planchers, volees }: PlanDuBatime
       poses.set(cle, { p, bas: Math.min(bas, pose?.bas ?? bas), haut: Math.max(haut, pose?.haut ?? haut) });
     }
   };
-  for (const c of planchers) if (!c.emprise && c.niveau > 0) porter(c.contour, c.sol, 0);
+  for (const c of planchers) if (!c.emprise && !c.balcon && c.niveau > 0) porter(c.contour, c.sol, 0);
   const etages = planchers.filter((c) => c.emprise).map((c) => c.contour);
   for (const { troncons, bas } of volees) for (const t of troncons) if (!t.marches && t.bas > bas) porter(t.contour, t.bas, dansUn(t.a, etages) ? bas : 0);
   for (const { p, bas, haut } of poses.values()) {
@@ -154,7 +183,13 @@ function poteauxDesPaliers(a: AtelierDeBati, { planchers, volees }: PlanDuBatime
 export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string) {
   a.rattacher(emprise, null, 'habillage');
   const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
-  for (const { niveau, sol, contour, pieces, trous, parois, emprise: portee } of plan.planchers) {
+  const volees = new Set(plan.volees.map((v) => v.passage));
+  for (const { niveau, sol, contour, pieces, trous, parois, emprise: portee, balcon } of plan.planchers) {
+    // Les ajouts de l'emprise gardent son balcon, sauf où une volée y monte.
+    if (balcon) {
+      if (parois.some((p) => p.baies.some((o) => volees.has(o.passage)))) for (const p of parois) gardeCorps(a, p, rampeDeFer);
+      continue;
+    }
     for (const p of parois) {
       if (p.nature === 'cloison') cloison(a, p);
       if (p.nature === 'gardeCorps') gardeCorps(a, p);

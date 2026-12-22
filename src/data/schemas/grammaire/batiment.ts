@@ -84,11 +84,11 @@ const passageSchema = z.discriminatedUnion('type', [
   }), { ...libellesDuPercement, battant: { label: 'battant' } })),
   variante('Volée d’escalier', nommerChamps(z.strictObject({
     type: z.literal('volee'), id: identifiant, niveau: z.number().int().min(-1),
-    trajet: z.array(pointDuReleveSchema).min(2), largeurM: z.number().min(0.75), trappe: z.literal(true).optional(),
+    trajet: z.array(pointDuReleveSchema).min(2), largeurM: z.number().min(0.75), trappe: z.literal(true).optional(), pierre: z.literal(true).optional(),
   }), {
     type: { label: 'type' }, id: { label: 'identifiant', texte: { regime: 'technique' } }, niveau: { label: 'niveau du pied' },
     trajet: { label: 'trajet de l’axe, du pied à l’arrivée, un palier à chaque coude' }, largeurM: { label: 'largeur en mètres', neuve: 0.9 },
-    trappe: { label: 'fermée d’une trappe' },
+    trappe: { label: 'fermée d’une trappe' }, pierre: { label: 'en pierre' },
   })),
 ]);
 

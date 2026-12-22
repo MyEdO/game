@@ -5,8 +5,10 @@ import type { Scene } from '../scene';
 import type { ContourDeDecor } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
-import { combleHabitable, type EscalierDuBati } from './escaliersDuBati';
-import { contourDuFoyer, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
+import { combleHabitable } from './combleHabitable';
+import type { EscalierDuBati } from './escaliersDuBati';
+import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
+import { contourDuFoyer, type DedansDeMaison, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
 import type { Plan } from './lot';
 import { croisements, type Souche } from './toiture';
@@ -22,7 +24,8 @@ export interface Conduit {
   haut: number;
 }
 
-function releverLesVitres(pieces: readonly PieceDeBati[], plans: Map<string, Emprise3>) {
+/** Les fenêtres de chaque emprise, à plat sur leur mur. */
+export function releverLesVitres(pieces: readonly PieceDeBati[], plans: Map<string, Emprise3>) {
   const fenetres = new Map<string, Fenetre[]>();
   for (const p of pieces) {
     if (p.cote === null || p.faces[0]?.mat !== 'lattice') continue;
@@ -141,11 +144,11 @@ function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas
   }
 }
 
-function* positions(s: Souche, plan: Emprise3, escalier?: EscalierDuBati, foyer?: FoyerDuBati) {
+function* positions(s: Souche, plan: Emprise3, aFuir?: Point, foyer?: FoyerDuBati) {
   if (!foyer) yield s;
   const mur = plan.anneau.map(([x, y]) => ({ x, y }));
   const c = Math.cos(s.a), sin = Math.sin(s.a);
-  const direction = foyer ? foyer.a + Math.PI / 2 : escalier ? Math.atan2(s.centre[1] - escalier.z, s.centre[0] - escalier.x) : s.a;
+  const direction = foyer ? foyer.a + Math.PI / 2 : aFuir ? Math.atan2(s.centre[1] - aFuir.y, s.centre[0] - aFuir.x) : s.a;
   const pas = foyer ? 0.24 : 0.48;
   const rayon = foyer ? 2.4 : Math.max(...mur.map((p) => Math.hypot(p.x - s.centre[0], p.y - s.centre[1])));
   for (let anneau = foyer ? 0 : 1; anneau * pas <= rayon; anneau++) {
@@ -165,7 +168,7 @@ function* positions(s: Souche, plan: Emprise3, escalier?: EscalierDuBati, foyer?
   }
 }
 
-function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3, escalier: EscalierDuBati | undefined,
+function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3,
   horsDesTours: Souche['horsDesTours'], libre: ReturnType<typeof passageDuConduit>) {
   if (initial.rapport <= 1 + 1e-6) return initial;
   let meilleur = initial;
@@ -175,7 +178,7 @@ function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3, es
     if (horsDesTours && !horsDesTours(s.dessiner().pieces)) return;
     meilleur = chemin;
   }
-  for (const s of positions(initial.s, plan, escalier, initial.f)) {
+  for (const s of positions(initial.s, plan, undefined, initial.f)) {
     examiner(s);
     if (meilleur.rapport <= 1 + 1e-6) return meilleur;
   }
@@ -184,7 +187,7 @@ function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3, es
 }
 
 export function poserLesCheminees(scene: Scene, decors: readonly ContourDeDecor[], souches: Souche[], pieces: PieceDeBati[],
-  portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[]) {
+  portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[], interieurs: readonly PlanDuBatiment[]) {
   const conduits: Conduit[] = [], cheminees: PointDeBati[] = [];
   if (!souches.length) return { conduits, cheminees };
   const plans = emprisesDuBati(scene), atelier = atelierDeBati();
@@ -192,25 +195,28 @@ export function poserLesCheminees(scene: Scene, decors: readonly ContourDeDecor[
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, m = sceneMetresPerTile(scene);
   const obstacles = decors.map((contour) =>
     contour.map((p) => ({ x: origine.x + p.x * m, y: origine.z + p.y * m })));
-  const parMaison = new Map(escaliers.map((e) => [e.emprise, e]));
+  const parMaison = new Map(escaliers.filter((e) => e.baseM === undefined).map((e) => [e.emprise, e]));
+  const planDe = new Map(interieurs.flatMap((plan) => plan.planchers.flatMap((c) => c.emprise ? [[c.emprise, plan] as const] : [])));
   const emprises = new Map(scene.emprises?.map((e) => [e.id, e]));
   for (const [indice, initiale] of souches.entries()) {
-    const id = initiale.emprise, plan = plans.get(id)!, escalier = parMaison.get(id);
-    const rez = planAuNiveau(plan, 0), libre = passageDuConduit(plan, escalier);
-    const comble = (escalier?.prolongement ?? escalier)?.comble && combleHabitable(emprises.get(id)!, scene);
+    const id = initiale.emprise, plan = plans.get(id)!, vis = parMaison.get(id), interieur = planDe.get(id);
+    const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
+    const rez = planAuNiveau(plan, 0), libre = passageDuConduit(plan, dedans);
+    const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
+    const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
     let assemblage: ReturnType<Souche['dessiner']> | undefined;
-    for (const s of positions(initiale, plan, escalier)) {
+    for (const s of positions(initiale, plan, aFuir)) {
       const sommet = { emprise: id, contour: contourDuFoyer(...s.centre, s.a, s.w, s.d), bas: s.low, haut: s.high };
       if (!libre([sommet])) continue;
       let retenu: ReturnType<typeof trajet> | undefined;
-      implantationCheminee(s, rez, portes, escalier, obstacles, fenetres.get(id), comble, (f) => {
+      implantationCheminee(s, rez, portes, dedans, obstacles, fenetres.get(id), comble, (f) => {
         const chemin = trajet(s, f);
         if (!libre(chemin.conduits)) return false;
         retenu = chemin;
         return true;
       });
       if (!retenu) continue;
-      const chemin = redresserConduit(retenu, plan, escalier, initiale.horsDesTours, libre);
+      const chemin = redresserConduit(retenu, plan, initiale.horsDesTours, libre);
       const dessin = chemin.s.dessiner();
       if (initiale.horsDesTours && !initiale.horsDesTours(dessin.pieces)) continue;
       souches[indice] = chemin.s;

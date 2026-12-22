@@ -8,7 +8,7 @@ import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
 import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
 import { escalierEnBois, tremie } from './escalierEnBois';
-import { coteDuPalier, type EscalierDuBati } from './escaliersDuBati';
+import { coteDuPalier, type EscalierDeTour, type EscalierDuBati } from './escaliersDuBati';
 import { couleur, type NiveauDeFacade, type Plan } from './lot';
 import { panDeBois, type MaisonMarchande } from './maison';
 import type { PorteDuBati } from './portesDuBati';
@@ -259,12 +259,7 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
   const { floors, story } = maison;
   const sol = 0.026;
   const poser = plancher(a, e.id, e.anneau, escalier);
-  const prolongement = escalier?.prolongement;
   for (let etage = 0; etage <= floors; etage++) {
-    if (etage === floors && prolongement) {
-      plancher(a, e.id, e.anneau, prolongement)(e.h, true);
-      continue;
-    }
     const y = etage === floors ? e.h : etage ? etage * story : sol;
     const tranche = e.niveaux?.[etage];
     if (trous) {
@@ -279,12 +274,6 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
     if (tranche && etage > 0) raccord(a, planAuNiveau(e, etage - 1), planAuNiveau(e, etage), y, couleur(maison.couleurDuToit), escalier);
   }
   if (escalier) escalierEnBois(a, escalier, sol);
-  if (prolongement) escalierEnBois(a, prolongement, coteDuPalier(prolongement, 0));
-  for (const tour of escalier?.comble?.tours ?? []) {
-    const anneau = tour.contour.map(({ x, y }): Plan => [x, y]);
-    plancher(a, e.id, anneau, tour)(coteDuPalier(tour, 1), true);
-    escalierEnBois(a, tour, tour.baseM);
-  }
   if (e.niveaux) {
     for (const tranche of e.niveaux) doublure(a, e, maison, tour, tranche);
   } else doublure(a, e, maison, tour);
@@ -346,13 +335,13 @@ function murDeLaPiece(niveaux: MursDuNiveau[] | undefined, p: PieceDeBati) {
   return mursAHauteur(niveaux, (bas + haut) / 2)[p.cote];
 }
 
-export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[], baiesDeRonde: readonly BaieDeRonde[], plansDecrits: readonly PlanDuBatiment[] = []): PieceDeBati[] {
+export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], portes: readonly PorteDuBati[], vis: readonly EscalierDuBati[], tourelles: readonly EscalierDeTour[], baiesDeRonde: readonly BaieDeRonde[], interieurs: readonly PlanDuBatiment[]): PieceDeBati[] {
   const emprises = emprisesDuBati(scene), dedans = atelierDeBati(), joues = atelierDeBati();
-  const parMaison = new Map(escaliers.map((s) => [s.emprise, s]));
+  const parMaison = new Map(vis.map((s) => [s.emprise, s]));
   const tours = new Map<string, ReturnType<typeof profilDeTour>>();
   const murs = new Map<string, MursDuNiveau[]>();
   const decrits = new Map<string, PlanDuBatiment['planchers']>();
-  for (const c of plansDecrits.flatMap((p) => p.planchers)) if (c.emprise) decrits.set(c.emprise, [...decrits.get(c.emprise) ?? [], c]);
+  for (const c of interieurs.flatMap((p) => p.planchers)) if (c.emprise) decrits.set(c.emprise, [...decrits.get(c.emprise) ?? [], c]);
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur, plan = emprises.get(e.id);
     if (!plan || b?.type !== 'maisonMarchande') continue;
@@ -368,6 +357,10 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
       });
       return { bas, cotes };
     }));
+  }
+  for (const tour of tourelles) {
+    plancher(dedans, tour.emprise, tour.contour.map(({ x, y }): Plan => [x, y]), tour)(coteDuPalier(tour, 1), true);
+    escalierEnBois(dedans, tour, tour.baseM);
   }
   const resultat: PieceDeBati[] = [];
   const seuilsVisibles = new Set(portes.map((p) => p.seuil));
@@ -397,14 +390,14 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
   const seuils = new Set(portes.map((p) => p.id));
   for (const [id, planchers] of decrits) for (const { sol, parois } of planchers) parois.filter((p) => p.nature === 'facade').forEach(({ a, b, baies }, cote) => {
     const m = mursAHauteur(murs.get(id)!, sol)[cote];
-    for (const { passage, debut, fin, bas, haut } of baies) {
+    for (const { passage, debut, fin, bas, haut, balcon } of baies) {
       if (seuils.has(passage)) continue;
       const au = (d: number) => {
         const { x, y } = entrePoints(a, b, d / Math.hypot(b.x - a.x, b.y - a.y));
         return abscisse(m, x, y);
       };
       const u = au(debut), v = au(fin), gauche = Math.min(u, v), droite = Math.max(u, v);
-      m.baies.push({ devant: 0.16, contour: [[gauche, sol + bas], [droite, sol + bas], [droite, sol + haut], [gauche, sol + haut]] });
+      m.baies.push(balcon ? baieDeBalcon(gauche, droite, sol + bas, haut) : { devant: 0.16, contour: [[gauche, sol + bas], [droite, sol + bas], [droite, sol + haut], [gauche, sol + haut]] });
     }
   });
   for (const [id, tour] of tours) {
@@ -417,11 +410,11 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
       [centre - r, bas], [centre + r, bas], [centre + r, haut], [centre - r, haut],
     ] });
   }
-  for (const { emprise, cote, debut, fin, sol, hauteurM } of baiesDeRonde) {
+  for (const { emprise, cote, debut, fin, sol } of baiesDeRonde) {
     const m = mursAHauteur(murs.get(emprise)!, sol)[cote];
     const u = abscisse(m, debut.x, debut.y), v = abscisse(m, fin.x, fin.y);
     const gauche = Math.min(u, v), droite = Math.max(u, v);
-    m.baies.push(hauteurM !== undefined ? baieDeBalcon(gauche, droite, sol, hauteurM) : { palier: true, devant: 0.01, contour: [
+    m.baies.push({ palier: true, devant: 0.01, contour: [
       [gauche, sol], [droite, sol], [droite, sol + 2.35], [gauche, sol + 2.35],
     ] });
   }

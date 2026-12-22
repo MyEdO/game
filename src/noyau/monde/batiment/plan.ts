@@ -11,6 +11,7 @@ import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { croisement, dansLeContour } from '../../decorDeCarte';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { EYE_H } from '../iso';
+import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
 import { CONTREMARCHE_M } from '../volume/pente';
 
 export interface Point { x: number; y: number }
@@ -20,7 +21,7 @@ export type NatureDeParoi = 'facade' | 'cloison' | 'gardeCorps';
 
 /** Un percement, en mètres le long de l'axe de sa paroi ; `bas` et `haut` au-dessus du plancher ; `battant`, sa porte
  *  à l'arrivée du groupe. `passage` nomme la porte de l'emprise, ou `<bâtiment>|<passage>`. */
-export interface BaieDuPlan { passage: string; debut: number; fin: number; bas: number; haut: number; battant?: Extract<Passage, { type: 'baie' }>['battant'] }
+export interface BaieDuPlan { passage: string; debut: number; fin: number; bas: number; haut: number; battant?: Extract<Passage, { type: 'baie' }>['battant']; balcon?: true }
 /** Un mur ou un garde-corps de `a` à `b`, son axe, de la cote `bas` à la cote `haut`. */
 export interface Paroi {
   nature: NatureDeParoi; a: Point; b: Point; epaisseur: number; bas: number; haut: number; baies: BaieDuPlan[];
@@ -28,26 +29,32 @@ export interface Paroi {
 }
 /** Une part de volée : une montée droite, ou un palier (`marches` nul) ; `contour` la borne au sol. */
 export interface Troncon { a: Point; b: Point; bas: number; haut: number; marches: number; contour: Point[] }
-export interface VoleeDuPlan { passage: string; bas: number; haut: number; largeur: number; troncons: Troncon[]; trappe?: true }
+export interface VoleeDuPlan { passage: string; bas: number; haut: number; largeur: number; troncons: Troncon[]; trappe?: true; pierre?: true }
 /** Un plancher : celui d'un niveau d'une emprise, ou celui d'une pièce du dehors ; `trous`, des convexes. */
 export interface PlancherDuPlan {
   niveau: number; sol: number; plafond: number; contour: Point[]; trous: Point[][];
   /** L'emprise dont `contour` est la façade ; aucune pour une cave ou une pièce du dehors. */
   emprise?: string;
   comble?: true;
+  /** Les fûts des tourelles où ce comble se prolonge. */
+  tourelles?: Point[][];
+  /** Le balcon d'une façade, que ses ajouts bâtissent. */
+  balcon?: true;
   pieces: { id: string; contour: Point[] }[];
   parois: Paroi[];
 }
 export interface PlanDuBatiment { id: string; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[] }
 /** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
-export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble'> & { emprise: string };
+export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'tourelles'> & { emprise: string };
+/** Un balcon : son emprise, son étage, sa dalle, et sa baie posée sur la façade. */
+export interface BalconDuCorps { id: string; emprise: string; niveau: number; contour: Point[]; baie: Point; largeurM: number; hauteurM: number }
 
 /** L'écart (m) sous lequel deux bords tracés sont le même. */
 export const TOLERANCE_M = 0.05;
 /** L'écart (m) à un mur jusqu'auquel un passage lui appartient. */
 const PORTEE_DU_PASSAGE_M = 0.35;
 /** La hauteur libre qu'une volée garde sous le plancher qu'elle perce. */
-export const HAUTEUR_DE_TETE_M = EYE_H + 0.2;
+export const HAUTEUR_DE_TETE_M = EYE_H + 0.15;
 /** Le plus court segment (m) d'un trajet qui porte une marche. */
 const GIRON_MINIMAL_M = 0.2;
 export const HAUTEUR_DE_GARDE_CORPS_M = 0.94;
@@ -121,6 +128,16 @@ export function tronconsDeVolee(trajet: readonly Point[], largeur: number, bas: 
   return troncons;
 }
 
+/** L'écart (m) d'un corps debout au pied d'une volée, comme à son arrivée. */
+export const DEVANT_UNE_VOLEE_M = RAYON_DE_L_OEIL_M + 0.08;
+/** Où se tient un corps devant le pied et devant l'arrivée d'un trajet. */
+export function boutsDuTrajet(trajet: readonly Point[]) {
+  const n = trajet.length, devant = (a: Point, b: Point) => entrePoints(a, b, 1 + DEVANT_UNE_VOLEE_M / distance(a, b));
+  return { pied: devant(trajet[1], trajet[0]), tete: devant(trajet[n - 2], trajet[n - 1]) };
+}
+export const boutsDeVolee = ({ troncons }: Pick<VoleeDuPlan, 'troncons'>) =>
+  ({ pied: boutsDuTrajet([troncons[0].a, troncons[0].b]).pied, tete: boutsDuTrajet([troncons[troncons.length - 1].a, troncons[troncons.length - 1].b]).tete });
+
 /** Les convexes que la volée ôte au plancher de la cote `y` : ce qu'elle a de plus haut que `y` moins la hauteur de tête. */
 export function tremiesDe({ troncons, largeur }: Pick<VoleeDuPlan, 'troncons' | 'largeur'>, y: number): Point[][] {
   const seuil = y - HAUTEUR_DE_TETE_M;
@@ -130,6 +147,9 @@ export function tremiesDe({ troncons, largeur }: Pick<VoleeDuPlan, 'troncons' | 
     return [bande(entrePoints(a, b, (seuil - bas) / (haut - bas)), b, largeur / 2)];
   });
 }
+
+/** `p` est-il au-dessus de ce plancher, tourelles comprises ? */
+export const surLePlancher = (p: Point, { contour, tourelles }: Pick<PlancherDuPlan, 'contour' | 'tourelles'>) => dansLeContour(p, contour) || !!tourelles?.some((t) => dansLeContour(p, t));
 
 export const dansUn = (p: Point, contours: readonly (readonly Point[])[]) => contours.some((c) => dansLeContour(p, c));
 
@@ -184,10 +204,15 @@ export const convexesDe = (contour: Point[]): Point[][] => {
 };
 
 /** Le plan du bâtiment `b`, dont `corps` donne les niveaux des emprises et `seuils` les portes de façade du rez. */
-export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seuils: readonly SeuilDuRez[] = []): PlanDuBatiment {
+export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seuils: readonly SeuilDuRez[] = [], balcons: readonly BalconDuCorps[] = []): PlanDuBatiment {
   const parDefaut = b.cloison ?? CLOISON_PAR_DEFAUT;
   const pieces = (b.pieces ?? []).map((p) => ({ ...p, contour: enPlan(p.contour), vides: (p.vides ?? []).map(enPlan) }));
   const planchers: PlancherDuPlan[] = corps.map((c) => ({ ...c, pieces: [], trous: [], parois: [] }));
+
+  for (const { emprise, niveau, contour } of balcons) {
+    const etage = corps.find((c) => c.emprise === emprise && c.niveau === niveau)!;
+    planchers.push({ niveau, sol: etage.sol, plafond: etage.plafond, contour, balcon: true, pieces: [], trous: [], parois: [] });
+  }
 
   const caves = pieces.filter((p) => p.niveau < 0 && !p.dehors);
   if (caves.length && !b.caveM) return refuser(b.id, `la pièce « ${caves[0].id} » est à la cave, dont la profondeur manque.`);
@@ -216,7 +241,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
     const bas = sousLePied?.sol ?? (p.niveau === 0 ? 0 : refuser(b.id, `le pied de l’escalier « ${p.id} » n’est sur aucun plancher du niveau ${p.niveau}.`));
     const arrivee = planchers.filter((c) => c.sol > bas + CONTREMARCHE_M && (dansLeContour(tete, c.contour) || aBord(tete, c.contour))).sort((c, d) => c.sol - d.sol)[0]
       ?? refuser(b.id, `l’arrivée de l’escalier « ${p.id} » n’est sous aucun plancher.`);
-    const volee = { passage: `${b.id}|${p.id}`, bas, haut: arrivee.sol, largeur: p.largeurM, troncons: tronconsDeVolee(trajet, p.largeurM, bas, arrivee.sol), ...(p.trappe && { trappe: p.trappe }) };
+    const volee = { passage: `${b.id}|${p.id}`, bas, haut: arrivee.sol, largeur: p.largeurM, troncons: tronconsDeVolee(trajet, p.largeurM, bas, arrivee.sol), ...(p.trappe && { trappe: p.trappe }), ...(p.pierre && { pierre: p.pierre }) };
     const tremies = tremiesDe(volee, arrivee.sol);
     if (arrivee.emprise) arrivee.trous.push(...tremies);
     if (p.trappe) sousTrappe.push(...tremies);
@@ -226,7 +251,8 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
   for (const plancher of planchers) {
     const { niveau, sol, plafond, contour, trous, emprise, parois } = plancher;
     const gardeCorps = (a: Point, q: Point): Paroi => ({ nature: 'gardeCorps', a, b: q, epaisseur: EPAISSEUR_DE_GARDE_CORPS_M, bas: sol, haut: sol + HAUTEUR_DE_GARDE_CORPS_M, baies: [] });
-    if (emprise) {
+    // Le toit et les tourelles ferment un comble qui se prolonge ; leurs murs ne suivent pas la façade.
+    if (emprise && !plancher.tourelles) {
       const sens = Math.sign(aireOrientee(contour)), r = RETOUR_DE_POSE_M / 2;
       for (const { a, b: q } of cotesDe(contour)) {
         const u = direction(a, q), n = { x: -u.y * sens * r, y: u.x * sens * r };
@@ -248,8 +274,9 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
     const murs = [...parois];
     const garder = (contours: Point[][], quoi: (p: Point) => string | undefined, tombe: (gauche?: string, droite?: string) => boolean) => {
       for (const { a, b: q, gauche, droite } of bordsPartages(contours, quoi)) {
-        const m = entrePoints(a, q, 0.5);
-        if (tombe(gauche, droite) && !murs.some((p) => surLaParoi(p, m).ecart <= p.epaisseur / 2 + LONGE_UN_MUR_M)) parois.push(gardeCorps(a, q));
+        const m = entrePoints(a, q, 0.5), u = direction(a, q), r = (gauche === 'plein' ? 1 : -1) * EPAISSEUR_DE_GARDE_CORPS_M / 2;
+        const surLePlein = (p: Point) => ({ x: p.x - u.y * r, y: p.y + u.x * r });
+        if (tombe(gauche, droite) && !murs.some((p) => surLaParoi(p, m).ecart <= p.epaisseur / 2 + LONGE_UN_MUR_M)) parois.push(gardeCorps(surLePlein(a), surLePlein(q)));
       }
     };
     if (emprise) garder(trous.filter((t) => !sousTrappe.includes(t)), (p) => dansUn(p, trous) ? 'creux' : dansLeContour(p, contour) ? 'plein' : undefined, (g, d) => !!g && !!d && g !== d);
@@ -270,6 +297,8 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
     if (niveau === 0 && emprise) for (const { id, x, z, largeur, hauteur } of seuils) percer(murs.filter((p) => p.nature === 'facade'), { x, y: z }, { passage: id, bas: 0, haut: hauteur, battant: 'ferme' }, largeur);
   }
 
+  for (const { id, emprise, niveau, baie, largeurM, hauteurM } of balcons)
+    percer(planchers.filter((c) => c.emprise === emprise && c.niveau === niveau).flatMap((c) => c.parois).filter((m) => m.nature === 'facade'), baie, { passage: id, bas: 0, haut: hauteurM, balcon: true }, largeurM);
   for (const p of b.passages ?? []) {
     if (p.type === 'volee') continue;
     const murs = planchers.filter((c) => c.niveau === p.niveau).flatMap((c) => c.parois).filter((m) => m.nature !== 'gardeCorps');

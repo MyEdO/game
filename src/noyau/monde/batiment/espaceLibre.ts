@@ -5,22 +5,36 @@
 import { abscisseSurLeSegment, carreDeLaDistanceAuSegment } from '../../../geometry/contour';
 import { dansLeContour } from '../../decorDeCarte';
 import type { Conduit } from '../bati/cheminees';
+import type { Comble } from '../bati/combleHabitable';
 import { EYE_H } from '../iso';
 import { RAYON_DE_L_OEIL_M, toucheLeBati } from '../volume/partsDesCases';
-import { bande, dansUn, entrePoints, HAUTEUR_DE_TETE_M, type Paroi, type PlancherDuPlan, type PlanDuBatiment, type Point, type Troncon } from './plan';
+import {
+  bande,
+  dansUn,
+  entrePoints,
+  HAUTEUR_DE_TETE_M,
+  type Paroi,
+  type PlancherDuPlan,
+  type PlanDuBatiment,
+  type Point,
+  surLePlancher,
+  type Troncon,
+} from './plan';
 
 /** La plus haute marche (m) qu'un pied franchit. */
 export const ENJAMBEE_M = 0.45;
 /** Le pas (m) d'un trajet suivi. */
 const PAS_M = 0.1;
+/** L'écart (m) sous lequel un pied est au plancher, et non sur une marche. */
+const PIED_A_PLAT_M = 0.05;
 
 export interface MilieuDesBatiments {
   /** Le battant du passage est-il ouvert ? */
   ouverte: (passage: string) => boolean;
   /** Les pleins posés dans les bâtiments : conduits de cheminée, meubles. */
   obstacles?: readonly Pick<Conduit, 'contour' | 'bas' | 'haut'>[];
-  /** La hauteur (m) sous le toit au-dessus d'un plancher de comble. */
-  sousLeToit?: (plancher: PlancherDuPlan, p: Point) => number;
+  /** Le toit au-dessus d'un plancher de comble. */
+  comble?: (plancher: PlancherDuPlan) => Pick<Comble, 'hauteurLibre' | 'trajetDegage'> | undefined;
   /** Le sol hors des bâtiments, `null` où l'on n'entre pas. */
   dehors?: (p: Point, y: number) => number | null;
 }
@@ -55,10 +69,10 @@ function pleinDe({ a, b, epaisseur, baies, bas }: Paroi, y: number, ouverte: Mil
   return pleins;
 }
 
-export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], sousLeToit, dehors }: MilieuDesBatiments) {
+export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors }: MilieuDesBatiments) {
   const lieux = plans.map((plan) => {
     const parois = plan.planchers.flatMap((c) => c.parois), troncons = plan.volees.flatMap((v) => v.troncons);
-    const points = [...plan.planchers.flatMap((c) => c.contour), ...troncons.flatMap((t) => t.contour)];
+    const points = [...plan.planchers.flatMap((c) => [c.contour, ...(c.tourelles ?? [])].flat()), ...troncons.flatMap((t) => t.contour)];
     const xs = points.map((p) => p.x), ys = points.map((p) => p.y), r = 2 * RAYON_DE_L_OEIL_M;
     return { ...plan, parois, troncons, x0: Math.min(...xs) - r, x1: Math.max(...xs) + r, y0: Math.min(...ys) - r, y1: Math.max(...ys) + r };
   });
@@ -70,10 +84,11 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     const surfaces: number[] = [];
     for (const lieu of autour(p)) {
       for (const c of lieu.planchers) {
-        if (!dansLeContour(p, c.contour)) continue;
+        if (!surLePlancher(p, c)) continue;
         if (c.niveau === 0) dedans = true;
         if (dansUn(p, c.trous)) continue;
-        if (Math.abs(c.sol - y) > ENJAMBEE_M || !sousLeToit || !c.comble || sousLeToit(c, p) >= HAUTEUR_DE_TETE_M) surfaces.push(c.sol);
+        const toit = c.comble && Math.abs(c.sol - y) <= ENJAMBEE_M && comble?.(c);
+        if (!toit || toit.hauteurLibre(p.x, p.y) >= HAUTEUR_DE_TETE_M) surfaces.push(c.sol);
       }
       for (const t of lieu.troncons) if (dansLeContour(p, t.contour)) surfaces.push(pente(t, p));
     }
@@ -91,8 +106,10 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
   function passe(de: Point, vers: Point, y: number): boolean {
     const tete = y + EYE_H, r2 = RAYON_DE_L_OEIL_M ** 2;
     if (obstacles.some((o) => o.bas < tete && o.haut > y + ENJAMBEE_M && toucheLeBati(o.contour, r2, de, vers))) return false;
-    return autour(vers).every(({ parois, troncons }) =>
-      parois.every((paroi) => paroi.bas >= tete || paroi.haut <= y + ENJAMBEE_M
+    return autour(vers).every(({ planchers, parois, troncons }) =>
+      planchers.every((c) => !c.tourelles || Math.abs(c.sol - y) > PIED_A_PLAT_M || !surLePlancher(vers, c)
+        || (comble?.(c)?.trajetDegage?.(de, vers, HAUTEUR_DE_TETE_M) ?? true))
+      && parois.every((paroi) => paroi.bas >= tete || paroi.haut <= y + ENJAMBEE_M
         || (paroi.nature === 'gardeCorps' && paroi.bas > y + ENJAMBEE_M) || loin(paroi, de, vers)
         || pleinDe(paroi, y, ouverte).every((plein) => !toucheLeBati(plein, r2, de, vers)))
       && troncons.every((t) => {
@@ -117,14 +134,25 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     return cote;
   }
 
+  /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête. */
+  function avancer(de: Point, vers: Point, y: number): { p: Point; y: number } | null {
+    const h = aller(de, vers, y);
+    if (h !== null) return { p: vers, y: h };
+    const t = autour(de).flatMap((l) => l.troncons).find((v) => dansLeContour(de, v.contour) && Math.abs(pente(v, de) - y) <= ENJAMBEE_M);
+    if (!t) return null;
+    const axe = entrePoints(t.a, t.b, abscisseSurLeSegment(vers, t.a, t.b)), ecart = Math.hypot(axe.x - vers.x, axe.y - vers.y);
+    const p = ecart ? entrePoints(vers, axe, Math.min(1, Math.hypot(vers.x - de.x, vers.y - de.y) / ecart)) : vers, cote = aller(de, p, y);
+    return cote === null ? null : { p, y: cote };
+  }
+
   /** Le bâtiment et la pièce où se tient un pied à la cote `y`. */
   function pieceA(p: Point, y: number): { batiment: string; niveau: number; piece?: string } | undefined {
     for (const lieu of autour(p)) for (const c of lieu.planchers) {
-      if (Math.abs(c.sol - y) > ENJAMBEE_M || !dansLeContour(p, c.contour)) continue;
+      if (Math.abs(c.sol - y) > ENJAMBEE_M || !surLePlancher(p, c)) continue;
       return { batiment: lieu.id, niveau: c.niveau, piece: c.pieces.find((q) => dansLeContour(p, q.contour))?.id };
     }
   }
   /** Un plan porte-t-il à ce point, ou tout près. */
   const touche = (p: Point) => autour(p).length > 0;
-  return { sol, passe, aller, pieceA, touche };
+  return { sol, passe, aller, avancer, pieceA, touche };
 }

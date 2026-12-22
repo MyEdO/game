@@ -181,6 +181,7 @@ const NOMMES = [
   // `regles.penaliteDEchec` : ce qu'inflige un Test de privation échoué (LDB 18 l.329-342 ; CRB 037 l.57-67).
   'caracteristiques|desavantage',
   'vue|ouie|odorat',
+  'tournante|vis',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
   'action|free|charge',
@@ -485,7 +486,6 @@ const NOMMES = [
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
   // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone',
-  'versDebut|versFin',
   'comedie|tragedie',
   'potence|applique',
   'pointe|queueDAronde|effrangee',

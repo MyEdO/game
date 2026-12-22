@@ -190,8 +190,9 @@ export const champsDesValeursDeMaison = {
   sansFenetres: z.boolean().optional(),
   ossatureBois: enumNomme({ fieldstone: 'Moellons', clay: 'Terre', worn: 'Planches' }).optional(),
   soubassementM: z.number().positive().optional(),
+  escalier: enumNomme({ tournante: 'Volées tournantes', vis: 'Vis' }).optional(),
 };
-const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" } };
+const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" }, escalier: { label: "escalier imposé ; sans choix, volées droites où elles tiennent" } };
 
 /** Les champs d'une maison marchande propres à son contour ou à ses liaisons dans la ville : jamais copiés d'un modèle.
  *  Une clé des deux formes ne compile pas. */
@@ -290,8 +291,7 @@ const variantesDAjout = {
     matiere: enumNomme({ stone: 'Pierre' }), couleur: couleurHexSchema,
     acces: nommerChamps(z.strictObject({
       niveau: z.number().int().positive(), largeurM: z.number().min(1.4), hauteurM: z.number().min(2.35),
-      escalier: enumNomme({ versDebut: 'Pied vers le début du mur', versFin: 'Pied vers la fin du mur' }).optional(),
-    }), { niveau: { label: "étage" }, largeurM: { label: "largeur du passage (m)" }, hauteurM: { label: "hauteur du passage (m)" }, escalier: { label: "escalier extérieur" } }).optional(),
+    }), { niveau: { label: "étage" }, largeurM: { label: "largeur du passage (m)" }, hauteurM: { label: "hauteur du passage (m)" } }).optional(),
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 0.105 }, h: { label: "hauteur", neuve: 0.21 }, d: { label: "profondeur", neuve: 0.105 }, matiere: { label: "matière" }, couleur: { label: "couleur", neuve: '#817c73', texte: { regime: 'technique' } }, acces: { label: "accès au balcon" } })),
   porteCintree: variante('Porte cintrée', nommerChamps(z.strictObject({
     type: z.literal('porteCintree'), cote: rangDeCoteSchema.optional(), x: z.number(), z: z.number(), r: z.number().positive(), naissance: z.number().positive(), couleur: couleurHexSchema, teinte: couleurHexSchema,
@@ -433,7 +433,6 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       refuser('Seules les portes cintrées entièrement comprises dans le rez-de-chaussée sont admises sur la tour.');
   }
   const chantierDuCote = new Map<number, number>(), ajoutDeLaPartie = new Map<string, number>();
-  let escalierExterieur = bati?.type === 'maisonMarchande' && !!bati.visExterieure;
   (emprise.ajouts ?? []).forEach((ajout, i) => {
     if (ajout.type === 'boite' && ajout.acces) {
       const { niveau, largeurM, hauteurM } = ajout.acces;
@@ -448,12 +447,6 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       if (Math.abs(ajout.y + ajout.h / 2 - sol) > 0.05 + 1e-8)
         refuser('Le dessus de la dalle doit affleurer le plancher à 5 cm près.');
       const avance = ajout.z * Math.sign(aireOrientee(emprise.contour));
-      if (ajout.acces.escalier) {
-        if (escalierExterieur) refuser('Une seule volée extérieure ou vis extérieure est possible par bâtiment.');
-        escalierExterieur = true;
-        if (niveau !== 1) refuser('L’escalier sur rue dessert le premier étage.');
-        if (avance + ajout.d / 2 < 1.6) refuser('Le palier doit dépasser du mur de 1,60 m au moins pour recevoir la volée et ses garde-corps.');
-      }
       if (avance > ajout.d / 2 || avance + ajout.d / 2 < 1.21 || ajout.w < largeurM)
         refuser('La dalle doit toucher le mur, dépasser de 1,21 m au moins et couvrir toute la largeur de la baie.');
     }

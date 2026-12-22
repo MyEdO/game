@@ -8,7 +8,7 @@ import { couleur, lotDe } from './lot';
 import { devantures } from './devantures';
 import { house } from './maisonDeLieu';
 import { roofscape } from './toiture';
-import { reglerLesAngles } from './angles';
+import { emprisesDuBati, reglerLesAngles } from './angles';
 import { poserLesCroisees } from './fenetresPeintes';
 import { portesDuBati } from './portesDuBati';
 import { coteDuPalier, escaliersDuBati, HAUTEUR_RAMPE } from './escaliersDuBati';
@@ -17,10 +17,10 @@ import { tracerRondes } from './ronde';
 import { poserOuvragesFluviaux } from './ouvragesFluviaux';
 import { hersesDesPassages } from './archesFluviales';
 import { poserLesTourelles, toitureDuLogis } from './tourelles';
-import { poserLesCheminees } from './cheminees';
+import { poserLesCheminees, releverLesVitres } from './cheminees';
 import { portailsDesClotures, poserClotures } from './clotures';
 import { batirLeDedans, portesDuDedans } from '../batiment/batir';
-import { estDecrit, plansDesBatiments } from '../batiment/corps';
+import { dedansDesMaisons } from '../batiment/corps';
 
 /** Les décors du sol que contournent les portes et les foyers de `atelierDuMonde`. */
 export const decorsAuSol = (scene: Scene, cat: Catalogue) => contoursDesDecors(scene, cat, 0, EYE_H);
@@ -36,7 +36,7 @@ export function sceneDuVolume(scene: Scene): Scene {
 }
 
 /** Les étapes d'`atelierDuMonde`, dont `avancer` reçoit la part faite. */
-const ETAPES = 9;
+const ETAPES = 10;
 
 /** Les lots des maisons, leurs portes et leurs escaliers. Ni catalogue en entrée ni fonction en sortie : le bâti se
  *  calcule dans un fil de fond (`hotes/immersion/batiEnFond.ts`) et passe d'un fil à l'autre. */
@@ -79,22 +79,20 @@ export function atelierDuMonde(scene: Scene, decors: readonly ContourDeDecor[], 
   const croisees = etape(poserLesCroisees(angles.pieces, scene, atelier, devanture.menuiserie, portes));
   const dehors = atelierDeBati();
   poserClotures(dehors, scene, clotures);
-  const plans = plansDesBatiments(scene, portes);
-  const decrits = (scene.batiments ?? []).filter(estDecrit), decrites = new Set(decrits.flatMap((b) => b.emprises));
-  const escaliers = etape(escaliersDuBati({ ...scene, emprises: scene.emprises?.filter((e) => !decrites.has(e.id)) }, portes, dehors));
-  plans.forEach((plan, i) => batirLeDedans(dehors, plan, decrits[i].emprises[0]));
-  const paliers = escaliers.flatMap((s) => (s.comble?.tours ?? []).map((tour) => ({
-    tour, sol: coteDuPalier(tour, 1), hauteurRampe: HAUTEUR_RAMPE,
-  })));
+  const vis = etape(escaliersDuBati(scene, portes, dehors));
+  const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres: releverLesVitres(croisees.pieces, emprisesDuBati(scene)), souches: toiture.souches }));
+  const escaliers = [...vis, ...tourelles];
+  plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0]));
+  const paliers = tourelles.map((tour) => ({ tour, sol: coteDuPalier(tour, 1), hauteurRampe: HAUTEUR_RAMPE }));
   const exterieur = etape(poserLesTourelles(scene, croisees.pieces, atelier, devanture.menuiserie, paliers));
-  const ronde = tracerRondes(scene, escaliers);
-  const pieces = etape(ouvrirLeBati(scene, exterieur, portes, escaliers, ronde.baies, plans));
+  const ronde = tracerRondes(scene, vis);
+  const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
   const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, ronde);
   const portails = portailsDesClotures(scene, dehors);
   pieces.push(...dehors.pieces);
-  const { conduits, cheminees } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers));
-  portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, decrits[i].emprises[0])));
+  const { conduits, cheminees } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
+  portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
   const lots = etape(flush(pieces, origine));
-  return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, plans };
+  return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans, sansAcces };
 }

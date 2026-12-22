@@ -35820,6 +35820,7 @@
      },
      "batisseur": {
       "type": "maisonMarchande",
+      "escalier": "vis",
       "genre": "roc",
       "floors": 4,
       "story": 3.7,
@@ -36014,6 +36015,7 @@
      },
      "batisseur": {
       "type": "maisonMarchande",
+      "escalier": "vis",
       "genre": "roc",
       "floors": 4,
       "story": 3.7,
@@ -36208,6 +36210,7 @@
      },
      "batisseur": {
       "type": "maisonMarchande",
+      "escalier": "vis",
       "genre": "roc",
       "floors": 4,
       "story": 3.7,
@@ -36402,6 +36405,7 @@
      },
      "batisseur": {
       "type": "maisonMarchande",
+      "escalier": "vis",
       "genre": "roc",
       "floors": 4,
       "story": 3.7,
@@ -219478,8 +219482,7 @@
        "acces": {
         "niveau": 1,
         "largeurM": 1.4,
-        "hauteurM": 2.35,
-        "escalier": "versDebut"
+        "hauteurM": 2.35
        }
       },
       {
@@ -219588,6 +219591,33 @@
        "h": 1.094,
        "image": "enseigne70.webp",
        "montage": "applique"
+      }
+     ]
+    }
+   ],
+   "batiments": [
+    {
+     "id": "seau-serpilliere",
+     "emprises": [
+      "lieu-64"
+     ],
+     "passages": [
+      {
+       "type": "volee",
+       "id": "escalier-du-balcon",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 755.28,
+         "z": 405.714
+        },
+        {
+         "x": 759.94,
+         "z": 403.643
+        }
+       ],
+       "largeurM": 1.6,
+       "pierre": true
       }
      ]
     }

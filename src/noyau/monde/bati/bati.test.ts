@@ -36,11 +36,21 @@ function batir(coteM: number, emprises: Emprise[]) {
   return atelierDuMonde(scene, decorsAuSol(scene, cat));
 }
 
-describe('escaliersDuBati', () => {
-  it('rend sans escalier une emprise trop étroite pour un palier, et garde ceux des autres', () => {
-    const { escaliers, lots } = batir(40, [maison('etroite', rectangle(4, 4, 5.6, 5.6)), maison('large', rectangle(15, 15, 27, 25))]);
-    expect(escaliers.map((s) => s.emprise)).toEqual(['large']);
+describe('les escaliers des maisons', () => {
+  it('monte par des volées là où elles tiennent, et nomme les étages qu’aucune n’atteint', () => {
+    const { batiments, sansAcces, escaliers, lots } = batir(40, [maison('etroite', rectangle(4, 4, 5.6, 5.6)), maison('large', rectangle(15, 15, 27, 25))]);
+    expect(batiments.map((b) => b.id)).toEqual(['large']);
+    expect(sansAcces.map((s) => s.emprise)).toEqual(['etroite']);
+    expect(escaliers).toEqual([]);
     expect(lots.length).toBeGreaterThan(0);
+  });
+
+  it('garde une vis dans la tour qui la demande', () => {
+    const tour = maison('tour', rectangle(4, 4, 10, 10));
+    if (tour.batisseur?.type === 'maisonMarchande') tour.batisseur.escalier = 'vis';
+    const { batiments, escaliers } = batir(40, [tour]);
+    expect(batiments).toEqual([]);
+    expect(escaliers.map((s) => s.emprise)).toEqual(['tour']);
   });
 });
 
