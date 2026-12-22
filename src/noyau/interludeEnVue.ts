@@ -76,11 +76,12 @@ export interface HerosDInterlude {
 /** L'interlude ouvert : sa durée en semaines, l'événement régional (`null` sans table régionale ou tant que son dé n'est
  *  pas tombé), les échoppes du lieu à la phase des achats, ses héros, ses dépôts en banque et ce qui serait
  *  gaspillé à la clôture (`null` hors des Activités ou sans perte), et les établissements qui y perdraient un niveau, chacun
- *  au nom de sa sorte et de son lieu (`entretiensManques`). LDB 23 l.15 ; DSLF 058 l.7 */
+ *  au nom de sa sorte et de son lieu (`entretiensManques`), et les quotas que ses héros y paieraient ou y devraient
+ *  (`quotasDeCloture`). LDB 23 l.15 ; DSLF 058 l.7 ; DSLF 061 l.11 */
 export interface InterludeEnVue {
   semaines: number; regional: { id: string; nom: string } | null;
   achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[]; gaspille: Money | null;
-  entretiensManques: { sorte: string; lieu: PlayerText }[];
+  entretiensManques: { sorte: string; lieu: PlayerText }[]; quotas: { nom: PlayerText; sorte: string; montant: Money; paye: boolean }[];
 }
 
 type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
@@ -198,6 +199,11 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     entretiensManques: (devis?.entretiensManques ?? []).map((ref) => ({
       sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, ref), ref.lieu, 'établissement sans entretien').kind, undefined, cat),
       lieu: nomDuLieu(s.worldMap, ref.lieu),
+    })),
+    quotas: (devis?.quotas ?? []).map((q) => ({
+      nom: garanti(nomEnVue(s, q.heroId), q.heroId, 'membre qui doit son quota'),
+      sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, q.etablissement), q.etablissement.lieu, 'établissement du membre').kind, undefined, cat),
+      montant: fromBrass(q.montant), paye: q.paye,
     })),
     regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({

@@ -636,6 +636,7 @@ export interface LigneDuGroupe {
   surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sense?: PairedSense;
   modificateurs?: SujetContextualise['modificateurs'];
+  groupes?: SujetContextualise['groupes'];
   surLaCible?: ModLine[];
   pont?: string;
 }
@@ -681,7 +682,7 @@ export function candidatsDuTest(
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, groupes: ligne.groupes };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {

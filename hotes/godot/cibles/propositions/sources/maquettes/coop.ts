@@ -3,36 +3,55 @@
  * sections `coop-ouvrir` et `coop-salon`). États : `ouvrir`, aucune partie ouverte, rejoindre par le code ou héberger ;
  * `salon`, l'hôte en session partage le code et attribue les héros et le rôle de Maître du Jeu aux sièges.
  */
-import type { Coop, Ecran } from './maquette.ts';
+import type { Choix, Formulaire, JoueurDuSalon, Ligne } from '../../../../../../src/hote/elements.ts';
+import { bouton, choix, ligne } from './elements.ts';
+import type { Ecran } from './maquette.ts';
 
-const COOP = { gabarit: 'gestion', decor: 'table' } as const;
-const A_POURVOIR: Coop['sieges'][number] = { heros: [] };
+const CODE = 'K7M2QX';
+/** Les joueurs, chacun à son siège, et les héros qu'ils tiennent. */
+const JOUEURS: JoueurDuSalon[] = [
+  { nom: 'Karl', qualite: 'Hôte · vous', hote: true, vous: true, absent: false, heros: [{ id: 'bjorn', carriere: 'Chasseur' }, { id: 'aldric', carriere: 'Érudit' }] },
+  { nom: 'Lena', qualite: 'Invitée', hote: false, vous: false, absent: false, heros: [{ id: 'mira', carriere: 'Éclaireuse' }] },
+  { nom: 'Otto', qualite: 'Reconnexion…', hote: false, vous: false, absent: true, heros: [{ id: 'greta', carriere: 'Soldate' }] },
+];
+const NOMS = { bjorn: 'Bjorn', mira: 'Mira', aldric: 'Aldric', greta: 'Greta Hartmann' };
+
+/** Le formulaire `verbe` du salon, une saisie de texte par champ (`formulaire`, `src/hote/salon.ts`). */
+const formulaire = (verbe: string, libelle: string, refus: string | null, champs: [nom: string, libelle: string, valeur: string][]): Formulaire => ({
+  type: 'formulaire', id: verbe, libelle, verbe, focus: false, refus,
+  champs: champs.map(([nom, l, valeur]) => ({ type: 'saisieTexte', id: `${verbe}/${nom}`, ton: 'neutre', nom, optionnel: false, libelle: l, valeur })),
+});
+/** Le siège `seat` de la table (`salon.etat`). */
+const siege = (j: JoueurDuSalon, seat: number): Ligne => ({ ...ligne(`siege/${seat}`, `${j.nom}${j.vous ? ' (vous)' : ''}${j.absent ? ' — reconnexion…' : ''}`, j.absent ? 'alerte' : 'neutre'), joueur: j });
+/** L'offre `id` : un siège par joueur, celui que `tient` désigne pressé (`salon.sieges`). */
+const offre = (id: string, nom: string, tient: (j: JoueurDuSalon) => boolean): Choix =>
+  choix(id, nom, JOUEURS.map((j, seat) => bouton(`${id}/${seat}`, j.nom, { type: 'affecterLeHerosAuSiege', args: [id, seat] }, tient(j))));
+const maitre = offre('mj', 'Maître du Jeu', () => false);
+const fermer = bouton('fermer', 'Fermer', { salon: false });
 
 export default {
   etats: [
     {
-      ...COOP, nom: 'ouvrir', titre: { nom: 'Jouer en ligne', sous: 'Aucune partie ouverte' },
-      sieges: [A_POURVOIR, A_POURVOIR, A_POURVOIR, A_POURVOIR], legende: 'Une tablée : l’hôte et jusqu’à trois invités',
-      rejoindre: { code: 'K7M2QX', indice: 'Le code de la partie fait 6 caractères.', nom: 'Lena', geste: 'Rejoindre' },
-      heberger: { aide: 'Le groupe se compose ensemble : vous attribuerez les emplacements aux joueurs connectés.', attente: 'Nom de joueur', geste: 'Héberger', refus: 'Ouvrez une partie pour l’héberger.' },
+      nom: 'ouvrir', gabarit: 'gestion', kit: 'salon', tenue: { enSaisie: true },
+      zones: {
+        'salon.etat': [],
+        'salon.gestes': [
+          formulaire('heberger', 'Héberger', 'Ouvrez une partie pour l’héberger.', [['nom', 'Votre nom', '']]),
+          formulaire('rejoindre', 'Rejoindre', null, [['code', 'Code de la partie', CODE], ['nom', 'Votre nom', 'Lena']]),
+          fermer,
+        ],
+        'salon.sieges': [],
+      },
     },
     {
-      ...COOP, nom: 'salon', titre: { nom: 'Salon — hôte', sous: 'Partie K7M2QX' },
-      sieges: [
-        { joueur: { nom: 'Karl', hote: true, vous: true, qualite: 'Hôte · vous' }, heros: ['bjorn', 'aldric'] },
-        { joueur: { nom: 'Lena', qualite: 'Invitée' }, heros: ['mira'] },
-        { joueur: { nom: 'Otto', absent: true, qualite: 'Reconnexion…' }, heros: ['greta'] },
-        A_POURVOIR,
-      ],
-      legende: 'Le monde est tenu par l’hôte tant qu’aucun siège n’est Maître du Jeu',
-      invitation: { code: 'K7M2QX', joueurs: [{ nom: 'Karl', hote: true, vous: true }, { nom: 'Lena' }, { nom: 'Otto', absent: true }], quitter: 'Quitter le salon' },
-      attribution: {
-        joueurs: ['Karl', 'Lena', 'Otto'],
-        heros: [
-          { id: 'bjorn', nom: 'Bjorn', carriere: 'Chasseur', joueur: 'Karl' }, { id: 'mira', nom: 'Mira', carriere: 'Éclaireuse', joueur: 'Lena' },
-          { id: 'aldric', nom: 'Aldric', carriere: 'Érudit', joueur: 'Karl' }, { id: 'greta', nom: 'Greta Hartmann', carriere: 'Soldate', joueur: 'Otto' },
+      nom: 'salon', gabarit: 'gestion', kit: 'salon',
+      zones: {
+        'salon.etat': [{ ...ligne('code', `Partie ${CODE}`), code: CODE }, ...JOUEURS.map(siege)],
+        'salon.gestes': [bouton('quitter', 'Quitter le salon', { salon: 'quitter' }), fermer],
+        'salon.sieges': [
+          ...Object.entries(NOMS).map(([id, nom]) => offre(`heros/${id}`, nom, (j) => j.heros.some((h) => h.id === id))),
+          { ...maitre, valeurs: [bouton('mj/ia', 'IA (aucun meneur de jeu)', { type: 'affecterLeSiegeMJ', args: [null] }, true), ...maitre.valeurs] },
         ],
-        maitre: { sans: 'IA (aucun meneur de jeu)', note: 'Un seul siège, ou personne' },
       },
     },
   ],
