@@ -113,6 +113,7 @@ import { progresDActivite } from './progresEtendu';
 import {
   bonusDesEchecs,
   activiteDeMecenat,
+  activiteDeLEdition,
   activiteDuVerbe,
   inventionPlanifiee,
   prixDeLaCommande,
@@ -558,8 +559,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       continue;
     }
     if (!hero) continue;
-    const commande = activiteDuVerbe(hero, 'commande', cat);
-    const source = commande ? { entite: { kind: 'activite', id: commande.id } } as const : { libelle: msg('interlude.commande') };
+    const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
     const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
@@ -1358,7 +1358,7 @@ function falseQualities(item: { kind: string; qualities: QualityInstance[]; subT
 /** Passer commande (LDB 23 l.178-184 ; CRB 048 l.78-84) : marchandise chiffrée hors du stock ordinaire (`orderBlockOf`,
  *  porte d'entrée PARTAGÉE avec `orderCatalog`) payée MAINTENANT, « achevé après votre prochaine
  *  aventure » (livré à l'ouverture du prochain interlude). 1 article par Activité, bêtes et véhicules vendus compris, celle de l'édition du héros
- *  (`activiteDuVerbe`). ADE3 69 l.13 */
+ *  (`activiteDeLEdition`). ADE3 69 l.13 */
 export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArticle): void {
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
@@ -1372,9 +1372,9 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   if (planifiee) garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de la commande').craft = undefined;
   set({ party: [...get().party], pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, articleId }] });
-  const commande = activiteDuVerbe(h, 'commande', cat);
+  const commande = activiteDeLEdition(h, 'commande', cat);
   depenserDesActivites(get, set, heroId, commande);
-  const source = commande ? { entite: { kind: 'activite', id: commande.id } } as const : { libelle: msg('interlude.commande') };
+  const source = { entite: { kind: 'activite', id: commande.id } } as const;
   const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, article.unit ? { custom: dataLabel(article.label) } : { trapping: articleId, nom: dataLabel(article.label) }, 1), nom: nomDe(h) };
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), differe]) get().ecrireAuJournal(e);
 }

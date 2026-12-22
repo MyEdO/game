@@ -3553,6 +3553,37 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "passer-commande",
+    "type": "activities",
+    "label": "Passer commande",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "passer-commande",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "4cdcc2c95ab6f8bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 199,
+      "note": "LDB 23 l.178-184"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "commande",
+    "expert": "requis",
+    "maison": "Passer commande (LDB 23 l.182-184) : le « fournisseur approprié pour ce type d’objet » est l’expert que le héros connaît, quel que soit l’objet commandé ; un seul *Consulter un expert* réussi suffit donc à toutes ses commandes."
+  },
+  {
     "id": "passer-commande-5e",
     "type": "activities",
     "label": "Passer commande",
@@ -3804,6 +3835,36 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "faites-moi-une-faveur",
+    "type": "activities",
+    "label": "Faites-moi une faveur !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "faites-moi-une-faveur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "81e4ba91b72254fa"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.139-151"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "rachatDeFaveur",
+    "maison": "Faites-moi une faveur ! (LDB 23 l.147-149) : l’« accord du MJ » est toujours donné ; une Faveur Mineure s’acquitte par une Activité, une Faveur Majeure par deux Activités consécutives, le minimum de « deux Activités consécutives ou plus »."
   },
   {
     "id": "faites-moi-une-faveur-5e",

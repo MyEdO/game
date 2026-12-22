@@ -2032,7 +2032,6 @@ export const fr = {
   'ecran.repit.depot': 'Déposer en banque',
   'ecran.repit.genre': 'Dépôt',
   'ecran.repit.montant': 'Montant (sous de cuivre)',
-  'interlude.commande': 'Passer commande',
   'interlude.faveur': 'Acquitter une Faveur',
   'interlude.genre.investir': 'Investir',
   'interlude.genre.planque': 'Planquer',

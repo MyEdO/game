@@ -46,7 +46,7 @@ import { bourseOf } from '../engine/bourse';
 import { entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
 import {
-  activiteDuVerbe,
+  activiteDeLEdition,
   brouillonDe,
   ciblesDActivite,
   objetASpecialiser,
@@ -59,7 +59,6 @@ import {
   refusDeLaComposition,
   refusDeLaValeur,
   sortesABatir,
-  possessionAuChoix,
   bornesDuMontant,
   developpeLEntreprise,
   niveauAFinancer,
@@ -68,6 +67,7 @@ import {
   type CompositionDActivite,
   objetAComposer,
   objetCompose,
+  possessionAuChoix,
 } from './verdictsDInterlude';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
@@ -371,7 +371,7 @@ const bornesDeLApport = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
   const associe = lu && s.party.find((h) => h.id === associeDe(lu.c, pid));
   return lu && associe ? { min: 0, max: Math.min(lu.niveau.cout, toBrass(bourseOf(associe))) } : null;
 };
-/** Les Sources de revenu qu'offre la composition du héros `pid` : à ses Revenus (`activiteDuVerbe`), celles de l'Entreprise
+/** Les Sources de revenu qu'offre la composition du héros `pid` : à ses Revenus (`activiteDeLEdition`), celles de l'Entreprise
  *  qu'il gère, sa carrière en tête (`carriere`) ; quand elle développe son Entreprise, celles dont le niveau suivant relève
  *  une au choix (`sourcesARelever`). ADE3 06 l.40, l.46 ; ADE3 09 l.47 */
 const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => {
@@ -379,7 +379,7 @@ const sourcesDeLaComposition = (s: Jeu, pid: IdDeHeros | undefined, cat: Catalog
   const etat = { ...s, catalogue: cat };
   const ref = lu && entrepriseDuHeros(etat, lu.h.id);
   if (!lu || !ref) return null;
-  if (lu.def.id === activiteDuVerbe(lu.h, 'income', cat)?.id) {
+  if (lu.def.id === activiteDeLEdition(lu.h, 'income', cat).id) {
     const sources = sourcesDeLEntreprise(etat, ref);
     return sources.length ? { ...lu, sources, carriere: true } : null;
   }
