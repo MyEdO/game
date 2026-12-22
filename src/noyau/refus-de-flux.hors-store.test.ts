@@ -23,7 +23,7 @@ import {
   validerLeMarchandage,
 } from './cargaison.testkit';
 import { drainGroup, partyMoneyTotal, refusDuMontant } from './bourseFlow';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { emptyScene } from './monde/scene';
 
 /** Un marchandeur à Marchandage `valeur`, Négociateur. */

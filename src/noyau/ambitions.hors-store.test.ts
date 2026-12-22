@@ -336,7 +336,7 @@ describe('l’Ambition d’un emplacement se fixe au carnet (CRB 017 l.13, l.68)
     banc.getState().affecterAuPatron('a2', 'a1');
     expect(choix(banc).map(([id]) => id)).toEqual(['a1', 'ambitionLongue']);
     banc.getState().fixerLAmbition('vengeance', 'a2');
-    expect([pile(banc), banc.getState().refus?.texte]).toEqual([[], t('pf.ambition.nonOfferte')]);
+    expect([pile(banc), banc.getState().refus?.texte]).toEqual([[], t('refus.ambitionNonOfferte')]);
     const avant = destins(banc, ['a1', 'a2']);
     banc.getState().fixerLAmbition('huatl');
     drapeau(banc, 'carte');
@@ -362,7 +362,7 @@ describe('l’Ambition d’un emplacement se fixe au carnet (CRB 017 l.13, l.68)
     enBourse(banc, 'a1', 200);
     relire(banc);
     const refus = () => carnetEnVue(banc.getState()).choix.find((c) => c.id === 'a1')?.refus ?? null;
-    expect(refus()).toBe(t('pf.ambition.entamee'));
+    expect(refus()).toBe(t('refus.ambitionEntamee'));
     applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
     expect(refus()).toBeNull();
   });

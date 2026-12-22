@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
 import { ACTION_GATES } from './actionRegistry';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 
 let banc: Banc;

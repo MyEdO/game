@@ -7,7 +7,7 @@ import { penaliteDeMainSecondaire } from '../engine/combat';
 import type { Trauma } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { entrainementDeLaMain } from './depenseDePx';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 import { buildAdvancementView } from './monde/advancement';
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from './partyFlow';

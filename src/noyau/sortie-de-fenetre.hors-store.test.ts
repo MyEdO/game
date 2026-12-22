@@ -24,7 +24,7 @@ describe('fenetreFermer', () => {
 
     banc.getState().fenetreFermer('cascade');
     expect(banc.getState().pendingCascade?.cursor, 'la séquence reste à sa première étape').toBe(0);
-    expect(banc.getState().refus?.texte).toBe(t('jet.ferme.etapesDues'));
+    expect(banc.getState().refus?.texte).toBe(t('refus.jetFerme.etapesDues'));
 
     banc.getState().jetLancer('cascade');
     expect(banc.getState().pendingCascade?.cursor, 'bilan').toBe(TROIS_ETAPES.length);
@@ -61,7 +61,7 @@ describe('fenetreFermer', () => {
     expect(fermeturesDeLaFenetre(banc.getState()).get('fenetreFermer@infirmerie')).toBe('soinEnCours');
     banc.getState().fenetreFermer('infirmerie');
     expect(banc.getState().medic, 'l’infirmerie reste ouverte').not.toBeNull();
-    expect(banc.getState().refus?.texte).toBe(t('jet.ferme.soinEnCours'));
+    expect(banc.getState().refus?.texte).toBe(t('refus.jetFerme.soinEnCours'));
   });
 
   it('la sortie du propriétaire suit son siège : l’infirmerie, à tous, se ferme d’un invité ; une fenêtre inconnue, de personne', () => {

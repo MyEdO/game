@@ -46,7 +46,7 @@ import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
@@ -292,7 +292,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
       expect(partie.etat().party[0].spells, 'témoin : la 1re prise est apprise').toEqual([horsDomaine]);
       const xp = partie.etat().party[0].xp;
       const offre = gesteDAchatDuSort(partie.etat(), w.id, domaine[0])!;
-      expect(offre.refus).toBe(t('adv.talentMax'));
+      expect(offre.refus).toBe(t('refus.talentMax'));
       refuseCommeLeVerbe(partie, offre);
       expect(partie.etat().party[0].xp).toBe(xp);
       expect(partie.etat().party[0].spells).not.toContain(domaine[0]);

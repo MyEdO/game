@@ -6,6 +6,7 @@ import { sizeCategorySchema } from '../grammaire/valeurs';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { marquerCollection, marqueDeRecord } from '../grammaire/collection-cle';
 import { versionDePossession } from '../grammaire/versionDePossession';
+import { dosage } from '../grammaire/dosage';
 
 export const file = 'sizes.json';
 export const famille = 'config';
@@ -42,6 +43,8 @@ const doc = document(
     provenanceDeLaValeur: provenanceDeValeurSchema,
     /** Absent : aucune possession n'a de version à la Taille de son porteur. ADE II 02 l.751 ; CRB 087 l.56 */
     versionDePossession: versionDePossession.optional(),
+    /** Absent : aucune menace ne se dose selon la Taille. CRB 040 l.11, l.15-21 */
+    dosage: dosage.optional(),
   },
   {
     cranCRB: { label: 'Cran de Taille du 5e', hint: 'Le cran de la Taille sur l’échelle à cinq crans du cœur 5e' },
@@ -54,6 +57,7 @@ const doc = document(
     valeur: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
     versionDePossession: { label: 'Version à la Taille', hint: 'Ce que coûte et pèse une possession ordinaire faite pour une autre Taille' },
+    dosage: { label: 'Dosage du 5e', hint: 'Sous le cœur 5e, la menace dont les doses se comptent selon la Taille du sujet, et ce qu’elles comptent à chaque cran' },
   },
   {
     codex: { keys: ['sizes'] },

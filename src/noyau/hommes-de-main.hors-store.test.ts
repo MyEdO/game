@@ -101,15 +101,15 @@ describe('les Hommes de main', () => {
     const journal = capterLeJournal(banc);
     banc.getState().affecterAuPatron('b', 'a');
     const refus: [string, string | null, string][] = [
-      ['x', 'a', t('pf.hommeDeMain.horsDesPlaces')],
-      ['b', 'x', t('pf.hommeDeMain.horsDesPlaces')],
-      ['a', 'a', t('pf.hommeDeMain.soiMeme')],
-      ['b', 'a', t('pf.hommeDeMain.dejaCePatron')],
-      ['a', null, t('pf.hommeDeMain.sansPatron')],
-      ['c', 'b', t('pf.hommeDeMain.patronLie')],
-      ['a', 'c', t('pf.hommeDeMain.aDesHommesDeMain')],
-      ['r', 'a', t('pf.hommeDeMain.autreCompagnie')],
-      ['c', 'a', t('pf.hommeDeMain.autreSiege')],
+      ['x', 'a', t('refus.horsDesPlaces')],
+      ['b', 'x', t('refus.horsDesPlaces')],
+      ['a', 'a', t('refus.soiMeme')],
+      ['b', 'a', t('refus.dejaCePatron')],
+      ['a', null, t('refus.sansPatron')],
+      ['c', 'b', t('refus.patronLie')],
+      ['a', 'c', t('refus.aDesHommesDeMain')],
+      ['r', 'a', t('refus.autreCompagnie')],
+      ['c', 'a', t('refus.autreSiege')],
     ];
     const refuser = (cas: [string, string | null, string][]) => {
       for (const [heros, patron, raison] of cas) {
@@ -123,8 +123,8 @@ describe('les Hommes de main', () => {
     banc.getState().affecterAuPatron('b', null);
     banc.setState((s) => ({ ...ecrireActeur(s, 'c', (h) => ({ ...h, dead: true })), net: { ...s.net, ownership: { ...s.net.ownership, c: 1 } } }));
     refuser([
-      ['c', 'a', t('pf.hommeDeMain.mort')],
-      ['b', 'c', t('pf.hommeDeMain.patronMort')],
+      ['c', 'a', t('refus.hommeDeMainMort')],
+      ['b', 'c', t('refus.patronMort')],
     ]);
   });
 
@@ -184,7 +184,7 @@ describe('les Hommes de main', () => {
     const lignes = journal.length;
     for (const id of ['q', 'r']) {
       banc.getState().changerDeCompagnie(id, bande);
-      expect([journal.length, banc.getState().refus?.texte], id).toEqual([lignes, t('pf.hommeDeMain.lie')]);
+      expect([journal.length, banc.getState().refus?.texte], id).toEqual([lignes, t('refus.lienDePatronage')]);
       expect(placeDuHeros(banc.getState(), id)).toMatchObject({ ou: 'reserve', compagnie: candidats });
     }
   });

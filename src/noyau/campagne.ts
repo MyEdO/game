@@ -12,7 +12,7 @@ import { memeCleDObjectif, objectifsDeLaPartie, type Jeu, type Objective, type P
 import { ambitionsDuPorteur } from './partyFlow';
 import { designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import { dayIndex } from '../engine/clock';
 import { evalCondition } from '../engine/flowCore';
 import { MODELES_DE_PROGRESSION, modeleDe, pxDuBareme, type AxeDuGroupe, type RecompenseDeSeance } from '../engine/modeleDeProgression';

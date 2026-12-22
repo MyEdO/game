@@ -216,7 +216,7 @@ export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'com
 /** Le refus d'une décision de groupe que ce siège ne tient pas (`ownsGroupDecision`), nommant le siège du monde qui la
  *  tient (`worldSeat`) ; `null` s'il la tient. #4530 */
 export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): RaisonDuRefus | null {
-  return ownsGroupDecision(s) ? null : { motif: 'siege', siege: nomDuSiege(s.net, worldSeat(s)) };
+  return ownsGroupDecision(s) ? null : { motif: 'decideParUnAutreSiege', siege: nomDuSiege(s.net, worldSeat(s)) };
 }
 
 /** Surfaçage de la DÉFENSE (#989) — nom de domaine des sites d'attaque (`maybeOpenDefense`,

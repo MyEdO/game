@@ -123,7 +123,7 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
       const doublee = arene('doublee', {}, [gobelin]);
       doublee.encounters.push(structuredClone(doublee.encounters[0]));
       expect(() => partie.entrer({ scene: doublee })).toThrow(ProjetRefuse);
-      expect(() => partie.entrer({ scene: arene('sans-rencontre'), combat: { rencontre: 'gobelin' } }), 'un combat direct absent de la scène est entré').toThrow(t('combat.refus.rencontreInconnue', { id: 'gobelin' }));
+      expect(() => partie.entrer({ scene: arene('sans-rencontre'), combat: { rencontre: 'gobelin' } }), 'un combat direct absent de la scène est entré').toThrow(t('refus.rencontreInconnue', { id: 'gobelin' }));
       expect(partie.etat().scene?.id).toBe('depart');
     } finally {
       partie.fermer();

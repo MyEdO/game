@@ -18,7 +18,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { nomDuLieu } from './worldMap';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { t } from '../i18n';
 
 /** Ce que lit le fret : le fret des lieux, la position du groupe et le catalogue de la partie. */

@@ -47,7 +47,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import type { RaisonDuRefus } from '../../engine/journal';
-import { humanizeRefus, refusDit } from '../codex/humanize';
+import { humanizeRefus, refusDit } from '../codex/refus';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
@@ -132,9 +132,10 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   if (h.niveau !== undefined && h.budget) return { refus: humanizeRefus({ motif: 'niveauEtBudget' }, cat) };
   const refusB = h.budget ? refusDuBudget(h.budget) : null;
   if (refusB) return { refus: humanizeRefus(refusB, cat) };
-  const plan = h.plan === undefined ? undefined : entreeDe('plansDeCarriere', h.plan, cat);
-  if (h.plan !== undefined && (!plan || carriereSousLEdition(plan.carriere.id, cat) !== h.brouillon.careerId)) {
-    return { refus: humanizeRefus({ motif: 'planHorsCarriere', plan: { id: h.plan }, carriere }, cat) };
+  if (h.plan !== undefined) {
+    const plan = entreeDe('plansDeCarriere', h.plan, cat);
+    if (!plan) return { refus: humanizeRefus({ motif: 'planInconnu' }, cat) };
+    if (carriereSousLEdition(plan.carriere.id, cat) !== h.brouillon.careerId) return { refus: humanizeRefus({ motif: 'planHorsCarriere', plan: { id: h.plan }, carriere }, cat) };
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: humanizeRefus(refusDuSiege, cat) };

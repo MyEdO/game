@@ -138,7 +138,7 @@ const pile = (banc: Banc) => banc.getState().objectives.map((o) => [porteur(o), 
 const archive = (banc: Banc) => banc.getState().objectifsSoldes.map((o) => [porteur(o), o.id, o.issue ?? 'atteint']);
 const relire = (banc: Banc) => relireLesConditionsDEtat(banc.getState, banc.setState);
 const prendre = (banc: Banc, offre: string, compagnie?: IdDeCompagnie) => banc.getState().prendreLOffre(BUREAU, offre, compagnie);
-const refuse = (offre: string) => t('jouerAction.refus.offreAbsente', { action: offre });
+const refuse = (offre: string) => t('refus.offreAbsente', { action: offre });
 
 describe('la prise d’un contrat pose l’objectif chez son preneur', () => {
   it('la compagnie `bande` prend le contrat : son drapeau et son objectif sont les siens, la partie intacte', () => {
@@ -288,7 +288,7 @@ describe('le poseur, une faction résolue au lieu du porteur', () => {
     jouerLesOps(banc, { op: 'deplacerCompagnie', vers: { lieu: { id: HAMEAU } } } as GameOp);
     expect(compagnieParId(banc.getState(), bande)?.position, 'prémisse : la bande reste au Bourg').toEqual({ lieu: BOURG });
     prendre(banc, 'exclusif', bande);
-    expect(banc.getState().refus?.texte).toBe(t('eff.poseurAbsent', { faction: 'La guilde' }));
+    expect(banc.getState().refus?.texte).toBe(t('refus.poseurAbsent', { faction: 'La guilde' }));
     prendre(banc, 'contrat', bande);
     expect(compagnieParId(banc.getState(), bande)?.flags, 'le drapeau du contrat posé').toEqual({ pris: true });
     expect(pile(banc), 'aucun objectif sans poseur résolu').toEqual([]);

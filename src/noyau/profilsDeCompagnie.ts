@@ -10,7 +10,7 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';

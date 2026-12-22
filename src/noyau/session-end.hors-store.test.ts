@@ -10,11 +10,10 @@ import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { initialNet, type NetState } from './etat';
 import { applyEffects } from './combatEffects';
 import { intentAllowedFor } from './netOwnership';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture, humanizeRefus } from './codex/refus';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveMax } from '../engine/talentEffects';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 

@@ -1,9 +1,19 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
-import { flowFromEffects, lieuDuGroupe, refusDeLancer, refusDeSauvegarde, type Coeur, refusDit } from '../noyau/index';
+import {
+  flowFromEffects,
+  gesteDeResoudreLeTour,
+  lieuDuGroupe,
+  refusDeLancer,
+  refusDeSauvegarde,
+  rencontreAuxDesDuMonde,
+  type Coeur,
+  refusDit,
+} from '../noyau/index';
 import type { PanneauDeLHote } from './elements';
-import { jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
-import { jouerLesGestesAttendus } from './rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus, type RencontreClose } from './rencontre';
+import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, rendreLeRapport } from './tour';
 
 export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, coeur?: Coeur) {
   const o: PartieDeLHote = { ...(reprise ? campagne.recharger(reprise) : campagne.ouvrir(1, coeur)), lignes: 0, jour: null };
@@ -26,5 +36,24 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: origine.id } } }] }], entree.panneau));
     },
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
+    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
+    tourSuivant(panneau: PanneauDeLHote): CoupJoue {
+      const { geste, refus } = gesteDeResoudreLeTour(etat());
+      if (refus) throw new Error(refus);
+      return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
+    },
+    /** Joue la première rencontre du tour en attente (`affaireEnAttente`) : aux dés du monde (`rencontreAuxDesDuMonde`), jouée
+     *  sans joueur, le coup que rend le monde ; sinon ouverte dans sa partie dérivée, que `rendre` clôt sur l'issue de
+     *  son combat. `null` : aucune n'attend. MyEdO/game#7024 */
+    rencontre(panneau: PanneauDeLHote): { coup: CoupJoue } | { derivee: PartieDeLHote; recus: CoupJoue['resultats']; rendre(issue: RencontreClose['issue'], panneau: PanneauDeLHote): CoupJoue } | null {
+      const affaire = affaireEnAttente(etat());
+      if (!affaire || !('camps' in affaire)) return null;
+      if (rencontreAuxDesDuMonde(etat())) return { coup: jouerLeResultat(o, jouerLaRencontreDuMonde(o, campagne.contenu, affaire.camps, { choisir: choisirSansJoueur }).resultat, panneau) };
+      const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
+      return {
+        derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
+        rendre: (issue, alors) => jouerLeResultat(o, rendreLeRapport(o, derivee, issue).resultat, alors),
+      };
+    },
   };
 }

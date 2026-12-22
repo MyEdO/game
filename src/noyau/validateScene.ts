@@ -45,7 +45,7 @@ import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
 import { HEAL_SKILL } from '../engine/healing';
 import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { tailleEcrite } from '../engine/croissances';
 import { objetInstanciableDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import {

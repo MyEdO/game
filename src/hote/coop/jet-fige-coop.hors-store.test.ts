@@ -221,7 +221,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     get().jetLancer('incantation');
     expect(get().pendingCast!.result, 'chemin : un double réussi, Incantation Critique (LDB 46 l.26)').toMatchObject({ roll: 33, cast: true, isCritical: true });
     const gestesDuJet = (p: ReturnType<typeof presentation>) => p.projection.fenetre!.gestes.filter((g) => g.flux === 'incantation');
-    const fuites = [/"d100":33/, /"resultat":"33"/, /"DR \+4"/, /isCritical/, /lanceCritique/, new RegExp(t('jet.ferme.choixCritiqueDu'))];
+    const fuites = [/"d100":33/, /"resultat":"33"/, /"DR \+4"/, /isCritical/, /lanceCritique/, new RegExp(t('refus.jetFerme.choixCritiqueDu'))];
     const masqueChezLInvite = (moment: string) => {
       expect(contreSortAttendu(get(), get().pendingCast!).map((c) => c.id), `${moment} : le candidat doit déclarer`).toEqual([repondantDuContreSort]);
       const p = presentation(chezLInvite());
@@ -230,7 +230,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
       return p;
     };
     expect(fermetureDuReglage(get, 'incantation', 'effetCritique'), 'l’hôte qui jette le lanceur choisit son effet').toBeNull();
-    expect(Object.values(presentation(get()).projection.fenetre!.fermes), 'chemin : chez l’hôte, « Valider » attend le choix').toContain(t('jet.ferme.choixCritiqueDu'));
+    expect(Object.values(presentation(get()).projection.fenetre!.fermes), 'chemin : chez l’hôte, « Valider » attend le choix').toContain(t('refus.jetFerme.choixCritiqueDu'));
     expect(gestesDuJet(masqueChezLInvite('Critique sans choix')), 'la validation fermée ne se montre pas').toEqual([]);
 
     get().jetRegler('incantation', 'effetCritique', 'puissance');

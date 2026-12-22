@@ -144,7 +144,7 @@ import { texteDe, texteOuNomDe, jetDe, entreeDeMaladie } from '../engine/journal
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 
 /** L'entrée d'une manche de Poursuite en mer (MDG 13 l.354-370). */

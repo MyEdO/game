@@ -57,7 +57,7 @@ import { t } from '../i18n';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { MapPlace, PlaceService } from './worldMap';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDeBatir } from './developpement';

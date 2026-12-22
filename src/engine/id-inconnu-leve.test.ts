@@ -40,7 +40,7 @@ import type { Combatant } from './types';
 
 /** Un id venu d'HORS du corpus (save, `localStorage`) : le type le refuse, le registre le refuse au runtime. */
 const INCONNU = idDeFixture('regleOptionnelle', 'id-hors-registre');
-const REGLE_INCONNUE = t('houseRules.refus.inconnue', { id: INCONNU });
+const REGLE_INCONNUE = t('refus.regleOptionnelleInconnue', { id: INCONNU });
 const ETAT_INCONNU = t('etats.inconnu', { id: INCONNU });
 const porteur = (conditions: { id: string; value: number }[] = []): Combatant => ({ id: 'c', label: 'C', advantage: elanFixe(0), conditions } as unknown as Combatant);
 

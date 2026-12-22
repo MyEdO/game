@@ -13,7 +13,7 @@ import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import { activiteDuVerbe, refusDAcquitterUneFaveur } from './verdictsDInterlude';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';

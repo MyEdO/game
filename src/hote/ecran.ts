@@ -543,6 +543,17 @@ function termesDuJet(id: string, j: JetEnVue): Ligne[] {
   return lignes;
 }
 
+/** Les conséquences en vue des jets tombés de `j`, dans l'ordre de ses rangées : leur rang (après la méfiance du marchand), le
+ *  fait et sa puce sous l'espace `cle`. */
+export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number; fait: FaitVisible; puce: Puce }[] {
+  const depuis = j.marchandage?.mefiance ? 1 : 0;
+  return j.lignes.flatMap((l) => (l.etat !== 'revele' || l.porteurHorsDeVue ? [] : (l.consequences ?? []).flatMap((c) => {
+    // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
+    // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
+    return c.qui && !c.porteurHorsDeVue ? [{ fait: { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible, ton: c.ton }] : [];
+  }))).map(({ fait, ton }, i) => ({ rang: depuis + i, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
+}
+
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
@@ -567,22 +578,13 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   // Une révélation porte déjà ses faits en puces dans revelationDeLEtape.
   const pc = etat.pendingCascade;
   if ((j.flux === 'cascade' || j.flux === 'cascadeEnBande') && pc?.participants[pc.cursor]?.reveal) return elements;
-  let n = 0;
-  if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/${n++}`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
-  for (const l of j.lignes) {
-    if (l.etat !== 'revele' || l.porteurHorsDeVue) continue;
-    for (const c of l.consequences ?? []) {
-      if (!c.qui || c.porteurHorsDeVue) continue;
-      // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
-      // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
-      const fait = { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible;
-      const p = puceDuFait(etat, id, fait, n, c.ton);
-      const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
-      const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, c.qui) : null;
-      const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
-      const texte = [libellePrix, prix && t('ecran.jet.prix', prix)].filter(Boolean).join(t('ecran.separateur'));
-      elements.push({ ...ligne(`${id}/consequence/${n++}`, texte, c.ton, p.detail), ...(prix ? { prix, libellePrix } : {}) });
-    }
+  if (j.marchandage?.mefiance) elements.push(ligne(`${id}/consequence/0`, t('mefiance.marchand', { marchand: j.marchandage.mefiance }), 'echec'));
+  for (const { rang, fait, puce: p } of faitsDuJet(etat, id, j)) {
+    const prix = fait.genre === 'prix' && fait.prix && { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) };
+    const qui = j.lignes.length > 1 && !duel ? nomEnVue(etat, fait.cible) : null;
+    const libellePrix = [qui, p.libelle, p.valeur].filter(Boolean).join(t('ecran.separateur'));
+    const texte = [libellePrix, prix && t('ecran.jet.prix', prix)].filter(Boolean).join(t('ecran.separateur'));
+    elements.push({ ...ligne(`${id}/consequence/${rang}`, texte, p.ton, p.detail), ...(prix ? { prix, libellePrix } : {}) });
   }
   return elements;
 }
@@ -668,11 +670,15 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
   ];
 }
 
-/** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes avec ses jours de
- *  route, fermé avec sa raison (`trajetEnEntite`). */
+/** Le mode `m` d'un trajet en clair : son nom, ses jours de route et le prix de son passage. */
+export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
+  [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.prix ? [formatMoney(m.prix)] : [])].join(' · ');
+
+/** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes (`libelleDuMode`), pressé
+ *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`). */
 const departDuTrajet = (tr: TrajetEnVue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
-  valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), m.geste, m.refus)),
+  valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, libelleDuMode(m), m.geste, m.refus, m.donne)),
 });
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
@@ -788,7 +794,8 @@ function gesteDuServiceEnElement(g: GesteDuService): Element {
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
  *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`) et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
- *  (`departDuTrajet`). */
+ *  (`departDuTrajet`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
+ *  le sien pressé, ceux où il pratique une Compétence à part (`pratique`). */
 function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
   const l = lieuEnVue(etat);
   if (!l) return [];
@@ -812,6 +819,17 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
     })),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map(trajetEnEntite),
+    ...(l.marcheurs.length ? [ligne('lieu/marche', t('ecran.lieu.marche'))] : []),
+    ...l.marcheurs.map((m): Entite => {
+      const choix = (id: string, libelle: string, roles: typeof m.roles): Element[] => (roles.length ? [{
+        type: typeDuChoix(roles.length), id, ton: 'neutre', focus: false, refus: null, libelle,
+        valeurs: roles.map((r) => boutonDeGeste(r.id, r.competence ?? r.libelle, r.geste, r.refus, r.tenu)),
+      }] : []);
+      return { type: 'entite', id: `marche/${m.id}`, ton: 'neutre', nom: m.nom, elements: [
+        ...choix('role', m.roles.find((r) => r.tenu)?.libelle ?? '', m.roles.filter((r) => r.competence === null)),
+        ...choix('pratique', t('ecran.lieu.pratique'), m.roles.filter((r) => r.competence !== null)),
+      ] };
+    }),
     ...domaineSurPlace(etat),
   ];
 }
@@ -1509,7 +1527,7 @@ function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle
 }
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
-type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
+export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
 function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
@@ -1602,7 +1620,7 @@ const proseDeLaRangee = (l: EntreeDuJournal): string | null => {
 };
 
 /** La rangée de table qu'une entrée de Critique désigne ; aucune pour le marin qui encaisse à l'Équipage (MDG 13 l.584). */
-function rangeeDuCritique(l: EntreeDuJournal) {
+export function rangeeDuCritique(l: EntreeDuJournal) {
   switch (l.sorte) {
     case 'critique': case 'critiqueDeStructure': return l.critique.rangee;
     case 'critiqueDeNavire': return 'rangee' in l.critique ? l.critique.rangee : null;

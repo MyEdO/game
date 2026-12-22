@@ -267,7 +267,7 @@ describe('le cœur de règles de l’en-tête (#6167)', () => {
     const t = table();
     const r = t.nouvelle('dome', { graine: 7, coeur: '5e' });
     expect(r.erreur, r.texte).toBe('validation');
-    expect(r.texte.split('\n  ').join(' ')).toContain(traduire('party.editionHorsCoeur', { edition: '4e', coeur: '5e' }));
+    expect(r.texte.split('\n  ').join(' ')).toContain(traduire('refus.editionHorsCoeur', { edition: '4e', coeur: '5e' }));
     expect(t.fichier()).toBe('');
   });
 });

@@ -166,7 +166,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     const { x, preneur } = aLaTour({ butin: true, bande: false });
     try {
       const faction = entreeDe('factions', 'bande-du-sterk', x.partie.etat().catalogue)!.label;
-      expect(prendreLaChasse(x, preneur)).toBe(t('eff.poseurAbsent', { faction }));
+      expect(prendreLaChasse(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
@@ -277,20 +277,21 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
     const { x, preneur } = auStockade({ butin: true, garnison: false });
     try {
       const faction = entreeDe('factions', 'dodvakt', x.partie.etat().catalogue)!.label;
-      expect(prendreLaGarde(x, preneur)).toBe(t('eff.poseurAbsent', { faction }));
+      expect(prendreLaGarde(x, preneur)).toBe(t('refus.poseurAbsent', { faction }));
       expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
     }
   });
 
-  it('prise par la compagnie de l’IA, qui reste au Stockade et le tient sept jours : la garnison lui paie 2 CO, et la garde se ferme pour elle', () => {
-    const { x, preneur, garnison } = auStockade({ butin: true, ia: true });
+  it('prise par une compagnie de l’IA, qui reste au Stockade et le tient sept jours : la garnison lui paie 2 CO, et la garde se ferme pour elle', () => {
+    const { x, garnison } = auStockade({ butin: true, ia: true });
     try {
       partie.jouerLeTour(x);
       const s = x.partie.etat();
       const [garde] = contrats(s);
-      expect(garde, 'au premier tour, elle sert au Stockade').toMatchObject({ id: 'garde-du-stockade', porteur: { compagnie: preneur }, poseur: garnison, montantAuSolde: 2 * PA_PER_CO });
+      expect(garde, 'au premier tour, elle sert au Stockade').toMatchObject({ id: 'garde-du-stockade', porteur: { compagnie: expect.any(String) }, poseur: garnison, montantAuSolde: 2 * PA_PER_CO });
+      const { compagnie: preneur } = garde!.porteur as { compagnie: string };
       expect(garde!.tenue, 'tenue depuis la relecture de ce tour').toEqual({ minutes: 7 * MINUTES_PER_DAY, depuis: s.gameTime });
       const { journal } = partie.jouerLeTour(x);
       const apres = x.partie.etat();

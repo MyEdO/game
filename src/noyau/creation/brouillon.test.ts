@@ -325,7 +325,7 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
   });
   it('validation étape 3 : la répartition refusée nomme la Caractéristique par son libellé (LDB 05 l.341)', () => {
     const d = { ...draft(), charMode: 'repartition' as const, pointBuy: { ...draft().pointBuy, force: 2, endurance: 18 } };
-    expect(validateStep(d, 'chars', cat)).toBe(t('crea.repartitionDesPoints', { raison: t('crea.points.minimum', { car: CHAR_LABELS.force, min: BORNES_DES_POINTS_LDB.min }) }));
+    expect(validateStep(d, 'chars', cat)).toBe(t('refus.repartitionDesPoints', { raison: t('refus.pointsSousLeMinimum', { car: CHAR_LABELS.force, min: BORNES_DES_POINTS_LDB.min }) }));
   });
   it('talents aléatoires : AUCUN tiré avant le geste (ni liste ni résolution), révélés après — figés par le seed', () => {
     const d = draft(); // Reiklander : « 3 Talent aléatoire »
@@ -737,7 +737,7 @@ describe('clés des choix de Talents d’espèce : l’adresse de l’entrée', 
 });
 
 describe('5b — un joker de carrière sur une Compétence déjà tenue (LDB 05 l.535)', () => {
-  it('le bandeau nomme le refus `slot.takenByOther`, que la sélection n\'offre plus', () => {
+  it('le bandeau nomme le refus `refus.takenByOther`, que la sélection n\'offre plus', () => {
     const d = withCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), 'gladiateur');
     const joker = careerSkillEntries(d, cat).find((c) => c.ref.choix != null)!;
     expect(joker.libre('bagarre')).toBe(false);

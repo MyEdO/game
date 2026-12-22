@@ -122,7 +122,7 @@ export const TOUR_DE_BERTA = (journal: EntreeDuJournal[], qui = COMBATTANTS): Ch
 /** Le tour de l'Orc, le dernier du round. */
 export const TOUR_DE_L_ORC = (journal: EntreeDuJournal[], qui = COMBATTANTS): ChromeDuCombat => TOUR(4, 4, ['orc'], journal, { qui });
 
-/** Les raisons de fermeture des gestes d'un jet (`jet.ferme.*`, `src/i18n/messages/fr.ts`). */
+/** Les raisons de fermeture des gestes d'un jet (`refus.jetFerme.*`, `src/i18n/messages/fr.ts`). */
 const FERME = { jetReussi: 'Le jet est réussi.', dejaRelance: 'Ce Test a déjà été relancé.', sansChance: 'Plus de Point de Chance.', sansResilience: 'Plus de Point de Résilience.', jetFige: 'Le jet est figé par le Contre-sort.' };
 
 /** Les réserves d'un héros. */

@@ -2,7 +2,7 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { dessinerLesElements, type DessinsDeLHote } from './elements';
 import { cadre, esc } from './kit';
-import { fenetreDeCombat } from './tour';
+import { fenetreEnBandeau } from './tour';
 
 type Zones = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>;
 
@@ -15,7 +15,7 @@ export function decisionDuGroupe(z: Zones, d: DessinsDeLHote, disposition: strin
   const variante = dispositions.get(disposition.split('/')[0]);
   const titre = z['fenetre.titre'].map((l) => esc(l.texte)).join(' ');
   if (z['fenetre.corps'].some((e) => e.type === 'jet')) {
-    return `<div class="epreuve-du-groupe">${fenetreDeCombat(z, d)}</div>`;
+    return `<div class="epreuve-du-groupe">${fenetreEnBandeau(z, d)}</div>`;
   }
   if (!variante) return '';
   const zone = (cle: keyof Zones) => z[cle].length

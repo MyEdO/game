@@ -38,7 +38,7 @@ import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
@@ -54,7 +54,7 @@ import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
 
 function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
-  if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
+  if (!detientLAutoriteDuJeu(s)) return t('refus.jetFerme.horsSiege');
   if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
   return refusDit(refusComposition(s) ?? refusDEntretienDu(s));
 }
@@ -394,10 +394,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       let refus: string | null = null;
       const resultat = appeler('jouerLeFlowDeScene', () => {
         const s = get();
-        if (!detientLAutoriteDuJeu(s)) refus = t('coop.intentRefused');
+        if (!detientLAutoriteDuJeu(s)) refus = t('refus.jetFerme.horsSiege');
         else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
         else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
-        else if (!s.scene || s.dialogue) refus = t('jouerAction.refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
+        else if (!s.scene || s.dialogue) refus = t('refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
         else refus = refusDit(refusDOuvrirLeFlow(s, flow), catalogueDu(s)) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
@@ -422,7 +422,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       const resultat = appeler('renvoyerLesHeros', () => {
         refus = detientLAutoriteDuJeu(get())
           ? refusDit(refusDeLaTenue(premiereCompagnieTenante(get(), ids)), catalogueDu(get())) ?? renvoyerLesHeros(get, set, ids, portee)
-          : t('coop.intentRefused');
+          : t('refus.jetFerme.horsSiege');
         return refus ? 'refusee' : 'appliquee';
       });
       return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
@@ -430,7 +430,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     rendreLaRencontre: (rapport) => {
       let refus: string | null = null;
       const resultat = appeler('rendreLaRencontre', () => {
-        refus = detientLAutoriteDuJeu(get()) ? rendreLaRencontre(get, set, rapport) : t('coop.intentRefused');
+        refus = detientLAutoriteDuJeu(get()) ? rendreLaRencontre(get, set, rapport) : t('refus.jetFerme.horsSiege');
         return refus ? 'refusee' : 'appliquee';
       });
       return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
@@ -439,9 +439,9 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       let refus: string | null = null;
       const resultat = appeler('remettreLesDotations', () => {
         const s = get();
-        if (!detientLAutoriteDuJeu(s)) refus = t('coop.intentRefused');
+        if (!detientLAutoriteDuJeu(s)) refus = t('refus.jetFerme.horsSiege');
         else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
-        else refus = refusDit(refusComposition(s), catalogueDu(s)) ?? (!s.scene || s.mode !== 'exploration' ? t('coop.intentRefused') : null);
+        else refus = refusDit(refusComposition(s), catalogueDu(s)) ?? (!s.scene || s.mode !== 'exploration' ? t('refus.jetFerme.horsSiege') : null);
         if (refus) return 'refusee';
 
         const destinataires = new Map(membresDeLaCompagnieDuGroupe(s).filter((h) => !h.dead).map((h) => [h.id, h]));
@@ -449,14 +449,14 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         for (const [id, dotations] of Object.entries(remises)) {
           const heros = destinataires.get(id);
           if (!heros) {
-            refus = humanizeRefus({ motif: 'herosInconnu', id }, s.catalogue);
+            refus = humanizeRefus({ motif: 'herosAbsentDuGroupe' }, s.catalogue);
             return 'refusee';
           }
           const catalogue: DotationResolue[] = [];
           for (const { ref, ...dotation } of dotations) {
             const objet = parserSousCatalogue(objetDeCatalogueSchema, ref, s.catalogue);
             if (!objet.success || !gabaritDObjet(objet.data.id, undefined, undefined, s.catalogue)) {
-              refus = t('coop.intentRefused');
+              refus = t('refus.jetFerme.horsSiege');
               return 'refusee';
             }
             catalogue.push({ ...dotation, ref: objet.data });

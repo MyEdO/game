@@ -134,7 +134,7 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { entreeDeFait, faitDAcquis, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede, type FaitDAcquis } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
@@ -393,7 +393,7 @@ export function refusDeSupprimerSet(s: Pick<Jeu, 'battle'> & Partial<CatalogueDe
 
 export function supprimerLaPanoplie(get: Get, set: Set, heroId: string, id: string): void {
   const hero = membreParId(get(), heroId);
-  const refus: RaisonDuRefus | null = hero ? refusDeSupprimerSet(get(), hero, id) : { motif: 'loadoutNotFound' };
+  const refus: RaisonDuRefus | null = hero ? refusDeSupprimerSet(get(), hero, id) : { motif: 'horsDesPlaces' };
   if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
   mutLoadout(set, heroId, (c) => loadoutDelete(c, id));
 }
@@ -427,7 +427,7 @@ export function refusEmplacementDeMain(
 
 export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string, slot: Main, uid: string | null): void {
   const hero = membreParId(get(), heroId);
-  const refus: RaisonDuRefus | null = hero ? refusEmplacementDeMain(get(), hero, id, slot, uid) : { motif: 'loadoutNotFound' };
+  const refus: RaisonDuRefus | null = hero ? refusEmplacementDeMain(get(), hero, id, slot, uid) : { motif: 'horsDesPlaces' };
   if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
   mutLoadout(set, heroId, (c, cat) => loadoutSetSlot(c, id, slot, uid, cat));
 }
@@ -756,7 +756,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   const etat = get();
   const cat = etat.catalogue;
   const hero = membreParId(etat, heroId);
-  if (!hero) return void refuserGeste(get, set, humanizeRefus({ motif: 'herosInconnu', id: heroId }, cat));
+  if (!hero) return void refuserGeste(get, set, humanizeRefus({ motif: 'horsDesPlaces' }, cat));
   const refus = refusAchatDeComposant(hero, spellId, cat);
   if (refus) return void refuserGeste(get, set, refus);
   const sp = entreeDe('spells', spellId, cat)!;
@@ -836,18 +836,18 @@ const normaliserLeTexteDeLaDestinee = (texte: string): string => texte.trim().no
 
 /** CRB 021 l.203 ; CRB 047 l.53 */
 function refusDuHerosDeLaDestinee(heros: Combatant | undefined, cat: Catalogue): RaisonDuRefus | null {
-  return heros && !heros.dead && talentAcquisitions(heros, 'destinee-5e', undefined, cat) > 0 ? null : { motif: 'personnage' };
+  return heros && !heros.dead && talentAcquisitions(heros, 'destinee-5e', undefined, cat) > 0 ? null : { motif: 'inapteALaDestinee' };
 }
 
 function refusDeProposerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, heros: Combatant | undefined): RaisonDuRefus | null {
   return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s))
     ?? (seatOwns(s, decidingSeat(s), heroId) ? null : { motif: 'heroOfAnotherSeat' })
-    ?? (heros?.destinee ? { motif: heros.destinee.nature === 'proposee' ? 'proposee' : 'figee' } : null);
+    ?? (heros?.destinee ? { motif: heros.destinee.nature === 'proposee' ? 'predictionEnAttente' : 'destineeFixee' } : null);
 }
 
 function refusDeFixerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant | undefined): RaisonDuRefus | null {
   return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s)) ?? refusDeDecisionDeGroupe(s)
-    ?? (heros?.destinee?.nature === 'proposee' ? null : { motif: 'attente' });
+    ?? (heros?.destinee?.nature === 'proposee' ? null : { motif: 'aucunePrediction' });
 }
 
 export interface GestesDeLaDestinee {
@@ -882,7 +882,7 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
     const s = get();
     if (refuseSi(get, set, () => refusDit(refusDeProposerLaDestinee(s, heroId, placeDuHeros(s, heroId)?.heros), catalogueDu(s)))) return;
     if (!texte || texte.length > LONGUEUR_DE_LA_DESTINEE) {
-      refuserGeste(get, set, humanizeRefus({ motif: 'texte', max: LONGUEUR_DE_LA_DESTINEE }, catalogueDu(s)));
+      refuserGeste(get, set, humanizeRefus({ motif: 'predictionHorsLongueur', max: LONGUEUR_DE_LA_DESTINEE }, catalogueDu(s)));
       return;
     }
   }
@@ -1199,7 +1199,7 @@ type EntreeDuRecrute = { ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompag
  *  MyEdO/game#5251 ; MyEdO/game#5474 */
 function entreeDuRecrute(s: EtatDeLEntree, heroId: string | undefined, compagnie: IdDeCompagnie | undefined, seat: number): EntreeDuRecrute | { refus: RaisonDuRefus } {
   const cible = compagnie ?? s.compagnieDuGroupe;
-  if (!compagnieParId(s, cible)) return { refus: { motif: 'compagnieInconnue', id: cible } };
+  if (!compagnieParId(s, cible)) return { refus: { motif: 'compagnieHorsDeLaPartie' } };
   const refus = refusComposition(s) ?? refusDejaPlace(s, heroId);
   if (refus) return { refus };
   if (cible !== s.compagnieDuGroupe) return { ou: 'reserve', compagnie: cible };
@@ -1245,8 +1245,8 @@ export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compa
  *  qui a encore des emplacements à remplir (`seatSlotsRemaining`) ; `null` si elle se lance. Verdict UNIQUE
  *  du pont d'un hôte (`lancer`) et de l'écran d'équipe. */
 export function refusDeLancer(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe'>): RaisonDuRefus | null {
-  if (s.net.mode === 'invite') return { motif: 'waiting' };
-  if (s.party.length === 0) return { motif: 'empty' };
+  if (s.net.mode === 'invite') return { motif: 'lancementParLHote' };
+  if (s.party.length === 0) return { motif: 'groupeVide' };
   const invites = new Set(s.net.slots.filter((seat) => seat !== 0));
   return [...invites].some((seat) => seatSlotsRemaining(s, seat) > 0) ? { motif: 'guestPending' } : null;
 }
@@ -1418,7 +1418,7 @@ export function renvoyerLesHeros(
     const refus = refusDeRenvoyer(s, id);
     if (refus) return humanizeRefus(refus, s.catalogue);
     const place = placeDuHeros(s, id);
-    if (!place) return humanizeRefus({ motif: 'herosInconnu', id }, s.catalogue);
+    if (!place) return humanizeRefus({ motif: 'horsDesPlaces' }, s.catalogue);
     const compagnieDuPartant = compagnieDeLaPlace(s, place);
     if (compagnie !== undefined && compagnie !== compagnieDuPartant) return humanizeRefus({ motif: 'jetFerme', fermeture: 'horsSiege' }, s.catalogue);
     compagnie = compagnieDuPartant;
@@ -1487,7 +1487,7 @@ export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
 export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil, o: OptionsDeCreationDeCompagnie = {}): void {
   const avant = get();
   const profilInconnu = profil !== undefined && !Object.keys(avant.profilsDeCompagnie).includes(profil);
-  if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? { motif: 'profilInconnu', profil: { id: profil } } : null))) return;
+  if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? { motif: 'profilInconnu' } : null))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
   const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
@@ -1527,7 +1527,7 @@ export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
 export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'tientUneReserve'>, heroId: string): RaisonDuRefus | null {
   return refusComposition(s)
     ?? (s.tientUneReserve ? null : { motif: 'sansReserve' })
-    ?? (s.party.some((h) => h.id === heroId) ? null : { motif: 'herosInconnu', id: heroId })
+    ?? (s.party.some((h) => h.id === heroId) ? null : { motif: 'herosAbsentDuGroupe' })
     ?? refusDeComposerLeHeros(s, heroId, decidingSeat(s));
 }
 
@@ -1572,11 +1572,11 @@ export function refusDeChangerDeCompagnie(
   const enReserve = place?.ou === 'reserve' ? place : null;
   const cible = compagnieParId(s, compagnie);
   return refusComposition(s)
-    ?? (cible ? null : { motif: 'compagnieInconnue', id: compagnie })
+    ?? (cible ? null : { motif: 'compagnieHorsDeLaPartie' })
     ?? (compagnie === s.compagnieDuGroupe && !s.tientUneReserve ? { motif: 'sansReserve' } : null)
     ?? (enReserve ? null : { motif: 'horsDUneReserve' })
     ?? (enReserve?.compagnie === compagnie ? { motif: 'dejaDeLaCompagnie' } : null)
-    ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? { motif: 'lie' } : null)
+    ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? { motif: 'lienDePatronage' } : null)
     ?? (enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
     ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null);
 }
