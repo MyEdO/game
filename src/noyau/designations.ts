@@ -16,7 +16,10 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
-import { itemLabel } from '../engine/items';
+import { ficheDObjetPorte, itemLabel } from '../engine/items';
+import { preparationsDe } from '../engine/consumables';
+import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../engine/croissances';
@@ -142,6 +145,8 @@ export type IdDOffreDeCargaison = string;
 export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
+/** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
+export type IdDePreparation = PreparationId;
 /** Un set d'armes d'un combattant (`WeaponLoadout.id`). */
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
@@ -368,6 +373,11 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
+  IdDePreparation: {
+    mot: 'id de préparation',
+    lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => preparationsDe(ficheDObjetPorte(i, objetDe)))); },
+    nom: (_s) => (id) => libelleDeValeur(preparationSchema, id),
+  },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {

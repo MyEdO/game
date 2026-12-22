@@ -43,8 +43,11 @@ import { ETABLISSEMENTS_DU_HAMEAU, SORTES_DU_HAMEAU, type IdEtablissement } from
  *  a pas. */
 export type Geste = (s: Jeu) => GesteFermable | null | undefined;
 /** Le geste `quoi` de l'objet `uid` du porteur `porteurId`, lu de la vue du noyau (`gestesDeLObjet`) au moment de le
- *  jouer. */
-export const gesteDeLObjet = (porteurId: string, uid: string, quoi: 'porter' | 'utiliser'): Geste => (s) => gestesDeLObjet(s, porteurId, uid)?.[quoi];
+ *  jouer ; d'un objet à plusieurs préparations, celle par défaut. */
+export const gesteDeLObjet = (porteurId: string, uid: string, quoi: 'porter' | 'utiliser'): Geste => (s) => {
+  const geste = gestesDeLObjet(s, porteurId, uid)?.[quoi];
+  return geste && 'choix' in geste ? { geste: geste.choix[0].geste, refus: geste.refus ?? geste.choix[0].refus ?? null } : geste;
+};
 /** Le geste qui met l'objet `uid` dans la main `main` du set `setId` du porteur `porteurId`, lu de la vue du noyau
  *  (`gestesDeLObjet`) au moment de le jouer. */
 export const gesteDeLaMain = (porteurId: string, setId: string, main: Main, uid: string): Geste => (s) => gestesDeLObjet(s, porteurId, uid, setId)?.mains?.[main];

@@ -391,6 +391,8 @@ export type RaisonDuRefus =
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
   /** ZI 13 l.548-550 */
   | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
+  /** MSRC 04 l.81, l.85, l.89 */
+  | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }

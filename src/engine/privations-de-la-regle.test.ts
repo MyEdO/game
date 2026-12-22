@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
+import { d10, makeRNG } from './dice';
 import { applyExposureFailure, perilDExposition } from './exposure';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { faitsDe } from './faits';
@@ -46,11 +46,11 @@ const rng = () => makeRNG(1);
  *  du Test suivant de soif. */
 function privations(cat: Cat) {
   const gele = heros();
-  applyExposureFailure(gele, 1, rng(), 'froid', 0, cat);
+  applyExposureFailure(gele, 1, d10(rng()), 'froid', 0, cat);
   const affame = heros();
   const faim = faitsDe(applyFaimTest(affame, false, 3, rng(), cat).log).find((f) => f.genre === 'privation');
   const transi = blesseDeTest(1, { kind: 'heros' });
-  applyExposureFailure(transi, 3, rng(), 'froid', 0, cat);
+  applyExposureFailure(transi, 3, d10(rng()), 'froid', 0, cat);
   const assoiffe = blesseDeTest(1, { kind: 'heros', thirst: { days: 1, tests: 1, failures: 1 } });
   applySoifTest(assoiffe, false, 3, rng(), cat);
   return {

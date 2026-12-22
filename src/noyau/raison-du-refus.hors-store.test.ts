@@ -176,6 +176,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   aucuneEspece: [{ carriere: { id: 'chasseur' } }],
   noFocusSkill: [{ qui: HILDA, sort: { id: 'drain' } }, { qui: HILDA, sort: { id: 'boule-de-feu' } }],
   offreAbsente: [{ action: { id: 'pied-a-terre' } }],
+  preparationSansCompetence: [{ objet: DAGUE, competence: { id: 'metier', spec: 'herboriste' } }],
   pasAvecLeGroupe: [{}, { geste: 'embarquer' }],
   pointsManquants: [{ car: 'force-mentale' }],
   pointsSousLeMinimum: [{ car: 'force-mentale', min: 4 }],

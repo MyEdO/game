@@ -703,10 +703,10 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalog
   ];
 }
 
-/** Un geste à choix sur un objet : une liste dont chaque choix joue son geste, refusé avec elle. */
+/** Un geste à choix sur un objet : une liste dont chaque choix joue son geste, refusé avec elle ou pour sa raison propre. */
 const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>, cat: Catalogue): Choix => {
   const refus = refusDit(g.refus, cat);
-  return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus)) };
+  return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus ?? refusDit(c.refus ?? null, cat))) };
 };
 
 type FormeDuBien = NonNullable<ReturnType<typeof dossierDuBien>>['nature'];
@@ -861,7 +861,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   const g = p && gestesDeLObjet(etat, f.id, p.uid);
   if (!p || !g) return [];
   const cat = catalogueDu(etat);
-  const simple = (id: 'porter' | 'utiliser' | 'sortir' | 'poser' | 'evaluer' | 'detecter', libelle = t(`ecran.objet.${id}`)): Bouton | null => {
+  const simple = (id: 'porter' | 'sortir' | 'poser' | 'evaluer' | 'detecter', libelle = t(`ecran.objet.${id}`)): Bouton | null => {
     const x = g[id];
     return x && boutonDeGeste(id, libelle, x.geste, refusDit(x.refus, cat));
   };
@@ -872,7 +872,9 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ...boutonDuRenvoi(p),
     simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, refusDit(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
-    simple('utiliser'),
+    g.utiliser && ('choix' in g.utiliser
+      ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)
+      : boutonDeGeste('utiliser', t('ecran.objet.utiliser'), g.utiliser.geste, refusDit(g.utiliser.refus, cat))),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
     simple('sortir'),

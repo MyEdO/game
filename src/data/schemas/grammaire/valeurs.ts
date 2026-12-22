@@ -1644,6 +1644,19 @@ export const periodeDeDoseSchema = enumNomme({
   blessureCritique: 'Une par Blessure Critique',
 });
 
+/** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */
+export const genreDExpositionSchema = enumNomme({ chaleur: 'Chaleur', froid: 'Froid' });
+
+/** MSRC 04 l.79-93 ; ZI 13 l.451, l.721-728 */
+export const preparationSchema = enumNomme({
+  cru: 'Cru',
+  infusion: 'Infusion',
+  cataplasme: 'Cataplasme',
+  potion: 'Potion',
+  onguent: 'Onguent',
+});
+export type PreparationId = z.infer<typeof preparationSchema>;
+
 /** `FormuleSansTirage` (`src/engine/ops.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone
  *  d'un Sort, bonus de DR, modificateur de Test affiché) : la grammaire de `formulaSchema` sans ses
  *  termes de jet, refusés nominativement. */
