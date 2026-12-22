@@ -134,6 +134,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -220,6 +221,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
         "blessureRetenueParPion": null
@@ -296,6 +298,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -455,6 +458,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -755,6 +759,7 @@
         "heuresParDefaut": null,
         "aLaSortie": [],
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -861,6 +866,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -1135,6 +1141,7 @@
           }
         ],
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -1300,6 +1307,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": [
           "feu"
         ],
@@ -1381,6 +1389,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -1479,6 +1488,7 @@
         "passive": [],
         "aLaSortie": [],
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "condition": true,
         "effects": [
           {
@@ -1557,6 +1567,7 @@
           }
         ],
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "condition": null,
         "effects": [
           {
@@ -1715,6 +1726,7 @@
         "heuresParDefaut": 3,
         "aLaSortie": [],
         "revientSiSaCauseTient": true,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -2010,6 +2022,7 @@
           }
         ],
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -2169,6 +2182,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -2683,6 +2697,7 @@
         "heuresParDefaut": null,
         "aLaSortie": null,
         "revientSiSaCauseTient": null,
+        "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
       }
@@ -2736,6 +2751,9 @@
     "maison": "La demi-heure du Test de Calme se compte en 30 Rounds depuis la pose : un Round avance l’horloge du jeu d’une minute (`TIME_COST.combatRound`), en combat comme hors combat.",
     "nonCumulable": true,
     "persistsAfterCombat": true,
+    "retireAvec": [
+      "brise"
+    ],
     "passive": [
       {
         "op": "testMod",

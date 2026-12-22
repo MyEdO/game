@@ -1382,7 +1382,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'removeCondition': {
       const id = o.id?.id ?? c.conditions[0]?.id;
       if (!id) return { op: 'removeCondition' };
-      return pionsRetirables(c, id, false, cat) > 0 ? null : { op: 'removeCondition', etat: id };
+      const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && pionsRetirables(c, x.id, false, cat) > 0);
+      return retirable ? null : { op: 'removeCondition', etat: id };
     }
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };

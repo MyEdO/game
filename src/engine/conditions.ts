@@ -767,16 +767,27 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
 
 /** Le retrait de `n` pions de l'État `id` de `c`, ou de tous (`'tous'`), à la `portee` du retrait : son fait, à la
  *  `source` qui le cause, puis les suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. Le premier
- *  retrait d'un État au retrait différé (`retraitDiffere`) n'ôte rien et consomme le différé. CRB 115 l.62 ; CRB 042 l.33 */
+ *  retrait d'un État au retrait différé (`retraitDiffere`) n'ôte rien et consomme le différé. Les États de `c` déclarés
+ *  retirés avec `id` (`EtatData.retireAvec`) partent tout entiers au même geste, que `c` porte `id` ou non.
+ *  CRB 115 l.62 ; CRB 042 l.33 ; EER p.151 */
 export function retirerLEtat(
   c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs',
 ): Applique {
-  const differe = inscriptible(c).conditions.find((x) => x.id === id && x.retraitDiffere);
-  if (differe) { delete differe.retraitDiffere; return []; }
+  const avec = c.conditions.filter((x) => entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)).map((x) => x.id);
+  const vises = [id, ...avec].filter((vise) => {
+    const differe = inscriptible(c).conditions.find((x) => x.id === vise && x.retraitDiffere);
+    delete differe?.retraitDiffere;
+    return !differe;
+  });
   const suites: Applique = [];
-  const faits = faitsDesPoses(c, [id], () => retireEtat(c, id, n === 'tous' ? pionsPortes(c, id) : n, portee, suites, cat));
-  const tous = n === 'tous' && !porteEtat(c, id);
-  return [...faits.map((f) => entreeDeFait(c, tous ? { ...f, tous } : f, source)), ...suites];
+  const ote = (vise: string): number | 'tous' => (vise === id ? n : 'tous');
+  const faits = faitsDesPoses(c, vises, () => {
+    for (const vise of vises) {
+      const pions = ote(vise);
+      retireEtat(c, vise, pions === 'tous' ? pionsPortes(c, vise) : pions, portee, suites, cat);
+    }
+  });
+  return [...faits.map((f) => entreeDeFait(c, ote(f.id) === 'tous' && !porteEtat(c, f.id) ? { ...f, tous: true } : f, source)), ...suites];
 }
 
 /** Les États de `c` reconstruits d'une image `etats` qui les a déjà dits : ni geste, ni fait, ni réaction. Réciproque

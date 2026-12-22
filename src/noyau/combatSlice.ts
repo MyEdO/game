@@ -1658,7 +1658,7 @@ export function createCombatSlice(get: Get, set: Set) {
           etapes: [allie, ...proches].flatMap((c): Flow[] => {
             const value = 1 - retiresAvant;
             const lien = retiresAvant ? { kind: 'si' as const, condition: { kind: 'slThreshold' as const, op: '>=' as const, value: retiresAvant + 1 }, alors: lierAuChef(c, active) } : lierAuChef(c, active);
-            retiresAvant += stacks(c, etat, cat);
+            retiresAvant += Math.max(1, stacks(c, etat, cat)); // EER p.151
             return [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: c.id, ops: [{ op: 'removeCondition', id: { id: etat }, value, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] } }, lien];
           }),
         };

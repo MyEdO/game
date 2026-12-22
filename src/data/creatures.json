@@ -100245,6 +100245,10 @@
         "id": "furtif"
       },
       {
+        "id": "immunite",
+        "arg": "froid"
+      },
+      {
         "id": "immunite-psychologique"
       },
       {
