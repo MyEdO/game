@@ -5,7 +5,7 @@
 ## au joueur téléchargé, la pile des couches résolue par `wfrpPont.resoudreLaPile` (`hotes/godot/pont/pileEnFond.ts`),
 ## chaque requête au serveur du jeu par `wfrpPont.telecharger` (`hotes/godot/pont/telechargement.ts`), son corps remis
 ## entier, car HTTPRequest n'y lit qu'un bloc du flux par image (`platform/web/js/libs/library_godot_fetch.js`,
-## `godot_js_fetch_read_chunk`, Godot 4.7-stable ; #4402).
+## `godot_js_fetch_read_chunk`, Godot 4.8-stable ; #4402).
 class_name TransportDeLaPage
 extends PontDuNoyau.Transport
 
