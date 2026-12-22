@@ -190,7 +190,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
     e.etat.fixerLeGroupe([...e.etat.party, alchimiste4eAvecMetiers(10, createHero).c]);
     const h = e.heros(e.etat.party[e.etat.party.length - 1].id)!;
     const html = rendre(progressionDuHeros(e, h));
-    expect(progression(h.c).competencesDeCompletionValidees).toBe(6);
+    expect(progression(h.c).conditions).toContainEqual(expect.objectContaining({ genre: 'competences', n: 6, sur: 8 }));
     expect(html).toContain('8 Compétences à +10</span><span class="cpt chiffres">6 / 8</span>');
     expect(html.match(/<button[^>]*data-a="niveau"[^>]*>/)![0]).toContain(' disabled');
   });
@@ -198,7 +198,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
   it('5e : les cases cochées au niveau sur leur seuil, les points de chaque valeur, un pas de +5 (CRB 048 l.45)', () => {
     const { e, h } = recrue5e(5000);
     const html = rendre(progressionDuHeros(e, h));
-    expect(html).toContain(`<span>Cases de carrière cochées à ce niveau</span><span class="cpt chiffres">${casesDuNiveau(h.c, h.c.career!, 1)} / 10</span>`);
+    expect(html).toContain(`<span>Cases de carrière cochées</span><span class="cpt chiffres">${casesDuNiveau(h.c, h.c.career!, 1)} / 10</span>`);
     expect(html).toContain(`<span class="points chiffres">+${h.c.charAdvances?.['capacite-de-combat'] ?? 0}</span>`);
     const pas = J.pasDe(h, { genre: 'carac', id: 'capacite-de-combat' })!;
     expect(pas).toMatchObject({ fois: 1, points: 5 });

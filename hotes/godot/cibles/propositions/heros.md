@@ -22,7 +22,7 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `fiche-competences`, `fiche-sept-onglets`, validés avec la disposition du 2026-12-14 ; proposés le 2026-12-16 (#7066, section
   `fiche-augmentations`) : `fiche-competences-augmentations`, `fiche-competences-augmentations-5e`,
   `fiche-competence-ouverte`, `fiche-caracteristique-ouverte`, `fiche-talent-ouvert`, `fiche-sort-ouvert`,
-  `fiche-armure-vide-ouverte`, `fiche-carriere-ouverte`, `fiche-etat-ouvert` ;
+  `fiche-armure-vide-ouverte`, `fiche-carriere-ouverte`, `fiche-etat-ouvert` ; `fiche-niveau-ouvert` (#7160) ;
 - `depense-d-experience` : `progression-depense-d-experience`, `progression-depense-d-experience-creneaux`,
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
@@ -241,7 +241,9 @@ ouvert à droite, sans que la page bouge. Elle change la disposition validée le
 - Une seule forme de chose ouverte, celle de l'objet : le cartouche, les faits, le texte du livre qui défile et sa
   source, les listes à choisir, les gestes, « Ouvrir au Codex » le dernier. États `fiche-competence-ouverte`,
   `fiche-talent-ouvert`, `fiche-sort-ouvert`, `fiche-caracteristique-ouverte`, `fiche-etat-ouvert`,
-  `fiche-carriere-ouverte` (le niveau suivant et le changement de carrière se jouent là), `fiche-armure-vide-ouverte`
+  `fiche-carriere-ouverte` (ce que le niveau demande encore, ses niveaux, puis le texte du livre et les autres carrières ;
+  le niveau suivant se prend là), `fiche-niveau-ouvert` (tout niveau pressé dit ce qu'il donne avant d'y passer, le geste
+  « Devenir » à son coût ou refusé), `fiche-armure-vide-ouverte`
   (une couche vide ouvre la localisation et ce qu'elle peut porter). Trait, Atout d'arme et espèce prennent la même
   forme, sans état à eux.
 - Les Augmentations (feuille de personnage, LDB ; `CRB 007`) : une case du profil augmentée dit sous sa valeur
