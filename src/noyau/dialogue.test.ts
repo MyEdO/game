@@ -24,7 +24,6 @@ import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue, livreD
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { CharKey, Combatant } from '../engine/types';
-import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -86,7 +85,7 @@ describe('reponsesDuNoeud — l’OFFRE, verdict partagé par le clic et par la 
   it('bourse trop courte : la réponse payante est VISIBLE mais FERMÉE, avec sa raison', () => {
     const dlg = noeud([{ id: 'payer', label: 'Payer', prix: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
     const pauvre = reponsesDuNoeud(etat(dlg))[0];
-    expect(pauvre.refus).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: pauvre.prix! }));
+    expect(pauvre.refus).toEqual({ motif: 'bourseInsuffisante', cout: pauvre.prix! });
     const riche = reponsesDuNoeud(etat(dlg, { party: [hero(240)] }))[0];
     expect(riche.refus).toBeUndefined();
   });
@@ -184,7 +183,7 @@ describe('conversationEnVue — la conversation en données (#4574)', () => {
       replique: '…',
       reponses: [
         { id: 'sonder', rang: 1, label: 'Le sonder', test: { skill: { id: 'intuition' }, difficulty: 'difficile' }, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'sonder'] } },
-        { id: 'payer', rang: 2, label: 'Payer', prix: { gold: 0, silver: 5, brass: 0 }, refus: humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ silver: 5 }) }), geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] } },
+        { id: 'payer', rang: 2, label: 'Payer', prix: { gold: 0, silver: 5, brass: 0 }, refus: { motif: 'bourseInsuffisante', cout: toMoney({ silver: 5 }) }, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] } },
       ],
     });
   });

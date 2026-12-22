@@ -15,8 +15,9 @@
  * En-tête structuré `GARDE` (#1475) : la garde se déclare elle-même, et un test tient cette
  * déclaration — angles morts compris.
  */
-import { describe, it, expect, vi } from 'vitest';
-import { API } from 'typescript/unstable/sync';
+import { describe, it, expect } from 'vitest';
+import { API } from 'typescript/sync';
+import { espionner } from '../../scripts/guards/lib/apiTypeScript.testkit.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -175,8 +176,8 @@ describe('liaison lexicale des extensions de grammaire', () => {
   });
 
   it('plusieurs scans empruntent une même session ouverte et conservent les ombres', () => {
-    const close = vi.spyOn(API.prototype, 'close');
-    const snapshot = vi.spyOn(API.prototype, 'updateSnapshot');
+    const close = espionner(API.prototype, 'close');
+    const snapshot = espionner(API.prototype, 'createSnapshot');
     try {
       const fichiers = ['premiere', 'seconde'].map(nom => ({
         rel: `src/data/schemas/defs/${nom}.ts`,
@@ -184,16 +185,16 @@ describe('liaison lexicale des extensions de grammaire', () => {
       }));
       const vues: string[] = [];
       for (const { fichier, sourceFile, checker } of analyserCorpus(fichiers)) {
-        expect(close).toHaveBeenCalledTimes(0);
+        expect(close.mock.callCount()).toBe(0);
         expect(scan(fichier.rel, fichier.text, regles, sourceFile!, checker)).toEqual([
           { ligne: 2, symbole: 'vrai', champ: '', motif: 'extend', detail: 'porte.extend(…)' },
         ]);
         vues.push(fichier.rel);
       }
       expect(vues).toEqual(fichiers.map(f => f.rel));
-      expect(snapshot).toHaveBeenCalledTimes(1);
-      expect(close).toHaveBeenCalledTimes(1);
-    } finally { snapshot.mockRestore(); close.mockRestore(); }
+      expect(snapshot.mock.callCount()).toBe(1);
+      expect(close.mock.callCount()).toBe(1);
+    } finally { snapshot.mock.restore(); close.mock.restore(); }
   });
 
   it('les schémas locaux du module de grammaire gardent leur règle syntaxique', () => {

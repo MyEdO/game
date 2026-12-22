@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { API, Checker, Snapshot, SymbolFlags } from 'typescript/unstable/sync';
+import { API, Checker, Snapshot, SymbolFlags } from 'typescript/sync';
 import { typescript } from './dialecte.mjs';
 import { estPidVivantDepuis } from './pid.mjs';
 import { IDENTITE_MESUREE } from '../../test/identiteMesuree.mjs';
 import { virtualProgram, syntaxProgram, repoProgram, VIRTUAL_ROOT, libererSessions } from './tsProgram.mjs';
+import { espionner } from './apiTypeScript.testkit.mjs';
 
 test('libererSessions : premier échec, fermeture suivante et dédoublage', () => {
   const erreur = new Error('première fermeture');
@@ -46,14 +47,11 @@ test('libererSessions : erreur d’analyse et erreurs de fermeture observables e
 test('dispose : erreurs du snapshot et du cache conservées, fermeture native unique', () => {
   const erreurSnapshot = new Error('snapshot dispose');
   const erreurCache = new Error('cache dispose');
-  const update = API.prototype.updateSnapshot;
-  const close = API.prototype.close;
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this); });
-  const snapshots = [];
-  const snapshotMock = mock.method(API.prototype, 'updateSnapshot', function (...args) {
-    const snapshot = update.apply(this, args);
-    const dispose = snapshot.dispose.bind(snapshot);
-    snapshots.push(mock.method(snapshot, 'dispose', () => { dispose(); throw erreurSnapshot; }));
+  const spy = espionner(API.prototype, 'close');
+  const snapshotMock = espionner(API.prototype, 'createSnapshot', (natif, ...args) => {
+    const snapshot = natif(...args);
+    const dispose = snapshot.dispose;
+    Object.defineProperty(snapshot, 'dispose', { value: () => { dispose(); throw erreurSnapshot; } });
     return snapshot;
   });
   const session = virtualProgram({ 'a.ts': 'const a=1;' });
@@ -67,7 +65,7 @@ test('dispose : erreurs du snapshot et du cache conservées, fermeture native un
     assert.equal(spy.mock.callCount(), 1);
     session.dispose();
     assert.equal(spy.mock.callCount(), 1);
-  } finally { cache.mock.restore(); snapshotMock.mock.restore(); for (const s of snapshots) s.mock.restore(); spy.mock.restore(); }
+  } finally { cache.mock.restore(); snapshotMock.mock.restore(); spy.mock.restore(); }
 });
 
 const chemin = rel => path.resolve(VIRTUAL_ROOT, rel).replaceAll('\\', '/');
@@ -87,15 +85,16 @@ test('syntaxProgram : configuration propre, corpus fermé et une seule ouverture
     [chemin('invalide.json')]: '\uFEFF{"x":}',
     [chemin('import.ts')]: 'import "./absent.ts";',
   };
-  const update = API.prototype.updateSnapshot;
-  const ouvertures = mock.method(API.prototype, 'updateSnapshot', function (...args) { return update.apply(this, args); });
-  const choisir = Snapshot.prototype.getProject;
-  const selections = mock.method(Snapshot.prototype, 'getProject', function (...args) { return choisir.apply(this, args); });
+  const ouvertures = espionner(API.prototype, 'createSnapshot');
+  const choisir = Snapshot.prototype.getConfiguredProject;
+  const selections = mock.method(Snapshot.prototype, 'getConfiguredProject', function (...args) { return choisir.apply(this, args); });
   let session;
   try {
     session = syntaxProgram(sources);
     assert.equal(ouvertures.mock.callCount(), 1);
-    assert.deepEqual(ouvertures.mock.calls[0].arguments, [{ openProjects: [`${rootSyntaxe}/tsconfig.json`], openFiles: [racine] }]);
+    const [{ fileSystem, ...plan }, ...reste] = ouvertures.mock.calls[0].arguments;
+    assert.deepEqual(Object.keys(sources).filter(nom => !Object.hasOwn(fileSystem.files, nom)), []);
+    assert.deepEqual([plan, ...reste], [{ openProjects: [`${rootSyntaxe}/tsconfig.json`], openFiles: [racine] }]);
     assert.equal(selections.mock.callCount(), 1);
     assert.deepEqual(selections.mock.calls[0].arguments, [`${rootSyntaxe}/tsconfig.json`]);
     assert.equal(session.program, selections.mock.calls[0].result.program);
@@ -117,7 +116,7 @@ test('syntaxProgram : configuration propre, corpus fermé et une seule ouverture
 test('#2537 — syntaxProgram : le corpus s’analyse TOUJOURS dans la configuration d’analyse, jamais dans le projet par défaut de la racine', () => {
   const rootSyntaxe = chemin('__analyse_syntaxique__').replace(/^([A-Za-z]):/, (_, drive) => `${drive.toLowerCase()}:`);
   const horsConfiguration = { program: undefined, checker: undefined };
-  const selections = mock.method(Snapshot.prototype, 'getDefaultProjectForFile', () => horsConfiguration);
+  const selections = espionner(Snapshot.prototype, 'getDefaultProjectForFile', () => horsConfiguration);
   let session;
   try {
     session = syntaxProgram({ 'a.js': 'function require(m) { return {} }\n', 'b.js': "require('fs')\n" });
@@ -143,8 +142,8 @@ for (const nom of ['simple".ts', "simple'.ts", 'esperluette&<angle>.ts']) {
 
 for (const nom of ['__analyse_syntaxique__/tsconfig.json', '__analyse_syntaxique__/racine.TS', '__analyse_syntaxique__/racine.ts', '__ANALYSE_SYNTAXIQUE__/TSCONFIG.JSON', 'deux"\'.ts', 'ligne\r.ts', 'ligne\n.ts', 'ligne\u2028.ts', 'ligne\u2029.ts']) {
   test(`syntaxProgram : chemin refusé avant ouverture native : ${JSON.stringify(nom)}`, () => {
-    const update = mock.method(API.prototype, 'updateSnapshot', () => { throw new Error('API ouverte'); });
-    const close = mock.method(API.prototype, 'close', () => { throw new Error('API fermée'); });
+    const update = espionner(API.prototype, 'createSnapshot', () => { throw new Error('API ouverte'); });
+    const close = espionner(API.prototype, 'close', () => { throw new Error('API fermée'); });
     try {
       assert.throws(() => syntaxProgram({ [nom]: '' }), erreur =>
         erreur.message.includes(chemin(nom)) && /Fichier réservé|Chemin non représentable/.test(erreur.message));
@@ -195,9 +194,8 @@ test('VFS : bibliothèques natives, déclarations exactes, homonymes et isolemen
 });
 
 test('fermeture : échec du snapshot et échec du nettoyage libèrent API une seule fois', () => {
-  const close = API.prototype.close;
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this); });
-  const snapshot = mock.method(API.prototype, 'updateSnapshot', () => { throw new Error('snapshot'); });
+  const spy = espionner(API.prototype, 'close');
+  const snapshot = espionner(API.prototype, 'createSnapshot', () => { throw new Error('snapshot'); });
   try {
     assert.throws(() => virtualProgram({ 'a.ts': 'const a = 1;' }), /snapshot/);
     assert.equal(spy.mock.callCount(), 1);
@@ -215,8 +213,7 @@ test('fermeture : échec du snapshot et échec du nettoyage libèrent API une se
 
 test('repoProgram : config héritée, racines choisies, recouvrement et erreur partielle', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'ts7-program-'));
-  const close = API.prototype.close;
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this); });
+  const spy = espionner(API.prototype, 'close');
   try {
     writeFileSync(path.join(root, 'base.json'), JSON.stringify({ compilerOptions: { strict: true, noLib: true, types: [] } }));
     writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ extends: './base.json', files: ['a.ts', 'b.ts'] }));
@@ -377,8 +374,7 @@ test('virtualProgram refuse encore les racines JavaScript sans activation explic
 });
 
 test('checker de session : une question pure posée deux fois n’atteint le natif qu’une fois', () => {
-  const natif = Checker.prototype.getTypeAtLocation;
-  const appels = mock.method(Checker.prototype, 'getTypeAtLocation', function (...args) { return natif.apply(this, args); });
+  const appels = espionner(Checker.prototype, 'getTypeAtLocation');
   const session = virtualProgram({ 'a.ts': 'export const objet = { a: 1 };' });
   try {
     const [objet] = identifiers(session.program.getSourceFile(chemin('a.ts')), 'objet');
@@ -400,11 +396,12 @@ test('checker de session : la réponse mémorisée est clée par TOUS les argume
 
 const CYCLES_DE_FERMETURE = 8;
 const SONDE_DE_FERMETURE = `
-import { API } from 'typescript/unstable/sync';
+import { API } from 'typescript/sync';
 import { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { closeSync, writeSync } from 'node:fs';
 import { setTimeout as delai } from 'node:timers/promises';
+import { espionner } from ${JSON.stringify(new URL('apiTypeScript.testkit.mjs', import.meta.url).href)};
 import { virtualProgram } from ${JSON.stringify(new URL('tsProgram.mjs', import.meta.url).href)};
 const [mode, cycles] = [process.argv[1], Number(process.argv[2])];
 const tuer = ChildProcess.prototype.kill;
@@ -413,12 +410,11 @@ ChildProcess.prototype.kill = function (signal) {
   signaux.push({ pid: this.pid, signal: signal ?? 'SIGTERM' });
   return tuer.call(this, signal);
 };
-const ouvrir = API.prototype.updateSnapshot;
 const canaux = [];
-API.prototype.updateSnapshot = function (...args) {
+espionner(API.prototype, 'createSnapshot', function (natif, ...args) {
   canaux.push(this.client.channel);
-  return ouvrir.apply(this, args);
-};
+  return natif(...args);
+});
 if (mode === 'jamais') {
   const naissances = [];
   for (let i = 0; i < cycles; i++) {

@@ -19,8 +19,8 @@
 import { analyserCorpus, avecAnalyse } from '../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
-import * as ts from 'typescript/unstable/ast';
-import type { Checker } from 'typescript/unstable/sync';
+import * as ts from 'typescript/ast';
+import type { Checker } from 'typescript/sync';
 import { contexteImports, liaisonImportee, type ContexteImports } from '../scripts/guards/lib/canonUnique.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';

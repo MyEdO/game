@@ -455,7 +455,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     // PASSER une cible invalide, sinon le commit ne prononce jamais son refus.
     expect(combatantClickActs(banc.getState, e2), 'la porte de clic ferme la cible : le refus ne se dirait jamais').toBe(true);
     cliqueSaCase(e2);
-    expect(banc.getState().refus?.texte).toBe(t('cs.refusSansSortDissipable'));
+    expect(banc.getState().refus?.raison).toBe(t('cs.refusSansSortDissipable'));
     expect(banc.getState().dispelCarrierId).toBeNull();
     expect(banc.getState().pendingAttack, 'jamais une attaque en mode Dissiper').toBeNull();
   });
@@ -468,7 +468,7 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     const avAvantage = hero.advantage;
     cliqueSaCase(e2);
     const apres = banc.getState().battle! as unknown as Record<string, unknown>;
-    expect(banc.getState().refus?.texte, 'témoin : le refus a bien été prononcé').toBeTruthy();
+    expect(banc.getState().refus?.raison, 'témoin : le refus a bien été prononcé').toBeTruthy();
     expect([apres.acted, apres.movementUsed, apres.action]).toEqual([avant.acted, avant.movementUsed, avant.action]);
     expect(hero.advantage).toBe(avAvantage);
     expect(banc.getState().pendingCascade, 'aucune fenêtre de jet n’a été ouverte').toBeNull();

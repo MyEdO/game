@@ -106,7 +106,7 @@ import {
   type TraitPose,
   BOURSE_TRAPPING_ID,
   type Money,
-  type ObjetDAuteur,
+  type ObjetDAuteur, refusDit,
 } from '../../src/noyau';
 
 export {
@@ -227,7 +227,7 @@ function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
   const o = ouvrirAuGroupe({ graine: depart.seed, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => {});
   try {
     const leve = o.partie.leverLeBrouillon(depart, jusqua);
-    if ('refus' in leve) throw new Error(leve.refus);
+    if ('refus' in leve) throw new Error(refusDit(leve.refus, o.partie.etat().catalogue));
     return leve;
   } finally {
     o.partie.fermer();
@@ -239,28 +239,21 @@ function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
 export const brouillonDuPJ = (espece: string, carriere: string, graine: number): CreatorDraft =>
   leve(withCareer(withSpecies(newDraft(graine), espece), carriere), 'presentation');
 
-/** Le brouillon `d` après le tirage qu'offre sa page des carrières (`rubriquesDeLaPage`). */
-function apresLeTirage(d: CreatorDraft, page: 'career'): CreatorDraft {
-  const r = rubriquesDeLaPage(d, page, {}, catalogue()).find((x) => x.genre === 'geste' && x.id === 'tirage');
-  return r?.genre === 'geste' ? apresLeGeste(d, r.geste, catalogue()) : d;
-}
-
 /** Les Niveaux que tire « PNJ au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
  *  MyEdO/game#5817. */
 const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
 export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
 /** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
- *  carrière comme à la création d'un héros (l'espèce levée par la porte, `leve`, puis le geste de tirage de la page
- *  `career`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`),
+ *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`),
  *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
  *  MyEdO/game#6622 */
 export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F'; divinite?: string } {
   const rng = makeRNG(graine);
   const neuf = newDraft(graine);
-  const d = figes.espece ? withSpecies(neuf, figes.espece) : leve(neuf, 'species');
+  const d = leve(figes.espece ? withSpecies(neuf, figes.espece) : neuf, 'career');
   const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
-  const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : apresLeTirage(d, 'career').careerId);
+  const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : d.careerId);
   const tire = { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
   const dieux = divinitesDeLaCarriere(carriere, catalogue());
   const divinite = figes.divinite && dieux.includes(figes.divinite) ? figes.divinite : dieux.length ? dieux[rng.int(0, dieux.length - 1)] : undefined;
@@ -425,7 +418,7 @@ export function lireLeBrouillon(ent: SceneEntity, brut: unknown): { brouillon: C
 }
 
 /** Ce qui reste à répartir des Compétences d'espèce du brouillon suivi `suivi`, `null` s'il est soldé. MyEdO/game#5815 */
-export const resteARepartir = (suivi: BrouillonSuivi): string | null => refusDeLaPage(suivi.brouillon, 'skills.race', catalogue());
+export const resteARepartir = (suivi: BrouillonSuivi): string | null => refusDit(refusDeLaPage(suivi.brouillon, 'skills.race', catalogue()), catalogue());
 
 /** `ent` créé façon PJ, de brouillon suivi `suivi`, quand ce brouillon devient `brouillon` : sa fiche le suit
  *  (`selonLeBrouillon`) si la répartition de ses Compétences d'espèce est soldée. */

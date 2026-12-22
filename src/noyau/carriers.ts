@@ -46,7 +46,7 @@ import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDeChargement } from '../engine/faits';
-import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait, RefusDuCanal } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { effectifNominal, nombreDInscrits } from './shipCrew';
 
@@ -271,7 +271,7 @@ export interface ChoixDeTransfert { fromId?: string; toId?: string; lotId?: stri
  *  SOURCE UNIQUE de `deplacerLaCargaison` et de la surface de transfert. PUR. */
 export type PlanDeTransfert = { sources: CargoCarrier[]; dests: CargoCarrier[]; maxEnc: number; enc: number } & (
   | { refus: null; from: CargoCarrier; to: CargoCarrier; lot: CargoLot }
-  | { refus: string; from?: CargoCarrier; to?: CargoCarrier; lot?: CargoLot }
+  | { refus: RefusDuCanal; from?: CargoCarrier; to?: CargoCarrier; lot?: CargoLot }
 );
 
 export function planDeTransfert(carriers: CargoCarrier[], choix: ChoixDeTransfert): PlanDeTransfert {

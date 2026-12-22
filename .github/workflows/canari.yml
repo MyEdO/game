@@ -32,10 +32,10 @@ jobs:
     steps:
       # `fetch-depth: 0` : `test:hooks` et `ops:fermetures-non-citees` interrogent l'HISTOIRE (voir ci.yml) — le
       # clone superficiel par défaut rendrait `git log --since` vide et les cliquets décoratifs.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: package.json
           check-latest: true
@@ -148,7 +148,7 @@ jobs:
           npx playwright install chromium
           npm run godot:maquettes
       - if: ${{ !cancelled() && steps.godot-maquettes.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: godot-maquettes
           path: dist/maquettes-passe
@@ -172,7 +172,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           node hotes/godot/etalons.mjs --web "$RUNNER_TEMP/godot-web" --rapport "$RUNNER_TEMP/godot-etalons"
       - if: ${{ !cancelled() && steps.godot-etalons.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: godot-etalons
           path: ${{ runner.temp }}/godot-etalons
@@ -184,7 +184,7 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
         run: node hotes/godot/lot-de-recettes.mjs --web "$RUNNER_TEMP/godot-web" --captures "$RUNNER_TEMP/godot-recettes"
       - if: ${{ !cancelled() && steps.godot-recettes.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: godot-recettes
           path: ${{ runner.temp }}/godot-recettes
@@ -196,7 +196,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri mesa-vulkan-drivers libxcursor1 libxinerama1 libxrandr2 libxi6
           node hotes/godot/lot-de-recettes.mjs --natif --captures "$RUNNER_TEMP/godot-recettes-natives"
       - if: ${{ !cancelled() && steps.godot-recettes-natives.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: godot-recettes-natives
           path: ${{ runner.temp }}/godot-recettes-natives
@@ -218,7 +218,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --input-type=module -e "import { PYTHON } from './scripts/personnage-3d/environnement.mjs'; console.log('version=' + PYTHON)" >> "$GITHUB_OUTPUT"
       - if: ${{ !cancelled() && steps.python-3d.outcome == 'success' }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ steps.python-3d.outputs.version }}
           cache: pip

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readCorpus, type CorpusFile } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 
 /**
  * Garde du composeur d'affichage (#295, verrou 2) — le canal `journal:` d'un `CascadeApplier` a

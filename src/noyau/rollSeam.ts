@@ -65,7 +65,7 @@ import {
   roulerDe,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
-import { campDuJet, type EntreeDuJournal, type RefusNonTentable } from '../engine/journal';
+import { campDuJet, type EntreeDuJournal, type RefusNonTentable, type RefusDuCanal } from '../engine/journal';
 import type { VainqueurOppose } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -734,7 +734,7 @@ export function candidatsDuTest(
   const candidats = resultat.candidats.map(monter);
   const acteur = resultat.propose.actor;
   const proposeLeJet = composerLeJet(candidats, [acteur.id, ...(sansAidantPropose ? [] : resultat.propose.support?.ids ?? [])], (id) => (id === acteur.id ? acteur : undefined));
-  if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${proposeLeJet.refus})`);
+  if ('refus' in proposeLeJet) throw new Error(`Test de groupe : l'équipe du proposé ${acteur.id} se refuse (${JSON.stringify(proposeLeJet.refus)})`);
   return { propose: proposeLeJet, acteur, candidats };
 }
 
@@ -744,7 +744,7 @@ export function candidatsDuTest(
  *  participants ne composent pas le jet. `porteur` nomme un participant. LDB 12 l.189, l.195-198 ; CRB 024 l.144-146 ; CRB 076 l.115 */
 export function composerLeJet(
   candidats: readonly CandidatDuTest[], participants: readonly string[], porteur: (id: string) => Combatant | undefined,
-): JetDuGroupe | { refus: string } {
+): JetDuGroupe | { refus: RefusDuCanal } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
@@ -1155,7 +1155,7 @@ export interface ChoiceSpec {
   /** Les VOIES offertes. `label` est du TEXTE JOUEUR marqué (#1318 V8a₁) : un bouton de choix est lu
    *  par le joueur au même titre que le titre de l'étape — le murage vaut donc aussi pour lui. `refus` =
    *  la cause qui FERME cette voie, recopiée sur l'étape (`CascadeStep.options`). */
-  options: readonly { key: string; label: PlayerText; detail?: string; refus?: string }[];
+  options: readonly { key: string; label: PlayerText; detail?: string; refus?: RefusDuCanal }[];
   /** Clé retenue d'office par une résolution IMMÉDIATE (`runCascadeImmediate`) — l'une des `options`. */
   defaultChoice?: string;
   /** Enjeu annoncé avant le choix, lorsque les options modifient un test à venir. */
@@ -1211,7 +1211,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.actorId ? { actorId: spec.actorId } : {}),
-    options: spec.options.map((o) => ({ ...o })),
+    options: spec.options.map((o) => structuredClone(o)), // #2097
     ...(defaut != null ? { defaultChoice: defaut } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.stakeRule ? { stakeRule: spec.stakeRule } : {}),
@@ -1817,7 +1817,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.worldOwner ? { worldOwner: true } : { actorId: spec.actorId }),
-    ...(spec.rollLabel ? { rollLabel: spec.rollLabel } : {}),
+    rollLabel: spec.rollLabel ?? spec.label,
     base: spec.cible,
     target: spec.cible,
     evaluation: 'seuil',

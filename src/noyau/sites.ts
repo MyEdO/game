@@ -11,7 +11,7 @@ import { memoParVersion } from '../data/versionDataset';
 import { activityById, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnGain, faitsDe, type Applique } from '../engine/faits';
-import { entreeDeDonnee } from '../engine/journal';
+import { entreeDeDonnee, type RefusDuCanal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { findTableEntry, tableOuverte } from '../engine/tables';
 import { estJete, type EchecSansJet } from '../engine/tests';
@@ -89,14 +89,14 @@ export const GENRES_D_ETAPE = [ETAPE_DE_DECOUVERTE, ETAPE_DE_FOUILLE] as const;
 
 /** Refus d'entrer sur un site : rangée hors de la table des sites, modificateur du dé qui n'est pas un entier positif ou
  *  nul (Lustria 84 l.11) ; `null` : le groupe entre. PUR. */
-export function refusDEntrerAuSite(rangee?: string, modificateur = 0): string | null {
+export function refusDEntrerAuSite(rangee?: string, modificateur = 0): RefusDuCanal | null {
   if (rangee !== undefined && !rangeeParId(rangee)) return t('site.refus.rangeeInconnue', { id: rangee });
   return Number.isInteger(modificateur) && modificateur >= 0 ? null : t('site.refus.modificateur');
 }
 
 /** Refus de changer le site où se tient le groupe (y entrer, le quitter) : une fouille du site en cours de jet dans la
  *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : il change. PUR. */
-function refusDeChangerDeSite(s: Jeu): string | null {
+function refusDeChangerDeSite(s: Jeu): RefusDuCanal | null {
   if (poursuivants(s).length) return t('site.refus.poursuite');
   const c = s.pendingCascade;
   return c?.participants.slice(c.cursor).some((p) => p.kind === ETAPE_DE_FOUILLE || p.kind === ETAPE_DE_DECOUVERTE) ? t('site.refus.fouilleEnCours') : null;
@@ -181,7 +181,7 @@ function defenses(s: EtatDeFouille, etat: EtatDuSite, rangee: RangeeDeSite, voya
 /** Refus de la fouille `fouille` par le héros `heros` : hors de tout site, fouille que la rangée n'offre pas, fouille
  *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe, mort ou absent de la
  *  scène ; `null` : il fouille. PUR. */
-export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): string | null {
+export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RefusDuCanal | null {
   const poursuites = poursuivants(s);
   if (poursuites.length) {
     if (!poursuites.some((d) => d.id === fouille)) return t('site.refus.poursuite');

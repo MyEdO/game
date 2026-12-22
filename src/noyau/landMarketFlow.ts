@@ -74,8 +74,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/refus';
+import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RefusDuCanal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
 
@@ -133,7 +132,7 @@ export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; mar
  *  (`rollCargoQuantity`). Un Emplacement « Commerce » ajoute une cargaison ALÉATOIRE de la table saisonnière. */
 export function ouvrirLeMarche(get: Get, set: Set): void {
   const refus = refusDuMarche(get());
-  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
+  if (refus) return void refuserGeste(get, set, refus);
   ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get), 'marche', 'marché du lieu').label}`);
 }
 
@@ -224,10 +223,10 @@ export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu
 
 /** Refus d'évaluer le lot `cargoId` (MSRC 13 l.95) : hors de la halle, offre absente, lot qui n'est pas du vin, vin déjà évalué, personne qui puisse tenter l'Évaluation (`appraiseRefus`) ; `null` sinon.
  *  Tombe dans `evaluerLeVin`, lu par l'écran du marché. */
-export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, cargoId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, cargoId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   if (!s.landMarket) return t('lm.horsDeLaHalle');
   const offre = s.landMarket.offers.find((o) => o.cargoId === cargoId);
-  if (!offre) return t('refus.offreRetiree');
+  if (!offre) return { motif: 'offreRetiree' };
   if (!offre.wine) return t('lm.pasDuVin', { label: offre.label });
   if (offre.vinEvalue) return t('lm.vinEvalue', { label: offre.label });
   return appraiseRefus(s.party, cat);
@@ -275,16 +274,16 @@ export type RefusDAchatDeCargaison =
   | { motif: 'sans-porteur' }
   | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
   | { motif: 'bourse'; plancher: number }
-  | { motif: 'prix-regional'; raison: string };
+  | { motif: 'prix-regional'; raison: RaisonDuRefus };
 
 /** Libellé d'un refus d'achat de cargaison. */
-export function raisonDuRefusDAchatDeCargaison(refus: RefusDAchatDeCargaison): string {
+export function raisonDuRefusDAchatDeCargaison(refus: RefusDAchatDeCargaison): RefusDuCanal {
   switch (refus.motif) {
-    case 'offre-absente': return humanizeRefus({ motif: 'offreRetiree' });
+    case 'offre-absente': return { motif: 'offreRetiree' };
     case 'rien': return t('lm.rienAAcheter');
     case 'lot-minimal': return t('lm.lotMinimal', { min: refus.min });
     case 'sans-porteur': return t('lm.sansPorteur');
-    case 'contenance': return humanizeRefus(refus);
+    case 'contenance': return refus;
     case 'bourse': return t('cargo.bourseSousPlancher', { plancher: formatMoney(fromBrass(refus.plancher * PA_PER_CO)) });
     case 'prix-regional': return refus.raison;
   }
@@ -424,7 +423,7 @@ const LAND_BUY_BARGAIN_KIND = 'halle-achat-marchandage';
  * chemin que son jumeau maritime (`portFlow.openPortSellBuyerStep`) : le siège qui possède le monde
  * le POSE quand l'option « Dés fixés » est active, et le voit passer sinon.
  */
-export function refusDeVenteALaHalle(s: Jeu, cargoId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeVenteALaHalle(s: Jeu, cargoId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   return s.landMarket ? prixDeCargaisonLocale(s, s.landMarket.placeId, cargoId, cat).refus?.raison ?? null : null;
 }
 
@@ -570,7 +569,7 @@ function termesDeBradageALaHalle(s: Jeu, st: LandMarketState, cargoId: string, c
     refus: pct == null ? t('lm.bradageRefuse', { label: findCargoById(cargoId, cat)?.label ?? cargoId }) : local.refus?.raison ?? null };
 }
 
-export function refusDeBradageALaHalle(s: Jeu, cargoId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeBradageALaHalle(s: Jeu, cargoId: string, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   return s.landMarket ? termesDeBradageALaHalle(s, s.landMarket, cargoId, cat).refus : null;
 }
 

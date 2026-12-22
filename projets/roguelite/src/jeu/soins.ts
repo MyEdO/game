@@ -69,7 +69,7 @@ function hospice(e: PartieDuRoguelite, pour?: string): Place {
 export function refusDeLHospice(e: PartieDuRoguelite, h: Heros, acte: ActeDeLHospice): string | null {
   if (tarifDeLActe(e, acte) == null) return 'L’hospice ne pratique pas encore cet acte.';
   const actes = actesALaPlace(e.etat, hospice(e), soinVendu(e, soigneurDe(acte)), h.c.id);
-  return 'refus' in actes ? actes.refus : actes.find((a) => a.act === acte)?.refus ?? null;
+  return refusDit('refus' in actes ? actes.refus : actes.find((a) => a.act === acte)?.refus ?? null, e.etat.catalogue);
 }
 
 /** Confie le héros au soigneur de l'acte : la compagnie le paie au lancer ; opéré, il reste une semaine à l'hospice. */

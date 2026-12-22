@@ -1,5 +1,78 @@
 // @vitest-environment jsdom
-import { verifierLaPartieJoueur } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { describe, expect, it } from 'vitest';
+import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
+import { verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { flowFromEffects } from '../../../src/noyau/index';
+import type { PartieAuGroupe } from '../../../src/hote/partie';
+import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
+import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
+import { contenu } from '../contenu';
 import { demarrer } from '../page';
+import { partie } from '../partie';
 
 verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire');
+verifierLeVoyage(demarrer, 'Roche Noire', 'Le Bastion');
+
+describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
+  poserLEcranDeJsdom();
+  it('le dé de mutation d’une recrue de l’IA se joue à la suite du geste du joueur, dont la fiche s’ouvre (MyEdO/game#7392)', () => {
+    let ouverte: PartieAuGroupe;
+    const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = partie.ouvrir(...entrees)) };
+    const section = document.createElement('section');
+    document.body.append(section);
+    const clic = (sel: string) => section.querySelector<HTMLElement>(sel)!.click();
+    const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
+    ouverte!.partie.fermer();
+    joueurDeCampagne(campagne, contenu, null, () => {})(section, depart.id, depart.label, () => {});
+    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    clic('[data-geste=commencer]:enabled');
+    const etat = () => ouverte.partie.etat();
+    const cat = etat().catalogue;
+    const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), 'magus-du-culte-de-tzeentch'), 'presentation', cat);
+    etat().recruterLeHeros({ brouillon, id: 'mutant' }, etat().compagnies.find((c) => c.id !== etat().compagnieDuGroupe)!.id);
+    expect(etat().pendingCascade?.participants.map((e) => [e.kind, e.actorId]), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
+    clic('[data-jeu*="fiche"]:enabled');
+    expect(etat().pendingCascade, 'jouée sans le joueur').toBeNull();
+    expect(section.querySelector('[data-piece="sections-du-heros"]'), 'la fiche demandée').not.toBeNull();
+    ouverte!.partie.fermer();
+    section.remove();
+  }, 120000);
+});
+
+describe('Le groupe anéanti hors combat, à la partie joueur', () => {
+  poserLEcranDeJsdom();
+  it('la bannière « Le groupe a péri » couvre la carte, sans le lieu ; « Retour au menu » quitte la partie joueur, dont la sauvegarde reste celle d’avant la mort (MyEdO/game#7404)', () => {
+    let ouverte: PartieAuGroupe;
+    const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = partie.ouvrir(...entrees)) };
+    const stockage = stockageEnMemoire();
+    const cle = 'wfrp4.save.ubersreik-joueur.auto';
+    const section = document.createElement('section');
+    document.body.append(section);
+    const $ = (sel: string) => section.querySelector<HTMLElement>(sel);
+    const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
+    ouverte!.partie.fermer();
+    let retours = 0;
+    joueurDeCampagne(campagne, contenu, stockage, () => {})(section, depart.id, depart.label, () => { retours++; });
+    $('[data-jeu*="recruterLeHeros"]:enabled')!.click();
+    $('[data-geste=commencer]:enabled')!.click();
+    const avant = stockage.getItem(cle);
+    expect(avant, 'témoin : le groupe sauvé').toBeTruthy();
+    // Hors de l'écran du lieu, qui tient la main.
+    ouverte!.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
+    ouverte!.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'kill' }] }]) });
+    ouverte!.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
+    $('[data-tour]:enabled')!.click();
+    expect(ouverte!.partie.etat().partyWiped, 'témoin : le groupe anéanti').toBe(true);
+    for (let i = 0; i < 10 && ouverte!.partie.etat().pendingCascade; i++) $('.vue [data-jeu*="jetValider"]:enabled')!.click();
+    const banniere = $('.vue [data-jeu*="aneantissement"]:enabled');
+    expect(banniere?.textContent).toContain('Retour au menu');
+    expect(section.querySelector('.vue')!.textContent).toContain('Le groupe a péri');
+    expect([$('.lieu-ouvert'), $('.carte-du-tour')!.hidden, retours], 'sur la carte, sans le lieu').toEqual([null, false, 0]);
+    banniere!.click();
+    expect(retours, 'la partie joueur quittée').toBe(1);
+    expect(stockage.getItem(cle), 'la sauvegarde d’avant la mort').toBe(avant);
+    section.remove();
+  }, 120000);
+});

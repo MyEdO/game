@@ -15,7 +15,7 @@ import {
   rollDraftTalents, rollDraftWealth, skillsSubDone, skillsSubMessage, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
   speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet, astrologieTiree,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
-  withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
+  withClasse, withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withGrantedTalentSpec, withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
   utilisationsOctroyees, withEntrepriseDeDepart, withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante, speciesTalentsAcquis,
   type Compteur, type CreatorDraft, type SkillsSub, type StepId,
@@ -92,7 +92,7 @@ import { type CibleDuCompendium } from '../codex/registry';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
 import { traitLisible } from '../../engine/traits/dispatch';
 import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
@@ -109,6 +109,7 @@ const GESTES_DU_BROUILLON = {
   variante: (d: CreatorDraft, cat: Catalogue, facultatif: string | null) => withVariante(d, facultatif, cat),
   tirerLaCarriere: (d: CreatorDraft, _cat: Catalogue) => d,
   tirerLaVariante: (d: CreatorDraft, _cat: Catalogue, _jetDeCarriere: number) => d,
+  classe: (d: CreatorDraft, _cat: Catalogue, id: string) => withClasse(d, id),
   carriere: (d: CreatorDraft, _cat: Catalogue, id: string) => withCareer(d, id),
   dotationDuNiveauSuivant: (d: CreatorDraft, cat: Catalogue, rang: number) => withDotationDuNiveauSuivant(d, rang, cat),
   restrictions: (d: CreatorDraft, _cat: Catalogue, ignorees: boolean) => withIgnoreRestrictions(d, ignorees),
@@ -147,7 +148,7 @@ export const nomsDesGestesDuBrouillon: readonly string[] = Object.keys(GESTES_DU
 type Gestes = typeof GESTES_DU_BROUILLON;
 type ArgumentsDu<N extends keyof Gestes> = Gestes[N] extends (d: CreatorDraft, cat: Catalogue, ...args: infer A) => CreatorDraft ? A : never;
 declare class MarqueDeGesteOffert {
-  private readonly marqueDeGesteOffert: never;
+  protected readonly marqueDeGesteOffert: never;
 }
 
 /** Un geste du brouillon : le nom d'une transition de `GESTES_DU_BROUILLON` et ses arguments. */
@@ -188,7 +189,7 @@ const sousEcran = (p: PageDeCreation): SkillsSub | null => (p.startsWith('skills
 
 /** Le refus de quitter la page `p` vers la suivante : son étape invalide (`validateStep`), son sous-écran non soldé
  *  (`skillsSubMessage`) ; `null` sinon. */
-export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): string | null {
+export function refusDeLaPage(d: CreatorDraft, p: PageDeCreation, cat: Catalogue = catalogueDuProcessus()): RefusDuCanal | null {
   const sous = sousEcran(p);
   if (sous === null) return validateStep(d, p as StepId, cat);
   return skillsSubDone(d, sous, cat) ? null : skillsSubMessage(d, sous, cat);
@@ -515,7 +516,7 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
 function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   const offertes = carrieresOffertes(d, cat);
   const carriere = offertes.find((c) => c.id === d.careerId);
-  const classe = carriere?.class.id;
+  const classe = d.classeOuverte ?? carriere?.class.id;
   const choixDeCarriere = contexte.choixComplets ? offertes : offertes.filter((c) => c.class.id === classe);
   const sp = draftSpecies(d, cat);
   const tirees = sp ? [...new Set(d.careerRolls.flatMap((r) => offreDuJet(sp, r, cat)))] : [];
@@ -542,10 +543,8 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
           choix('tirees', null, tirees.map((id) => ({ ...nomme(libelleDeCarriere(d, id, cat), geste('carriere', id), id === d.careerId, null, renvoyable('careers', id, libelleDeCarriere(d, id, cat), cat).renvoi), ...plage(id) }))),
         ]
       : [gesteDe('tirage', geste('tirerLaCarriere'), { genre: 'tirage', de, gain: procedureDe(d).carriere.premier })]),
-    choix('classe', null, collectionDuCatalogue('classes', cat).flatMap((cl) => {
-      const premiere = offertes.find((c) => c.class.id === cl.id);
-      return premiere ? [nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('carriere', cl.id === classe ? d.careerId : premiere.id), cl.id === classe)] : [];
-    })),
+    choix('classe', null, collectionDuCatalogue('classes', cat).filter((cl) => offertes.some((c) => c.class.id === cl.id))
+      .map((cl) => nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('classe', cl.id), cl.id === classe))),
     ...(contexte.choixComplets || classe ? [choix('carriere', null, dansLOrdreDuJet(choixDeCarriere.map((c) => ({ ...nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi), ...plage(c.id) }))))] : []),
     gesteDe('restrictions', geste('restrictions', !d.ignoreRestrictions), null, null, d.ignoreRestrictions),
     ...(coastalSwapAvailable(d, cat) ? [gesteDe('cotiers', geste('cotiers', !d.coastalSwap), null, d.careerRolls.length ? { motif: 'cotiersAvantLeJet' } : null, d.coastalSwap)] : []),

@@ -1,13 +1,14 @@
 /** Le bord et la semaine. Chaque rangée appartient à un héros et conserve ses propres bornes. MyEdO/game#5236. */
 import { t } from '../i18n';
-import { bordEnVue, type Jeu } from '../noyau/index';
+import { catalogueDu, refusDit, type Catalogue, bordEnVue, type Jeu } from '../noyau/index';
 import { bouton, ligne, puce, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id: 'bord/' + id, nom, elements, ton: 'neutre' });
 const fixe = (nom: string, valeur: string): Saisie => ({ type: 'fixe', nom, id: nom, valeur, optionnel: false });
 
-export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[] {
+export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: boolean, jour: number | null): Entite[] {
+  const cat = catalogueDu(etat);
   const b = bordEnVue(etat, semaine);
   if (!b) return [];
   const navire = entite('navire', b.nom, [
@@ -26,7 +27,7 @@ export function bord(etat: Jeu, semaine: boolean, jour: number | null): Entite[]
     const elements: Element[] = semaine ? [
       ...h.activites.map((a) => ({
         ...bouton('activite/' + (a.valeur ?? 'repos'), a.libelle,
-          { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, a.refus),
+          { type: NOM_DE_VERBE.fenetreChoisir, args: ['activitesEnMer', 'activite', a.valeur, h.id] }, a.presse, refusDit(a.refus, cat)),
         detail: a.desc ?? null,
       })),
       ...h.quantites.map(({ axe, libelle, bornes, courant }): Formulaire => ({

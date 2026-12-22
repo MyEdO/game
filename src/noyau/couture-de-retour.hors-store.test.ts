@@ -22,13 +22,12 @@ import { applyExposureFailure } from '../engine/exposure';
 import { calmeDAcquisition } from '../engine/psychology';
 import { entreeEnRencontre, carryOverState, isPersistentCondition, REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
-import { humanizeRefus } from './codex/refus';
 import type { Combatant } from '../engine/types';
 import { readFileSync } from 'node:fs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { analyserCorpus, ast, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
-import type * as TS from 'typescript/unstable/ast';
+import type * as TS from 'typescript/ast';
 import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUnique.mjs';
 import { join, posix } from 'node:path';
 import { buildAdvancementView } from './monde/advancement';
@@ -434,7 +433,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
       const avant = structuredClone(cbt(h.id));
       depense(cbt(h.id));
       expect(cbt(h.id)).toEqual(avant);
-      expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'xpInCombat' }));
+      expect(banc.getState().refus?.raison).toEqual({ motif: 'xpInCombat' });
 
       banc.setState({ battle: null, party: [{ ...heros(), id: h.id }], journal: [] });
       depense(grp(h.id));
@@ -452,7 +451,7 @@ describe('la composition du groupe ne change pas en combat (#2312)', () => {
     for (const geste of [() => s.recruterLeHeros(engage('autre')), () => s.renvoyerLeHeros(id), () => s.remplacerLeHeros(id, engage(id))]) {
       banc.setState({ refus: null });
       geste();
-      expect(banc.getState().refus?.texte).toBe('La composition du groupe ne change pas en combat.');
+      expect(banc.getState().refus?.raison).toEqual({ motif: 'partyInCombat' });
     }
     expect(banc.getState().party).toEqual(avant);
   });

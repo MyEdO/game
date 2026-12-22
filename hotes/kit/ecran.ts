@@ -15,7 +15,8 @@ import {
   type DessinDIcone,
 } from './kit';
 import { clouer } from './marques';
-import { issue } from './pages';
+import { defile, issue } from './pages';
+import { calque } from './paysage';
 import { glose, releve } from './textes';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
@@ -95,15 +96,18 @@ const PLACES_DE_L_ISSUE = { sous: [308, 14, 326, 14], mot: [308, 28, 326, 38], c
 const prefixees = (prefixe: string, table: Record<string, number[]>): Record<string, Rect> =>
   Object.fromEntries(Object.entries(table).map(([nom, rect]) => [`${prefixe}${nom}`, rect as Rect]));
 
+/** Le nombre de plaques que tient un rang des gestes de la fenêtre. */
+const PLAQUES_PAR_RANG = 6;
+
 /** La table place → rect (x, y, largeur, hauteur) dans le fond de son cadre (`<cadre>/<place>`), la même dans tous les
  *  états et sur tous les écrans : ce qui manque à un état laisse sa place vide, rien ne glisse (fiche
  *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`, `hotes/godot/cibles/propositions/dispositions.md` § « Grille
  *  intérieure »). Les maquettes y ajoutent les places de leurs autres cadres.
  *  La fenêtre (`fenetreDuBas`) : le héros ou le titre à gauche, le centre, l'autre camp ou ce que le centre décide à
  *  droite ; trois emplacements de carte de même largeur, chacun sous sa ligne de rubrique, que la liste paginée, la
- *  table tirée ou la table de Tests remplacent par la place large, et dont le troisième cède sa colonne à ce que le choix
+ *  table tirée ou la table de Tests remplacent par la place large (`toute`, sans rien à gauche), et dont le troisième cède sa colonne à ce que le choix
  *  vise ; les trois colonnes sur toute la hauteur (`pleine-*`) ; la réserve et six places de plaque dans la rangée des
- *  gestes, la principale dans la première ; les testeurs à désigner au bout de la rangée, à la place des deux dernières
+ *  gestes, la principale dans la première, les suivantes au rang d'après, que la rangée fait défiler ; les testeurs à désigner au bout de la rangée, à la place des deux dernières
  *  plaques ; le camp d'un testeur dans la place `gauche` ou `droite` (`PLACES_DU_CAMP`).
  *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : son portrait, ses réserves à côté de lui, son nom et ce qu'il
  *  est, ses mesures, sa bourse et ses États, son profil ; les cinq onglets de ses sections, une section absente laissant
@@ -120,7 +124,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   ...prefixees('fenetre/issue-', PLACES_DE_L_ISSUE),
   'fenetre/gauche': [16, 14, 272, 124], 'fenetre/centre': [300, 14, 342, 112], 'fenetre/droite': [654, 14, 272, 124],
   ...Object.fromEntries(Object.entries(PLACES_DU_CAMP).flatMap(([nom, [x, y, l, h]]) => [[`fenetre/gauche-${nom}`, [16 + x, 14 + y, l, h] as Rect], [`fenetre/droite-${nom}`, [654 + 272 - x - l, 14 + y, l, h] as Rect]])),
-  'fenetre/large': [300, 14, 626, 124],
+  'fenetre/large': [300, 14, 626, 124], 'fenetre/toute': [16, 14, 910, 124],
   'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172],
   'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
   'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
@@ -129,7 +133,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      l'identité et sa rangée à sa gauche */
   'fenetre/cible-portrait': [852, 14, 74, 92], 'fenetre/cible-identite': [726, 14, 116, 64], 'fenetre/cible-des': [726, 78, 116, 50], 'fenetre/cible-issue': [726, 112, 200, 14],
   'fenetre/gestes': [20, 141, 902, 40], 'fenetre/reserve': [20, 140, 214, 42], 'fenetre/testeurs': [702, 141, 219, 40],
-  ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * k, 141, 105, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40] as Rect])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
   'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154],
   'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
@@ -140,6 +144,8 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
+  /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
+  'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
      par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
      surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */
@@ -209,7 +215,7 @@ export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly
   const rangee = auxPlaces('fenetre', { reserve, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${k + 1}`, p])) }, 'fenetreDuBas', gestes);
   return cadre(`
   ${auxPlaces('fenetre', places, 'fenetreDuBas')}
-  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${rangee}</div>`}
+  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${plaques.length > PLAQUES_PAR_RANG ? defile(rangee) : rangee}</div>`}
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 
@@ -241,9 +247,10 @@ export const issueAuxPlaces = (texte: string, { suite = '', geste = '' } = {}): 
   issue(texte, { cle: 'issue', attrs: `data-piece="issue" ${place(CADRES.issue)}`, geste: placesEmpilees('issue', { suite: suite && `<p class="ombre"${releve("suite de l'issue")}>${suite}</p>`, geste }, 'issueAuxPlaces') });
 
 /** Le geste qui fait avancer le combat ou le clôt : le rond maître de son dessin `trace` sous son libellé `texte`, posé
- *  au rôle `fin-du-tour` ; `ferme` : éteint, il ne se presse pas ; `attrs`, ceux du rond. */
-export const rondDeFin = (trace: DessinDIcone, texte: string, { ferme = false, attrs = '' } = {}): string =>
-  `<div id="fin" class="${ferme ? 'ferme' : ''}" data-piece="fin-du-tour" ${place(CADRES['fin-du-tour'])} data-primitive="rondDeFin">${rond(trace, texte, attrs, 'maitre', { ferme })}<span class="rubrique ombre">${texte}</span></div>`;
+ *  au rôle `fin-du-tour` ; `ferme` : éteint, il ne se presse pas ; `attrs`, ceux du rond ;
+ *  `bulle`, son aide au survol ; `avis`, la bulle que son geste armé pose. */
+export const rondDeFin = (trace: DessinDIcone, texte: string, { ferme = false, attrs = '', bulle = '', avis = '' } = {}): string =>
+  `<div id="fin" class="${ferme ? 'ferme' : ''}" data-piece="fin-du-tour" ${place(CADRES['fin-du-tour'])} data-primitive="rondDeFin">${rond(trace, texte, attrs, 'maitre', { ferme, bulle })}<span class="rubrique ombre">${texte}</span>${avis}</div>`;
 
 /** Le fond d'un carton (récit, confirmation) : sa `vignette` (HTML déjà rendu), son titre et son sur-titre ; `texte`
  *  défile entre le titre et les gestes, qui restent au pied. Sans sceau à droite, le texte prend la largeur du titre
@@ -275,10 +282,11 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
  *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue ; `sur-le-jeu` :
- *  le dialogue voile le jeu qu'il laisse voir sous lui. */
-export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
+ *  le dialogue voile le jeu qu'il laisse voir sous lui. `decor` : le dessin d'un paysage, sur toute la vue derrière les
+ *  cadres. */
+export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; decor?: string; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
-  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran"><div class="scene-fixe">
+  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran">${o.decor ? `<div class="decor-d-ecran">${calque(o.decor)}</div>` : ''}<div class="scene-fixe">
     ${o.cadres}
     ${o.socle ? socleAuPied(o.socle) : ''}
     ${o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}

@@ -927,7 +927,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'evenementRegional': return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
     case 'rangeeCommune': return t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle });
     case 'recolteSansRegion': return t('if.marcheRegionInconnue');
-    case 'prixDesAlimentsSansRegion': return t('if.prixDesAlimentsRegionInconnue');
+    case 'prixDesAlimentsSansRegion': return t('refus.prixDesAlimentsRegionInconnue');
     case 'prose': return codexLookupById(cible.category, cible.id)?.desc ?? libelle();
     case 'especeTiree': return t('crea.journal.especeTiree', { jet: detail.jet, espece: libelle() });
     case 'carriereTiree': return t('crea.journal.carriereTiree', { jet: detail.jet, carriere: libelle() });

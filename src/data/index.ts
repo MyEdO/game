@@ -73,8 +73,10 @@ import {
   ouvertParSaRegle as ouvertSousLeCatalogue,
   offertASonEdition as offertSousLeCatalogue,
   type Catalogue,
+  coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
+  entreeDeLEdition,
 } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
@@ -1307,7 +1309,9 @@ export function skillRefLabel(ref: SkillRef): PlayerText {
   return skillRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
 export function talentIdByLabel(label: string, cat: Catalogue): string {
-  return collectionDuCatalogue('talents', cat).find((t) => t.label === label)?.id ?? slugId(label);
+  const collection = collectionDuCatalogue('talents', cat);
+  const homonymes = collection.filter((t) => t.label === label);
+  return (homonymes.find((t) => entreeDeLEdition(t, collection, coeurDeLaPartie(cat), cat)) ?? homonymes[0])?.id ?? slugId(label);
 }
 /** Le Talent `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
 export function findTalentById(id: string): TalentData | undefined {

@@ -26,10 +26,14 @@ describe('#5742 — les pertes de la victoire', () => {
       structuredClone(groupe[3]),
       combattantDeTest({ id: 'vaincu', label: 'Vaincu', kind: 'ennemi', dead: true }),
     ];
+    // Un héros d'une autre compagnie, dressé en adversaire : ses pertes sont celles du camp vaincu.
+    const adverse = membre('adverse');
+    enBataille.push({ ...structuredClone(adverse), kind: 'ennemi', dead: true, critEntriesSuffered: ['critique-a'] });
     const ordre = enBataille.map((c) => c.id);
     banc.setState({
       scene: emptyScene('arene', 12, 12),
       party: groupe,
+      compagnies: [...banc.getState().compagnies, { id: 'bande-adverse', label: 'Bande adverse', reserve: [{ heros: adverse }], position: null } as never],
       battle: { combatants: enBataille, order: ordre, baseOrder: ordre, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
     });
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);

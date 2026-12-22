@@ -12,6 +12,7 @@
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
+import type { RefusDuCanal } from '../engine/journal';
 import { elanDe, poserLElan } from '../engine/elan';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
@@ -28,7 +29,6 @@ import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { hasActiveFlag } from '../engine/activeFlags';
@@ -395,7 +395,7 @@ export const couvertDeLApercu = (p: AttackPreview): ModLine | null =>
 
 /** Ce qui REFUSE l'attaque armée `option` de `active` sur `target` : le code que l'affordance rend en
  *  `invalid`, et le texte que le clic dit. */
-export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' }>['reason']; texte: string };
+export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' }>['reason']; raison: RefusDuCanal };
 
 /**
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
@@ -408,37 +408,37 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   const battle = s.battle!;
   const cat = catalogueDu(s);
   if (plan && frappePiloteeEnAttente(battle, active.id)) {
-    return { reason: 'frappe-en-attente', texte: t('cs.refusFrappeEnAttente') };
+    return { reason: 'frappe-en-attente', raison: t('cs.refusFrappeEnAttente') };
   }
   // L'Empoignade juge l'état d'agir et la Prière imposée à son ouverture (`refusDEmpoignade`) : « Briser » n'est pas une
   // Action. LDB 14 l.161
-  const horsDAgir = option.targeting === 'grapple' ? refusDit(refusVerrouDAction(active, cat), cat) : refusHorsDEtatDAgir(active, cat) ?? refusDit(refusVerrouDAction(active, cat), cat) ?? (option.cost.action ? refusDit(refusPriereImposee(active), cat) : null);
-  if (horsDAgir) return { reason: 'hors-d-etat', texte: horsDAgir };
+  const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
+  if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
-  if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', texte: t('cs.frenzyMustAttack', { name: nomDe(active), foe: nomDe(ft) }) };
+  if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', raison: t('cs.frenzyMustAttack', { name: nomDe(active), foe: nomDe(ft) }) };
   if (option.freeKind && !freeAttackTargetOk(s.scene, battle, active, option.freeKind, target, cat)) {
-    return { reason: 'cible-gratuite', texte: t('cs.refusCibleGratuite', { name: nomDe(target), attaque: option.label }) };
+    return { reason: 'cible-gratuite', raison: t('cs.refusCibleGratuite', { name: nomDe(target), attaque: option.label }) };
   }
   const horsDAtteinte = option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
-  if (horsDAtteinte) return { reason: horsDAtteinte, texte: horsDAtteinte === 'interdite' ? t('cs.refusCibleNonVivante', { name: nomDe(target), attaque: option.label }) : t(horsDAtteinte === 'range' ? 'cf.horsDePortee' : 'attaque.sansLigneDeVue') };
+  if (horsDAtteinte) return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? t('cs.refusCibleNonVivante', { name: nomDe(target), attaque: option.label }) : t(horsDAtteinte === 'range' ? 'cf.horsDePortee' : 'attaque.sansLigneDeVue') };
   if (!plan) return null;
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
-  if (depensee) return { reason: 'action-depensee', texte: depensee };
+  if (depensee) return { reason: 'action-depensee', raison: depensee };
   const gesteImpose = isFrenzied(active) || !option.cost.action;
   if (plan.kind !== 'attaque' && plan.kind !== 'bloque' && !approche && !gesteImpose) {
-    return { reason: 'approche-non-armee', texte: t('cs.refusApprocheNonArmee', { name: nomDe(target) }) };
+    return { reason: 'approche-non-armee', raison: t('cs.refusApprocheNonArmee', { name: nomDe(target) }) };
   }
   if (plan.kind === 'bloque') {
     const p = previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid });
-    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', texte: plan.reason };
+    return { reason: p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', raison: plan.reason };
   }
   if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants, cat)
     && previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid }).kind === 'melee') {
-    return { reason: 'engaged', texte: t('cs.refusEngageAilleurs', { name: nomDe(active), foe: nomDe(target) }) };
+    return { reason: 'engaged', raison: t('cs.refusEngageAilleurs', { name: nomDe(active), foe: nomDe(target) }) };
   }
   if (plan.kind === 'attaque' && !option.freeKind) {
     const block = firedAttackBlock(get, active, target, option.weaponUid);
-    if (block) return { reason: block.reason, texte: block.detail };
+    if (block) return { reason: block.reason, raison: block.detail };
   }
   return null;
 }
@@ -637,7 +637,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {
-    refuserGesteDuSiege(get, set, refus.texte);
+    refuserGesteDuSiege(get, set, refus.raison);
     if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
     return;
@@ -786,7 +786,7 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   // l'affordance déclarait déjà hors d'atteinte. MÊME mesure que le survol et que `castSpell`.
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
-  if (horsAtteinte) return void refuserGeste(get, set, humanizeRefus(horsAtteinte.refus, cat));
+  if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
   if (castZoneSpell(get, set, active, battle.selectedSpellId)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.

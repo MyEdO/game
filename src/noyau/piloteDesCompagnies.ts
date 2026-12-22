@@ -6,6 +6,7 @@
  * chaque membre (`suivreLePlanDuHeros`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -46,7 +47,7 @@ const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTie
 
 /** Un geste du pilote au nom de l'acteur `acteurId`, qui ne tient que les verbes du joueur ; rend son refus, sinon
  *  `null` (`jouerPourLIA`). */
-type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => string | null;
+type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => RefusDuCanal | null;
 
 /** La carrière que joue la recrue `r` sous l'édition de `cat` (`carriereSousLEdition`), que l'ouverture a admise
  *  (`refusDuProfil`). #1816 */

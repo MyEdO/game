@@ -19,7 +19,7 @@ import {
   type Money,
   type OffreDeCompetence,
   type Progression,
-  type SelectionDuJeu,
+  type SelectionDuJeu, refusDit,
 } from '../noyau';
 
 import { estUtile, TALENTS_HORS_DU_COMBAT, voieDe } from './valeurs';
@@ -117,7 +117,7 @@ export function acheter(e: PartieDuRoguelite, id: string, a: Achat): string | nu
   const lu: { offre?: ReturnType<typeof offreDAchat> } = {};
   auNoyau(e, h, [(s) => (lu.offre = offreDAchat(s, h.c.id, achat))]);
   if (!lu.offre) return 'Sa carrière ne l’offre pas.';
-  if (lu.offre.refus) return lu.offre.refus;
+  if (lu.offre.refus) return refusDit(lu.offre.refus, e.etat.catalogue);
   if (a.genre === 'talent') prendreSesArmes(e, heros(e, id)!);
   return null;
 }

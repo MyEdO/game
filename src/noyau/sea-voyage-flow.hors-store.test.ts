@@ -3241,7 +3241,7 @@ describe('services portuaires (#30)', () => {
     // Bourse insuffisante → refus (il ne reste que 10 CO, la réparation de 40 Blessures en coûte 40).
     set({ vessel: { ...get().vessel!, wounds: { current: 10, max: 50 } } });
     expect(portRepairVessel(get, set)).toEqual([]);
-    expect(get().refus?.texte).toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 40 }) }));
+    expect(get().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 40 }) });
   });
 
   it('pose d’une Amélioration : coût par bande de Taille (MDG 12) — Nid-de-pie sur une cogue (25 m, Moyenne) = 5 CO', () => {
@@ -3253,7 +3253,7 @@ describe('services portuaires (#30)', () => {
     expect(get().vessel!.upgrades).toEqual([{ id: 'nid-de-pie' }]);
     // Un Trait de CONSTRUCTION ne se pose pas après coup (ch.12 l.169).
     expect(installerLAmelioration(get, set, 'renforce')).toEqual([]);
-    expect(get().refus?.texte).toContain('Trait de construction');
+    expect(get().refus?.raison).toContain('Trait de construction');
   });
 });
 
@@ -4862,7 +4862,7 @@ describe('Tests d’équipage — enjeu d’EFFET, règle en fiche, choix de Pro
     expect(choix, 'le choix MDG 14 l.63 reste posé').toBeTruthy();
     const nav = choix!.options!.find((o) => o.key === 'nav');
     expect(nav, 'la voie Navigation est présente').toBeTruthy();
-    expect(nav!.refus).toBe('Personne dans le groupe ne peut tenter le Test de Voile (Cogue).');
+    expect(nav!.refus).toEqual({ motif: 'nonTentable', qui: null, quoi: { skill: { id: 'voile', spec: 'cogue' } } });
     expect(choix!.options!.find((o) => o.key === 'crew')!.refus, 'la voie d’équipage reste ouverte').toBeUndefined();
     expect(choix!.defaultChoice).toBe('crew');
   });

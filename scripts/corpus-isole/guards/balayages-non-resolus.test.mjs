@@ -7,19 +7,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { cleDeSite, ecartDuVolet, remedeNomme } from '../../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace } from '../../guards/lib/stockDeSites.mjs'
 import { STOCK, mesure, regenerations } from '../../guards/lib/balayagesNonResolus.mjs'
 
-const dossierDesMemos = mkdtempSync(join(tmpdir(), 'balayages-memos-'))
-
-let sites
-
-try { ({ sites } = await mesure(undefined, { dossierDesMemos })) }
-finally { rmSync(dossierDesMemos, { recursive: true, force: true }) }
-
+// Les mémos de l'arbre se lisent sans s'écrire : la gate refuse toute écriture sous l'arbre (#2732).
+const { sites } = await mesure(undefined, { lectureSeule: true })
 const stock = lireEntreesDeSite(join(fileURLToPath(new URL('../../..', import.meta.url)), STOCK))
 
 test('aucun balayage NON RÉSOLU neuf hors du stock — le rendre résoluble, jamais le stocker', () => {

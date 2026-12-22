@@ -48,7 +48,7 @@ describe('Dose — une par période et par buveur', () => {
     expect(porte(banc, 'dose-1'), 'la première est bue').toBe(false);
     const refus = 'Vétéran a déjà pris sa dose de Potion de guérison dans cette rencontre : l’objet est gardé.';
     expect(gestesDeLObjet(banc.getState(), veteran(banc).id, 'dose-2')?.utiliser?.refus).toBe(refus);
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2'))).toEqual({ journal: [], refus: refus });
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2'))).toEqual({ journal: [], refus });
     expect(porte(banc, 'dose-2'), 'l’objet est gardé').toBe(true);
   });
 
@@ -60,7 +60,7 @@ describe('Dose — une par période et par buveur', () => {
     banc.setState({ battle: { combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, acted: false, log: [], over: null } as never });
     banc.actions.utiliserLObjet('dose-1');
     banc.actions.utiliserLObjet('dose-2');
-    expect(banc.getState().refus?.texte).toBe('Vétéran a déjà pris sa dose de Potion de guérison dans cette rencontre : l’objet est gardé.');
+    expect(banc.getState().refus?.raison).toBe('Vétéran a déjà pris sa dose de Potion de guérison dans cette rencontre : l’objet est gardé.');
     const combattant = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(['dose-1', 'dose-2'].map((uid) => !!combattant.items?.some((i) => i.uid === uid)), 'la première bue, la seconde gardée').toEqual([false, true]);
     const sorti = sortieDeRencontre(h, combattant, []);

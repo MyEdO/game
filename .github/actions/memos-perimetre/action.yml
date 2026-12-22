@@ -1,0 +1,24 @@
+name: Mémos du périmètre
+description: >-
+  Restaure les mémos de la dérivation du périmètre de tests (`CACHE`, scripts/test/perimetreDerivation.mjs), adressés par
+  contenu : à clé neuve, ceux du dernier `main` servent, et seuls les modules changés se réanalysent (#2732).
+  Posé APRÈS `npm ci`, qui efface `node_modules`. Rien n'est sauvé ici : un cache ne se lit que depuis sa ref ou depuis
+  `main`, et `caches.yml` le remplit sur `main`.
+
+outputs:
+  complets:
+    description: "`true` quand les mémos sont trouvés à leur clé exacte."
+    value: ${{ steps.memos.outputs.cache-hit == 'true' }}
+  cle:
+    description: La clé exacte, sous laquelle `caches.yml` sauve.
+    value: ${{ steps.memos.outputs.cache-primary-key }}
+
+runs:
+  using: composite
+  steps:
+    - id: memos
+      uses: actions/cache/restore@v6
+      with:
+        path: node_modules/.cache/perimetre
+        key: perimetre-${{ hashFiles('scripts/**', 'package-lock.json', 'tsconfig.json') }}
+        restore-keys: perimetre-

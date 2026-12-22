@@ -3,6 +3,7 @@
  * `OPTIONAL_RULES`) peut changer. Tout hôte qui expose leur réglage le consulte ; les règles, leur persistance et la
  * recomposition de la partie sont à l'hôte (`hote/reglesMaison.ts`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import { t } from '../i18n';
 import { catalogueDu } from '../engine/catalogueDu';
 import { libelleDElan } from '../engine/elan';
@@ -18,7 +19,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
  * résolution…) n'est pas une règle et ne vit pas dans ce registre : c'est une préférence (`noyau/preferences.ts`),
  * modifiable à tout moment, combat compris.
  */
-export function reglesMaisonMutables(s: Pick<Jeu, 'battle' | 'net'> & Partial<CatalogueDeLaPartie>): { mutable: boolean; reason: string } {
+export function reglesMaisonMutables(s: Pick<Jeu, 'battle' | 'net'> & Partial<CatalogueDeLaPartie>): { mutable: boolean; reason: RefusDuCanal } {
   if (s.net.mode === 'invite') return { mutable: false, reason: t('houseRules.lockedForGuest') };
   if (!s.battle || s.battle.over) return { mutable: true, reason: '' };
   return { mutable: false, reason: libelleDElan('reglesVerrouilleesEnCombat', undefined, catalogueDu(s)) };

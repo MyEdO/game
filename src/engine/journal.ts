@@ -343,7 +343,7 @@ export type RaisonDuRefus =
   | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
   | { motif: 'embarquementNature'; enfant: NomDeDonnee; hote: NomDeDonnee }
   | { motif: 'embarquementCapacite'; used: number; capacity: number }
-  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
+  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'ambitionEntamee' | 'ambitionNonOfferte' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
   | { motif: 'predictionHorsLongueur'; max: number }
   | { motif: 'unknownSlot' | 'mainSansEntrainement' | 'seuilDeCorruption'; qui: NomDeDonnee }
   | { motif: 'pxInsuffisantsDuHeros'; qui: NomDeDonnee; cout: number }
@@ -373,6 +373,10 @@ export type RaisonDuRefus =
   | { motif: 'aucuneEspece'; carriere: { id: string } }
   | { motif: 'maxiAtteint'; talent: RefDesignee }
   | { motif: 'repartitionDesPoints'; raison: RaisonDuRefus }
+  | { motif: 'sellRefused' | 'barterRefused' | 'craftRefused' | 'orderRefused'; raison: RaisonDuRefus }
+  | { motif: 'ordreRefuse'; compagnie: NomDeDonnee; raison: RaisonDuRefus }
+  | { motif: 'budgetDeLaRecrue'; carriere: { id: string }; raison: RaisonDuRefus }
+  | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
       | 'noBattementTarget' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
       | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
@@ -417,6 +421,8 @@ export type RaisonDuRefus =
   | { motif: 'verrouParActe' | 'verrouJusquALaFinDeLaRencontre'; acte: ConditionUnlock }
   | { motif: 'verrouDeLEtat'; etat: { id: string } }
   | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget };
+/** Un refus : sa raison typée, ou sa phrase. #6853 */
+export type RefusDuCanal = RaisonDuRefus | string;
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
@@ -690,8 +696,8 @@ export const entreeDEtapeDuSort = (etape: EtapeDuSort): EntreeDuJournal => ({ so
  *  porteur, sinon le libellé du navire, de l'Effet ou de l'événement), rédigée par `humanizeSansObjet`. */
 export const entreeDeSansObjet = (nom: PlayerText, raison: RaisonSansObjet): EntreeDuJournal => ({ sorte: 'sansObjet', nom, raison });
 
-/** L'entrée d'un refus dit au journal, rédigée par `humanizeRefus`. */
-export const entreeDeRefus = (raison: RaisonDuRefus): EntreeDuJournal => ({ sorte: 'refus', raison });
+/** L'entrée d'un refus dit au journal, rédigée par `humanizeRefus` ; une phrase y est sa ligne. #6853 */
+export const entreeDeRefus = (raison: RefusDuCanal): EntreeDuJournal => (typeof raison === 'string' ? ligneDeTexte(raison) : { sorte: 'refus', raison });
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
 export type EntreeDuCoup = Extract<EntreeDuJournal, { sorte: 'coup' }>;

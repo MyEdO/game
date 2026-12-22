@@ -82,7 +82,7 @@ describe('set de TIR pur : aucune arme de mêlée fabriquée (#1348)', () => {
     expect(banc.getState().pendingAttack).toBeNull();
     expect(banc.getState().battle!.acted).toBe(false);
     // Le refus se dit au canal VISIBLE du combat (`state.refus`), pas au journal (spec § 2026-08-19).
-    expect(banc.getState().refus?.texte ?? '').toMatch(/Engagé/);
+    expect(banc.getState().refus?.raison ?? '').toMatch(/Engagé/);
   });
 
   it('après commutation vers le set de MÊLÉE (action gratuite), l’attaque PART', () => {

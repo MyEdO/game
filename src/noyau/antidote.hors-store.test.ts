@@ -20,7 +20,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { humanizeRefus } from './codex/refus';
+import { t } from '../i18n';
 import { runConsumable } from './consumableFlow';
 import { imposerLesD100 } from './battleRng.testkit';
 import { touchActors } from './combatOrParty';
@@ -118,7 +118,7 @@ describe('verserLaDose (ZI 13 l.548)', () => {
     const banc = bancDe(heros(porte(SOLVANT, 's'), porte(EAU, 'e')));
     const refus = { motif: 'versementSansDose', objet: SOLVANT } as never;
     expect(gestesDeLObjet(banc.getState(), 'h', 's')!.verser).toEqual({ refus, choix: [] });
-    expect(ditParLeGeste(banc, () => banc.actions.verserLaDose('s', 'e'))).toEqual({ journal: [], refus: humanizeRefus(refus, CAT) });
+    expect(ditParLeGeste(banc, () => banc.actions.verserLaDose('s', 'e'))).toEqual({ journal: [], refus: refus });
     expect(h(banc).items).toHaveLength(2);
   });
 
@@ -127,7 +127,7 @@ describe('verserLaDose (ZI 13 l.548)', () => {
     for (const uid of ['e', 'antidote']) {
       expect(gestesDeLObjet(banc.getState(), 'h', uid)!.verser).toBeNull();
       const objetDit = h(banc).items!.find((i) => i.uid === uid)!.label;
-      expect(ditParLeGeste(banc, () => banc.actions.verserLaDose(uid, 'p'))).toEqual({ journal: [], refus: humanizeRefus({ motif: 'versementSansSolvant', objet: objetDit } as never, CAT) });
+      expect(ditParLeGeste(banc, () => banc.actions.verserLaDose(uid, 'p'))).toEqual({ journal: [], refus: { motif: 'versementSansSolvant', objet: objetDit } });
     }
     expect(h(banc).items).toHaveLength(3);
   });
@@ -135,7 +135,7 @@ describe('verserLaDose (ZI 13 l.548)', () => {
   it('le solvant nu ne se boit pas : sans poison versé, il ne lève rien', () => {
     const banc = bancDe(heros(porte(SOLVANT, 's')));
     banc.actions.utiliserLObjet('s');
-    expect(banc.getState().refus?.texte).toContain('aucun effet');
+    expect(banc.getState().refus?.raison).toEqual(t('cs.consommableSansEffet', { item: SOLVANT, name: 'H' }));
     expect(h(banc).items).toHaveLength(1);
   });
 });

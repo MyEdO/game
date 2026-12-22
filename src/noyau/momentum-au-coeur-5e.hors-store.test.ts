@@ -19,6 +19,8 @@ import { loseWounds, COND, poserLEtat } from '../engine/conditions';
 import { avantageDuCoup, etatDAvantage } from './combat/advantagePool';
 import { donnerUnTourNeuf, heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
 import { avecLesConditions } from './elanDuDuel.testkit';
+import { entiteDeLaLigne } from './combatLog';
+import { surnombreSubi } from './combat/surnombre';
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -208,6 +210,16 @@ describe('Momentum au cœur 5e, au combat', () => {
     poserLElan(E, 1);
     franchirLeRound(banc, [H.id, E.id]);
     expect([lu(H), lu(E)]).toEqual([0, 0]);
+  });
+
+  it('en surnombre à la fin du Round, le journal ne dit aucune perte due au nombre (#1816)', () => {
+    const { H, E } = combat(2);
+    H.engagedWith = E.map((e) => e.id);
+    for (const e of E) e.engagedWith = [H.id];
+    poserLElan(H, 1);
+    expect(surnombreSubi(banc.getState().battle!.combatants, H, CAT_5E)).not.toBeNull();
+    franchirLeRound(banc, [H.id, ...E.map((e) => e.id)]);
+    expect(banc.getState().battle!.log.map(entiteDeLaLigne).filter((x) => x?.kind === 'regle' && x.id === 'superiorite-numerique')).toEqual([]);
   });
 });
 

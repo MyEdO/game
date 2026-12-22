@@ -15,7 +15,7 @@ import { chromium } from 'playwright'
  *  Chrome for Testing qu'il installe. Monter l'épingle, c'est reposer tous les étalons et références dans le même commit. */
 export const EPINGLE = Object.freeze({
   playwright: JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).devDependencies.playwright,
-  chrome: '153.0.8010.12',
+  chrome: '161.0.8219.4',
 })
 /** La plateforme où l'épingle a été mesurée (`process.platform`, `process.arch`). */
 const PLATEFORME = Object.freeze({ plateforme: 'linux', architecture: 'x64' })
@@ -67,6 +67,20 @@ export async function pageServie(navigateur, { sortie, origine, erreurs }, [widt
   await p.goto(`${origine}/index.html`)
   await p.waitForSelector(attendre)
   return p
+}
+
+/** Presse `selecteur` d'un vrai clic s'il est à l'écran de la page `p`, et rend s'il l'a pressé. Ce qui quitte l'écran
+ *  avant le clic n'est pas un échec ; ce qui y reste sans prendre le clic (couvert, hors écran, désactivé) en est un. */
+export async function presserSilEst(p, selecteur) {
+  const cible = p.locator(selecteur).first()
+  if (!await cible.isVisible()) return false
+  try {
+    await cible.click({ timeout: 3000 })
+    return true
+  } catch (e) {
+    if (await cible.isVisible()) throw e
+    return false
+  }
 }
 
 /** Attend les polices de la page `p` : une face que l'écran emploie pour la première fois se charge à son premier

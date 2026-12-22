@@ -143,7 +143,7 @@ describe('jouerALaTaverne', () => {
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' } });
     expect(get().sequence, 'aucune partie sans profil de coéquipier').toBeNull();
-    expect(get().refus?.texte).toContain('choisissez le profil de vos coéquipiers');
+    expect(get().refus?.raison).toContain('choisissez le profil de vos coéquipiers');
     get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'elfe-haut-et-sylvain' });
     const p = activeSequence<{ opponentValue: number; allyValue: number }>(get)!.chargeUtile;
     expect([p.opponentValue, p.allyValue], 'Projectiles non acquis = CT : Humain 30 en face, Elfe 40 à vos côtés (LDB 77 l.13, l.45)').toEqual([30, 40]);

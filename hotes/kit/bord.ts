@@ -5,6 +5,7 @@ import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { carte } from './figures';
 import { esc, plaque, retour } from './kit';
+import { calque } from './paysage';
 import { ligne, rubrique } from './textes';
 
 const PLACES: Record<string, [number, number]> = {
@@ -52,7 +53,7 @@ export function bordDuNavire(z: ZonesDuBord, d: DessinsDeLHote, disposition: str
   const sous = [navire.nom, valeur(navire, 'marins') + ' marins', ...(jour ? ['jour ' + jour] : [])].join(' · ');
   const entete = cartoucheAuTitre({ icone: d.icone('voyage/ancre'), nom: titre, sous: esc(sous) });
   const ocean = d.paysage(['ciel-soir', 'relief-mer', 'voile-coins']);
-  const decor = `<div class="mer-du-bord"><svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${ocean}</svg>${cogue}</div>`;
+  const decor = `<div class="mer-du-bord">${calque(ocean)}${cogue}</div>`;
   const placeDuPoste = (b: Bouton) => {
     const id = b.id.slice(base.length);
     const pos = (semaine ? ACTIVITES : PLACES)[id];

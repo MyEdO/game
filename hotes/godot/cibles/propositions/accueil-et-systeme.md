@@ -22,13 +22,13 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - La compagnie de dos sur une crête, Altdorf au couchant, la comète à deux queues ; titre gothique doré ; trois
   entrées de jeu en plaques ; les outils en pastilles libellées en bas à droite.
 - Entrées : Continuer (l'entrée `reprendre`), Jouer, Jouer en ligne, Combat, Atelier, Éditeur, Compendium (`src/hote/accueil.ts:37-45`),
-  Options (`:83`) ; titre `fr.ts:1234`.
+  Options (`:83`) ; titre `menu.title` (`src/i18n/messages/fr.ts`).
 - Au kit (`GABARITS.accueil`, `hotes/kit/ouverture.ts`) : le titre et « Continuer » sur la sauvegarde la plus récente
   viennent des zones `accueil.titre` et `accueil.reprise` (`zonesDeLEcranTitre`, `src/hote/accueil.ts:64`), les outils
-  de la `place` `outils` des entrées.
+  de la `place` `outils` des entrées ; le décor est la `decor` de `TitreDuJeu`, des couches de paysage que chaque jeu nomme.
 - « Continuer » charge la dernière sauvegarde, dite sous la plaque ; « Reprendre » reste la fin d'un arrêt de jeu.
 - À valider : sur-titre et sous-titre ajoutés ; « Continuer » en premier et armé (le code liste « Jouer » d'abord) ;
-  l'entrée `reprendre` ouvre aujourd'hui le panneau des sauvegardes (`src/hote/elements.ts:93-95`) : l'hôte doit
+  l'entrée `reprendre` ouvre aujourd'hui le panneau des sauvegardes (`EntreeDeLAccueil`, `src/hote/elements.ts`) : l'hôte doit
   servir le chargement de l'emplacement le plus récent ; hiérarchie jeu et outils ; état « aucune sauvegarde » non
   dessiné.
 
@@ -111,8 +111,8 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - Règles : les cases d'un héros, et ce que chacune lui octroie, sont celles de son modèle de progression
   (`ModeleDeProgression.finDeSeance`, `src/engine/modeleDeProgression.ts`, lu par `recompenseDeLaSeance`,
   `src/engine/session.ts`) : en 4e, Ambitions personnelles et de groupe à court et à long terme, Motivation
-  (LDB 05 l.795-799, l.837-841 ; LDB 17 l.81) ; en 5e, progrès réel vers l'Ambition, Ambition accomplie, Ambition de
-  groupe accomplie, sans Motivation (CRB 017 l.23-25, l.70 ; CRB 116 l.35). La Chance revient à la séance suivante
+  (LDB 05 l.795-799, l.837-841 ; LDB 17 l.81) ; en 5e, le progrès réel vers l'Ambition,
+  constaté par le jeu : une partie 5e passe ses séances sans cette fenêtre (CRB 017 l.23 ; #7315). La Chance revient à la séance suivante
   (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
 - Ouverte par le scénario (Effet `sessionEnd`, récap de chapitre, #5295). Verbes : `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case, au siège MJ,
   `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,

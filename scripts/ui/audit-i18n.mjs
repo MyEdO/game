@@ -16,7 +16,7 @@ import { listerDossier } from '../guards/lib/lister.mjs';
 // de migration estime = nombre de chaines UNIQUES apres dedoublonnage, pas le total brut.
 //
 // Usage : node scripts/ui/audit-i18n.mjs [--json] [--out <path>]
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { estFichierVitest } from '../guards/lib/fichierVitest.mjs';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';

@@ -68,15 +68,14 @@ import { estObjet } from '../../../src/lib/objet.mjs'
  *  chaîne courte se retrouve un peu partout dans un livre et l'encadrement ne prouve rien. */
 export const MIN_DESC = 60
 
-const DROP = new Set(['*', '_', '`'])
+const DROP = new Set(['*', '_', '`', '#'])
 /** Ancre de page VIDE que Marker sème au fil du texte (`marqueursDeFolio` en lit le folio). */
 const ANCRE_DE_PAGE = /<span id="page-[^"]*"[^>]*><\/span>/y
 
 /**
  * Normalise pour un match VERBATIM tolérant au seul habillage (casse, apostrophes typographiques,
- * espaces insécables, emphase Markdown, retours à la ligne, `<br>` d'une cellule de table, ancre de page vide
- * `<span id="page-…"></span>` qu'une prose à cheval sur deux folios enjambe, marque `#` d'un titre ATX que
- * l'adresse rend en gras), et retourne la carte index→offset BRUT
+ * espaces insécables, emphase et titres Markdown, retours à la ligne, `<br>` d'une cellule de table, ancre de page vide
+ * `<span id="page-…"></span>` qu'une prose à cheval sur deux folios enjambe), et retourne la carte index→offset BRUT
  * qui permet de relocaliser l'occurrence dans le texte d'origine (donc entre ses marqueurs).
  * @param {string} s @returns {{ text: string, idx: number[] }}
  */
@@ -94,11 +93,6 @@ export function normMap(s) {
       ANCRE_DE_PAGE.lastIndex = i
       const ancre = ANCRE_DE_PAGE.exec(src)
       if (ancre) { i += ancre[0].length - 1; continue }
-    }
-    if (c === '#' && (i === 0 || src[i - 1] === '\n')) {
-      while (src[i + 1] === '#') i++
-      if (src[i + 1] === ' ') i++
-      continue
     }
     if (DROP.has(c)) continue
     if (/\s/.test(c)) {

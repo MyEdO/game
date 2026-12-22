@@ -14,4 +14,4 @@ export function resolveursDentree(): Set<string>;
 export function ecrituresHorsSeam(chemin: string, src: string, parBinding: Map<string, string>, resolveurs?: Set<string>, sourceFile?: SourceFile): string[];
 export function fichiersSources(): string[];
 export function fichiersDuSeam(): Set<string>;
-import type { SourceFile } from 'typescript/unstable/ast';
+import type { SourceFile } from 'typescript/ast';

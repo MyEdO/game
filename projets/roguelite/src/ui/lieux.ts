@@ -9,6 +9,7 @@ import {
   nomDeCreature,
   nomDeMaladie,
   partiesDuTest,
+  rationCount,
   refusDuMontant,
   renvoyable,
   saitSoigner,
@@ -26,7 +27,7 @@ import {
 } from '../../../../hotes/pions/compositionDAventure';
 import type { Vignette } from '../../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from '../vignettes';
-import { lieuDAventure, reglages, type Socle } from './ecran';
+import { lieuDAventure, type Socle } from './ecran';
 import { busteDuHeros, casesDuSac, herosEnLigne } from './pieces';
 import type { PanneauDeService } from './services';
 
@@ -162,7 +163,13 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
   const x = e.expedition!;
   const groupe = J.herosDuGroupe(e);
   const type = x.salles[x.index].type;
-  if (type === 'camp') return { titre: J.CAMP.titre, annonce: J.CAMP.annonce, offres: [{ id: 'reposer', libelle: J.CAMP.reposer.libelle, rub: 'Sans Test', gain: J.CAMP.reposer.issue }] };
+  if (type === 'camp') {
+    const aJeun = groupe.filter((h) => !rationCount(h.c)).map((h) => h.c.label);
+    return { titre: J.CAMP.titre, annonce: J.CAMP.annonce, offres: [{
+      id: 'reposer', libelle: J.CAMP.reposer.libelle, rub: 'Sans Test', gain: J.CAMP.reposer.issue,
+      risque: aJeun.length ? J.CAMP.ventreVide + aJeun.join(', ') : undefined,
+    }] };
+  }
   const s = J.EPREUVES[type as J.SalleAJet];
   const d = J.destinationCourante(e)!;
   const offre = (id: J.IdActionAJet): Offre => {
@@ -276,14 +283,6 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
     ruban: o.ruban, vignette: o.vignette, titre: r.titre, surTitre: o.surTitre,
     texte: r.epreuve ? bilanDeLEpreuve(r.epreuve, heros) : recitEnLignes(r.lignes, r.fin),
     gestes: gestesDuRecit({ engager: r.combatAVenir ? PICTO_DE_SALLE.combat : undefined, revoir: !!r.combat }),
-  });
-}
-
-/** Les réglages : la taille de l'interface, le son (`dessinerLeSon`), passer le tutoriel s'il court, et Recommencer. */
-export function reglagesEnCarton(e: J.PartieDuRoguelite): Piece {
-  return carton({
-    ruban: 'Réglages', vignette: 'reglages', titre: 'Réglages', surTitre: 'Grisefosse',
-    contenu: reglages(J.tutorielEnCours(e)),
   });
 }
 

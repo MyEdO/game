@@ -29,7 +29,7 @@ import type { ReactionDeBouclier } from './pendings';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type { EntreeDuCoup } from '../engine/journal';
+import type { EntreeDuCoup, RefusDuCanal } from '../engine/journal';
 import { libelleDElan } from '../engine/elan';
 
 /** La réaction de la Défense : chaque mode offert porte la cible de son jet (`ligneDeDefense`), réglé comme le réglage
@@ -98,7 +98,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const jetLance = t('defense.refus.jetLance');
   // AA 13 l.84 ; LDB 13 l.123 ; CRB 021 l.592
   const coutDuBouclier = shieldReactionCost(defenseur, bouclierDeLaDefense(defenseur, pd.mode === 'parade' ? parade : undefined, cat), cat);
-  const refusDuBouclier = (genre: ReactionDeBouclier): string | null => {
+  const refusDuBouclier = (genre: ReactionDeBouclier): RefusDuCanal | null => {
     if (res) return reactionSurDefenseGagnee(genre, cat) && !gagnee ? t(genre === 'degats' ? 'defense.refus.degatsSansDefenseGagnee' : 'defense.refus.pousseeSansDefenseGagnee') : jetLance;
     if (pd.shieldReaction === genre) return null;
     if (defenseur.usedShieldReactionRound) return t('defense.refus.bouclierUtilise');

@@ -15,7 +15,7 @@ import { t } from '../i18n';
 
 let banc: Banc;
 const g = () => banc.getState();
-const refus = () => g().refus?.texte;
+const refus = () => g().refus?.raison;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 20 };
@@ -138,7 +138,7 @@ describe('les refus propres à chaque geste sont dits', () => {
     enBataille({ acted: true });
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('refus.actionSpent'), avant]);
+    expect([refus(), empreinte()]).toEqual([{ motif: 'actionSpent' }, avant]);
   });
 
   it.each([
@@ -154,7 +154,7 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('ouvrirLAuContact : l’actif hors d’état d’agir', () => {
     enBataille({}, { conditions: [{ id: COND.inconscient, value: 1 }] });
     g().ouvrirLAuContact('e');
-    expect([refus(), etapeDuGenre(g, 'auContact') ?? null]).toEqual([t('refus.unableToAct'), null]);
+    expect([refus(), etapeDuGenre(g, 'auContact') ?? null]).toEqual([{ motif: 'unableToAct' }, null]);
   });
 
   it('prendreLaPanoplie : le set déjà changé ce tour', () => {

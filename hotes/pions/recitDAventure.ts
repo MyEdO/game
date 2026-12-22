@@ -7,7 +7,6 @@ import { choixDesRegles } from '../kit/figures';
 import { esc, jauge, picto, plaque, portrait } from '../kit/kit';
 import { glose, nom } from '../kit/textes';
 import { attributsDAventure } from './piecesDAventure';
-import { dessinerLeSon } from './son';
 
 /** Une pièce d'épreuve : sa marque (sceau, portrait, médaillon), sa rubrique et son corps ; avec un `geste`, un bouton. */
 const pieceDEpreuve = (classe: string, marque: string, rub: string, corps: string, geste = '') =>
@@ -83,15 +82,6 @@ export function recitEnLignes(lignes: readonly string[], fin?: 'defaite' | 'succ
 export function gestesDuRecit(combat: { engager?: string; revoir: boolean }): string {
   return combat.engager ? plaque('Combattre', 'data-a="avancer"', { icone: icone(combat.engager), armee: true })
     : `${combat.revoir ? plaque('Revoir le combat', 'data-a="revoir"', { icone: icone('interface/oeil') }) : ''}${plaque('Continuer', 'data-a="fermer"', { armee: true })}`;
-}
-
-export function reglagesDAventure(tailles: readonly { cle: string; nom: string; active: boolean }[], tutoriel: boolean) {
-  return {
-    texte: `<div class="rub">Taille de l’interface</div><div class="gestes">${tailles.map((t) => plaque(esc(t.nom), attributsDAventure('taille', { k: t.cle }), { armee: t.active, taille: 'petite' })).join('')}</div>
-      <div class="rub">Le son</div>${dessinerLeSon()}
-      <div class="rub">La partie</div><div class="gestes">${tutoriel ? plaque('Passer le tutoriel', 'data-a="passer-tutoriel"', { icone: icone('scenario/voyage'), taille: 'petite' }) : ''}${plaque('Recommencer…', 'data-a="reset"', { icone: icone('navigation/nouvelle-partie'), taille: 'petite' })}</div>`,
-    gestes: plaque('Fermer', 'data-a="fermer"', { armee: true }),
-  };
 }
 
 /** La confirmation d'une partie neuve : son `texte` et, avec le cœur de règles `coeur` pressé, le choix des règles

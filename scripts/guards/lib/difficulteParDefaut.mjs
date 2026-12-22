@@ -5,7 +5,7 @@
 // n'est pas un défaut. Banc et balayage : `src/difficulte-par-defaut-guard.test.ts`.
 // LIMITE : garde SYNTAXIQUE — un défaut lu d'un nom local (`const d = 'intermediaire'; x ?? d`) lui échappe.
 
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 
 const VALEUR = 'intermediaire';
 const OPERATEURS_DE_DEFAUT = new Set([

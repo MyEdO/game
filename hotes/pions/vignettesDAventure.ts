@@ -3,7 +3,7 @@
  * rouge et d'or. `viewBox` 0 0 140 140, sans `id` : plusieurs peuvent tenir dans la même page.
  */
 
-export type Vignette = 'combat' | 'elite' | 'camp' | 'tresor' | 'boss' | 'retour' | 'reglages' | 'recommencer';
+export type Vignette = 'combat' | 'elite' | 'camp' | 'tresor' | 'boss' | 'retour' | 'recommencer';
 
 const ENCRE = '#2a1d12', SOMBRE = '#5a4530', LAVIS = '#a58d62', CLAIR = '#efe1bc', ROUGE = '#9c2a1a', OR = '#c39c44';
 const T = `stroke="${ENCRE}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
@@ -18,13 +18,6 @@ const CORNE = p('M46,60C24,56 13,36 21,14C29,34 39,44 53,50Z', SOMBRE);
 
 const epee = p('M43.6,95.9L96.8,34.4L104,30L100.8,37.8L48.4,100.1Z', CLAIR) + trait('M48,95.5L98,37.5', 0.8, SOMBRE) + trait('M37.6,90.9L54.4,105.1', 3.6)
   + trait('M46,98L36.5,109.5', 3.4, SOMBRE) + rond(35, 111.4, 3.2, OR);
-
-/** La dent d'une roue : huit crans autour de (70, 62). */
-function roue(): string {
-  let d = '';
-  for (let k = 0; k < 8; k++) for (const [a, r] of [[-13, 33], [-8, 43], [8, 43], [13, 33]]) { const t = ((k * 45 + a) * Math.PI) / 180; d += `${d ? 'L' : 'M'}${(70 + r * Math.sin(t)).toFixed(1)},${(62 - r * Math.cos(t)).toFixed(1)}`; }
-  return p(`${d}Z`, LAVIS, `${T} opacity=".75"`) + rond(70, 62, 14, '#d6c196');
-}
 
 const SCENES: Record<Vignette, [string, () => string]> = {
   combat: ['Le combat', () => lavis(70, 62, 58, 44) + SAPINS + SOL + miroir(epee) + trait('M70,57v-11M60,62l-9,-6M80,62l9,-6M64,52l-4,-7M76,52l4,-7', 1.8, ROUGE)],
@@ -57,10 +50,6 @@ const SCENES: Record<Vignette, [string, () => string]> = {
     + p('M51,78h4v5h-4zM80,79h4v5h-4zM65.5,68h3v5h-3z', '#e2c06a', '')
     + p('M54,134C58,114 64,100 68,90H73C80,102 92,116 104,134Z', CLAIR) + trait('M66,128C67,114 69,102 70,94M84,130C80,116 75,104 72,96', 0.9, SOMBRE)
     + trait('M116,132V96', 3.4, SOMBRE) + p('M128,98H104l-8,7 8,7h24z', CLAIR) + trait('M106,105h16', 1, SOMBRE)],
-  reglages: ['Les réglages', () => lavis(70, 66, 58, 52) + roue()
-    + p('M38,100h36l7,24H31Z', SOMBRE) + p('M44,90h24v10H44z', LAVIS) + `<ellipse cx="56" cy="90" rx="12" ry="3.4" fill="${ENCRE}"/>`
-    + p('M58,92C68,62 90,34 120,16C116,44 98,72 66,94Z', CLAIR) + trait('M56,96L114,24', 1.6) + trait('M74,74l-8,-4M84,62l-9,-5M94,50l-9,-6M104,38l-8,-6M82,76l9,-2M92,64l9,-1M102,52l8,-1', 0.9, SOMBRE)
-    + trait('M10,126Q70,120 130,126')],
   recommencer: ['Recommencer', () => lavis(70, 70, 58, 56)
     + trait('M70,14A56,56 0 1 1 22,42', 4, LAVIS) + p('M33,30L12,38L27,54Z', LAVIS)
     + p('M50,35C50,57 66,62 66,70C66,78 50,83 50,105H90C90,83 74,78 74,70C74,62 90,57 90,35Z', CLAIR)
@@ -68,7 +57,7 @@ const SCENES: Record<Vignette, [string, () => string]> = {
     + p('M42,27h56v8H42zM42,105h56v8H42z', SOMBRE) + trait('M47,35V105M93,35V105', 2.6, SOMBRE) + trait('M56,40C57,48 60,52 63,55', 1, '#fff', 'opacity=".7"')],
 };
 
-/** La gravure d'une salle (ou d'un carton de l'hôte : retour, réglages, recommencer), en `<svg>` carré. */
+/** La gravure d'une salle (ou d'un carton de l'hôte : retour, recommencer), en `<svg>` carré. */
 export function vignetteDeSalle(type: Vignette): string {
   const [titre, scene] = SCENES[type];
   return `<svg class="vignette-salle" viewBox="0 0 140 140" width="100%" height="100%" role="img" aria-label="${titre}"><rect width="140" height="140" fill="#d6c196"/>${lavis(34, 30, 44, 30, CLAIR, 0.55)}${lavis(112, 118, 40, 26, '#b89f6e', 0.4)}${scene()}<rect x="2.5" y="2.5" width="135" height="135" fill="none" stroke="${ENCRE}" stroke-width="2"/><rect x="6" y="6" width="128" height="128" fill="none" stroke="${ENCRE}" stroke-width=".7" opacity=".7"/></svg>`;

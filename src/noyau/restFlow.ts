@@ -31,7 +31,7 @@ import { nomDe } from '../engine/nom';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
 import { hitLocationByShape, type RollBreakdown } from '../engine/combat';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
-import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone, type RefusDuCanal } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -117,7 +117,6 @@ import { tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisatio
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
-import { refusDit } from './codex/refus';
 
 type SceneRestPlaces = z.output<typeof restPlacesSchema>;
 
@@ -842,7 +841,7 @@ interface ChambreOfferte { couchage: CouchageEnChambre; numero: number; lits: nu
 
 /** Un couchage que la nuit offre au dormeur `pid` (`undefined` : hors de toute rangée) : son id, son libellé, sa
  *  chambre (`null` hors chambre) et sa raison de fermeture (`refus`) ou `null`. */
-export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: ChambreOfferte | null; refus: string | null }
+export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: ChambreOfferte | null; refus: RefusDuCanal | null }
 
 /** Les chambres que la nuit offre au dormeur `pid` : une chambre prise, fermée s'il n'y dort pas et que ses lits sont
  *  tous occupés, ou la chambre neuve d'un couchage de la nuit (numéro libre suivant). PUR. */
@@ -996,7 +995,7 @@ export function refusDuRepos(s: Jeu, hebergementId?: string): RaisonDuRefus | nu
 /** L'offre de dormir là où se tient le groupe, porteur la scène (`restPlacesHere`, `ouvrirLeRepos`) : son refus,
  *  `refusDuRepos`. PUR. #5477 */
 export function gesteDuRepos(s: Jeu): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDit(refusDuRepos(s)) };
+  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDuRepos(s) };
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).
@@ -1300,7 +1299,7 @@ export function validationsDuRepos(get: Get, set: Set) {
 export function creerActionsDuRepos(get: Get, set: Set) {
   return {
     ouvrirLeRepos: (hebergementId) => {
-      const refus = refusDit(refusDuRepos(get(), hebergementId), get().catalogue);
+      const refus = refusDuRepos(get(), hebergementId);
       if (refus) return void refuserGeste(get, set, refus);
       ouvrirLeRepos(get, set, garanti(reposDuLieu(get, hebergementId), hebergementId, 'repos du lieu'));
     },

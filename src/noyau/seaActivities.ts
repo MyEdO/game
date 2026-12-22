@@ -5,7 +5,6 @@ import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { PlayerText } from '../i18n/playerText';
 import type { Applique } from '../engine/faits';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
 import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
@@ -56,8 +55,8 @@ import {
   type SourceDuFait,
   entreeDeRefus,
   type RaisonDuRefus,
+  type RefusDuCanal,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/refus';
 import { recapDe } from './recapLine';
 import { encLibreNominale, nomDuNavire, type CarrierStateSlice } from './carriers';
 
@@ -104,9 +103,9 @@ export function plafondDePlanque(s: Pick<Jeu, 'party' | 'pendingSeaActivities'>,
 }
 
 /** Raison de BLOCAGE d'une Activité en mer pour un héros (affordance expliquée, jamais muette). PUR. */
-export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, def: ActivityDef): string | null {
+export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, def: ActivityDef): RefusDuCanal | null {
   const cat = catalogueDu(s);
-  if (def.resolver === 'shipMaintenance' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return humanizeRefus({ motif: 'entretienSansNavire' }, cat);
+  if (def.resolver === 'shipMaintenance' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return { motif: 'entretienSansNavire' };
   if (def.resolver === 'crewTraining') {
     // MDG 14
     return t('sact.crewIsPlayers');
@@ -127,11 +126,11 @@ function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee
 
 /** Refus NOMMÉ de CE héros pour une Activité en mer dont il ne peut pas tenter le Test (`peutTenter`) :
  *  l'Activité est un choix (MDG 15 l.268), offerte FERMÉE avec sa raison. LDB 09 l.30 ; #2588. PUR. */
-export function seaActivityRefus(hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): PlayerText | undefined {
+export function seaActivityRefus(hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   if (def.resolver === 'crewTraining' || def.resolver === 'shipMaintenance') return undefined;
   const test = seaActivityTest(def, cat);
   const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def)!.refus;
-  return refus && humanizeRefus(refus, cat);
+  return refus;
 }
 
 /** L'Activité choisie de chaque héros de la semaine (`!dead`) : un choix que l'état ouvre encore, la validation de la
@@ -270,7 +269,7 @@ export function creerActionsDesActivitesEnMer(get: Get, set: Set) {
     ouvrirEntretienDuNavire: () => {
       const s = get();
       const port = currentPort(get);
-      const refus = refusDit(refusAQuai(s));
+      const refus = refusAQuai(s);
       if (refus || !port) { refuserGeste(get, set, refus ?? t('sact.entretienSansPort')); return; }
       if (s.pendingSeaActivities || s.pendingCascade || s.mode !== 'exploration') { refuserGeste(get, set, t('barre.mainTenue')); return; }
       poserLesActivitesDuNavire(set, { picks: {}, escale: port.placeId });
@@ -357,12 +356,12 @@ function ventilationDuCritique({ taille, bois, pieces }: EtatDEntretien): { min:
   return { min: Math.max(1, Math.ceil(taille - bois)), max: Math.min(taille - 1, Math.floor(pieces)) };
 }
 
-function refusDeLUsure(etat: EtatDEntretien): PlayerText | undefined {
+function refusDeLUsure(etat: EtatDEntretien): RefusDuCanal | undefined {
   if (etat.usure <= 0) return t('sact.entretienSansUsure');
   if (etat.pieces < etat.taille) return t('sact.entretienSansPieces', { enc: etat.taille });
 }
 
-function refusDuCritique(etat: EtatDEntretien): PlayerText | undefined {
+function refusDuCritique(etat: EtatDEntretien): RefusDuCanal | undefined {
   const { min, max } = ventilationDuCritique(etat);
   if (min > max) return t('sact.entretienSansMateriaux', { enc: etat.taille });
 }
@@ -385,16 +384,16 @@ function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
   };
 }
 
-function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalogue): PlayerText | undefined {
+function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalogue): RaisonDuRefus | undefined {
   const spec = travelActivitySpec(hero, def);
-  return spec?.refus ? humanizeRefus(spec.refus, cat) : (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? humanizeRefus({ motif: 'entretienIndisponible' }, cat) : undefined);
+  return spec?.refus ?? (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? { motif: 'entretienIndisponible' } : undefined);
 }
 
-function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien): BuiltCascadeStep | PlayerText | undefined {
+function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien): BuiltCascadeStep | RaisonDuRefus | undefined {
   const etat = etatDEntretien(get);
-  if ('motif' in etat) return humanizeRefus(etat);
+  if ('motif' in etat) return etat;
   const refusMetier = refusDesTestsDEntretien(hero, def, get().catalogue);
-  const refusDesBlessures = etat.manquantes <= 0 ? humanizeRefus({ motif: 'aucuneBlessureARestaurer' })
+  const refusDesBlessures: RefusDuCanal | undefined = etat.manquantes <= 0 ? { motif: 'aucuneBlessureARestaurer' }
     : plafondDesBlessures(etat, get().catalogue) <= 0 ? t('sact.entretienSansPieces', { enc: piecesDeLaReparation(1, etat.lissage, get().catalogue) }) : undefined;
   const critiques = etat.vessel.criticals ?? [];
   const enMer = get().pendingSeaActivities?.escale === undefined;
@@ -434,7 +433,7 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
 
 function ouvrirChoixEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef): void {
   const step = choixDEntretien(get, hero, def, { activityId: def.id });
-  if (typeof step === 'string') {
+  if (step && 'motif' in step) {
     refuserGeste(get, set, step);
     continueSeaActivitiesAfterCascade(get, set);
     return;
@@ -444,14 +443,14 @@ function ouvrirChoixEntretien(get: Get, set: Set, hero: Combatant, def: Activity
   }
 }
 
-function lignesDEntretien(message?: string) {
-  return message ? [ligneDeTexte(message)] : [];
+function lignesDEntretien(message?: RefusDuCanal) {
+  return message ? [entreeDeRefus(message)] : [];
 }
 
-function repriseDEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien, message?: string, faits: Applique = []) {
+function repriseDEntretien(get: Get, set: Set, hero: Combatant, def: ActivityDef, suite: SuiteDEntretien, message?: RefusDuCanal, faits: Applique = []) {
   const choix = choixDEntretien(get, hero, def, suite);
-  const raison = message ?? (typeof choix === 'string' ? choix : undefined);
-  if (choix && typeof choix !== 'string') pushStep(set, () => choix, 'seaActivities');
+  const raison = message ?? (choix && 'motif' in choix ? choix : undefined);
+  if (choix && !('motif' in choix)) pushStep(set, () => choix, 'seaActivities');
   const lignes = [...faits, ...lignesDEntretien(raison)];
   return lignes.length ? { applique: lignes } : undefined;
 }
@@ -489,7 +488,7 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
   if ('motif' in etat) return { applique: [entreeDeRefus(etat)] };
   const refusMetier = refusDesTestsDEntretien(hero, def, get().catalogue);
   let suivant: BuiltCascadeStep | undefined;
-  let refus: string | undefined;
+  let refus: RefusDuCanal | undefined;
 
   if (choix === 'usure') {
     refus = refusDeLUsure(etat) ?? refusMetier;
@@ -534,7 +533,7 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
   return repriseDEntretien(get, set, hero, def, suite, refus);
 }
 
-function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, source: SourceDuFait): string | undefined {
+function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, source: SourceDuFait): RefusDuCanal | undefined {
   const refus = refusDeLUsure(etat);
   if (refus) return refus;
   const debit = debiterPiecesDetachees(etat.vessel, get().party, etat.taille, source, get().catalogue);
@@ -679,7 +678,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   if (!step.result?.success) return repriseDEntretien(get, set, hero, def, suite, t('sact.entretienEchec'));
   const skill = step.teste?.skill;
   if (skill && !peutTenter(hero, { skill }, get().catalogue)) {
-    return repriseDEntretien(get, set, hero, def, suite, humanizeRefus(refusNePeutTenter(hero, { skill }), get().catalogue));
+    return repriseDEntretien(get, set, hero, def, suite, refusNePeutTenter(hero, { skill }));
   }
   if (step.kind === 'merEntretienUsure') {
     return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat, faits, source), faits);

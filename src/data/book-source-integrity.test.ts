@@ -111,10 +111,10 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
 
 /**
  * Plafond des entrées IRRÉSOLUES — ni desc verbatim, ni titre de section : ce que la garde ne PEUT
- * pas juger. 447 au relevé du 2026-12-21, `normMap` lisant le `<br>` d'une cellule de table
- * comme une espace, ôtant la marque `#` d'un titre ATX et enjambant l'ancre de page vide d'une prose à cheval sur deux folios, et la voie desc
+ * pas juger. 447 au relevé du 2026-12-22, `normMap` lisant le `<br>` d'une cellule de table
+ * comme une espace, les croisillons d'un titre que la prose traverse comme de l'habillage et enjambant l'ancre de page vide d'une prose à cheval sur deux folios, et la voie desc
  * situant une tête de chapitre par `preMarkerRange`, dont `mutations.json` 70, `trappings.json` 49,
- * `careers.json` 47, `creatures.json` 41, `gods.json` 39
+ * `careers.json` 41, `creatures.json` 37, `gods.json` 39
  * (la liste complète est rendue par le dernier `it` de ce bloc). C'est la
  * POPULATION auditée qui le fixe : l'audit ne voit qu'une entrée à `desc`, et chaque famille qui y
  * entre apporte ses irrésolues. Il ne descend qu'en recollant des descs au verbatim (règle 5) ou en

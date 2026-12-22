@@ -3,7 +3,7 @@ import { ast } from '../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { emptyScene, type Scene, type SceneEntity } from './noyau/monde/scene';
 import { validateScene } from './noyau/validateScene';
 import { siegeEmplacementEntity } from './noyau/monde/siegeEmplacement';

@@ -3,7 +3,7 @@ import { pageDeGestion, type GestionDeCompagnie } from '../../hotes/pions/partie
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
-  candidatsOfferts, creationDuSiege, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu,
+  candidatsOfferts, creationDuSiege, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu, refusDit,
 } from '../../src/noyau';
 import { entrerEnBataille, solderLaBataille } from './bataille';
 import { bourg } from './bourg';
@@ -18,7 +18,7 @@ const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) =
 
 const gestion: GestionDeCompagnie = {
   ouvrir, reprendre, garder, jeu: JEU, refusDuJeu,
-  accueil: { sur: 'Warhammer Fantasy', nom: 'Malepierre', campagne: 'La bande' },
+  accueil: { sur: 'Warhammer Fantasy', nom: 'Malepierre', campagne: 'La bande', decor: ['accueil-couchant'] },
   titre: () => ({ nom: t('malepierre.fonder.titre'), aide: t('malepierre.fonder.aide', { n: MEMBRES_POUR_LIVRER - 1 }) }),
   candidats: (o) => leverLesCandidats(o, CANDIDATS),
   fondation: (etat) => !partieEnCours(etat) && (sansMembre(etat) !== null
@@ -46,7 +46,7 @@ const gestion: GestionDeCompagnie = {
   },
   gestes: [
     {
-      id: 'dormir', titre: 'usable.dormir', refus: (etat) => gesteDuRepos(etat).refus ?? sansMembre(etat),
+      id: 'dormir', titre: 'usable.dormir', refus: (etat) => refusDit(gesteDuRepos(etat).refus, etat.catalogue) ?? sansMembre(etat),
       jouer(o) {
         const { geste } = gesteDuRepos(o.partie.etat());
         return { type: geste.verbe, args: geste.args };

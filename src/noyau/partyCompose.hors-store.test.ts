@@ -28,6 +28,8 @@ import { t } from '../i18n';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, newDraft } from './creation/brouillon';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
+import type { RaisonDuRefus } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +51,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
   it('recruterLeHeros : un brouillon incomplet est refusé par sa première étape invalide, rien n’entre', () => {
     banc.getState().recruterLeHeros({ brouillon: newDraft(4242), id: 'a' });
     const { party, refus } = banc.getState();
-    expect([party, refus?.texte]).toEqual([[], 'Choisissez votre race.']);
+    expect([party, refus?.raison]).toEqual([[], 'Choisissez votre race.']);
   });
 
   it('recruterLeHeros : un pré-tiré se désigne par son id, le noyau le bâtit de la donnée et tire sa Richesse au RNG du jeu', () => {
@@ -65,13 +67,13 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
   it('pretiresOfferts : chaque pré-tiré de la donnée, son nom, son espèce, sa carrière, et le refus de son recrutement', () => {
     const autre: EntreeVivante<PregenDef> = { ...PRETIRE_DE_TEST, id: 'autre-pretire-de-test', label: 'Autre prétiré de test', sex: 'F' };
     poserLesPretires([PRETIRE_DE_TEST, autre]);
-    const offre = (def: EntreeVivante<PregenDef>, refus: string | null) => ({ id: def.id, nom: def.label, espece: findSpeciesById(def.species.id)!.label, carriere: careerLabelFor({ career: 'herboriste', appearance: { sex: def.sex } }), recrutement: { type: 'recruterLeHeros', args: [{ pretire: def.id }] }, refus });
+    const offre = (def: EntreeVivante<PregenDef>, refus: RaisonDuRefus | null) => ({ id: def.id, nom: def.label, espece: findSpeciesById(def.species.id)!.label, carriere: careerLabelFor({ career: 'herboriste', appearance: { sex: def.sex } }), recrutement: { type: 'recruterLeHeros', args: [{ pretire: def.id }] }, refus });
     expect(pretiresOfferts(banc.getState())).toEqual([offre(PRETIRE_DE_TEST, null), offre(autre, null)]);
     banc.getState().recruterLeHeros({ pretire: PRETIRE_DE_TEST.id });
     expect(pretiresOfferts(banc.getState()), 'le pré-tiré au groupe se refuse, du verdict du verbe').toEqual([
-      offre(PRETIRE_DE_TEST, t('refus.partyDuplicate', { qui: PRETIRE_DE_TEST.label })), offre(autre, null),
+      offre(PRETIRE_DE_TEST, { motif: 'partyDuplicate', qui: nomDe(PRETIRE_DE_TEST) }), offre(autre, null),
     ]);
-    expect(refusDeRecruter(banc.getState(), { pretire: 'zz-inconnu' })).toBe(t('refus.pretireInconnu', { id: 'zz-inconnu' }));
+    expect(refusDeRecruter(banc.getState(), { pretire: 'zz-inconnu' })).toEqual({ motif: 'pretireInconnu', id: 'zz-inconnu' });
     expect(refusDeRenvoyer(banc.getState(), idDuPretire(PRETIRE_DE_TEST.id))).toBeNull();
   });
 
@@ -143,7 +145,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['g1']);
     expect(s.net.ownership['g1']).toBe(1);
-    expect(dits).toEqual(Array(2).fill({ journal: [], refus: t('refus.heroOfAnotherSeat') }));
+    expect(dits).toEqual(Array(2).fill({ journal: [], refus: { motif: 'heroOfAnotherSeat' } }));
     expect(refusDeComposerLeHeros(s, 'g1', 0)).toEqual({ motif: 'heroOfAnotherSeat' });
     expect(refusDeComposerLeHeros(s, 'g1', 1)).toBeNull();
   });
@@ -174,7 +176,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(banc.getState().party.map((h) => h.id)).toEqual(['a', 'b']);
     banc.getState().remplacerLeHeros('a', engage('b'));
     expect(banc.getState().party.map((h) => h.id)).toEqual(['a', 'b']);
-    expect(banc.getState().refus?.texte).toBe(t('refus.partyDuplicate', { qui: 'Héros b' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'partyDuplicate', qui: 'Héros b' });
   });
 
   it('ecrireLHistorique : édite Motivation + Ambitions sur le héros du groupe (hors combat)', () => {

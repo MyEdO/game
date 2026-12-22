@@ -25,6 +25,8 @@ import { testScene } from '../../scenes/test-fixture';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { nomDe } from '../../engine/nom';
+import type { RefusDuCanal } from '../../engine/journal';
+import { refusDit } from '../../noyau/codex/refus';
 
 afterEach(resetCadence);
 
@@ -77,9 +79,9 @@ function relierLeBanc(banc: Pick<Banc, 'getState'>) {
       intentions.push(action);
       if (!hoteOuvert) return;
       const geste = withActingSeat(siege, () => gesteDuVerbe(banc.getState(), { type: action, args }, SANS_PISTE));
-      let texte: string | undefined;
-      appliquerLIntentionDUnSiege(banc.getState, siege, geste.type, geste.args, (message) => { texte = message; });
-      return texte;
+      let refus: RefusDuCanal | undefined;
+      appliquerLIntentionDUnSiege(banc.getState, siege, geste.type, geste.args, (raison) => { refus = raison; });
+      return refus && refusDit(refus);
     },
     getSnapshot: () => instantaneDeLaCoop(banc.getState()),
   });
@@ -333,9 +335,9 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
       build: 'test',
       applyIntent: (action, args, siege) => {
         sieges.push(siege);
-        let refus: string | undefined;
-        appliquerLIntentionDUnSiege(get, siege, action, args, (texte) => { refus = texte; });
-        return refus;
+        let refus: RefusDuCanal | undefined;
+        appliquerLIntentionDUnSiege(get, siege, action, args, (raison) => { refus = raison; });
+        return refus && refusDit(refus);
       },
       getSnapshot: () => instantaneDeLaCoop(get()),
     });
@@ -407,7 +409,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
 
     banc.setState({ net: { ...get().net, ownership: { [h.id]: 0 } } });
     get().cliquerLaCase(loin.pos!, loin.id, { confirm: true });
-    expect(get().refus?.texte).toBe(refusAttaque);
+    expect(get().refus?.raison).toBe(refusAttaque);
     host.broadcastSnapshot();
     expect([auteur.recus, tiers.recus]).toEqual([pourLAuteur, [refusPossession]]);
     expect([auteur.etat().refus, tiers.etat().refus]).toEqual([null, null]);

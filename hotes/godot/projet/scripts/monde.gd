@@ -505,7 +505,7 @@ func clavier_libre() -> bool:
 
 ## Une touche de marche que l'interface n'a pas prise est au monde seul : les flèches ne déplacent pas le focus du
 ## panneau. Une liste ouverte (le `PopupMenu` d'un `OptionButton`, fenêtre incrustée qui a le focus) reçoit la touche
-## avant tout `_input` de la scène, qui ne la voit pas (« Using InputEvent », « How does it work? », Godot 4.7).
+## avant tout `_input` de la scène, qui ne la voit pas (« Using InputEvent », « How does it work? », Godot 4.8).
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not clavier_libre():
 		return

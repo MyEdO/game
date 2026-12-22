@@ -7,6 +7,7 @@
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
+import type { RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -30,34 +31,36 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
+import { nomDuLieu } from './worldMap';
+import { etablissementDe } from '../engine/factions';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PlayerText } from '../i18n/playerText';
-import { refusDit } from './codex/refus';
 
 /** Un geste d'interlude : son nom, ce qu'il coûte (`null` : rien), le verbe qui le joue, et pourquoi il ne se joue pas
  *  maintenant (`null` s'il se joue). */
-export interface GesteDInterlude { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: string | null }
+export interface GesteDInterlude { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RefusDuCanal | null }
 
 /** Une Activité jouée par son verbe : son nom, ce qui la ferme toute (`refus`), et ses gestes, un seul sans cible, un par
  *  cible sinon (`cible` : elle en vise une). */
-export interface ActiviteEnVue { id: string; libelle: string; refus: string | null; cible: boolean; gestes: GesteDInterlude[] }
+export interface ActiviteEnVue { id: string; libelle: string; refus: RefusDuCanal | null; cible: boolean; gestes: GesteDInterlude[] }
 
 /** Un choix de l'Activité que compose un héros : son axe, son nom, puis chaque valeur qu'il ouvre, ce qu'elle coûte
  *  (`null` : rien), le geste qui la prend, ce qui la ferme, et si c'est la sienne. */
 export interface ChoixDInterlude {
   axe: AxeDe<'interlude'>; libelle: string;
   quantite?: { valeur: number; min: number; max: number; pas: number };
-  valeurs: { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: string | null; choisie: boolean }[];
+  valeurs: { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RefusDuCanal | null; choisie: boolean }[];
 }
 
 /** Un dépôt en banque à faire : son verbe et le héros qu'il pose, ce qui le ferme, chaque genre de dépôt fermé par sa
  *  raison, et le montant que la bourse couvre au plus, en sous de cuivre, par pas d'une pistole. */
-export interface DepotAFaire { geste: GesteDuNoyau; refus: string | null; genres: { valeur: GenreDeDepot; refus: string | null }[]; max: number; pas: number }
+export interface DepotAFaire { geste: GesteDuNoyau; refus: RefusDuCanal | null; genres: { valeur: GenreDeDepot; refus: RefusDuCanal | null }[]; max: number; pas: number }
 
 /** Un dépôt en banque : son héros, son genre, son montant, ce que rend un investissement et à quel Indice (`null` hors
  *  d'un investissement), le verbe qui le retire et ce qui ferme ce retrait. */
 export interface DepotEnVue {
   uid: string; heros: { id: string; nom: PlayerText }; genre: GenreDeDepot; montant: Money;
-  investissement: { indice: number; rendu: Money } | null; geste: GesteDuNoyau; refus: string | null;
+  investissement: { indice: number; rendu: Money } | null; geste: GesteDuNoyau; refus: RefusDuCanal | null;
 }
 
 /** Un héros de l'interlude : ses Activités restantes sur celles qu'il a reçues, ses PX et sa bourse, l'Événement de sa
@@ -72,10 +75,12 @@ export interface HerosDInterlude {
 
 /** L'interlude ouvert : sa durée en semaines, l'événement régional (`null` sans table régionale ou tant que son dé n'est
  *  pas tombé), les échoppes du lieu à la phase des achats, ses héros, ses dépôts en banque et ce qui serait
- *  gaspillé à la clôture (`null` hors des Activités ou sans perte). LDB 23 l.15 */
+ *  gaspillé à la clôture (`null` hors des Activités ou sans perte), et les établissements qui y perdraient un niveau, chacun
+ *  au nom de sa sorte et de son lieu (`entretiensManques`). LDB 23 l.15 ; DSLF 058 l.7 */
 export interface InterludeEnVue {
   semaines: number; regional: { id: string; nom: string } | null;
   achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[]; gaspille: Money | null;
+  entretiensManques: { sorte: string; lieu: PlayerText }[];
 }
 
 type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
@@ -186,13 +191,17 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
   const itl = s.interlude;
   if (!itl || fenetreDuJeu(s)?.cle !== 'interlude') return null;
   const cat = catalogueDu(s);
-  const gaspille = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }).gaspille : null;
+  const devis = itl.phase === 'activities' ? devisDeCloture({ ...s, interlude: itl }) : null;
   return {
     semaines: itl.weeks,
-    gaspille: gaspille ? fromBrass(gaspille) : null,
+    gaspille: devis?.gaspille ? fromBrass(devis.gaspille) : null,
+    entretiensManques: (devis?.entretiensManques ?? []).map((ref) => ({
+      sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, ref), ref.lieu, 'établissement sans entretien').kind, undefined, cat),
+      lieu: nomDuLieu(s.worldMap, ref.lieu),
+    })),
     regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
-      ...echoppe, cout: null, refus: refusDit(refusDeDecisionDeGroupe(s), cat) ?? echoppe.refus,
+      ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
     heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];

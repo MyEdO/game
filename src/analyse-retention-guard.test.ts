@@ -112,14 +112,14 @@ describe('garde de classe #1801 — une structure d’analyse ne vit pas en port
     }
     expect(liaisons({ 'src/resource.test.ts': `${base} let session; beforeAll(()=>session=virtualProgram({})); afterAll(()=>session.dispose());` })).toEqual([]);
     expect(liaisons({ 'src/resource.test.ts': `import { API as Metier } from './metier'; const instance=new Metier();` })).toEqual([]);
-    expect(liaisons({ 'src/resource.test.ts': `import { API } from 'typescript/unstable/sync'; let Native; Native=API; const instance=new Native();` })).toEqual(['src/resource.test.ts#instance initialisée']);
+    expect(liaisons({ 'src/resource.test.ts': `import { API } from 'typescript/sync'; let Native; Native=API; const instance=new Native();` })).toEqual(['src/resource.test.ts#instance initialisée']);
     expect(liaisons({ 'src/resource.test.ts': `${base} const sessions=new Map(); beforeAll(()=>sessions.set('a',virtualProgram({}))); afterAll(()=>{try{fermer(sessions.values());}finally{sessions.clear();}});` })).toEqual([]);
     expect(liaisons({ 'src/resource.test.ts': `${base} const sessions=new Map(); beforeAll(()=>sessions.set('a',virtualProgram({}))); afterAll(()=>sessions.clear());` })).toEqual(['src/resource.test.ts#sessions .set(']);
     expect(liaisons({ 'src/resource.test.ts': `${base} const sessions=[virtualProgram({})]; afterAll(()=>{try{fermer(sessions);}finally{sessions.length=0;}});` })).toEqual([]);
     expect(liaisons({ 'src/resource.test.ts': `${base} const sessions=[virtualProgram({})]; afterAll(()=>fermer(sessions));` })).toEqual(['src/resource.test.ts#sessions initialisée']);
     const outil = `import { virtualProgram } from './tsProgram.mjs'; export function creer(){return virtualProgram({});}`;
     expect(liaisons({ 'scripts/guards/lib/outil-virtuel.mjs': outil, 'src/resource.test.ts': `import {beforeAll,afterAll} from 'vitest'; import {creer as faire} from '../scripts/guards/lib/outil-virtuel.mjs'; let s; beforeAll(()=>s=faire()); afterAll(()=>s=undefined);` })).toEqual(['src/resource.test.ts#s affectée']);
-    expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/unstable/sync'; const s=flag?new API():virtualProgram({}); afterAll(()=>s.mixte());` })).toEqual(['src/resource.test.ts#s initialisée']);
+    expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/sync'; const s=flag?new API():virtualProgram({}); afterAll(()=>s.mixte());` })).toEqual(['src/resource.test.ts#s initialisée']);
   });
 
   it('syntaxProgram conserve sa qualité de session possédée et exige dispose', () => {
@@ -166,11 +166,11 @@ describe('garde de classe #1801 — une structure d’analyse ne vit pas en port
       expect(liaisons({ 'src/resource.test.ts': `${base} const lire=detenteur(()=>{${corps}});` })).toEqual(['src/resource.test.ts#lire initialisée']);
     }
     for (const liberateur of ['', ',s=>s.dispose()', ',s=>s.close()', ',s=>s.mixte()']) {
-      expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/unstable/sync'; function creer(){if(true)return virtualProgram({}); return new API()} const lire=detenteur(creer${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
-      expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/unstable/sync'; const creer=()=>flag?new API():virtualProgram({}); const lire=detenteur(creer${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
+      expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/sync'; function creer(){if(true)return virtualProgram({}); return new API()} const lire=detenteur(creer${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
+      expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/sync'; const creer=()=>flag?new API():virtualProgram({}); const lire=detenteur(creer${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
       for (const expression of ['flag && new API() || virtualProgram({})', 'flag && virtualProgram({}) || new API()']) {
-        expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/unstable/sync'; const creer=()=>${expression}; const lire=detenteur(creer${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
-        expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/unstable/sync'; const lire=detenteur(()=>${expression}${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
+        expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/sync'; const creer=()=>${expression}; const lire=detenteur(creer${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
+        expect(liaisons({ 'src/resource.test.ts': `${base} import {API} from 'typescript/sync'; const lire=detenteur(()=>${expression}${liberateur});` })).toEqual(['src/resource.test.ts#lire initialisée']);
       }
     }
     expect(liaisons({ 'src/resource.test.ts': `${base} function creer(){function interne(){return virtualProgram({})} return 1} const lire=detenteur(creer);` })).toEqual([]);
@@ -178,7 +178,7 @@ describe('garde de classe #1801 — une structure d’analyse ne vit pas en port
     expect(liaisons({ 'src/resource.test.ts': `import {detenteur} from './lib/detenteur.testkit'; import {API as Metier} from './metier'; function creer(){return new Metier()} const lire=detenteur(creer);` })).toEqual([]);
   });
   it('sessions et analyses natives aliasées gardent leurs valeurs et dérivés teints', () => {
-    expect(liaisons({ 'src/native.test.ts': `import { API as Native } from 'typescript/unstable/sync';
+    expect(liaisons({ 'src/native.test.ts': `import { API as Native } from 'typescript/sync';
 import { analyserTexte as lire, analyserCorpus as corpus } from '../scripts/guards/lib/dialecte.mjs';
 import { virtualProgram } from '../scripts/guards/lib/tsProgram.mjs';
 const API_NATIVE = new Native();

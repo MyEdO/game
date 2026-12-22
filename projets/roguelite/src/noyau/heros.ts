@@ -68,7 +68,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
     rubriques(page).find((r): r is Extract<OffreDeCreation, { genre: 'geste' }> => r.genre === 'geste' && r.id === id);
   const offerteJouable = (offerte: OffreDeCreation | undefined, cible: string): OffreDeCreation => {
     if (!offerte) throw new Error(`${carriere} × ${espece} · ${cible} : aucune offre de création.`);
-    if (offerte.refus) throw new Error(`${carriere} × ${espece} · ${cible} : ${offerte.refus}`);
+    if (offerte.refus) throw new Error(`${carriere} × ${espece} · ${cible} : ${refusDit(offerte.refus, cat)}`);
     return offerte;
   };
   const jouer = (offerte: OffreDeCreation | undefined, cible: string) => {
@@ -157,7 +157,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
     }
     const offertes = rubriquesDeLaPage(d, page).flatMap((r) => (r.genre === 'choix' && !r.options.some((o) => o.choisie && !o.refus)
       ? [r.options.filter((o) => !o.refus && CHOIX_AU_HASARD.has(o.geste.geste))] : [])).find((l) => l.length);
-    if (!offertes) throw new Error(`${carriere} × ${espece} : la page ${page} de la création refuse (${refusDeLaPage(d, page)}).`);
+    if (!offertes) throw new Error(`${carriere} × ${espece} : la page ${page} de la création refuse (${refusDit(refusDeLaPage(d, page), cat)}).`);
     jouer(offertes[rng.int(0, offertes.length - 1)], page);
   }
   return d;
@@ -195,7 +195,7 @@ export function especeDeLaRecrue(partie: Pick<Partie, 'leverLeBrouillon' | 'etat
   const carriere = carriereSousLEdition(profil, cat);
   if (!carriere) throw new Error(`${profil} : aucune carrière sous l'édition ${coeurDeLaPartie(cat)}.`);
   const leve = partie.leverLeBrouillon(recrueDeLaCarriere(brouillonDeLaPartie(graine, 0, cat), carriere), 'species');
-  if ('refus' in leve) throw new Error(`Espèce de la recrue ${profil} : ${leve.refus}`);
+  if ('refus' in leve) throw new Error(`Espèce de la recrue ${profil} : ${refusDit(leve.refus, cat)}`);
   return leve.speciesId;
 }
 
