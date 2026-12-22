@@ -431,9 +431,9 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
   const issueVisible = lecture?.lignes.every((l) => l.etat === 'revele');
   const elements: (Element | null)[] = [
     ligne('arme', a.arme),
+    a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     ligne('cible', t('ecran.attaque.cible', { cible: cible.qui ?? '' })),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
-    a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     posture('tirDansLeTas', a.tirDansLeTas),
     posture('tirImmobile', a.tirImmobile),
     a.bloque === null ? null : ligne('bloque', a.bloque, 'alerte'),

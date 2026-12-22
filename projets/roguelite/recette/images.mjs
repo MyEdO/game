@@ -79,8 +79,8 @@ if (await p.$('.carton')) {
   await p.click('.carton [data-a="fermer"]');
 }
 await p.click('[data-a="rentrer"]'); await image('retour');
-await p.click('.carton [data-a="fermer"]'); await p.click('[data-a="reglages"]'); await image('reglages');
-await p.click('.carton [data-a="reset"]'); await image('recommencer');
+await p.click('.carton [data-a="fermer"]'); await p.click('[data-a="reglages"]'); await image('menu'); await p.click('.pause [data-id="reglages"]'); await image('reglages');
+await p.click('.pause [data-piece="fermer"]'); await p.click('[data-a="reglages"]'); await p.click('.pause [data-geste="reset"]'); await image('recommencer');
 await p.context().close(); await b.close();
 const pngs = (dossier) => readdirSync(dossier).filter((f) => f.endsWith('.png')).sort();
 if (process.argv.includes('--poser') && !erreurs.length) {

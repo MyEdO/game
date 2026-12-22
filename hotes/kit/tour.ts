@@ -372,8 +372,9 @@ export const FENETRE_DE_COMBAT = {
   socle: [],
 } as const satisfies Gabarit;
 
-/** Les places de chaque ligne du réglage d'un jet au centre (`reglage`), dans leur ordre. */
-const LIGNES_DU_REGLAGE = [['reglages', 'equipage', 'notes'], ['localisation', 'parade'], ['bascules', 'reponse', 'sociale']] as const;
+/** Les places de chaque ligne du réglage d'un jet au centre (`reglage`), dans leur ordre ; ses notes ouvrent la première,
+ *  ou suivent la sorte du Test quand un choix y tient. */
+const LIGNES_DU_REGLAGE = [['reglages', 'equipage'], ['localisation', 'parade'], ['bascules', 'reponse', 'sociale']] as const;
 /** Les places à droite de la fenêtre, dans leur ordre. */
 const A_DROITE = ['droite', 'rangees', 'ciblesDuSort', 'enjeu'] as const;
 
@@ -755,7 +756,8 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
       })
       : sous || html('figure') || html('sorte')
       ? reglage({
-        sous, mot: html('sorte'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol], lignes: LIGNES_DU_REGLAGE.map((l) => l.map(html).join('')),
+        sous, mot: html('sorte'), notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.cartes, ...pieces.cartesAuSurvol],
+        lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })
       : { centre: html('centre') }),

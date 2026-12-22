@@ -91,7 +91,7 @@
   content:""; position:absolute; inset:0; background:linear-gradient(90deg,#0d09068c,transparent 30%);
 }
 .route-voyage :is(.conduite-etape,.options-etape) { position:absolute; color:var(--ivoire); }
-.route-voyage .conduite-etape { text-align:center; overflow:auto; text-shadow:0 2px 4px #000; }
+.route-voyage .conduite-etape { text-align:center; overflow:auto; text-shadow:0 2px 4px var(--noir); }
 .route-voyage .allure-etape { width:fit-content; margin-left:auto; background:#1b100cec; border:1px solid var(--filet-or); border-radius:4px; position:relative; z-index:2; }
 .route-voyage .allure-etape summary { padding:8px 14px; color:var(--or); }
 .route-voyage .allure-etape [data-zone] { padding:6px; }
@@ -99,7 +99,7 @@
 .route-voyage .participant-etape {
   position:relative; min-width:0; color:var(--ivoire); padding:7px 8px 7px 68px;
   min-height:80px; background:linear-gradient(90deg,#140c09ed 65%,transparent);
-  border-left:2px solid transparent; text-shadow:0 1px 3px #000;
+  border-left:2px solid transparent; text-shadow:0 1px 3px var(--noir);
 }
 .route-voyage .participant-etape.actif { border-color:var(--or-eclat); background:linear-gradient(90deg,#513417 55%,transparent); }
 .route-voyage .fiche-etape { display:block; font:18px/1.1 "Fell",serif; color:inherit; text-shadow:inherit; padding:0; text-align:left; border:none; background:none; }

@@ -85,7 +85,7 @@ button.retour{text-align:left}
    posé à son rect (`place`) sans le poids d'un id : sous 900 px, la règle du kit le remet dans le flux (`ecran.css`) */
 :where(#fin){position:absolute}
 #fin{display:flex;flex-direction:column;align-items:center;gap:6px}
-#fin>.rubrique{font-size:14.5px;color:#f0e2c2;white-space:nowrap}
+#fin>.rubrique{font-size:14.5px;color:var(--ivoire-doux);white-space:nowrap}
 #fin.ferme>.rubrique{color:var(--eteint)}
 #fin>.bulle-refus{left:auto;right:0;transform:none}
 #fin>.bulle-refus::before{left:auto;right:46px}

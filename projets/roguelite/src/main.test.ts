@@ -34,7 +34,7 @@ describe('le premier lancement de Grisefosse', () => {
 
   it('« Recommencer » des réglages d’une partie gardée offre de la garder, la 4e de la partie tenue', () => {
     presser('[data-a="reglages"]');
-    presser('.carton [data-a="reset"]:not([data-k])');
+    presser('.pause [data-geste="reset"]');
     expect(regles()).toEqual([['4e', true], ['5e', false]]);
     expect(carton()!.querySelector('[data-a="fermer"]')).not.toBeNull();
   });

@@ -34,8 +34,6 @@
 .annonce-du-coup { position: absolute; top: 16px; left: 50%; z-index: 3; }
 .coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; }
 .combat-tete .coin-de-partie { top: 0; right: 0; }
-.reglages-du-son { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 12px; align-items: end; }
-.reglages-du-son .champ > input { height: 30px; font-size: 15px; }
 .plateau-cadre { position: relative; flex: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect; }

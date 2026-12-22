@@ -8,23 +8,23 @@
 
 | Carrière | Relais | Niveau | Rôle | Identité | Possessions de carrière | Désignations | Voie |
 |---|---|---|---|---|---|---|---|
-| Soldat (5e) (soldat-5e) | 0 | 1 | Ligne de front | Guerrier né (guerrier-ne) |  | niv. 1 : Corps à corps (Armes d'hast) (corps-a-corps:armes-d-hast), niv. 1 : Projectiles (Arc) (projectiles:arc) |  |
-| Chasseur (5e) (chasseur-5e) | 0 | 1 | Tireur | Dur à cuire (dur-a-cuire) |  |  |  |
-| Ratier (5e) (ratier-5e) | 0 | 1 | Éclaireur | Combattant en espace clos (combattant-en-espace-clos) |  |  |  |
-| Nonne (5e) (nonne-5e) | 0 | 1 | Soigneur | Béni (Shallya) (beni:shallya) |  | niv. 2 : Corps à corps (Base) (corps-a-corps:base) | Invocation (Shallya) |
+| Soldat (soldat-5e) | 0 | 1 | Ligne de front | Guerrier né (guerrier-ne) |  | niv. 1 : Corps à corps (Armes d'hast) (corps-a-corps:armes-d-hast), niv. 1 : Projectiles (Arc) (projectiles:arc) |  |
+| Chasseur (chasseur-5e) | 0 | 1 | Tireur | Dur à cuire (dur-a-cuire) |  |  |  |
+| Ratier (ratier-5e) | 0 | 1 | Éclaireur | Combattant en espace clos (combattant-en-espace-clos) |  |  |  |
+| Nonne (nonne-5e) | 0 | 1 | Soigneur | Béni (Shallya) (beni:shallya) |  | niv. 2 : Corps à corps (Base) (corps-a-corps:base) | Invocation (Shallya) |
 | Pyromancien (pyromancien) | 0 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Feu) |
 | Hiérophante (hierophante) | 0 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Lumière) |
-| Tueur (5e) (tueur-5e) | 1 | 1 | Ligne de front | Tueur (tueur) |  |  |  |
-| Répurgateur (5e) (repurgateur-5e) | 1 | 2 | Tireur | Menaçant (menacant) | niv. 2 | niv. 2 : Projectiles (Poudre noire) (projectiles:poudre-noire) |  |
-| Médecin (5e) (medecin-5e) | 1 | 2 | Soigneur | Pansement de fortune (pansement-de-fortune) | niv. 2 |  |  |
-| Voleur (5e) (voleur-5e) | 1 | 2 | Éclaireur | Chat de gouttière (chat-de-gouttiere) | niv. 2 |  |  |
+| Tueur (tueur-5e) | 1 | 1 | Ligne de front | Tueur (tueur) |  |  |  |
+| Répurgateur (repurgateur-5e) | 1 | 2 | Tireur | Menaçant (menacant) | niv. 2 | niv. 2 : Projectiles (Poudre noire) (projectiles:poudre-noire) |  |
+| Médecin (medecin-5e) | 1 | 2 | Soigneur | Pansement de fortune (pansement-de-fortune) | niv. 2 |  |  |
+| Voleur (voleur-5e) | 1 | 2 | Éclaireur | Chat de gouttière (chat-de-gouttiere) | niv. 2 |  |  |
 | Druide (druide) | 1 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Vie) |
 | Chamane (chamane) | 1 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Bête) |
 | Joueur d'épée (joueur-d-epee) | 2 | 1 | Ligne de front | Guerrier né (guerrier-ne) |  |  |  |
-| Duelliste (5e) (duelliste-5e) | 2 | 2 | Ligne de front | Battement (battement) | niv. 2 | niv. 1 : Corps à corps (Escrime) (corps-a-corps:escrime), niv. 4 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains) |  |
-| Chasseur de primes (5e) (chasseur-de-primes-5e) | 2 | 2 | Tireur | Frappe assommante (frappe-assommante) | niv. 2 |  |  |
-| Ingénieur (5e) (ingenieur-5e) | 2 | 2 | Tireur | Bricoleur (bricoleur) | niv. 2 |  |  |
-| Prêtre guerrier (5e) (pretre-guerrier-5e) | 2 | 2 | Ligne de front | Béni (beni) | niv. 2 | niv. 1 : Corps à corps (Base) (corps-a-corps:base), niv. 2 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains), niv. 2 : Projectiles (Arbalète) (projectiles:arbalete) | Invocation, dieu tiré : sigmar, ulric, myrmidia |
+| Duelliste (duelliste-5e) | 2 | 2 | Ligne de front | Battement (battement) | niv. 2 | niv. 1 : Corps à corps (Escrime) (corps-a-corps:escrime), niv. 4 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains) |  |
+| Chasseur de primes (chasseur-de-primes-5e) | 2 | 2 | Tireur | Frappe assommante (frappe-assommante) | niv. 2 |  |  |
+| Ingénieur (ingenieur-5e) | 2 | 2 | Tireur | Bricoleur (bricoleur) | niv. 2 |  |  |
+| Prêtre guerrier (pretre-guerrier-5e) | 2 | 2 | Ligne de front | Béni (beni) | niv. 2 | niv. 1 : Corps à corps (Base) (corps-a-corps:base), niv. 2 : Corps à corps (Deux-mains) (corps-a-corps:deux-mains), niv. 2 : Projectiles (Arbalète) (projectiles:arbalete) | Invocation, dieu tiré : sigmar, ulric, myrmidia |
 | Alchimiste (alchimiste) | 2 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Métal) |
 | Spirite (spirite) | 2 | 1 | Lanceur de sorts | Magie mineure (magie-mineure) |  |  | Magie des Arcanes (Mort) |
 
@@ -32,14 +32,14 @@
 
 | Carrière | Voie | Sorts du plan de carrière, par niveau |
 |---|---|---|
-| Nonne (5e) (nonne-5e) | Invocation (Shallya) (invocation:shallya) | niv. 2 : Amère catharsis (amere-catharsis), Baume pour un esprit blessé (baume-pour-un-esprit-blesse), Endurance de l'anachorète (endurance-de-l-anachorete), Innocence immaculée (innocence-immaculee), Larmes de Shallya (larmes-de-shallya), Martyr (martyr) |
+| Nonne (nonne-5e) | Invocation (Shallya) (invocation:shallya) | niv. 2 : Amère catharsis (amere-catharsis), Baume pour un esprit blessé (baume-pour-un-esprit-blesse), Endurance de l'anachorète (endurance-de-l-anachorete), Innocence immaculée (innocence-immaculee), Larmes de Shallya (larmes-de-shallya), Martyr (martyr) |
 | Pyromancien (pyromancien) | Magie des Arcanes (Feu) (magie-des-arcanes:feu) | niv. 2 : Embrasement (embrasement), Flamme fascinante (flamme-fascinante) |
 | Hiérophante (hierophante) | Magie des Arcanes (Lumière) (magie-des-arcanes:lumiere) | niv. 2 : Carreau (carreau) |
 | Druide (druide) | Magie des Arcanes (Vie) (magie-des-arcanes:vie) | niv. 2 : Carreau (carreau) |
 | Chamane (chamane) | Magie des Arcanes (Bête) (magie-des-arcanes:bete) | niv. 2 : Carreau (carreau), Ver frétillant (ver-fretillant) |
-| Prêtre guerrier (5e) (pretre-guerrier-5e) | Invocation (Sigmar) (invocation:sigmar) | niv. 2 : Comète à Deux Queues (comete-a-deux-queues), Feu de l'âme (feu-de-l-ame), Flambeau de Vertu (flambeau-de-vertu), Marteau ardent de Sigmar (marteau-ardent-de-sigmar), N'écoutez point la Sorcière (n-ecoutez-point-la-sorciere), Vaincre les impies (vaincre-les-impies) |
-| Prêtre guerrier (5e) (pretre-guerrier-5e) | Invocation (Ulric) (invocation:ulric) | niv. 2 : Frisson du givre (frisson-du-givre), Fureur d'Ulric (fureur-d-ulric), Hurlement du loup (hurlement-du-loup), Jugement du Roi de la neige (jugement-du-roi-de-la-neige), Morsure de l'hiver (morsure-de-l-hiver), Peau de loup d'hiver (peau-de-loup-d-hiver) |
-| Prêtre guerrier (5e) (pretre-guerrier-5e) | Invocation (Myrmidia) (invocation:myrmidia) | niv. 2 : Appel à la Fureur (appel-a-la-fureur), Bouclier de Myrmidia (bouclier-de-myrmidia), Inspirant (inspirant), Lance de Myrmidia (lance-de-myrmidia), Soleil flamboyant (soleil-flamboyant), Terrifier l'Ennemi (terrifier-l-ennemi), Dévotion de la Vierge Guerrière (devotion-de-la-vierge-guerriere), Prouesses Martiales (prouesses-martiales) |
+| Prêtre guerrier (pretre-guerrier-5e) | Invocation (Sigmar) (invocation:sigmar) | niv. 2 : Comète à Deux Queues (comete-a-deux-queues), Feu de l'âme (feu-de-l-ame), Flambeau de Vertu (flambeau-de-vertu), Marteau ardent de Sigmar (marteau-ardent-de-sigmar), N'écoutez point la Sorcière (n-ecoutez-point-la-sorciere), Vaincre les impies (vaincre-les-impies) |
+| Prêtre guerrier (pretre-guerrier-5e) | Invocation (Ulric) (invocation:ulric) | niv. 2 : Frisson du givre (frisson-du-givre), Fureur d'Ulric (fureur-d-ulric), Hurlement du loup (hurlement-du-loup), Jugement du Roi de la neige (jugement-du-roi-de-la-neige), Morsure de l'hiver (morsure-de-l-hiver), Peau de loup d'hiver (peau-de-loup-d-hiver) |
+| Prêtre guerrier (pretre-guerrier-5e) | Invocation (Myrmidia) (invocation:myrmidia) | niv. 2 : Appel à la Fureur (appel-a-la-fureur), Bouclier de Myrmidia (bouclier-de-myrmidia), Inspirant (inspirant), Lance de Myrmidia (lance-de-myrmidia), Soleil flamboyant (soleil-flamboyant), Terrifier l'Ennemi (terrifier-l-ennemi), Dévotion de la Vierge Guerrière (devotion-de-la-vierge-guerriere), Prouesses Martiales (prouesses-martiales) |
 | Alchimiste (alchimiste) | Magie des Arcanes (Métal) (magie-des-arcanes:metal) | niv. 2 : Carreau (carreau) |
 | Spirite (spirite) | Magie des Arcanes (Mort) (magie-des-arcanes:mort) | niv. 2 : Carreau (carreau) |
 

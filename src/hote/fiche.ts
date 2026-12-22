@@ -338,7 +338,11 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
 /** Les colonnes du profil de `f`, chacune son id, son abréviation, sa valeur, son nom et sa règle au Compendium, et sa
  *  Caractéristique quand elle en est une : le Mouvement, chaque Caractéristique, les Blessures à leur maximum. */
 const colonnesDuProfil = (f: FicheDuPorteur) => [
-  { id: 'profil/m', abrege: t('ecran.statbloc.m'), valeur: f.mouvement, nom: t('ecran.jauge.mouvement'), regle: 'mouvement' },
+  { id: 'profil/m', abrege: t('ecran.statbloc.m'), valeur: f.mouvement, nom: t('ecran.jauge.mouvement'), regle: 'mouvement', faits: [
+    [t('ecran.fiche.auProfil'), String(f.mouvementDuProfil)],
+    ...(f.chargeSurLeMouvement ? [[t('ecran.bien.encombrement'), avecSigne(f.chargeSurLeMouvement)]] : []),
+    [t('ecran.fiche.actuel'), String(f.mouvement)],
+  ] as [string, string][] },
   ...f.caracteristiques.map((c) => ({ id: `carac/${c.cle}`, abrege: c.abrege, valeur: c.valeur, nom: c.libelle, regle: c.cle as string, carac: c })),
   { id: 'profil/b', abrege: t('ecran.statbloc.b'), valeur: f.blessures[1], nom: t('ecran.jauge.blessures'), regle: 'blessure' },
 ];
@@ -359,15 +363,22 @@ function profilOuvrable(f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Ca
     const r = regleDeLaColonne(x, cat);
     const p = terme(puce(x.id, x.abrege, String(x.valeur), x.nom), r, cat);
     const c = 'carac' in x ? x.carac : undefined;
-    if (!c) return ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat));
+    if (!c) {
+      const faits: [string, string][] = ('faits' in x && x.faits) || [];
+      return {
+        ...ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat, { faits })),
+        ...(faits.length ? { page: entite(x.id, x.nom, faits.map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur))) } : {}),
+      };
+    }
     const offre = achats?.caracs.get(c.cle);
     const augmentations = c.augmentations ? `+${c.augmentations}` : null;
     return {
       ...ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat, {
-        faits: [[t('ecran.progression.initiale'), String(c.initiale)], [t('ecran.progression.augmentations'), augmentations ?? '0'], [t('ecran.progression.actuelle'), String(c.valeur)]],
+        faits: [[t('ecran.progression.initiale'), String(c.initiale)], [t('ecran.progression.augmentations'), augmentations ?? '0'],
+          ...c.modificateurs.map((m): [string, string] => [m.libelle, avecSigne(m.valeur)]), [t('ecran.progression.actuelle'), String(c.valeur)]],
         gestes: offre ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), offre)] : [],
       })),
-      page: entite(c.cle, c.libelle, [puce('initiale', t('ecran.progression.initiale'), String(c.initiale)), puce('augmentations', t('ecran.progression.augmentations'), augmentations)]),
+      page: entite(c.cle, c.libelle, [puce('initiale', t('ecran.progression.initiale'), String(c.initiale)), puce('augmentations', t('ecran.progression.augmentations'), augmentations), ...c.modificateurs.map((m, k) => puce(`modificateur/${k}`, m.libelle, avecSigne(m.valeur)))]),
     };
   });
 }
