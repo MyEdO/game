@@ -114,7 +114,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
 });
 
 describe('un article dont le livre n’imprime pas le prix', () => {
-  it('ne se tire au rayon d’aucun marchand, même au marché sans Disponibilité. AA p.98, ZI p.112-117', () => {
+  it('ne se tire au rayon d’aucun marchand, même au marché sans Disponibilité. AA 08 l.373, l.380 ; ZI 13 l.763-964', () => {
     banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-disponibilite' }));
     const cat = banc.getState().catalogue;
     for (const { id } of collectionDuCatalogue('merchants', cat)) {
