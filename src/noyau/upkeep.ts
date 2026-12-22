@@ -868,7 +868,7 @@ export function runDailyUpkeep(
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
       reposDesPnj.push(...maladiesEtConvalescence(fiche, d, defer, false, undefined, cat));
       if (quotidien) recuperer(fiche, d, defer, undefined);
-      else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer(testDeRecuperation());
+      else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer({ ...testDeRecuperation(), meta: { journee: { jour: d - 1 } } });
       else applyRecoveryDay(fiche, null, reposDesPnj, cat);
     }
   }
