@@ -1,5 +1,5 @@
 // Le shader du monde (`VolumeDeScene`, #3948), qui habille l'instance vue de chaque morceau et de chaque nappe de toit
-// ou couronne, seule à ne porter aucune ombre : le code que Godot 4.7 génère pour un `StandardMaterial3D` coloré par ses
+// ou couronne, seule à ne porter aucune ombre : le code que Godot 4.8 génère pour un `StandardMaterial3D` coloré par ses
 // sommets (sRGB) ou texturé en triplanaire dans le repère du maillage, relief compris, rendu des deux côtés, ses
 // paramètres nommés comme les propriétés de cette matière (`VolumeDeScene.texturer`), plus le masque du retrait
 // (`retrait`, `RetraitDuMonde`) : un sommet dont la case (`UV2`) est retirée se replie ; une case hors du masque lié

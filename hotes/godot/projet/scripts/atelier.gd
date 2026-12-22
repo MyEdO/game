@@ -1854,7 +1854,7 @@ func _echantillon_publie() -> Variant:
 	return _scene_de_l_echantillon.ce_qui_est_pose().merged(_echantillon_pose)
 
 
-## Godot 4.7, Skeleton3D::_notification, NOTIFICATION_UPDATE_SKELETON, skeleton_updated.
+## Godot 4.8, Skeleton3D::_notification, NOTIFICATION_UPDATE_SKELETON, skeleton_updated.
 func _memoriser_la_pose() -> void:
 	var pose := {}
 	for os in _montage.squelette.get_bone_count():

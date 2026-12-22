@@ -168,7 +168,7 @@ describe('les erreurs attendues d’une recette autonome (`ERREURS_ATTENDUES`)',
   const RECETTE = 'res://recettes/essai.gd';
   const ATTENDUE = '[aretes] modele-absent : absent-du-listage';
   const source = (attendues: string) => `extends SceneTree\n\nconst RECETTE_AUTONOME := true\nconst ERREURS_ATTENDUES := ${attendues}\n`;
-  const lignes = (...erreurs: string[]) => ['[essai] version=4.7', ...erreurs.map((e) => `ERROR: ${e}`), '   at: x (y.gd:1)', '[essai] erreurs=0'];
+  const lignes = (...erreurs: string[]) => ['[essai] version=4.8', ...erreurs.map((e) => `ERROR: ${e}`), '   at: x (y.gd:1)', '[essai] erreurs=0'];
   it('sans déclaration, chaque erreur reste', () => {
     expect(erreursDeLaRecette(RECETTE, 'extends SceneTree\n', lignes(ATTENDUE))).toEqual([`ERROR: ${ATTENDUE}`]);
   });
