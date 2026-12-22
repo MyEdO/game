@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { pageDeCampagne } from './pageDeCampagne';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { campagneDuPaquet } from '../../src/noyau';
 import { contenu } from '../../src/scenes/fixtures/contenuDuCommun';
 import { file } from '../../src/data/schemas/defs-scenes/paquet-de-test';
@@ -30,6 +31,8 @@ const campagne = campagneDuPaquet(paquet, file);
 /** Le tour d'un jour, ses rencontres résumées, sans levée : la page montre la carte d'une partie qui a son tour. */
 const partie = partieDeCampagne(campagne, { ...contenu, campagnes: [campagne], reglageDuTour: { duree: 24 * 60, rencontre: RENCONTRE.encounter, rencontres: 'resumees' } });
 
+const joueur = { id: 'test', composition: contenu.composition, formatDuContenu: contenu.formatDuContenu };
+
 const page = document.createElement('main');
 /** Les lieux montrés, chacun une fois : le plan se dessine aussi dans la mini-carte. */
 const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))];
@@ -42,7 +45,8 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
   poserLEcranDeJsdom();
   it('le symbole de la ville ouvre son plan, ses seuls lieux et le geste qui en sort ; ce geste rend la carte du monde', () => {
     document.body.replaceChildren(page);
-    pageDeCampagne({ partie, titre: 'Test', adresse: import.meta.url })(page, null);
+    pageDeCampagne({ partie, joueur, titre: 'Test', adresse: import.meta.url })(page, null);
+    page.querySelector<HTMLElement>('[data-id="jouer"]')!.click();
     expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
     page.querySelector('.lieu[data-lieu="haute-ville"][data-jeu] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.textContent, JSON.parse(sortie()!.dataset.jeu!)], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', { type: 'changerDeCadre', args: [null] }]);
@@ -50,5 +54,41 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
     expect(liste(), 'la liste de gauche : les lieux du plan de la ville (#7320)').toEqual(['lieu-b', 'lieu-c']);
     sortie()!.click();
     expect([lieux().includes('haute-ville'), sortie()], 'de retour sur la carte du monde').toEqual([true, null]);
+  }, 60_000);
+});
+
+describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
+  poserLEcranDeJsdom();
+  it('chaque tour s’écrit avec sa chronique ; « Continuer » les rend ; une partie neuve s’annonce avant de les remplacer', () => {
+    const stockage = stockageEnMemoire();
+    const ouvrirLaPage = () => {
+      const page = document.createElement('main');
+      document.body.replaceChildren(page);
+      pageDeCampagne({ partie, joueur, titre: 'Test', adresse: import.meta.url })(page, stockage);
+      const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
+      return { $, clic: (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); }, tour: () => $('.cartouche .etiquette')?.textContent };
+    };
+    const premiere = ouvrirLaPage();
+    expect(premiere.$('[data-id="continuer"]'), 'rien à reprendre').toBeNull();
+    premiere.clic('[data-id="jouer"]');
+    premiere.clic('[data-tour]');
+    premiere.clic('[data-panneau="chronique"]');
+    const chronique = premiere.$('.panneau-de-la-carte .chronique')!.textContent;
+    expect([premiere.tour(), chronique?.startsWith('Tour 1')]).toEqual(['Tour 2', true]);
+
+    const reprise = ouvrirLaPage();
+    reprise.clic('[data-id="continuer"]');
+    expect(reprise.tour()).toBe('Tour 2');
+    reprise.clic('[data-panneau="chronique"]');
+    expect(reprise.$('.panneau-de-la-carte .chronique')!.textContent).toBe(chronique);
+
+    const neuve = ouvrirLaPage();
+    neuve.clic('[data-id="jouer"]');
+    expect(neuve.$('.monde')!.hidden, 'l’avis avant la partie neuve').toBe(true);
+    neuve.clic('[data-accueil]');
+    expect(neuve.$('[data-id="continuer"]'), 'annulée, la sauvegarde reste').not.toBeNull();
+    neuve.clic('[data-id="jouer"]');
+    neuve.clic('[data-remplacer]');
+    expect(neuve.tour()).toBe('Tour 1');
   }, 60_000);
 });

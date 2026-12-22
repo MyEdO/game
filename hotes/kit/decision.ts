@@ -1,6 +1,8 @@
 /** Décisions de la compagnie hors combat. Les gestes restent dans leur zone et conservent leurs arguments. #5236 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import { dessinerLesElements, type DessinsDeLHote } from './elements';
+import type { Paysage } from '../../src/hote/elements';
+import { CADRES, cadreA, ecran, fenetreAuRole } from './ecran';
+import { carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { cadre, esc } from './kit';
 import { fenetreEnBandeau } from './tour';
 
@@ -26,4 +28,25 @@ export function decisionDuGroupe(z: Zones, d: DessinsDeLHote, disposition: strin
   if (!info && !choix && !actions) return '';
   const contenu = (info ? `<div class="faits">${info}</div>` : '') + choix + actions;
   return cadre(contenu, { ruban: titre, fond: 'parchemin', classe: 'decision-du-groupe ' + variante });
+}
+
+/** Le paysage d'un écran que rien ne situe : le soir sur les collines, sans date ni météo. */
+export const PAYSAGE_DU_SOIR: readonly Paysage['paysage'][number][] = ['ciel-soir', 'relief-montagnes-ombre', 'relief-collines-ombre', 'avant-foret-ombre', 'voile-coins'];
+
+/** La décision qui tient la main hors de tout lieu : la fenêtre (`decisionDuGroupe` à sa `disposition`, sinon
+ *  `fenetreEnBandeau`) à son rôle (`fenetreAuRole`) devant le paysage, l'`avis` au-dessus d'elle, et à gauche chaque
+ *  héros qui a lui-même à choisir ; `surLaCarte`, la page montre déjà la carte dessous, le paysage ne se pose pas. Vide sans
+ *  fenêtre ouverte. MyEdO/game#7160, MyEdO/game#7392 */
+export function decisionEnScene(z: Zones & Pick<ZonesDeLEcran, 'groupe.heros'>, d: DessinsDeLHote, disposition: string, avis = '', surLaCarte = false): string {
+  if (!z['fenetre.titre'].length) return '';
+  const decideurs = z['groupe.heros'].flatMap((h) => {
+    const siens = h.elements.filter((e) => !dansLaCarte(e));
+    return siens.length ? [`<div data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: h.elements.filter(dansLaCarte) }, d)}${dessinerLesElements(siens, d)}</div>`] : [];
+  });
+  const nom = z['fenetre.titre'].map((l) => l.texte).join(' · ');
+  return ecran({
+    nom, classe: 'lieu', decor: surLaCarte ? '' : d.paysage(PAYSAGE_DU_SOIR),
+    cadres: (decideurs.length ? cadreA(CADRES['colonne-gauche'], decideurs.join(''), { ruban: 'La compagnie', fond: 'bois', classe: 'decideurs' }) : '')
+      + fenetreAuRole(avis + (decisionDuGroupe(z, d, disposition) || fenetreEnBandeau(z, d)), 'decision-en-scene'),
+  });
 }

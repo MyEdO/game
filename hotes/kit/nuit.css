@@ -28,16 +28,25 @@
 .halte-de-nuit .carte-du-soir [data-element="liste"] { display:flex; align-items:center; gap:4px; }
 .halte-de-nuit .rang-heros .carte-du-soir { flex-flow:row wrap; align-content:flex-start; gap:1px 4px; overflow:auto; }
 .halte-de-nuit .carte-du-soir > * { flex:1 0 100%; min-width:0; }
-.halte-de-nuit .carte-du-soir > .etiquette { flex:1 1 auto; }
+/* la pitance se règle sous la carte, avant les états */
+.halte-de-nuit .carte-du-soir > .etiquette { flex:1 1 auto; order:1; display:block; min-height:0; height:auto; max-width:100%; padding:0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; line-height:15px; letter-spacing:0; }
 .halte-de-nuit .carte-du-soir .carte { width:100%; height:auto; min-height:0; }
 .halte-de-nuit .carte-du-soir .carte > div { gap:8px; padding:2px 6px; }
-.halte-de-nuit .carte-du-soir .carte .portrait { width:48px; height:60px; }
-.halte-de-nuit .carte-du-soir .etiquette { max-width:100%; white-space:normal; height:auto; min-height:20px; }
+.halte-de-nuit .carte-du-soir .carte .portrait { width:44px; height:55px; }
 .halte-de-nuit .carte-du-soir :is(.defile,[data-element="choix"]) { display:flex; gap:4px; overflow:auto; }
 .halte-de-nuit .carte-du-soir .defile .plaque { flex:1 0 auto; }
 .halte-de-nuit .carte-du-soir .defile .plaque > div { padding:2px 6px; font-size:13px; }
 .halte-de-nuit .carte-du-soir [aria-pressed=true]:not(.carte) { outline:1px solid var(--or-eclat); outline-offset:-2px; color:var(--or-eclat); }
 .halte-de-nuit .carte-du-soir [data-element="liste"] > .rub { font-size:11px; line-height:13px; }
+/* une carte serrée : son nom, sa jauge sans libellé, puis sa pitance sur une ligne, que ses valeurs nomment */
+.halte-de-nuit .rang-heros.serre .carte-du-soir { overflow:hidden auto; }
+.halte-de-nuit .socle-compagnie .rang-heros.serre .carte .portrait { width:40px; height:50px; }
+.halte-de-nuit .socle-compagnie .rang-heros.serre .carte.a-corps .n { font-size:13px; line-height:13px; }
+.halte-de-nuit .rang-heros.serre .carte .c { display:none; }
+.halte-de-nuit .rang-heros.serre .carte-du-soir > [data-element] > .rub { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.halte-de-nuit .rang-heros.serre .carte-du-soir .defile .plaque > div { min-height:0; padding:0 4px; font-size:12px; line-height:13px; }
+.halte-de-nuit .socle-compagnie .rang-heros.serre .carte > div { padding:1px 4px; }
+.halte-de-nuit .socle-compagnie .rang-heros.serre .carte .etiquette { line-height:12px; }
 @media (max-width:899px) {
   .halte-de-nuit .scene-fixe { display:flex; flex-direction:column; gap:8px; }
   .halte-de-nuit .decor-de-nuit { position:fixed; }

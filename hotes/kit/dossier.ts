@@ -5,7 +5,7 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Ligne, Puce, Saisie } from '../../src/hote/elements';
-import { bandeauDuGroupe, caseDuHeros } from './bandeau';
+import { bandeauDesHeros } from './bandeau';
 import { BUSTES } from './bustes';
 import { CADRES, aLaPlace, auxPlaces, cadreA, ecran, place, type Rect } from './ecran';
 import { dessinerLesElements, designe, gesteDuBouton, joue, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
@@ -249,7 +249,7 @@ export function dossier(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { press
     profil(partie('profil') ?? { ...infos, elements: [] }),
     figure(formeDe(infos.elements), d),
     auRect(CADRES.sections, cadre(defile(blocs, { liste: true }), { fond: 'parchemin', classe: 'dossier', tete: tetes, attrs: 'id="f-sections" data-piece="sections"' })),
-    heros.length ? bandeauDuGroupe(heros.map((e) => caseDuHeros({ ...e, elements: e.elements.map((x) => (x.type === 'bouton' ? { ...x, presse: false } : x)) }, d))) : '',
+    heros.length ? bandeauDesHeros(heros.map((e) => ({ ...e, elements: e.elements.map((x) => (x.type === 'bouton' ? { ...x, presse: false } : x)) })), d) : '',
     retour ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(retour)}`) : '',
     o.avis ?? '',
   ].join('');
