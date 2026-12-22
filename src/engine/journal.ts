@@ -917,7 +917,7 @@ export type GesteJoue =
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer'; cases: number; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'verser'; objet: ObjetTenu; dans: ObjetTenu }

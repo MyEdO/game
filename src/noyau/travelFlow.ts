@@ -86,6 +86,7 @@ import type { Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
 import { findTableEntry, tableOuverte, type BandeOuverte } from '../engine/tables';
+import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
@@ -319,9 +320,8 @@ export function maxHoursPerDay(map: WorldMap | null): number {
   return map?.params?.forcedMaxHours ?? TRAVEL_DEFAULTS.forcedMaxHours;
 }
 
-/** Plafond dur d'une journée EN SELLE (heures) — endurance maximale d'une bête au pas (EDOC 07 l.142,
- *  12 h) : au-delà, le groupe DOIT haltE (les allures plus rapides s'épuisent plus tôt, gérées par
- *  `resolveMountedDay`). Plafonne l'allure en selle choisie au départ (`partirEnVoyage`, estimation de la carte). */
+/** Plafond dur d'une journée EN SELLE (heures), qui borne l'allure en selle choisie au départ (`partirEnVoyage`, estimation
+ *  de la carte). EDOC 07 l.142 */
 export const MOUNT_MAX_HOURS = 12;
 
 /** Les heures de voyage déjà faites un jour, à pied et en selle, et s'il a marché. */
@@ -1302,11 +1302,12 @@ export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursD
  * Soins de l'ARRIVÉE au relais : le maréchal-ferrant remplace le fer (EDOC 07 l.167), la sellerie est
  * réparée (l.174), la bête boiteuse est laissée aux bons soins de l'étape. EDOC 07 l.167/174 — silence
  * sur coût/durée, valeur maison : on les résout gratuitement à l'arrivée (Patte brisée, elle, a coûté
- * la bête en route).
+ * la bête en route). L'arrivée finit l'Étape, et l'Étape de repos avec elle (EDOC 08 l.176).
  */
 export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTrajet): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   const heroById = new Map(effectifDesVoyageurs(get(), voyageurs).map((h) => [h.id, h]));
+  for (const h of heroById.values()) cloreLEtapeDeRepos(h, dayIndex(get().gameTime));
   let touched = false;
   const possessions = get().possessions.map((p) => {
     const eff = p.nature === 'bete' ? mountIncidentEffects(p.mountInjury, get().catalogue) : undefined;

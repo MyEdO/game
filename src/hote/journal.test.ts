@@ -1254,6 +1254,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     passageConnu: [[{ motif: 'passageConnu', peril: 'Rochers' }, 'Cobaye connaît le passage : Rochers, sans Test.']],
     salissuresAuPire: [[{ motif: 'salissuresAuPire', niveau: 5 }, 'Cobaye : les Salissures sont déjà au pire (niveau 5).']],
     bourseIntacte: [[{ motif: 'bourseIntacte' }, t('if.noPurseEvent')]],
+    extenuePendantLEtape: [[{ motif: 'extenuePendantLEtape', activite: 'Récupérer' }, 'Cobaye, Exténué pendant cette Étape, ne peut pas Récupérer.']],
+    sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
     evenementDePortEcarte: [

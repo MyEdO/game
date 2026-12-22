@@ -34,7 +34,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { entreeDe, livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { recitEnVue } from './recitEnVue';
 import { donneeDe, texteDe } from '../engine/journal.testkit';
-import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import type { CascadeStep } from './pendings';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -615,7 +615,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     const st = banc.getState();
     expect(expose).toBe(false);
     // Le poste assigné (Récupérer) a bien été résolu pour l'Étape (EDOC 8 l.131 : un héros = une Activité).
-    expect(st.journal.map(texteDe), 'Récupérer résolu : l’Étape compte comme un repos').toContain(t('tp.countsAsRest', { name: nomDe(h) }));
+    expect(st.journal, 'Récupérer résolu : l’Étape compte comme un repos').toContainEqual(entreeDeGeste({ id: h.id, nom: nomDe(h) }, { verbe: 'seMenager' }));
   });
 
   it('ON : un héros au poste Approvisionnement fourrage (Test de Survie en extérieur, EDOC 8 l.145)', () => {

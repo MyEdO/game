@@ -1827,6 +1827,9 @@ export interface Combatant {
   infectionsDePlaie?: number;
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
+  /** Les jours (`dayIndex`) que l'Étape de voyage où il a pris soin de lui compte pour lui en repos : `du` son ouverture,
+   *  `au` son dernier jour, absent tant qu'elle dure (`journeeDeRepos`). EDOC 08 l.176 */
+  etapeDeRepos?: { du: number; au?: number };
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
    *  donnée (`symptoms.json`) lus par `diseasePassiveOps` (fièvre…) / `rest.ts` (Malaise→Exténué, Blessé). */
   diseases?: import('./disease').Disease[];

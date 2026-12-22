@@ -504,19 +504,19 @@ export function applyTravelActivityResult(
 /** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
  *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
- *  - `self` : l'effet revient à CHAQUE titulaire qui réussit (Récupérer, Pratiquer, Recueillir infos) ;
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185). */
-export type StageOutcomeAgg = 'gate' | 'spend' | 'self' | 'extended';
+export type StageOutcomeAgg = 'gate' | 'spend' | 'extended';
 
-/** Mode d'agrégation de chaque issue d'Activité. */
-export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
+/** Mode d'agrégation de chaque issue d'Activité ; `null` : l'issue revient à chaque titulaire, à la résolution de son
+ *  poste. EDOC 08 l.153, l.172, l.176 */
+export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   suppressExposure: 'gate',
   noSurprise: 'gate',
   campCare: 'spend',
   mapMade: 'extended',
-  countsAsRest: 'self',
-  reverseToken: 'self',
-  gatherInfo: 'self',
+  countsAsRest: null,
+  reverseToken: null,
+  gatherInfo: null,
 };
 
 /** Poste tenu par un héros : l'Activité + (pour Pratiquer une Compétence) la compétence choisie. Rôle de
@@ -526,7 +526,7 @@ export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
 export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
 
-/** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et issues individuelles. */
+/** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et jets d'un Test étendu. */
 export interface StageAggregation {
   /** Portes OUVERTES (≥ 1 succès) — ex. `suppressExposure`, `noSurprise`. */
   gates: StageOutcome[];
@@ -535,8 +535,6 @@ export interface StageAggregation {
   /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
    *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
   etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
-  /** Issues INDIVIDUELLES par héros (succès) — ex. `countsAsRest`, `reverseToken`. */
-  selfByHero: Record<string, StageOutcome[]>;
 }
 
 /** Agrège les issues des Activités d'une Étape selon `STAGE_OUTCOME_AGG`. Hors Test étendu, un échec
@@ -544,7 +542,6 @@ export interface StageAggregation {
 export function aggregateActivityOutcomes(results: TravelActivityResult[]): StageAggregation {
   const gates = new Set<StageOutcome>();
   const aRepartir: StageAggregation['aRepartir'] = {};
-  const selfByHero: Record<string, StageOutcome[]> = {};
   const etendus: StageAggregation['etendus'] = {};
   for (const r of results) {
     if (!r.stageOutcome) continue;
@@ -559,10 +556,9 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
       case 'spend':
         if (r.sl > 0) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl: r.sl });
         break;
-      case 'self': (selfByHero[r.actorId] ??= []).push(r.stageOutcome); break;
     }
   }
-  return { gates: [...gates], aRepartir, etendus, selfByHero };
+  return { gates: [...gates], aRepartir, etendus };
 }
 
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────

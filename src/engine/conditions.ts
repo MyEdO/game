@@ -337,6 +337,8 @@ function poserEtatSansBascule(
     elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
   };
   const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat) : null; // CRB 042 l.7
+  // EDOC 08 l.176
+  if (gagne && id === COND.extenue && c.etapeDeRepos && c.etapeDeRepos.au === undefined) delete c.etapeDeRepos;
   if (aLaPose || gagne) onConditionGained?.(c, id, faits);
   return perteALaPose ?? perteAuGain;
 }

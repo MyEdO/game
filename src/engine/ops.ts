@@ -1344,6 +1344,10 @@ export type RaisonSansObjet =
   | { motif: 'salissuresAuPire'; niveau: number }
   /** Aucun événement ne ponctionne les bourses. */
   | { motif: 'bourseIntacte' }
+  /** Le titulaire de l'Activité `activite` a souffert d'un État Exténué pendant l'Étape. EDOC 08 l.176 */
+  | { motif: 'extenuePendantLEtape'; activite: string }
+  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 13 l.180 */
+  | { motif: 'sansRumeurNeuve' }
   /** Le sort tombe sur un marin sans fiche. */
   | { motif: 'marinSansFiche' }
   /** La chute ramenée à 0 m. */

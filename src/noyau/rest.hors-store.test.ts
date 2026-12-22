@@ -48,17 +48,16 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     expect(hasCondition(c, 'extenue')).toBe(false);
   });
 
-  it('soigne des Blessures : Test Résistance +20 réussi (DR+BE, volet a) ET +BE de la journée (volet b)', () => {
-    const c = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4
-    // Résistance Accessible (+20) : cible 60 ; jet 30 → réussite DR=3 → volet a = 3+4 = 7 ; volet b = +4.
-    restRecovery(c, deFixe(30));
-    expect(c.wounds.current).toBe(15); // 4 + 7 (volet a) + 4 (volet b)
-  });
-
-  it('Résistance ratée → seul le +BE de la journée soigne (volet b, inconditionnel)', () => {
+  // E 40 → BE 4 ; Résistance Accessible (+20) : cible 60 ; 30 → DR 3, 95 → échec. LDB 18 l.296
+  it.each([
+    { de: 30, repos: false, gain: 7 },
+    { de: 30, repos: true, gain: 11 },
+    { de: 95, repos: false, gain: 0 },
+    { de: 95, repos: true, gain: 4 },
+  ])('jet $de, journée de repos $repos : $gain Blessures rendues (LDB 18 l.296)', ({ de, repos, gain }) => {
     const c = hero({ wounds: blessuresDeBase(20, 4) });
-    restRecovery(c, deFixe(95)); // 95 > 60 → Test raté → volet a = 0
-    expect(c.wounds.current).toBe(8); // 4 + 4 (volet b uniquement)
+    restRecovery(c, deFixe(de), [repos]);
+    expect(c.wounds.current).toBe(4 + gain);
   });
 
   /** LDB 16 l.7 ; LDB 18 l.15 ; LDB 20 l.188 */
@@ -91,17 +90,17 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
       }],
     });
 
-    applyRecoveryDay(c, null, [], catalogue);
+    applyRecoveryDay(c, null, [], catalogue, { journeeDeRepos: true });
 
     expect(c.wounds.current).toBe(8);
     expect(c.conditions).toMatchObject(etats);
     expect(c.advantage).toBe(avantage);
   });
 
-  it('repos de plusieurs jours : volet a + volet b cumulés CHAQUE jour (LDB 18 l.296)', () => {
-    const c = hero({ wounds: blessuresDeBase(100, 0) }); // E 40 → BE 4 ; pas de plafond
-    restRecovery(c, deFixe(30), 3); // 3 jours, chaque jour Résistance réussie (DR 3)
-    expect(c.wounds.current).toBe(33); // 3 × (volet a 7 + volet b 4)
+  it('trois nuits, deux journées de repos : le Test chaque nuit, le BE de repos deux fois (LDB 18 l.296)', () => {
+    const c = hero({ wounds: blessuresDeBase(100, 0) });
+    restRecovery(c, deFixe(30), [false, true, true]);
+    expect(c.wounds.current).toBe(3 * 7 + 2 * 4);
   });
 
   it('cauchemars : un héros marqué qui échoue regagne l’Exténué malgré le repos (l’ironie du trauma)', () => {
@@ -170,7 +169,7 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
 
   it('munition Empaleuse logée bloque la récupération naturelle (LDB 62 l.250, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] }); // E 40 → BE 4
-    restRecovery(c, deFixe(30)); // Résistance réussie : volet a 7 + volet b 4 = 11 SANS plafond → 19 (>max)
+    restRecovery(c, deFixe(30)); // Résistance réussie : 7 SANS plafond → 15 (>max)
     expect(c.wounds.current).toBe(11); // plafonné à max(12) − 1 munition logée
   });
 
@@ -274,7 +273,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }], fate: 0 });
     c.wounds.current = 0;
     const bilan = { jets: [], constats: [] as EntreeDuJournal[] };
-    const journal = restRecovery(c, deFixe(1), 1, bilan);
+    const journal = restRecovery(c, deFixe(1), [false], bilan);
     const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
     expect(journal.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
     expect(bilan.constats.filter((e) => e.sorte === 'sansObjet')).toEqual([sans]);
