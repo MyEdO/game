@@ -3,6 +3,7 @@
  * espèces et listes du CRB, gains des premiers tirages, méthodes de Caractéristiques, Augmentations de +5 et leur
  * plafond, héros construit. CRB 005-016
  */
+import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { fortuneMax } from '../../engine/talentEffects';
@@ -15,7 +16,7 @@ import { catalogueDuBanc } from '../banc.testkit';
 import type { CharKey, Combatant } from '../../engine/types';
 import {
   newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, rerollDraftChars, withSpecies, withCareer,
-  withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
+  desDesDotations, dotationsDuBrouillon, withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
   bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs, historiqueDuHeros,
   type CreatorDraft,
 } from './brouillon';
@@ -166,10 +167,33 @@ describe('héros construit', () => {
   });
 
   it('richesse : terme fixe plus les dés du Standing (CRB 016 l.15-21)', () => {
-    const d = humainGarde();
-    const { faces, montant } = draftWealth(d, undefined, cat);
-    expect(faces).toHaveLength(1);
-    expect(montant.silver).toBe(10 + faces[0]);
+    const d = { ...humainGarde(), facesDeLaBourse: [7, 9] };
+    expect(draftWealth(d, undefined, cat)).toEqual({ faces: [7], montant: { gold: 0, silver: 17, brass: 0 } });
+  });
+});
+
+describe('dotations du niveau 2 rendues (CRB 013 l.11-15)', () => {
+  const dot = adresseDeCreation.dotation;
+  const colporteur = (retenues: number[]): CreatorDraft => ({ ...withCareer(withSpecies(brouillon5e(1), 'humains-reiklander'), 'colporteur-5e'), careerRolls: [{ roll: 1, id: 'colporteur-5e' }], dotationsDuNiveauSuivant: retenues });
+  const rang = dotationsDuBrouillon(colporteur([]), cat).length;
+  /** Au niveau 2 : 0, un emplacement « ou » ; 2, une dotation à dés. */
+  const adresses = (d: CreatorDraft) => desDesDotations(d, cat).map((x) => x.adresse);
+
+  it('témoin : la dotation à dés retenue après l’emplacement « ou » change d’adresse quand il se rend', () => {
+    expect(adresses(colporteur([0, 2]))).toContain(dot([rang + 1]));
+    expect(adresses(colporteur([2]))).toContain(dot([rang]));
+  });
+
+  it('rendue, une dotation emporte ses choix et ses totaux, et ceux des dotations retenues après elle ; les autres restent', () => {
+    const [commune] = adresses(colporteur([]));
+    const d = { ...colporteur([0, 2]), trappingChoices: { [dot([rang])]: 1 }, jetsDesDotations: { [commune]: 12, [dot([rang + 1])]: 88 } };
+    const sansOu = withDotationDuNiveauSuivant(d, 0, cat);
+    expect([sansOu.dotationsDuNiveauSuivant, sansOu.trappingChoices, sansOu.jetsDesDotations]).toEqual([[2], {}, { [commune]: 12 }]);
+    const inverse = { ...colporteur([2, 0]), trappingChoices: { [dot([rang + 1])]: 1 }, jetsDesDotations: { [commune]: 12, [dot([rang])]: 88 } };
+    const sansDes = withDotationDuNiveauSuivant(inverse, 2, cat);
+    expect([sansDes.dotationsDuNiveauSuivant, sansDes.trappingChoices, sansDes.jetsDesDotations]).toEqual([[0], {}, { [commune]: 12 }]);
+    const derniere = withDotationDuNiveauSuivant(d, 2, cat);
+    expect([derniere.trappingChoices, derniere.jetsDesDotations], 'la dernière rendue ne déplace rien').toEqual([{ [dot([rang])]: 1 }, { [commune]: 12 }]);
   });
 });
 

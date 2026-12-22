@@ -13,6 +13,8 @@ import { prixDAchat } from '../merchantFlow';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { bourseOf } from '../../engine/bourse';
+import { t } from '../../i18n';
+import { tirerLaBourse } from './vueDeLaCreation';
 import { fromBrass, toBrass } from '../../engine/money';
 import { gagesHebdo } from '../../engine/gages';
 import type { CleDeProgression } from '../../engine/modeleDeProgression';
@@ -53,13 +55,25 @@ describe('entrée d’un héros au niveau N', () => {
     expect(niveauxValides(h, 3)).toEqual([true, true]);
     expect(h.xp).toBe(buildHero(d, fabriqueLocale('n1'), undefined, catalogue()).xp);
     expect(draftStatus(d, 3, catalogue())).toEqual({ tier: 'argent', standing: 1 });
-    expect(toBrass(bourseOf(h))).toBe(toBrass(draftWealth(d, 3, catalogue()).montant));
+    expect(toBrass(bourseOf(h))).toBe(toBrass(draftWealth(d, 3, catalogue())!.montant));
   });
 
   it('l’Alchimiste entre au niveau 3 (MyEdO/game#5119)', () => {
     const h = recruter(brouillon('5e', 'alchimiste'), 3);
     expect(h.careerLevel).toBe(3);
     expect(niveauxValides(h, 3)).toEqual([true, true]);
+  });
+
+  it('un dé de bourse qui manque au Statut du niveau 3 refuse l’engagement, sans consommer d’id ; levé, il l’admet (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {
+    const d = brouillon('4e', 'soldat');
+    expect(draftStatus(d, 3, catalogue())).toEqual({ tier: 'argent', standing: 5 });
+    const avant = banc.getState().prochainId;
+    banc.getState().recruterLeHeros({ brouillon: d, niveau: 3 });
+    expect([banc.getState().party, banc.getState().prochainId, banc.getState().refus?.raison]).toEqual([[], avant, t('crea.tirerBourse')]);
+    const leve = banc.getState().leverLeTirage(d, tirerLaBourse(3));
+    const h = recruter(leve, 3);
+    expect(leve.facesDeLaBourse).toHaveLength(5);
+    expect(toBrass(bourseOf(h))).toBe(toBrass({ gold: 0, silver: leve.facesDeLaBourse.reduce((a, f) => a + f, 0), brass: 0 }));
   });
 
   it.each([5, 0])('un niveau %i, absent de la carrière, se refuse sans consommer d’id', (niveau) => {
@@ -181,7 +195,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     banc.getState().recruterLeHeros(engage);
     const h = banc.getState().party.find((x) => x.id === 'n3')!;
     expect(h.careerLevel).toBe(niveau);
-    expect(toBrass(bourseOf(h))).toBe(toBrass(draftWealth(d, niveau, catalogue()).montant) + 5);
+    expect(toBrass(bourseOf(h))).toBe(toBrass(draftWealth(d, niveau, catalogue())!.montant) + 5);
   });
 
   it('un remplaçant au budget garde la Bourse du remplacé plus le reliquat de son argent', () => {

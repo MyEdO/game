@@ -63,7 +63,7 @@ describe('la forge filtre par les Compétences du héros', () => {
   const groupesVendus = (e: PartieDuRoguelite, carriere: string) => [...new Set(armesEnVente(e, recrue(e, profilDe(carriere))).map((a) => a.groupe))].sort();
 
   it('sous la 4e, un Soldat humain voit les armes de Base, l’arbalète et l’arc de ses Projectiles (Arc) d’espèce, rien d’autre', () => {
-    const e = auHameau(2, 3, 0, '4e');
+    const e = auHameau(3, 3, 0, '4e');
     const h = recrue(e, profilDe('soldat'));
     expect([h.c.species, h.c.skills.filter((s) => s.id === 'projectiles').map((s) => s.spec)]).toEqual(['humains-reiklander', ['arc']]);
     expect([...new Set(armesEnVente(e, h).map((a) => a.groupe))].sort()).toEqual(['arbalete', 'arc', 'base']);
@@ -79,7 +79,7 @@ describe('la forge filtre par les Compétences du héros', () => {
   });
 
   it('sous la 4e, un Chasseur de primes voit les Entraves et l’arbalète de sa carrière, l’arc de ses Compétences d’espèce', () => {
-    expect(groupesVendus(auHameau(2, 3, 0, '4e'), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
+    expect(groupesVendus(auHameau(3, 3, 0, '4e'), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
   });
 });
 

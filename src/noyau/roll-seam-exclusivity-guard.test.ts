@@ -1,4 +1,5 @@
-import { assemblerLeHeros, createHero, heroDesChoix } from '../engine/character';
+import { assemblerLeHeros, createHero, heroDesChoix, resolveSpeciesTalentsDetail } from '../engine/character';
+import { richesseAuxFaces } from '../engine/creation';
 import { heroDeFiche } from '../engine/heroDeFiche';
 import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect, vi } from 'vitest';
@@ -1141,10 +1142,10 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   });
 
   // #6127
-  it('le héros des choix posés se bâtit sans dé : ni `heroDesChoix`, ni `assemblerLeHeros`, ni `heroDeFiche` ne tire', () => {
+  it('le héros des choix posés se bâtit sans dé : ni `heroDesChoix`, ni `assemblerLeHeros`, ni `heroDeFiche`, ni le parcours des Talents d’espèce, ni la lecture de la richesse ne tire', () => {
     const tireurs = new Set(Object.values(desRollers()).flat());
     expect(tireurs, 'le tireur témoin').toContain(createHero.name);
-    expect([heroDesChoix, assemblerLeHeros, heroDeFiche].map((f) => f.name).filter((nom) => tireurs.has(nom))).toEqual([]);
+    expect([heroDesChoix, assemblerLeHeros, heroDeFiche, resolveSpeciesTalentsDetail, richesseAuxFaces].map((f) => f.name).filter((nom) => tireurs.has(nom))).toEqual([]);
   });
 
   it('MORSURE : un `d10` NEUF dans un applier de `src/state` est vu (fail-closed)', () => {

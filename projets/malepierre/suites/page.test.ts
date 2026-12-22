@@ -43,10 +43,10 @@ function stockageEnMemoire(): Stockage & { contenu: () => string } {
 }
 
 /** La page démarrée sous un conteneur du document, sur `stockage`, et ses gestes au clic. */
-function page(stockage: Stockage) {
+function page(stockage: Stockage, graine = 1) {
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
-  demarrer(racine, stockage, 1);
+  demarrer(racine, stockage, graine);
   quitterLAccueil(racine);
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
@@ -342,7 +342,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(11, 5);
+    const stockage = stockageDUneBande(4, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -707,8 +707,8 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   afterEach(() => { vi.useRealTimers(); });
 
   /** La page d'une bande prête, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
-  function livree() {
-    const stockage = stockageDUneBande(11, MEMBRES_POUR_LIVRER);
+  function livree(graine = 11) {
+    const stockage = stockageDUneBande(graine, MEMBRES_POUR_LIVRER);
     const p = page(stockage);
     const avant = p.gardee();
     p.geste('bataille');
@@ -726,7 +726,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   };
 
   it('la bataille s’ouvre dans l’écran de combat, la main posée ; chaque geste pressé la mène à son issue sans qu’aucun clic ne remonte à la page ; puis elle se solde aux survivants et la bande adverse quitte le monde', () => {
-    const { p, avant, combat, racine, remontes } = livree();
+    const { p, avant, combat, racine, remontes } = livree(4);
     vi.runAllTimers();
     expect([combat.hidden, mainPosee(racine)], 'l’écran de combat ouvert, la main posée').toEqual([false, true]);
     const compte = jouerAuClic(combat, () => combat.hidden === true);
@@ -752,7 +752,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   }, 60_000);
 
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
-    const { p, avant, combat, racine, remontes, stockage } = livree();
+    const { p, avant, combat, racine, remontes, stockage } = livree(4);
     vi.runAllTimers();
     jouerAuClic(combat, () => !!racine.querySelector('.pion.actif.camp-heros'));
     basculer(racine, 'auto');
@@ -820,7 +820,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
 
   it('un gobelin choisi Venimeux à sa création, seul contre un adversaire, l’empoisonne en bataille du coup qui le blesse, et sa fiche montre le Venin', () => {
     const stockage = stockageEnMemoire();
-    const p = page(stockage);
+    const p = page(stockage, 2);
     aLaVariante(p, 'gobelins');
     const lue = reprendre(stockage)!;
     const venin = entreeDe('traits', 'venin', lue.partie.etat().catalogue)!.label;

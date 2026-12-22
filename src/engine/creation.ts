@@ -112,12 +112,17 @@ export function validatePointBuy(
 /** Un tirage de richesse : la face de chaque dé, et le montant qu'elles font. */
 export interface TirageDeRichesse { faces: number[]; montant: Money }
 
-/** Richesse initiale : la grille de `gainDeStatut`, plus `termeFixe` pièces, en pièces de son Échelon. LDB 05 l.576-578 ;
- *  CRB 016 l.15-21 */
-export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): TirageDeRichesse {
+/** Richesse initiale aux faces tombées `faces` : la grille de `gainDeStatut`, plus `termeFixe` pièces, en pièces de son
+ *  Échelon. LDB 05 l.576-578 ; CRB 016 l.15-21 */
+export function richesseAuxFaces(status: Status, faces: number[], termeFixe = 0): TirageDeRichesse {
   const { de, unite } = gainDeStatut(status.tier, status.standing);
-  const faces = Array.from({ length: de.n }, () => roll(1, de.sides, rng));
   return { faces, montant: enPieces(unite, faces.reduce((a, f) => a + f, (de.plus ?? 0) + termeFixe)) };
+}
+
+/** Richesse initiale tirée à `rng` (`richesseAuxFaces`). LDB 05 l.576-578 ; CRB 016 l.15-21 */
+export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): TirageDeRichesse {
+  const { de } = gainDeStatut(status.tier, status.standing);
+  return richesseAuxFaces(status, Array.from({ length: de.n }, () => roll(1, de.sides, rng)), termeFixe);
 }
 
 /** Un trait du physique tiré : ce qu'il donne (`valeur`), le total naturel de ses dés (`jet`). LDB 05 l.701-768 */

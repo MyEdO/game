@@ -1,9 +1,10 @@
-/** Le document de l'Atelier des PNJ (version 3) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
+/** Le document de l'Atelier des PNJ (version 4) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
  *  son enveloppe (notes, rencontre, apparence et description), et les rencontres où ils se rangent, chacune sa scène du
  *  schéma de Scène et la rencontre du noyau qu'on y lance ; gardé au stockage du navigateur, exporté et importé en
  *  fichier. Validé à sa frontière : l'enveloppe par son schéma, chaque entité par celui du noyau (`fautesDuPersonnage`),
  *  chaque scène par la porte du noyau (`parseSceneDeProjet`), un PNJ ou une rencontre fautif écarté avec sa faute ; un
- *  document de la version 2 converti (`conversion-v2.ts`). MyEdO/game#5705, MyEdO/game#6549 */
+ *  document de la version 2 ou 3 converti (`conversion-v2.ts`, `conversion-v3.ts`). MyEdO/game#5705, MyEdO/game#6549,
+ *  MyEdO/game#6123 */
 import { z } from 'zod';
 import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
 import { stockageWeb } from '../../src/hote/stockageWeb';
@@ -20,14 +21,15 @@ import {
   type SceneEntity,
 } from './atelier';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2, convertirLeDocumentV2 } from './conversion-v2';
+import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3, convertirLeDocumentV3 } from './conversion-v3';
 import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from '../../src/hote/ficheDePnj';
 
 /** La marque du document de l'atelier. */
 export const FORMAT = 'atelier-des-pnj';
 /** La clé du document au stockage du navigateur. */
-export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v3';
+export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v4';
 /** La clé du PNJ en cours au stockage du navigateur, repris au rechargement. MyEdO/game#5817 */
-export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v3-en-cours';
+export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v4-en-cours';
 /** Les champs que « PNJ au hasard » ne tire pas, figés par leur cadenas. MyEdO/game#5817 ; MyEdO/game#6622 */
 export const CADENAS = ['profil', 'carriere', 'classe', 'niveau', 'nom', 'genre', 'dieu'] as const;
 export type Cadenas = (typeof CADENAS)[number];
@@ -56,7 +58,7 @@ const enveloppeSchema = z.strictObject({
 /** Une rencontre, sa scène jugée à part. */
 const rencontreSchema = z.strictObject({ nom: z.string().min(1), scene: z.unknown(), combat: z.string().nullable() });
 /** Le document : sa marque, sa version, ses PNJ, ses rencontres. */
-const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(3), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) });
+const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(4), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) });
 
 /** Ce qu'une lecture du document garde, et ce qu'elle écarte, chaque refus dit. */
 export interface Lecture { pnj: PnjGarde[]; rencontres: RencontreGardee[]; refus: string[] }
@@ -113,8 +115,8 @@ function lireLesRencontres(bruts: readonly unknown[]): { rencontres: RencontreGa
 }
 
 /** Le document lu dans `texte` : ses PNJ et ses rencontres admis, une rencontre neuve pour chaque rencontre nommée sans
- *  scène (`avecLesRencontresDe`), et le refus de chaque écarté ; un document de la version 2 converti
- *  (`convertirLeDocumentV2`) ; un document illisible, d'un autre format ou de la version 1 est refusé entier. */
+ *  scène (`avecLesRencontresDe`), et le refus de chaque écarté ; un document de la version 2 ou 3 converti
+ *  (`convertirLeDocumentV2`, `convertirLeDocumentV3`) ; un document illisible, d'un autre format ou de la version 1 est refusé entier. */
 export function lireLeDocument(texte: string): Lecture | { erreur: string } {
   let brut: unknown;
   try {
@@ -126,7 +128,7 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
   if (!tete.success) return { erreur: 'Ce fichier n’est pas un document de l’atelier.' };
   if (tete.data.version === 1) return { erreur: REFUS_DE_LA_VERSION_1 };
   if (tete.data.version === 2) return convertirLeDocumentV2(brut);
-  const doc = documentSchema.safeParse(brut);
+  const doc = documentSchema.safeParse(tete.data.version === 3 ? convertirLeDocumentV3(brut) : brut);
   if (!doc.success) return { erreur: `Document de l’atelier illisible : ${doc.error.issues[0].message}` };
   const lecture: Lecture = { pnj: [], rencontres: [], refus: [] };
   doc.data.pnj.forEach((x, i) => {
@@ -140,7 +142,7 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
 
 /** Le document des PNJ `pnj` et des rencontres `rencontres`, en texte. */
 export const ecrireLeDocument = (pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[]): string =>
-  JSON.stringify({ format: FORMAT, version: 3, pnj, rencontres }, null, 1);
+  JSON.stringify({ format: FORMAT, version: 4, pnj, rencontres }, null, 1);
 
 /** Garde les PNJ `pnj` et les rencontres `rencontres` sous la clé `cle` au stockage du navigateur ; faux si le stockage
  *  est absent ou refuse. */
@@ -156,25 +158,24 @@ function garder(cle: string, pnj: readonly PnjGarde[], rencontres: readonly Renc
 }
 
 /** Le document gardé sous la clé `cle` au stockage du navigateur (`stockageWeb`), et le refus de chaque écarté ; sans
- *  lui, celui de la version 2 gardé sous `cleV2`, converti, réécrit sous `cle` et retiré de `cleV2` ; vide sans
- *  stockage ni document. */
-function charger(cle: string, cleV2: string): Lecture {
+ *  lui, celui de la première des clés `anciennes` qui en garde un, converti, réécrit sous `cle` et retiré de la sienne ;
+ *  vide sans stockage ni document. */
+function charger(cle: string, anciennes: readonly string[]): Lecture {
   const stockage = stockageWeb('localStorage');
-  const texte = lireLeTexte(stockage, cle);
-  const ancien = texte === null ? lireLeTexte(stockage, cleV2) : null;
-  if (texte === null && ancien === null) return { pnj: [], rencontres: [], refus: [] };
-  const lu = lireLeDocument(texte ?? ancien!);
+  const tenue = [cle, ...anciennes].find((k) => lireLeTexte(stockage, k) !== null);
+  if (tenue === undefined) return { pnj: [], rencontres: [], refus: [] };
+  const lu = lireLeDocument(lireLeTexte(stockage, tenue)!);
   if ('erreur' in lu) return { pnj: [], rencontres: [], refus: [lu.erreur] };
-  if (ancien !== null && garder(cle, lu.pnj, lu.rencontres)) retirerLaCle(stockage, cleV2);
+  if (tenue !== cle && garder(cle, lu.pnj, lu.rencontres)) retirerLaCle(stockage, tenue);
   return lu;
 }
 
 /** Les PNJ et les rencontres gardés au stockage du navigateur, et le refus de chaque écarté. */
-export const chargerMesPnj = (): Lecture => charger(CLE_DU_STOCKAGE, CLE_DU_STOCKAGE_V2);
+export const chargerMesPnj = (): Lecture => charger(CLE_DU_STOCKAGE, [CLE_DU_STOCKAGE_V3, CLE_DU_STOCKAGE_V2]);
 /** Garde les PNJ `pnj` et les rencontres `rencontres` au stockage du navigateur ; faux si le stockage est absent ou
  *  refuse. */
 export const garderMesPnj = (pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[]): boolean => garder(CLE_DU_STOCKAGE, pnj, rencontres);
 /** Le PNJ en cours gardé au stockage du navigateur, `undefined` s'il n'y en a pas. MyEdO/game#5817 */
-export const chargerLePnjEnCours = (): PnjGarde | undefined => charger(CLE_DU_PNJ_EN_COURS, CLE_DU_PNJ_EN_COURS_V2).pnj[0];
+export const chargerLePnjEnCours = (): PnjGarde | undefined => charger(CLE_DU_PNJ_EN_COURS, [CLE_DU_PNJ_EN_COURS_V3, CLE_DU_PNJ_EN_COURS_V2]).pnj[0];
 /** Garde le PNJ en cours `p` au stockage du navigateur. MyEdO/game#5817 */
 export const garderLePnjEnCours = (p: PnjGarde): boolean => garder(CLE_DU_PNJ_EN_COURS, [p], []);

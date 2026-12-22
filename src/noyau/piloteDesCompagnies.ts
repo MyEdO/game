@@ -14,7 +14,8 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie } from './designations';
 import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import type { HerosEngage } from './creation/engagement';
+import { niveauDeLEngagement, type HerosEngage } from './creation/engagement';
+import { tirerLaBourse } from './creation/vueDeLaCreation';
 import type { Combatant } from '../engine/types';
 import { hashSeed } from '../engine/dice';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, videeParLaMort } from './compagnies';
@@ -26,6 +27,7 @@ import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
 import {
   careerTalentOptions,
+  ilManqueUnDe,
   newDraft,
   probeHero,
   recrueDeLaCarriere,
@@ -103,8 +105,8 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
  *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
- *  de la recrue, un PNJ important ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que
- *  l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
+ *  de la recrue, les dés de sa bourse tirés au Statut du niveau que ce budget atteint (`tirerLaBourse`), un PNJ important
+ *  ou non selon elle (LDB 17 l.9) ; aucun si aucune espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
 function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
@@ -116,7 +118,9 @@ function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: numbe
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true } : {} };
+  const engagement = { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}), pnj: r.important ? { important: true as const } : {} };
+  const niveau = niveauDeLEngagement(engagement, cat);
+  return ilManqueUnDe(brouillon, niveau, cat) ? { ...engagement, brouillon: lire().leverLeTirage(brouillon, tirerLaBourse(niveau)) } : engagement;
 }
 
 /** Engage au siège du monde, la décision de groupe qu'est un engagement par budget, la recrue `r` du profil `p` à la

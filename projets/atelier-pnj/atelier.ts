@@ -34,6 +34,7 @@ import {
   carriereActuelle,
   CHAR_KEYS,
   champsDeChoix,
+  parAdresse,
   careersForSpecies,
   categoryByKey,
   documentDeProjet,
@@ -222,11 +223,12 @@ export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours)
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres } : {}) });
 
 /** Le brouillon `depart` levé jusqu'à l'étape `jusqua`, chaque tirage par la porte des jets, dans une partie jetable de
- *  l'atelier à sa graine, fermée ensuite (`Partie.leverLeBrouillon`). #6118 */
-function leve(depart: CreatorDraft, jusqua: StepId): CreatorDraft {
-  const o = ouvrirAuGroupe({ graine: depart.seed, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => {});
+ *  l'atelier à la graine `graine`, celle du brouillon d'office, fermée ensuite (`Partie.leverLeBrouillon`) ; si `tirage`
+ *  est donné, ce tirage d'abord (`Partie.leverLeTirage`). #6118 ; #6123 */
+function leve(depart: CreatorDraft, jusqua: StepId, graine = depart.seed, tirage?: GesteDuBrouillon): CreatorDraft {
+  const o = ouvrirAuGroupe({ graine, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }, JEU_DE_L_ATELIER, () => {});
   try {
-    const leve = o.partie.leverLeBrouillon(depart, jusqua);
+    const leve = o.partie.leverLeBrouillon(tirage ? o.partie.leverLeTirage(depart, tirage) : depart, jusqua);
     if ('refus' in leve) throw new Error(refusDit(leve.refus, o.partie.etat().catalogue));
     return leve;
   } finally {
@@ -366,16 +368,16 @@ export const brouillonSuiviNeuf = (espece: string, carriere: string, graine: num
   suiviALaDivinite(brouillonDuPJ(espece, carriere, graine), graine, divinite);
 
 /** Ce que Mes PNJ garde du brouillon suivi : les choix d'espèce et le Talent de carrière que sa fiche suit
- *  (`ChoixDeCreation`), et sa divinité quand ce Talent ne la porte pas (`BrouillonSuivi`). MyEdO/game#5815 ;
+ *  (`ChoixDeCreation`), les jets tombés de ses Talents d'espèce (`CreatorDraft.jetsDesTalents`), et sa divinité quand ce Talent ne la porte pas (`BrouillonSuivi`). MyEdO/game#5815 ;
  *  MyEdO/game#6622 */
-export type ChoixDuBrouillon = Pick<ChoixDeCreation, 'seed' | 'speciesSkillAdvances' | 'speciesTalentChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled' | 'specChoices' | 'careerTalent'> & { divinite?: string };
+export type ChoixDuBrouillon = Pick<ChoixDeCreation, 'seed' | 'speciesSkillAdvances' | 'speciesTalentChoices' | 'randomSpecPicks' | 'specChoices' | 'careerTalent'> & Pick<CreatorDraft, 'jetsDesTalents'> & { divinite?: string };
 
 /** Les choix du brouillon que suit la fiche de `suivi`. MyEdO/game#5815 */
 export const choixDuBrouillon = (suivi: BrouillonSuivi): ChoixDuBrouillon => {
   const { applique: d, divinite } = suivi;
   return {
     seed: d.seed, speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 }, speciesTalentChoices: d.speciesTalentChoices,
-    randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls, ...(d.talentsRolled === undefined ? {} : { talentsRolled: d.talentsRolled }), specChoices: d.specChoices,
+    randomSpecPicks: d.randomSpecPicks, jetsDesTalents: d.jetsDesTalents, specChoices: d.specChoices,
     ...(d.careerTalent === undefined ? {} : { careerTalent: d.careerTalent }), ...(divinite === undefined ? {} : { divinite }),
   };
 };
@@ -389,7 +391,7 @@ export function brouillonRepris(ent: SceneEntity, c: ChoixDuBrouillon): Brouillo
   const suivi = suiviALaDivinite({
     ...leve, ...(c.careerTalent === undefined ? {} : { careerTalent: c.careerTalent }), speciesPlus5: c.speciesSkillAdvances?.plus5 ?? [],
     speciesPlus3: c.speciesSkillAdvances?.plus3 ?? [], speciesTalentChoices: c.speciesTalentChoices ?? {}, randomSpecPicks: c.randomSpecPicks ?? {},
-    talentRerolls: c.talentRerolls ?? {}, talentsRolled: c.talentsRolled, specChoices: c.specChoices ?? {},
+    jetsDesTalents: c.jetsDesTalents, specChoices: c.specChoices ?? {},
   }, c.seed, c.divinite);
   ficheALaDivinite(suivi.brouillon, heros.carrieres, suivi.divinite);
   return suivi;
@@ -398,7 +400,7 @@ export function brouillonRepris(ent: SceneEntity, c: ChoixDuBrouillon): Brouillo
 /** La forme des choix du brouillon gardés (`ChoixDuBrouillon`), clé à clé celle des choix de création, et la divinité. */
 const choixDuBrouillonSchema = z.strictObject({
   seed: champsDeChoix.seed, speciesSkillAdvances: champsDeChoix.speciesSkillAdvances, speciesTalentChoices: champsDeChoix.speciesTalentChoices,
-  randomSpecPicks: champsDeChoix.randomSpecPicks, talentRerolls: champsDeChoix.talentRerolls, talentsRolled: champsDeChoix.talentsRolled, specChoices: champsDeChoix.specChoices,
+  randomSpecPicks: champsDeChoix.randomSpecPicks, jetsDesTalents: parAdresse(z.array(z.number().int().positive())).unwrap(), specChoices: champsDeChoix.specChoices,
   careerTalent: champsDeChoix.careerTalent, divinite: z.string().optional(),
 });
 
@@ -427,14 +429,25 @@ function suivre(ent: SceneEntity, suivi: BrouillonSuivi, brouillon: CreatorDraft
   return { ent: selonLeBrouillon(ent, suivi.applique, brouillon, suivi.divinite), suivi: { ...suivi, brouillon, applique: brouillon } };
 }
 
-/** `ent` créé façon PJ, de brouillon suivi `suivi`, après le geste `g` de ce brouillon (`apresLeGeste`). MyEdO/game#5815 */
-export const apresLeGesteDEspece = (ent: SceneEntity, suivi: BrouillonSuivi, g: GesteDuBrouillon): { ent: SceneEntity; suivi: BrouillonSuivi } =>
-  suivre(ent, suivi, apresLeGeste(suivi.brouillon, g, catalogue()));
+/** Le brouillon `d` dont les Talents d'espèce sont tirés, chaque utilisation que personne ne choisit comprise, sur la
+ *  graine `graine`, `tirage` d'abord s'il est donné (`leve`) ; la répartition de ses Compétences reste celle de l'auteur. */
+function auxTalentsTires(d: CreatorDraft, graine: number, tirage?: GesteDuBrouillon): CreatorDraft {
+  const { jetsDesTalents, randomSpecPicks, specChoices } = leve(d, 'skills', graine, tirage);
+  return { ...d, jetsDesTalents, randomSpecPicks, specChoices };
+}
+
+/** `ent` créé façon PJ, de brouillon suivi `suivi`, après le geste `g` de ce brouillon (`apresLeGeste`), un tirage si le
+ *  brouillon n'en change pas ; ce que le geste laisse à tirer l'est sur la graine `graine` (`auxTalentsTires`).
+ *  MyEdO/game#5815 ; #6123 */
+export function apresLeGesteDEspece(ent: SceneEntity, suivi: BrouillonSuivi, g: GesteDuBrouillon, graine: number): { ent: SceneEntity; suivi: BrouillonSuivi } {
+  const apres = apresLeGeste(suivi.brouillon, g, catalogue());
+  return suivre(ent, suivi, auxTalentsTires(apres, graine, apres === suivi.brouillon ? g : undefined));
+}
 
 /** `ent` créé façon PJ, de brouillon suivi `suivi`, dont les Talents d'espèce tirés le sont de nouveau, sur la graine
  *  `graine` (LDB 05 l.484). MyEdO/game#5815 */
 export const talentsDEspeceRetires = (ent: SceneEntity, suivi: BrouillonSuivi, graine: number): { ent: SceneEntity; suivi: BrouillonSuivi } =>
-  suivre(ent, suivi, { ...suivi.brouillon, seed: graine });
+  suivre(ent, suivi, auxTalentsTires({ ...suivi.brouillon, seed: graine, jetsDesTalents: {}, randomSpecPicks: {} }, graine));
 
 /** `ent` à l'identifiant `id`. */
 export const aLIdentifiant = (ent: SceneEntity, id: string): SceneEntity => ({ ...ent, id });

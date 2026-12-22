@@ -51,7 +51,7 @@ const consequences = (): ConsequenceEnVue[] => jetsEnVue(get()).flatMap((j) => j
 describe('la fenêtre de Corruption prévoit le gain que sa validation applique (LDB 19 l.35)', () => {
   /** Sigmund, sans Talent tiré, ouvert sur une Exposition Mineure ratée (+1 Point). */
   function expositionRatee(sigmund: Partial<Combatant> = {}, battle?: Partial<NonNullable<Jeu['battle']>>): Combatant {
-    const h = Object.assign(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101, talentsRolled: false }), sigmund);
+    const h = Object.assign(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 }), sigmund);
     set({ party: [h], journal: [], pendingCorruption: null, corruptionQueue: [], battle: battle ? { combatants: [h], ...battle } as Jeu['battle'] : null });
     applyEffects(get, set, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: h.id }]);
     const pc = get().pendingCorruption;

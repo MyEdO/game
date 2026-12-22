@@ -30,7 +30,7 @@ import {
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
 import { gagesHebdo } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
-import { buildHero, draftLevel, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
+import { buildHero, draftLevel, ilManqueUnDe, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
@@ -47,6 +47,7 @@ import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAlea
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
+import { t } from '../../i18n';
 import type { RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
@@ -108,7 +109,8 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RefusDuCanal
  *  niveau absent de sa carrière, niveau et budget posés ensemble, budget refusé (`refusDuBudget`), plan de carrière
  *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
- *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
+ *  `refusDeDecisionDeGroupe`, dé manquant au niveau où il entre, `ilManqueUnDe`). MyEdO/game#5303 ;
+ *  MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: RefusDuCanal } {
   const cat = catalogueDu(s);
   const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
@@ -139,6 +141,7 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
+  if (ilManqueUnDe(h.brouillon, niveauDeLEngagement(h, cat), cat)) return { refus: t('crea.tirerBourse') };
   return { id: h.id };
 }
 

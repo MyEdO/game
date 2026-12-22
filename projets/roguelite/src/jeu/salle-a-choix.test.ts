@@ -20,8 +20,8 @@ describe('la cache piégée, salle à choix', () => {
 
   it('sous la 4e, fouiller : le héros choisi jette et lui seul reçoit la lame ; réussi, la bourse est prise', () => {
     const issues = new Set<boolean>();
-    // Graines mesurées de 1 à 33 : 1, la fouille manquée ; 33, la première réussie.
-    for (const g of [1, 33]) {
+    // Graines mesurées de 1 à 4 : 1, la fouille manquée ; 4, la première réussie.
+    for (const g of [1, 4]) {
       const e = devant('tresor', g, [], '4e');
       const choisi = e.roster[NONNE].c.id;
       const avant = blessures(e);

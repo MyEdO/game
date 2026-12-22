@@ -49,7 +49,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { careers, regles, refLabel, species } from '../data';
+import { careers, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
@@ -131,6 +131,13 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     for (const c of careers) {
       const entree = entreeDeDonnee({ category: 'careers', id: c.id }, { nature: 'carriereTiree', jet: 47 });
       expect(redigerLEntree(entree), c.id).toBe(t('crea.journal.carriereTiree', { jet: 47, carriere: refLabel('careers', { id: c.id }) }));
+    }
+  });
+
+  it('un Talent tiré se dit par son jet et le libellé du Talent qu’il désigne (LDB 05 l.484)', () => {
+    for (const { id } of talents) {
+      const entree = entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: 67 });
+      expect(redigerLEntree(entree), id).toBe(t('crea.journal.talentTire', { jet: 67, talent: refLabel('talents', { id }) }));
     }
   });
 });

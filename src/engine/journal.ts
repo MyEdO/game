@@ -46,7 +46,7 @@ type HabitCommun = { deFixe?: true; rattache?: true };
 type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
-  | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
+  | { nature: 'especeTiree' | 'carriereTiree' | 'talentTire'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'prophetieDeDestinee'; prediction: string }

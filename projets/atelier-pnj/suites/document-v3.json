@@ -1,0 +1,582 @@
+{
+ "format": "atelier-des-pnj",
+ "version": 3,
+ "pnj": [
+  {
+   "entite": {
+    "id": "pnj-garde",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "heros": {
+     "species": {
+      "id": "humains-reiklander"
+     },
+     "carrieres": {
+      "soldat": 1
+     },
+     "initiales": {
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 32,
+      "endurance": 33,
+      "initiative": 35,
+      "agilite": 36,
+      "dexterite": 28,
+      "intelligence": 36,
+      "force-mentale": 29,
+      "sociabilite": 41
+     },
+     "charAdvances": {
+      "capacite-de-combat": 1,
+      "endurance": 1,
+      "force-mentale": 3
+     },
+     "skills": [
+      {
+       "id": "athletisme",
+       "advances": 5
+      },
+      {
+       "id": "calme",
+       "advances": 10
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "advances": 8
+      },
+      {
+       "id": "escalade",
+       "advances": 5
+      },
+      {
+       "id": "esquive",
+       "advances": 5
+      },
+      {
+       "id": "langue",
+       "spec": "bataille",
+       "advances": 5
+      },
+      {
+       "id": "musicien",
+       "spec": "tambour",
+       "advances": 5
+      },
+      {
+       "id": "resistance",
+       "advances": 5
+      },
+      {
+       "id": "charme",
+       "advances": 5
+      },
+      {
+       "id": "commandement",
+       "advances": 5
+      },
+      {
+       "id": "evaluation",
+       "advances": 3
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien",
+       "advances": 3
+      }
+     ],
+     "talents": [
+      {
+       "id": "affable",
+       "times": 1
+      },
+      {
+       "id": "destinee",
+       "times": 1
+      },
+      {
+       "id": "tres-fort",
+       "times": 1
+      },
+      {
+       "id": "perspicace",
+       "times": 1
+      },
+      {
+       "id": "attirant",
+       "times": 1
+      },
+      {
+       "id": "guerrier-ne",
+       "times": 1
+      }
+     ],
+     "trappings": [
+      {
+       "id": "vetements"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "dague",
+       "count": {
+        "fixed": 2
+       }
+      },
+      {
+       "id": "bourse"
+      },
+      {
+       "id": "plastron-de-cuir"
+      },
+      {
+       "id": "uniforme"
+      }
+     ],
+     "spells": [],
+     "fate": 5,
+     "resilience": 1
+    }
+   },
+   "brouillon": {
+    "seed": 5,
+    "speciesSkillAdvances": {
+     "plus5": [
+      {
+       "id": "calme"
+      },
+      {
+       "id": "charme"
+      },
+      {
+       "id": "commandement"
+      }
+     ],
+     "plus3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "evaluation"
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien"
+      }
+     ]
+    },
+    "speciesTalentChoices": {
+     "espece:talents:0": {
+      "id": "affable"
+     }
+    },
+    "randomSpecPicks": {},
+    "talentRerolls": {},
+    "talentsRolled": true,
+    "specChoices": {
+     "carriere:competences:6": "tambour"
+    },
+    "careerTalent": {
+     "id": "guerrier-ne"
+    }
+   }
+  },
+  {
+   "entite": {
+    "id": "pnj-relance",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "heros": {
+     "species": {
+      "id": "humains-reiklander"
+     },
+     "carrieres": {
+      "soldat": 1
+     },
+     "initiales": {
+      "capacite-de-combat": 33,
+      "capacite-de-tir": 36,
+      "force": 33,
+      "endurance": 35,
+      "initiative": 37,
+      "agilite": 35,
+      "dexterite": 27,
+      "intelligence": 27,
+      "force-mentale": 23,
+      "sociabilite": 37
+     },
+     "charAdvances": {
+      "capacite-de-combat": 1,
+      "endurance": 1,
+      "force-mentale": 3
+     },
+     "skills": [
+      {
+       "id": "athletisme",
+       "advances": 5
+      },
+      {
+       "id": "calme",
+       "advances": 10
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "advances": 8
+      },
+      {
+       "id": "escalade",
+       "advances": 5
+      },
+      {
+       "id": "esquive",
+       "advances": 5
+      },
+      {
+       "id": "langue",
+       "spec": "bataille",
+       "advances": 5
+      },
+      {
+       "id": "musicien",
+       "spec": "tambour",
+       "advances": 5
+      },
+      {
+       "id": "resistance",
+       "advances": 5
+      },
+      {
+       "id": "charme",
+       "advances": 5
+      },
+      {
+       "id": "commandement",
+       "advances": 5
+      },
+      {
+       "id": "evaluation",
+       "advances": 3
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien",
+       "advances": 3
+      }
+     ],
+     "talents": [
+      {
+       "id": "affable"
+      },
+      {
+       "id": "destinee"
+      },
+      {
+       "id": "sixieme-sens"
+      },
+      {
+       "id": "reflexes-foudroyants"
+      },
+      {
+       "id": "guerrier-ne"
+      }
+     ],
+     "trappings": [
+      {
+       "id": "vetements"
+      },
+      {
+       "id": "arme-simple"
+      },
+      {
+       "id": "dague",
+       "count": {
+        "fixed": 2
+       }
+      },
+      {
+       "id": "bourse"
+      },
+      {
+       "id": "plastron-de-cuir"
+      },
+      {
+       "id": "uniforme"
+      }
+     ],
+     "spells": [],
+     "fate": 5,
+     "resilience": 1
+    }
+   },
+   "brouillon": {
+    "seed": 1,
+    "speciesSkillAdvances": {
+     "plus5": [
+      {
+       "id": "calme"
+      },
+      {
+       "id": "charme"
+      },
+      {
+       "id": "commandement"
+      }
+     ],
+     "plus3": [
+      {
+       "id": "corps-a-corps",
+       "spec": "base"
+      },
+      {
+       "id": "evaluation"
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien"
+      }
+     ]
+    },
+    "speciesTalentChoices": {
+     "espece:talents:0": {
+      "id": "affable"
+     }
+    },
+    "randomSpecPicks": {},
+    "talentRerolls": {
+     "espece:talents:2:tirage:2": 1
+    },
+    "talentsRolled": true,
+    "specChoices": {
+     "carriere:competences:6": "tambour"
+    },
+    "careerTalent": {
+     "id": "guerrier-ne"
+    }
+   }
+  },
+  {
+   "entite": {
+    "id": "pnj-utilisation",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "heros": {
+     "species": {
+      "id": "halflings"
+     },
+     "carrieres": {
+      "agitateur": 1
+     },
+     "initiales": {
+      "capacite-de-combat": 22,
+      "capacite-de-tir": 43,
+      "force": 25,
+      "endurance": 27,
+      "initiative": 32,
+      "agilite": 34,
+      "dexterite": 42,
+      "intelligence": 29,
+      "force-mentale": 32,
+      "sociabilite": 38
+     },
+     "charAdvances": {
+      "capacite-de-tir": 1,
+      "intelligence": 1,
+      "sociabilite": 3
+     },
+     "skills": [
+      {
+       "id": "art",
+       "spec": "ecriture",
+       "advances": 5
+      },
+      {
+       "id": "charme",
+       "advances": 10
+      },
+      {
+       "id": "marchandage",
+       "advances": 5
+      },
+      {
+       "id": "metier",
+       "spec": "imprimerie",
+       "advances": 5
+      },
+      {
+       "id": "ragot",
+       "advances": 5
+      },
+      {
+       "id": "resistance-a-l-alcool",
+       "advances": 5
+      },
+      {
+       "id": "savoir",
+       "spec": "politique",
+       "advances": 5
+      },
+      {
+       "id": "subornation",
+       "advances": 5
+      },
+      {
+       "id": "art",
+       "spec": "mosaique",
+       "advances": 0
+      },
+      {
+       "id": "discretion",
+       "spec": "rurale",
+       "advances": 5
+      },
+      {
+       "id": "escamotage",
+       "advances": 5
+      },
+      {
+       "id": "esquive",
+       "advances": 3
+      },
+      {
+       "id": "intuition",
+       "advances": 3
+      },
+      {
+       "id": "langue",
+       "spec": "halfling",
+       "advances": 3
+      }
+     ],
+     "talents": [
+      {
+       "id": "petit",
+       "times": 1
+      },
+      {
+       "id": "resistance",
+       "spec": "corruption",
+       "times": 1
+      },
+      {
+       "id": "sens-aiguise",
+       "spec": "gout",
+       "times": 1
+      },
+      {
+       "id": "vision-nocturne",
+       "times": 1
+      },
+      {
+       "id": "dur-a-cuire",
+       "times": 1
+      },
+      {
+       "id": "artiste",
+       "spec": "mosaique",
+       "times": 1
+      },
+      {
+       "id": "baratiner",
+       "times": 1
+      },
+      {
+       "id": "noctambule",
+       "times": 1
+      }
+     ],
+     "trappings": [
+      {
+       "id": "cape"
+      },
+      {
+       "id": "vetements"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "chapeau"
+      },
+      {
+       "id": "bourse"
+      },
+      {
+       "id": "besace"
+      },
+      {
+       "id": "dejeuner"
+      },
+      {
+       "id": "necessaire-d-ecriture"
+      },
+      {
+       "id": "marteau"
+      },
+      {
+       "id": "clou"
+      },
+      {
+       "id": "tract",
+       "spec": "pile de prospectus"
+      }
+     ],
+     "spells": [],
+     "fate": 3,
+     "resilience": 2
+    }
+   },
+   "brouillon": {
+    "seed": 11,
+    "speciesSkillAdvances": {
+     "plus5": [
+      {
+       "id": "charme"
+      },
+      {
+       "id": "discretion",
+       "spec": "rurale"
+      },
+      {
+       "id": "escamotage"
+      }
+     ],
+     "plus3": [
+      {
+       "id": "esquive"
+      },
+      {
+       "id": "intuition"
+      },
+      {
+       "id": "langue",
+       "spec": "halfling"
+      }
+     ]
+    },
+    "speciesTalentChoices": {},
+    "randomSpecPicks": {
+     "espece:talents:4:tirage:1": "mosaique"
+    },
+    "talentRerolls": {},
+    "talentsRolled": true,
+    "specChoices": {},
+    "careerTalent": {
+     "id": "baratiner"
+    }
+   }
+  }
+ ],
+ "rencontres": []
+}

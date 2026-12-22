@@ -14,6 +14,7 @@ import {
   withCareer,
   withSpeciesSkillDefaults,
   withRandomTalentSpec,
+  specialisationsLibres,
   tiragesSansUtilisation,
   buildHero,
   desDesDotations,
@@ -23,7 +24,7 @@ import {
   type CreatorDraft,
 } from './brouillon';
 import { blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
-import { avecLesFaces } from './remplir.testkit';
+import { avecLesFaces, avecLesTalents } from './remplir.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const firstLevel = (id: string) => levelsForCareer(id, cat)[0];
@@ -55,8 +56,13 @@ function empreinte(h: Combatant) {
  *  d'espèce celles par défaut (`withSpeciesSkillDefaults`), chaque Talent tiré l'utilisation que son tirage désigne
  *  (`withRandomTalentSpec`), et les dés de ses dotations leurs totaux au flux `possessions` de la graine. */
 const brouillon = (seed: number, speciesId: string, careerId: string, choix: Partial<CreatorDraft>): CreatorDraft => {
-  const pose: CreatorDraft = { ...avecLesFaces(withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId)), talentsRolled: true, label: 'Témoin', ...choix };
-  const tires = tiragesSansUtilisation(pose, cat).reduce((b, x) => withRandomTalentSpec(b, x.adresse, x.ref.spec ?? x.utilisations[0]), pose);
+  const pose: CreatorDraft = avecLesTalents({ ...avecLesFaces(withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId)), label: 'Témoin', ...choix }, cat);
+  const tires = tiragesSansUtilisation(pose, cat).reduce((b, x) => {
+    const flux = fluxDeCreation(seed, 'talents', x.adresse, x.rang);
+    rollDice(x.de, flux);
+    const libres = specialisationsLibres(b, x.adresse, cat);
+    return withRandomTalentSpec(b, x.adresse, libres[flux.int(0, libres.length - 1)]);
+  }, pose);
   const d = choix.speciesPlus5 ? tires : withSpeciesSkillDefaults(tires, cat);
   const flux = fluxDeCreation(seed, 'possessions');
   const dote = { ...d, jetsDesDotations: Object.fromEntries(desDesDotations(d, cat).map(({ adresse, de }) => [adresse, rollDice(de, flux)])) };

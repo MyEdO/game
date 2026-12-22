@@ -28,7 +28,6 @@ import {
   especesOffertes,
   newDraft,
   refusDuBrouillon,
-  rollDraftTalents,
   speciesSkillRefs,
   speciesTalentsAcquis,
   validateStep,
@@ -39,7 +38,7 @@ import {
   type CreatorDraft,
 } from './brouillon';
 import { apresLeGeste, rubriquesDeLaPage, type PageDeCreation } from './vueDeLaCreation';
-import { brouillonAuxJets } from './remplir.testkit';
+import { avecLesTalents, brouillonAuxJets } from './remplir.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const vierge = catalogueDeCreation();
@@ -121,7 +120,7 @@ describe('la fiche vivante ne porte que les choix posés', () => {
   });
 
   it('un Talent tiré à utilisation au choix n’entre dans la fiche et le registre qu’une fois l’utilisation choisie', () => {
-    const r = rollDraftTalents(d);
+    const r = avecLesTalents(d, cat);
     const tenus = (b: CreatorDraft) => [talentsDe(apercuDuHeros(b, cat), TIRE), speciesTalentsAcquis(b, cat).filter((y) => y.id === TIRE).map(cle)];
     expect(tenus(r)).toEqual([[], []]);
     const choisi = utilisation(r, 'skills.talents', ADRESSE_TIRE, 'usage-d');
@@ -160,7 +159,7 @@ describe('l’utilisation d’un Talent octroyé est un choix du joueur', () => 
 
 describe('`createHero` garde la complétion au dé', () => {
   it('« A ou B » d’espèce et Talent de carrière tirés ; par `heroDesChoix`, aucun (Talents aléatoires hors du compte)', () => {
-    const opts = { idNeuf: idsDeTest, speciesId: ESPECE, careerId: CARRIERE, label: 'Prétiré', seed: 4801, talentsRolled: false };
+    const opts = { idNeuf: idsDeTest, speciesId: ESPECE, careerId: CARRIERE, label: 'Prétiré', seed: 4801 };
     const parOrigine = (h: Combatant) => ({ ouB: OPTIONS.flatMap((id) => talentsDe(h, id)).length, carriere: talentsDe(h, DU_NIVEAU).length, octroye: talentsDe(h, TALENT).length });
     expect(parOrigine(personnage.createHero(opts, cat))).toEqual({ ouB: 1, carriere: 1, octroye: 1 });
     const d = leve(4801);
@@ -182,8 +181,8 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
     const ns = personnage as unknown as Record<string, unknown>;
     vi.spyOn(ns, 'heroDesChoix', 'get').mockReturnValue((choix: Parameters<typeof vrai>[0], c: Parameters<typeof vrai>[1]) => {
       const { characteristics, speciesTalents: _talents, dotations: _dotations, variante: _pose, ...communs } = choix;
-      const { seed, speciesId, speciesTalentChoices, randomSpecPicks, talentRerolls, talentsRolled, trappingChoices } = brouillon!;
-      temoin = personnage.createHero({ ...communs, speciesId, espece: draftSpecies(brouillon!, c)!, manualChars: characteristics, seed, speciesTalentChoices, randomSpecPicks, talentRerolls, talentsRolled, trappingChoices, idNeuf: fabriqueLocale('temoin') }, c);
+      const { seed, speciesId, speciesTalentChoices, randomSpecPicks, trappingChoices } = brouillon!;
+      temoin = personnage.createHero({ ...communs, speciesId, espece: draftSpecies(brouillon!, c)!, manualChars: characteristics, seed, speciesTalentChoices, randomSpecPicks, trappingChoices, idNeuf: fabriqueLocale('temoin') }, c);
       return vrai({ ...choix, idNeuf: fabriqueLocale('temoin') }, c);
     });
     const signe = signesAuChoix(banc).find((s) => s.ops?.some((op) => op.op === 'grantTalent' && op.talent.choix != null));

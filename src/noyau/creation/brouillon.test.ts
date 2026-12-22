@@ -1,5 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { gainDeStatut } from '../../engine/money';
+import { t } from '../../i18n';
 import { describe, it, expect } from 'vitest';
 import {
   newDraft,
@@ -11,14 +12,15 @@ import {
   avecLeSecondLancer,
   rerollDraftChars,
   avecLaFaceDeCaracteristique,
-  rollDraftTalents,
+  avecLeJetDuTalent,
+  tiragesDeTalentAFaire,
+  speciesTalentsAcquis,
   speciesXp,
   careerXp,
   charsXp,
   xpTotal,
   charRollPairs,
   draftChars,
-  speciesTalentRandomCount,
   speciesTalentRandomDrawn,
   talentsDone,
   careerSkillEntries,
@@ -41,24 +43,26 @@ import {
   withCoastalSwap,
   speciesTalentChoiceEntries,
   unresolvedTrappingSlots,
-  rerollDraftTalent,
   withRandomTalentSpec,
   withSpeciesTalentChoice,
   withCareerTalent,
   careerTalentOptions,
   desDesDotations,
+  ilManqueUnDe,
+  withTrappingChoice,
 } from './brouillon';
 import { CHAR_KEYS } from '../../engine/types';
 import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
 import { bourseOf } from '../../engine/bourse';
-import { avecLesFaces, avecLesJets } from './remplir.testkit';
+import { rollDice } from '../../engine/dice';
+import { avecLesFaces, avecLesJets, avecLesTalents } from './remplir.testkit';
 import { trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { pettySpellQuota, probeHero, draftFromHero, withStar, type CreatorDraft } from './brouillon';
-import { speciesSkillDefaults, designer, createHero, resolveSpeciesTalents } from '../../engine/character';
+import { speciesSkillDefaults, designer, createHero, fluxDeCreation } from '../../engine/character';
 import { adresseDeCreation, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { dotationsDuHeros, emplacementsDeDotation } from '../../engine/trappingChoices';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
@@ -82,6 +86,12 @@ const DEFAULT_SPECIES = allSpecies.find((s) => s.source.book === 'livre-de-base'
 const DEFAULT_CAREER = careersForSpecies(DEFAULT_SPECIES, false, cat)[0]!;
 const draft = () => withCareer(withSpecies(newDraft(1234, cat), DEFAULT_SPECIES.id), DEFAULT_CAREER.id);
 
+/** Le tirage de Talent `adresse` de `d` relancé, au jet de sa graine. LDB 05 l.484 */
+function relance(d: CreatorDraft, adresse: AdresseDeCreation): CreatorDraft {
+  const x = speciesTalentRandomDrawn(d, cat).find((y) => y.adresse === adresse)!;
+  return avecLeJetDuTalent(d, adresse, rollDice(x.de, fluxDeCreation(d.seed, 'talents', adresse, x.rang + 1)));
+}
+
 /** Spécialisation par défaut des jokers de carrière (1re du pool LIBRE) + répartition par défaut des
  *  40 Augmentations (`evenCareerSkillAdvances`). */
 function carrierePrete(d: CreatorDraft): Pick<CreatorDraft, 'specChoices' | 'skillAdvances'> {
@@ -101,10 +111,10 @@ function readyDraft() {
   const level = draftLevel(d, undefined, cat)!;
   // Résolution des entrées « (Au choix) » / « (A ou B) » qui reçoivent des augmentations
   // de la carrière par défaut.
-  return {
+  return avecLesTalents({
     ...d,
     charFaces: avecLesFaces(d).charFaces,
-    talentsRolled: true,
+    facesDeLaBourse: [3, 8, 5, 2, 10, 6, 1, 9],
     charAdvancesAlloc: { [level.characteristics[0]]: 5 }, // une Caractéristique du Niveau 1 de la carrière
     fateSplit: { fate: Math.ceil(sp.fate.extra / 2), resilience: Math.floor(sp.fate.extra / 2) },
     speciesPlus5: speciesSkillDefaults(sp, undefined, undefined, cat).plus5,
@@ -113,7 +123,7 @@ function readyDraft() {
     speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } },
     careerTalent: 'id' in level.talents[0] ? designer('talent', level.talents[0], undefined, undefined, undefined, cat) : undefined, // un Talent du Niveau 1 de la carrière (LDB 05 l.535)
     label: 'Testeur',
-  };
+  }, cat);
 }
 
 describe('B3 — Répartition simple des Compétences de carrière (étape 5)', () => {
@@ -151,56 +161,67 @@ describe('aléatoire FIGÉ (anti-savescum)', () => {
     expect(d1.speciesRoll).toEqual({ roll: 92, ids: [d1.speciesId, ...d1.speciesRoll!.ids.slice(1)] });
     expect(d1.speciesId).toBe('halflings'); // LDB 04 l.93-101
   });
-  it('les talents d\'espèce aléatoires sont identiques à chaque résolution (seed fixe)', () => {
-    const d = rollDraftTalents(draft()); // geste 5c posé — Reiklander : « 3 Talent aléatoire »
-    expect(resolveSpeciesTalents(draftSpecies(d, cat)!, d, cat)).toEqual(resolveSpeciesTalents(draftSpecies(d, cat)!, d, cat));
-    // Changer un choix « A ou B » ne re-tire pas les dés des aléatoires.
-    const d2 = { ...d, speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } } };
-    const randoms = (x: RefDesignee[]) => x.filter((t) => !['perspicace', 'affable', 'destinee'].includes(t.id));
-    expect(randoms(resolveSpeciesTalents(draftSpecies(d2, cat)!, d2, cat))).toEqual(randoms(resolveSpeciesTalents(draftSpecies(d, cat)!, d, cat)));
+  it('les Talents d\'espèce tirés sont ceux des jets gardés ; un choix « A ou B » ne les change pas', () => {
+    const d = avecLesTalents(draft(), cat); // Reiklander : « 3 Talent aléatoire »
+    const d2 = withSpeciesTalentChoice(d, adresseDeCreation.especeTalent(0), { id: 'affable' });
+    const tires = (x: CreatorDraft) => speciesTalentRandomDrawn(x, cat).map((t) => [t.jet, t.ref]);
+    expect(tires(d)).toHaveLength(3);
+    expect(tires(d2)).toEqual(tires(d));
   });
 });
 
 describe('une voie : le héros créé est celui que l\'écran montre (#1897)', () => {
   // Graine 169, Reiklander : Doué en calcul aux tirages 0 et 1, le second relancé.
-  const tire = () => rollDraftTalents(withCareer(withSpecies(newDraft(169, cat), 'humains-reiklander'), DEFAULT_CAREER.id));
+  const tire = () => avecLesTalents(withCareer(withSpecies(newDraft(169, cat), 'humains-reiklander'), DEFAULT_CAREER.id), cat);
   const tiresDe = (h: { talents: { talentId: string }[] }, tires: { ref: RefDesignee }[]) => tires.filter((t) => h.talents.some((x) => x.talentId === t.ref.id)).length;
 
   it('#393 : la fiche vivante (`buildHero`) ne porte aucun Talent tiré avant le geste ; après, les trois', () => {
     const avant = withCareer(withSpecies(newDraft(169, cat), 'humains-reiklander'), DEFAULT_CAREER.id);
-    const tires = speciesTalentRandomDrawn(rollDraftTalents(avant), cat);
+    const tires = speciesTalentRandomDrawn(avecLesTalents(avant, cat), cat);
     expect(tires.map((t) => t.ref.id)).toEqual(['doue-en-calcul', 'doue-en-calcul', 'sixieme-sens']);
     expect(tiresDe(buildHero(avant, idsDeTest, undefined, cat), tires)).toBe(0);
-    expect(tiresDe(buildHero(rollDraftTalents(avant), idsDeTest, undefined, cat), tires)).toBe(3);
+    expect(tiresDe(buildHero(avecLesTalents(avant, cat), idsDeTest, undefined, cat), tires)).toBe(3);
   });
 
-  it('la relance du brouillon atteint la fiche : écran, `buildHero` et `createHero` des mêmes choix portent les mêmes Talents tirés', () => {
-    const d = rerollDraftTalent(tire(), adresseDeCreation.especeTirage(2, 1), cat);
-    const ecran = speciesTalentRandomDrawn(d, cat).map((t) => t.ref.id);
-    expect(ecran).toEqual(['doue-en-calcul', 'doigts-de-fee', 'sixieme-sens']);
-    const talents = (h: { talents: { talentId: string; times: number }[] }) => h.talents.filter((t) => ecran.includes(t.talentId)).map((t) => `${t.talentId}x${t.times}`);
-    const viaBuild = talents(buildHero(d, idsDeTest, undefined, cat));
-    const viaChoix = talents(createHero({ idNeuf: idsDeTest,
+  it('écran, `buildHero` et `createHero` des mêmes choix portent les mêmes Talents tirés ; la relance du brouillon atteint l’écran et la fiche', () => {
+    const d = tire();
+    const ecran = (x: CreatorDraft) => speciesTalentRandomDrawn(x, cat).map((t) => t.ref.id);
+    const talents = (h: { talents: { talentId: string; times: number }[] }, ids: string[]) => h.talents.filter((t) => ids.includes(t.talentId)).map((t) => `${t.talentId}x${t.times}`);
+    const viaChoix = createHero({ idNeuf: idsDeTest,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
-      speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls,
-    }, cat));
-    expect(viaBuild).toEqual(viaChoix);
-    for (const id of ecran) expect(viaBuild.some((t) => t.startsWith(`${id}x`)), id).toBe(true);
+      speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks,
+    }, cat);
+    expect(ecran(d)).toEqual(['doue-en-calcul', 'doue-en-calcul', 'sixieme-sens']);
+    expect(talents(buildHero(d, idsDeTest, undefined, cat), ecran(d))).toEqual(talents(viaChoix, ecran(d)));
+    const relancee = relance(d, adresseDeCreation.especeTirage(2, 1));
+    expect(ecran(relancee)).toEqual(['doue-en-calcul', 'doigts-de-fee', 'sixieme-sens']);
+    const fiche = talents(buildHero(relancee, idsDeTest, undefined, cat), ecran(relancee));
+    for (const id of ecran(relancee)) expect(fiche.some((t) => t.startsWith(`${id}x`)), id).toBe(true);
   });
 });
 
 describe('relance d\'un Talent tiré doublon (LDB 05 l.484)', () => {
   // Graine 169, Reiklander : Doué en calcul aux tirages 0 et 1 ; graine 5 : Perspicace au tirage 1.
-  const tire = (seed: number) => rollDraftTalents(withCareer(withSpecies(newDraft(seed, cat), 'humains-reiklander'), DEFAULT_CAREER.id));
+  const tire = (seed: number) => avecLesTalents(withCareer(withSpecies(newDraft(seed, cat), 'humains-reiklander'), DEFAULT_CAREER.id), cat);
   const tirage = (i: number) => adresseDeCreation.especeTirage(2, i);
 
-  it('la relance porte le rang effectif + 1 ; sur un tirage non doublon, le brouillon est inchangé', () => {
+  it('la relance d\'un doublon ajoute un jet et compte ; un jet de plus sur un tirage non doublon ne compte pas', () => {
     const d = tire(169);
-    const relance = rerollDraftTalent(d, tirage(1), cat);
-    expect(relance.talentRerolls).toEqual({ [tirage(1)]: 1 });
-    expect(speciesTalentRandomDrawn(relance, cat).map((t) => t.ref.id)).toEqual(['doue-en-calcul', 'doigts-de-fee', 'sixieme-sens']);
-    expect(rerollDraftTalent(relance, tirage(1), cat)).toBe(relance);
-    expect(rerollDraftTalent(d, tirage(0), cat)).toBe(d);
+    const jet = d.jetsDesTalents[tirage(1)];
+    const relancee = relance(d, tirage(1));
+    expect(relancee.jetsDesTalents).toEqual({ ...d.jetsDesTalents, [tirage(1)]: [...jet, speciesTalentRandomDrawn(relancee, cat)[1].jet] });
+    expect(speciesTalentRandomDrawn(relancee, cat).map((t) => [t.ref.id, t.rang])).toEqual([['doue-en-calcul', 0], ['doigts-de-fee', 1], ['sixieme-sens', 0]]);
+    expect(speciesTalentRandomDrawn(relance(d, tirage(0)), cat)).toEqual(speciesTalentRandomDrawn(d, cat));
+  });
+
+  it('CRB 006 l.29 : en 5e, un tirage devenu doublon par un changement « A ou B » est à faire, au rang suivant', () => {
+    const auChoix = { ...draftSpecies(draft(), cat)!, id: 'humains-reiklander' };
+    const cat5e = catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'creation-5e': true }, 'especesCrb.json': collectionDuCatalogue('especesCrb', cat).map((e) => (e.id === auChoix.id ? { ...e, talents: auChoix.talents } : e)) });
+    const perspicaceTire = tiragesDeTalentAFaire(withSpecies(newDraft(1, cat5e), auChoix.id), cat5e).reduce((b, x, i) => avecLeJetDuTalent(b, x.adresse, [35, 67, 98][i]!), withSpecies(newDraft(1, cat5e), auChoix.id));
+    expect([perspicaceTire.procedure, tiragesDeTalentAFaire(perspicaceTire, cat5e)]).toEqual(['5e', []]);
+    const change = withSpeciesTalentChoice(perspicaceTire, adresseDeCreation.especeTalent(0), { id: 'perspicace' });
+    expect(tiragesDeTalentAFaire(change, cat5e).map((x) => [x.adresse, x.rang])).toEqual([[tirage(1), 1]]);
+    expect(talentsDone(change, cat5e)).toBe(false);
   });
 
   it('un doublon au Maxi est signalé `auMaxi` (LDB 10 l.18) ; sous le Maxi, non', () => {
@@ -209,7 +230,7 @@ describe('relance d\'un Talent tiré doublon (LDB 05 l.484)', () => {
   });
 
   it('une option « A ou B » non tranchée ne compte pas au Maxi du Talent de carrière : il est offert comme si l\'autre option était tranchée (LDB 05 l.484)', () => {
-    const d = rollDraftTalents(withCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), 'erudit'));
+    const d = avecLesTalents(withCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), 'erudit'), cat);
     const entree = speciesTalentChoiceEntries(d, cat)[0];
     const [tiree, autre] = ['perspicace', 'affable'];
     expect([entree.options, careerTalentOptions(d, cat).some((o) => o.ref.id === tiree)], 'témoin : Perspicace, option de l\'entrée, est un Talent de carrière').toEqual([[{ id: autre }, { id: tiree }], true]);
@@ -219,22 +240,22 @@ describe('relance d\'un Talent tiré doublon (LDB 05 l.484)', () => {
     expect(maxi(d)).toBe(maxi(withSpeciesTalentChoice(d, entree.adresse, { id: autre })));
   });
 
-  it('changer d\'option « A ou B » remet à zéro relances et spécialisations des tirages de CETTE entrée ; changer d\'espèce, de toutes', () => {
+  it('changer d\'option « A ou B » remet à zéro jets et spécialisations des tirages de CETTE entrée ; changer d\'espèce, de toutes', () => {
     // Humains du Middenland : « Destinée ou Talent aléatoire » (entrée 1), puis 3 Talents aléatoires (entrée 2).
     const de = (i: number, j: number) => adresseDeCreation.especeTirage(i, j);
     const d = {
       ...withSpecies(newDraft(1, cat), 'humains-middenland'),
       speciesTalentChoices: { [adresseDeCreation.especeTalent(1)]: { pick: 1, table: { id: 'talents-aleatoires' } } },
-      talentRerolls: { [de(1, 0)]: 1, [de(2, 1)]: 1 },
+      jetsDesTalents: { [de(1, 0)]: [12], [de(2, 1)]: [34] },
       randomSpecPicks: { [de(1, 0)]: 'odorat', [de(2, 0)]: 'gout' },
     };
-    expect(withSpeciesTalentChoice(d, adresseDeCreation.especeTalent(1), { pick: 1, table: { id: 'talents-aleatoires' } })).toMatchObject({ talentRerolls: d.talentRerolls, randomSpecPicks: d.randomSpecPicks });
+    expect(withSpeciesTalentChoice(d, adresseDeCreation.especeTalent(1), { pick: 1, table: { id: 'talents-aleatoires' } })).toMatchObject({ jetsDesTalents: d.jetsDesTalents, randomSpecPicks: d.randomSpecPicks });
     const change = withSpeciesTalentChoice(d, adresseDeCreation.especeTalent(1), { id: 'destinee' });
     expect(change.speciesTalentChoices).toEqual({ [adresseDeCreation.especeTalent(1)]: { id: 'destinee' } });
-    expect(change.talentRerolls).toEqual({ [de(2, 1)]: 1 });
+    expect(change.jetsDesTalents).toEqual({ [de(2, 1)]: [34] });
     expect(change.randomSpecPicks).toEqual({ [de(2, 0)]: 'gout' });
-    expect(withSpeciesTalentChoice(d, adresseDeCreation.especeTalent(0), { id: 'guerrier-ne' })).toMatchObject({ talentRerolls: d.talentRerolls, randomSpecPicks: d.randomSpecPicks });
-    expect(withSpecies(d, 'nains')).toMatchObject({ talentRerolls: {}, randomSpecPicks: {} });
+    expect(withSpeciesTalentChoice(d, adresseDeCreation.especeTalent(0), { id: 'guerrier-ne' })).toMatchObject({ jetsDesTalents: d.jetsDesTalents, randomSpecPicks: d.randomSpecPicks });
+    expect(withSpecies(d, 'nains')).toMatchObject({ jetsDesTalents: {}, randomSpecPicks: {} });
   });
 
   it('les tirages d’une entrée sont les SIENS : l’entrée 1 ne remet pas à zéro ceux de l’entrée 10', () => {
@@ -242,11 +263,11 @@ describe('relance d\'un Talent tiré doublon (LDB 05 l.484)', () => {
     const d = {
       ...withSpecies(newDraft(1, cat), 'humains-middenland'),
       speciesTalentChoices: { [adresseDeCreation.especeTalent(1)]: { pick: 1, table: { id: 'talents-aleatoires' } } },
-      talentRerolls: { [de(1, 0)]: 1, [de(10, 0)]: 2 },
+      jetsDesTalents: { [de(1, 0)]: [12], [de(10, 0)]: [34, 56] },
       randomSpecPicks: { [de(1, 0)]: 'odorat', [de(10, 0)]: 'gout' },
     };
     const change = withSpeciesTalentChoice(d, adresseDeCreation.especeTalent(1), { id: 'destinee' });
-    expect(change.talentRerolls).toEqual({ [de(10, 0)]: 2 });
+    expect(change.jetsDesTalents).toEqual({ [de(10, 0)]: [34, 56] });
     expect(change.randomSpecPicks).toEqual({ [de(10, 0)]: 'gout' });
   });
 });
@@ -268,24 +289,24 @@ describe('changer d’espèce ou de carrière écarte les spécialisations des e
 
 describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 05 l.484, table l.524 ; LDB 10 l.17)', () => {
   // Graine 21, halflings : Sens aiguisé au tirage 0, doublon de « Sens aiguisé (Goût) » d'espèce.
-  const tire = () => rollDraftTalents(withCareer(withSpecies(newDraft(21, cat), 'halflings'), 'agitateur'));
+  const tire = () => avecLesTalents(withCareer(withSpecies(newDraft(21, cat), 'halflings'), 'agitateur'), cat);
   const tirage0 = adresseDeCreation.especeTirage(4, 0);
   const tirage1 = adresseDeCreation.especeTirage(4, 1);
   const message = 'Choisissez l\'utilisation du Talent tiré « Sens aiguisé ».';
 
   it('le brouillon écrit l\'utilisation par adresse ; l\'écran la montre, hors du pool elle ne compte pas', () => {
     const d = tire();
-    expect(speciesTalentRandomDrawn(d, cat)[0]).toMatchObject({ ref: { id: 'sens-aiguise' }, adresse: tirage0, utilisations: ['ouie', 'odorat', 'gout', 'toucher', 'vue'], utilisationChoisie: null });
+    expect(speciesTalentRandomDrawn(d, cat)[0]).toMatchObject({ ref: { id: 'sens-aiguise' }, adresse: tirage0, utilisations: ['ouie', 'odorat', 'gout', 'toucher', 'vue'], acquis: false });
     const choisi = withRandomTalentSpec(d, tirage0, 'odorat');
     expect(choisi.randomSpecPicks).toEqual({ [tirage0]: 'odorat' });
-    expect(speciesTalentRandomDrawn(choisi, cat)[0]).toMatchObject({ ref: { id: 'sens-aiguise', spec: 'odorat' }, utilisationChoisie: 'odorat' });
-    expect(speciesTalentRandomDrawn(withRandomTalentSpec(d, tirage0, 'chaos'), cat)[0].utilisationChoisie).toBeNull();
+    expect(speciesTalentRandomDrawn(choisi, cat)[0]).toMatchObject({ ref: { id: 'sens-aiguise', spec: 'odorat' }, acquis: true });
+    expect(speciesTalentRandomDrawn(withRandomTalentSpec(d, tirage0, 'chaos'), cat)[0]).toMatchObject({ ref: { id: 'sens-aiguise' }, acquis: false });
     expect(withRandomTalentSpec(choisi, tirage0, '').randomSpecPicks).toEqual({});
   });
 
   it('une relance efface l\'utilisation de SON adresse, et seulement elle', () => {
     const d = { ...withRandomTalentSpec(tire(), tirage0, 'odorat'), randomSpecPicks: { [tirage0]: 'odorat', [tirage1]: 'vue' } };
-    expect(rerollDraftTalent(d, tirage0, cat).randomSpecPicks).toEqual({ [tirage1]: 'vue' });
+    expect(relance(d, tirage0).randomSpecPicks).toEqual({ [tirage1]: 'vue' });
   });
 
   it('sans utilisation choisie, l\'étape Talents est bloquée par un message qui nomme le Talent', () => {
@@ -302,7 +323,7 @@ describe('utilisation d\'un Talent tiré « (un au choix) » (LDB 05 l.484, tabl
     const specs = (h: { talents: { talentId: string; spec?: string }[] }) => h.talents.filter((t) => t.talentId === 'sens-aiguise').map((t) => t.spec).sort();
     const viaChoix = createHero({ idNeuf: idsDeTest,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
-      speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls,
+      speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks,
     }, cat);
     expect(ecran.spec).toBe('odorat');
     expect(specs(viaChoix)).toEqual(['gout', 'odorat']);
@@ -328,28 +349,22 @@ describe('agentivité (#393, amendement « ossature enforcée ») — aucun rés
     const d = { ...draft(), charMode: 'repartition' as const, pointBuy: { ...draft().pointBuy, force: 2, endurance: 18 } };
     expect(validateStep(d, 'chars', cat)).toEqual({ motif: 'repartitionDesPoints', raison: { motif: 'pointsSousLeMinimum', car: 'force', min: BORNES_DES_POINTS_LDB.min } });
   });
-  it('talents aléatoires : AUCUN tiré avant le geste (ni liste ni résolution), révélés après — figés par le seed', () => {
+  it('talents aléatoires : AUCUN tiré avant leur jet (ni liste ni acquis), chacun à faire ; un jet tombé en donne un', () => {
     const d = draft(); // Reiklander : « 3 Talent aléatoire »
-    expect(speciesTalentRandomCount(d, cat)).toBe(3);
-    expect(speciesTalentRandomDrawn(d, cat)).toEqual([]); // rien à l'écran avant le geste
-    const before = resolveSpeciesTalents(draftSpecies(d, cat)!, d, cat);
-    const rolled = rollDraftTalents(d);
-    const drawn = speciesTalentRandomDrawn(rolled, cat);
-    expect(drawn).toHaveLength(3);
-    expect(resolveSpeciesTalents(draftSpecies(rolled, cat)!, rolled, cat)).toHaveLength(before.length + drawn.length);
-    expect(speciesTalentRandomDrawn(rollDraftTalents(draft()), cat)).toEqual(drawn); // découverte, jamais un re-tirage
+    const [premier, ...autres] = tiragesDeTalentAFaire(d, cat);
+    expect([premier, ...autres].map((x) => [x.adresse, x.rang])).toEqual([0, 1, 2].map((j) => [adresseDeCreation.especeTirage(2, j), 0]));
+    expect(speciesTalentRandomDrawn(d, cat)).toEqual([]);
+    const un = avecLeJetDuTalent(d, premier.adresse, 1);
+    expect(speciesTalentRandomDrawn(un, cat).map((x) => [x.adresse, x.jet])).toEqual([[premier.adresse, 1]]);
+    expect(tiragesDeTalentAFaire(un, cat)).toEqual(autres);
+    expect(speciesTalentsAcquis(avecLesTalents(d, cat), cat).length).toBeGreaterThan(speciesTalentsAcquis(d, cat).length);
   });
   it('validation 5c : le tirage des Talents aléatoires est exigé (validateStep + talentsDone)', () => {
-    const untirés = { ...readyDraft(), talentsRolled: false };
+    const untirés = { ...readyDraft(), jetsDesTalents: {} };
     expect(validateStep(untirés, 'skills', cat)).toBe('Tirez vos Talents aléatoires aux dés.');
     expect(talentsDone(untirés, cat)).toBe(false);
     expect(validateStep(readyDraft(), 'skills', cat)).toBeNull();
     expect(talentsDone(readyDraft(), cat)).toBe(true);
-  });
-  it('changer d\'espèce réinitialise le geste des Talents (la table de tirage appartient à l\'espèce)', () => {
-    const rolled = rollDraftTalents(draft());
-    const other = allSpecies.find((s) => s.id !== rolled.speciesId)!.id;
-    expect(withSpecies(rolled, other).talentsRolled).toBe(false);
   });
 });
 
@@ -533,13 +548,14 @@ describe('buildHero — bout en bout', () => {
     const draftSum = CHAR_KEYS.reduce((a, k) => a + draftChars(d, cat)[k], 0);
     expect(sum).toBeGreaterThanOrEqual(draftSum + 5); // + 5 Augmentations (+ éventuels +5 de talents)
   });
-  it('la richesse initiale est figée, et ses faces font son montant', () => {
+  it('la richesse initiale lit les premières faces tombées, autant que le Statut a de dés, et elles font son montant (LDB 05 l.574-580)', () => {
     const d = readyDraft();
-    expect(draftWealth(d, undefined, cat)).toEqual(draftWealth(d, undefined, cat));
-    const { faces, montant } = draftWealth(d, undefined, cat);
+    const { faces, montant } = draftWealth(d, undefined, cat)!;
     const { tier, standing } = draftStatus(d, undefined, cat);
     const { de, unite } = gainDeStatut(tier, standing);
-    expect(faces).toHaveLength(de.n);
+    expect(de.n).toBeGreaterThan(0);
+    expect(faces).toEqual(d.facesDeLaBourse.slice(0, de.n));
+    expect(draftWealth({ ...d, facesDeLaBourse: faces.slice(1) }, undefined, cat)).toBeNull();
     expect(montant[unite]).toBe(faces.reduce((a, f) => a + f, de.plus ?? 0));
   });
   it('careerSkillEntries : les huit Compétences de départ du Niveau (LDB 05 l.535)', () => {
@@ -569,7 +585,7 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, c
   });
 
   it('validateStep(\'trappings\') exige la résolution du `{wildcard}` de la carrière', () => {
-    const base = { ...withCareer(readyDraft(), 'pretre-guerrier'), specChoices: {}, careerTalent: { id: 'obstine' }, wealthRoll: true };
+    const base = { ...withCareer(readyDraft(), 'pretre-guerrier'), specChoices: {}, careerTalent: { id: 'obstine' } };
     expect(validateStep({ ...base, trappingChoices: {} }, 'trappings', cat)).toMatch(/Arme \(au choix\)/);
     expect(validateStep({ ...base, trappingChoices: { [WEAPON_SLOT]: 'baton-de-combat' } }, 'trappings', cat)).toBeNull();
   });
@@ -577,7 +593,7 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, c
   it('la porte et `buildHero` lisent les MÊMES adresses : dotation de classe puis de niveau, branches comprises', () => {
     const cat = catalogueAvecDotations(catDeBase, CARRIERE_FIXTURE, DOTATIONS_FIXTURE);
     const dot = adresseDeCreation.dotation;
-    const d = { ...withCareer(readyDraft(), CARRIERE_FIXTURE), careerTalent: undefined, wealthRoll: true };
+    const d = { ...withCareer(readyDraft(), CARRIERE_FIXTURE), careerTalent: undefined };
     const [classe] = DOTATIONS_FIXTURE.classe;
     const [joker, , branches, , lot, jokerDeGroupe, jokerAAtout] = DOTATIONS_FIXTURE.niveau;
     expect(unresolvedTrappingSlots(d, cat)).toEqual([classe, joker, branches, lot, jokerDeGroupe, jokerAAtout].map((r) => trappingRefLabel(r, cat)));
@@ -596,7 +612,7 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, c
       niveau: [{ id: 'robes', spec: 'en lambeaux' }, { id: 'caissette' }, { id: 'eprouvettes' }, { id: 'alambic' }, { id: 'allumette', count: { roll: { n: 1, sides: 10 } } }],
     };
     const cat = catalogueAvecDotations(catDeBase, CARRIERE_FIXTURE, dotations);
-    const d = { ...withCareer(readyDraft(), CARRIERE_FIXTURE), careerTalent: undefined, wealthRoll: true };
+    const d = { ...withCareer(readyDraft(), CARRIERE_FIXTURE), careerTalent: undefined };
     expect(unresolvedTrappingSlots(d, cat)).toEqual([trappingRefLabel(dotations.classe[1], cat)]);
     const trappingChoices = { [adresseDeCreation.dotation([1])]: 1 };
     expect(unresolvedTrappingSlots({ ...d, trappingChoices }, cat)).toEqual([]);
@@ -632,6 +648,39 @@ describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, c
     };
     expect(possessions(undefined)).toEqual({ caissette: [], fleches: [], bourse: 0 });
     expect(possessions({ [dot([1])]: 7, [dot([2, 1, 1])]: 12, [dot([3])]: 21 })).toEqual({ caissette: [7], fleches: [12], bourse: 21 });
+  });
+
+  it('trancher de nouveau un emplacement « ou » vide le total de la branche quittée ; les autres totaux restent, comme au même choix', () => {
+    const dot = adresseDeCreation.dotation;
+    const des = (n: number) => ({ roll: { n, sides: 10 } });
+    const niveau: CareerLevelData['trappings'] = [
+      { id: 'allumette', count: des(1) },
+      { pick: 1, of: [{ id: 'fleche', count: des(1) }, { lot: [{ id: 'arc' }, { id: 'fleche', count: des(2) }] }] },
+    ];
+    const cat = catalogueAvecDotations(catDeBase, CARRIERE_FIXTURE, { classe: [], niveau });
+    const branche = withTrappingChoice(withCareer(readyDraft(), CARRIERE_FIXTURE), dot([1]), 0, cat);
+    const d = { ...branche, jetsDesDotations: { [dot([0])]: 4, [dot([1, 0])]: 7 } };
+    expect(ilManqueUnDe(d, 1, cat)).toBe(false);
+    expect(withTrappingChoice(d, dot([1]), 0, cat).jetsDesDotations).toEqual(d.jetsDesDotations);
+    const lot = withTrappingChoice(d, dot([1]), 1, cat);
+    expect([lot.jetsDesDotations, ilManqueUnDe(lot, 1, cat)]).toEqual([{ [dot([0])]: 4 }, true]);
+    expect(withTrappingChoice(lot, dot([1]), 0, cat).jetsDesDotations, 'le total quitté ne revient pas').toEqual({ [dot([0])]: 4 });
+  });
+
+  it('changer de carrière garde les faces de la bourse : le Statut suivant lit les siennes, il n’en manque que le reste (LDB 05 l.574-580)', () => {
+    const soldat = { ...withCareer(readyDraft(), 'soldat'), facesDeLaBourse: [7] };
+    expect(draftWealth(soldat, 1, cat)).toEqual({ faces: [7], montant: { gold: 0, silver: 7, brass: 0 } });
+    const duelliste = withCareer(soldat, 'duelliste');
+    expect([duelliste.facesDeLaBourse, draftWealth(duelliste, 1, cat), validateStep(duelliste, 'trappings', cat)]).toEqual([[7], null, t('crea.tirerBourse')]);
+    expect(draftWealth({ ...duelliste, facesDeLaBourse: [7, 2, 10] }, 1, cat)!.montant.silver).toBe(19);
+    expect(draftWealth(withCareer(duelliste, 'soldat'), 1, cat)!.faces).toEqual([7]);
+  });
+
+  it('un Statut sans dé (Or) n’exige que les dés de ses dotations ; sans dé attendu, rien (LDB 05 l.552, l.578)', () => {
+    const noble = { ...withCareer(readyDraft(), 'noble'), facesDeLaBourse: [] };
+    const [{ adresse, de }] = desDesDotations(noble, cat);
+    expect([draftWealth(noble, 1, cat), de, ilManqueUnDe(noble, 1, cat)]).toEqual([{ faces: [], montant: { gold: 1, silver: 0, brass: 0 } }, { n: 3, sides: 10 }, true]);
+    expect(ilManqueUnDe({ ...noble, jetsDesDotations: { [adresse]: 16 } }, 1, cat)).toBe(false);
   });
 
   it('changer de carrière vide les totaux de dés de l’ancienne', () => {
@@ -699,7 +748,6 @@ describe('Magie mineure à la création (LDB 10 l.714) — BFM sorts inclus au T
         ...base,
         charMode: 'repartition' as const,
         pointBuy: { ...base.pointBuy, 'force-mentale': 7 }, // base 20 + 7 = 27 (bonus 2), à la frontière de décade
-        talentsRolled: true,
         speciesPlus5: speciesSkillDefaults(sp, undefined, undefined, cat).plus5,
         speciesPlus3: speciesSkillDefaults(sp, undefined, undefined, cat).plus3,
         speciesTalentChoices,

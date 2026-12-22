@@ -1025,7 +1025,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
         const d = e.brouillon!.brouillon;
         const g = a === 'palierDEspece' ? competencesDEspece(d)[i].suivant
           : a === 'talentDEspece' ? talentsDEspece(d).auChoix[i].options[Number(valeur)].geste : talentsDEspece(d).tires[i].relance;
-        if (g) ({ ent: e.ent, suivi: e.brouillon } = apresLeGesteDEspece(e.ent, e.brouillon!, g));
+        if (g) ({ ent: e.ent, suivi: e.brouillon } = apresLeGesteDEspece(e.ent, e.brouillon!, g, tirerUneGraine()));
         break;
       }
       case 'relancerLesTalentsDEspece': ({ ent: e.ent, suivi: e.brouillon } = talentsDEspeceRetires(e.ent, e.brouillon!, tirerUneGraine())); break;

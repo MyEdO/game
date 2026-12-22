@@ -158,7 +158,7 @@ describe('l’Auberge relais', () => {
   }
 
   it('nourrit et fait récupérer gratuitement pendant une semaine entière (LDB 18 l.296, l.337-343)', () => {
-    const h = uneSemaineALaube(1, 2);
+    const h = uneSemaineALaube(1, 3);
     const be = bonus(effectiveChar(h, 'endurance'));
     expect(h.wounds.current).toBeGreaterThanOrEqual(Math.min(h.wounds.max, 1 + SEMAINE_DE_REPOS * be));
   });
@@ -172,7 +172,7 @@ describe('l’Auberge relais', () => {
   }, 60_000);
 
   it('reprise en expédition : le membre resté à l’auberge mange et récupère, le voyageur vit sur son sac', () => {
-    const { e, id } = avecUnBlesse(7);
+    const { e, id } = avecUnBlesse(8);
     const voyageur = e.roster.find((x) => x.c.id !== id)!.c.id;
     expect(partir(e, 'reikwald', [voyageur])).toBeNull();
     e.modifierContenu((contenu) => {
@@ -366,7 +366,7 @@ describe('le soin de l’hospice', () => {
   }
 
   it('le chirurgien mène l’opération jusqu’à la plaie réparée, puis arrête l’Hémorragie qui reste', () => {
-    const { e, id, refus } = operer(2, 1);
+    const { e, id, refus } = operer(2, 4);
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;
@@ -398,7 +398,7 @@ describe('le soin de l’hospice', () => {
   it('les Larmes de Shallya : la sœur prie sur le héros, la compagnie paie la prière, le héros revient à l’auberge', () => {
     const { e, id } = aLHospice(2, 3);
     try {
-      e.heros(id)!.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
+      e.heros(id)!.c.traumas = [{ uid: 't1', traumaId: 'dechirure-autre-mineure', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
       expect(prierLesLarmes(e, id)).toBeNull();
       expect(1000 - couronnes(e.roster)).toBe(PRIX_DES_LARMES[2]);
       expect(e.journal[0]).toContain('Larmes de Shallya');
@@ -410,7 +410,7 @@ describe('le soin de l’hospice', () => {
   it('des Larmes que les bourses de la compagnie ne couvrent pas sont refusées avant la prière, sans débit (MyEdO/game#5468)', () => {
     const { e, id } = aLHospice(2, 3);
     try {
-      e.heros(id)!.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
+      e.heros(id)!.c.traumas = [{ uid: 't1', traumaId: 'dechirure-autre-mineure', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
       poserLaBourse(e, PRIX_DES_LARMES[2]! - 1);
       const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: enCouronnes(PRIX_DES_LARMES[2]!) });
       expect(refusDesLarmes(e, e.heros(id)!)).toBe(refus);

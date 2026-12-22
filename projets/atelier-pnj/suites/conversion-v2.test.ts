@@ -2,7 +2,7 @@
 /** Le convertisseur du document de la version 2 (MyEdO/game#6549) : au chargement de la clé de la version 2 comme à
  *  l'import d'un fichier de la version 2, chaque rencontre nommée devient une scène sur l'arène vide où chacun de ses PNJ
  *  est posé à son camp et à son nombre, ennemi une fois sans camp écrit, son entité entière, gabarits compris ; le
- *  document se réécrit sous la clé de la version 3 et la clé de la version 2 s'efface. */
+ *  document se réécrit sous la clé courante et la clé de la version 2 s'efface. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, fautesDeLEntite } from '../../../src/noyau';
 import { entreesDuCodex, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
@@ -58,7 +58,7 @@ const ATTENDUS: [string, string, string[]][] = [
 beforeEach(() => localStorage.clear());
 
 describe('le document de la version 2', () => {
-  it('au chargement de sa clé, chaque PNJ est posé à son camp et à son nombre, gabarits compris ; le document passe sous la clé de la version 3 et la sienne s’efface', () => {
+  it('au chargement de sa clé, chaque PNJ est posé à son camp et à son nombre, gabarits compris ; le document passe sous la clé courante et la sienne s’efface', () => {
     const gabarite = pnjAuGabarit();
     localStorage.clear();
     localStorage.setItem(CLE_DU_STOCKAGE_V2, documentV2(gabarite));
@@ -68,7 +68,7 @@ describe('le document de la version 2', () => {
     expect(gardes().map((p) => [p.entite, p.rencontre])).toEqual([ALLIE, TRIPLE, SANS_CAMP, gabarite].map((e) => [e, 'Embuscade']));
   }, 60_000);
 
-  it('importé en fichier, il entre au document de la version 3 par la même conversion', async () => {
+  it('importé en fichier, il entre au document courant par la même conversion', async () => {
     const gabarite = pnjAuGabarit();
     const racine = page();
     presser(racine, 'voirMesPnj');
@@ -77,6 +77,6 @@ describe('le document de la version 2', () => {
     input.dispatchEvent(new Event('change', { bubbles: true }));
     await expect.poll(() => racine.querySelector('.message[role="status"]')!.textContent).toBe('4 PNJ importé(s).');
     const [embuscade, ...autres] = rencontresGardees();
-    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 3]);
+    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 4]);
   }, 60_000);
 });

@@ -134,7 +134,7 @@ export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
-export { makeRNG, type RNG } from '../engine/dice';
+export { makeRNG, rollDice, type RNG } from '../engine/dice';
 export { COND, hasCondition, isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';
 export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
@@ -165,9 +165,10 @@ export { HEAL_SKILL, actesDeSoin, retraitParSoins, type HealMode } from '../engi
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
+export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
-export type { ChoixDeCreation } from '../engine/character';
+export { fluxDeCreation, type ChoixDeCreation } from '../engine/character';
+export { tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
@@ -833,9 +834,11 @@ export {
   buildHero,
   draftFromHero,
   especesOffertes,
+  ilManqueUnDe,
   newDraft,
   rangeesDuTirageDEspece,
   recrueDeLaCarriere,
+  tiragesDeTalentAFaire,
   withCareer,
   withSpecies,
   type CreatorDraft,
@@ -858,6 +861,7 @@ export {
   PARTS_DU_GAIN,
   refusDeLaPage,
   rubriquesDeLaPage,
+  tirerLaBourse,
   type GesteDuBrouillon,
   type PageDeCreation,
   type RubriqueDeCreation,

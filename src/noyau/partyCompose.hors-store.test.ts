@@ -45,7 +45,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     const s = banc.getState();
     expect(s.party.map((h) => [h.id, h.label, h.career])).toEqual([['a', 'Anna', brouillonComplet().careerId]]);
     expect(s.net.ownership['a']).toBe(0);
-    expect(toBrass(bourseOf(s.party[0]))).toBe(toBrass(draftWealth(brouillonComplet()).montant));
+    expect(toBrass(bourseOf(s.party[0]))).toBe(toBrass(draftWealth(brouillonComplet())!.montant));
   });
 
   it('recruterLeHeros : un brouillon incomplet est refusé par sa première étape invalide, rien n’entre', () => {

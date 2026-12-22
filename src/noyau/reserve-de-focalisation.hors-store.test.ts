@@ -28,7 +28,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(21)
 afterEach(() => { vi.restoreAllMocks(); retablirLaPartie('magie-vdm-incantation'); });
 
 function sorciere(): Combatant {
-  const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'feu' }, talentsRolled: false });
+  const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'feu' } });
   w.skills.push({ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 8 } as never);
   w.spells = ['cauteriser', 'coeurs-ardents', ...(w.spells ?? [])];
   return w;

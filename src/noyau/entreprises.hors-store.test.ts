@@ -554,7 +554,7 @@ describe('la table lue par une valeur (ADE3 07 l.27-29)', () => {
 });
 
 describe('l’Entreprise de départ, à l’Étape 5 de la création (ADE3 06 l.20, l.24)', () => {
-  const RICHESSE = toBrass(draftWealth(brouillonComplet(), 1, CAT).montant);
+  const RICHESSE = toBrass(draftWealth(brouillonComplet(), 1, CAT)!.montant);
   const APPORT = 3;
   const depart = (id: string, apport: number, creancier?: string): EntrepriseDeDepart => ({ sorte: sorte(id), apport, ...(creancier === undefined ? {} : { creancier }) });
   const refus = (e: EntrepriseDeDepart) => validateStep(withEntrepriseDeDepart(brouillonComplet(), e), 'trappings', CAT);

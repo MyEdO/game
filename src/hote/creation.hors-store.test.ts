@@ -3,7 +3,7 @@
  * en compose les libellés, les résultats et les valeurs (`zonesDeLaCreation`).
  */
 import { describe, expect, it } from 'vitest';
-import { avecLesFaces, brouillonAuxJets } from '../noyau/creation/remplir.testkit';
+import { avecLesFaces, avecLesTalents, brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { catalogueAVariantes, ESPECE, ORDINAIRE } from './varianteDEspece.testkit';
 import { CARRIERE_DE_LA_RECRUE } from './catalogue.testkit';
 import { cleDuTrait } from '../engine/statEntry';
@@ -22,6 +22,7 @@ import {
   apercuDuHeros,
   draftLevel,
   draftSpecies,
+  desDesDotations,
   draftWealth,
   especesOffertes,
   languesDEspece,
@@ -31,14 +32,12 @@ import {
   avecLeJetDEspece,
   avecLeJetDuSigne,
   rollDraftDetails,
-  rollDraftWealth,
   speciesSkillRefs,
   quotasDEspece,
   withSpeciesSkillTier,
   withEvenCareerSkillAdvances,
   speciesTalentRandomTables,
   speciesTalentRandomDrawn,
-  rollDraftTalents,
   withPettySpellToggled,
   avecLeSecondLancer,
   withCareer,
@@ -169,15 +168,15 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('la bourse : son montant écrit, ses faces au détail', () => {
-    const d = rollDraftWealth(soldat());
-    const { montant, faces } = draftWealth(d);
+    const d = { ...soldat(), facesDeLaBourse: [7] };
+    const { montant, faces } = draftWealth(d)!;
     const bourse = de<Jet>(d, 'trappings', 'bourse');
     expect([bourse.libelle, bourse.resultat, bourse.detail]).toEqual(['Bourse', formatMoney(montant), faces.join(' · ')]);
   });
 
   it('la bourse ouverte : ses dés et leurs faces, le Statut du niveau 1, la formule de son gain par Standing (LDB 05 l.576-578)', () => {
-    const d = rollDraftWealth(soldat());
-    const { faces } = draftWealth(d);
+    const d = { ...soldat(), facesDeLaBourse: [7] };
+    const { faces } = draftWealth(d)!;
     const statut = draftLevel(d, 1)!.status;
     const page = de<Jet>(d, 'trappings', 'bourse').page!;
     const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
@@ -186,8 +185,25 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(page.elements.find((e): e is Ligne => e.id === 'formule')!.texte).toBe(`${formuleDeRevenus(statut.tier)} × Standing`);
   });
 
+  it('la bourse d’un Statut sans dé (Or) : le tirage de ses dotations, puis son montant sans dé ni face (LDB 05 l.552, l.578)', () => {
+    const d = withCareer(humain(), 'noble');
+    expect(corps(d, 'trappings').filter((e) => e.id === 'bourse')).toEqual([expect.objectContaining({ type: 'bouton', refus: null })]);
+    const tombee = { ...d, jetsDesDotations: Object.fromEntries(desDesDotations(d).map(({ adresse }) => [adresse, 16])) };
+    const [bourse, ...autres] = corps(tombee, 'trappings').filter((e): e is Jet => e.id === 'bourse');
+    expect(autres).toEqual([]);
+    expect([bourse.type, bourse.resultat, bourse.detail, bourse.page!.elements.map((e) => e.id)]).toEqual(['jet', '1 CO', null, ['statut', 'formule']]);
+  });
+
+  it('avant son tirage, la bourse ne se dit ni à la page ni à l’état civil du héros', () => {
+    const d = soldat();
+    expect(corps(d, 'trappings').filter((e) => e.id === 'bourse').map((e) => e.type)).toEqual(['bouton']);
+    const heros = zonesDeLaCreation(creant(d), { page: 'trappings' })['groupe.gestes'][0].page!;
+    expect(heros.elements.map((e) => e.id)).toContain('statut');
+    expect(heros.elements.map((e) => e.id)).not.toContain('bourse');
+  });
+
   it('les possessions : chaque dotation sous le nom de sa source, chaque objet à sa page ; le bagage, chaque possession à son nombre et son icône (LDB 05 l.552)', () => {
-    const d = rollDraftWealth(withCareer(humain(), 'artiste'));
+    const d = { ...withCareer(humain(), 'artiste'), facesDeLaBourse: [7] };
     const niveau = draftLevel(d, 1)!;
     const classe = entreeDe('classes', entreeDe('careers', 'artiste', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!;
     const dotations = corps(d, 'trappings').filter((e): e is Puce => e.id.startsWith('dotations/'));
@@ -255,7 +271,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, son Maxi, ses Tests, sa description (LDB 05 l.484 ; LDB 10 l.18)', () => {
-    const d = rollDraftTalents(soldat());
+    const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
     const tire = de<Puce>(d, 'skills.talents', `tire/${x.adresse}`).page!;
     expect(tire.elements.find((e): e is Puce => e.id === 'de')).toMatchObject({ libelle: formatDice(x.de), valeur: String(x.jet) });
@@ -365,14 +381,14 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros, sa classe, son Statut, sa bourse, son physique (LDB 05 l.204-212, l.542-583, l.701-768)', () => {
-    const d = rollDraftDetails(soldat());
+    const d = { ...rollDraftDetails(soldat()), facesDeLaBourse: [7] };
     const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
     const niveau = draftLevel(d, 1)!;
     const civil = ['espece', 'carriere', 'classe', 'signe', 'statut', 'bourse', 'age', 'taille', 'yeux', 'cheveux'];
     expect(heros.elements.flatMap((e) => (e.type === 'puce' && civil.includes(e.id) ? [[e.id, e.libelle, e.valeur]] : []))).toEqual([
       ['espece', dataLabel(draftSpecies(d)!.label), null], ['carriere', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF), null],
       ['classe', dataLabel(entreeDe('classes', entreeDe('careers', 'soldat', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!.label), null],
-      ['statut', 'Statut', libelleDuStatut(niveau.status)], ['bourse', 'Bourse', formatMoney(draftWealth(d).montant)],
+      ['statut', 'Statut', libelleDuStatut(niveau.status)], ['bourse', 'Bourse', formatMoney(draftWealth(d)!.montant)],
       ['age', 'Âge', `${d.age} ans`], ['taille', 'Taille', `${d.height} cm`], ['yeux', 'Yeux', expect.any(String)], ['cheveux', 'Cheveux', expect.any(String)],
     ]);
     expect(zonesDeLaCreation(creant(humain(7)), { page: 'species' })['groupe.gestes'][0].page!.elements.filter((e) => e.type !== 'entite').map((e) => e.id)).toEqual(['px', 'espece']);
@@ -513,14 +529,14 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('le héros en création porte ses PX de création à chaque page, et ce que chaque page retient en mots', () => {
-    const d = rollDraftWealth(brouillonAuxJets(newDraft(1), 'presentation'));
+    const d = brouillonAuxJets(newDraft(1), 'presentation');
     const heros = (page: PageDeCreation) => zonesDeLaCreation(creant(d), { page })['groupe.gestes'][0].page!;
     for (const page of ['species', 'chars', 'trappings'] as const) expect(heros(page).elements[0]).toMatchObject({ id: 'px', libelle: 'PX de création', valeur: String(xpTotal(d)) });
     const valeur = (page: PageDeCreation) => ((heros('presentation').elements.find((e) => e.id === `acquis/${page}`) as Entite).elements.find((e) => e.id === 'valeur') as Puce).libelle;
     const acquis = (page: PageDeCreation) => acquisDuBrouillon(d, 'presentation').find((a) => a.page === page)!.retenu as { n: number };
     expect(valeur('skills.race')).toBe(`${enTete(compteEnLettres(acquis('skills.race').n, 'f'))} augmentées`);
     expect(valeur('skills.talents')).toBe(`${enTete(compteEnLettres(acquis('skills.talents').n))} acquis`);
-    expect(valeur('trappings')).toBe(`${enTete(compteEnLettres(de<Puce>(d, 'trappings', 'bagage').page!.elements.length, 'f'))}, et ${formatMoney(draftWealth(d).montant)} en bourse`);
+    expect(valeur('trappings')).toBe(`${enTete(compteEnLettres(de<Puce>(d, 'trappings', 'bagage').page!.elements.length, 'f'))}, et ${formatMoney(draftWealth(d)!.montant)} en bourse`);
     expect(valeur('details')).toBe(d.label);
   });
 });

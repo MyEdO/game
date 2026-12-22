@@ -95,7 +95,7 @@ describe('la création d’un héros par le pont', () => {
       let y = x;
       for (let n = 0; boutonDe(y, 'creation.gestes', 'suivante').refus && n < 40; n++) {
         const ouvert = y.vue.zones['creation.corps'].find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && !e.valeurs.some((v) => v.presse));
-        y = jouer(ouvert ? ouvert.valeurs.find((v) => !v.refus)! : y.vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus)!);
+        y = fenetresVidees(appel, jouer(ouvert ? ouvert.valeurs.find((v) => !v.refus)! : y.vue.zones['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && !e.presse && !e.refus)!));
       }
       return y;
     };
@@ -112,7 +112,7 @@ describe('la création d’un héros par le pont', () => {
 
     // Possessions : la bourse tirée, chaque dotation tranchée.
     expect(titre(s)).toBe('Possessions · 8/10');
-    s = trancher(jouer(boutonDe(s, 'creation.corps', 'bourse')));
+    s = trancher(fenetresVidees(appel, jouer(boutonDe(s, 'creation.corps', 'bourse'))));
     expect(elementDe(s, 'bourse')?.type, 'la bourse tombée se dit').toBe('jet');
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
 

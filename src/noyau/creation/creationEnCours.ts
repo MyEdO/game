@@ -22,13 +22,22 @@ import {
   avecLaFaceDeCaracteristique,
   avecLeJetDuSigne,
   avecLeJetDeLAstre,
+  avecLeJetDuTalent,
+  avecLaSpecialisation,
+  desDesDotations,
   draftSpecies,
+  draftStatus,
+  draftWealth,
   especesOffertes,
   rangeesDuTirageDEspece,
+  specialisationsLibres,
+  speciesTalentRandomDrawn,
+  tiragesDeTalentAFaire,
   varianteDuJet,
   variantesOffertes,
   withEtatCivil,
   withVariante,
+  type CibleDeSpecialisation,
   type CreatorDraft,
 } from './brouillon';
 import { remplirJusquAuTirage } from './defauts';
@@ -52,7 +61,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { mutationTableStep } from '../corruptionFlow';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { deDuSousTirageDesSignes, tableDesRacesAleatoires } from '../../data/schemas/catalogue/creation';
+import { deDuSousTirageDesSignes, tableDesRacesAleatoires, tableDeTalents } from '../../data/schemas/catalogue/creation';
 import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -61,6 +70,9 @@ import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';
+import type { TirageDeTalentAFaire } from '../../engine/character';
+import { refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
+import { gainDeStatut } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
@@ -166,8 +178,9 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
  *  tirée parmi les offertes (1dN), la mutation de sa variante sur son Tableau ; la carrière sur le Tableau des Classes
  *  et Carrières aléatoires, le second lancer sur la table de sa variante ; chaque d10 des Caractéristiques ; le signe
  *  astral sur le Tableau des Signes astrologiques et le sous-tirage de sa rangée à variantes, l'ascendant et chaque
- *  demeure céleste sur le même Tableau. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ; LDB 85 l.245 ; LDB 05 l.208-212,
- *  l.337 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048 */
+ *  demeure céleste sur le même Tableau ; chaque Talent d'espèce tiré sur sa table, et la spécialisation d'un Talent que
+ *  personne ne choisit (1dN parmi les libres) ; chaque d10 de la bourse de départ, et les dés de chaque dotation. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ; LDB 85 l.245 ; LDB 05 l.208-212,
+ *  l.337, l.484, l.552, l.574-580 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048 */
 export const GENRES_D_ETAPE = [
   'tirageDEspece',
   'tirageDEspeceParCarriere',
@@ -180,6 +193,10 @@ export const GENRES_D_ETAPE = [
   'tirageDuSigne',
   'sousTirageDuSigne',
   'tirageDeLAstrologie',
+  'tirageDeTalent',
+  'specialisationDeTalent',
+  'jetDeBourse',
+  'jetDeDotation',
 ] as const;
 type GenreDeLaCreation = (typeof GENRES_D_ETAPE)[number];
 
@@ -191,9 +208,25 @@ const etapesDesCaracteristiques = (d: CreatorDraft, porteur: string): (BuiltCasc
     label: t('crea.etape.caracteristique', { carac: CHAR_LABELS[k], rang: (i % 2) + 1 }),
   }));
 
+/** Les d10 qui manquent à la bourse du brouillon `d` au Statut du niveau `niveau`, au rang de leur face
+ *  (`facesDeLaBourse`), puis les dés de chaque dotation sans total (`desDesDotations`). LDB 05 l.552, l.574-580 */
+function etapesDesPossessions(d: CreatorDraft, porteur: string, cat: Catalogue, niveau?: number): (BuiltCascadeStep | undefined)[] {
+  const { tier, standing } = draftStatus(d, niveau, cat);
+  const { n, sides } = gainDeStatut(tier, standing).de;
+  return [
+    ...Array.from({ length: n }, (_, i) => i + 1).slice(d.facesDeLaBourse.length).map((rang) => dieStep({
+      id: `jetDeBourse-${porteur}-${rang}`, kind: 'jetDeBourse', actorId: porteur, spec: { n: 1, sides }, label: t('crea.etape.bourse', { rang, n }),
+    })),
+    ...desDesDotations(d, cat).filter(({ adresse }) => d.jetsDesDotations?.[adresse] === undefined).map(({ adresse, ref, de }) => dieStep({
+      id: `jetDeDotation-${porteur}-${adresse}`, kind: 'jetDeDotation', actorId: porteur, spec: { n: de.n, sides: de.sides },
+      label: trappingRefLabel(ref, cat), meta: { jetDeDotation: adresse },
+    })),
+  ];
+}
+
 /** Le dé de genre `kind` à `faces` faces du porteur du brouillon `porteur`. */
-const deDeLaCreation = (kind: GenreDeLaCreation, porteur: string, faces: number, label: PlayerText): BuiltCascadeStep | undefined =>
-  dieStep({ id: `${kind}-${porteur}`, kind, label, actorId: porteur, spec: { n: 1, sides: faces } });
+const deDeLaCreation = (kind: GenreDeLaCreation, porteur: string, faces: number, label: PlayerText, meta?: BuiltCascadeStep['meta']): BuiltCascadeStep | undefined =>
+  dieStep({ id: `${kind}-${porteur}`, kind, label, actorId: porteur, spec: { n: 1, sides: faces }, ...(meta && { meta }) });
 
 /** Les Tableaux des Races aléatoires (`especesAleatoires`), un par table imprimée : la ligne tirée est l'espèce
  *  nominale de sa race. LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
@@ -293,6 +326,38 @@ function etapeDeLAstrologie(porteur: string, cat: Catalogue, demeure?: { id: str
   });
 }
 
+/** Les Tableaux des Talents aléatoires (`talentsAleatoires`), un par table imprimée : la ligne tirée est le Talent.
+ *  LDB 05 l.514-531 ; CRB 006 l.31-54 */
+const tablesDesTalents = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('talentsAleatoires', cat).map((doc): [string, TableStepDef] => {
+  const { die, entries } = tableDeTalents({ id: doc.id }, cat);
+  return [doc.id, {
+    label: dataLabel(doc.label),
+    die,
+    rows: entries,
+    lines: (de) => { const { id, spec } = findTableEntry(entries, de); return [refLabel('talents', { id, spec }, undefined, cat)]; },
+    entryCategory: 'talents',
+  }];
+})));
+
+/** L'étape du jet du Talent d'espèce `tirage` sur sa table. LDB 05 l.484 ; CRB 006 l.29 */
+function etapeDuTalent(porteur: string, cat: Catalogue, { adresse, rang, table }: TirageDeTalentAFaire): BuiltCascadeStep | undefined {
+  return tableStep({
+    id: `tirageDeTalent-${porteur}-${adresse}-${rang}`, kind: 'tirageDeTalent', label: t('ref.talentAleatoire'), actorId: porteur,
+    table: { tableId: table.id }, stake: stakeRef('flux', 'talent-aleatoire', undefined, cat), meta: { tirageDeTalent: adresse },
+  });
+}
+
+/** Les étapes de la relance du Talent d'espèce tiré à `adresse`, aucune s'il n'est pas un doublon. LDB 05 l.484 */
+const etapesDeLaRelance = (d: CreatorDraft, porteur: string, cat: Catalogue, adresse: string): (BuiltCascadeStep | undefined)[] =>
+  speciesTalentRandomDrawn(d, cat).filter((x) => x.adresse === adresse && x.doublon).map((x) => etapeDuTalent(porteur, cat, { ...x, rang: x.rang + 1 }));
+
+/** L'étape de la spécialisation du Talent `cible` de `d` parmi les libres (`specialisationsLibres`) ; aucune s'il n'en
+ *  attend pas. LDB 10 l.17 */
+function etapeDeLaSpecialisation(d: CreatorDraft, porteur: string, cat: Catalogue, cible: CibleDeSpecialisation): BuiltCascadeStep | undefined {
+  const { length: faces } = specialisationsLibres(d, cible, cat);
+  return faces ? deDeLaCreation('specialisationDeTalent', porteur, faces, t('crea.etape.specialisation'), { specialisationDe: cible }) : undefined;
+}
+
 /** L'étape du tirage de l'espèce de `d` (`rangeesDuTirageDEspece`) : le Tableau des Races aléatoires de ses espèces
  *  offertes ; la recrue d'une carrière (`especeParLaCarriere`), un dé 1d(total) parmi les espèces qui l'offrent ; aucune
  *  si aucune ne l'offre. LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
@@ -318,10 +383,12 @@ function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
 
 /** L'étape qu'un geste du brouillon ouvre au porteur, sur le brouillon qu'il laisse et avec ses arguments, et la page
  *  qui titre sa séquence : le tirage de l'espèce, celui de la variante, la mutation d'une variante choisie, le jet de
- *  carrière et son second lancer, les d10 des Caractéristiques, le signe astral, l'ascendant et les demeures célestes. */
+ *  carrière et son second lancer, les d10 des Caractéristiques, le signe astral, l'ascendant et les demeures célestes, les
+ *  Talents d'espèce et la relance de l'un d'eux, la spécialisation d'un Talent, les dés de la bourse et des
+ *  dotations, celui d'une dotation choisie une fois la bourse tombée. */
 function etapeDuGeste(
   d: CreatorDraft, porteur: string, cat: Catalogue, g: GesteDuBrouillon,
-): { page: 'species' | 'variante' | 'career' | 'chars' | 'star'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
+): { page: 'species' | 'variante' | 'career' | 'chars' | 'star' | 'skills.talents' | 'trappings'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
   switch (g.geste) {
     case 'tirerLEspece': return { page: 'species', etapes: [etapeDeLEspece(d, porteur, cat)] };
     case 'tirerUneVariante': return { page: 'variante', etapes: [deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune'))] };
@@ -335,6 +402,12 @@ function etapeDuGeste(
       page: 'star',
       etapes: [etapeDeLAstrologie(porteur, cat), ...collectionDuCatalogue('celestialHouses', cat).map((h) => etapeDeLAstrologie(porteur, cat, h))],
     };
+    case 'tirerLesTalents': return { page: 'skills.talents', etapes: tiragesDeTalentAFaire(d, cat).map((x) => etapeDuTalent(porteur, cat, x)) };
+    case 'relancerLeTalent': return { page: 'skills.talents', etapes: etapesDeLaRelance(d, porteur, cat, g.args[0]) };
+    case 'tirerLaSpecialisation': return { page: 'skills.talents', etapes: [etapeDeLaSpecialisation(d, porteur, cat, g.args[0])] };
+    case 'dotation':
+    case 'dotationDuNiveauSuivant': return { page: 'trappings', etapes: draftWealth(d, 1, cat) ? etapesDesPossessions(d, porteur, cat) : [] };
+    case 'tirerLaBourse': return { page: 'trappings', etapes: etapesDesPossessions(d, porteur, cat, g.args[0]) };
     default: return undefined;
   }
 }
@@ -512,6 +585,42 @@ export const TABLES = {
       const demeure = step.meta?.demeure;
       ecrire(get, set, ou, avecLeJetDeLAstre(menee(get, ou).brouillon, demeure ? { demeure } : 'ascendant', roll, get().catalogue));
     },
+    /** Le Talent d'espèce de la rangée que le jet tombé atteint (`avecLeJetDuTalent`) ; un doublon dont la procédure impose
+     *  la relance appelle le rang suivant. LDB 05 l.484 ; CRB 006 l.29 */
+    tirageDeTalent: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const c = menee(get, ou);
+      const cat = get().catalogue;
+      const adresse = garanti(step.meta?.tirageDeTalent, step.id, 'tirage du Talent');
+      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+      const brouillon = avecLeJetDuTalent(c.brouillon, adresse, roll);
+      ecrire(get, set, ou, brouillon);
+      const relance = tiragesDeTalentAFaire(brouillon, cat).find((x) => x.adresse === adresse);
+      const suivante = relance && etapeDuTalent(c.porteur, cat, relance);
+      return { applique: [entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: roll })], ...(suivante && { insert: [suivante] }) };
+    },
+    /** La spécialisation libre de rang tombé, au Talent de l'étape (`avecLaSpecialisation`). LDB 10 l.17 */
+    specialisationDeTalent: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { brouillon } = menee(get, ou);
+      const cat = get().catalogue;
+      const cible = garanti(step.meta?.specialisationDe, step.id, 'Talent à spécialiser');
+      const spec = specialisationsLibres(brouillon, cible, cat)[garanti(step.de?.result, step.id, 'dé tombé').total - 1];
+      ecrire(get, set, ou, avecLaSpecialisation(brouillon, cible, garanti(spec, step.id, 'spécialisation tombée'), cat));
+    },
+    /** La face du d10 suivant de la bourse (`facesDeLaBourse`). LDB 05 l.574-580 */
+    jetDeBourse: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { brouillon } = menee(get, ou);
+      ecrire(get, set, ou, { ...brouillon, facesDeLaBourse: [...brouillon.facesDeLaBourse, garanti(step.de?.result, step.id, 'dé tombé').roll] });
+    },
+    /** Le total naturel des dés de la dotation de l'étape, sous son adresse (`jetsDesDotations`). LDB 05 l.552 */
+    jetDeDotation: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { brouillon } = menee(get, ou);
+      const adresse = garanti(step.meta?.jetDeDotation, step.id, 'dotation à dés');
+      ecrire(get, set, ou, { ...brouillon, jetsDesDotations: { ...brouillon.jetsDesDotations, [adresse]: garanti(step.de?.result, step.id, 'dé tombé').roll } });
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tablesDesRaces, tablesDesCarrieres, tablesDesSignes],
+  famillesTirables: [tablesDesRaces, tablesDesCarrieres, tablesDesSignes, tablesDesTalents],
 } satisfies FragmentDeTables;

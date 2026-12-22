@@ -4,12 +4,13 @@
  * abandonné par sa sortie ; seul le siège de son porteur la joue, et elle traverse la sauvegarde.
  */
 import { describe, it, expect } from 'vitest';
-import { capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { capterLeJournal, capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDuChoix } from '../choixDeFenetre';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import {
+  apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
   gestesOfferts,
@@ -24,15 +25,30 @@ import { fermerLeSiege } from '../sieges';
 import { brouillonComplet, engage } from './engagement.testkit';
 import { testScene } from '../../scenes/test-fixture';
 import { GENRE_DU_HEROS } from '../../lib/idDeHerosDuRoster';
-import { rosterDeTest } from '../../engine/idsDeTest.testkit';
+import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { brouillonAuxJets } from './remplir.testkit';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { draineCascade } from '../cascade.testkit';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
-import { charRollPairs, especesOffertes } from './brouillon';
+import {
+  buildHero,
+  charRollPairs,
+  desDesDotations,
+  draftStatus,
+  draftWealth,
+  especesOffertes,
+  ilManqueUnDe,
+  speciesTalentRandomDrawn,
+  tiragesDeTalentAFaire,
+  withCareer,
+  withSpecies,
+} from './brouillon';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { gainDeStatut } from '../../engine/money';
+import { catalogueAvecDotations, CARRIERE_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 
 /** La table de deux sièges : l'hôte (0), qui ouvre, et l'invité (1). */
 const aDeux = (banc: Banc) => banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
@@ -244,6 +260,128 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       resetDesFixes();
     }
   });
+
+  for (const [edition, regles, poses, attendus, dernier] of [
+    // LDB 05 l.514-531 : 35 Doué en calcul, 2 Affable (d'espèce), 98 Vivacité, 76 Sens aiguisé, à utilisation au choix (LDB 10 l.17).
+    ['4e', {}, [[35, 35, 76], [2], [98]], [[35], [35, 2, 98], [76]], { ref: { id: 'sens-aiguise' }, acquis: false }],
+    // CRB 006 l.31-54 : 35 Linguistique, 71 Vivacité, 4 Ambidextre, 1 Sens aiguisé (Vue).
+    ['5e', { 'creation-5e': true }, [[35, 35, 35, 71, 4, 1]], [[35], [35, 35, 71], [4], [1]], { ref: { id: 'sens-aiguise', spec: 'vue' }, acquis: true }],
+  ] as const) {
+    it(`${edition} : sous « Dés fixés », le siège qui crée pose le d100 de chaque Talent d’espèce, et la relance d’un doublon, ${edition === '4e' ? 'offerte (LDB 05 l.484)' : 'enchaînée (CRB 006 l.29)'}`, () => {
+      setDesFixes(true);
+      try {
+        const banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles }) });
+        banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+        const cat = banc.getState().catalogue;
+        const creation = banc.getState().creation!;
+        const pret = brouillonAuxJets(withCareer(withSpecies(creation.brouillon, 'humains-reiklander'), 'soldat'), 'skills', cat);
+        banc.setState({ creation: { ...creation, brouillon: structuredClone({ ...pret, jetsDesTalents: {}, randomSpecPicks: {} }) } });
+        const brouillon = () => banc.getState().creation!.brouillon;
+        const aTirer = tiragesDeTalentAFaire(brouillon(), cat).map((x) => x.adresse);
+        const offerts = (nom: GesteDuBrouillon['geste']) => gestesOfferts(brouillon(), cat).filter((x) => x.refus === null && x.geste.geste === nom);
+        const journal = capterLesEntrees(banc);
+        poses.forEach((jets, k) => {
+          const nom = k === 0 ? 'tirerLesTalents' : 'relancerLeTalent';
+          const [g, ...autres] = offerts(nom);
+          expect([autres, offerts('tirerLaSpecialisation')]).toEqual([[], []]);
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g!.cle])).toBe('appliquee');
+          for (const jet of jets) {
+            const cascade = banc.getState().pendingCascade!;
+            const etape = cascade.participants[cascade.cursor];
+            expect([etape.kind, etape.actorId]).toEqual(['tirageDeTalent', creation.porteur]);
+            expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', jet, etape.id])).toBe('appliquee');
+            expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+          }
+          expect(banc.getState().pendingCascade).toBeNull();
+        });
+        expect(brouillon().jetsDesTalents).toEqual(Object.fromEntries(aTirer.map((a, i) => [a, attendus[i]])));
+        expect([offerts('tirerLesTalents'), offerts('relancerLeTalent'), offerts('tirerLaSpecialisation')]).toEqual([[], [], []]);
+        expect(journal.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'talentTire' ? [e.detail.jet] : []))).toEqual(poses.flat());
+        expect(speciesTalentRandomDrawn(brouillon(), cat).slice(-1)[0]).toMatchObject(dernier);
+      } finally {
+        resetDesFixes();
+      }
+    });
+  }
+
+  it('sous « Dés fixés », le siège qui crée pose chaque d10 de la bourse et le dé de la dotation, puis, la carrière changée, les seuls qui manquent (LDB 05 l.552, l.574-580)', () => {
+    setDesFixes(true);
+    try {
+      const banc = ouvrirLeBanc();
+      banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+      expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+      const cat = banc.getState().catalogue;
+      const creation = banc.getState().creation!;
+      const brouillon = () => banc.getState().creation!.brouillon;
+      const offerts = () => gestesOfferts(brouillon(), cat).filter((x) => x.geste.geste === 'tirerLaBourse');
+      const tirer = (carriere: string, poses: readonly (readonly [string, number])[]) => {
+        const { facesDeLaBourse } = brouillon();
+        banc.setState({ creation: { ...creation, brouillon: structuredClone({ ...brouillonAuxJets(withCareer(withSpecies(creation.brouillon, 'humains-reiklander'), carriere), 'skills', cat), facesDeLaBourse }) } });
+        const [g, ...autres] = offerts();
+        expect([autres, g!.refus]).toEqual([[], null]);
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g!.cle])).toBe('appliquee');
+        for (const [genre, jet] of poses) {
+          const cascade = banc.getState().pendingCascade!;
+          const etape = cascade.participants[cascade.cursor];
+          expect([etape.kind, etape.actorId]).toEqual([genre, creation.porteur]);
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', jet, etape.id])).toBe('appliquee');
+          expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+        }
+        expect([banc.getState().pendingCascade, offerts()]).toEqual([null, []]);
+      };
+      tirer('soldat', [['jetDeBourse', 7]]);
+      expect(draftWealth(brouillon(), 1, cat)!.faces).toEqual([7]);
+      tirer('duelliste', [['jetDeBourse', 2], ['jetDeBourse', 10], ['jetDeDotation', 6]]);
+      expect(draftWealth(brouillon(), 1, cat)).toEqual({ faces: [7, 2, 10], montant: { gold: 0, silver: 19, brass: 0 } });
+      expect(brouillon().jetsDesDotations).toEqual({ [desDesDotations(brouillon(), cat)[0]!.adresse]: 6 });
+      const objets = buildHero(brouillon(), idsDeTest, 'h', cat).items ?? [];
+      expect(objets.filter((it) => it.trappingId === 'bandages')).toHaveLength(6);
+      tirer('noble', [['jetDeDotation', 23]]);
+      expect(buildHero(brouillon(), idsDeTest, 'h', cat).items?.find((it) => it.trappingId === 'bijoux')?.valeurDeMarche).toEqual({ gold: 23, silver: 0, brass: 0 });
+    } finally {
+      resetDesFixes();
+    }
+  });
+
+  for (const [cas, regles, carriere, geste] of [
+    ['choisit une branche à dés', {}, CARRIERE_FIXTURE, 'dotation'],
+    ['retient une dotation à dés du niveau suivant', { 'creation-5e': true, 'carrieres-crb': true }, 'colporteur-5e', 'dotationDuNiveauSuivant'],
+  ] as const) {
+    it(`sous « Dés fixés », la bourse tombée, le siège qui crée ${cas} : la fenêtre de son dé s’ouvre, son total s’écrit et la bourse garde ses faces (LDB 05 l.552)`, () => {
+      setDesFixes(true);
+      try {
+        const des = { roll: { n: 1, sides: 10 } };
+        const base = catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles });
+        const banc = ouvrirLeBanc({ catalogue: geste === 'dotation'
+          ? catalogueAvecDotations(base, CARRIERE_FIXTURE, { classe: [], niveau: [{ pick: 1, of: [{ id: 'arc' }, { id: 'fleche', count: des }] }] })
+          : base });
+        banc.setState({ net: { ...initialNet(), mode: 'local', mySeat: 0, gmSeat: undefined, slots: [0, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'ouvrirLaCreation', [{ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe }])).toBe('appliquee');
+        const cat = banc.getState().catalogue;
+        const creation = banc.getState().creation!;
+        const brouillon = () => banc.getState().creation!.brouillon;
+        const pret = { ...brouillonAuxJets({ ...withCareer(withSpecies(creation.brouillon, 'humains-reiklander'), carriere), careerRolls: [{ roll: 1, id: carriere }] }, 'skills', cat), dotationsDuNiveauSuivant: [], trappingChoices: {} };
+        const communes = Object.fromEntries(desDesDotations(pret, cat).map(({ adresse }) => [adresse, 5]));
+        const { tier, standing } = draftStatus(pret, 1, cat);
+        const facesDeLaBourse = Array.from({ length: gainDeStatut(tier, standing).de.n }, () => 4);
+        expect(facesDeLaBourse).not.toEqual([]);
+        banc.setState({ creation: { ...creation, brouillon: structuredClone({ ...pret, facesDeLaBourse, jetsDesDotations: communes }) } });
+        const aDe = (g: GesteDuBrouillon) => desDesDotations(apresLeGeste(brouillon(), g, cat), cat).length > desDesDotations(brouillon(), cat).length;
+        const g = gestesOfferts(brouillon(), cat).find((x) => x.refus === null && x.geste.geste === geste && aDe(x.geste))!;
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'fenetreChoisir', ['creation', 'jouer', g.cle])).toBe('appliquee');
+        const cascade = banc.getState().pendingCascade!;
+        expect(cascade.participants.map((e) => [e.kind, e.actorId])).toEqual([['jetDeDotation', creation.porteur]]);
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetImposerLeResultat', ['cascadeTirage', 9, cascade.participants[0].id])).toBe('appliquee');
+        expect(appliquerLIntentionDUnSiege(banc.getState, 0, 'jetValider', ['cascade'])).toBe('appliquee');
+        expect([banc.getState().pendingCascade, brouillon().facesDeLaBourse, ilManqueUnDe(brouillon(), 1, cat)]).toEqual([null, facesDeLaBourse, false]);
+        const neuves = desDesDotations(brouillon(), cat).map(({ adresse }) => adresse).filter((a) => communes[a] === undefined);
+        expect(neuves.map((a) => brouillon().jetsDesDotations![a])).toEqual([9]);
+      } finally {
+        resetDesFixes();
+      }
+    });
+  }
 
   it('l’entrée refusée, groupe plein, l’ouverture est refusée et dite, sans brouillon tiré', () => {
     const banc = ouvrirLeBanc();
