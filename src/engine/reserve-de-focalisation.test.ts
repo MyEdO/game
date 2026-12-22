@@ -263,6 +263,9 @@ describe('bâton enchanté porté : −1 au NI (VDM 12 l.48)', () => {
     const ni = (spec: string, catalogue = catalogueDuProcessus()) => castingNumberOf(ARME, {}, [], tenu(spec), catalogue);
     expect([ni('feu'), ni('ombres')], 'cœur 4e : n’importe quel Sort d’Arcane').toEqual([1, 1]);
     expect([ni('feu', cat), ni('ombres', cat)], 'cœur 5e').toEqual([1, 2]);
+    const rituel = (spec: string, catalogue = catalogueDuProcessus()) => niSansFocalisation(findSpellById('impregner-un-baton')!, tenu(spec), catalogue);
+    expect([rituel('feu'), rituel('ombres')], 'cœur 4e : un Rituel des Huit Vents').toEqual([34, 34]);
+    expect([rituel('feu', cat), rituel('ombres', cat)], 'cœur 5e : un Rituel des Huit Vents').toEqual([34, 35]);
   });
   it('né avec un héros créé, il est lié au Domaine de son Talent', () => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier-5e', careerLevel: 3, label: 'x', seed: 17 });
