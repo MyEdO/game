@@ -11,7 +11,7 @@ import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
 /** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant et celui du Test d'Incantation. */
-export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'>;
+export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation'>;
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -128,7 +128,7 @@ const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: n
 
 /** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui du Test d'Incantation (`de`). LRCC 23 l.235 */
 function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
-  if (de !== 'incantation') return drs.sl;
+  if (de !== 'incantation') return drs.issue?.sl;
   return drs.drDIncantation ?? drDIncantationNonLie();
 }
 

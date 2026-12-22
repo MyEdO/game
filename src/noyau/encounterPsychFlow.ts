@@ -47,6 +47,7 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { startCascade, denouerLaRangee } from './cascade';
 import { makeBandFactory, rollStep, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
 import { porteurParId } from './monde/combatants';
@@ -196,7 +197,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
  *  résolveurs de combat et de rencontre. LDB 21 l.9 */
 export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], sl: number | undefined, sourceName: PlayerText): Applique {
   const { catalogue, forgerUnId } = get();
-  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
+  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, issue: sl === undefined ? undefined : issueDeMarge(sl), source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
 }
 
 /**

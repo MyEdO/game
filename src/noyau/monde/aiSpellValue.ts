@@ -25,6 +25,7 @@ import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../en
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
 import { probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
+import { issueDeMarge } from '../../engine/issueDeTest';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
@@ -41,7 +42,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 const AVG_DR = 1;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
-const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR };
+const DRS_MEDIANS: DrsDuCtx = { issue: issueDeMarge(MED_DR), drDIncantation: MED_DR };
 /** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
  *  l'ordre des évaluations, ni des dés de la partie. */
 const GRAINE_DU_CLONE = 1;

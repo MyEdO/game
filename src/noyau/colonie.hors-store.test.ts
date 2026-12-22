@@ -192,7 +192,7 @@ function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle 
 const boisIci = (banc: Banc) => fretDuLieu(banc.getState(), ICI, BOIS);
 const vraie = (banc: Banc, c: Condition) => evalCondition(c, conditionCtxDe(banc.getState()), banc.getState().catalogue);
 const prerequisDe = (banc: Banc, id: string) => entreeDe('lieuxServices', id, catalogueDu(banc.getState()))!.niveaux![0].prerequis!;
-const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', undefined, { heroId: 'colon' });
+const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', { heroId: 'colon' });
 
 describe('le fret d’un lieu (Lustria 86 l.40)', () => {
   it('l’op apporte son Encombrement au fret du lieu où se tient le groupe ; sans position, elle ne pose rien', () => {

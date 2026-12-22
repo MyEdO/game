@@ -620,6 +620,7 @@ import {
   type DemandeDeCasse,
 } from '../engine/oups';
 import { tableDIncidentDeTir } from '../data/schemas/catalogue/oups';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
 import {
@@ -2433,11 +2434,11 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
 }
 
 /** Une victoire d'Empoignade (LDB 14 l.161) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
- *  `degats`/`empetrer` frappent l'adversaire — et rend ses faits, la Localisation des `degats` en tête. `dr` = DR du Test gagné (→ `ctx.sl`) ;
+ *  `degats`/`empetrer` frappent l'adversaire — et rend ses faits, la Localisation des `degats` en tête. `dr` = DR du Test gagné (→ `ctx.issue`) ;
  *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.161). MUTE actor/foe ; ne touche NI
  *  `battle` NI `pending`, que son appelant pose. */
 export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Applique {
-  const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, rng: battleRng(), caster: actor, auteurId: actor.id, sl: dr, source: GRAPPLE_SOURCE, catalogue: cat });
+  const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, rng: battleRng(), caster: actor, auteurId: actor.id, issue: issueDeMarge(dr), source: GRAPPLE_SOURCE, catalogue: cat });
   if (mode !== 'degats') return faits;
   const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.163
   return [entreeDeFait(foe, { genre: 'localisation', cible: foe.id, camp: campOf(foe), valeur: lieu }, { entite: GRAPPLE_SOURCE }), ...faits];
@@ -7069,7 +7070,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   // Le DR confronté par la Condition est celui que SUBIT le candidat (Résistance à la Magie,
   // LDB 85 l.302 / LDB 10 l.1026). C'est ce filtre qui CONSTITUE la zone : chaque candidat est donc sa zone.
   const affected = (c: Combatant): boolean =>
-    affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, sl: spellSLFor(res.sl, c, undefined, get().catalogue) }));
+    affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, issue: issueDeMarge(spellSLFor(res.sl, c, undefined, get().catalogue)) }));
   const inZone = battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue) && c.pos && casesCouvrent(cases, c.pos) && (!excludesCaster || c.id !== caster.id) && affected(c));
   const pose = { centre: { ...centre }, cases };
   set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
@@ -7526,7 +7527,7 @@ type SortJoue = SpellData;
  *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`. LDB 47 ; #1695 ;
  *  LRCC 23 l.459-467. */
 function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
-  const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, { sl, drDIncantation: sl }, get().catalogue) : null;
+  const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(sl), drDIncantation: sl }, get().catalogue) : null;
   if (base != null) return { defaultDurationRounds: base * mult + bonusRounds };
   const minutes = durationClockMinutes(spell.duration, caster, get().gameTime, sl, battleRng(), get().catalogue);
   return minutes != null ? { defaultUntilTime: get().gameTime + minutes * mult } : {};
@@ -7564,7 +7565,7 @@ interface PasseDuLancer {
  *  `isSpellActive`/`buildAiInput` (LDB 46 l.116-121). Les crochets de Corruption viennent de `applyLeafOps`. */
 function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
-    rng: battleRng(), idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, sl: p.marge ?? p.sl, drDIncantation: p.sl,
+    rng: battleRng(), idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: issueDeMarge(p.marge ?? p.sl), drDIncantation: p.sl,
     overcastDurationSteps: p.overcastDurationSteps, chosenTableRolls: p.chosenTableRolls,
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id,
@@ -7589,7 +7590,7 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
   const sl = niSansFocalisation(spell, caster, magieDuLieu(get()), get().catalogue);
   const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
-  const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, sl }));
+  const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, issue: issueDeMarge(sl) }));
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
@@ -7938,7 +7939,7 @@ export function applyCast(
   if (reserveServie) caster.focus = undefined;
   const affects = extras?.pose ? undefined : filtreHorsPoseDuSort(spell);
   const targets = affects
-    ? ciblesDuLancer.filter((c) => evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, sl: spellSLFor(res.sl, c, undefined, get().catalogue) })))
+    ? ciblesDuLancer.filter((c) => evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, issue: issueDeMarge(spellSLFor(res.sl, c, undefined, get().catalogue)) })))
     : ciblesDuLancer;
   // Durée surincantée DÉCOMPOSÉE (engine/overcast) : `rounds = base × mult + bonus`. Arcane/Miracle :
   // mult = 1+pas, bonus = 0 (×initial, joue aussi sur une durée d'horloge). Bénédiction : mult = 1,
@@ -8455,7 +8456,7 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
       const centre = ctx.centreDeZone ?? cible.pos;
       if (!centre) return [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansPlace' })];
       if (op.shape === 'disc' && op.radiusMeters === undefined) throw new Error(`op « zone » de ${nomDeSource(ctx)} : disque sans « radiusMeters » — hors sort, aucune Zone d'Effet ne le donne.`);
-      placeZoneFromOp(get, ctx.caster ?? cible, { centre }, op, nomDeSource(ctx), rounds, ctx.sl ?? 0, lines, ctx.source);
+      placeZoneFromOp(get, ctx.caster ?? cible, { centre }, op, nomDeSource(ctx), rounds, ctx.issue?.sl ?? 0, lines, ctx.source);
       return lines;
     },
   };
@@ -8467,7 +8468,7 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
 export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution'>> {
   return {
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
-      sl: ctx.sl ?? 0, drDIncantation: ctx.drDIncantation, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
+      issue: ctx.issue, drDIncantation: ctx.drDIncantation, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
     }),
     onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(set, ctx.caster ?? cible, op, tirage),

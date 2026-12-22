@@ -43,6 +43,7 @@ import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDe
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import type { StakeRef, SpellData } from '../data';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
@@ -1283,7 +1284,7 @@ export interface PendingCast {
   grimoire?: boolean;
   /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
-   *  qui saute les ops d'une cible résistante et passe la marge en `ctx.sl`. */
+   *  qui saute les ops d'une cible résistante et passe la marge en `ctx.issue`. */
   opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
   /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
@@ -1587,7 +1588,7 @@ export type Cloture =
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
-  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; sl?: number; porteur?: PorteurDuFlow; maladresse?: true }
+  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
    *  (`interludeFlow.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
   | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalent } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
@@ -1676,7 +1677,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
+    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `ciblesDeLEffet`, `testDeclenche`,
@@ -1793,10 +1794,9 @@ export interface CascadeStepMeta {
   choiceYes?: Flow;
   /** Branche NON d'une étape `choixDeclenche` (décision refusée — défaut = renoncer). */
   choiceNo?: Flow;
-  /** Libellé, DR et Maladresse du Test du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
+  /** Libellé et issue du Test du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
   flowLabel?: string;
-  flowSl?: number;
-  flowMaladresse?: true;
+  issue?: IssueDeTest;
   /** Le héros qui porte le Flow qu'une étape `choixDeFlux` reprend, et sa rangée (`PorteurDuFlow`). */
   flowPorteur?: string;
   flowSource?: string;

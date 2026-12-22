@@ -30,6 +30,7 @@ import { finDEffet } from './conditions';
 import { nomDe } from './nom';
 import { texteDe } from './journal.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 const source = { book: 'livre-de-base', page: 1 };
 const vide = catalogueDeTest({});
@@ -440,7 +441,7 @@ describe('applyOps — opérations unitaires', () => {
   it('giveTrapping : crée l’objet du catalogue dans l’inventaire, échelle au DR', () => {
     const c = hero({ items: [] });
     // Générosité de Manann : 1 Ration + 1 par +2 DR → à DR 4, 1 + floor(4/2) = 3 Rations.
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, perSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, perSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(4) });
     const rations = (c.items ?? []).filter((it) => it.trappingId === provision);
     expect(rations.length).toBe(3);
   });
@@ -1005,7 +1006,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     const c = hero();
     // d10=5, sl=-4 → 5+4=9 → rangée 9 (grantTrait nerveux).
     const rng: RNG = deFixe(5);
-    applyOps(c, [table({ addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, sl: -4 });
+    applyOps(c, [table({ addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, issue: issueDeMarge(-4) });
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(true);
   });
 
@@ -1022,7 +1023,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     const c = hero();
     // d10=5, mod=3, sl=-2 → 5+3+2=10 → rangée 10-99 (kill), au-delà de la rangée 9 que mod SEUL atteindrait.
     const rng: RNG = deFixe(5);
-    applyOps(c, [table({ mod: 3, addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, sl: -2 });
+    applyOps(c, [table({ mod: 3, addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, issue: issueDeMarge(-2) });
     expect(c.dead).toBe(true);
   });
 

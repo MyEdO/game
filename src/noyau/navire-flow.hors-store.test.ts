@@ -72,6 +72,7 @@ import { entreeDe, livreAugmente, regle } from '../data/schemas/catalogue/catalo
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { issueDeMarge } from '../engine/issueDeTest';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -1326,7 +1327,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   const bandeDeLEquipage = () => get().pendingCascade?.participants.find((s) => s.kind === 'maladieDeLEquipage');
   const maladiesDeLEquipage = () => (get().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id);
   const feuilleAuHasard = (ops: GameOp[], sl?: number) =>
-    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', sl));
+    jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', undefined, sl === undefined ? undefined : issueDeMarge(sl)));
   /** La table de l'Infestation de rats géants : 30 % d'exposition à la fièvre du rongeur. MDG 15 l.161 */
   const fievreA30: GameOp = { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [
     { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] }, { min: 31, max: 100, ops: [] },

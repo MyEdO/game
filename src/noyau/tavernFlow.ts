@@ -54,6 +54,7 @@ import {
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
 import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -888,7 +889,7 @@ function effetsDeLaSanction(
   get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], sl: number,
 ): EntreeDuJournal[] {
   if (!acteur || !ops?.length) return [];
-  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, now: get().gameTime, sl, source: { kind: 'jeuDeTaverne', id: gameId } });
+  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, now: get().gameTime, issue: issueDeMarge(sl), source: { kind: 'jeuDeTaverne', id: gameId } });
 }
 
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais

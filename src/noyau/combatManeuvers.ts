@@ -587,7 +587,7 @@ function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult
  * jet, Hurlement), `spent` = Avantage dépensé, `chosenTarget` = clic joueur (victime mêlée/distance, ou
  * centre de zone). La GÉOMÉTRIE dérive de `def.ciblage`+`range`/`blast` ; les effets AUTHORÉS
  * (`def.effects`, GameOp : Dégâts `wounds` + États) sont appliqués aux cibles GAGNÉES avec l'Indice
- * (`{indiceOf}`) et la marge (`ctx.sl` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
+ * (`{indiceOf}`) et la marge (`ctx.issue` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
  */
 export function resolveManeuver(
   get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,

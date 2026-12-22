@@ -19,6 +19,7 @@ import { compterLaPerteLocalisee } from './disease';
 import { applyDiseaseEnd } from './rest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { issueDeMarge } from './issueDeTest';
 
 /** Ce que le moteur remet à la porte pour UN Test d'entretien. */
 export type SpecEntretien = Parameters<UpkeepDeferTest>[0];
@@ -48,5 +49,5 @@ export function applique(
   if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
   // MÊME ancrage que l'applier de nuit : l'origine du symptôme est l'entité SOURCE de ce que son échec inflige.
   const origine = meta.source as EffectSource | undefined;
-  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, ...(origine ? { source: origine } : {}), catalogue });
+  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, issue: issueDeMarge(sl), ...(origine ? { source: origine } : {}), catalogue });
 }

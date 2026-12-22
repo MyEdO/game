@@ -329,7 +329,7 @@ import type * as seaEventsDef from './schemas/defs/sea-events';
 import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
 
-/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.sl = DR` par
+/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.issue` au DR par
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
 export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 

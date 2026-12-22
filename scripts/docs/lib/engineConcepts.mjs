@@ -189,6 +189,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/sequenceVocab.ts', 'Séquence — vocabulaire de donnée (table, effets de manche, phases)'],
   ['src/engine/tavernGame.ts', 'Jeux de taverne'],
   ['src/engine/testDeGroupe.ts', 'Test de groupe : candidats, voies et Soutien'],
+  ['src/engine/issueDeTest.ts', "Issue d'un Test transmise à ses branches : verdict, DR, Maladresse"],
   ['src/engine/testOutcome.ts', 'Issue de test (Degrés de Réussite)'],
   ['src/engine/testPolicy.ts', 'Politique de test'],
   ['src/engine/politiqueDuCoeur.ts', 'Politique de test'],

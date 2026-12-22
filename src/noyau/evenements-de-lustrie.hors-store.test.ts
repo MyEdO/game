@@ -165,7 +165,7 @@ function monter({ services = [], ou = ICI, choix = 'derniere-batie', party, poi,
   }));
   return banc;
 }
-const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', undefined, { heroId: banc.getState().party[0].id });
+const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', { heroId: banc.getState().party[0].id });
 const auGroupe = (...ops: object[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } } as Flow);
 const colonie = (banc: Banc) => banc.getState().worldMap!.places.find((p) => p.id === ICI)!;
 const restantes = (banc: Banc) => (colonie(banc).services ?? []).map((sv) => sv.id);

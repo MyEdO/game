@@ -64,6 +64,7 @@ import {
 import type { WindContext } from './domainAttributes';
 import { environmentTestDR, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
+import { issueDeMarge } from './issueDeTest';
 import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
@@ -684,7 +685,7 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
   }
   if (duration.kind !== 'clock') return null;
   const UNIT = { minutes: 1, hours: 60, days: MINUTES_PER_DAY };
-  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, { sl, drDIncantation: sl }, cat) * UNIT[duration.unit];
+  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * UNIT[duration.unit];
 }
 
 /**
@@ -1023,7 +1024,7 @@ export function spellDRModFor(target: Combatant, zoneTalentMod: number | undefin
 }
 
 /** DR d'un Sort tel que le subit `target` : `max(0, sl + spellDRModFor(target))`. SITE UNIQUE de la
- *  réduction — Dégâts du Projectile, `ctx.sl` des Flows, zone posée, invocation, téléportation. PUR. */
+ *  réduction — Dégâts du Projectile, `ctx.issue` des Flows, zone posée, invocation, téléportation. PUR. */
 export function spellSLFor(sl: number, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return Math.max(0, sl + spellDRModFor(target, zoneTalentMod, cat));
 }

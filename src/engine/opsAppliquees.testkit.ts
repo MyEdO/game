@@ -14,6 +14,7 @@ import { objetTenu, weaponFromItem } from './items';
 import type { TriggeredEffect } from './flowCore';
 import type { Combatant, ItemInstance } from './types';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { issueDeMarge } from './issueDeTest';
 
 /** Un fait `effet` attendu : son op appliquée, son sens, sa durée et l'arme qu'elle vise. */
 interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu }
@@ -112,7 +113,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'deathWard', ops: [{ op: 'deathWard' }], attendus: () => unique({ op: 'deathWard' }) },
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
-  { nom: 'castWard', ctx: { sl: 4 }, ops: [{ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 1 } }], attendus: () => unique({ op: 'castWard', radius: 6, mod: -20 }) },
+  { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 1 } }], attendus: () => unique({ op: 'castWard', radius: 6, mod: -20 }) },
   { nom: 'attackWardFM', ops: [{ op: 'attackWardFM' }], attendus: () => unique({ op: 'attackWardFM' }) },
   {
     nom: 'transform', ops: [{ op: 'transform', tag: 'forme-de-test', ops: [{ op: 'moveMod', mod: 1 }] }],
@@ -132,7 +133,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'crewTestMod', ops: [{ op: 'crewTestMod', mod: 10 }], attendus: () => unique({ op: 'crewTestMod', mod: 10 }) },
   { nom: 'light', ctx: { defaultUntilTime: 10 }, ops: [{ op: 'light', radiusM: 10 }], attendus: () => unique({ op: 'light', radiusM: 10 }, { minutes: 10 }) },
   { nom: 'moveScale', ops: [{ op: 'moveScale', num: 1, den: 2, durationRounds: 2 }], attendus: () => unique({ op: 'moveScale', num: 1, den: 2 }, { rounds: 2 }) },
-  { nom: 'moveMod', ctx: { sl: 2 }, ops: [{ op: 'moveMod', mod: -1, perSL: { every: 1, amount: -1 } }], attendus: () => unique({ op: 'moveMod', mod: -3 }) },
+  { nom: 'moveMod', ctx: { issue: issueDeMarge(2) }, ops: [{ op: 'moveMod', mod: -1, perSL: { every: 1, amount: -1 } }], attendus: () => unique({ op: 'moveMod', mod: -3 }) },
   { nom: 'maxWeaponHands', ops: [{ op: 'maxWeaponHands', hands: 1 }], attendus: () => unique({ op: 'maxWeaponHands', hands: 1 }) },
   { nom: 'handGate', ctx: { location: 'brasD' }, ops: [{ op: 'handGate' }], attendus: () => unique({ op: 'handGate' }) },
   { nom: 'senseLoss', ops: [{ op: 'senseLoss', sense: 'vue' }], attendus: () => unique({ op: 'senseLoss', sense: 'vue' }) },

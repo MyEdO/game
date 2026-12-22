@@ -28,6 +28,6 @@ export function appliquerLEchecDExposition(
   const def = temperature === undefined ? undefined : temperatureDef(temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });
-  jouerFlowEntier(runFlow(get, set, def.consequence, dataLabel(def.label), undefined, { heroId: hero.id }));
+  jouerFlowEntier(runFlow(get, set, def.consequence, dataLabel(def.label), { heroId: hero.id }));
   return applique.length ? { applique, dejaDites: true } : { applique };
 }

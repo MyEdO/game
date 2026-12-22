@@ -14,6 +14,7 @@
  * modélisable reste une op `narrative`, sa phrase recopiée VERBATIM de la prose (règle 5 d'`AGENTS.md`).
  */
 import type { z } from 'zod';
+import type { IssueDeTest } from './issueDeTest';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -291,11 +292,11 @@ export {
 export type TermeDeJet =
   | { dice: DiceSpec }
   | { rolled: true }
-  /** DR (Degrés de Réussite) du Test COURANT (`ctx.sl`) — le terme qui manquait pour authorer une
+  /** DR (Degrés de Réussite) du Test COURANT (`ctx.issue`) — le terme qui manquait pour authorer une
    *  quantité ÉCHELONNÉE par la marge sans passer par `perSL` (qui n'exprime qu'un pas linéaire ajouté à
    *  un socle). Mendier : « un nombre de sous de cuivre égal à votre Bonus de Sociabilité x DR par heure »
    *  (LDB 09 l.97) s'écrit `{times:{of:{times:{of:{bonusOf:'sociabilite'},factor:{sl:true}}},factor:{rule:…}}}`.
-   *  Hors contexte de Test (aucun `ctx.sl`) : 0, jamais NaN. `'incantation'` lit `ctx.drDIncantation`. LRCC 23 l.197 */
+   *  Hors contexte de Test (aucune `ctx.issue`) : 0, jamais NaN. `'incantation'` lit `ctx.drDIncantation`. LRCC 23 l.197 */
   | { sl: true | 'incantation' }
   | TermeLie;
 
@@ -442,7 +443,7 @@ export function resolveWindowDuration(w: ResolveWindow | undefined, ref: Combata
 }
 
 /** Échelle « par +N DR » d'un sort (LDB 41/42/47 — « +1 par +2 DR », « +DR Dégâts ») :
- *  appliquée au DR du jet d'incantation (`OpsCtx.sl`), jamais négative. */
+ *  appliquée au DR du jet d'incantation (`OpsCtx.issue`), jamais négative. */
 export type PerSL = z.output<typeof perSLSchema>;
 /** Estimation DÉTERMINISTE d'une `Formula` pour le SCORING (jamais de tirage — le planning ne doit PAS
  *  consommer le RNG seedable, sous peine de désync du flux déterministe / coop / tests reproductibles, et
@@ -807,10 +808,9 @@ export interface OpsCtx {
   defaultUntilTime?: number;
   /** Horloge de jeu (minutes) — base des `castPenalty` à durée en minutes/jours. */
   now?: number;
-  /** DR du Test courant — alimente les échelles « par +N DR » (`PerSL`) des ops. */
-  sl?: number;
-  /** Le Test dont ces ops sont la branche est une Maladresse (`isFumble`), lu par la Condition `maladresse`. LDB 12 l.127 */
-  maladresse?: true;
+  /** L'issue du Test courant : son DR alimente les échelles « par +N DR » (`PerSL`) des ops, sa Maladresse la Condition
+   *  `maladresse`. LDB 12 l.127 */
+  issue?: IssueDeTest;
   /** DR du Test d'Incantation du lancer, lu par `PerSL.de: 'incantation'` et le terme `{ sl: 'incantation' }`. LRCC 23 l.235 */
   drDIncantation?: number;
   /** PAS de Surincantation alloués à l'axe Durée (`pendingCast.overcast.duration`) — alimente
@@ -1004,7 +1004,7 @@ interface SujetsDeFormule { ref: Combatant; cible: Combatant }
 
 /** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
 function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, sujets: SujetsDeFormule, ctx: OpsCtx): number {
-  const parDR = o.perSL ? Math.floor(Math.max(0, ctx.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, sujets, ctx)) : 0;
+  const parDR = o.perSL ? Math.floor(Math.max(0, ctx.issue?.sl ?? 0) / o.perSL.every) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, sujets, ctx)) : 0;
   return Math.max(0, formuleDuCtx(o.meters, sujets, ctx)) + parDR;
 }
 
@@ -1143,7 +1143,7 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
   'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
-  'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'maladresse', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
+  'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
   'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
@@ -1230,7 +1230,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
@@ -1480,7 +1480,7 @@ interface RangeeTiree { id?: string; ops: GameOp[]; rolled: number }
  *  VDM 03 l.698 ; MSRC 16 l.90 ; EDOC 13 l.276 */
 export function* tirerLaTable(
   o: OpTable,
-  ctx: Pick<OpsCtx, 'sl' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>,
+  ctx: Pick<OpsCtx, 'issue' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>,
   rng: RNG,
   lireDe?: (i: number) => number,
 ): Generator<RangeeTiree> {
@@ -1962,7 +1962,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!groupGate(o.onlyGroups)) break; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
         if (o.choix && ctx.onChoixDeTrait?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) break;
         const duree = durationFromOp(o, ctx, sujets);
-        for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: tablesDuTirage(o).map((table) => tirerUneCible(table, rng, cat)), sl: ctx.sl, drDIncantation: ctx.drDIncantation, src: source }, cat)) {
+        for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: tablesDuTirage(o).map((table) => tirerUneCible(table, rng, cat)), issue: ctx.issue, drDIncantation: ctx.drDIncantation, src: source }, cat)) {
           const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
@@ -2523,7 +2523,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree = durationFromCtx(ctx);
         let radius = Math.max(0, formuleDuCtx(o.radius, sujets, ctx));
         if (o.perSL) {
-          radius += Math.floor(Math.max(0, ctx.sl ?? 0) / Math.max(1, o.perSL.every))
+          radius += Math.floor(Math.max(0, ctx.issue?.sl ?? 0) / Math.max(1, o.perSL.every))
             * Math.max(0, formuleDuCtx(o.perSL.radiusFormula, sujets, ctx));
         }
         target.activeEffects = target.activeEffects ?? [];
@@ -3096,7 +3096,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           lines.push(ligneDeRefusSansDuree('intoxicate', EFFET_D_IVRESSE));
           break;
         }
-        const bu = boire(target, o, { sl: ctx.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
+        const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
         if (!bu) break;
         // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.
         const sousIvresse = [...bu.ops, ...(o.tantQuIvre ?? [])];

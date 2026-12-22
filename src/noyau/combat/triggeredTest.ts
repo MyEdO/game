@@ -29,13 +29,11 @@ import {
   cibleDe,
   opposedBranchSuccess,
   auDRRequis,
-  estJete,
-  verdictNaturel,
   type EchecSansJet,
   type JetPose,
   type TestResult,
 } from '../../engine/tests';
-import { isFumble } from '../../engine/oups';
+import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
 import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
@@ -175,9 +173,9 @@ export const brancheDuWalkerDeCombat = (branch: Flow, cat: Catalogue): boolean =
   flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch, cat);
 
 /** Conséquence PARTAGÉE des deux branches (héros cascade ⇄ ennemi/auto inline) : exécute la branche
- *  `onSuccess`/`onFail` que désigne le verdict `success` sur `c` (référent = lui-même), `ctx.sl = jet.sl` alimentant les
- *  échelles `valuePerSL` (« chaque DR supprime un État Sonné supplémentaire »), `ctx.maladresse` lue au verdict NATUREL du
- *  jet (`verdictNaturel`), jamais à celui d'une opposition ou d'un DR exigé (LDB 12 l.127). Renvoie le journal de la
+ *  `onSuccess`/`onFail` que désigne le verdict `success` sur `c` (référent = lui-même), sous l'issue de CE jet (`ctx.issue`) : son DR alimente les
+ *  échelles `valuePerSL` (« chaque DR supprime un État Sonné supplémentaire »), sa Maladresse se lit au verdict NATUREL du
+ *  jet (`issueDeTest`), jamais à celui d'une opposition ou d'un DR exigé (LDB 12 l.127). Renvoie le journal de la
  *  BRANCHE (string[] tissé au bon canal : return cascade `{ journal }` / file inline).
  *  - Branche PURE (Mâchoires/Venin : feuilles `effet`/`si`) → `runPureFlowLines` (string[] rendu inline).
  *  - Branche IMPURE (op adossée à un hook : `grantFreeAttack` → frappe gratuite, `interruptFocus` →
@@ -200,11 +198,11 @@ export function applyTriggeredTestBranch(
   // (Mâchoires/Contrôle de la Frénésie : effet auto-porté).
   const caster = exec.opsCtx?.caster ?? c;
   // Le contexte d'ops du Flow qui a posé le Test suit sa branche (horloge, libellé, source, durées…) ;
-  // `sl` et `maladresse` y deviennent ceux de CE Test.
+  // `issue` y devient celle de CE Test.
   const etat = exec.get();
   const { catalogue: cat } = etat;
   const oc: ContexteDOps = {
-    ...exec.opsCtx, caster, sl: jet.sl, maladresse: (estJete(jet) && isFumble(jet.roll, verdictNaturel(jet, getTestPolicy(cat)))) || undefined, catalogue: cat,
+    ...exec.opsCtx, caster, issue: issueDeTest(jet, { branche: success }, cat), catalogue: cat,
     resolveTrapping: objetDuNarratif(etat.campaignNarratif, cat),
   };
   // TROIS raisons de passer par le walker de COMBAT plutôt que par le chemin PUR : une op IMPURE
@@ -590,13 +588,13 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
       for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit);
       // Op IMPURE `breakBlade` (LDB 62 l.280) : `applyBladeTrap` (combatFlow) désarme/brise la lame de
-      // l'attaquant ciblé (`ctx.piegeALame`). `unit` = le défenseur piégeur ; son DR final (`ctx.opsCtx.sl`)
+      // l'attaquant ciblé (`ctx.piegeALame`). `unit` = le défenseur piégeur ; son DR final (`ctx.opsCtx.issue`)
       // alimente la marge nette (= victoire Stupéfiante → bris). Le hook EMPILE sa conséquence comme étape
       // d'affichage propre (mirroir du Coup Critique) → rien à journaliser ici.
       // La Sauvegarde Solide de la lame peut partir à la porte (#1508 T3b-4) : le reste du Flow est
       // alors SA continuation, et le nœud re-entre PRIVÉ de l'op déjà jouée (jamais deux bris).
       if (ctx.piegeALame && node.effet.ops.some((op) => op.op === 'breakBlade')
-        && applyBladeTrap(ctx.get, ctx.set, unit, ctx.piegeALame, ctx.opsCtx?.sl ?? 0) === MAIN_RENDUE) {
+        && applyBladeTrap(ctx.get, ctx.set, unit, ctx.piegeALame, ctx.opsCtx?.issue?.sl ?? 0) === MAIN_RENDUE) {
         const prive = { ...node, effet: { ...node.effet, ops: node.effet.ops.filter((op) => op.op !== 'breakBlade') } };
         confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: [prive, ...reste().etapes] })]);
         return FIN_DU_FLOW;
@@ -928,7 +926,7 @@ export function routeTriggeredTest(
  * (`entreeDeConsequencePerdue`, comme l'applier `operationsDe`). Lanceur irrésoluble : on retombe sur le sujet,
  * parité avec le combat (`applyTriggeredTestBranch` : `exec?.caster ?? c`).
  */
-export function reprendreTestSubi(get: Get, set: SetFn, pt: PendingTest, success: boolean, maladresse?: true): SignalDeSuite {
+export function reprendreTestSubi(get: Get, set: SetFn, pt: PendingTest, issue: IssueDeTest): SignalDeSuite {
   const { casterId, ...gele } = pt.subi ?? {};
   const label = nomDeSource(gele);
   const sujet = actorIn(get(), pt.actorId);
@@ -937,10 +935,10 @@ export function reprendreTestSubi(get: Get, set: SetFn, pt: PendingTest, success
     return undefined;
   }
   const caster = (casterId ? actorIn(get(), casterId) : undefined) ?? sujet;
-  const branche = success ? pt.onSuccess : pt.onFailure;
+  const branche = issue.reussi ? pt.onSuccess : pt.onFailure;
   const avant = comptePorteursDeSuite(get());
   runCombatFlow({
-    get, set, target: sujet, caster, label, opsCtx: { ...gele, sl: pt.sl, maladresse },
+    get, set, target: sujet, caster, label, opsCtx: { ...gele, issue },
   }, branche ?? EMPTY_FLOW);
   // Les lignes de la branche partent dans la file différée (SOURCE UNIQUE des hooks profonds) ; leur
   // destination est choisie par le ROUTAGE UNIQUE `journaliser` (`combatLog.ts`, #1881), jamais par une
@@ -1156,7 +1154,7 @@ export const TABLES = {
       const victimeId = step.meta?.choiceTargetId;
       const ciblage = ciblesDeLEffet(get, porteur, eff, eff.trigger, {
         victim: victimeId === undefined ? undefined : actorIn(get(), victimeId),
-        indice: oc.indice, stacks: oc.stacks, engagedAdvantageGap: oc.engagedAdvantageGap, woundsDealt: oc.woundsDealt, margin: oc.sl,
+        indice: oc.indice, stacks: oc.stacks, engagedAdvantageGap: oc.engagedAdvantageGap, woundsDealt: oc.woundsDealt, margin: oc.issue?.sl,
         des: desDeLaGrappe(step, sctx), candidats: step.meta?.candidats,
       });
       if ('demande' in ciblage) { ouvrirLeDeDuCiblage(set, porteur, eff, oc, ciblage, victimeId, groupeDe(step)); return; }

@@ -13,6 +13,7 @@ import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { issueDeMarge } from './issueDeTest';
 import { slBonus } from './formule';
 
 /**
@@ -113,7 +114,7 @@ export type IssueDeChute = { success: boolean; roll: number; dr: number; effecti
  *  joue sur la rangée jetée, influences comprises, sans recopier la formule. LDB 15 l.82 ; CRB 032 l.43 */
 export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueDeChute {
   const { aLaReussite, perSL } = garanti(entreeDe('regles', 'chute', cat)?.reductionDeChute, 'chute', 'réduction de la chute');
-  const reduction = (t.success ? aLaReussite : 0) + slBonus({ sl: t.sl }, perSL);
+  const reduction = (t.success ? aLaReussite : 0) + slBonus({ issue: issueDeMarge(t.sl) }, perSL);
   return { success: t.success, roll: t.roll, ...cibleMesuree(t), dr: t.sl, effectiveMetres: Math.max(0, metres - reduction) };
 }
 

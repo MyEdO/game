@@ -8,6 +8,7 @@
  * MDG 15 l.245-247, l.253, l.256, l.259, l.263 ; LDB 22 ; LDB 75 l.11
  */
 import type { Get, Set } from './flowTypes';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import {
@@ -226,7 +227,7 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): RaisonDuRefus | null
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
  *  la place de leur portée, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de
  *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, et les dés déjà tombés à la porte pour
- *  ses ops (`des`, par `cleDeDe`), et le DR du Test dont elle est la branche (`sl`). MyEdO/game#7105 ; DSLF 060 l.51 */
+ *  ses ops (`des`, par `cleDeDe`), et l'issue du Test dont elle est la branche (`issue`). MyEdO/game#7105 ; DSLF 060 l.51 */
 export interface ContexteDuMonde {
   label?: string;
   rng: RNG;
@@ -237,7 +238,7 @@ export interface ContexteDuMonde {
   bete?: string;
   des?: ReadonlyMap<string, number>;
   groupe?: string;
-  sl?: number;
+  issue?: IssueDeTest;
 }
 
 /** Joue les ops du MONDE de `ops`, une fois chacune, et rend le reste (à appliquer aux cibles) et les lignes du journal.
@@ -313,7 +314,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
   if (o.op === 'quotaAcquitte') return acquitterLeQuota(get, set, heroId, o.sorte.id);
   if (o.op === 'marquer' || o.op === 'demarquer' || ('sorte' in o && o.sorte)) {
     const bien = o.sorte && bienDuHeros(get(), heroId, o.sorte.id);
-    return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx.sl) : [];
+    return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx.issue?.sl) : [];
   }
   const ref = entrepriseDuHeros(get(), heroId);
   const e = ref && entrepriseDe(get(), ref);
@@ -551,7 +552,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
     case 'detruireDesStructures': {
       const flow = choixDesDestructions(get(), o);
       if (!flow) return lignesOuDe(get, set, o, ctx, detruireDesStructures(get, set, o, ctx.des));
-      jouerFlowEntier(runFlow(get, set, flow, ctx.label, undefined, { heroId: garanti(ctx.heros()[0], o.op, 'héros visé'), ...(ctx.source ? { source: ctx.source } : {}) }));
+      jouerFlowEntier(runFlow(get, set, flow, ctx.label, { heroId: garanti(ctx.heros()[0], o.op, 'héros visé'), ...(ctx.source ? { source: ctx.source } : {}) }));
       return [];
     }
     case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o);

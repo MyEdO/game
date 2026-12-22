@@ -3492,7 +3492,7 @@ export const TABLES = {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
       const branche = (auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
+      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, undefined, step.meta?.issue));
       return { applique: [] };
     },
     /** Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311) → Repères / Changement de cap. */

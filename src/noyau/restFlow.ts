@@ -65,6 +65,7 @@ import {
   issueDeLInfection,
 } from '../engine/disease';
 import { applyOps, type OpsCtx } from '../engine/ops';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd, passiveMods } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
@@ -504,7 +505,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 /** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
-  ctx: Pick<OpsCtx, 'location' | 'sl'>): EntreeDuJournal[] {
+  ctx: Pick<OpsCtx, 'location' | 'issue'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
   return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetsDeBlessure(get, set) });
 }
@@ -1500,7 +1501,7 @@ export const TABLES = {
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
-      return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { sl: row.result!.sl }) };
+      return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeMarge(row.result!.sl) }) };
     }),
     // LDB 20 l.176 ; CRB 039 l.181
     'maladie-perte-localisee': bandeDeNuit((get, set, _band, row, hero) => {
@@ -1537,7 +1538,7 @@ export const TABLES = {
         .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
         .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
       protegerDeLaMaladie(hero, maladies, jour);
-      for (const p of autres.slice(0, aLaReussite + slBonus({ sl: row.result!.sl }, perSL) - 1)) {
+      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeMarge(row.result!.sl) }, perSL) - 1)) {
         protegerDeLaMaladie(p.porteur, maladies, jour);
         p.ecrire();
       }

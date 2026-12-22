@@ -12,7 +12,7 @@ import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
 import { pousseSi, hostStep, idDansLaSequence, openSequence, participantsDuJet } from './rollSeam';
 import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
-import { isFumble } from '../engine/oups';
+import { issueDeTest } from '../engine/issueDeTest';
 import { t } from '../i18n';
 import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
@@ -207,10 +207,10 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
             if (chute) branch = flowFromEffects([chute]);
           }
         }
-        const maladresse = isFumble(lance, pt.success) || undefined;
-        const issue = pt.subi
-          ? reprendreTestSubi(get, set, pt, pt.success, maladresse)
-          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.sl, pt.porteur, maladresse);
+        const issue = issueDeTest({ ...pt, roll: lance }, { requis: pt.requireSL }, get().catalogue);
+        const signal = pt.subi
+          ? reprendreTestSubi(get, set, pt, issue)
+          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.porteur, issue);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · SEAM `onOwnTestFailed` (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat,
         //    réf memory « JAMAIS rollTest inline chemin joueur ») : un Test RATÉ émet le trigger (Crampes
@@ -219,7 +219,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         //    palier 2) → il ne RÉ-ÉMET PAS. Il suit l'échec même, avant ce qui suit le Test (MSRC 16 l.152).
         const clotures: Cloture[] = [];
         if (!pt.success && !pt.noOwnTestFailed) clotures.push({ verbe: 'testRateDeLActeur', actorId: pt.actorId, sl: pt.sl });
-        cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : issue, clotures);
+        cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },
   } satisfies Partial<CloturesDuJet>;
