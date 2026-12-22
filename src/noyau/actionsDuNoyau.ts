@@ -351,6 +351,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros `heros` mène la fouille `fouille` du site où se tient le groupe (Lustria 84 l.44-51) ; refusé et dit par
    *  `refusDeFouillerLeSite` (`noyau/sites.ts`). */
   fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;
+  /** Le groupe entier combat la garde ou les poursuivants de l'Activité `fouille` (`ActivityDef.adversaires`) ; la victoire la
+   *  franchit comme son Test réussi. Refusé et dit par `refusDAffronterLaGarde` (`noyau/sites.ts`). Lustria 84 l.44-51,
+   *  85 l.27-51 ; MyEdO/game#7442 */
+  affronterLaGarde: (fouille: IdDeFouille) => void;
   /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient la compagnie `compagnie`, par défaut celle du
    *  groupe (forgeron du hub de ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`).
    *  MyEdO/game#5214 */

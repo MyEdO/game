@@ -569,6 +569,94 @@ describe('le gabarit des sauvegardes (#4411, #7160)', () => {
   });
 });
 
+/** Les zones de la fin de séance, à la forme que `zonesDeLaSeance` (`src/hote/seance.ts`) leur donne. */
+const caseDe = (id: string, detail: string, presse = false, refus: string | null = null): Bouton => ({ ...bouton(id, `Case ${id}`, { type: 'fenetreChoisir', args: ['finDeSeance', id as never, !presse] }, refus), detail, presse });
+const herosDeSeance = (n: number): Entite => entite(`heros/h${n}`, `Héros ${n}`, [
+  { type: 'portrait', id: 'portrait', combattant: `h${n}` }, ligne('carriere', 'Tueur'), ligne('gain/px', '+50 PX'), ligne('gain/determination', '+1 Dét.'),
+  entite('motivation', 'Motivation', [{ type: 'puce', id: 'determination', ton: 'neutre', libelle: 'Détermination', valeur: '1 / 2', detail: null, jeu: null }, ligne('ecrit', 'La <gloire>'), caseDe('motivation', '+1 Dét.', true)]),
+  entite('ambitionShort', 'Ambition à court terme', [ligne('absent', 'Aucune'), caseDe('ambitionPersonnelleCourte', '+50 PX', false, 'Le scénario décide.')]),
+]);
+const SEANCE_OUVERTE = {
+  'seance.heros': [herosDeSeance(1), herosDeSeance(2)],
+  'seance.groupe': [caseDe('ambitionCourte', '+50 PX à chaque héros')],
+};
+const GESTES_DE_SEANCE = [
+  bouton('fenetreFermer/finDeSeance', 'Continuer', { type: 'fenetreFermer', args: ['finDeSeance'] }),
+  bouton('fenetreValider/finDeSeance', 'Terminer la séance', { type: 'fenetreValider', args: ['finDeSeance'] }),
+];
+
+describe('le gabarit de la fin de séance (#5295, #7160)', () => {
+  const monter = (zones: Parameters<typeof monterLeGabarit<'seance'>>[1], avis = ''): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('seance', zones, DESSINS, { avis });
+    return document.body;
+  };
+  const ZONES_DE_SEANCE = { ...SEANCE_OUVERTE, 'fenetre.titre': [ligne('titre', 'Fin de séance')], 'fenetre.gestes': GESTES_DE_SEANCE, 'partie.menu': [] };
+
+  it('un feuillet par héros : ses gains, ce qu’il a écrit, ses cases à leur gain, la cochée cochée, la refusée fermée et sa raison en bulle', () => {
+    const page = monter(ZONES_DE_SEANCE);
+    const feuillets = page.querySelectorAll('.seance-heros');
+    expect(feuillets).toHaveLength(2);
+    expect(feuillets[0].querySelector('.gain')!.textContent).toBe('+50 PX+1 Dét.');
+    expect([...feuillets[0].querySelectorAll('.ecrit')].map((p) => p.textContent)).toEqual(['La <gloire>', 'Aucune']);
+    const [cochee, refusee] = feuillets[0].querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    expect([cochee.checked, cochee.disabled, refusee.checked, refusee.disabled]).toEqual([true, false, false, true]);
+    expect(refusee.closest<HTMLElement>('label')!.dataset.bulle).toBe('Le scénario décide.');
+    expect(jeuDuClic(cochee)).toEqual({ type: 'fenetreChoisir', args: ['finDeSeance', 'motivation', false] });
+  });
+
+  it('la croix referme, l’action de coin termine, une seule fois chacune ; au-dessus, l’avis de l’hôte', () => {
+    const page = monter(ZONES_DE_SEANCE, '<span role="status">Choix enregistré.</span>');
+    expect(jeuDuClic(page.querySelector('[data-piece="fermer"]')!)).toEqual({ type: 'fenetreFermer', args: ['finDeSeance'] });
+    expect([...page.querySelectorAll('[data-piece="action-de-coin"] button')].map((b) => [b.textContent, b.classList.contains('armee')])).toEqual([['Terminer la séance', true]]);
+    expect(page.querySelector('[role="status"]')!.textContent).toBe('Choix enregistré.');
+  });
+
+  it('au-delà de quatre héros, les feuillets se serrent ; sans héros, rien ne se pose', () => {
+    expect(monter(ZONES_DE_SEANCE).querySelector('#feuillets')!.className).toBe('');
+    expect(monter({ ...ZONES_DE_SEANCE, 'seance.heros': [1, 2, 3, 4, 5].map(herosDeSeance) }).querySelector('#feuillets')!.className).toBe('nombreux');
+    expect(monter({ ...ZONES_DE_SEANCE, 'seance.heros': [] }).innerHTML).toBe('');
+  });
+});
+
+describe('le gabarit du chapitre (#717, #7160)', () => {
+  const SANS_FENETRE = { 'fenetre.titre': [], 'fenetre.corps': [], 'fenetre.gestes': [], 'groupe.heros': [] };
+  const monter = (zones: Parameters<typeof monterLeGabarit<'chapitre'>>[1]): HTMLElement => {
+    document.body.innerHTML = monterLeGabarit('chapitre', zones, DESSINS);
+    return document.body;
+  };
+
+  it('le chapitre qui s’ouvre : son numéro sur la toile, son texte en paragraphes, la compagnie au bandeau', () => {
+    const page = monter({
+      ...SANS_FENETRE,
+      'fenetre.corps': [ligne('chapitre/numero', 'III'), ligne('chapitre/titre', 'La traversée'), ligne('chapitre/recit', 'Une barque.\n\nUne rive.')],
+      'fenetre.gestes': [bouton('fenetreValider/ouverture', 'Commencer', { type: 'fenetreValider', args: ['ouverture'] })],
+    });
+    expect(page.querySelector('.toile')!.textContent).toBe('III');
+    expect([...page.querySelectorAll('#carton p')].map((p) => p.textContent)).toEqual(['Une barque.', 'Une rive.']);
+    expect(page.querySelector('#seance')).toBeNull();
+  });
+
+  it('celui qui se clôt : ses PX signés, chaque liste ou son vide, la fin de séance qu’il ouvre en colonnes', () => {
+    const page = monter({
+      ...SANS_FENETRE, 'fenetre.titre': [ligne('titre', 'Fin de chapitre')],
+      'fenetre.corps': [
+        ligne('chapitre/titre', 'À quai'), { ...ligne('chapitre/px', '12 PX'), gain: '+12' }, ligne('chapitre/chronique', 'Chronique'), ligne('chapitre/objectif/0', 'Passe franchie'),
+        ligne('chapitre/tombes', 'Tombés'), ligne('chapitre/sansPerte', 'Aucune perte'), ligne('chapitre/lieux', 'Lieux'), ligne('chapitre/lieu/0', 'Altdorf'),
+      ],
+      ...SEANCE_OUVERTE,
+    });
+    expect(page.querySelector('.px b')!.textContent).toBe('+12');
+    expect(page.querySelector('.solde')!.textContent).toContain('Passe franchie');
+    expect([...page.querySelectorAll('.deux p')].map((p) => p.textContent)).toEqual(['Altdorf', 'Aucune perte']);
+    expect(page.querySelectorAll('#seance .col')).toHaveLength(3);
+    expect(page.querySelector('#seance.nombreux')).toBeNull();
+  });
+
+  it('une autre fenêtre ne pose rien', () => {
+    expect(monter({ ...SANS_FENETRE, 'fenetre.corps': [ligne('butin', 'Une bourse')] }).innerHTML).toBe('');
+  });
+});
+
 /** Les zones du menu de la partie, à la forme que `zonesDeLaPartie` (`src/hote/groupe.ts`) et `zonesDeLaPause`
  *  (`src/hote/sauvegardes.ts`) leur donnent. */
 const MENU = {
