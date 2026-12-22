@@ -747,7 +747,9 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: place.market, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(def.offres) });
   }
   for (const s of place.services ?? []) {
-    const def = entreeDeLaCollection(defs, s.kind.id, cat);
+    const entree = entreeDeLaCollection(defs, s.kind.id, cat);
+    // Une place de marché d'un lieu sans profil commercial n'est qu'un repère : ni halle, ni hôte qui l'annonce.
+    const def = entree && s.kind.id === SERVICE_CITE.marche && !place.market ? { ...entree, hostLine: undefined, offres: undefined } : entree;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,

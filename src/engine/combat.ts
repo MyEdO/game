@@ -313,10 +313,12 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   if (weapon?.resolveChar) return { charKey: weapon.resolveChar, advances: 0 };
   const charKey = combatCharKey(kind, weapon);
   const skillId = weaponSkillId(kind);
-  // Créature du Bestiaire sans Compétences imprimées. CRB 103 l.19 ; #6968
+  // Tout PNJ à son arme de tir, `[entériné 2026-12-22]` ; créature du Bestiaire sans Compétences imprimées à toute arme.
+  // LDB 85 l.9 ; CRB 103 l.19 ; MyEdO/game#7417 ; #6968
   const profil = c.porteurDeFiche?.parcours || c.porteurDeFiche?.statblock ? undefined : profilDuPorteur(c.porteurDeFiche, ctx.cat);
+  const sansPenalite = (kind === 'distance' && !!c.porteurDeFiche) || (!!profil && !profil.skills?.length);
   const sansAugmentation = (w: Weapon, skill?: RefDesignee) => {
-    if (profil && !profil.skills?.length) return { charKey, ...(skill ? { skill } : {}), advances: 0 };
+    if (sansPenalite) return { charKey, ...(skill ? { skill } : {}), advances: 0 };
     const consequence = sansAugmentationDuGroupe(w, ctx.cat);
     return { charKey, ...(skill ? { skill } : {}), advances: 0, sansAugmentation: true as const, ...(consequence ? { consequence } : {}) };
   };
