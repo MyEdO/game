@@ -919,11 +919,10 @@ const ATTENDU = {
     // #4338 : le banc de la borne écrit sous un `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally.
     "scripts/personnage-3d/integrer.test.mjs",
   ],
-  // #2586 : la garde des balayages non résolus dérive par `balayagesNonResolus` de `perimetre.mjs` (mémos sous un
-  // `mkdtempSync` d'os.tmpdir()), qui lance ses fichiers par `memoire.mjs` (émissions et diagnostic sous un
+  // #2586 : la garde des balayages non résolus dérive par `balayagesNonResolus` de `perimetre.mjs` (mémos lus sans
+  // s'écrire, #2732), qui lance ses fichiers par `memoire.mjs` (émissions et diagnostic sous un
   // `mkdtempSync` de `WFRP_MEMOIRE_DOSSIER` ou d'os.tmpdir()), supervisé par `superviserProcessus.mjs` ; l'arbre n'est jamais écrit.
   'test:corpus-isole': [
-    "scripts/corpus-isole/guards/balayages-non-resolus.test.mjs",
     "scripts/docs/build-all.mjs",
     "scripts/docs/lib/ecriture-derives.mjs",
     "scripts/docs/lib/fraicheur-docs.mjs",

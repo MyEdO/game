@@ -45,7 +45,6 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Le chemin de la cité perdue de Huatl, relevé d’après le récit d’un déserteur.",
     "price": {
      "gold": 18,
      "silver": 0,
@@ -4228,8 +4227,10 @@
       "label": "Le Highholt",
       "niveau": 1,
       "when": {
-       "kind": "flag",
-       "expr": "audience-au-capitole"
+       "kind": "not",
+       "of": {
+        "kind": "always"
+       }
       },
       "refus": {
        "texte": "Le siège du pouvoir reste fermé aux visiteurs.",
