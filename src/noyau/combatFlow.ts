@@ -2772,7 +2772,7 @@ function crediterLAuteur(get: Get, set: SetFn, c: Combatant, auteurId: string | 
   if (!auteur || isOutOfAction(auteur, get().catalogue) || !effectivelyHostile(auteur, c)) return;
   auteur.misHorsDeCombat = [...(auteur.misHorsDeCombat ?? []), c.id];
   const deLAuteur: EntreeDuJournal[] = [];
-  emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { rng: battleRng() } });
+  emitCombatEvent('onKill', { get, set, battle: get().battle, self: auteur, sink: (entree) => deLAuteur.push(entree), triggerCtx: { victim: c, rng: battleRng() } });
   parActeur.unshift({ actorId: auteur.id, lines: deLAuteur });
 }
 

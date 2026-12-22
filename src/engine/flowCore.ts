@@ -618,6 +618,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
   regarde?: z.output<typeof testDeSceneSchema>['regarde'];
+  /** L'interlocuteur du dialogue fait le Test. ADE II 04 l.498 */
+  interlocuteur?: z.output<typeof testDeSceneSchema>['interlocuteur'];
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */

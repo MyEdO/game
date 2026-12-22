@@ -19468,12 +19468,21 @@
             }
           },
           {
-            "op": "parChance",
-            "chance": 70,
-            "ops": [
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 100
+            },
+            "entries": [
               {
-                "op": "narrative",
-                "text": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                "min": 1,
+                "max": 70,
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                  }
+                ]
               }
             ]
           }

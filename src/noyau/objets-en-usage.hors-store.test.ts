@@ -7,7 +7,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Environnement } from '../data/schemas/grammaire/valeurs';
 import { setCadence } from '../engine/cadence';
-import { applyCriticalToTarget, applySurprise, attackEnv, resolveCritSeverity } from './combatFlow';
+import { applyCriticalToTarget, applySurprise, attackEnv, constaterLesMisesHorsDeCombat, resolveCritSeverity } from './combatFlow';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -19,8 +19,8 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
-import { emitCombatEvent } from './combatEvents';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -35,9 +35,13 @@ const catalogue = catalogueAvec({
       { op: 'incomingAttackMod', mode: 'distance', amount: -20, environments: ['rural'] },
       { op: 'incomingTestMod', skills: [{ id: 'perception' }], amount: -20, environments: ['rural'] },
     ] }),
+    objet('faux', { passive: [{ op: 'incomingTestMod', skills: [{ id: 'perception' }], amount: -30, contexte: 'document' }] }),
     objet('charme', { passive: [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }] }),
     objet('coupe', {
-      effects: [{ trigger: 'onKill', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'sang-frais', durationHours: 1 }] } } }],
+      effects: [{ trigger: 'onKill', on: 'victime', flow: {
+        kind: 'si', condition: { kind: 'has', who: 'target', what: 'group', ref: { id: 'vivant' } },
+        alors: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'effetDurable', effet: 'sang-frais', durationHours: 1 }] } },
+      } }],
       consumable: { kind: 'si', condition: { kind: 'effetDurable', id: 'sang-frais' }, sinon: eau, alors: {
         kind: 'choix', invite: 'Boire le sang ?', non: eau,
         oui: { kind: 'sequence', etapes: [
@@ -60,13 +64,13 @@ const heros = (over: Partial<Combatant> = {}): Combatant =>
 const ennemi = (over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({ id: 'e', label: 'Rôdeur', kind: 'ennemi', fate: 0, pos: { x: 6, y: 0 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
 
-function combat(h: Combatant, e: Combatant, environment?: Environnement): Banc {
-  const order = ['h', 'e'];
+function combat(h: Combatant, e: Combatant, environment?: Environnement, autres: Combatant[] = []): Banc {
+  const order = ['h', 'e', ...autres.map((c) => c.id)];
   const banc = ouvrirLeBanc({ catalogue });
   banc.setState({
     mode: 'battle', party: [h], gameTime: 720, pendingLogQueue: [], pendingCascade: null, scene: { ...emptyScene('scene-test'), ...(environment ? { environment } : {}) },
     battle: {
-      combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+      combatants: [h, e, ...autres], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState,
   });
@@ -125,12 +129,15 @@ it('la première Blessure critique du jour est écartée, la suivante subie (ADE
 });
 
 describe('la coupe (ADE II 04 l.503)', () => {
-  const monter = (enCombat: boolean): Banc => {
+  const monter = (enCombat: boolean, victime: Partial<Combatant> = {}): Banc => {
     const h = equiper(heros({ corruption: 0, xp: 0 }), 'coupe');
     if (!enCombat) return ouvrirLeBanc({ catalogue, etat: { party: [h], gameTime: 720 } });
-    return combat(h, ennemi());
+    return combat(h, ennemi(victime), undefined, [ennemi({ id: 'e2', pos: { x: 9, y: 0 } })]);
   };
-  const tuer = (banc: Banc) => emitCombatEvent('onKill', { get: banc.getState, set: banc.setState, battle: banc.getState().battle, self: lu(banc), sink: () => {}, triggerCtx: { rng: battleRng() } });
+  const tuer = (banc: Banc) => {
+    Object.assign(lu(banc, 'e'), { dead: true, misHorsDeCombatPar: 'h' });
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+  };
   const boire = (banc: Banc) => ditParLeGeste(banc, () => banc.actions.utiliserLObjet('coupe')).refus;
   const etat = (banc: Banc) => { const c = lu(banc); return { xp: c.xp ?? 0, corruption: c.corruption ?? 0, aTerre: hasCondition(c, 'a-terre'), eau: !!c.activeEffects?.some((x) => x.passive?.some((o) => o.op === 'premierEvite')) }; };
 
@@ -144,11 +151,45 @@ describe('la coupe (ADE II 04 l.503)', () => {
     expect(boire(banc)).toMatchObject({ motif: 'doseDejaPrise' });
   });
 
+  it('un ennemi sans vie n’a pas de sang frais', () => {
+    const banc = monter(true, { groups: ['mort-vivant'] });
+    tuer(banc);
+    expect(boire(banc)).toBeNull();
+    draineCascade(banc.getState, 20, undefined, () => 'oui');
+    expect(etat(banc)).toEqual({ xp: 0, corruption: 0, aTerre: false, eau: true });
+  });
+
   it('hors combat, sans sang frais, la coupe ne sert que l’eau, et reste à son porteur', () => {
     const banc = monter(false);
     expect(boire(banc)).toBeNull();
     expect(etat(banc)).toEqual({ xp: 0, corruption: 0, aTerre: false, eau: true });
     expect(lu(banc).items!.map((i) => i.uid)).toEqual(['coupe']);
+  });
+});
+
+describe('le document présenté à l’interlocuteur, qui en fait le Test (ADE II 04 l.498)', () => {
+  /** Présente un document au garde, le dé du garde à `de`, et rend le drapeau posé et la cible du jet. */
+  const presenter = (objets: string[], de: number) => {
+    const meneur = heros(), second = equiper(heros({ id: 'h2', label: 'Lise', pos: { x: 2, y: 0 } }), ...objets);
+    const banc = ouvrirLeBanc({ catalogue, etat: { party: [meneur, second], gameTime: 720 } });
+    const drapeau = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag } }) as const;
+    banc.setState({
+      scene: { ...emptyScene('poste-de-garde'), entities: [{ id: 'garde', kind: 'personnage', creature: { id: 'humain' }, label: 'Garde', pos: { x: 3, y: 0 } }] },
+      dialogue: { nodeId: 'n1', session: 1, speakerId: 'garde', dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Vos papiers ?', choices: [{
+        id: 'presenter', label: 'Présenter la licence',
+        flow: { kind: 'test', test: { skill: { id: 'perception' }, difficulty: 'intermediaire', interlocuteur: true, contexte: 'document' }, reussite: drapeau('demasque'), echec: drapeau('passe') },
+      }] }] } },
+    });
+    imposerLesD100(de);
+    banc.getState().fenetreChoisir('dialogue', 'reponse', 'presenter');
+    return Object.keys(banc.getState().flags);
+  };
+  const perception = 30;
+  it.each([
+    ['un document quelconque : le garde le perce à sa Perception', [], perception, 'demasque'],
+    ['le faux, porté par le second du groupe : 30 de moins', ['faux'], perception, 'passe'],
+  ])('%s', (_, objets, de, drapeau) => {
+    expect(presenter(objets, de)).toEqual([drapeau]);
   });
 });
 

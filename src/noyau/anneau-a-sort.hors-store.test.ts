@@ -107,7 +107,7 @@ describe('l’anneau de sort', () => {
     vise(h, a, SORT);
     const pc = etat().pendingCast!;
     expect(isDispellableCast(pc, effectiveSpellOf(pc, CAT)!, CAT)).toBe(true);
-    expect(castTestOf(pc.result!, CAT)).toMatchObject({ success: true, sl: 0 });
+    expect(castTestOf(pc.result!, CAT)).toMatchObject({ success: true, sl: 0, base: 0 });
   });
 
   it('n’est pas détruit : il se recharge vingt-quatre heures (l.465)', () => {

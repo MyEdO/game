@@ -930,7 +930,7 @@ export function resolveCasting(
 ): CastResult {
   const info = castInfo(spell);
   if (info.sansTest) {
-    return { cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
+    return { cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, base: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   }
   if (!knowsCastingSkill(caster, info.skill, cat)) {
     return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };

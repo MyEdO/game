@@ -28550,19 +28550,30 @@
     "effects": [
       {
         "trigger": "onKill",
-        "on": "soi",
+        "on": "victime",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "effetDurable",
-                "effet": "sang-frais",
-                "durationHours": 1
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "vivant"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "sang-frais",
+                  "durationHours": 1
+                }
+              ]
+            }
           }
         }
       }
@@ -28767,7 +28778,7 @@
     "dose": "jour",
     "reutilisable": true,
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.503) : Encombrement posé sur le repère Tasse, Enc 0 (LDB 74 l.38). Le sang recueilli par le porteur qui tient la tasse en usage reste frais une heure. L’alcool fort est un verre de spiritueux, avec son Test de Résistance à l’alcool.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.503) : Encombrement posé sur le repère Tasse, Enc 0 (LDB 74 l.38). Un ennemi sans vie n’a pas de sang frais. Le sang recueilli par le porteur qui tient la tasse en usage reste frais une heure. L’alcool fort est un verre de spiritueux, avec son Test de Résistance à l’alcool.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
@@ -28987,6 +28998,7 @@
           "parmi": [
             "demonologie",
             "necromancie",
+            "sorcellerie",
             "dhar"
           ]
         },
@@ -29008,7 +29020,6 @@
           "condition": {
             "kind": "domaineDeLObjet",
             "parmi": [
-              "sorcellerie",
               "magie-naturelle"
             ]
           },
@@ -29032,7 +29043,7 @@
       "heures": 24
     },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.465) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Il expose à la Corruption comme le parchemin, dont il fonctionne « de la même façon » (ADE II 04 l.418, l.465).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.465) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Il fonctionne « de la même façon » que le parchemin de son livre (ADE II 04 l.465), dont il garde l’Exposition : modérée pour la Démonologie, la Nécromancie, la Sorcellerie et le Chaos, mineure pour la Magie naturelle (ADE II 04 l.418).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
