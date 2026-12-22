@@ -82,7 +82,7 @@ import {
   type TestDesigne,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
-import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
+import { cibleDe, cibleMesuree, contexteDuJet, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
@@ -311,6 +311,7 @@ import {
   type RaisonDuRefus,
   entreeDePiste,
 } from '../engine/journal';
+import { chancesDuJet, conditionsTenues } from './soldeDuJet';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -1537,7 +1538,8 @@ function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
     surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
-    sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+    whenHolds: conditionsTenues(s),
   }, cat);
   if (!groupe) return undefined;
   const proposeDecision = decisionDe(groupe.acteur);
@@ -1568,7 +1570,7 @@ function preparerLeTestDeScene(
  *  naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
 export function previsualiserLeTest(
   s: EtatDeJeu & Partial<CatalogueDeLaPartie>, participants: readonly string[], noeud: { test: FlowTest },
-): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'sources' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne | undefined } | undefined {
+): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'sources' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne } | undefined {
   const { test } = noeud;
   const cat = catalogueDu(s);
   if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
@@ -1578,8 +1580,9 @@ export function previsualiserLeTest(
   const candidat = composerLeJet(candidats.candidats, participants, (id) => groupeEnJeu(s).find((c) => c.id === id));
   if ('refus' in candidat) return undefined;
   const { base, mods, difficulty, teste } = candidat;
+  if (!teste) return undefined;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
-  return { ligne, chances: probabiliteDeReussite(cibleDe(ligne), undefined, cat), teste };
+  return { ligne, chances: chancesDuJet(s, { porteur: candidat.id, teste, ...contexteDuJet(test) }, cibleDe(ligne)), teste };
 }
 
 /** Ouvre la modale d'un Test de compétence — SOURCE UNIQUE (le nœud Flow `test` ET `Effect.test` y
@@ -1631,7 +1634,7 @@ export function openSkillTest(
       itemUid: def.itemUid, isDouble: false, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll, capriciousDR: capDR || undefined,
-      ...(contrepartie ? { contexte: contrepartie } : {}),
+      ...contexteDuJet({ contexte: contrepartie ?? spec.contexte, menace: spec.menace }),
       ...structuredClone({ onSuccess, onFailure }), // #2097
       ...(opts?.noOwnTestFailed ? { noOwnTestFailed: true } : {}),
       ...(opts?.combatAdvantage ? { combatAdvantage: opts.combatAdvantage } : {}),
@@ -1818,9 +1821,10 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
   const pont = activeSeaPrecipitation(get);
+  const whenHolds = conditionsTenues(get());
   const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
-    return decision.joue ? [{ actor, difficulty: decision.difficulty, ligne: { test: { ...decision.sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, pont, ...surLeDRDuJeteur(node.test) } }] : [];
+    return decision.joue ? [{ actor, difficulty: decision.difficulty, ligne: { test: { ...decision.sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, whenHolds, pont, ...surLeDRDuJeteur(node.test) } }] : [];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {

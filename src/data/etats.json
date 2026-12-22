@@ -1029,7 +1029,8 @@
                 },
                 "difficulty": "intermediaire",
                 "label": "Résistance à l’Empoisonné",
-                "argDifficulty": true
+                "argDifficulty": true,
+                "menace": "poison"
               },
               "reussite": {
                 "kind": "effet",
@@ -1081,7 +1082,8 @@
                   },
                   "op": ">",
                   "value": 0
-                }
+                },
+                "menace": "poison"
               },
               "reussite": {
                 "kind": "sequence",

@@ -451,7 +451,7 @@ export function auditFolioByTitle({ book, page, label }, lecteur = LECTEUR_DU_DI
  *  ou une empreinte divergente LÈVE ici aussi, plutôt que de retirer l'entrée de l'audit en silence. Elle se résout
  *  par le `lecteur` (`entreeLue`).
  *  @param {unknown} data @param {LecteurDesFolios} [lecteur]
- *  @returns {{ id: string, book: string, page: number, desc: string, label: string | undefined, note: string | undefined }[]} */
+ *  @returns {{ id: string, book: string, page: number, desc: string, folios: number[], label: string | undefined, note: string | undefined }[]} */
 export function citedEntriesOf(data, lecteur = LECTEUR_DU_DISQUE) {
   return entreesCitees(data).map((e) => entreeLue(e, lecteur))
 }
@@ -459,11 +459,12 @@ export function citedEntriesOf(data, lecteur = LECTEUR_DU_DISQUE) {
 /** Une entrée citée AVANT toute lecture du Source : `noeud` porte sa prose, `desc` inline ou `descRef` à résoudre.
  *  @typedef {{ id: string, book: string, page: number, noeud: Record<string, unknown>, label: string | undefined, note: string | undefined }} EntreeCitee */
 
-/** L'entrée citée `e` avec sa prose : la `desc` inline, sinon le texte que son `descRef` résout par `lecteur`.
+/** L'entrée citée `e` avec sa prose : la `desc` inline, sinon le texte que son `descRef` résout par `lecteur`, et les
+ *  `folios` de la section qu'il nomme (`resoudreProse`).
  *  @param {EntreeCitee} e @param {LecteurDesFolios} lecteur */
 function entreeLue({ id, book, page, noeud, label, note }, lecteur) {
-  const desc = typeof noeud.desc === 'string' ? noeud.desc : /** @type {string} */ (resoudreProse(noeud, lecteur.lire).md)
-  return { id, book, page, desc, label, note }
+  const prose = resoudreProse(noeud, lecteur.lire)
+  return { id, book, page, desc: /** @type {string} */ (prose.md), folios: prose.folios ?? [], label, note }
 }
 
 /** Le walk de `citedEntriesOf`, sans lecture du Source. @param {unknown} data @returns {EntreeCitee[]} */
@@ -627,6 +628,7 @@ export function auditSecondaries(dataDir, lecteur = LECTEUR_DU_DISQUE) {
  * sortent à part (`titleViolations`, stock propre) et ce qu'elle ne résout pas non plus sort dans
  * `unresolved` — le silence de la voie B devient un skip BRUYANT. `livre-hors-atlas` (aucune
  * extraction FR) n'entre dans aucune des deux listes : il n'y a rien à mesurer, `stats` le dit.
+ * Ce que ni la desc ni le titre ne jugent se juge par les folios de la section que nomme le `descRef` (voie D).
  * Une entrée réfutée par le titre mais porteuse d'une `source.note` AUTHORÉE sort dans `noteAuthored`,
  * jamais dans le stock : l'auteur a déjà décrit l'emplacement (« section continue p.186-188 »…), la
  * contradiction se tranche par un arbitrage humain, pas par un cliquet qui la fige.
@@ -647,7 +649,7 @@ export function entreesCiteesDuDossier(dataDir) {
  * L'audit de `auditFolios` sur les entrées `entrees` (`entreesCiteesDuDossier`), leur prose et leurs livres lus par
  * `lecteur`.
  * @param {(EntreeCitee & { file: string })[]} entrees @param {LecteurDesFolios} [lecteur]
- * @returns {{ violations: {key:string,file:string,id:string,book:string,page:number,voie:'encadrement'|'hors-livre',ranges:{lo:number,hi:number|null,file:string}[],max:number|null}[], titleViolations: {key:string,file:string,id:string,book:string,page:number,ecart:number,proche:{lo:number,hi:number|null,file:string}|null,ranges:{lo:number,hi:number|null,file:string}[]}[], noteAuthored: {key:string,file:string,page:number,note:string,proche:{lo:number,hi:number|null,file:string}|null}[], unresolved: {key:string,file:string,page:number,descVerdict:string,titreVerdict:string}[], stats: Record<string, number>, total: number, multi: {key:string,page:number,ranges:{lo:number,hi:number|null,file:string}[]}[] }}
+ * @returns {{ violations: {key:string,file:string,id:string,book:string,page:number,voie:'encadrement'|'hors-livre'|'adresse',ranges:{lo:number,hi:number|null,file:string}[],max:number|null}[], titleViolations: {key:string,file:string,id:string,book:string,page:number,ecart:number,proche:{lo:number,hi:number|null,file:string}|null,ranges:{lo:number,hi:number|null,file:string}[]}[], noteAuthored: {key:string,file:string,page:number,note:string,proche:{lo:number,hi:number|null,file:string}|null}[], unresolved: {key:string,file:string,page:number,descVerdict:string,titreVerdict:string}[], stats: Record<string, number>, total: number, multi: {key:string,page:number,ranges:{lo:number,hi:number|null,file:string}[]}[] }}
  */
 export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
   /** @type {Record<string, number>} */
@@ -695,6 +697,14 @@ export function auditDesEntrees(entrees, lecteur = LECTEUR_DU_DISQUE) {
           proche: t.proche ?? null,
           ranges: t.ranges ?? [],
         })
+      } else if (t.verdict !== 'titre-ok' && e.folios.length > 0) {
+        // VOIE D : l'adresse (`descRef`) nomme la section, dont les folios jugent la page déclarée.
+        const ok = e.folios.includes(e.page)
+        stats[ok ? 'adresse:ok' : 'adresse:ment'] = (stats[ok ? 'adresse:ok' : 'adresse:ment'] ?? 0) + 1
+        if (!ok) {
+          const ranges = e.folios.map((n) => ({ lo: n, hi: n, file: `${e.book} ch.${citee.noeud.descRef.ch}` }))
+          violations.push({ key, file: f, id: e.id, book: e.book, page: e.page, voie: 'adresse', ranges, max: null })
+        }
       } else if (t.verdict !== 'titre-ok') {
         unresolved.push({ key, file: f, page: e.page, descVerdict: r.verdict, titreVerdict: t.verdict })
       }

@@ -5000,6 +5000,7 @@ export const fr = {
   'slot.maxNone': 'Aucun',
   'slot.maxBonusOf': 'Bonus de {char}',
   'slot.maxSortsDuDomaine': 'Sorts du Domaine choisi',
+  'slot.maxParSpecialisation': '{n} par spécialisation',
 
   // ── GATES D'ACTION : raisons d'indisponibilité du registre (`noyau/actionRegistry.ts`, `agate.*`).
   // Ces `reason` sont du texte JOUEUR : la console les grave sous la case fermée et `GatedAction` les

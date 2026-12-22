@@ -119,6 +119,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { humanizeRefus, refusDit } from './codex/refus';
 import { humanizeSansObjet } from './codex/humanize';
 import type { PlayerText } from '../i18n/playerText';
+import { conditionsTenues } from './soldeDuJet';
 
 /** L'état que lisent les verdicts d'interlude. */
 export type EtatDInterlude = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'entreprises' | 'worldMap'> & Partial<CatalogueDeLaPartie>;
@@ -1467,7 +1468,7 @@ function voiesDuTest(
       const talent = entreeDe('talents', cibles.talentId, cat);
       if (!talent) return undefined;
       const tMax = talent.max;
-      const char: CharKey = tMax && typeof tMax === 'object' ? tMax.bonusOf : 'intelligence';
+      const char: CharKey = tMax && typeof tMax === 'object' && 'bonusOf' in tMax ? tMax.bonusOf : 'intelligence';
       const tentatives = fails[talent.id] ?? 0;
       return {
         voies: [{ test: { characteristic: char } }],
@@ -1522,7 +1523,7 @@ export function preJetDActivite(
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
   const valeurPosee = (derivees?.voies ?? []).some((v) => v.valeur != null);
   const ligne = rollLine({
-    actor: h, test: spec.test, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods,
+    actor: h, test: spec.test, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods, whenHolds: conditionsTenues(s),
     ...(valeurPosee ? { valeurEtrangere: true } : {}),
   }, cat);
   return { ...spec, ligne };

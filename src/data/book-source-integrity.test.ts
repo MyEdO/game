@@ -110,14 +110,11 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
 });
 
 /**
- * Plafond des entrées IRRÉSOLUES — ni desc verbatim, ni titre de section : ce que la garde ne PEUT
- * pas juger. 472 au relevé du 2026-12-21, `normMap` lisant le `<br>` d'une cellule de table
- * comme une espace et enjambant l'ancre de page vide d'une prose à cheval sur deux folios, et la voie desc
- * situant une tête de chapitre par `preMarkerRange`, dont `mutations.json` 70, `trappings.json` 49,
- * `careers.json` 47, `creatures.json` 41, `gods.json` 39
- * (la liste complète est rendue par le dernier `it` de ce bloc). C'est la
- * POPULATION auditée qui le fixe : l'audit ne voit qu'une entrée à `desc`, et chaque famille qui y
- * entre apporte ses irrésolues. Il ne descend qu'en recollant des descs au verbatim (règle 5) ou en
+ * Plafond des entrées IRRÉSOLUES — ni desc verbatim, ni titre de section, ni section adressée : ce que la garde ne
+ * PEUT pas juger. 384 au relevé du 2026-12-22, dont `mutations.json` 70, `trappings.json` 49, `careers.json` 43,
+ * `gods.json` 37, `sea-events.json` 34 (la liste complète est rendue par le dernier `it` de ce bloc). C'est la
+ * POPULATION auditée qui le fixe : l'audit ne voit qu'une entrée à `desc`, et chaque famille qui y entre apporte ses
+ * irrésolues. Il ne descend qu'en recollant des descs au verbatim (règle 5), en les adressant (`descRef`, #7376) ou en
  * nommant les entrées comme leur livre les intitule. Plafonné pour la même raison que les stocks :
  * sans plafond, « la garde couvre de plus en plus » n'est qu'un commentaire.
  * Classes identifiées :
@@ -127,7 +124,7 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
  *    contenants`, `69 - Outils professionnels et Ateliers` et `72 - Herbes et potions` (verdict
  *    `sans-marqueur`).
  */
-const UNRESOLVED_MAX = 472;
+const UNRESOLVED_MAX = 384;
 
 describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce qui reste (#1200)', () => {
   it('aucune entrée ne déclare un folio réfuté par le titre de sa section (#1225)', () => {
@@ -241,6 +238,33 @@ const AVANT_LA_PAGE = 'Un premier paragraphe forgé qui finit sa page, sous le f
 const APRES_LA_PAGE = '**UNE TABLE FORGÉE** qui ouvre la page suivante.';
 const LIVRE_A_CHEVAL = livreForge('zoo-imperial', {
   '12 - A cheval.md': `# A cheval\n\n<span id="page-40-0" data-folio="41"></span>\n\n${AVANT_LA_PAGE}\n\n<span id="page-41-0" data-folio="42"></span>${APRES_LA_PAGE}\n\n<span id="page-42-0" data-folio="43"></span>\n\nLa page 43.\n`,
+});
+
+/** SECTION ADRESSÉE : une prose trop courte, sous un titre qui n'est pas le label de l'entrée, se juge par les folios de
+ *  la section que nomme son `descRef`. Fixture FORGÉE. */
+const LIVRE_COURT = livreForge('zoo-imperial', {
+  '13 - Court.md': '# Court\n\n<span data-folio="60"></span>\n\n#### Forged\n\nUne ligne.\n\n<span data-folio="61"></span>\n\n#### Next\n\nUne autre.\n',
+});
+const ADRESSE_COURTE = {
+  book: 'zoo-imperial', ch: '13',
+  parts: [fragmentBlocs(LIVRE_COURT.lire('zoo-imperial', '13')!, { sec: 'forged', secOcc: 1, b0: 0, b1: 0 })],
+};
+
+describe('preuve de folio par la section que nomme le `descRef` (#7376)', () => {
+  const auditer = (page: number, noeud: Record<string, unknown>) =>
+    auditDesEntrees([{ file: 'forge.json', id: 'sonde', book: 'zoo-imperial', page, noeud, label: 'Sonde', note: undefined }], LIVRE_COURT);
+
+  it('le folio de la section adressée prouve la page, ou la réfute', () => {
+    const juste = auditer(60, { descRef: ADRESSE_COURTE });
+    expect([juste.violations, juste.unresolved]).toEqual([[], []]);
+    const fausse = auditer(61, { descRef: ADRESSE_COURTE });
+    expect(fausse.violations.map((v) => [v.key, v.voie, v.ranges.map((r) => r.lo)])).toEqual([['forge.json:sonde', 'adresse', [60]]]);
+    expect(fausse.unresolved).toEqual([]);
+  });
+
+  it('la même prose recopiée reste irrésolue', () => {
+    expect(auditer(60, { desc: 'Une ligne.' }).unresolved.map((u) => u.key)).toEqual(['forge.json:sonde']);
+  });
 });
 
 describe('preuve de folio d’une prose à cheval sur deux folios', () => {

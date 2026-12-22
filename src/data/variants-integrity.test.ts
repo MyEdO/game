@@ -127,7 +127,7 @@ describe('règle 5 PAR VARIANTE — `variants[i].desc` verbatim dans `variants[i
     const entries = citedEntriesOf(data, forge.lecteur);
     // `citedEntriesOf` (`folioIntegrity.mjs`) chemine par PATH JSON, pas par id du porteur remonté :
     // même comportement que sur les 16 entrées anonymes réelles du dépôt (note l.252-253).
-    expect(entries).toEqual([{ id: 'variants[0]', book: LIVRE, page: FOLIO, desc: VERBATIM }]);
+    expect(entries).toEqual([{ id: 'variants[0]', book: LIVRE, page: FOLIO, desc: VERBATIM, folios: [] }]);
     expect(auditFolio(entries[0], forge.lecteur).verdict).toBe('folio-ok');
   });
 

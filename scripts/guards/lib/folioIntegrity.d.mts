@@ -31,7 +31,7 @@ export interface FolioViolation {
   id: string;
   book: string;
   page: number;
-  voie: 'encadrement' | 'hors-livre';
+  voie: 'encadrement' | 'hors-livre' | 'adresse';
   ranges: FolioRange[];
   max: number | null;
 }
@@ -114,7 +114,7 @@ export function auditFolioByTitle(entry: { book: string; page: number; label: st
 export function citedEntriesOf(
   data: unknown,
   lecteur?: LecteurDesFolios,
-): { id: string; book: string; page: number; desc: string; label: string | undefined; note: string | undefined }[];
+): { id: string; book: string; page: number; desc: string; folios: number[]; label: string | undefined; note: string | undefined }[];
 export interface AuditDesFolios {
   violations: FolioViolation[];
   titleViolations: TitleViolation[];

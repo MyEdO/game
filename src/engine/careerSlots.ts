@@ -330,10 +330,11 @@ export function designateSlot(
 }
 
 /** Affichage FR du Maxi d'un talent (Compendium), DÉRIVÉ de la donnée structurée, jamais stocké en chaîne. */
-export function talentMaxLabel(max: number | { bonusOf: CharKey } | 'sortsDuDomaine' | null): string {
+export function talentMaxLabel(max: EntreeDuDataset<'talents'>['max']): string {
   if (max == null) return t('slot.maxNone');
   if (typeof max === 'number') return String(max);
-  return max === 'sortsDuDomaine' ? t('slot.maxSortsDuDomaine') : t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] });
+  if (max === 'sortsDuDomaine') return t('slot.maxSortsDuDomaine');
+  return 'parSpecialisation' in max ? t('slot.maxParSpecialisation', { n: max.parSpecialisation }) : t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] });
 }
 
 /** `VDM 02 l.190-192` (texte identique `LDB 46 l.177`). Voir `arcaneDomainCap`/`arcaneDomainGate`. */
