@@ -467,16 +467,18 @@ export function pageDeLaCarte(etat: Jeu, depuis?: number): { combattants: Combat
   return { combattants: elements, suite };
 }
 
-/** Un trajet, puis ses modes avec le devis et le geste ou le refus de départ. */
+/** Un choix d'un trajet : sa ligne, puis son geste, ou son refus. */
+function lignesDuChoix(libelle: string, { geste, refus, donne }: Pick<TrajetEnVue['modes'][number], 'geste' | 'refus' | 'donne'>): string[] {
+  const ligne = `  ${libelle}${donne ? ' · ordre donné, ce geste le retire' : ''}`;
+  return refus === null ? [ligne, `  ${appelEcrit('jouer', { gestes: [geste] })}`] : [`${ligne} · refus : ${humanizeRefus(refus)}`];
+}
+
+/** Un trajet, puis ses modes avec le devis, et son guet, chacun avec son geste ou son refus. */
 function lignesDuTrajet(trajet: TrajetEnVue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
-    ...trajet.modes.flatMap((mode) => {
-      const ligne = `  ${mode.mode.id} · ${libelleDuMode(mode)}${mode.donne ? ' · ordre donné, ce geste le retire' : ''}`;
-      return mode.refus === null
-        ? [ligne, `  ${appelEcrit('jouer', { gestes: [mode.geste] })}`]
-        : [`${ligne} · refus : ${humanizeRefus(mode.refus)}`];
-    }),
+    ...trajet.modes.flatMap((mode) => lignesDuChoix(`${mode.mode.id} · ${libelleDuMode(mode)}`, mode)),
+    ...(trajet.guet ? lignesDuChoix(`guet · ${t('ecran.carte.guet')}`, trajet.guet) : []),
   ];
 }
 

@@ -682,10 +682,11 @@ export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
   [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.jours !== null && m.vivres !== null ? [t('wm.vivres', { dispo: m.vivres, requis: m.jours })] : []), ...(m.prix ? [formatMoney(m.prix)] : [])].join(' · ');
 
 /** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes (`libelleDuMode`), pressé
- *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`). */
+ *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`), puis le guet de sa route. */
 const departDuTrajet = (tr: TrajetEnVue, cat: Catalogue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
-  valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, libelleDuMode(m), m.geste, humanizeRefus(m.refus, cat), m.donne)),
+  valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, libelleDuMode(m), m.geste, humanizeRefus(m.refus, cat), m.donne))
+    .concat(tr.guet ? [boutonDeGeste('guet', t('ecran.carte.guet'), tr.guet.geste, humanizeRefus(tr.guet.refus, cat), tr.guet.donne)] : []),
 });
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :

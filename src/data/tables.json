@@ -18321,6 +18321,47 @@
     ]
   },
   {
+    "id": "detroussement-de-grand-chemin",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Détrousser des voyageurs",
+    "maison": "Le délit de qui détrousse des voyageurs, selon la valeur prise, en sous : celle du vol, une couronne au plus ou davantage, commis au grand jour ; aucun Guet n’y passe (MyEdO/game#7467).",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.59-61"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "vol-d-une-couronne",
+        "min": 1,
+        "max": 240,
+        "label": "Vol d’une couronne au plus",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "grave",
+            "flagrant": true
+          }
+        ]
+      },
+      {
+        "id": "vol-de-plus-d-une-couronne",
+        "min": 241,
+        "max": null,
+        "label": "Vol de plus d’une couronne",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "odieux",
+            "flagrant": true
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "presence-du-guet",
     "type": "tables",
     "kind": "tiree",
@@ -18831,7 +18872,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Un mandat du tribunal",
-    "maison": "Les conditions de la récompense, tirées au D10 du livre ; les deux dernières rangées, un chef de hors-la-loi et un roi des bandits, demandent une bande, et le tirage se fait au D8. Le délit d’un recherché à interroger, ou pris pour l’exemple, que le livre ne classe pas, est Modéré, celui que sa prime de cinq couronnes paie ailleurs (MyEdO/game#7467).",
+    "maison": "Les conditions de la récompense, tirées au D10 du livre. Le délit d’un recherché à interroger, ou pris pour l’exemple, que le livre ne classe pas, est Modéré, celui que sa prime de cinq couronnes paie ailleurs ; celui d’un chef de bande et d’un roi des bandits est Odieux. Leur bande se bat à leurs côtés : deux hors-la-loi pour le chef (DSLF 099 l.43), un chef de bande et quatre hors-la-loi pour le roi (DSLF 100 l.5), au premier combat qu’on leur livre (MyEdO/game#7467).",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 109,
@@ -18839,7 +18880,7 @@
     },
     "die": {
       "n": 1,
-      "sides": 8
+      "sides": 10
     },
     "entries": [
       {
@@ -18995,6 +19036,118 @@
             "mort": {
               "brass": 3600
             }
+          }
+        ]
+      },
+      {
+        "id": "mandat-chef-de-bande",
+        "min": 9,
+        "max": 9,
+        "label": "Chef de bande notoire",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "odieux"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 9600
+            },
+            "mort": {
+              "brass": 9600
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "bande-du-recherche",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "hors-la-loi-dslf"
+                        },
+                        "count": 2,
+                        "allyOfCaster": true
+                      },
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "bande-du-recherche"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mandat-roi-des-bandits",
+        "min": 10,
+        "max": 10,
+        "label": "Roi des bandits",
+        "ops": [
+          {
+            "op": "delit",
+            "gravite": "odieux"
+          },
+          {
+            "op": "mandat",
+            "vivant": {
+              "brass": 19200
+            },
+            "mort": {
+              "brass": 19200
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effet": "bande-du-recherche",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "chef-de-hors-la-loi-dslf"
+                        },
+                        "count": 1,
+                        "allyOfCaster": true
+                      },
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "hors-la-loi-dslf"
+                        },
+                        "count": 4,
+                        "allyOfCaster": true
+                      },
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "bande-du-recherche"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       }

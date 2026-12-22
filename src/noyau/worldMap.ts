@@ -45,7 +45,7 @@ import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
 import { compagnieParId, employeurDuGroupe } from './compagnies';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeRoute } from './designations';
 import type { IdDeLieu, IdDEtablissement, IdDeRegion } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
@@ -376,6 +376,12 @@ export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
 
 /** Le lieu `id` de la carte `map` désigné au journal, nommé par `nomDuLieu`. */
 export const designeLeLieu = (map: WorldMap | null | undefined, id: IdDeLieu): Designe => ({ id, nom: nomDuLieu(map, id) });
+
+/** La route `id` de la carte de `s` désignée au journal : ses deux lieux. */
+export function designeLaRoute(s: { readonly worldMap: WorldMap | null }, id: IdDeRoute): readonly [Designe, Designe] {
+  const route = garanti(s.worldMap?.routes.find((x) => x.id === id), id, 'route désignée');
+  return [designeLeLieu(s.worldMap, route.a.id), designeLeLieu(s.worldMap, route.b.id)];
+}
 
 /** Le nom de la route `route` de la carte `map` : « Départ – Arrivée », chaque bout nommé par `nomDuLieu`. */
 export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRouteTrace, 'a' | 'b'>) {

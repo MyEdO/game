@@ -1,7 +1,8 @@
 /** Une vie de bandit dans Chroniques (MyEdO/game#7467) : un hors-la-loi rejoint la bande du Swollen Corpse après son
  *  initiation, forme la sienne à Sanglac, y aménage un repaire, en fait un fief et monte de Chef de bande à Roi des
  *  bandits ; délaissé, son fief dépérit. Ses coups sur les routes ont leurs complications, jusqu'au chasseur de primes.
- *  DSLF 098 l.5-7 ; DSLF 099 l.23-51 ; DSLF 100 l.5-9 */
+ *  Les brigands de l'IA guettent les routes où passe une proie.
+ *  DSLF 098 l.5-7 ; DSLF 099 l.3-51 ; DSLF 100 l.5-9 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
@@ -19,6 +20,7 @@ import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
 import { testScene } from '../../../src/scenes/test-fixture';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { chroniques, contenu } from '../contenu';
+import { jouerLeTour, ouvrir as ouvrirLaPartie } from '../partie';
 
 const AUBERGE = lieuDeTest('swollen-corpse');
 const RUINE = lieuDeTest('sanglac-castle');
@@ -144,4 +146,19 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     expect(combatants.filter((c) => c.creatureId === 'chasseur-de-primes-dslf').map((c) => c.kind)).toEqual(['ennemi']);
     expect(combatants.find((c) => c.id === lui(banc).id)!.activeEffects?.some((e) => e.effectId === 'chasseur-aux-trousses') ?? false).toBe(false);
   }, 60_000);
+});
+
+describe('les brigands de Chroniques (MyEdO/game#7467)', () => {
+  it('guettent une route et y tendent une embuscade à qui passe', () => {
+    const o = ouvrirLaPartie(1);
+    try {
+      const embuscades = () => o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' ? [fait] : []));
+      for (let jour = 0; jour < 12 && !embuscades().length; jour++) jouerLeTour(o);
+      const [embuscade] = embuscades();
+      expect(embuscade).toBeDefined();
+      expect(o.partie.etat().faitsDuTour.some(({ fait }) => fait.genre === 'ordre' && fait.numero === embuscade.numero && fait.compagnie.id === embuscade.bande.id && fait.but === 'detrousser')).toBe(true);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 240_000);
 });

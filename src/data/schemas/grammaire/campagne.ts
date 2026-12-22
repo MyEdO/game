@@ -79,7 +79,7 @@ export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.stric
  *  qui, sans elle, la dérive de la Condition de l'objectif (`conduiteDuQuand`). MyEdO/game#7020 ; MyEdO/game#7113 */
 export const conduiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   but: enumNomme({
-    conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir', sevir: 'sévir',
+    conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir', sevir: 'sévir', detrousser: 'détrousser',
   } satisfies Record<Exclude<ButDeCampagne, 'replier'>, string>),
   lieu: ref(LIEUX_DU_PROJET).optional(),
 }), { but: { label: 'but' }, lieu: { label: 'lieu visé', texte: { regime: 'technique' } } }), {

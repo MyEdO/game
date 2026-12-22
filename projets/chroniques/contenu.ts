@@ -106,6 +106,8 @@ const GARDIEN = { defendre: 1, chasser: 0.8 } as const;
 const TRAQUEUR = { chasser: 1, defendre: 0.6 } as const;
 const PILLARD = { chasser: 1, sevir: 1, conquerir: 0.6 } as const;
 const CULTE = { conquerir: 1 } as const;
+/** Le but des brigands : les voyageurs qui passent, d'abord. DSLF 099 l.7 ; valeur d'adaptation MyEdO/game#7467 */
+const BRIGAND = { ...PILLARD, detrousser: 1.5 } as const;
 /** Le but des chasseurs de primes : les avis des tableaux d'annonces. DSLF 104 l.43-65 ; valeur d'adaptation MyEdO/game#7467 */
 const LIMIER = { servir: 1 } as const;
 
@@ -120,7 +122,7 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   repurgateurs: profil(TRAQUEUR, [...recrues(2, 'repurgateur'), ...recrues(2, 'soldat')]),
   harde: profil(PILLARD, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')]),
   mutants: profil(PILLARD, creatures(4, 'mutant')),
-  brigands: profil(PILLARD, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')]),
+  brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')]),
   pirates: profil(PILLARD, [...creatures(3, 'pirate-fluvial'), ...recrues(1, 'contrebandier')]),
   gobelins: profil(PILLARD, creatures(6, 'gobelin-des-forets')),
   'cellule-de-culte': profil(CULTE, [...recrues(1, 'magus-du-culte-de-tzeentch'), ...recrues(1, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),

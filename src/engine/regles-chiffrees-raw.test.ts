@@ -257,6 +257,17 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     poursuivre: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'DSLF 104 l.17 ; LDB 12 l.166 (maison)' },
     fuir: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'DSLF 104 l.17 ; LDB 12 l.166 (maison)' },
   },
+  'embuscade-de-hors-la-loi': {
+    reperer: { skill: 'perception', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
+    guetter: { skill: 'discretion', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
+    barrer: { skill: 'piegeage', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
+    'eviter-en-selle': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
+    'eviter-en-voiture': { skill: 'conduite-d-attelage', difficulty: 'intermediaire', ref: 'DSLF 099 l.9' },
+  },
+  detroussement: {
+    menacer: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 099 l.19 ; LDB 12 l.166 (maison)' },
+    'tenir-bon': { skill: 'calme', difficulty: 'intermediaire', ref: 'DSLF 099 l.19 ; LDB 12 l.166 (maison)' },
+  },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
 };
 

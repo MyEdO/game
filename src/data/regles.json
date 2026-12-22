@@ -8094,7 +8094,85 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.7"
-    }
+    },
+    "maison": "Au tour de campagne, la compagnie qui guette une route y attend au milieu, une route de terre hors d’une ville ; elle laisse passer qui la surpasse en nombre, et ne tend qu’une embuscade par tour. Le barrage n’attend que des voyageurs montés ou en voiture, et il y faut un bandit qui sache poser un piège : sans lui, qui a repéré l’embuscade passe, les autres sont arrêtés. (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "reperer",
+        "label": "Repérer l’embuscade",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "guetter",
+        "label": "Guetter sans être vu",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "discretion"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "barrer",
+        "label": "Barrer la route",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "piegeage"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-selle",
+        "label": "Éviter le barrage en selle",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-voiture",
+        "label": "Éviter le barrage en voiture",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "detroussement",
@@ -8118,7 +8196,42 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.13"
-    }
+    },
+    "maison": "Au tour de campagne, la bourse prise est la mieux garnie des voyageurs, et non un tirage à la table des bourses ; un objet à prix de plus par DR net après le premier, le plus cher d’abord, ceux qu’ils ont sur le dos en dernier. Qui refuse se bat ; battu, il perd sa bourse seule. La compagnie d’un joueur cède sa bourse de son plein gré, ou se bat : menacée avec succès, elle a Peur au début du combat, et n’est pas détroussée une fois battue (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "menacer",
+        "label": "La bourse ou la vie",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-bon",
+        "label": "Garder sa bourse",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "complications-des-revenus-du-hors-la-loi",
