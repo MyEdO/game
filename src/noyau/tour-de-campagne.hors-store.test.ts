@@ -2876,7 +2876,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
   })),
 });
 /** L'Ambition de groupe `id`, à long terme, à ses étapes `etapes`. */
-const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, desc: `Ambition ${id}.`, groupe: 'ambitionLongue', etapes });
+const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, groupe: 'ambitionLongue', etapes });
 /** Une étape `id` qui ne se solde pas, à la conduite `conduite`. */
 const etape = (id: string, conduite?: Ambition['etapes'][number]['conduite']): Ambition['etapes'][number] =>
   ({ id, desc: `Étape ${id}.`, quand: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
@@ -2901,7 +2901,7 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
 
   it('l’ouverture refuse une Ambition de départ inconnue, personnelle, ou donnée sous un profil sans ordres', () => {
     const { ordres: _ordres, ...sansOrdres } = CONQUERANTS;
-    const personnelle: Ambition = { id: 'perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
+    const personnelle: Ambition = { id: 'perso', titre: 'Ambition perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
     const groupe = deGroupe('groupe', [etape('groupe-1', { but: 'explorer' })]);
     const refus = (ambition: string, cle: Parameters<typeof t>[0], profil = 'conquerants') => t(cle, { lieu: 'Lieu 4', compagnie: 'Ligue 1', ambition, profil });
     for (const [carteDuCas, attendu, jeuOuvert] of [

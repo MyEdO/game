@@ -1320,6 +1320,8 @@ const CLE_DU_MOTIF = {
   pasAvecLeGroupe: 'pos.pasAvecLeGroupe',
   heroOfAnotherSeat: 'pf.heroOfAnotherSeat',
   champFerme: 'pf.historique.champFerme',
+  ambitionEntamee: 'pf.ambition.entamee',
+  ambitionNonOfferte: 'pf.ambition.nonOfferte',
   personnage: 'pf.destinee.personnage',
   attente: 'pf.destinee.attente',
   proposee: 'pf.destinee.proposee',

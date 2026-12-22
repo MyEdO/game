@@ -8726,6 +8726,31 @@
       "page": 41,
       "note": "CRB 017 l.23, l.25"
     },
-    "maison": "Le livre confie au MJ le jugement du progrès réel (CRB 017 l.23) ; sans MJ, le jeu le constate sur une Ambition découpée en étapes : une étape soldée dans la séance vaut progrès réel, la dernière étape soldée vaut accomplissement, et la séance qui solde la dernière paie les deux récompenses « additional », 50 + 250 PX (décision D7 de MyEdO/game#7019, 2026-12-16)."
+    "maison": "Le livre confie au MJ le jugement du progrès réel (CRB 017 l.23) ; sans MJ, le jeu le constate sur une Ambition découpée en étapes : une étape soldée dans la séance vaut progrès réel, la dernière étape soldée vaut accomplissement, payé aussitôt, et le progrès se paie à la fin de la séance, récompenses « additional » qui se cumulent, 250 + 50 PX (décision D7 de MyEdO/game#7019, 2026-12-16 ; MyEdO/game#7315, 2026-12-20)."
+  },
+  {
+    "id": "moment-de-seance",
+    "type": "regles",
+    "label": "Fin d’une séance de jeu",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "076",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fate-and-fortune",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "74ecc2acf448a9ed"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 266,
+      "note": "CRB 076 l.73 ; CRB 017 l.13, l.23"
+    },
+    "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
   }
 ]

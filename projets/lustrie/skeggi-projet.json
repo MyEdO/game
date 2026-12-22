@@ -4,17 +4,171 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; l’annonce de l’Ambition Find a map au tableau de la tour d’Eriksson, MyEdO/game#7021 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; la rumeur de Huatl au Cast Away, la carte de Huatl chez le cartographe du quartier des Étrangers, son prix, son vol et son brouillon, MyEdO/game#7312 ; les trois Ambitions personnelles et leurs seuils, MyEdO/game#7315 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024",
  "narratif": {
-  "affaires": [],
-  "indices": [],
+  "affaires": [
+   {
+    "id": "cite-de-huatl",
+    "titre": "La cité perdue de Huatl"
+   }
+  ],
+  "indices": [
+   {
+    "id": "rumeur-de-huatl",
+    "affaireId": "cite-de-huatl",
+    "kind": "rumeur",
+    "titre": "Une carte à vendre",
+    "ambitionId": "trouver-une-carte",
+    "stades": [
+     {
+      "id": "au-cast-away",
+      "prose": "Willsen baisse la voix : les hommes-lézards relèvent une cité que l’on disait morte, Huatl, et la jungle tremble sous les pierres qu’ils y traînent. Un cartographe du quartier des Étrangers en relève le chemin auprès de ceux qui reviennent vivants de Pahuax. Il n’en fera qu’une carte, et vous n’êtes pas seuls à la vouloir."
+     }
+    ]
+   }
+  ],
   "presetsPnj": [],
-  "objets": [],
-  "etats": [],
+  "objets": [
+   {
+    "id": "carte-de-huatl",
+    "type": "trappings",
+    "label": "Carte de Huatl",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Le chemin de la cité perdue de Huatl, relevé d’après le récit d’un déserteur.",
+    "price": {
+     "gold": 18,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "valeur d’adaptation MyEdO/game#7312",
+    "source": {
+     "book": "lustria",
+     "page": 189
+    }
+   }
+  ],
+  "etats": [
+   {
+    "id": "carte-du-cartographe",
+    "label": "La carte de Huatl chez le cartographe",
+    "maison": "valeur d’adaptation MyEdO/game#7312",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "gardee",
+       "label": "Gardée à vue"
+      },
+      {
+       "id": "partie",
+       "label": "Partie"
+      }
+     ]
+    }
+   }
+  ],
   "ambitions": [
    {
+    "id": "faire-fortune",
+    "titre": "Faire fortune en Lustrie",
+    "desc": "Repartir plus riche que l’on n’est venu.",
+    "etapes": [
+     {
+      "id": "bourse-ronde",
+      "desc": "Posséder 30 couronnes d’or.",
+      "quand": {
+       "kind": "money",
+       "atLeast": {
+        "brass": 7200
+       }
+      }
+     },
+     {
+      "id": "fortune-faite",
+      "desc": "Posséder 60 couronnes d’or.",
+      "quand": {
+       "kind": "money",
+       "atLeast": {
+        "brass": 14400
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "tresor-de-pahuax",
+    "titre": "Rapporter un trésor de Pahuax",
+    "desc": "La cité-temple dort de l’autre côté du lac.",
+    "etapes": [
+     {
+      "id": "site-atteint",
+      "desc": "Atteindre Pahuax.",
+      "quand": {
+       "kind": "position",
+       "lieu": {
+        "lieu": {
+         "id": "pahuax"
+        }
+       }
+      }
+     },
+     {
+      "id": "tresor-en-main",
+      "desc": "Détenir un objet pris à la cité-temple.",
+      "quand": {
+       "kind": "grief",
+       "lese": {
+        "id": "reseau-skink-d-hexoatl"
+       },
+       "detenu": true
+      }
+     }
+    ]
+   },
+   {
+    "id": "se-faire-un-nom",
+    "titre": "Se faire un nom à Skeggi",
+    "desc": "Que l’on vous salue le premier dans la rue.",
+    "etapes": [
+     {
+      "id": "rang-argent",
+      "desc": "Atteindre le Statut Argent 1.",
+      "quand": {
+       "kind": "status",
+       "atLeast": {
+        "tier": "argent",
+        "standing": 1
+       }
+      }
+     },
+     {
+      "id": "rang-argent-3",
+      "desc": "Atteindre le Statut Argent 3.",
+      "quand": {
+       "kind": "status",
+       "atLeast": {
+        "tier": "argent",
+        "standing": 3
+       }
+      }
+     }
+    ]
+   },
+   {
     "id": "trouver-une-carte",
-    "desc": "Trouver une carte de la cité perdue de Huatl.",
+    "titre": "Trouver une carte de la cité perdue de Huatl",
+    "desc": "Rumeur entendue au Cast Away.",
     "adapteDe": {
      "book": "lustria",
      "page": 189
@@ -27,11 +181,8 @@
       "quand": {
        "kind": "hasItem",
        "objet": {
-        "id": "carte"
+        "id": "carte-de-huatl"
        }
-      },
-      "conduite": {
-       "but": "explorer"
       }
      }
     ]
@@ -3734,7 +3885,20 @@
       "kind": {
        "id": "auberge"
       },
-      "label": "Le Cast Away"
+      "label": "Le Cast Away",
+      "offres": [
+       {
+        "id": "rumeur-de-huatl",
+        "label": "Écouter Willsen parler de Huatl",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "revealClue",
+          "indiceId": "rumeur-de-huatl"
+         }
+        }
+       }
+      ]
      }
     ],
     "compagnies": [
@@ -3839,6 +4003,182 @@
      "id": "skeggi-quartier-des-etrangers"
     },
     "motif": "lieu/village",
+    "services": [
+     {
+      "id": "cartographe",
+      "kind": {
+       "id": "demeure"
+      },
+      "label": "Le cartographe",
+      "offres": [
+       {
+        "id": "acheter-la-carte",
+        "label": "Acheter la carte de Huatl",
+        "negoce": "achat",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "carte-de-huatl"
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "poserEtat",
+            "etat": "carte-du-cartographe",
+            "valeur": "partie"
+           }
+          }
+         ]
+        },
+        "prix": {
+         "montant": {
+          "brass": 4320
+         },
+         "payeur": "groupe"
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "grief",
+           "lese": {
+            "id": "reseau-skink-d-hexoatl"
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "carte-du-cartographe",
+            "value": "partie"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Le cartographe attend qu’on lui rapporte le chemin de Pahuax pour finir sa carte, ou il l’a déjà vendue."
+        }
+       },
+       {
+        "id": "derober-la-carte",
+        "label": "Dérober la carte de Huatl",
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "escamotage"
+          },
+          "difficulty": "difficile",
+          "label": "Dérober la carte de Huatl",
+          "stake": {
+           "authored": "Glisser la carte sous sa veste ; raté, le cartographe la garde à vue et ne la cède plus que contre son prix."
+          }
+         },
+         "reussite": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "carte-de-huatl"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "poserEtat",
+             "etat": "carte-du-cartographe",
+             "valeur": "partie"
+            }
+           }
+          ]
+         },
+         "echec": {
+          "kind": "effet",
+          "effet": {
+           "type": "poserEtat",
+           "etat": "carte-du-cartographe",
+           "valeur": "gardee"
+          }
+         }
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "grief",
+           "lese": {
+            "id": "reseau-skink-d-hexoatl"
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "etat",
+            "etat": "carte-du-cartographe"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "La carte n’est pas finie, elle est partie, ou le cartographe la garde à vue."
+        }
+       },
+       {
+        "id": "racheter-le-brouillon",
+        "label": "Acheter le brouillon de la carte de Huatl",
+        "negoce": "achat",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "giveTrapping",
+          "objet": {
+           "id": "carte-de-huatl"
+          }
+         }
+        },
+        "prix": {
+         "montant": {
+          "brass": 8640
+         },
+         "payeur": "groupe"
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "etat",
+           "etat": "carte-du-cartographe",
+           "value": "partie"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "hasItem",
+            "objet": {
+             "id": "carte-de-huatl"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Tant qu’il a la carte, ou que vous la portez, le cartographe garde son brouillon."
+        }
+       }
+      ]
+     }
+    ],
     "tenant": {
      "faction": {
       "id": "veslvakt"
