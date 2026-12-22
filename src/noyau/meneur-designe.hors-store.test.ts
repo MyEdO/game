@@ -174,7 +174,7 @@ describe('le siège du monde désigne le meneur — intention routée', () => {
 
   it('l’écran porte le refus quand ce siège ne tient pas la décision : la désignation et la marche (#5298)', () => {
     poser([hero(A), hero(B)], { ...HOTE, gmSeat: 1 }, salleASortie());
-    const refus = t('groupe.refus.siege', { siege: 'Invité' });
+    const refus = t('refus.decideParUnAutreSiege', { siege: 'Invité' });
     expect(refusDesGestesDExploration(banc.getState(), 'designerLeMeneur')).toEqual([refus]);
     expect(refusDesGestesDExploration(banc.getState(), 'cliquerLaCase'), 'la marche vers la sortie').toEqual([refus]);
     banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
@@ -193,7 +193,7 @@ describe('le siège du monde désigne le meneur — geste local de la partie', (
     ouverture.fermer();
     return creerPartie({ ...garde, net: { ...initialNet(), seatNames: { 0: 'Hôte', 1: 'Invité' }, ...net } }, ENTREES);
   }
-  const refusAuMJ = t('groupe.refus.siege', { siege: 'Invité' });
+  const refusAuMJ = t('refus.decideParUnAutreSiege', { siege: 'Invité' });
 
   it('l’hôte, quand un siège MJ existe : désigner et marcher hors combat sont refusés, et le refus est dit', () => {
     const partie = partieEnExploration({ mode: 'hote', mySeat: 0, gmSeat: 1, ownership: { [A]: 0, [B]: 1 }, slots: [0, 1, 0, 0] });

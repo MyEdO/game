@@ -13,7 +13,7 @@ import * as navalTraitsMod from '../engine/navalTraits';
 import { crewTestSuccess, crewRoleValue } from '../engine/crewMorale';
 import { refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { progressionMovement } from '../engine/shipNavigation';
 import { rollSeaWeather } from '../engine/seaWeather';

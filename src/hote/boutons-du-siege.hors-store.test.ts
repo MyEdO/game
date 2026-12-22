@@ -24,9 +24,9 @@ import { t } from '../i18n';
 import type { Appel, Bouton } from './elements';
 import { composerLeJeu } from './catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { humanizeRefus } from '../noyau/codex/humanize';
+import { humanizeRefus } from '../noyau/codex/refus';
 
-const REFUSEE = t('coop.intentRefused');
+const REFUSEE = t('refus.jetFerme.horsSiege');
 const HORS_SIEGE = { motif: 'jetFerme', fermeture: 'horsSiege' } as const;
 /** Les régimes coop : sans MJ, MJ à l'hôte, MJ invité au siège 1. */
 const REGIMES = [['sans MJ', undefined], ['MJ à l’hôte', 0], ['MJ invité', 1]] as const;
@@ -114,7 +114,7 @@ describe('#5298 — un service du lieu, décision de groupe : refusé au siège 
   it('chez l’hôte : l’auberge et le port disent le refus de groupe du clic, avant le refus du port (pas de navire)', () => {
     const hote = lieu({ mode: 'hote', mySeat: 0 });
     const groupe = refusDeDecisionDeGroupe(hote);
-    expect(groupe).toEqual({ motif: 'siege', siege: 'MJ' });
+    expect(groupe).toEqual({ motif: 'decideParUnAutreSiege', siege: 'MJ' });
     const dit = humanizeRefus(groupe!);
     expect(boutonsDuVerbe(hote, 'prendreLOffre').map((b) => [b.jeu, b.refus, refusDeLIntention(hote, appel(b))])).toEqual([
       [{ type: 'prendreLOffre', args: ['port', 'entrer'] }, dit, groupe],
@@ -156,6 +156,6 @@ describe('#5298 — l’échoppe (#3059) : « Ajouter au panier » au siège du 
     expect(hote.length, 'témoin : l’étal offre des articles').toBeGreaterThan(0);
     expect(hote.map((b) => b.refus), 'sans refus de siège').toEqual(ajouts(echoppe({})).map((b) => b.refus));
     const invite = echoppe({ mode: 'invite', mySeat: 1 });
-    expect([...new Set(ajouts(invite).map((b) => b.refus))]).toEqual([t('groupe.refus.siege', { siege: 'Hôte' })]);
+    expect([...new Set(ajouts(invite).map((b) => b.refus))]).toEqual([t('refus.decideParUnAutreSiege', { siege: 'Hôte' })]);
   });
 });

@@ -109,6 +109,8 @@ jobs:
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run livraison:plage
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/memos-perimetre
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:perimetre -- --budget 180 --famille node
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-code-refs
@@ -183,6 +185,8 @@ jobs:
         uses: ./.github/actions/prologue
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:docs
+      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/memos-perimetre
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:corpus-isole
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}

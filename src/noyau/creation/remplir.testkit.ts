@@ -5,7 +5,7 @@ import { CHAR_KEYS } from '../../engine/types';
 import { remplirJusquAuTirage } from './defauts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { humanizeRefus } from '../codex/humanize';
+import { humanizeRefus } from '../codex/refus';
 
 /** Les jets que reçoivent les tirages d'un remplissage : celui de l'espèce et celui de la carrière, 1 par défaut (la
  *  première rangée) ; les faces des dix 2d10, 5 chacune par défaut. Le signe tombe sur la première rangée. */

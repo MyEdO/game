@@ -32,7 +32,7 @@ function porteur(movement: number, etats: string[]): { c: Combatant; battle: Bat
 
 describe('`gating.movement` : `crawl` divise le Mouvement comme `half`, et ne laisse ni courir ni charger', () => {
   const prone = t('agate.prone');
-  const horsDAgir = t('agate.unableToAct');
+  const horsDAgir = t('refus.unableToAct');
   const immobile = t('agate.cannotMove');
   for (const M of [4, 5]) {
     const moitie = Math.floor(M / 2);

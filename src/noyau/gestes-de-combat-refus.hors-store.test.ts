@@ -138,7 +138,7 @@ describe('les refus propres à chaque geste sont dits', () => {
     enBataille({ acted: true });
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('agate.actionSpent'), avant]);
+    expect([refus(), empreinte()]).toEqual([t('refus.actionSpent'), avant]);
   });
 
   it.each([
@@ -154,7 +154,7 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('ouvrirLAuContact : l’actif hors d’état d’agir', () => {
     enBataille({}, { conditions: [{ id: COND.inconscient, value: 1 }] });
     g().ouvrirLAuContact('e');
-    expect([refus(), etapeDuGenre(g, 'auContact') ?? null]).toEqual([t('agate.unableToAct'), null]);
+    expect([refus(), etapeDuGenre(g, 'auContact') ?? null]).toEqual([t('refus.unableToAct'), null]);
   });
 
   it('prendreLaPanoplie : le set déjà changé ce tour', () => {

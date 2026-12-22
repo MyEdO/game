@@ -31,7 +31,7 @@ import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { effetActif, loseWounds, reconcilierLesBlessures } from '../engine/conditions';
 import { EFFET_BATTU, applyActiveEffect } from '../engine/effetsActifs';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { distraitDeTest } from '../engine/combattantDeTest.testkit';

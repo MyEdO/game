@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { actionGate } from './actionRegistry';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { engage } from '../engine/engagement';
@@ -82,7 +82,7 @@ describe('Battement & Distraire — le verdict d’offre porte la condition de C
     expect(actionGate('battement', ctx(H)).ok).toBe(true);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, acted: true } });
-    expect(actionGate('battement', ctx(H)).reason, 'l’Action dépensée se dit AVANT la cible').toBe(t('agate.actionSpent'));
+    expect(actionGate('battement', ctx(H)).reason, 'l’Action dépensée se dit AVANT la cible').toBe(t('refus.actionSpent'));
     // … et la 2ᵉ condition reste mesurée quand la 1re passe : le Mouvement se dit avant la cible.
     const b2 = banc.getState().battle!;
     banc.setState({ battle: { ...b2, movementUsed: 1 } });

@@ -133,7 +133,7 @@ export function regleDuPanneau(regle: OptionalRule, cat: Catalogue): OptionalRul
  *  #6162 */
 function regleOfferte(id: RegleOptionnelleId, cat: Catalogue): EntreeDuDataset<'reglesOptionnelles'> {
   const def = entreeDe('reglesOptionnelles', id, cat);
-  if (!def) throw new Error(t('houseRules.refus.inconnue', { id }));
+  if (!def) throw new Error(t('refus.regleOptionnelleInconnue', { id }));
   const coeur = coeurDeLaPartie(cat);
   if (!regleOffertePour(def, coeur)) throw new Error(t('houseRules.refus.horsCoeur', { id, coeur }));
   return def;

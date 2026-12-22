@@ -2,8 +2,9 @@ name: Caches
 
 # Un cache d'Actions ne se lit que depuis la ref qui l'a sauvé ou depuis la branche par défaut. `ci.yml` ne joue
 # jamais sur `main` (son en-tête) : sans ce workflow, chaque branche neuve et chaque entrée de file retire de la
-# Release les GLB épinglés et l'éditeur Godot (#3412, #3401). Il remplit, sur `main`, les caches que
-# `.github/actions/caches-3d` restaure, et ne joue `godot:sonde` (le geste qui les télécharge) que s'il en manque un.
+# Release les GLB épinglés et l'éditeur Godot (#3412, #3401), et dérive à froid le périmètre de tests (#2732). Il remplit,
+# sur `main`, les caches que `.github/actions/caches-3d` et `.github/actions/memos-perimetre` restaurent, et ne joue le
+# geste qui remplit l'un (`godot:sonde` qui télécharge, la mesure des balayages non résolus qui dérive) que s'il manque.
 on:
   push:
     branches: [main]
@@ -24,14 +25,21 @@ jobs:
       - uses: actions/checkout@v7
       - id: caches
         uses: ./.github/actions/caches-3d
-      - if: ${{ steps.caches.outputs.complets != 'true' }}
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: package.json
           check-latest: true
           cache: npm
-      - if: ${{ steps.caches.outputs.complets != 'true' }}
-        run: npm ci
+      - run: npm ci
+      - id: memos
+        uses: ./.github/actions/memos-perimetre
+      - if: ${{ steps.memos.outputs.complets != 'true' }}
+        run: npx tsx scripts/guards/lib/regenStock.mts scripts/guards/lib/balayagesNonResolus.mjs --check
+      - if: ${{ steps.memos.outputs.complets != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.cache/perimetre
+          key: ${{ steps.memos.outputs.cle }}
       - if: ${{ steps.caches.outputs.complets != 'true' }}
         run: npm run godot:sonde
 

@@ -55,8 +55,8 @@ describe('jouer une campagne par le pont', () => {
     expect(s.vue.zones['groupe.pretires'].every((e) => e.elements.some((x) => x.type === 'bouton' && x.refus === null)), 'chacun se recrute').toBe(true);
     expect(s.vue.zones['groupe.campagnes'].map((e) => e.id), 'chaque campagne remise').toEqual(contenu.campagnes.map((c) => `campagne/${c.id}`));
     expect(appel('campagnes'), 'les ids des campagnes remises, dans leur ordre').toEqual({ ok: true, campagnes: contenu.campagnes.map((c) => c.id) });
-    expect(lancer(s.vue, campagneDeTest.id).refus, 'le noyau dit le refus').toBe(t('party.action.start.empty'));
-    expect(erreurDe(appel('lancer', lancer(s.vue, campagneDeTest.id).jeu))).toEqual({ categorie: 'regle', message: t('party.action.start.empty') });
+    expect(lancer(s.vue, campagneDeTest.id).refus, 'le noyau dit le refus').toBe(t('refus.groupeVide'));
+    expect(erreurDe(appel('lancer', lancer(s.vue, campagneDeTest.id).jeu))).toEqual({ categorie: 'regle', message: t('refus.groupeVide') });
     expect(erreurDe(appel('lancer', { lancer: 'inconnue' })).categorie).toBe('validation');
     expect(erreurDe(appel('ouvrir', {})).message, 'une partie à la fois').toMatch(/quitter d’abord/);
     expect(erreurDe(appel('demarrer', { scenario: 'dome' })).message).toMatch(/quitter d’abord/);
@@ -102,7 +102,7 @@ describe('jouer une campagne par le pont', () => {
     expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual([`heros/${idDuPretire(PRETIRE_DE_TEST.id)}`, `heros/${idDuPretire(SECOND_PRETIRE.id)}`]);
     expect(places(s.vue), 'chaque recrue tient une place').toEqual([2, contenu.tailleDuGroupe]);
     const doublon = recruter(s.vue, PRETIRE_DE_TEST.id);
-    expect(doublon.refus, 'le héros déjà au groupe ne se recrute plus').toBe(t('pf.partyDuplicate', { name: s.vue.zones['groupe.heros'][0].nom }));
+    expect(doublon.refus, 'le héros déjà au groupe ne se recrute plus').toBe(t('refus.partyDuplicate', { qui: s.vue.zones['groupe.heros'][0].nom }));
     expect(erreurDe(appel('jouer', doublon.jeu)), 'le noyau dit son refus, une erreur de règle').toEqual({ categorie: 'regle', message: doublon.refus });
     const refuse = suiteDe(appel('nouvelles'));
     expect([refuse.journal, refuse.vue.zones['groupe.heros']], 'le refus n’écrit rien ni ne change le groupe').toEqual([[], s.vue.zones['groupe.heros']]);

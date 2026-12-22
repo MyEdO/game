@@ -3,7 +3,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { ValeurJson } from './etat';
 import { refuserGesteDuSiege } from './refusVisible';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 export function creerActionsDuContenuDuProjet(get: Get, set: Set) {
   return {
