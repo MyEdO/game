@@ -153,6 +153,7 @@ import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -269,6 +270,7 @@ import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
+import artefactsJson from './artefacts.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -1112,6 +1114,8 @@ export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
+export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */

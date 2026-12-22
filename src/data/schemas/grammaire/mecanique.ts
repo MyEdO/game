@@ -118,7 +118,7 @@ import {
   tirageSchema,
   type FormuleAuPeche,
 } from './valeurs';
-import { lireLesCiblesPsy, traitInstanceSchema, type TraitPose } from './reference';
+import { lireLesCiblesPsy, qualityRefSchema, traitInstanceSchema, type TraitPose } from './reference';
 import {
   affinerAvecCatalogues,
   idDe,
@@ -1091,6 +1091,8 @@ const DECLARATIONS_D_OPS = {
     encGarde: z.number().int().min(0).optional(),
   }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' }),
   { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" } }),
+  /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`). ADE II 04 l.150-183 */
+  poserDesQualites: nommerChamps(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)) }), { op: { label: "opération" }, qualites: { label: "Qualités posées" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
@@ -3456,6 +3458,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   money: 'Bourse personnelle (sous de cuivre, ±)',
   px: 'Points d’Expérience gagnés',
   objetPerdu: 'Objet perdu',
+  poserDesQualites: 'Qualités posées sur l’objet',
   payerEnObjets: 'Payer en objets (groupe)',
   apporterDuFret: 'Apporter du fret au lieu du groupe',
   echangerDuRavitaillement: 'Importer ou vendre du ravitaillement au lieu du groupe',

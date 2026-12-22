@@ -197,7 +197,7 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { findTableEntry } from '../engine/tables';
-import { AVAILABILITIES, ETAPES_D_INVENTION, type Combatant, type Difficulty, type QualityInstance } from '../engine/types';
+import { AVAILABILITIES, ETAPES_D_INVENTION, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { PendingBase } from './rollFlowFactory';
 import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
@@ -1336,14 +1336,12 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
   }
 }
 
-/** Les ids de `count` Atouts du catalogue, plausibles pour le genre de `item` et qu'il ne porte pas, tirés au hasard.
+/** Les ids de `count` Particularités du catalogue (sous-type `particularite`) que `item` ne porte pas, tirés au hasard.
  *  ADE II 04 l.51-52 */
-function falseQualities(item: { kind: string; qualities: QualityInstance[]; subType?: string | null; weaponGroup?: string | null }, count: number, cat: Catalogue): string[] {
+function falseQualities(item: ItemInstance, count: number, cat: Catalogue): string[] {
   const have = new Set(resolveQualities(item, cat).map((r) => r.id)); // qualités RÉELLEMENT portées (propres + de FAMILLE), par id
   const pool = collectionDuCatalogue('qualities', cat)
-    .filter((q) => q.polarite === 'atout')
-    .filter((q) => (item.kind === 'armor' ? q.subType !== 'arme' : q.subType !== 'armure'))
-    .filter((q) => !have.has(q.id))
+    .filter((q) => q.subType === 'particularite' && !have.has(q.id))
     .map((q) => q.id);
   const out: string[] = [];
   while (out.length < count && pool.length) {

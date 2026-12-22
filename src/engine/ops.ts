@@ -68,7 +68,8 @@ import type {
   senseSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
-import { bouclierQuiCompte } from './qualities/dispatch';
+import { bouclierQuiCompte, resolveQualities } from './qualities/dispatch';
+import { qualityInstance } from '../data/schemas/catalogue/objets';
 import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
 import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
@@ -778,6 +779,8 @@ export interface OpsCtx {
    *  user 2026-07-18 — « les GameOps sont rattachés à quelque chose »). `sourceSpellId` reste le canal
    *  SPÉCIFIQUE des sorts (anti-spam de buff côté IA) : les deux cohabitent, aucun n'est redondant. */
   source?: EffectSource;
+  /** L'uid de l'objet en jeu, parmi les objets de la cible, sur lequel `poserDesQualites` pose. ADE II 04 l.150-183 */
+  objet?: string;
   /** id STABLE de l'effet en cours (langue-indépendant) — marqué sur TOUT `ActiveEffect` posé par cet
    *  `applyOps` (`ActiveEffect.effectId`), même mécanisme que `sourceSpell`/`sourceSpellId` ci-dessus.
    *  Sert l'identité de retrait/détection (`transform`/`endTransform`, chansons de marin…) — JAMAIS le `label`
@@ -1136,7 +1139,7 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'objet', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'drDIncantation', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
@@ -1926,6 +1929,20 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'objetPerdu': {
         const perdus = objetsPerdus(target, o, ctx.rng, cat);
         if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
+        break;
+      }
+      case 'poserDesQualites': {
+        const objet = garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? o.op, 'objet en jeu');
+        const lues = new Set(resolveQualities(objet, cat).map((r) => r.id));
+        const posees = o.qualites.filter((q) => {
+          if (lues.has(q.id) && !entreeDe('qualities', q.id, cat)?.capabilities?.repetable) return false;
+          lues.add(q.id);
+          return true;
+        });
+        if (!posees.length) break;
+        objet.qualities = [...objet.qualities, ...posees.map(qualityInstance)];
+        recomputeLoadout(target, cat);
+        appliquer({ op: o.op, qualites: posees }, undefined, objetTenu(objet));
         break;
       }
       case 'statusMod': {

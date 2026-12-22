@@ -8913,5 +8913,100 @@
       "note": "CRB 076 l.73 ; CRB 017 l.13, l.23"
     },
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
+  },
+  {
+    "id": "creation-d-artefact",
+    "type": "regles",
+    "label": "Création d’un artefact magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tres-bien-je-m-en-occuperai-moi-meme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "087c875c58715f15"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-temps-et-l-argent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "782d0efdfb9c7a26"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.92-104"
+    },
+    "alsoIn": [
+      {
+        "book": "zoo-imperial",
+        "page": 115,
+        "note": "ZI 13 l.878",
+        "quote": "Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine)."
+      }
+    ],
+    "tests": [
+      {
+        "id": "enchanter",
+        "label": "Enchanter l’artefact",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.94"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "achever-la-magie",
+        "label": "Achever l’enchantement",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "achever-l-ouvrage",
+        "label": "Achever l’ouvrage",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "metier"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "creationDArtefact": {
+      "dr": 20,
+      "talent": {
+        "id": "magie-des-arcanes"
+      }
+    }
   }
 ]

@@ -182,6 +182,7 @@ export const TESTS_DE_REGLE = {
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'traitement-des-maladies': ['protection-du-soignant'],
+  'creation-d-artefact': ['enchanter', 'achever-la-magie', 'achever-l-ouvrage'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
 export type RegleATest = keyof typeof TESTS_DE_REGLE;

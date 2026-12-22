@@ -420,6 +420,8 @@ const NOMMES = [
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
   'principal|ornement',
+  // `baseDeCoutSchema` (#738) : ce que multiplie le coût d’un artefact. ADE II 04 l.27-34
+  'prix|ni',
   // `loseTurnCauseSchema` (#6586) : l'Action que l'op `loseTurn` retire, prise par un autre geste ou perdue.
   'prise|perdue',
   // `mainSchema` (`grammaire/valeurs.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).

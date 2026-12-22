@@ -1,0 +1,146 @@
+[
+  {
+    "id": "arme",
+    "type": "artefacts",
+    "label": "Arme magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.27"
+    },
+    "maison": "Le livre compte 2 mois (ADE II 04 l.27) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 12 l.32-47) : 8 semaines.",
+    "cout": {
+      "base": "prix",
+      "facteur": 50,
+      "parCapacite": true
+    },
+    "semaines": 8
+  },
+  {
+    "id": "fleche",
+    "type": "artefacts",
+    "label": "Flèche magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.28"
+    },
+    "cout": {
+      "base": "prix",
+      "facteur": 30
+    },
+    "semaines": 2,
+    "unites": 6
+  },
+  {
+    "id": "armure",
+    "type": "artefacts",
+    "label": "Armure magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.29"
+    },
+    "maison": "Le livre compte 4 mois (ADE II 04 l.29-30) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 12 l.32-47) : 16 semaines.",
+    "cout": {
+      "base": "prix",
+      "facteur": 50,
+      "parCapacite": true
+    },
+    "semaines": 16
+  },
+  {
+    "id": "bouclier",
+    "type": "artefacts",
+    "label": "Bouclier magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.30"
+    },
+    "maison": "Le livre compte 4 mois (ADE II 04 l.29-30) ; un mois impérial de 32 ou 33 jours compte quatre semaines entières de 8 jours (EDO 12 l.32-47) : 16 semaines.",
+    "cout": {
+      "base": "prix",
+      "facteur": 50,
+      "parCapacite": true
+    },
+    "semaines": 16
+  },
+  {
+    "id": "parchemin",
+    "type": "artefacts",
+    "label": "Parchemin magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.31"
+    },
+    "cout": {
+      "base": "ni",
+      "facteur": 10
+    },
+    "semaines": 1
+  },
+  {
+    "id": "baguette",
+    "type": "artefacts",
+    "label": "Baguette magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.32"
+    },
+    "cout": {
+      "base": "ni",
+      "facteur": 50
+    },
+    "semaines": 3
+  },
+  {
+    "id": "baton",
+    "type": "artefacts",
+    "label": "Bâton magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.33"
+    },
+    "semaines": 4
+  },
+  {
+    "id": "anneau",
+    "type": "artefacts",
+    "label": "Anneau magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.34"
+    },
+    "cout": {
+      "base": "ni",
+      "facteur": 200
+    },
+    "semaines": 4
+  },
+  {
+    "id": "talisman",
+    "type": "artefacts",
+    "label": "Talisman magique",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.35"
+    },
+    "semaines": 8
+  },
+  {
+    "id": "objet-insolite",
+    "type": "artefacts",
+    "label": "Objet insolite",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.36"
+    }
+  }
+]

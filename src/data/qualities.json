@@ -938,6 +938,12 @@
           ]
         }
       }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
     ]
   },
   {
@@ -2544,7 +2550,10 @@
     },
     "capabilities": {
       "objetMagique": true
-    }
+    },
+    "artefacts": [
+      "arme"
+    ]
   },
   {
     "id": "de-plaies-atroces",
@@ -2571,15 +2580,17 @@
       "page": 59,
       "note": "ADE II 04 l.239"
     },
-    "passive": [
-      {
-        "op": "weaponDamageMod",
-        "mode": "maxUnits"
-      }
-    ],
     "capabilities": {
       "objetMagique": true
-    }
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "confere": [
+      {
+        "id": "devastatrice"
+      }
+    ]
   },
   {
     "id": "infecte",
@@ -2923,6 +2934,448 @@
       "book": "lustria",
       "page": 89,
       "note": "Lustria 38 l.31"
+    }
+  },
+  {
+    "id": "rites-miraculeux",
+    "type": "qualities",
+    "label": "Rites miraculeux",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "21–35",
+          "col": "Effet",
+          "sum": "5366656d3ac9bb4e"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.159"
+    }
+  },
+  {
+    "id": "runes-naines",
+    "type": "qualities",
+    "label": "Runes naines",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "36–40",
+          "col": "Effet",
+          "sum": "d355cb67bd3118e8"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.160"
+    }
+  },
+  {
+    "id": "mot-de-commande",
+    "type": "qualities",
+    "label": "Mot de commande",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "41–45",
+          "col": "Effet",
+          "sum": "92807d915ee858fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.161"
+    }
+  },
+  {
+    "id": "vents-etroitement-lies",
+    "type": "qualities",
+    "label": "Vents étroitement liés",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "46–50",
+          "col": "Effet",
+          "sum": "39911f725eb2c605"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.162"
+    }
+  },
+  {
+    "id": "magie-ephemere",
+    "type": "qualities",
+    "label": "Magie éphémère",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "51–63",
+          "col": "Effet",
+          "sum": "c419c3aa3cd5911d"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.163"
+    }
+  },
+  {
+    "id": "faim-anormale",
+    "type": "qualities",
+    "label": "Faim anormale",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "64–69",
+          "col": "Effet",
+          "sum": "35000c2ccb394bff"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.164"
+    }
+  },
+  {
+    "id": "poussiere-de-malepierre",
+    "type": "qualities",
+    "label": "Poussière de malepierre",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "76–78",
+          "col": "Effet",
+          "sum": "11ceed2fba2d377a"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.166"
+    }
+  },
+  {
+    "id": "puissance-d-un-astre",
+    "type": "qualities",
+    "label": "Puissance d’un astre",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "79–80",
+          "col": "Effet",
+          "sum": "1ac63f7304b2f1b0"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.167"
+    }
+  },
+  {
+    "id": "nature-solitaire",
+    "type": "qualities",
+    "label": "Nature solitaire",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "81–84",
+          "col": "Effet",
+          "sum": "f0db8ba6f4444697"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.168"
+    }
+  },
+  {
+    "id": "vitalite-puisee",
+    "type": "qualities",
+    "label": "Vitalité puisée",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "85–89",
+          "col": "Effet",
+          "sum": "c781daae8a764185"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.169"
+    }
+  },
+  {
+    "id": "phare-des-vents",
+    "type": "qualities",
+    "label": "Phare des Vents",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "94–97",
+          "col": "Effet",
+          "sum": "329bd0c51b85589e"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.171"
+    }
+  },
+  {
+    "id": "objet-vampirique",
+    "type": "qualities",
+    "label": "Objet vampirique",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "98–99",
+          "col": "Effet",
+          "sum": "a016ea8dfeb32094"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.172"
+    }
+  },
+  {
+    "id": "farfadet-captif",
+    "type": "qualities",
+    "label": "Farfadet captif",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "100",
+          "col": "Effet",
+          "sum": "19ca50764498df13"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.179"
+    }
+  },
+  {
+    "id": "magie-faiblement-liee",
+    "type": "qualities",
+    "label": "Magie faiblement liée",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "101–111",
+          "col": "Effet",
+          "sum": "0ceed16c87e8a741"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.180"
+    }
+  },
+  {
+    "id": "vents-tourbillonnants",
+    "type": "qualities",
+    "label": "Vents tourbillonnants",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "112–129",
+          "col": "Effet",
+          "sum": "4b1cf538f0378ddf"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.181"
+    }
+  },
+  {
+    "id": "magie-a-peine-liee",
+    "type": "qualities",
+    "label": "Magie à peine liée",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "130–137",
+          "col": "Effet",
+          "sum": "c374825253fdf9c1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.182"
+    }
+  },
+  {
+    "id": "morceau-de-malepierre",
+    "type": "qualities",
+    "label": "Morceau de malepierre",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "particularites-et-maledictions",
+          "secOcc": 1,
+          "row": "138–140",
+          "col": "Effet",
+          "sum": "f531bcad81ba2ce6"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.183"
     }
   }
 ]
