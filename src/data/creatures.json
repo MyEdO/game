@@ -7809,7 +7809,7 @@
     },
     "harvest": {
       "rarity": "unique",
-      "danger": "mortelle",
+      "danger": "menacante",
       "uses": "La corne broyée d'un grand rhinox guérit tous les maux"
     },
     "genre": {
@@ -8501,7 +8501,7 @@
       "page": 36
     },
     "harvest": {
-      "rarity": "unique",
+      "rarity": "commune",
       "danger": "inoffensive",
       "uses": "On peut prédire l'avenir en jetant ses écailles dans l'eau"
     },

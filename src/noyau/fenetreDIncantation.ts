@@ -12,7 +12,14 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type { IdDeCapDePoussee, IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
-import { blessuresContreDREnAttente, capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, estCapDePoussee } from './reglagesDIncantation';
+import {
+  blessuresContreDREnAttente,
+  capsDePousseeEnAttente,
+  choixDeCiblesEnAttente,
+  choixDeCiblesRetenu,
+  estCapDePoussee,
+  sortARegler,
+} from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
@@ -262,6 +269,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
   const apercu = castInfo(sort).sansTest ? null : previewCast(lanceur, sort, { missile: pc.missile, difficulty: jetNaturelDIncantation(s, pc, lanceur, cible, sort, cat).difficulty, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
+  const effetsOfferts = sortARegler(pc, cat)?.effects;
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -296,11 +304,11 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           { valeur: true, libelle: t('incantation.ton.discretement'), refus: refusDuReglage(s, 'discret') },
         ])
       : null,
-    effet: montre('effetAuChoix') && sort.effects?.kind === 'choix'
+    effet: montre('effetAuChoix') && effetsOfferts?.kind === 'choix'
       ? { ...choix('effetAuChoix', pc.effetAuChoix ?? true, [
           { valeur: true, libelle: t('valeur.oui'), refus: refusDuReglage(s, 'effetAuChoix') },
           { valeur: false, libelle: t('valeur.non'), refus: refusDuReglage(s, 'effetAuChoix') },
-        ]), libelle: dataLabel(sort.effects.invite) }
+        ]), libelle: dataLabel(effetsOfferts.invite) }
       : null,
     direction: montre('directionDePoussee')
       ? choix('directionDePoussee', pc.directionDePoussee ?? 'loin', capsDePousseeEnAttente(s).map((cap) => ({
