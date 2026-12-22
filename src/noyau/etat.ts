@@ -3,7 +3,7 @@ import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { Geole } from '../data/schemas/grammaire/justice';
+import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -595,13 +595,15 @@ export interface Compagnie {
   readonly flags?: Record<string, boolean>;
 }
 
-/** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, la geôle qui le garde, la minute de son
- *  entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
+/** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
+ *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
  *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
 export interface Detenu {
   readonly heros: Combatant;
   readonly compagnie: IdDeCompagnie;
   readonly lieu: RefDeLieu;
+  readonly geole: Geole;
+  readonly gravite: Gravite;
   readonly depuis: number;
   readonly terme?: number;
   readonly amende?: number;
@@ -1034,6 +1036,9 @@ export interface EtatDeJeu {
    *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
    *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
   blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
+   *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
+  guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -1136,6 +1141,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     mecenes: {},
     ruinesAnnoncees: {},
     blocus: {},
+    guetRenforce: {},
     jungle: {},
     worldMapOpen: false,
     cadreDeLaCarte: null,

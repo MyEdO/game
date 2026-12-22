@@ -3672,6 +3672,9 @@
             }
           }
         },
+        "enGeole": {
+          "commeDehors": true
+        },
         "maison": "Allié inculpé : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe) ; la Faveur Majeure gagnée est due au héros qui a tiré la rangée, la pendaison tient en une ligne de journal"
       },
       {
@@ -3744,7 +3747,10 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "imprevu",
@@ -3776,7 +3782,10 @@
             "difficulty": "accessible",
             "issue": "perdue"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "eh-tu-as-renverse-ma-pinte",
@@ -3797,7 +3806,10 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "repression-du-crime",
@@ -3835,6 +3847,17 @@
               "roublards"
             ],
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1,
+            "groupe": true
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -3953,7 +3976,10 @@
             "mod": 1,
             "pourLaProchaineAventure": "pendant"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "festivites",
@@ -4088,7 +4114,10 @@
               "id": "flux-sanglant"
             }
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "complications-monstrueuses",
@@ -4188,7 +4217,10 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "nouvelle-lune",
@@ -4217,6 +4249,14 @@
               "roublards"
             ],
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 1,
+            "groupe": true
           }
         ]
       },
@@ -4244,7 +4284,17 @@
             "op": "activitesDIntermede",
             "delta": -1
           }
-        ]
+        ],
+        "enGeole": {
+          "ops": [
+            {
+              "op": "faveurAcquise",
+              "level": "mineure",
+              "sens": "due"
+            }
+          ]
+        },
+        "maison": "En prison, « the favour may be called in when you are free » (DSLF 093) : la dette se garde en une Faveur mineure due."
       },
       {
         "id": "opportunite-de-passage",
@@ -4374,7 +4424,10 @@
             "difficulty": "intermediaire",
             "issue": "morte"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "mise-a-sac",
@@ -4440,6 +4493,17 @@
             ],
             "mod": 10,
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 2,
+            "groupe": true
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -4539,6 +4603,14 @@
               "roublards"
             ],
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1,
+            "groupe": true
           }
         ]
       },
@@ -4608,7 +4680,34 @@
             "aLaCloture": true
           }
         ],
-        "maison": "Considération inattendue : une bourse selon l’Échelon (20 sc, 10 pa, 2 CO), remise au début de la prochaine aventure ; aucune complication"
+        "enGeole": {
+          "consequence": {
+            "kind": "choix",
+            "invite": "Accepter l’aide d’un protecteur qui te fait sortir",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "importante",
+                    "sens": "due"
+                  },
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  },
+                  {
+                    "op": "liberer"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Considération inattendue : une bourse selon l’Échelon (20 sc, 10 pa, 2 CO), remise au début de la prochaine aventure ; aucune complication ; En prison, « a new patron is willing to come to your aid » (DSLF 093) : le protecteur obtient ta libération et tu lui dois une Faveur importante, au choix du héros."
       },
       {
         "id": "mercenaires-particuliers",
@@ -5231,6 +5330,13 @@
             "classes": [
               "roublards"
             ]
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 1
           }
         ]
       },
@@ -5342,6 +5448,16 @@
             "classes": [
               "roublards"
             ]
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -5437,7 +5553,10 @@
               "id": "flux-sanglant"
             }
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "riots",
@@ -5482,6 +5601,16 @@
             "sens": "avantage",
             "illimite": true,
             "entreDeuxAventures": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 2
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -5514,6 +5643,13 @@
             "classes": [
               "roublards"
             ]
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1
           }
         ]
       }
@@ -6320,7 +6456,34 @@
             "aLaCloture": true
           }
         ],
-        "maison": "Unexpected Esteem : la bourse de Morr’s Embrace selon l’Échelon (CRB 047 l.33), remise au début de la prochaine aventure ; aucune complication"
+        "enGeole": {
+          "consequence": {
+            "kind": "choix",
+            "invite": "Accepter l’aide d’un protecteur qui te fait sortir",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "importante",
+                    "sens": "due"
+                  },
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  },
+                  {
+                    "op": "liberer"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Unexpected Esteem : la bourse de Morr’s Embrace selon l’Échelon (CRB 047 l.33), remise au début de la prochaine aventure ; aucune complication ; En prison, « a new patron is willing to come to your aid » (DSLF 093) : le protecteur obtient ta libération et tu lui dois une Faveur importante, au choix du héros."
       },
       {
         "id": "somebody-else-s-problem",
@@ -6464,7 +6627,10 @@
               }
             ]
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "forewarned-is-forearmed",
@@ -6492,7 +6658,10 @@
             "mod": 1,
             "pourLaProchaineAventure": "pendant"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "what-a-bargain",
@@ -6747,6 +6916,9 @@
           ]
         },
         "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        },
         "maison": "Oi! You spilled my pint! : aucun PNJ ne porte de faction en donnée, la rangée tient en une ligne de journal"
       },
       {
@@ -6923,6 +7095,9 @@
           ]
         },
         "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        },
         "maison": "Betrayed! : le traître et ses manœuvres tiennent en une ligne de journal"
       },
       {
@@ -7045,6 +7220,9 @@
               }
             }
           }
+        },
+        "enGeole": {
+          "commeDehors": true
         },
         "maison": "Accused Ally : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe) ; la Faveur Majeure gagnée est due au héros qui a tiré la rangée, la punition de l’allié tient en une ligne de journal"
       },
@@ -14993,8 +15171,16 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Trouble for the Watch (DSLF 060 l.47) : la clémence du Guet demande la réaction du Guet aux délits, que porte MyEdO/game#5966 ; la rangée n’a pas d’autre effet."
+        "ops": [
+          {
+            "op": "marquer",
+            "sorte": {
+              "id": "gang"
+            },
+            "marque": "guet-dans-l-embarras"
+          }
+        ],
+        "maison": "Trouble for the Watch (DSLF 060 l.47) : « For a period of the GM's choosing, but no less than a week » vaut jusqu’à la fin de la prochaine aventure, et les « petty crimes » sont les délits Mineurs du chef du gang."
       },
       {
         "id": "crime-territoire-convoite",
@@ -18089,17 +18275,188 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "La sanction du Guet",
-    "maison": "Un noble est relâché. Un délit Modéré ou pire, ou une récidive, mène au poste pour un jour, puis en prison six jours, jusqu’au procès. Un délit Mineur, larcin ou tapage, se règle dans la rue : l’amende pour qui est d’Échelon Argent ou plus, la correction pour les autres.",
+    "maison": "La protection d’un gang passe avant toute sanction, que son chef soit libre d’en user ou de la garder ; un délit Mineur ne lui coûte rien quand le Guet est dans l’embarras. Un noble est relâché. Un délit Modéré ou pire, ou une récidive, mène au poste pour un jour, puis en prison six jours, jusqu’au procès. Un délit Mineur, larcin ou tapage, se règle dans la rue : l’amende pour qui est d’Échelon Argent ou plus, la correction pour les autres.",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 94,
-      "note": "DSLF 085 l.5-11 ; DSLF 086 l.7-9"
+      "note": "DSLF 085 l.5-11 ; DSLF 086 l.7-9 ; DSLF 082 l.11 ; DSLF 059 l.47-50 ; DSLF 060 l.47"
     },
     "borneHauteOuverte": true,
     "entries": [
       {
-        "id": "sanctionne",
+        "id": "sous-protection",
         "min": 1,
+        "max": 1,
+        "label": "Sous protection",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "guet-dans-l-embarras"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "casier",
+                  "gravite": "modere"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "protection"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "casier",
+                        "gravite": "grave"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "niveau": 3,
+                      "marque": {
+                        "id": "protection"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "casier",
+                        "gravite": "odieux"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "niveau": 4,
+                  "marque": {
+                    "id": "protection"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Faire jouer la protection de votre homme ? Le Guet vous relâche, et elle est dépensée.",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marques": [
+                        "protection"
+                      ]
+                    },
+                    {
+                      "op": "delitSolde",
+                      "issue": "ignore"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "sanction-du-guet"
+                      },
+                      "valeur": 2
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "sanction-du-guet"
+                    },
+                    "valeur": 2
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "sanctionne",
+        "min": 2,
         "max": null,
         "label": "Pris",
         "ops": [],
@@ -20045,6 +20402,270 @@
                 }
               }
             ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evasion",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’évasion",
+    "maison": "L’évadé est hors la loi au lieu de sa geôle. Un complice y est reconnu, et mis hors la loi avec lui, quand un Round au moins a échoué. Un complice arrêté répond d’un délit Grave commis au grand jour.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 095 l.15-17"
+    },
+    "entries": [
+      {
+        "id": "evade",
+        "min": 1,
+        "max": 1,
+        "label": "Évadé",
+        "ops": [
+          {
+            "op": "horsLaLoi"
+          },
+          {
+            "op": "liberer"
+          }
+        ]
+      },
+      {
+        "id": "complice-reconnu",
+        "min": 2,
+        "max": 2,
+        "label": "Complice reconnu",
+        "ops": [
+          {
+            "op": "horsLaLoi"
+          }
+        ]
+      },
+      {
+        "id": "complice-pris",
+        "min": 3,
+        "max": 3,
+        "label": "Complice pris",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "sanction-du-guet"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "complice-reste-dans-l-ombre",
+        "min": 4,
+        "max": 4,
+        "label": "Complice resté dans l’ombre",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "evasion-du-donjon-mundsen",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’évasion du donjon Mundsen",
+    "maison": "Le combat de chacun contre un geôlier se joue par un Test opposé de Corps à corps contre un homme du Guet. Le prisonnier qui le perd reste en cellule ; son complice est pris.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 095 l.21, l.25"
+    },
+    "entries": [
+      {
+        "id": "evade-du-donjon",
+        "min": 1,
+        "max": 1,
+        "label": "Le geôlier du prisonnier",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "base"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "capacite-de-combat",
+              "attackerSkill": "corps-a-corps",
+              "adversaire": {
+                "id": "homme-du-guet"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "horsLaLoi"
+                },
+                {
+                  "op": "liberer"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "complice-reconnu-au-donjon",
+        "min": 2,
+        "max": 2,
+        "label": "Le geôlier du complice reconnu",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "base"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "capacite-de-combat",
+              "attackerSkill": "corps-a-corps",
+              "adversaire": {
+                "id": "homme-du-guet"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "horsLaLoi"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "evasion"
+                  },
+                  "valeur": 3
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "complice-pris-au-donjon",
+        "min": 3,
+        "max": 3,
+        "label": "Pris dans le donjon",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "evasion"
+                },
+                "valeur": 3
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "complice-au-donjon",
+        "min": 4,
+        "max": 4,
+        "label": "Le geôlier du complice",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "base"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "capacite-de-combat",
+              "attackerSkill": "corps-a-corps",
+              "adversaire": {
+                "id": "homme-du-guet"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "evasion"
+                  },
+                  "valeur": 3
+                }
+              ]
+            }
           }
         }
       }

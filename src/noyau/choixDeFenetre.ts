@@ -9,7 +9,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
-import { compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
@@ -34,6 +34,9 @@ import {
   craftCatalog,
   entrainementOptions,
   learnableTalents,
+  enseignementDeLaGeole,
+  type EntrainementOption,
+  type LearnOption,
   qualitesDArtisanat,
   type ActivityDef,
 } from '../engine/activities';
@@ -237,7 +240,7 @@ type LueDeLaComposition = (def: ActivityDef, h: Combatant, cat: Catalogue) => bo
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand `lue` la retient. */
 const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposition, cat: Catalogue) => {
   const c = pid === undefined ? undefined : s.interlude?.perHero[pid]?.composition;
-  const h = c && s.party.find((x) => x.id === pid);
+  const h = c && herosDeLInterlude(s).find((x) => x.id === pid);
   const def = c && activityById(c.activite, cat);
   return h && c && def && lue(def, h, cat) ? { h, c, def } : null;
 };
@@ -276,10 +279,13 @@ export type CoutDeLaValeur = { px: number } | { prix: Money };
 /** Une cible de l'Activité composée qui coûte : ce que coûte chacune. */
 interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T) => CoutDeLaValeur }
 const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
+/** Celles des `options` d'un tuteur qui s'offrent à `h` : d'un détenu, ce que la geôle enseigne. DSLF 094 l.9-11 */
+const enseignes = <T extends LearnOption | EntrainementOption>(s: Jeu, h: Combatant, options: T[], cat: Catalogue): T[] =>
+  (estDetenu(s, h.id) ? options.filter(enseignementDeLaGeole(cat)) : options);
 /** LDB 23 l.66-72 */
-const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Combatant, _activite, _s, _c, cat) => learnableTalents(h, cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, learnableTalents(h, cat), cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.132-136 */
-const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, entrainementOptions(h, cat), cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 */
 const OUVRAGE = aCout({ lue: aEngager, liste: (h, _activite, _s, _c, cat) => craftCatalog(cat, h.size), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
 /** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
@@ -588,7 +594,7 @@ export const OUVERTS_DU_CHOIX = {
   // LDB 23 l.5 : chaque héros compose son Activité, puis la pratique.
   interlude: {
     activite: reglage('interlude', 'activite', (s, pid, cat) => {
-      const h = pid === undefined || !s.interlude?.perHero[pid] ? undefined : s.party.find((x) => x.id === pid && !x.dead);
+      const h = pid === undefined || !s.interlude?.perHero[pid] ? undefined : herosDeLInterlude(s).find((x) => x.id === pid && !x.dead);
       return h ? activitesComposables(s, h, cat).map((def) => ouverte(def.id, def.label, refusDeLaComposition({ ...s, catalogue: cat }, h.id, brouillonDe(s.interlude?.perHero[h.id]?.composition, def.id), false))) : [];
     }, (s, pid) => (pid === undefined ? null : s.interlude?.perHero[pid]?.composition?.activite ?? null)),
     // LDB 23 l.66-72

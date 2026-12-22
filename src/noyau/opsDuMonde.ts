@@ -48,13 +48,13 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
-import { bienDuHeros, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
+import { bienDuHeros, conditionCtxDe, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
 import { alterLeMarche } from './portFlow';
 import { demarquer, marquer } from './marques';
 import { acquitterLeQuota, adherer } from './adhesions';
-import { etablissementDe } from '../engine/factions';
+import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
@@ -85,7 +85,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep } from './rollSeam';
 import { pushStep } from './cascade';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, PorteurDuFlow } from './pendings';
 import { tableDuHeros, voiesDeGain } from './verdictsDInterlude';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
@@ -239,7 +239,8 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
- *  la place de leur portée, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de
+ *  la place de leur portée, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, l'Activité
+ *  d'interlude qui les joue (`activite`), la bête liée de
  *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, et les dés déjà tombés à la porte pour
  *  ses ops (`des`, par `cleDeDe`), et le DR du Test dont elle est la branche (`sl`). MyEdO/game#7105 ; DSLF 060 l.51 */
 export interface ContexteDuMonde {
@@ -249,6 +250,7 @@ export interface ContexteDuMonde {
   heros: () => readonly string[];
   cotisation?: Cotisation;
   source?: string;
+  activite?: PorteurDuFlow['activite'];
   bete?: string;
   des?: ReadonlyMap<string, number>;
   groupe?: string;
@@ -578,19 +580,23 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
     case 'sinistreDesCoques': return lignesOuDe(get, set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label })));
     case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
     case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');
+    case 'renforcerLeGuet': return poserAuLieu(get, set, 'guetRenforce');
     case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations);
     case 'defricher': return defricher(get, set);
   }
 }
 
-/** Le dé `jet` d'une table qui ajoute le trait `modDuLieu` du lieu où se tient le héros `heroId` (`lieuDuHeros`), borné à ses
- *  rangées, la dernière quand une patrouille s'y tient (`patrouilleAuLieu`). DSLF 084 l.13-33 */
+/** Le dé `jet` d'une table qui ajoute le trait `modDuLieu` du lieu où se tient le héros `heroId` (`lieuDuHeros`), et un de plus
+ *  là où le Guet de sa ville est renforcé (`EtatDeJeu.guetRenforce`), borné à ses rangées, la dernière quand une patrouille s'y
+ *  tient (`patrouilleAuLieu`). DSLF 084 l.13-33 */
 function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof findEffectTableById>, heroId: string, jet: number): number {
   const lieu = lieuDuHeros(s, heroId)?.lieu;
   const { max } = table.entries[table.entries.length - 1];
   if (lieu === undefined || !table.modDuLieu || !s.worldMap) return jet;
   if (patrouilleAuLieu(s, lieu)) return max;
-  return Math.max(table.entries[0].min, Math.min(jet + (placeById(s.worldMap, lieu)?.[table.modDuLieu] ?? 0), max));
+  const { monde } = conditionCtxDe(s);
+  const renforce = !!monde && s.worldMap.places.some(({ id }) => s.guetRenforce[id] && memeVille(monde, id, lieu));
+  return Math.max(table.entries[0].min, Math.min(jet + (placeById(s.worldMap, lieu)?.[table.modDuLieu] ?? 0) + (renforce ? 1 : 0), max));
 }
 
 /** UN tirage sur la table de l'op (son dé à la porte, son total au trait du lieu, `auTraitDuLieu`, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur

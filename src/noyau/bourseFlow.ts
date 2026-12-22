@@ -11,7 +11,7 @@ import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from 
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
-import type { Jeu } from './etat';
+import type { Detenu, Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
@@ -87,6 +87,10 @@ export function cotisationDeLaCompagnie(s: EtatDesCompagniesEtPlaces, compagnie:
  *  et par son débit (`payerUnHerosDeLaCompagnie`). LDB 75 l.5 ; MyEdO/game#7018 */
 export const cotisationQuiPaieLeHeros = (s: EtatDesCompagniesEtPlaces, compagnie: IdDeCompagnie, heroId: string | undefined): Cotisation =>
   ({ heros: porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).filter((h) => h.id !== heroId).map((h) => h.id) });
+
+/** Qui paie l'amende du détenu `d` : lui, puis l'effectif de sa compagnie. DSLF 090 l.9, l.29 */
+export const payeursDeLAmende = (s: EtatDesCompagniesEtPlaces, { heros, compagnie }: Pick<Detenu, 'heros' | 'compagnie'>): Extract<Cotisation, { heros: unknown }> =>
+  ({ heros: [heros.id, ...effectifDeLaCompagnie(s, compagnie).map((h) => h.id)] });
 
 /** Somme des bourses d'un groupe donné (forme PURE de `partyMoneyTotal`, pour un verdict sur un état). */
 export function totalDesBourses(party: readonly Combatant[]): Money {

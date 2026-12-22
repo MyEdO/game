@@ -419,8 +419,8 @@ const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotDuFretSchema`) dont le catalogue porte la marchandise, un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée ou un blocus autre que `true`, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
- *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 */
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
+ *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
   if ((data.favors ?? []).some((f) => f.lieu !== undefined && !lieux.some((p) => p.id === f.lieu))) return true;
@@ -431,6 +431,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.mecenes, (m) => meceneDuLieuSchema.safeParse(m).success && (data.favors ?? []).some((f) => f.id === m.faveur && f.sens === 'due'))
     || refuse(data.ruinesAnnoncees, (v) => v === true)
     || refuse(data.blocus, (v) => v === true)
+    || refuse(data.guetRenforce, (v) => v === true)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
@@ -576,7 +577,7 @@ const tourDeCampagneSchema = z.strictObject({
 
 /** Les détenus (`EtatDeJeu.detenus`) à la frontière de la save. MyEdO/game#7420 */
 const detenusSchema = z.array(z.strictObject({
-  heros: z.looseObject({ id: z.string() }), compagnie: z.string(), lieu: refDeLieuEtatSchema, depuis: z.number(),
+  heros: z.looseObject({ id: z.string() }), compagnie: z.string(), lieu: refDeLieuEtatSchema, geole: geoleSchema, gravite: graviteSchema, depuis: z.number(),
   terme: z.number().optional(), amende: z.int().positive().optional(),
   ensuite: z.array(z.strictObject({ geole: geoleSchema, jours: z.int().positive().optional(), amende: z.int().positive().optional(), puis: z.array(z.looseObject({ op: z.string() })).optional() })).optional(),
 }).refine((d) => d.terme === undefined || d.amende === undefined));

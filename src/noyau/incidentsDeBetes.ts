@@ -1,3 +1,4 @@
+import { herosDeLInterlude } from './compagnies';
 import { combatStakeRef, dataLabel } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estSpecialisable } from '../data/schemas/catalogue/ids';
@@ -88,7 +89,7 @@ function poserLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | 
 export function jouerLOpDeLaBete(get: Get, set: Set, o: OpDeLaBete, heroIds: readonly string[], source: string | undefined, bete: string | undefined): EntreeDuJournal[] {
   if (o.op === 'sequelleDeMonte') return poserLaSequelle(get, set, o, bete);
   const rangee = garanti(source, o.op, 'rangée de l’incident');
-  for (const heros of get().party.filter((h) => !h.dead && heroIds.includes(h.id))) ouvrirLIncidentDeBete(get, set, heros, o, rangee, bete);
+  for (const heros of herosDeLInterlude(get()).filter((h) => !h.dead && heroIds.includes(h.id))) ouvrirLIncidentDeBete(get, set, heros, o, rangee, bete);
   return [];
 }
 

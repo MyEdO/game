@@ -758,6 +758,10 @@ export function clampTarget(
   };
 }
 
+/** Le cumul `total` après un jet de réussite `success` atteint-il la cible ? Une cible nulle est un Test simple : sa réussite
+ *  suffit. LDB 12 l.170-185 ; DSLF 095 l.7 */
+const cibleAtteinte = (total: number, success: boolean, drCible: number): boolean => (drCible > 0 ? total >= drCible : success);
+
 /** Un Round d'un Test ÉTENDU ; `sl` est le DR que le Round apporte au cumul, planché par `policy.etendu.drMinimum`
  *  (`isDouble` : le double du jet du Round, plancher `policy.paliers.stupefiant` sous `policy.etendu.critique`), `total` le cumul que garde le Round
  *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, que `total` garde. LDB 12 l.170-185 ;
@@ -771,9 +775,9 @@ export function extendedTestStep(
   const plancher = r.isDouble && policy.etendu.critique ? policy.paliers.stupefiant : 1;
   const sl = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
   const brut = prev + sl;
-  if (policy.etendu.sousZero === 'echoue') return { total: brut, done: brut >= drCible, repart: false, echoue: brut < 0, sl };
+  if (policy.etendu.sousZero === 'echoue') return { total: brut, done: cibleAtteinte(brut, r.success, drCible), repart: false, echoue: brut < 0, sl };
   const total = Math.max(0, brut);
-  return { total, done: total >= drCible, repart: brut < 0, echoue: false, sl };
+  return { total, done: cibleAtteinte(total, r.success, drCible), repart: brut < 0, echoue: false, sl };
 }
 
 /** Les Rounds `jets` d'un Test étendu, dans l'ordre, depuis `prev` : le Test s'arrête à la cible ou à l'échec ; `cloture`,
@@ -784,7 +788,7 @@ export function extendedTestSteps(
   drCible: number,
   policy: TestPolicy,
 ): { total: number; done: boolean; echoue: boolean; cloture?: number } {
-  let cur = { total: prev, done: prev >= drCible, echoue: false };
+  let cur = { total: prev, done: cibleAtteinte(prev, false, drCible), echoue: false };
   let cloture: number | undefined;
   jets.forEach((r, i) => {
     if (cur.done || cur.echoue) return;

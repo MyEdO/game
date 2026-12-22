@@ -25,6 +25,8 @@ import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } fr
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
+import { estDetenu, herosDeLInterlude } from './compagnies';
+import { autresCarrieres, buildAdvancementView } from './monde/advancement';
 import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -84,7 +86,7 @@ export interface InterludeEnVue {
   entretiensManques: { sorte: string; lieu: PlayerText }[]; quotas: { nom: PlayerText; sorte: string; montant: Money; paye: boolean }[];
 }
 
-type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
+type Etat = Pick<Jeu, 'interlude' | 'party' | 'detenus' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
 
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
 function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
@@ -113,8 +115,16 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
   };
 }
 
-/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu. */
-function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
+/** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`). DSLF 094 l.7 */
+function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue {
+  const offres = autresCarrieres(s, h, buildAdvancementView(s, h)).flatMap((c) => c.offres).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole');
+  return { id: 'carriere', libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) };
+}
+
+/** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
+ *  seul changement de carrière. DSLF 094 l.5-7 */
+function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
+  if (estDetenu(s, h.id)) return [carrieresDeLaGeole(s, h)];
   const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
   const parCible = (id: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
@@ -209,7 +219,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
       ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
     })) : null,
-    heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
+    heros: herosDeLInterlude(s).filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];
       const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
       return {

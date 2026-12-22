@@ -685,7 +685,10 @@
         "effet": "PX et prix du tuteur dépensés quand même, et +10 à la prochaine tentative."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enGeole": {
+      "faveur": "majeure"
+    }
   },
   {
     "id": "learn-5e",
@@ -714,7 +717,10 @@
     "contexts": [
       "interlude"
     ],
-    "resolver": "learnTalent"
+    "resolver": "learnTalent",
+    "enGeole": {
+      "faveur": "majeure"
+    }
   },
   {
     "id": "entrainement",
@@ -729,7 +735,10 @@
       "page": 197
     },
     "resolver": "entrainement",
-    "desc": "L'Activité *Entraînement* vous permet de vous entraîner dans une Compétence ou une Caractéristique en dehors de votre Carrière, en considérant que vous êtes en formation. En plus du coût en PX normal, vous devez aussi rémunérer votre tuteur.\n\nL'entraînement pour des Compétences de Base et toutes les Caractéristiques coûte PX + 1D10 sous de cuivre, où PX est le coût d'achat en PX de l'Augmentation. Le tutorat pour les Compétences Avancées coûte le double de ce montant. Pour plus d'informations, voir Progrès dans le **Chapitre 3 : Classes et Carrières.**"
+    "desc": "L'Activité *Entraînement* vous permet de vous entraîner dans une Compétence ou une Caractéristique en dehors de votre Carrière, en considérant que vous êtes en formation. En plus du coût en PX normal, vous devez aussi rémunérer votre tuteur.\n\nL'entraînement pour des Compétences de Base et toutes les Caractéristiques coûte PX + 1D10 sous de cuivre, où PX est le coût d'achat en PX de l'Augmentation. Le tutorat pour les Compétences Avancées coûte le double de ce montant. Pour plus d'informations, voir Progrès dans le **Chapitre 3 : Classes et Carrières.**",
+    "enGeole": {
+      "faveur": "majeure"
+    }
   },
   {
     "id": "entrainement-5e",
@@ -760,7 +769,10 @@
     ],
     "resolver": "entrainement",
     "expert": "pourAvancee",
-    "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée."
+    "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée.",
+    "enGeole": {
+      "faveur": "majeure"
+    }
   },
   {
     "id": "identify",
@@ -2867,7 +2879,8 @@
       "interlude"
     ],
     "resolver": "changementDeCarriere",
-    "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres."
+    "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres.",
+    "enGeole": {}
   },
   {
     "id": "consulter-un-expert",
@@ -3585,7 +3598,8 @@
         "effet": "un jeton d'inversion sur un Test concernant ta cible, pour ta prochaine aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enGeole": {}
   },
   {
     "id": "observer-une-cible-5e",
@@ -3650,7 +3664,8 @@
         "effet": "l'Avantage sur un Test concernant ta cible, une fois pendant ta prochaine aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "enGeole": {}
   },
   {
     "id": "recherche-de-savoir",
@@ -6423,17 +6438,738 @@
     "contexts": [
       "interlude"
     ],
+    "tests": [
+      {
+        "skill": {
+          "id": "discretion"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "escamotage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "resolver": "evasion",
+    "enGeole": {
+      "seulement": true
+    },
+    "evasion": {
+      "table": {
+        "id": "evasion"
+      },
+      "tentativesMax": 5,
+      "difficultes": {
+        "mineur": "intermediaire",
+        "modere": "intermediaire",
+        "grave": "complexe",
+        "odieux": "difficile"
+      },
+      "cibles": {
+        "mineur": 5,
+        "modere": 5,
+        "grave": 7,
+        "odieux": 10
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le détenu retrouve la liberté et devient hors la loi au lieu de sa geôle ; ses complices le deviennent aussi quand un Round a échoué."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il reste en geôle ; ses complices sont arrêtés d’un Échec impressionnant, ou de tout échec dans une prison notoire."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "vol-a-la-tire",
+    "type": "activities",
+    "label": "Vol à la tire",
+    "icon": "objet/main",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thief",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e8c6c6ef10ad6ba6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 l.7 ; DSLF 091 l.55-61"
+    },
     "flow": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "escamotage"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "dice": {
+                        "n": 5,
+                        "sides": 10
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "mineur"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "mineur",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "temps": {
       "activites": 1
     },
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "La prison n’existe pas au moteur : aucun personnage n’y est détenu, aucune gravité de crime ne fixe la Difficulté et le total de DR du Test étendu (5, 7 ou 10 DR en cinq Rounds), et le statut de hors-la-loi de l’évadé n’a aucun porteur."
-    }
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "5d10 sous de cuivre, et un délit Mineur que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
+  },
+  {
+    "id": "extorsion",
+    "type": "activities",
+    "label": "Extorsion",
+    "icon": "melee/empoignade",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "racketeer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e6cb7ffb5ee0bc58"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.39-45"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "intimidation"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 12
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "modere"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "parChance",
+                  "chance": 60,
+                  "ops": [
+                    {
+                      "op": "delitSolde",
+                      "issue": "ignore"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "mineur"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "modere",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "2d10 pistoles d’un commerçant, et un délit Modéré que le Guet n’apprend que si sa victime se plaint à lui."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40."
+  },
+  {
+    "id": "cambriolage",
+    "type": "activities",
+    "label": "Cambriolage",
+    "icon": "objet/sac",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thief",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e8c6c6ef10ad6ba6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.55-61"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "crochetage"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 24
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "1d10 fois deux pistoles, et un délit Grave que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+  },
+  {
+    "id": "grand-larcin",
+    "type": "activities",
+    "label": "Grand larcin",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "091",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thief",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "e8c6c6ef10ad6ba6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 091 l.55-61"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "crochetage"
+        },
+        "difficulty": "difficile"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 240
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "odieux"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "odieux",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "2d10 couronnes, et un délit Odieux que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "presenceDuGuet"
+    },
+    "refus": {
+      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+    },
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+  },
+  {
+    "id": "payer-l-amende",
+    "type": "activities",
+    "label": "Payer l’amende",
+    "icon": "ressource/bourse",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "090",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "moderate-crimes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ee7177b88c26ce5f"
+        },
+        {
+          "kind": "blocs",
+          "sec": "serious-crimes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "41ab74e1dc63ccf6"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.9, l.29"
+    },
+    "endeavours": 0,
+    "resolver": "amende",
+    "enGeole": {
+      "seulement": true
+    },
+    "maison": "Le livre ne dit pas qui paie pour le détenu : sa compagnie complète sa bourse, et payer ne prend aucune Activité."
   },
   {
     "id": "planification-du-voyage",
@@ -9230,7 +9966,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 59,
-      "note": "DSLF 059 l.39-45"
+      "note": "DSLF 059 l.39-50"
     },
     "flow": {
       "kind": "test",
@@ -9241,38 +9977,25 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "si",
-        "condition": {
-          "kind": "etablissements",
-          "sortes": [
-            "gang"
-          ],
-          "min": 1,
-          "duHeros": true,
-          "niveau": 4
-        },
-        "alors": {
+        "kind": "choix",
+        "invite": "Garder votre homme pour vos ennuis avec le Guet ? Sinon, il pèse sur un Test de la prochaine aventure.",
+        "oui": {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "heros",
             "ops": [
               {
-                "op": "freeReroll",
-                "competences": [
-                  "ragot",
-                  "subornation",
-                  "marchandage",
-                  "charme",
-                  "commandement",
-                  "intimidation"
-                ],
-                "pourLaProchaineAventure": "pendant"
+                "op": "marquer",
+                "sorte": {
+                  "id": "gang"
+                },
+                "marque": "protection"
               }
             ]
           }
         },
-        "sinon": {
+        "non": {
           "kind": "si",
           "condition": {
             "kind": "etablissements",
@@ -9281,7 +10004,7 @@
             ],
             "min": 1,
             "duHeros": true,
-            "niveau": 3
+            "niveau": 4
           },
           "alors": {
             "kind": "effet",
@@ -9295,7 +10018,9 @@
                     "ragot",
                     "subornation",
                     "marchandage",
-                    "charme"
+                    "charme",
+                    "commandement",
+                    "intimidation"
                   ],
                   "pourLaProchaineAventure": "pendant"
                 }
@@ -9311,7 +10036,7 @@
               ],
               "min": 1,
               "duHeros": true,
-              "niveau": 2
+              "niveau": 3
             },
             "alors": {
               "kind": "effet",
@@ -9324,7 +10049,8 @@
                     "competences": [
                       "ragot",
                       "subornation",
-                      "marchandage"
+                      "marchandage",
+                      "charme"
                     ],
                     "pourLaProchaineAventure": "pendant"
                   }
@@ -9332,20 +10058,50 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "freeReroll",
-                    "competences": [
-                      "ragot",
-                      "subornation"
-                    ],
-                    "pourLaProchaineAventure": "pendant"
-                  }
-                ]
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "niveau": 2
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "freeReroll",
+                      "competences": [
+                        "ragot",
+                        "subornation",
+                        "marchandage"
+                      ],
+                      "pourLaProchaineAventure": "pendant"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "freeReroll",
+                      "competences": [
+                        "ragot",
+                        "subornation"
+                      ],
+                      "pourLaProchaineAventure": "pendant"
+                    }
+                  ]
+                }
               }
             }
           }
@@ -9363,7 +10119,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "une relance à la prochaine aventure sur un Test de Ragot ou de Subornation, de Marchandage au niveau 2, de Charme au niveau 3, de Commandement ou d’Intimidation au niveau 4."
+        "effet": "au choix : votre homme vous tire une fois des mains du Guet, d’un délit Modéré au plus, Grave au niveau 3, Odieux au niveau 4 ; ou une relance à la prochaine aventure sur un Test de Ragot ou de Subornation, de Marchandage au niveau 2, de Charme au niveau 3, de Commandement ou d’Intimidation au niveau 4."
       }
     ],
     "stakeForm": "descripteur",
@@ -9382,7 +10138,7 @@
         "page": 58
       }
     },
-    "maison": "Exert Influence (DSLF 059 l.45) : « use their authority and resources to further your goals » laisse l’effet au MJ ; il vaut une relance d’un Test social de la prochaine aventure, dont les Compétences s’élargissent avec la personne que tient chaque niveau (DSLF 059 l.15-21), en tout lieu : seul Call on Muscle demande d’être en ville (DSLF 059 l.29)."
+    "maison": "Exert Influence (DSLF 059 l.45) : « use their authority and resources to further your goals » laisse l’effet au MJ ; il vaut une relance d’un Test social de la prochaine aventure, dont les Compétences s’élargissent avec la personne que tient chaque niveau (DSLF 059 l.15-21), en tout lieu : seul Call on Muscle demande d’être en ville (DSLF 059 l.29). Resolve Legal Issues (DSLF 059 l.47-50) : chaque niveau étouffe ce qu’étouffe la personne qu’il tient, un homme du Guet un délit Modéré au plus, le capitaine un délit Grave, le juge un délit Odieux ; la protection sert au chef du gang, dans la ville du gang, jusqu’à la fin de la prochaine aventure."
   },
   {
     "id": "rejoindre-un-gang",

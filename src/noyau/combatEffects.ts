@@ -1364,6 +1364,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
+    ...(env.activite !== undefined ? { activite: env.activite } : {}),
     ...(env.sl !== undefined ? { sl: env.sl } : {}),
   });
   for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
@@ -2009,6 +2010,8 @@ export interface EffectEnv {
   label?: string;
   /** La rangée de table qui a tiré ce lot (`PorteurDuFlow.source`, id stable) : les ops du monde s'écrivent sous elle. */
   source?: string;
+  /** L'Activité d'interlude qui joue ce lot (`PorteurDuFlow.activite`). */
+  activite?: PorteurDuFlow['activite'];
   /** Le héros qui porte ce lot (`PorteurDuFlow.heroId`) : la cible `heros` d'un Effet qui ne désigne personne. CRB 047 l.5 ;
    *  LDB 22 l.5 */
   porteurId?: string;
@@ -2040,6 +2043,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     sl,
     label,
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
+    ...(porteur?.activite !== undefined ? { activite: porteur.activite } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
     pushReveal: (entry) => pushReveal(get, set, entry),
     targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),

@@ -345,52 +345,16 @@
     "bloque": "Lot 3 : le Contact et l’avocat que le gang offre à ses membres (DSLF 066 l.9, l.25-35)."
   },
   {
-    "id": "4e/justice#infraction-les-trois-questions-du-mj-breaking-the-law",
-    "type": "raw.manifest",
-    "label": "Infraction : les trois questions du MJ (Breaking the Law)",
-    "ticket": "#7420",
-    "bloque": "Lot 2 : seules les compagnies de l’IA commettent un délit que le jeu juge ; le groupe du joueur n’en porte pas encore."
-  },
-  {
     "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
     "type": "raw.manifest",
     "label": "Qui fait la loi (Who Makes the Law)",
-    "ticket": "#7420",
-    "bloque": "Lot 2 : une faction de justice répond partout de la même procédure ; le statut du lieu ne la change pas."
-  },
-  {
-    "id": "4e/justice#liberer-un-prisonnier-du-poste-liberating-a-prisoner",
-    "type": "raw.manifest",
-    "label": "Libérer un prisonnier du poste (Liberating a Prisoner)",
-    "ticket": "#7420",
-    "bloque": "Lot 2 : aucun verbe ne vise un détenu."
+    "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
     "id": "4e/justice#condamnes-protecteurs-et-temps-de-peine-convicted-characters",
     "type": "raw.manifest",
     "label": "Condamnés : protecteurs et temps de peine (Convicted Characters)",
     "ticket": "#7420",
-    "bloque": "Lot 2 : le temps de peine court, aucun protecteur n’intercède (DSLF 092 l.5-11)."
-  },
-  {
-    "id": "4e/justice#evenements-en-prison-events-in-gaol",
-    "type": "raw.manifest",
-    "label": "Événements en prison (Events in Gaol)",
-    "ticket": "#7420",
-    "bloque": "Lot 2 : l’interlude ne joue pas pour un détenu."
-  },
-  {
-    "id": "4e/justice#activites-en-prison-endeavours-in-gaol",
-    "type": "raw.manifest",
-    "label": "Activités en prison (Endeavours in Gaol)",
-    "ticket": "#7420",
-    "bloque": "Lot 2 : l’interlude ne joue pas pour un détenu."
-  },
-  {
-    "id": "4e/justice#evasion-et-prisons-notoires-gaol-break",
-    "type": "raw.manifest",
-    "label": "Évasion et prisons notoires (Gaol Break)",
-    "ticket": "#7420",
-    "bloque": "Lot 2 : aucun verbe d’évasion."
+    "bloque": "Lot 3 : un protecteur se présente au détenu (Considération inattendue) ; celui qu’un héros a déjà n’intercède pas encore (DSLF 092 l.9-17)."
   }
 ]

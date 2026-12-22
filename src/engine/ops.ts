@@ -2661,6 +2661,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'sinistreDesCoques':
       case 'annoncerLaRuine':
       case 'bloquerLePort':
+      case 'renforcerLeGuet':
       case 'jungleQuiAvance':
       case 'defricher':
       case 'tirageCommun':
