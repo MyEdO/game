@@ -393,7 +393,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const rng = ctx.rng;
   const teste = designeGaranti(ft, skillLabel);
-  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
+  const res = rollTest({ porteur: c.id, teste }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic, contexte: ft.contexte }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
   // La branche suit le verdict au DR exigé (`auDRRequis`). LDB 12 l.92-94
   const issue = { sl: res.sl, success: auDRRequis(res, ft.requireSL ?? 0) };
   const branch = issue.success ? flow.reussite : flow.echec;

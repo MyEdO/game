@@ -2,7 +2,7 @@
  * Résolveur de Blessures d'un COUP D'ARME — `woundsFromHit`. Module FEUILLE, hors du cycle de
  * `combat.ts` (pour être réutilisable SANS cycle par `ops.ts` : `op:'wounds'` en « mode coup d'arme » y délègue, et
  * `combat.ts` le ré-exporte pour ses importeurs). N'importe QUE des modules feuilles (characteristics,
- * combatFeatures, qualities, armourBypass) — aucune dépendance vers `ops`/`combat`.
+ * mitigation, qualities, armourBypass) — aucune dépendance vers `ops`/`combat`.
  */
 import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
@@ -11,10 +11,9 @@ import { bypassedAP } from './armourBypass';
 import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
 import { groupMatch, groupesDe } from './groups';
 import type { GameOp } from './ops';
-import { talentDamageReduction } from './combatFeatures/dispatch';
+import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import { degatsAttenues, typesDeLArme } from './typesDeDegats';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
-import type { SizeCategory } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -29,13 +28,13 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  * Siège AVANT le Bonus d'Endurance (RAW « le double des dégâts »), et le plancher passe à 0 (un coup trop
  * faible ne raye pas la structure — comme une coque). Sans PA, l'`effectiveArmour` d'une structure vaut 0.
  *
- * `attackerSize` = Taille de l'attaquant, qui compte le Bonus d'Endurance d'une STRUCTURE
- * (`structureEnduranceMult`, `AA 10 l.98`). REQUIS (jamais omis à l'appel) : `undefined` est une valeur
- * qui se PASSE, et `effectiveSize` la rabat alors sur Moyenne (`LDB 14 l.128`), le standard jouable.
+ * `attaquant` : sa Taille compte le Bonus d'Endurance d'une STRUCTURE (`structureEnduranceMult`, `AA 10 l.98`), ses
+ * Groupes ce qu'un objet de la cible divise (`blessuresInfligeesPar`, ADE II 04 l.468). REQUIS (jamais omis à l'appel) :
+ * `undefined` est une valeur qui se PASSE, et `effectiveSize` la rabat alors sur Moyenne (`LDB 14 l.128`).
  */
 export function woundsFromHit(
   weapon: Weapon | undefined, target: Combatant, location: HitLocation | undefined, totalDamage: number,
-  extraAP = 0, minWounds = 1, attackerSize: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus(),
+  extraAP = 0, minWounds = 1, attaquant: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
   paMagiquesDuCoup = 0,
 ): number {
   // Engin de siège INERTE (AA 10 l.136-193) : le RAW ne lui donne aucune Blessure → NON-DESTRUCTIBLE (immune).
@@ -51,11 +50,10 @@ export function woundsFromHit(
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
   if (location && weapon) totalDamage = degatsAttenues(target, location, typesDeLArme(weapon, cat), totalDamage, cat);
-  // Robuste (LDB 10) : « Vous réduisez tous les Dégâts subis de 1 par niveau […] toujours un minimum de 1 Blessure ».
-  totalDamage -= talentDamageReduction(target, cat);
+  totalDamage -= reductionDesDegats(target, cat);
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
-  const tb = bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attackerSize, cat);
+  const tb = bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
@@ -69,7 +67,7 @@ export function woundsFromHit(
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
   const facteur = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && groupMatch(op.envers.id, groupesDe(target, cat), cat) ? n * op.facteur : n), 1); // ADE II 04 l.245
-  return facteur * Math.max(minWounds, totalDamage - (tb + effAP));
+  return blessuresInfligeesPar(attaquant, target, facteur * Math.max(minWounds, totalDamage - (tb + effAP)), cat);
 }
 
 /** Les Blessures qu'inflige `actor` à un objet noté BE et B (une porte, une corde) au DR `sl`, au plancher 0 : le Bonus de

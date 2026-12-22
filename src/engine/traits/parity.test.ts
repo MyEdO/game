@@ -123,7 +123,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['siphonnage-de-sort', 'se déclenche quand un ENNEMI résout une incantation : `onCastResolved` est émis sur le LANCEUR (`self: caster`, combatFlow.ts:4271) et `emitCombatEvent` diffuse à `audience ?? [self]` (combatEvents.ts:32), aucun Trigger n\'observe le cast d\'autrui ; la table `vdm-siphonnage-de-sort` (tables.json) existe et reste à câbler — #862'],
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
-  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` porte un modificateur en %, pas en DR, et aucun op ne vise le Test de Perception d’un observateur (#5966)'],
+  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` et `incomingTestMod` portent un modificateur en %, pas en DR (#5966)'],
   ['compagnon-duperie', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
   ['compagnon-divination', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
   ['compagnon-perception', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],

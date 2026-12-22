@@ -699,6 +699,9 @@ export interface AttackResult {
   /** Le Destin dépensé ou gardé par la cible avant les Dégâts de CE coup, DÉCIDÉ à sa fenêtre (`pendingFateSave`), jamais
    *  par le moteur : jumeau de `sauvegarde`, le registre de touche applique l'issue à la ré-entrée. CRB 025 l.25 ; #6166 */
   destin?: { nie: boolean };
+  /** Les Blessures que l'objet porté de la cible retranche de CE coup, TIRÉES à la porte (étape de dé), jamais par le
+   *  moteur : jumelles de `sauvegarde`, le registre de touche ne redemande pas de dé. ADE II 04 l.481 */
+  absorption?: number;
   /** +1 Avantage gagné par l'attaquant (true) ou le défenseur (false), null = aucun. */
   advantageTo: Exclude<VainqueurOppose, 'egalite'> | null;
   defenderDefeated: boolean;
@@ -1961,6 +1964,9 @@ export function lieuxDuCoup(location: HitLocation | undefined, relancee: HitLoca
   return { lieu: relancee ?? location ?? 'corps' };
 }
 
+/** Les `blessures` d'un coup, moins celles que l'objet de la cible en retranche. ADE II 04 l.481 */
+export const blessuresApresAbsorption = (blessures: number, { absorption = 0 }: Pick<AttackResult, 'absorption'>): number => Math.max(0, blessures - absorption);
+
 /** Le compte d'une touche d'arme après `n` Déviations, au jet comme à l'application ; ne tire rien.
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ; AA 07 l.65 ;
  *  #1595 c.6221792068 Q3, c.6228496170 Q1. */
@@ -1975,15 +1981,16 @@ export function compteDuCoup(
   const devie = apresDeviations(cible, lieu, n, undefined, cat);
   let blessures = coup.prise ? (res.woundsLost ?? 0) : 0;
   if (relance && !lieuDuDouble) {
-    blessures = woundsAtCritLocation(res, arme, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
+    blessures = woundsAtCritLocation(res, arme, attaquant, apresDeviations(cible, lieu, n, { casse: true }, cat), lieu, cat);
   } else if (coup.prise && n > 0 && !res.degatsTransferes) {
     const dmg = res.damage ?? 0;
     const pa = paExterneA(res.paExterne, lieu);
     const magiques = paMagiqueExterneA(res.paExterne, lieu);
-    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant.size, cat, magiques);
-    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant.size, cat, magiques);
+    const apres = woundsFromHit(arme, devie, lieu, dmg, pa, 1, attaquant, cat, magiques);
+    const avant = woundsFromHit(arme, cible, lieu, dmg, pa, 1, attaquant, cat, magiques);
     blessures += Math.max(0, apres - avant);
   }
+  blessures = blessuresApresAbsorption(blessures, res);
   const compte = critiquesDuCoup(cible, { ...coup, touche: true, relance, blessures }, undefined, cat);
   // CRB 038 l.57
   if (res.retenu && regimeDesBlessures(cat).regime === 'crb') {
@@ -2184,7 +2191,7 @@ function applyHit(
   const woundsLost = hullBlocked || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)))
     // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
-    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker.size, cat, paMagiqueExterneA(paExterne, loc)); // MDG 12 l.232
+    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc)); // MDG 12 l.232
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
@@ -2213,17 +2220,16 @@ function applyHit(
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.
  *  LDB 18 l.53, l.55 ; LDB 62 l.135 ; LDB 63 l.86, l.90. */
 export function woundsAtCritLocation(
-  res: AttackResult, weapon: Weapon, defender: Combatant, location: HitLocation, cat: Catalogue = catalogueDuProcessus(),
+  res: AttackResult, weapon: Weapon, attaquant: Combatant | undefined, defender: Combatant, location: HitLocation, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  // AA 10 l.105 — ce site re-tire une Localisation : une Structure ne peut pas y passer, et la Taille de
-  // l'attaquant (`AA 10 l.98`) n'y a donc aucun terme à compter (passée `undefined`, jamais omise).
+  // AA 10 l.105
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
   if (res.degatsTransferes) return 0;
   const profil = profilDuCoup(weapon, !!res.retenu, cat);
   const ignoredAP = ignoredArmourAP(defender, location, {
     roll: res.attackerRoll, critical: true, empaleuse: hasQuality(profil, 'empaleuse', cat),
   }, cat);
-  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, undefined, cat, paMagiqueExterneA(res.paExterne, location));
+  return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, attaquant, cat, paMagiqueExterneA(res.paExterne, location));
 }
 
 

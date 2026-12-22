@@ -38,6 +38,7 @@ import { RNG } from './dice';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { FlowTestNode } from './flowCore';
 import { poserEnjeu } from './enjeuDuTest';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
@@ -1257,16 +1258,16 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
   return pmods(c, 'moveMod', undefined, cat).reduce((s, o) => s + o.mod, 0);
 }
 
-/** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) s'appliquant au Test `skill`
- *  (skillId STABLE) — match EXACT par id. Lu par `testValue` ; distinct des pénalités de séquelles
+/** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) dont la Compétence couvre celle du
+ *  Test `skill` (`refCouvre`). Lu par `testValue` ; distinct des pénalités de séquelles
  *  (`traumaSkillPenalty`). */
-export function passiveSkillParts(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+export function passiveSkillParts(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
-  return pmodsFull(c, 'skillMod', true, cat).filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === skill);
+  return pmodsFull(c, 'skillMod', true, cat).filter((m) => refCouvre((m.op as Extract<GameOp, { op: 'skillMod' }>).skill, skill));
 }
 
 /** Σ de `passiveSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function passiveSkillSum(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function passiveSkillSum(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return passiveSkillParts(c, skill, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }
 
@@ -1286,20 +1287,15 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = 
 
 /** Les `testMod` GLOBAUX (sans `characteristic`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152) —, et par le corps ou
- *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753). NON
+ *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753), leur portée au Test restant à
+ *  juger (`etatScopeApplies`, conditions.ts). NON
  *  exprimable en `charMod` (qui fausserait les stats DÉRIVÉES — SB/BE/Mouvement/PB max). Additive et
  *  CUMULATIVE avec les États (LDB 16 l.13).
- *  SOURCE UNIQUE de la Σ (`passiveGlobalTestMod`) ET des lignes NOMMÉES du détail de jet
- *  (`combatTestPenaltyParts`, conditions.ts) : le `src` de chaque `PassiveMod` porte le symptôme. */
+ *  Lue par les lignes NOMMÉES du détail de jet (`globalTestLines`, conditions.ts) : le `src` de chaque `PassiveMod`
+ *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
     .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque') && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
-}
-
-/** Σ de `passiveGlobalTestParts`. Consommée par `testStatePenalty`/`combatTestPenalty` (conditions.ts),
- *  à côté des `testMod` GLOBAUX des effets actifs (modificateur de Sort). */
-export function passiveGlobalTestMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveGlobalTestParts(c, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
 }
 
 /**

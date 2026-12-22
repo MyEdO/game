@@ -58,7 +58,11 @@ import type {
   SeuilDeSauvegarde,
 } from './pendings';
 import type { RollParticipant } from './rollFlowFactory';
-import { formatWardSave, sauveA } from '../engine/traits/dispatch';
+import {
+  formatWardSave,
+  signeDuSeuil,
+  sauveA,
+} from '../engine/traits/dispatch';
 import { t } from '../i18n';
 import { refuserGeste } from './refusVisible';
 import { libelleDuReglage } from './libelles';
@@ -450,14 +454,10 @@ function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeRes
   return { roll: de.roll, die, id: row.id, lines: def.lines(die, ctx) };
 }
 
-/** Le signe qui compare le total `total` à l'Indice de `seuil`. */
-export const signeDuSeuil = (seuil: SeuilDeSauvegarde, total: number): string =>
-  (seuil.sens === 'auMoins' ? (sauveA(seuil, total) ? '≥' : '<') : sauveA(seuil, total) ? '≤' : '>');
-
 /**
  * LA LECTURE EN SEUIL d'un dé déjà tombé (#1508) — JUMELLE de `lireEnTable` : même tirage (`roulerDe`),
  * troisième lecture. Ici le total est confronté à un INDICE déclaré SUR l'étape (`CascadeDeDecl.seuil`) :
- * il sauve au moins ou au plus à cet Indice (`sauveA`, `LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`, `ADE II 04 l.395`). Le TOTAL est le dé EFFECTIF,
+ * il sauve au moins ou au plus à cet Indice (`sauveA`, `LDB 85 l.98`, `LDB 85 l.278`, `LDB 47 l.410`, `ADE II 04 l.395`, `ADE II 04 l.479`). Le TOTAL est le dé EFFECTIF,
  * comme il l'est pour le lookup d'une table — la même convention pour les trois lectures.
  *
  * La LIGNE de journal est rendue ICI, à l'unique graphie du seuil (`formatWardSave`) : un dé JETÉ s'ÉCRIT,
@@ -470,12 +470,12 @@ export function lireEnSeuil(
   const sauve = sauveA(seuil, de.total);
   return {
     sauve,
-    ligne: t(sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
+    ligne: t(seuil.source.kind === 'objet' ? (sauve ? 'cf.sortDejoue' : 'cf.sortNonDejoue') : sauve ? 'cf.sauvegardeReussie' : 'cf.sauvegardeRatee', {
       name: nom,
       de: formatDice({ n: 1, sides: seuil.faces }),
       roll: de.total,
       signe: signeDuSeuil(seuil, de.total),
-      trait: formatWardSave(seuil.source, seuil.indice, cat, seuil.sens),
+      trait: formatWardSave(seuil, cat),
       src: seuil.dome ? t('cf.sauvegardeDuDome') : '',
     }),
   };

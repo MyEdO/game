@@ -11,7 +11,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { ItemInstance, Main } from '../engine/types';
-import { canStow, isWearable, itemLabel } from '../engine/items';
+import { canStow, itemLabel, seMetEnUsage } from '../engine/items';
 import { attendUnPoison, consommableDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
@@ -92,7 +92,7 @@ export function gestesDeLObjet(
   };
   const inconnu = hero && it.identified === false;
   return {
-    porter: isWearable(it, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDePorter(hero, uid, cat) : null), porte: it.equipped } : null,
+    porter: seMetEnUsage(it, resoudre, cat) ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDePorter(hero, uid, cat) : null), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,

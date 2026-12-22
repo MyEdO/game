@@ -32,8 +32,8 @@ describe('Particularités et Malédictions (ADE II 04 l.150-183)', () => {
   ])('un résultat de %i pose %j', (jet, ids) => {
     expect(posees(table.entries.find((r) => jet >= r.min! && (r.max === null || jet <= r.max))!)).toEqual(ids);
   });
-  it('chaque Particularité du catalogue est posée par une rangée', () => {
-    const toutes = new Set(table.entries.flatMap(posees));
+  it('chaque Particularité du catalogue est posée par une rangée de table', () => {
+    const toutes = new Set(effectTables.flatMap((t) => t.entries.flatMap(posees)));
     expect(qualities.filter((q) => q.subType === 'particularite' && !toutes.has(q.id)).map((q) => q.id)).toEqual([]);
   });
 });

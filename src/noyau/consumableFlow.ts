@@ -31,7 +31,17 @@ import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { buildActorView } from '../engine/actorView';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
-import { openSkillTest, runFlow, applyLeafOps, confierLaSuite, ouvrirEtConfier, jouerFlowEntier, MAIN_RENDUE } from './combatEffects';
+import {
+  openSkillTest,
+  runFlow,
+  applyLeafOps,
+  apresLesOpsDuMonde,
+  confierLaSuite,
+  ouvrirEtConfier,
+  ouvrirLeChoixDuFlow,
+  jouerFlowEntier,
+  MAIN_RENDUE,
+} from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -47,17 +57,17 @@ import { acteursEnJeu } from './monde/combatants';
  *  s'évaluent sur LUI, les Conditions de scène (flags/horloge/bourse) restent celles du monde. */
 function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx {
   const view = buildActorView(hero, catalogueDu(s));
-  return { ...conditionCtxDe(s), target: view, caster: view };
+  return { ...conditionCtxDe(s), roundDeCombat: !!s.battle, target: view, caster: view };
 }
 
 /** Hôte de SCÈNE (`executerFlow`) du Flow baké d'un consommable — comme `runFlow`, mais : feuilles appliquées au
  *  BUVEUR via `applyLeafOps` (durée bakée + `delayed` programmées), `si` évalués avec sa vue d'acteur,
- *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`). Un nœud
- *  `choix` (aucun consommable n'en porte) prend sa branche `non` — défaut conservateur, pas de décision
- *  silencieuse. Les branches d'un `test` ouvert sont reprises par `jetValider('test')`→`runFlow` : leurs
+ *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`), `choix` ouvert à lui.
+ *  Les branches d'une décision ouverte sont reprises par `runFlow` : leurs
  *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
-function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flow, label: string, source?: EffectSource): void {
+function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: Flow, label: string, source?: EffectSource): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
+  let hero = buveur;
   executerFlow<Effect, void>(flow, {
     conditions: () => drinkerCtx(get(), hero),
     feuille: (node, reste) => {
@@ -66,6 +76,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
         rng: battleRng(),
         auteurId: null,
       });
+      hero = apresLesOpsDuMonde(get, hero, node.effet.ops);
       // Feuille partie à la PORTE (#1508) : le reste de la pile est SA suite, exactement comme
       // pour un nœud `test` ci-dessous — sans quoi la fin du produit s'appliquerait par-dessus un
       // dé en vol. Reprise par `runFlow` : les feuilles bakées y retombent sur `ops`.
@@ -97,7 +108,15 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       }
       return fini;
     },
-    choix: (node) => node.non,
+    choix: (node, reste) => {
+      const after = reste();
+      const porteur = { heroId: hero.id };
+      let ouverte = false;
+      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, undefined, porteur); }, after, label, undefined, porteur)) {
+        jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, undefined, porteur));
+      }
+      return fini;
+    },
     fin: () => undefined,
   });
 }
@@ -161,8 +180,8 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
 }
 
 /** PAIE l'usage de `item` par `hero`, PORTE UNIQUE de l'usage d'un objet à `consumable` : l'objet quitte son porteur sauf s'il lui reste
- *  (`usageConsommeLObjet`), son pouvoir entre en recharge et sa dose se consigne. Rend ce que le porteur perd. LDB 72
- *  l.22-30 ; ADE II 04 l.465-468 */
+ *  (`usageConsommeLObjet`), son pouvoir entre en recharge et sa dose se consigne. Rend ce que le porteur perd.
+ *  LDB 72 l.22-30 ; ADE II 04 l.465-468 */
 export function payerLUsage(s: EtatDeConsommation, hero: Combatant, item: ItemInstance): Applique {
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
@@ -193,7 +212,7 @@ export function runConsumable(
   if (inBattle) {
     runCombatFlow({
       get, set, target: hero, caster: hero, label: item.label,
-      opsCtx: { now, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label: item.label, ...(source ? { source } : {}) },
+      opsCtx: { now, round: get().battle!.round, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label: item.label, ...(source ? { source } : {}) },
     }, baked);
   } else {
     runSceneConsumableFlow(get, set, hero, baked, item.label, source);

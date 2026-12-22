@@ -69,7 +69,7 @@ import {
 import type { TestJete } from './bus';
 import { castInfo, castInfoIsPrayer, castTestOf, incantationCritique } from '../engine/magic';
 import { formatDice } from '../engine/dice';
-import { formatWardSave } from '../engine/traits/dispatch';
+import { formatWardSave, signeDuSeuil } from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -79,7 +79,7 @@ import { MODAL_DEFS, type ModalDef } from './modalArbiter';
 import { attackWeaponOf, contreSortAttendu, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
-import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, signeDuSeuil, stepOpposedFreeze, tableStepDef } from './cascade';
+import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -792,7 +792,7 @@ export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkComp
 
 /** La graphie du seuil d'un dé (#1508). */
 export const libelleDuSeuil = (seuil: SeuilDeSauvegarde, cat: Catalogue = catalogueDuProcessus()): string =>
-  `${formatWardSave(seuil.source, seuil.indice, cat, seuil.sens)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
+  `${formatWardSave(seuil, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
 
 /** Ce qui se tire d'un dé nu, et ses dés (« Hauteur de chute (2d10) »). */
 export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de ? formatDice(s.de.spec) : ''})`.trim();
@@ -865,7 +865,6 @@ function surLeDR(
   x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; combat?: true },
   r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
 ): LigneDeDR[] {
-  if (getTestPolicy(cat).echelle !== 'dr') return x.modsDR ?? [];
   const c = x.combat || !qui ? undefined : porteurParId(s, qui);
   const duPorteur = c && x.teste && !('puissance' in x.teste) ? drDuPorteur(c, { ...x, teste: x.teste }, cat) : [];
   const compte = r ? r.drDeSequelle ?? 0 : null;

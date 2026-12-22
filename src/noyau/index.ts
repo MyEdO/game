@@ -246,6 +246,7 @@ export {
   type DotationResolue,
   type ObjetDAuteur,
   type GabaritDObjet,
+  seMetEnUsage,
 } from '../engine/items';
 export { paDeLaPiece } from '../engine/pieceDArmure';
 export { favorRequiredActivities } from '../engine/favor';

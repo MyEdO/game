@@ -3092,6 +3092,12 @@
     },
     "passive": [
       {
+        "op": "immunitePsy",
+        "psych": [
+          "peur"
+        ]
+      },
+      {
         "op": "testMod",
         "unite": "dr",
         "contexte": "psych",
@@ -3103,10 +3109,7 @@
     ],
     "auFourreau": true,
     "capabilities": {
-      "objetMagique": true,
-      "immunitePsyEnvers": [
-        "peur"
-      ]
+      "objetMagique": true
     },
     "artefacts": [
       "arme"

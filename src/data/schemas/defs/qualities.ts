@@ -4,7 +4,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
-import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import {
   enumNomme,
   polariteSchema,
@@ -51,8 +51,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   critiqueInversible: z.boolean().optional(),
   /** ADE II 04 l.287 */
   volee: voleeSchema.optional(),
-  /** ADE II 04 l.231 */
-  immunitePsyEnvers: refs('psychology').optional(),
   /** ADE II 04 l.269 */
   echelonAuDessus: refs('skill', { min: 1 }).optional(),
   /** À Répétition : chargeur (Indice). */
@@ -140,7 +138,6 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
   critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
-  immunitePsyEnvers: { label: 'Immunités psychologiques', hint: 'Le porteur est immunisé contre ces états, quelle qu’en soit la source' },
   echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
@@ -248,8 +245,7 @@ const doc = document(
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
-          const mecanique = JSON.stringify([v.effects, v.passive, variants]);
-          if (!v.specsSource && (mecanique.includes(`"${ARG_TEMPLATE}"`) || mecanique.includes('"argGroup":true')))
+          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });

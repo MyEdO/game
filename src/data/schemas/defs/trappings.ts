@@ -32,7 +32,7 @@ import {
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
+import { ARG_TEMPLATE, DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
@@ -136,14 +136,8 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
 });
 
 /** #2967 */
-const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche, site) => {
-  const refus = refusDeLObjetHorsInventaire(branche.parent?.valeur);
-  if (refus) return refus;
-  const chemin = site.chemin.slice(branche.chemin.length);
-  const feuille = chemin.indexOf('effet');
-  if (feuille >= 0 && chemin.slice(0, feuille).includes('oui'))
-    return 'La branche Oui d’un choix de consommation ne se joue pas hors combat.';
-});
+const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche) =>
+  refusDeLObjetHorsInventaire(branche.parent?.valeur));
 
 export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
@@ -194,6 +188,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
+  specsSource?: string;
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
 
@@ -308,6 +303,8 @@ const doc = document(
     aliment: z.literal(true).optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
+    /** ADE II 04 l.34-36 */
+    artefact: ref('artefact').optional(),
     /** LDB 63 l.95-103 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** LDB 63 l.97 ; #4208 */
@@ -422,6 +419,7 @@ const doc = document(
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
+    artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
@@ -470,6 +468,8 @@ const doc = document(
             const refus = subType === null ? 'aucun type d’armure' : refusDeLEntree('armour', subType);
             if (refus !== null) ctx.addIssue({ code: 'custom', path: [...chemin, 'subType'], message: `${e.id} : une armure porte un type d'armure — ${refus}` });
           }
+          if (!e.specsSource && litLArgumentDeLInstance(v))
+            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `${e.id} : un effet lit la spécialisation de l’exemplaire (${ARG_TEMPLATE}) ; l’objet déclare sa « specsSource ».` });
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });

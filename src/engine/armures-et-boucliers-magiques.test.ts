@@ -94,7 +94,7 @@ describe('les atouts d’armure (ADE II 04 l.364-370)', () => {
     const [sans, avec] = [porteur(objet('plastron', 'armure-magique')), porteur(objet('plastron', 'armure-en-ecailles-de-dragon'))];
     const absorbe = bonus(effectiveChar(sans, 'endurance')) + sans.armour!.corps;
     const torche: Weapon = { label: 'Torche', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [], onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: EMBRASE }] };
-    expect([sans, avec].map((c) => woundsFromHit(torche, c, 'corps', 25, 0, 1, 'moyenne'))).toEqual([25 - absorbe, 13 - absorbe]);
+    expect([sans, avec].map((c) => woundsFromHit(torche, c, 'corps', 25, 0, 1, undefined))).toEqual([25 - absorbe, 13 - absorbe]);
     const sort = garanti(findSpellById('tete-enflammee'), 'tete-enflammee', 'sort de feu');
     const lanceur = combattantDeTest({ id: 'mage' });
     const perdues = (c: Combatant) => evaluateMissile(lanceur, c, sort, { cast: true, roll: 44, target: 60, sl: drFixe(12), isCritical: false, isFumble: false }, 'corps').woundsLost!;

@@ -811,6 +811,8 @@ export interface ToucheDeProjectile {
   sauvegarde?: AttackResult['sauvegarde'];
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 ; CRB 070 l.31 */
   destin?: AttackResult['destin'];
+  /** Les Blessures que l'objet porté a retranchées de la touche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
+  absorption?: AttackResult['absorption'];
   /** IDENTITÉ du Sort source pour la dissipation (LDB 46 l.158-160), composée à l'ouverture du
    *  lancement (`applyCast`) : donnée pure, elle voyage telle quelle plutôt que d'être recomposée à la
    *  reprise — une 2ᵉ composition serait une 2ᵉ vérité. */
@@ -962,6 +964,8 @@ export interface SortSurLaCible {
   sourceSpell?: OpsCtx['sourceSpell'];
   /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
   critWound: boolean;
+  /** Le dé qui fait échouer le Sort sur la cible, déjà tombé, jumeau d'`AttackResult.sauvegarde`. ADE II 04 l.479 */
+  sauvegarde?: AttackResult['sauvegarde'];
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 */
   destin?: AttackResult['destin'];
 }
@@ -982,6 +986,13 @@ export interface ToucheDeManoeuvre {
  *  étant celui de CETTE étape, et la suite du coup, suspendue avant toute mutation de la cible. */
 export interface PendingWardSave {
   seuils: SeuilDeSauvegarde[];
+  suite: SauvegardeSuite;
+}
+
+/** CHARGE d'une étape d'ABSORPTION : l'objet `objet` (uid) du porteur retranche le dé des Blessures du coup, et la suite du
+ *  coup, suspendue avant toute mutation de la cible. ADE II 04 l.481 */
+export interface PendingAbsorption {
+  objet: string;
   suite: SauvegardeSuite;
 }
 
@@ -2245,6 +2256,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  L'applier lit le dé (`cascade.lireEnSeuil`) puis RÉ-ENTRE dans le site d'origine — patron de
    *  `critSeverity`, dont la charge rejoue `applyAttackResult` avec le Critique construit. */
   wardSave?: PendingWardSave;
+  /** Étape d'ABSORPTION : l'objet qui retranche son dé des Blessures du coup, et la suite de ce coup, que l'applier
+   *  ré-entre. ADE II 04 l.481 */
+  absorption?: PendingAbsorption;
   /** Étape de la GRAPPE de dés d'une CASSE D'ARME (#1508 T3b-4) — Sauvegarde Solide (étape à DÉ lu en
    *  SEUIL) ou table des Incidents par Salve (étape à TABLE) : même charge pour les deux lectures, et
    *  l'applier ré-entre dans `applyOups`/`applyBladeTrap` avec le dé tombé — patron `wardSave`. */

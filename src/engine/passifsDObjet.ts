@@ -8,21 +8,22 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
 import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
-import type { ResolvedQuality } from './qualities/dispatch';
+import { passifsDeLInstance, type ResolvedQuality } from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
 /** Les ops passives d'une source d'un objet : `objet` est l'objet donneur, `src` sa fiche ou sa Qualité. */
 export interface PassifsDObjet {
   objet: ItemInstance;
-  src: EffectSource;
+  src: EffectSource & { kind: 'objet' | 'qualite' };
   ops: readonly OpPassive[];
 }
 
-/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue. */
+/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
+ *  spécialisation. ADE II 04 l.468 */
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
   (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && isHeld(c, objet)
-    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.passive }] : []));
+    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? objet.passive : passifsDeLInstance(objet.passive, { arg: objet.spec }) }] : []));
 
 /** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
  *  argument. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */

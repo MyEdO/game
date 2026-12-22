@@ -11,6 +11,7 @@ import { grantTrait } from './grantedTraits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById, porteurALEquipementEffectif, recomputeLoadout } from './items';
 import { applyOps } from './ops';
+import { passifsDesQualitesPortees } from './passifsDObjet';
 import type { TraitInstance } from './statEntry';
 import type { Combatant } from './types';
 
@@ -63,6 +64,15 @@ describe('Traits conférés par un objet porté', () => {
     retirer(c, 'masque');
     expect(ids(c)).toEqual([]);
     expect(c.liveTraits).toEqual([]);
+  });
+
+  it('une Qualité portée sur deux objets compte une fois par argument', () => {
+    const c = porteur(['graine', 'heaume', 'masque']);
+    const [graine, heaume, masque] = c.items!;
+    graine.qualities = [{ id: effroyable, arg: 'geants' }];
+    heaume.qualities = [{ id: effroyable, arg: 'dragons' }];
+    masque.qualities = [{ id: effroyable, arg: 'geants' }];
+    expect(passifsDesQualitesPortees(c, cat).map((p) => p.objet.uid)).toEqual(['graine', 'heaume']);
   });
 
   it('un octroi restreint à un Groupe ne vaut que pour ses membres', () => {
