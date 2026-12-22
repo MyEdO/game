@@ -9,6 +9,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
+import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
 import type { FlowTest } from './flowCore';
 import { RULE_REF } from './ruleRefs';
 import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
@@ -94,6 +95,11 @@ function ecartDEchelon(actor: Status, target: Status): number {
 function ecartDeStatut(actor: Status, target: Status): number {
   return ecartDEchelon(actor, target) || actor.standing - target.standing;
 }
+
+/** L'écart de `de` avec `avec`, positif quand `de` est au-dessus : en Échelons (−2 à 2), ou son signe dans l'ordre des
+ *  Statuts (`statut`). LDB 08 l.9-11 */
+export const ecartDeStatuts = (mesure: EcartDeStatut, de: Status, avec: Status): number =>
+  (mesure === 'echelon' ? ecartDEchelon(de, avec) : Math.sign(ecartDeStatut(de, avec)));
 
 /** LDB 08 l.9-11. */
 export function statusMeets(actual: Status, need: Status): boolean {

@@ -20,6 +20,7 @@ import { campOf } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
 import { aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
+import { actorStatus } from './social';
 import { immunityTypes } from './traits/dispatch';
 import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
@@ -71,6 +72,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  paresseux(vue, 'statut', () => (c.career ? actorStatus(c, cat) : undefined));
   return vue;
 }
 

@@ -510,6 +510,8 @@ const NOMMES = [
   'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',
+  // `ecartDeStatutSchema` : ce que mesure un écart de Statut. LDB 08 l.9-11
+  'echelon|statut',
 ].sort();
 
 /**

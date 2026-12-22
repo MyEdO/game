@@ -2273,9 +2273,10 @@ export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampRese
  *  nommément partout ailleurs. `cibleEnVue` ne se lit qu'au contexte d'une affliction psychologique ; `allieAuContact`
  *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`) ; `aBougeOuAgi` qu'à la fin
  *  du tour, dans les effets de Trait (`onTurnEnd`, budget du tour lu par `aBougeOuAgiCeTour`) ; `elanEnJeu` qu'au gain
- *  d'un État, dans les effets de Talent (`onGainCondition`, faits de la pose `FaitsDeLaPose`). LDB 85 l.335 ;
- *  TT 10 l.181 ; CRB 021 l.518 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu'] as const;
+ *  d'un État, dans les effets de Talent (`onGainCondition`, faits de la pose `FaitsDeLaPose`) ; `interlocuteur` et
+ *  `ecartAvecLInterlocuteur` que dans les `modificateurs` d'un Test qui décrit son interlocuteur (`vsGroups`, `vsStatus`).
+ *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 08 l.57-83 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'interlocuteur', 'ecartAvecLInterlocuteur'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -2418,6 +2419,7 @@ function sujetsNonGarantis(cond: unknown): string[] {
   const c = cond as Record<string, unknown>;
   if (c.kind === 'all' || c.kind === 'any') return (Array.isArray(c.of) ? c.of : []).flatMap(sujetsNonGarantis);
   if (c.kind === 'not') return sujetsNonGarantis(c.of);
+  if (c.kind === 'compare' && typeof c.subject === 'object' && c.subject && 'ecart' in c.subject) return ['compare › ecart'];
   return typeof c.kind === 'string' && !(SUJETS_DE_VERROU as ReadonlySet<string>).has(c.kind) ? [c.kind] : [];
 }
 
@@ -2502,12 +2504,17 @@ export const hasConditionSchema = z.discriminatedUnion('what', [
   nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('immunity'), ref: ref('damageType') }), metaDeHas),
 ]);
 
+/** Ce que mesure un écart de Statut (`ecartDeStatuts`, `engine/social.ts`). LDB 08 l.9-11 */
+export const ecartDeStatutSchema = enumNomme({ echelon: 'en Échelons, de −2 à 2', statut: 'qui est au-dessus : 1, 0 ou −1' });
+export type EcartDeStatut = z.output<typeof ecartDeStatutSchema>;
+
 const charRefSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" } });
 const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, field: actorFieldSchema }), { who: { label: "acteur"  }, field: { label: "champ"  } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, condition: idDe('etat') }), { who: { label: "acteur"  }, condition: { label: "condition" , texte: { regime: "technique"} } }),
   charRefSchema,
   nommerChamps(z.strictObject({ who: actorRefSchema, skill: ref('skill') }), { who: { label: "acteur" }, skill: { label: "compétence" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur" } }),
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `factor`. */
 const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), factor: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, factor: { label: "facteur" } });
@@ -2639,6 +2646,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       const valeur = typeof o.value === 'object' ? champDe(o.value) : undefined;
       if (valeur === 'size') ctx.addIssue({ code: 'custom', path: ['value', 'field'], message: 'compare : la Taille d’un autre acteur se lit en « cranDeTaille », des deux côtés.' });
       if ((champDe(o.subject) === 'cranDeTaille') !== (valeur === 'cranDeTaille')) ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : « cranDeTaille » se compare au « cranDeTaille » d’un autre acteur, jamais à un littéral ni à un autre champ.' });
+      if ('ecart' in o.subject && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema]) }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.slThreshold')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
@@ -2671,6 +2679,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Est un NAVIRE', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('navire'), who: actorRefSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.navire')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
     variante('Immunisé à la Psychologie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('immunitePsychologique'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.immunitePsychologique')),
+    variante('L’interlocuteur est de l’un des Groupes', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }) }), { kind: { label: "type" }, groupes: { label: "groupes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlocuteur'))),
+    variante('Écart de Statut avec l’interlocuteur', reservee('ecartAvecLInterlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ecartAvecLInterlocuteur'), ecart: ecartDeStatutSchema, op: compareOpSchema, value: z.number().int() }), { kind: { label: "type" }, ecart: { label: "écart du testeur" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.ecartAvecLInterlocuteur'))),
     variante('Cible de l’affliction en vue (psychologie)', reservee('cibleEnVue', conditionCibleEnVueSchema)),
     variante('Tenant d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('tenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema }), { kind: { label: "type" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }), 'conditionDe', 'condition.tenant')),
     // Lustria 86 l.98, l.100 ; Lustria 87 l.139
@@ -2898,11 +2908,14 @@ export type JetDecidable = z.output<typeof jetSchema> & DecisionDuMoteur<z.outpu
 
 /** MODIFICATEUR DE SITUATION d'un Test de flux : une quantité AFFICHÉE avant le jet, donc sans terme de jet
  *  (`formuleSansTirageSchema`), éventuellement gatée par une `Condition` jugée sur le jeteur. Lu par `testValue`. LDB 12 l.137 */
-export const modificateurDuTestSchema = nommerChamps(z.strictObject({
-  when: conditionSchema.optional(),
-  mod: formuleSansTirageSchema,
-  label: z.string().min(1),
-}), { when: { label: "condition" }, mod: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, label: { label: "nom", texte: { regime: "designation" } } });
+const champsDuModificateur = { mod: formuleSansTirageSchema, label: z.string().min(1) };
+const metaDuModificateur = { when: { label: "condition" }, mod: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, label: { label: "nom", texte: { regime: "designation" } } } as const;
+const modificateurSchema = nommerChamps(z.strictObject({ when: conditionSchema.optional(), ...champsDuModificateur }), metaDuModificateur);
+/** Le modificateur d'un Test, dont la `Condition` peut lire l'interlocuteur du Test. LDB 08 l.57-83 */
+const modificateurDuTestSchema = nommerChamps(z.strictObject({
+  when: conditionDe({ 'condition.interlocuteur': 'admis', 'condition.ecartAvecLInterlocuteur': 'admis' }).optional(),
+  ...champsDuModificateur,
+}), metaDuModificateur);
 
 /** Test OPPOSÉ d'un Test de donnée, au combat : l'adversaire est celui qui déclenche le Test. LDB 62 l.235 */
 const champsDeLOpposition = {
@@ -2922,7 +2935,7 @@ const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOp
 const opposeHorsCombatSchema = nommerChamps(z.strictObject({
   ...champsDeLOpposition,
   adversaire: ref('creature'),
-  modificateurs: z.array(modificateurDuTestSchema).min(1).optional(),
+  modificateurs: z.array(modificateurSchema).min(1).optional(),
   bonus: z.array(nommerChamps(z.strictObject({ when: conditionSchema.optional(), dr: z.number().int(), label: z.string().min(1) }), { when: { label: 'condition' }, dr: { label: 'DR' }, label: { label: 'nom', texte: { regime: 'designation' } } })).min(1).optional(),
 }), { ...metaDeLOpposition, adversaire: { label: "adversaire, hors combat" }, modificateurs: { label: "modificateurs de l’adversaire" }, bonus: { label: "DR ajoutés au jeteur" } });
 /** L'opposition d'un Test, au combat ou hors de lui. */
@@ -3001,6 +3014,7 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
       borneLesVoies(v, ctx);
       regardeALaVue(v, ctx);
       tranchePlutotQueSeuil(v, ctx);
+      decritSonInterlocuteur(v, ctx);
     }),
     { stake: { label: "enjeu" }, ...metaDuTestAvantLaDecision, ...metaDeLAjout, ...metaDuTestApresLaDecision, opposed: { label: "opposition" } },
   ), 'testDeDonnee', 'test');
@@ -3050,6 +3064,18 @@ function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
  *  tranche. LDB 12 l.160 ; ZI 02 l.176 */
 function tranchePlutotQueSeuil(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.opposed !== undefined && v.requireSL !== undefined) ctx.addIssue({ code: 'custom', path: ['requireSL'], message: '`requireSL` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
+}
+
+/** Ce que lit chaque Condition d'interlocuteur d'un `modificateurs`, que le Test déclare. */
+const CHAMP_DE_L_INTERLOCUTEUR = { interlocuteur: 'vsGroups', ecartAvecLInterlocuteur: 'vsStatus' } as const;
+
+/** Un modificateur qui se juge sur l'interlocuteur : le Test en déclare les Groupes ou le Statut. LDB 08 l.57-83 */
+function decritSonInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (!Array.isArray(v.modificateurs)) return;
+  for (const [i, m] of v.modificateurs.entries())
+    for (const [kind, champ] of Object.entries(CHAMP_DE_L_INTERLOCUTEUR))
+      if (v[champ] === undefined && porteLaCondition(m, kind as keyof typeof CHAMP_DE_L_INTERLOCUTEUR))
+        ctx.addIssue({ code: 'custom', path: ['modificateurs', i, 'when'], message: `Condition « ${kind} » : le Test ne déclare pas \`${champ}\`, elle serait FAUSSE en silence.` });
 }
 
 /** Les cases regardées (`regarde`) : celles d'un Test à la vue (`sense: 'vue'`). CRB 024 l.31 */

@@ -62,6 +62,25 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
               flow: flowFromEffects([{ type: 'journal', desc: 'Le garde s’incline, un peu raide.' }, { type: 'endDialogue' }]),
             },
             {
+              id: 'charme-la-noble',
+              label: '« Annoncez-nous à la dame du poste. »',
+              flow: {
+                kind: 'test',
+                test: {
+                  skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Se faire recevoir par la dame du poste',
+                  stake: { authored: 'Obtenir un instant d’audience : sinon la dame ne lève pas les yeux, et le garde vous congédie.' },
+                  vsStatus: { tier: 'or', standing: 1 }, vsGroups: ['noble'],
+                  modificateurs: [
+                    { when: { kind: 'ecartAvecLInterlocuteur', ecart: 'echelon', op: '<=', value: -2 }, mod: -20, label: 'Deux Échelons au-dessous d’elle' },
+                    { when: { kind: 'ecartAvecLInterlocuteur', ecart: 'statut', op: '>=', value: 0 }, mod: 10, label: 'Son égal au moins' },
+                    { when: { kind: 'interlocuteur', groupes: ['noble'] }, mod: -10, label: 'L’étiquette de la noblesse' },
+                  ],
+                },
+                reussite: flowFromEffects([{ type: 'journal', desc: 'La dame vous accorde un instant.' }, { type: 'endDialogue' }]),
+                echec: flowFromEffects([{ type: 'journal', desc: 'La dame ne lève pas les yeux.' }, { type: 'endDialogue' }]),
+              },
+            },
+            {
               id: 'passer-chemin-sans',
               label: 'Passer son chemin sans un mot.',
               flow: flowFromEffects([{ type: 'endDialogue' }]),
@@ -82,7 +101,8 @@ export const scenario: TestScenario = {
   tests:
     'Les 4 nouveaux kinds de `Condition` party-level (#711) : `skill` (avances), `career`, ' +
     '`species`, `status` — gate de choix de dialogue sur les VIVANTS du groupe, convention ' +
-    'de préfixe « [Descripteur] » côté prose.',
+    'de préfixe « [Descripteur] » côté prose ; puis un Test de Charme dont les modificateurs lisent l’écart de Statut ' +
+    'avec l’interlocutrice et son Groupe.',
   partyNote: 'Pré-tirés',
   construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat) }),
 };

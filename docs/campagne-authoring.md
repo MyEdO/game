@@ -309,6 +309,13 @@ héros VIVANT du groupe (`who: 'any'`, défaut) ou TOUS (`who: 'all'`) satisfont
 - `{ kind: 'status', atLeast }` — un héros a un Statut (LDB 08) au moins `atLeast`, objet d'ids
   `{ tier: 'argent', standing: 2 }` (`statutSchema`, `statusMeets` de `src/engine/social.ts`).
 
+Un Test du flux dit à qui il s'adresse par `vsStatus` et `vsGroups` ; ses `modificateurs` lisent alors l'interlocuteur
+par deux Conditions, refusées partout ailleurs :
+
+- `{ kind: 'ecartAvecLInterlocuteur', ecart, op, value }` — l'écart de Statut du testeur, positif quand il est au-dessus :
+  `echelon` va de −2 à 2, `statut` vaut 1, 0 ou −1. Un testeur sans carrière la rend fausse.
+- `{ kind: 'interlocuteur', groupes }` — l'interlocuteur est de l'un des Groupes.
+
 **Convention d'affichage** — un choix gaté par un `when` de ce type se PRÉFIXE dans le `text` du
 descripteur entre crochets, pour que le joueur voie POURQUOI ce choix lui est offert :
 « **[Crochetage]** Forcer la serrure », « **[Halfling]** Se glisser par le soupirail »,
