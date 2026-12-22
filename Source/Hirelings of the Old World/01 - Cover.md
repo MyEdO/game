@@ -2,7 +2,7 @@
 
 <span id="page-0-0" data-folio="1"></span>**TM ®**
 
-- SLAUGHTER OF SPITTLEFELD • •Four 'Honest' Hirelings for Warhammer Fantasy Roleplay •
+- Four 'Honest' Hirelings for Warhammer Fantasy Roleplay •
 
 ## <span id="page-1-0" data-folio="2"></span>CREDITS
 

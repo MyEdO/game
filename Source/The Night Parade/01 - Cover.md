@@ -1,7 +1,6 @@
 *Pages PDF 1-2*
 
-- <span id="page-0-0" data-folio="1"></span>SLAUGHTER OF SPITTLEFELD •
-- Perilous Encounters with an Undead Warband •
+- <span id="page-0-0" data-folio="1"></span>Perilous Encounters with an Undead Warband •
 
 <span id="page-1-0" data-folio="2"></span>| Design and Writing: Samuel Poots Cover Illustration: Anthony Boursier                                                                |
 |--------------------------------------------------------------------------------------------------------------------------------------|

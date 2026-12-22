@@ -67,6 +67,7 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **FOH** | *Forest of Hate* — **VO** (#5400) | `Forest of Hate/` | donnée seule : créatures, herbes, maladie |
 | **CCF** | *The Corsairs of Captain Flariel* — **VO** (#5400) | `The Corsairs of Captain Flariel/` | donnée seule : créatures et objets |
 | **TNP** | *The Night Parade* — **VO** (#5400) | `The Night Parade/` | donnée seule : créatures et objets |
+| **WBM** | *The Warband of Bayl of Many Eyes* — **VO** (#5400) | `The Warband of Bayl of Many Eyes/` | donnée seule : gabarits du Chaos, Destrier du Chaos, Marque de Nurgle |
 | **AU3** | *Ubersreik Adventures III* — **VO** (#5400) | `Ubersreik Adventures III/` | scénarios ; donnée par passage |
 | **FOB** | *Feast of Blood* — **VO** (#5400) | `Feast of Blood/` | scénario ; donnée par passage |
 | **SHP** | *Skarok and a Hard Place* — **VO** (#5400) | `Skarok and a Hard Place/` | scénario ; donnée par passage |
