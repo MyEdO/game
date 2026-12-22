@@ -13,7 +13,7 @@ import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit, libelleDeLaFermeture } from './codex/refus';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
@@ -262,6 +262,7 @@ import {
 } from '../engine/conditions';
 import { applyActiveEffect } from '../engine/effetsActifs';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
+import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import {
   bandageSeul,
   modesDOuverture,
@@ -331,7 +332,6 @@ import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { actionDuVerbe, coeurDeLaPartie, depenseOfferteDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { libelleDeLaFermeture } from './libelles';
 import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
@@ -440,8 +440,8 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
   const enCombat = s.battle ? refusDuTourDe(s, hero.id, t('cs.horsDuTour', { name: nomDe(hero) })) ?? refusSetDejaChange(s.battle) : null;
   if (enCombat) return enCombat;
   const lo = hero.loadouts?.find((l) => l.id === loadoutId);
-  if (!lo) return t('pf.loadoutNotFound');
-  return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : t('pf.sangleIncompatible');
+  if (!lo) return t('refus.loadoutNotFound');
+  return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : t('refus.sangleIncompatible');
 }
 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
@@ -686,6 +686,7 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
   horsDePortee: () => t('cs.refusCaseHorsPortee'),
   montureEnFuite: (_get, active) => t('agate.montureEmportee', { name: nomDe(active) }),
   mouvementEpuise: () => t('cs.refusMouvementEpuise'),
+  mouvementEntrelace: (_get, active) => t('refus.mouvementEntrelace', { qui: nomDe(active) }),
   sansChemin: () => t('cs.refusAucunChemin'),
   courseNonArmee: () => t('cs.refusCourseNonArmee'),
   frenesieEloigne: (get, active) => t('cs.frenzyMustCharge', { name: nomDe(active), foe: nomDe(garanti(frenzyTarget(get, active), active.id, 'cible de Frénésie')) }),
@@ -1956,8 +1957,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop');
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
       const pickable = ent && entityPickables(ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
-      if (!ent || !pickable) return void refuserGesteDuSiege(get, set, t('pf.ramasserInconnu'));
-      if (!active.pos || !aPorteeDe(active.pos, ent)) return void refuserGesteDuSiege(get, set, t('pf.ramasserHorsDePortee', { item: pickable.label }));
+      if (!ent || !pickable) return void refuserGesteDuSiege(get, set, t('refus.ramasserInconnu'));
+      if (!active.pos || !aPorteeDe(active.pos, ent)) return void refuserGesteDuSiege(get, set, t('refus.ramasserHorsDePortee', { objet: pickable.label }));
       if (s.objetsAuSol[entityId]) {
         const faits = ramasserDuSol(get, set, entityId, active.id);
         set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, faits.map((e) => evDAction('objet', 'ramassage', e, active.id))) } });
@@ -2347,7 +2348,7 @@ export function createCombatSlice(get: Get, set: Set) {
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string) => {
       const porteurId = porteurDeLObjet(get(), uid);
-      if (!porteurId) return void refuserGesteDuSiege(get, set, t('pf.objetSansPorteur'));
+      if (!porteurId) return void refuserGesteDuSiege(get, set, t('refus.objetSansPorteur'));
       const s = get();
       const battle = s.battle;
       const porteur = membreParId(s, porteurId);
@@ -2393,7 +2394,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
         const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue);
-        if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
+        if (refusDuLanceur) return void refuserGeste(get, set, humanizeRefus(refusDuLanceur, s.catalogue));
       }
       const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
@@ -3025,12 +3026,16 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
   } else if (retraitParSoins(ph.mode, st.catalogue)) {
     log.push(...resolveSoinDEtat(target, ph.mode, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
   } else {
-    // CRB 038 l.19+224+230+240 ; LDB 18 l.222
+    // CRB 038 l.19+224+230+240 ; LDB 18 l.222 ; CRB 039 l.67, l.153
     if (ph.mode === 'infection') {
       if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
-    } else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
-    if (ph.success && ph.mode !== 'infection') log.push(...panserLaPlaie(target)); // CRB 038 l.31
+    } else if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
+    else if (ph.mode === 'incision') log.push(...inciserLeSymptome(target, ph.success, battleRng(), st.catalogue));
+    else {
+      log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+      if (ph.success) log.push(...panserLaPlaie(target)); // CRB 038 l.31
+    }
     if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
   }
   // LDB 18 l.308-311

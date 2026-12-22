@@ -3687,17 +3687,6 @@
          "texte": "Aucun butin pris à la cité-temple n’est signalé, ou vous en détenez déjà."
         },
         "exclusif": true
-       },
-       {
-        "id": "carte",
-        "label": "Chercher une carte de la cité perdue de Huatl",
-        "flow": {
-         "kind": "effet",
-         "effet": {
-          "type": "poserAmbition",
-          "ambitionId": "trouver-une-carte"
-         }
-        }
        }
       ]
      }
@@ -4186,8 +4175,19 @@
     "km": 100,
     "etapes": 4,
     "modes": [
-     "pied"
+     "barque-fluviale"
     ],
+    "billets": {
+     "barque-fluviale": {
+      "depuis": {
+       "id": "pahuax"
+      },
+      "prix": {
+       "a-bord": 0
+      },
+      "maison": "Le rameur du Cast Away attend sa troupe et la ramène : le retour est compris dans le prix de l’aller ; valeur d’adaptation MyEdO/game#7321."
+     }
+    },
     "provenances": {
      "km": {
       "maison": "Du Cast Away à Pahuax par le lac ; valeur d’adaptation MyEdO/game#7011 ; au monde de la page, l’arrière-pays de Skeggi se lit à 3 km par unité du cadre de la carte, MyEdO/game#7024."

@@ -49,7 +49,7 @@ describe('Formula `{rule}` — le SCORING lit la même valeur que la RÉSOLUTION
   });
 
   it('une règle hors du registre LÈVE des deux côtés (#1463 LD.1)', () => {
-    expect(() => resolveFormula({ rule: idDeFixture('regleOptionnelle', 'regle-hors-registre') }, ref, desDuTest)).toThrow(t('houseRules.refus.inconnue', { id: 'regle-hors-registre' }));
-    expect(() => formulaExpectation({ rule: idDeFixture('regleOptionnelle', 'regle-hors-registre') }, ref)).toThrow(t('houseRules.refus.inconnue', { id: 'regle-hors-registre' }));
+    expect(() => resolveFormula({ rule: idDeFixture('regleOptionnelle', 'regle-hors-registre') }, ref, desDuTest)).toThrow(t('refus.regleOptionnelleInconnue', { id: 'regle-hors-registre' }));
+    expect(() => formulaExpectation({ rule: idDeFixture('regleOptionnelle', 'regle-hors-registre') }, ref)).toThrow(t('refus.regleOptionnelleInconnue', { id: 'regle-hors-registre' }));
   });
 });

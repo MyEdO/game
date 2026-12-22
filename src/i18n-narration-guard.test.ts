@@ -72,7 +72,7 @@ const DEV_ONLY = new Set([
  *   - le périmètre reste celui des FORMES d'émission ci-dessus — un littéral posé ailleurs (champ
  *     `reason:`, retour d'objet) n'est vu par aucune marque, faute d'être scanné. DEUX fichiers l'ont
  *     démontré, parce qu'ils portaient du texte JOUEUR (leurs `reason` remontent à l'écran via
- *     `pf.refused`/`pf.designateRefused`) sans peser un seul point de gel : `src/engine/advancement.ts`
+ *     `refus.progressionRefusee`/`refus.designateRefused`) sans peser un seul point de gel : `src/engine/advancement.ts`
  *     (« PX insuffisants », « Compétence inconnue »…) et `src/engine/careerSlots.ts` (« emplacement déjà
  *     désigné », « un seul Domaine sombre autorisé… »). V8c₅ les a migrés — leur zéro ne prouve
  *     toujours que ce que ces huit formes savent voir.

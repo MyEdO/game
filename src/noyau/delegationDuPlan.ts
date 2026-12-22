@@ -23,7 +23,7 @@ import { nomDe } from '../engine/nom';
 import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 /** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
 function empreinteDAchat(s: Jeu, heroId: string): string {

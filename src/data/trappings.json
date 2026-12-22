@@ -23130,6 +23130,15 @@
                 "every": 1,
                 "amount": 1,
                 "onFailure": true
+              },
+              "carried": true,
+              "durationHours": {
+                "times": {
+                  "of": {
+                    "sl": true
+                  },
+                  "factor": -1
+                }
               }
             }
           ]

@@ -12,6 +12,7 @@
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
+import { degatsDeChuteSchema } from '../grammaire/chute';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
@@ -103,7 +104,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos'] as const;
 
 const doc = document(
   'regles',
@@ -140,6 +141,7 @@ const doc = document(
     chuteSansCritique: z.boolean().optional(),
     /** LDB 15 l.82 ; CRB 032 l.43 */
     reductionDeChute: quantiteDuTestSchema.optional(),
+    degatsDeChute: degatsDeChuteSchema.optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
     plancherDuSoin: z.number().int().min(0).optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
@@ -166,6 +168,7 @@ const doc = document(
     penaliteDEchec: { label: 'Pénalité d’échec', hint: 'Ce qu’inflige un Test de privation échoué : −10 aux Caractéristiques nommées, ou le Désavantage aux Tests qu’elles fondent' },
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
+    degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },

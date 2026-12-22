@@ -2,11 +2,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { movementRemaining, canMove } from './mount';
+import { movementRemaining, refusDuMouvement } from './mount';
 import { computeMoveReach, attackPlan } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
+import { ACTION_GATES } from './actionRegistry';
+import { humanizeRefus } from './codex/refus';
+import { nomDe } from '../engine/nom';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -73,7 +76,7 @@ describe('Mouvement décomposable', () => {
     // L'Action est prise EN PREMIER (movementUsed reste 0 → movedPreAction faux).
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     let h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(canMove(banc.getState().battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe(true);
+    expect(refusDuMouvement(banc.getState().battle!, h, sceneMetresPerTile(banc.getState().scene))).toBeNull();
     // 1er segment post-Action
     const reach1 = computeMoveReach(banc.getState);
     expect(reach1.size).toBeGreaterThan(0);
@@ -97,13 +100,16 @@ describe('Mouvement décomposable', () => {
     // L'Action est prise (p. ex. attaque résolue).
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(canMove(banc.getState().battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe(false); // plus de Mouvement après l'Action
+    expect(refusDuMouvement(banc.getState().battle!, h, sceneMetresPerTile(banc.getState().scene))).toBe('mouvementEntrelace'); // plus de Mouvement après l'Action
     // plus aucune case proposée
     expect(computeMoveReach(banc.getState).size).toBe(0);
     // un clic de case ne déplace pas
     const before = banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos;
     banc.getState().cliquerLaCase({ x: before!.x + 1, y: before!.y }, undefined, { confirm: true });
-    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(before);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(before);    const entrelace = humanizeRefus({ motif: 'mouvementEntrelace', qui: nomDe(h) });
+    expect(banc.getState().refus?.texte, 'le clic-sol dit le Mouvement entrelacé').toBe(entrelace);
+    const { battle, scene, gameTime } = banc.getState();
+    expect(ACTION_GATES['mouvement-restant']({ active: h, battle: battle!, scene, gameTime })).toEqual({ ok: false, reason: entrelace });
   });
 
   it('Mouvement épuisé : plus aucune case proposée', () => {
@@ -111,7 +117,10 @@ describe('Mouvement décomposable', () => {
     const M = effectiveMovement(H);
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: M } });
     expect(computeMoveReach(banc.getState).size).toBe(0);
-    void H;
+    const { battle, scene, gameTime } = banc.getState();
+    const h = battle!.combatants.find((c) => c.id === H.id)!;
+    expect(ACTION_GATES['mouvement-restant']({ active: h, battle: battle!, scene, gameTime }))
+      .toEqual({ ok: false, reason: humanizeRefus({ motif: 'mouvementEpuise', qui: nomDe(h) }) });
   });
 
   it('le passage au Tour suivant réinitialise le Mouvement consommé et movedPreAction', () => {

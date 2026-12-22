@@ -82,7 +82,7 @@ describe('la carrière choisie hors table (voie A)', () => {
   });
 
   it('une carrière hors table sans `races` est fermée à toute espèce : le profil est refusé', () => {
-    expect(refusDuProfil(profil(recrue(FERMEE)), CATALOGUE, null)).toBe(`aucune espèce n'offre la carrière « ${FERMEE} »`);
+    expect(refusDuProfil(profil(recrue(FERMEE)), CATALOGUE, null)).toBe('aucune espèce n\'offre la carrière « Carrière fermée »');
   });
 
   it('le changement de carrière lit le même prédicat : fermé hors table sans `races`, ou à une race que ses `races` excluent', () => {

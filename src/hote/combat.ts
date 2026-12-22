@@ -33,6 +33,7 @@ import { t } from '../i18n';
 import type { PartieAuGroupe } from './partie';
 import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, tourEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
 import { lignesDuJournal, zonesDuTour, type ZonesDeLaSuite, type ZonesDeLEcran } from './ecran';
+import { bouton, choix, type Choix } from './elements';
 import { titre, type ZonesDuRecit } from './recit';
 import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
@@ -251,6 +252,13 @@ export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): Zones
     'recit.geste': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.issue.reprendre'), jeu: { finDuCombat: true }, presse: false, focus: true, detail: null, touche: null, refus: null }],
   };
 }
+
+/** Le geste qui passe le déroulé d'un combat que l'hôte montre sans que le joueur y joue, à la place de la fin du tour
+ *  (`place` `fin`) : son `jeu` est celui qui ferme le combat rejoué, que l'hôte qui déroule prend avant l'issue pour
+ *  l'ordre d'y sauter. PUR. */
+export const offreDePasser = (): Choix => choix('deroule', t('ecran.combat.passer'), [
+  { ...bouton('passer', t('ecran.combat.passer'), { finDuCombat: true }), detail: t('ecran.combat.passer.detail'), icone: 'interface/suivant', place: 'fin' },
+]);
 
 /** Ce qu'un camp a perdu sur N combats : ses combattants engagés, ceux mis hors de combat vivants (`isOutOfAction`), ses morts. */
 export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number }

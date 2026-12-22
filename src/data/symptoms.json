@@ -116,7 +116,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-2"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -241,6 +242,17 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-3"
+        },
+        "incision": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "complexe"
+          },
+          "contracteSiRate": {
+            "id": "blessure-purulente"
+          }
         }
       }
     ]
@@ -391,7 +403,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-3"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -510,7 +523,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "pionDistinct": true
                   }
                 ],
                 "on": "target"
@@ -558,7 +572,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-1"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -975,7 +990,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-3"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1061,7 +1077,8 @@
         },
         "groupeDeRemede": {
           "id": "groupe-1"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1188,7 +1205,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-3"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1284,7 +1302,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-1"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1404,7 +1423,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-1"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1488,7 +1508,8 @@
         },
         "groupeDeRemede": {
           "id": "groupe-2"
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1549,7 +1570,8 @@
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-2"
-        }
+        },
+        "incision": null
       }
     ]
   },

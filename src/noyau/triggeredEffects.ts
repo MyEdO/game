@@ -73,7 +73,7 @@ import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import {
   applyTriggeredTestBranch,
   brancheDuWalkerDeCombat,
@@ -560,7 +560,7 @@ export function applyTriggeredEffects(
       const flowCtx: OpsCtx = { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: get().gameTime, tourDeLAuteur, sl: ctx.margin, source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
-        ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetDePerteHorsCoup(get, ctx.set) } : {}),
+        ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set) } : {}),
         // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
         // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
         ...(trigger === 'onOwnTestFailed' ? { noReentryOwnTestFailed: true } : {}) };
@@ -682,15 +682,14 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const d = entreeDe('etats', cond.id, cat);
     if (!d?.effects?.length || degatsDeLEtatIgnores(actor.traits, cond.id, cat)) continue;
     const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
-    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc
-    // elle n'est ni récupérable ni dissipable (`retireEtat` y est déjà inerte). Un pion ENTIÈREMENT
-    // dérivé n'est donc PAS une source d'effets déclenchés : AUCUN de ses `effects` ne tire, quel que
-    // soit leur `trigger` — on ne roule pas un Test qui ne peut rien lever (#1695, LDB 48 l.495).
+    // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
+    // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
+    // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.495 ; CRB 042 l.119).
     // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
     const derive = cond.derivedFrom?.stacks ?? 0;
-    if (derive >= (cond.value ?? 1)) continue;
+    const joues = derive >= (cond.value ?? 1) ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects;
     // CRB 042 l.73, l.103
-    const aSonRound = d.effects.filter(({ tousLes }) => tousLes == null || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
+    const aSonRound = joues.filter(({ tousLes }) => tousLes == null || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
     // LDB 18 l.120, l.150, l.179
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));

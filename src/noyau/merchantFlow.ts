@@ -160,7 +160,7 @@ import {
 import { noeudsDuLieu, tenantDe } from '../engine/factions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { campDuJet, entreeDeRefus, ligneDeTexte, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { recapDe } from './recapLine';
 
 /** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
@@ -1782,7 +1782,7 @@ export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigne
   if (porteurDeLObjet(get(), aEvaluer) && (refuseSi(get, set, (s) => refusDit(refusDInventaire(s))) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, aEvaluer)))) return;
   const cat = get().catalogue;
   const cible = cibleAEvaluer(get(), aEvaluer, cat);
-  if (!cible) return void refuserGeste(get, set, t('pf.objetSansPorteur'));
+  if (!cible) return void refuserGeste(get, set, t('refus.objetSansPorteur'));
   if (refuseSi(get, set, (s) => refusDEvaluation(s.party, cible.cible, mode, dayIndex(s.gameTime), cat))) return;
   openAppraise(get, set, aEvaluer, mode, cible.cible);
 }

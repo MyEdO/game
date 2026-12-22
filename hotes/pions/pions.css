@@ -12,6 +12,7 @@
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
 :has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran {
+  font-family: "Spectral", serif;
   --bord: max(14px, env(safe-area-inset-left, 0px));
   position: relative; height: 100%; isolation: isolate; overflow: hidden;
   color: var(--creme); background: radial-gradient(ellipse at 50% 40%, #302820, #0b0b12 78%);
@@ -29,23 +30,8 @@
 .combat-tete { position: absolute; z-index: 6; inset: max(12px, env(safe-area-inset-top,0px)) var(--bord) auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 .combat-tete button { pointer-events: auto; }
 .annonce-du-coup { position: absolute; top: 16px; left: 50%; z-index: 3; }
-.vitesse { display: flex; gap: 6px; justify-content: center; }
 .coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; }
-.menu-de-partie { width:min(340px,100%); background:none; border:none; padding:38px 12px 20px; box-sizing:border-box; margin:auto; }
-.menu-de-partie::backdrop { background:rgba(12,7,3,.78); }
-.choix-de-partie { display:grid; gap:12px; padding:12px 2px; }
-.choix-de-partie a { color:var(--ivoire); text-align:center; padding:8px; }
-.choix-de-partie .plaque { width:100%; }
 .combat-tete .coin-de-partie { top: 0; right: 0; }
-.combat-tete .menu-de-partie { width: min(394px, 100%); pointer-events: auto; }
-.choix-de-partie :is(.cadence,.mode-de-jeu) [data-element="choix"] { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
-.choix-de-partie :is(.cadence,.mode-de-jeu) [data-element="choix"] > :first-child { flex-basis: 100%; }
-.choix-de-partie .plaque { min-width: 0; }
-.choix-de-partie :is(.cadence,.mode-de-jeu,.vitesse) .plaque { width: auto; flex: 1; }
-.choix-de-partie :is(.cadence,.mode-de-jeu,.vitesse) .plaque > div { padding-inline: 5px; }
-.options-du-son > :not(:empty) + * { margin-top: 12px; }
-.options-du-son .mixage { border-top: 1px solid var(--filet-or-vif); padding-top: 10px; }
-.options-du-son .coupure { text-align: center; }
 .reglages-du-son { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 12px; align-items: end; }
 .reglages-du-son .champ > input { height: 30px; font-size: 15px; }
 .plateau-cadre { position: relative; flex: none; overflow: hidden;
@@ -77,7 +63,7 @@
 /* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
    scène fixe du kit (`ajusterLaScene`) au-dessus du plateau : seules leurs pièces prennent le pointeur. */
 .chrome-du-combat, .zoom-du-combat { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.combat-ecran > .main:has(> .scene-fixe) { inset: 0; max-height: none; }
+.combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: 0; max-height: none; }
 .combat-ecran .scene-fixe { pointer-events: none; }
 .combat-ecran .scene-fixe > * { pointer-events: auto; }
 /* les ronds du zoom à leur place de la scène (`PLACE_DU_ZOOM`) */
@@ -88,9 +74,9 @@
   /* les ronds du zoom en rangée, au coin haut-gauche, sur le rang du menu */
   .zoom-du-combat { inset: 0 auto auto 0; }
   .zoom-du-combat .ronds-du-zoom { flex-direction: row; }
-  .combat-ecran > .main:has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; pointer-events: auto; }
+  .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; pointer-events: auto; }
   /* les ferrures d'un cadre débordent son bord : la main leur laisse la place */
-  .combat-ecran > .main { padding-inline: 4px; }
+  .combat-ecran > :is(.main, .attente-du-tour) { padding-inline: 4px; }
 }
 /* le héros qui jette pendant le tour d'un autre, sa défense (`rattraper`) */
 .chrome-du-combat #ordre .au-jet .nom { color: var(--or-eclat); }
@@ -100,7 +86,7 @@
   }
   .combat-ecran .fenetre-du-tour { flex-shrink: 0; }
 }
-.combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein),
+.combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause),
 .combat-ecran.recit-pose .marques-d-etat { visibility: hidden; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 .pion.tire .figurine { animation: recul .3s ease-out; }
@@ -192,25 +178,14 @@
 .portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }
 
-/* L'attente du tour (`attenteDuTour`) au pied du plateau des pions. MyEdO/game#5209 */
+/* La fenêtre du tour (`fenetreDeCombat`) au pied du plateau des pions. MyEdO/game#5209 */
 .barre-du-tour { position: relative; margin: auto; width: min(100%, 1090px); }
-.barre-du-tour [data-zone="combat.offres"] { display: flex; align-items: center; gap: 20px; }
 /* la fin du tour, que `chromeDuCombat` pose en tête, au bout du rang de la fenêtre */
 .barre-du-tour #fin, .combat-ecran > .main > #fin { position: static; flex: none; order: 1; }
-.barre-du-tour .socle-du-tour { flex: 1; min-width: 0; }
-.barre-du-tour .socle-du-tour > .fond { display: grid; grid-template-columns: minmax(300px, 1fr) 164px minmax(310px, 1.35fr); gap: 10px; padding: 10px 16px; overflow: visible; }
-.barre-du-tour [data-zone="combat.actif"] { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; text-align: center; }
-.barre-du-tour [data-zone="combat.actif"] .portrait { width: 87px; height: 109px; margin-top: -56px; margin-bottom: 5px; }
-.barre-du-tour [data-zone="combat.actif"] .gothique { font-size: 18px; }
-.etat-du-tour { font-size: 15px; align-self: center; }
-.actions-du-tour { position: relative; }
 
-/* Le socle sans main des pas animés cède sa place à la décision du joueur. */
+/* Le tour sans main des pas animés (`.attente-du-tour`) cède sa place à la décision du joueur. */
 .combat-ecran > .attente-du-tour:empty,
 .combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
-
-.attente-du-tour .socle-du-tour > .fond { align-items: center; }
-.attente-du-tour .actions-du-tour { text-align: center; font-style: italic; }
 
 /* La fenêtre du bas du kit, dans la grille du plateau. Les longues listes d'options défilent
    sans repousser le bouton qui résout le jet. */

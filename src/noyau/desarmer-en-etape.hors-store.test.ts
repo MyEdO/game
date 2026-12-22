@@ -26,7 +26,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { glisseDeLaMain, runEnemyAI } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
-import { t } from '../i18n';
+import { humanizeRefus } from './codex/refus';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 
@@ -149,7 +149,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     ])('contre un adversaire %s, l’offre se ferme', (_nom, e) => {
       duel();
       Object.assign(vif('e'), e);
-      expect(offre()?.gate).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+      expect(offre()?.gate).toEqual({ ok: false, reason: humanizeRefus({ motif: 'aucuneArmeADesarmer' }) });
     });
 
     it('la présence d’un adversaire éligible ne permet pas de se désigner soi-même', () => {
@@ -157,7 +157,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       const { scene, battle, catalogue, gameTime } = banc.getState();
       const contexte = { scene, battle: battle!, catalogue, gameTime, active: vif('h') };
       expect(actionGate('desarmer', { ...contexte, args: { targetId: 'e' } })).toEqual({ ok: true });
-      expect(actionGate('desarmer', { ...contexte, args: { targetId: 'h' } })).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+      expect(actionGate('desarmer', { ...contexte, args: { targetId: 'h' } })).toEqual({ ok: false, reason: humanizeRefus({ motif: 'aucuneArmeADesarmer' }) });
     });
 
     /** La mécanique est celle de l'appelant, sous un même catalogue au cœur 4e : l'action perd toute arme tenue
@@ -210,7 +210,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     /** MUTATION : rendre à `armeADesarmer` (`engine/combat.ts`) le résolveur du catalogue — l'offre s'ouvre. */
     it('l’offre se ferme', () => {
       fixerParLeNarratif();
-      expect(offre()?.gate).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+      expect(offre()?.gate).toEqual({ ok: false, reason: humanizeRefus({ motif: 'aucuneArmeADesarmer' }) });
     });
 
     /** MUTATION : retirer `resolveTrapping` de `crochetDuSol` (`noyau/objetsAuSol.ts`) — l'arme glisse. */

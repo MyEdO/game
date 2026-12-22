@@ -27,7 +27,7 @@ import { actorIn } from '../noyau/monde/combatants';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
-import { humanizeRefus } from '../noyau/codex/humanize';
+import { humanizeRefus } from '../noyau/codex/refus';
 import { SPEC_SOURCES } from '../data';
 import { limiteDeCritiques } from '../engine/conditions';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';

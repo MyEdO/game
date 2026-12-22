@@ -222,7 +222,7 @@ import {
   type CastResult,
 } from '../engine/magic';
 import { t } from '../i18n';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture, refusDit } from './codex/refus';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
@@ -232,7 +232,6 @@ import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
-import { refusDit } from './codex/humanize';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -1508,7 +1507,7 @@ export const FLOWS = paresseux({
     cloture: (p) => (maladresseCourante(p) ? null : 'sansJet'),
     rolled: (st) => !!st.maladresse?.result,
     actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
-    resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s)) } } : null),
+    resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s), st.maladresse.tableau) } } : null),
     outcome: (st) => sealOutcome(true, 0, st.maladresse?.result?.roll ?? 0, 100),
   }),
 

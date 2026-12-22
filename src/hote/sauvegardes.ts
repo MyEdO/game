@@ -101,6 +101,11 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
   return null;
 }
 
+/** Ce qu'une partie neuve du jeu `jeu` annonce avant son premier geste : la sauvegarde automatique de `stockage` qu'il
+ *  remplacera, `null` sans elle. */
+export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): string | null =>
+  lireLaSauvegarde(stockage, jeu, AUTO_SLOT) ? t('saveload.slot.auto.remplacee') : null;
+
 /** Vide l'emplacement `slot` du jeu `jeu` dans `stockage`. */
 export function retirerLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiSauvegarde, slot: AnySlot): void {
   retirerLaCle(stockage, cleDEmplacement(jeu, slot));
@@ -178,13 +183,13 @@ export interface ZonesDeLaPause {
   'partie.pause': ZoneDuKit<Ligne[]>;
 }
 
-/** La zone de la pause du jeu `jeu` sur `stockage`. */
-export function zonesDeLaPause(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): ZonesDeLaPause {
-  const auto = lireLaSauvegarde(stockage, jeu, AUTO_SLOT);
+/** La zone de la pause du jeu `jeu` sur `stockage` ; `jeu` vaut `null` là où aucune sauvegarde ne se lit (un combat). */
+export function zonesDeLaPause(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes | null): ZonesDeLaPause {
+  const auto = jeu && lireLaSauvegarde(stockage, jeu, AUTO_SLOT);
   return {
     'partie.pause': [
       ligne('sur', t('ecran.partie.pause')),
-      ...(auto ? [ligne('auto', t('ecran.partie.derniereAuto', { heure: heureImperiale(toDate(auto.gameTime, composerLeJeu(jeu.composition))) }))] : []),
+      ...(jeu && auto ? [ligne('auto', t('ecran.partie.derniereAuto', { heure: heureImperiale(toDate(auto.gameTime, composerLeJeu(jeu.composition))) }))] : []),
     ],
   };
 }

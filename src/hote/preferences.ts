@@ -36,3 +36,6 @@ export function reglerUnePreference(stockage: Stockage | null, id: string, valeu
  *  quand tout le son est coupé (`son-coupe`). */
 export const gainDuSon = (son: SonDEffet): number =>
   preferenceDef('son-coupe')!.get() === true ? 0 : son.volume * (preferenceDef(`volume-${son.canal}`)!.get() as number);
+
+/** Le facteur auquel un hôte déroule les pas d'un combat qu'il montre (`combat-vitesse`). */
+export const vitesseDuCombat = (): number => Number(preferenceDef('combat-vitesse')!.get());

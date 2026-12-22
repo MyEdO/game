@@ -229,12 +229,12 @@ describe('coûts et refus NOMMÉS (A4)', () => {
     dit('climb.mouvementInsuffisant', { name: H.label, cout: climbMovementCost(4, sceneMetresPerTile(g().scene!)) });
   });
 
-  it('escalade/chute, combat : Mouvement épuisé (`canMove`) → refus NOMMÉ', () => {
+  it('escalade/chute, combat : Mouvement épuisé (`refusDuMouvement`) → refus NOMMÉ', () => {
     for (const c of CAS.slice(0, 2)) {
       const { H } = combat(c.scene(), c.de, { movementUsed: 4 });
       c.agir(c.vers);
       expect(aAgi(H.id, c.de), c.geste).toBe(false);
-      dit('geste.refus.mouvementEpuise', { name: H.label });
+      dit('refus.mouvementEpuise', { qui: H.label });
     }
   });
 

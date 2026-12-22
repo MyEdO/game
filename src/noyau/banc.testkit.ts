@@ -233,4 +233,4 @@ export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): 
 }
 
 /** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */
-export const refusAuSiegeDuMonde = (s: Pick<Jeu, 'net'>): string => t('groupe.refus.siege', { siege: nomDuSiege(s.net, worldSeat(s)) });
+export const refusAuSiegeDuMonde = (s: Pick<Jeu, 'net'>): string => t('refus.decideParUnAutreSiege', { siege: nomDuSiege(s.net, worldSeat(s)) });

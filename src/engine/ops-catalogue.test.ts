@@ -10,6 +10,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresPosees, effectiveChar } from './characteristics';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { tickDurations } from './conditions';
+import { CHUTE_DE_TEST } from './chute.testkit';
 import { deFixe } from './dice.testkit';
 import { faitsDe } from './faits';
 import { grantTrait } from './grantedTraits';
@@ -47,6 +48,7 @@ function catalogue(variante: boolean, ambiant = false): Catalogue {
     }],
     ...AUX_ARMES_DE_TEST,
     regles: { 'structure-soin-magique': variante, 'combat-aa-blessures': 'aa', 'combat-mort-subite': variante ? 'tous' : 'off' },
+    'regles.json': [CHUTE_DE_TEST],
     'etats.json': ['a-terre', 'inconscient', 'hemorragique', 'extenue', ...(ambiant ? [] : ['munition-logee'])].map(etat),
     'psychology.json': (['haine', 'animosite'] as const).map((id) => ({
       id, type: 'psychology', label: id, marqueCouleur: '#ff0000', rendu: null, cibles: ['groupe'], source,

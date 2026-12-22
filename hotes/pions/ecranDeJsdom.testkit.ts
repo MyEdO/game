@@ -4,7 +4,8 @@
  */
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
 
-/** Pose cet écran autour de la suite qui l'appelle, et le retire après elle. */
+/** Pose cet écran autour de la suite qui l'appelle, et le retire après elle avec ce qu'elle laisse au document : un écran
+ *  de combat resté posé tiendrait la main (`combatOuvert`) dans la suite que le même worker joue ensuite. */
 export function poserLEcranDeJsdom(): void {
   const proto = Element.prototype as unknown as Record<string, unknown>;
   beforeAll(() => {
@@ -13,6 +14,7 @@ export function poserLEcranDeJsdom(): void {
     proto.animate = () => ({});
   });
   afterAll(() => {
+    document.body.replaceChildren();
     vi.unstubAllGlobals();
     delete proto.getAnimations;
     delete proto.animate;

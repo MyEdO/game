@@ -132,7 +132,7 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
   it('refuse tant que l’entretien quotidien attend, l’écran du lieu tenant la main', () => {
     pushReveal(banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [] }, { purpose: 'upkeep' });
     suspendActiveCascade(g, banc.setState);
-    expect([fenetreDuJeu(g())?.cle, refusDuChoix(g(), 'ecranDuLieu', 'jouer', C)]).toEqual(['ecranDuLieu', t('jet.ferme.etapesDues')]);
+    expect([fenetreDuJeu(g())?.cle, refusDuChoix(g(), 'ecranDuLieu', 'jouer', C)]).toEqual(['ecranDuLieu', t('refus.jetFerme.etapesDues')]);
   });
 
   it('refuse au siège qui ne tient pas le monde', () => {
@@ -162,7 +162,7 @@ describe('jouer une autre compagnie dans un jeu sans réserve', () => {
   it('refuse : le groupe engagé n’a pas de réserve où passer', () => {
     ouvrir(false);
     const B = g().compagnies[1].id;
-    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', B)).toBe(t('pf.sansReserve'));
+    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', B)).toBe(t('refus.sansReserve'));
   });
 });
 
@@ -183,7 +183,7 @@ describe('une compagnie se forme au lieu où se tient le groupe', () => {
     banc.setState({ travelPlan: EN_ROUTE });
     const avant = g().compagnies;
     g().creerLaCompagnie('Perdue');
-    expect([g().compagnies, dernier()]).toEqual([avant, t('carte.refus.enRoute')]);
+    expect([g().compagnies, dernier()]).toEqual([avant, t('refus.enRoute')]);
   });
 });
 
@@ -194,7 +194,7 @@ describe('un héros passe d’une compagnie à une autre au même lieu seulement
   it('entre deux lieux : refusé, rien ne bouge', () => {
     const avant = g().compagnies;
     g().changerDeCompagnie('b1', C);
-    expect([g().compagnies, dernier()]).toEqual([avant, t('pf.autreLieu', { name: 'Bande du hameau' })]);
+    expect([g().compagnies, dernier()]).toEqual([avant, t('refus.compagnieAilleurs', { qui: 'Bande du hameau' })]);
   });
 
   it('au même lieu, un établissement du lieu compris : il passe', () => {
@@ -219,7 +219,7 @@ describe('un héros passe d’une compagnie à une autre au même lieu seulement
     poser(C, null);
     const avant = g().compagnies;
     g().changerDeCompagnie('a1', C);
-    expect([g().compagnies, dernier()]).toEqual([avant, t('carte.refus.enRoute')]);
+    expect([g().compagnies, dernier()]).toEqual([avant, t('refus.enRoute')]);
     poser(C, { lieu: X });
     g().changerDeCompagnie('b1', C);
     expect(placeDuHeros(g(), 'b1')).toMatchObject({ ou: 'reserve', compagnie: C });
@@ -231,7 +231,7 @@ describe('un héros passe d’une compagnie à une autre au même lieu seulement
     g().installerLeMembre('a1', { lieu: X });
     const partie = creerPartie(g(), { ...ENTREES_DU_BANC, catalogue: CATALOGUE });
     try {
-      expect(partie.transfererLeReservisteSurPlace('a1', C)).toMatchObject({ issue: 'refusee', refus: t('pf.autreLieu', { name: 'Bande du hameau' }) });
+      expect(partie.transfererLeReservisteSurPlace('a1', C)).toMatchObject({ issue: 'refusee', refus: t('refus.compagnieAilleurs', { qui: 'Bande du hameau' }) });
       expect(partie.transfererLeReservisteSurPlace('a1', B).issue).toBe('appliquee');
       expect(reserveDuHeros(partie.etat(), 'a1')).toEqual({ compagnie: B, membre: { heros: expect.objectContaining({ id: 'a1' }), lieu: { noeud: { lieu: X }, depuis: expect.any(Number) } } });
     } finally {

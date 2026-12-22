@@ -21,8 +21,11 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## accueil
 - La compagnie de dos sur une crête, Altdorf au couchant, la comète à deux queues ; titre gothique doré ; trois
   entrées de jeu en plaques ; les outils en pastilles libellées en bas à droite.
-- Entrées : Continuer (l'entrée `reprendre`), Jouer, Jouer en ligne, Combat, Atelier, Éditeur, Compendium (`src/hote/accueil.ts:22-30`),
-  Options (`:39`) ; titre `fr.ts:1234`.
+- Entrées : Continuer (l'entrée `reprendre`), Jouer, Jouer en ligne, Combat, Atelier, Éditeur, Compendium (`src/hote/accueil.ts:37-45`),
+  Options (`:83`) ; titre `fr.ts:1234`.
+- Au kit (`GABARITS.accueil`, `hotes/kit/ouverture.ts`) : le titre et « Continuer » sur la sauvegarde la plus récente
+  viennent des zones `accueil.titre` et `accueil.reprise` (`zonesDeLEcranTitre`, `src/hote/accueil.ts:64`), les outils
+  de la `place` `outils` des entrées.
 - « Continuer » charge la dernière sauvegarde, dite sous la plaque ; « Reprendre » reste la fin d'un arrêt de jeu.
 - À valider : sur-titre et sous-titre ajoutés ; « Continuer » en premier et armé (le code liste « Jouer » d'abord) ;
   l'entrée `reprendre` ouvre aujourd'hui le panneau des sauvegardes (`src/hote/elements.ts:93-95`) : l'hôte doit
@@ -133,4 +136,4 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   `fenetreFermer('finDeChapitre')` sur « Plus tard » (ajourne, rien n'est appliqué : `:118`).
 - À valider : un seul écran quand le jeu en fait deux volets (`chap.poursuivre`) ; les Ambitions écrites absentes des
   colonnes, lisibles sur `fin-de-seance` ; le champ de l'Ambition suivante (`ecrireLHistorique`) n'y est pas ;
-  « +140 PX » d'exemple ; l'état de l'invité (« Masquer », `groupe.refus.siege`) non dessiné.
+  « +140 PX » d'exemple ; l'état de l'invité (« Masquer », `refus.decideParUnAutreSiege`) non dessiné.

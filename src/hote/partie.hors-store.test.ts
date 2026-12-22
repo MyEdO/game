@@ -92,7 +92,7 @@ describe('l’en-tête d’une partie', () => {
     const r = OPTIONAL_RULES[0];
     const e = erreurDe(() => nouvelEntete(CATALOGUE, premier.id, { regles: { 'regle-hors-registre': true } }));
     expect(e?.categorie).toBe('validation');
-    expect(e?.message).toContain(t('houseRules.refus.inconnue', { id: 'regle-hors-registre' }));
+    expect(e?.message).toContain(t('refus.regleOptionnelleInconnue', { id: 'regle-hors-registre' }));
     expect(erreurDe(() => nouvelEntete(CATALOGUE, premier.id, { regles: { [r.id]: r.kind === 'flag' ? 'texte' : true } }))?.categorie).toBe('validation');
     expect(nouvelEntete(CATALOGUE, premier.id, { regles: { [r.id]: r.default } }).regles).toEqual({ [r.id]: r.default });
   });
@@ -333,7 +333,7 @@ describe('la création en cours à l’écran de l’hôte (#6048)', () => {
       ouverteAuSiege1(o);
       const etat = o.partie.etat();
       const [creer] = zonesDeLaCreation(etat, null)['groupe.gestes'];
-      expect([creer.jeu, creer.refus], 'refusé, nommant le siège qui crée').toEqual([OUVRIR, t('creation.refus.ouverte', { siege: 'Invité' })]);
+      expect([creer.jeu, creer.refus], 'refusé, nommant le siège qui crée').toEqual([OUVRIR, t('refus.creationDejaOuverte', { siege: 'Invité' })]);
       expect(panneauDesEvenements(o, null, DEMANDE, HOTE), 'aucune création montrée').toBeNull();
       expect(o.partie.etat().creation, 'celle du siège 1 intacte').toEqual(etat.creation);
     } finally {
@@ -360,7 +360,7 @@ describe('la création en cours à l’écran de l’hôte (#6048)', () => {
     try {
       const etat = { ...o.partie.etat(), tailleDuGroupe: 0 };
       const [creer] = zonesDeLaCreation(etat, null)['groupe.gestes'];
-      expect(creer.refus).toBe(t('pf.partyFull', { max: 0 }));
+      expect(creer.refus).toBe(t('refus.partyFull', { max: 0 }));
     } finally {
       o.partie.fermer();
     }

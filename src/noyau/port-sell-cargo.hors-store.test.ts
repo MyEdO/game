@@ -16,7 +16,7 @@ import { texteDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { MARCHANDAGE } from '../engine/bargain';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 import { faitsDe } from '../engine/faits';
 

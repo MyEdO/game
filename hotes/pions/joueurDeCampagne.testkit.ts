@@ -82,7 +82,7 @@ export function verifierLaPartieJoueur(demarrer: ReturnType<typeof pageDeCampagn
       const pretires = Array.from(page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne [data-jeu*="recruterLeHeros"]'));
       expect(pretires.length, 'témoin : les pré-tirés de la 4e offerts').toBeGreaterThan(0);
       expect(new Set(pretires.map((b) => [b.disabled, b.dataset.bulle].join())), 'sous la 5e, chaque pré-tiré de la 4e fermé, la raison dite')
-        .toEqual(new Set([[true, t('party.editionHorsCoeur', { edition: '4e', coeur: '5e' })].join()]));
+        .toEqual(new Set([[true, t('refus.editionHorsCoeur', { edition: '4e', coeur: '5e' })].join()]));
       clic('[data-observer]');
       clic('[data-jouer-ici]');
       expect(tenues(), 'une partie joueur neuve, sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);

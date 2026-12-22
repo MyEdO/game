@@ -24,7 +24,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { applyOups, applyAttackResult, applyBladeTrap, firedWeapon, resolveAttack } from './combatFlow';
 import { MAIN_RENDUE } from './combatEffects';
@@ -38,7 +38,10 @@ import type { Combatant, Weapon } from '../engine/types';
 import { hydratePoste, isUnarmed, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { serveChef } from './monde/shipPostes';
 import type { AttackResult } from '../engine/combat';
-import type { OupsResolved } from '../engine/oups';
+import { rollOups, type OupsResolved } from '../engine/oups';
+import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from '../engine/oups.testkit';
+import { weaponLoaded } from '../engine/weaponLoad';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
@@ -121,7 +124,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
 
 const MALADRESSE: OupsResolved = { roll: 33, kind: 'actionPenalty', label: 'Vous perdez pied', mod: -10 };
-const INCIDENT: OupsResolved = { roll: 44, kind: 'misfire', label: 'Incident de Tir !' };
+const INCIDENT: OupsResolved = { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
 
 /** L'arme est-elle BRISÉE ? Elle a quitté les mains : aucun combattant ne la tient plus (`LDB 60 l.50`). */
 const brisee = (arme: Weapon): boolean => !(banc.getState().battle?.combatants ?? []).some((c) => c.weapons.includes(arme));
@@ -217,6 +220,56 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
   });
 });
 
+/** CRB 036 l.102-113 */
+describe('Incident de Tir au cœur 5e : 99 ou 00, sur sa table', () => {
+  const pistolet = (over: Partial<Weapon> = {}): Weapon =>
+    ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, reload: 2, loaded: true, qualities: [], ...over }) as unknown as Weapon;
+  beforeEach(() => {
+    banc.setState({ catalogue: composer({ ...bibliothequeDe(catalogueDuJeu5e()), 'oups.json': OUPS_DE_TEST }, { coeur: '5e', regles: {} }) });
+  });
+  const tireur = (): Combatant => banc.getState().battle!.combatants.find((c) => c.id === 'bretteur')!;
+  /** Tire l'Incident ouvert jusqu'à l'issue `label`, puis la valide. */
+  function tirerLIncident(label: string): void {
+    const etape = etapesDeMaladresse()[0];
+    expect(etape?.maladresse?.tableau, 'l’étape tire la table de l’Incident').toBe('incidentDeTir');
+    for (let graine = 1; graine < 200; graine++) {
+      seedBattleRng(graine);
+      if (rollOups(battleRng(), banc.getState().catalogue, 'incidentDeTir').label === label) { seedBattleRng(graine); break; }
+    }
+    banc.getState().jetLancer('maladresse');
+    expect(etapesDeMaladresse()[0].maladresse?.result?.label).toBe(label);
+    banc.getState().jetValider('maladresse');
+  }
+
+  it('raté : aucune Blessure, l’arme entière et vide, chargeur compris', () => {
+    const arme = pistolet({ qualities: [{ id: 'a-repetition', value: 4 }], chambered: 4 });
+    tirRateSur(99, arme);
+    expect(tireur().weapons[0].chambered, 'le coup est parti du chargeur').toBe(3);
+    tirerLIncident(RATE_DE_TEST);
+    expect(tireur().wounds.max - tireur().wounds.current).toBe(0);
+    expect(brisee(arme)).toBe(false);
+    expect(weaponLoaded(tireur(), tireur().weapons[0]), 'à recharger').toBe(false);
+  });
+
+  it('explosion : les Dégâts de l’arme au Bras principal, DR 0, arme détruite', () => {
+    const arme = pistolet();
+    tirRateSur(100, arme);
+    tirerLIncident(EXPLOSION_DE_TEST);
+    expect(tireur().wounds.max - tireur().wounds.current, '8 (arme) − BE 4').toBe(4);
+    expect(brisee(arme)).toBe(true);
+  });
+
+  it('un double pair autre que 00 va au Tableau des Oups !', () => {
+    tirRateSur(44, pistolet());
+    expect(etapesDeMaladresse().map((st) => st.maladresse?.tableau)).toEqual(['oups']);
+  });
+
+  it.each([[99, 0], [77, 1]])('un explosif lancé sur %i : %i Dispersion, un explosif raté n’atterrit nulle part', (jet, dispersions) => {
+    tirRateSur(jet, pistolet({ uid: 'bombe', label: 'Bombe', subType: 'explosifs', reload: 0 }));
+    expect((banc.getState().pendingCascade?.participants ?? []).filter((st) => st.kind === 'dispersionDe')).toHaveLength(dispersions);
+  });
+});
+
 describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de l’arme', () => {
   const monte = (): { hero: Combatant; arme: Weapon } => {
     const arme = epeeBacleeSolide();
@@ -278,7 +331,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape hôt
   const monteHote = (arme: Weapon): Combatant => {
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
-    pushHost(banc.getState, banc.setState, (index) => ({ id: `cons-maladresse-${hero.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: hero.id, maladresse: { weapon: arme, result: null } }));
+    pushHost(banc.getState, banc.setState, (index) => ({ id: `cons-maladresse-${hero.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: hero.id, maladresse: { weapon: arme, tableau: 'oups', result: null } }));
     return hero;
   };
   const etapesDeCasse = (): CascadeStep[] =>
@@ -892,7 +945,7 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
     avecLesTables({ appliers: {
       coup: (get, set, st) => {
         applied.push(st.id);
-        pushHost(get, set, (index) => ({ id: `cons-maladresse-${hero.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: hero.id, maladresse: { weapon: arme, result: null } }));
+        pushHost(get, set, (index) => ({ id: `cons-maladresse-${hero.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: hero.id, maladresse: { weapon: arme, tableau: 'oups', result: null } }));
         return undefined;
       },
       suite: spyApplier(applied, (st) => st.id),

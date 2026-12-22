@@ -31,6 +31,7 @@ import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { effetActif, loseWounds, reconcilierLesBlessures } from '../engine/conditions';
 import { EFFET_BATTU, applyActiveEffect } from '../engine/effetsActifs';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/refus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { distraitDeTest } from '../engine/combattantDeTest.testkit';
@@ -90,7 +91,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = duel(DUEL_5E);
       apprendre(vif(H), BATTEMENT);
       vif(E).size = 'grande';
-      expect(offre(H, 'battement-de-lame')?.gate).toEqual({ ok: false, reason: t('agate.adversairesPlusGrands') });
+      expect(offre(H, 'battement-de-lame')?.gate).toEqual({ ok: false, reason: humanizeRefus({ motif: 'adversairesPlusGrands' }) });
     });
 
     it('témoin 4e : la manœuvre du LDB s’offre, le Battement du CRB non', () => {
@@ -495,7 +496,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const { H: [H], E } = duel(DUEL_5E);
       apprendre(vif(H), DESARMER);
       poser(H, E);
-      expect(offre(H, 'desarmement')?.gate).toEqual({ ok: false, reason: t('agate.aucuneArmeADesarmer') });
+      expect(offre(H, 'desarmement')?.gate).toEqual({ ok: false, reason: humanizeRefus({ motif: 'aucuneArmeADesarmer' }) });
     });
 
     it('à +4 DR : sans Dégâts, l’arme tenue de la cible vole à 1d10 pieds dans la direction de la Dispersion, dés posés à la porte ; la saisie refusée garde le Momentum', () => {

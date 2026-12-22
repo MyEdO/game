@@ -89,7 +89,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
@@ -209,7 +209,7 @@ export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): strin
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
-    ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
+    ?? (s.tientUneReserve ? null : t('refus.sansReserve'))
     ?? refusDit(refusDeLaTenue(compagnieTenante(s, compagnie)))
     ?? (siege === worldSeat(s) ? null : t('pf.compagnieDUnSiege', { nom: c?.label ?? compagnie, siege: nomDuSiege(s.net, siege) }))
     ?? refusDit(refusDEntretienDu(s))
@@ -292,11 +292,19 @@ export function contratsOuverts(s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagni
     .map((offre) => ({ lieu, etablissement, offre })));
 }
 
+/** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
+ *  pour l'offre `exclusif`, sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
+ *  MyEdO/game#7017 ; MyEdO/game#7025 */
+export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combatant): boolean {
+  const ids = objectifsDeLOffre(offre);
+  const porteur = porteurDuFlow(s, preneur?.id);
+  return s.objectives.some((o) => ids.has(o.id) && (offre.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
+}
+
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
- *  l'offre absente de ses offres ou tenue : un objectif que pose son Flow dans la pile, à tout porteur pour l'offre
- *  `exclusif`, sinon au porteur de la prise (`porteurDuFlow` de son premier membre vivant, le référent de
+ *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par son premier membre vivant, le référent de
  *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
@@ -306,11 +314,8 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const ferme = refusDit(refusDuService(s, svc, compagnie));
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  const ids: ReadonlySet<string> = offre ? objectifsDeLOffre(offre) : new Set();
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
-  const porteur = porteurDuFlow(s, preneur?.id);
-  const tenue = s.objectives.some((o) => ids.has(o.id) && (offre?.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
-  if (!offre || tenue) return t('jouerAction.refus.offreAbsente', { action: offreId });
+  if (!offre || offreTenue(s, offre, preneur)) return t('refus.offreAbsente', { action: offreId });
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
   return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }

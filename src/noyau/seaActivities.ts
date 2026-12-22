@@ -57,7 +57,7 @@ import {
   entreeDeRefus,
   type RaisonDuRefus,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { recapDe } from './recapLine';
 import { encLibreNominale, nomDuNavire, type CarrierStateSlice } from './carriers';
 

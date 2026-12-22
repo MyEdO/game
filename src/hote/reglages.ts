@@ -135,8 +135,12 @@ function controle(verbe: 'preference' | 'regle', f: Forme, valeur: PrefValue, re
   }
 }
 
-/** La préférence `p` en éléments : son contrôle, puis son aide en ligne. */
-const preferenceEnElements = (p: Preference): Element[] => [controle('preference', p, p.get(), null), ...(p.hint ? [ligne(`preference/${p.id}/aide`, p.hint)] : [])];
+/** La préférence `p` en éléments : son contrôle, puis son aide en ligne, celle du choix tenu quand ses choix ont la
+ *  leur (`aides`). */
+function preferenceEnElements(p: Preference): Element[] {
+  const aide = p.aides?.[String(p.get())] ?? p.hint;
+  return [controle('preference', p, p.get(), null), ...(aide ? [ligne(`preference/${p.id}/aide`, aide)] : [])];
+}
 
 /** Les zones du kit de la page des réglages : son titre, les préférences par volet. */
 export const zonesDeLaPageDesReglages = (): ZonesDeLaPageDesReglages => ({
@@ -260,11 +264,11 @@ export function jouerUnReglage<R>(
   }
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle` ou `retablir`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
-  if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('houseRules.refus.inconnue', { id }));
+  if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('refus.regleOptionnelleInconnue', { id }));
   const refus = refusDuReglage(regle, partie?.etat().catalogue ?? null);
   if (refus !== null) return refuser('validation', refus);
   const conforme = valeurConforme(regle, valeur);
-  if (geste.type === 'regle' && !conforme) return refuser('validation', t('houseRules.refus.valeur', { valeur: JSON.stringify(valeur), id: regle.id }));
+  if (geste.type === 'regle' && !conforme) return refuser('validation', t('refus.valeurNonConforme', { valeur: JSON.stringify(valeur), id: regle.id }));
   const reglees = geste.type === 'retablir'
     ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
     : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);

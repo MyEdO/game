@@ -31,7 +31,6 @@ import type { Dir8 } from '../geometry/dir8';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
-import type { Possession } from './possession';
 import type { CibleDAugmentation } from './advancement';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Coeur } from './modeleDeProgression';
@@ -266,7 +265,7 @@ export type FaitDuTour = { numero: number } & (
 export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'collision';
 
 /** Ce qui ferme un verbe du cycle de jet, ou la sortie d'une fenêtre (`sortieFermee`, `noyau/modalArbiter.ts`), maintenant ;
- *  `libelleDeLaFermeture` (`noyau/libelles.ts`) donne son libellé. */
+ *  `libelleDeLaFermeture` (`noyau/codex/refus.ts`) donne son libellé. */
 export type FermetureDuJet =
   | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
   | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance' | 'dejaPris'
@@ -279,6 +278,16 @@ export type FermetureDuJet =
 
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
 export type QuoiRefuse = TestDesigne | { action: NomDeDonnee };
+/** Un refus adressé à l'auteur : il cite par son `id` une désignation que la donnée ou l'état ne suit pas, sans libellé à
+ *  dire. Un geste du joueur n'en rend un que s'il désigne ce que l'écran ne lui offre pas. #6853 */
+type RefusPourLAuteur =
+  | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
+      | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
+      | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
+      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
+      | 'pretireInconnu'; id: string }
+  | { motif: 'valeurNonConforme'; id: string; valeur: string }
+  | { motif: 'membreHorsReserve'; id: string; compagnie: string };
 /** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` : le sujet nommé du
  *  refus (personne, compagnie, établissement, indice, Test authoré), figé à sa naissance ; absent (`null`) : personne
  *  dans le groupe. Un champ de nom est un `NomDeDonnee`, jamais une phrase composée. `jetFerme` : ce qui ferme le verbe
@@ -310,12 +319,7 @@ export type RaisonDuRefus =
       | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
       | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose' | 'poserHorsDuTour' | 'mainsGantelees'; qui: NomDeDonnee }
-  | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
-      | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
-      | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
-      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
-      | 'pretireInconnu'; id: string }
-  | { motif: 'valeurNonConforme'; id: string; valeur: string }
+  | RefusPourLAuteur
   | { motif: 'pointsManquants'; car: CharKey }
   | { motif: 'pointsSousLeMinimum'; car: CharKey; min: number }
   | { motif: 'pointsAuDelaDuMaximum'; car: CharKey; max: number }
@@ -329,18 +333,18 @@ export type RaisonDuRefus =
   | { motif: 'objetSansPorteur' | 'giveNotFound' | 'loadoutNotFound' | 'loadoutConjured' | 'loadoutLast' | 'loadoutItemNotFound'
       | 'loadoutWorn' | 'mainInutilisable' | 'offHandIneligible' | 'offHandTwoHanded' | 'sangleIncompatible' | 'ramasserInconnu'
       | 'ramasserSansHeros' }
-  | { motif: 'introuvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee'
-      | 'embarkNotFound' | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' }
+  | { motif: 'possessionIntrouvable' | 'dejaAbandonnee' | 'possessionHorsDuGroupe' | 'dejaAvecLeGroupe' | 'reprendreEmbarquee' | 'pasEmbarquee'
+      | 'batailleEnCours' | 'pasMontable' | 'refuseLeCavalier' | 'pasMontee' | 'aucunNavire' | 'calesPleines' }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
   | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'poserConjure' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
   | { motif: 'stowTooBig'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveNotColocated'; porteur: NomDeDonnee; destinataire: NomDeDonnee; objet: NomDeDonnee }
-  | { motif: 'ailleurs'; chose: NomDeDonnee }
-  | { motif: 'embarquementNature'; enfant: Possession['nature']; hote: Possession['nature'] }
+  | { motif: 'possessionAilleurs'; chose: NomDeDonnee }
+  | { motif: 'embarquementNature'; enfant: NomDeDonnee; hote: NomDeDonnee }
   | { motif: 'embarquementCapacite'; used: number; capacity: number }
-  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'personnage' | 'attente' | 'proposee' | 'figee' }
-  | { motif: 'texte'; max: number }
+  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'inapteALaDestinee' | 'aucunePrediction' | 'predictionEnAttente' | 'destineeFixee' }
+  | { motif: 'predictionHorsLongueur'; max: number }
   | { motif: 'unknownSlot' | 'mainSansEntrainement' | 'seuilDeCorruption'; qui: NomDeDonnee }
   | { motif: 'pxInsuffisantsDuHeros'; qui: NomDeDonnee; cout: number }
   | { motif: 'charNeedsMentor'; qui: NomDeDonnee; quoi: CibleDAugmentation }
@@ -348,9 +352,9 @@ export type RaisonDuRefus =
   | { motif: 'talentOutOfCareer'; qui: NomDeDonnee; talent: RefDesignee }
   | { motif: 'progressionRefusee'; qui: NomDeDonnee; quoi: CibleDAugmentation | { talent: RefDesignee }; raison: RaisonDuRefus }
   | { motif: 'careerRefused' | 'designateRefused'; qui: NomDeDonnee; raison: RaisonDuRefus }
-  | { motif: 'hoteSeul' | 'siegeHoteSeul' | 'rienAREpartir' | 'cotiersAvantLeJet' | 'empty' | 'guestPending' | 'waiting' | 'niveauEtBudget'
+  | { motif: 'hoteSeul' | 'siegeHoteSeul' | 'rienAREpartir' | 'cotiersAvantLeJet' | 'groupeVide' | 'guestPending' | 'lancementParLHote' | 'niveauEtBudget'
       | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'horsDeLaReserve' | 'horsDUneReserve' | 'sansReserve'
-      | 'dejaDeLaCompagnie' | 'lie' | 'retourAGages' }
+      | 'dejaDeLaCompagnie' | 'lienDePatronage' | 'retourAGages' }
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
       | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
   | { motif: 'siegeHorsDeLaTable' | 'herosAbsentDuGroupe' | 'hommeDeMainSuitSonPatron' | 'emplacementInconnu' | 'emplacementOccupe'
@@ -359,16 +363,26 @@ export type RaisonDuRefus =
   | { motif: 'partyDuplicate' | 'prosthesisNotTrainable'; qui: NomDeDonnee }
   | { motif: 'prosthesisTrained'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'tenueParLIA'; compagnie: NomDeDonnee }
-  | { motif: 'siege' | 'creationDejaOuverte'; siege: NomDeDonnee }
+  | { motif: 'decideParUnAutreSiege' | 'creationDejaOuverte'; siege: NomDeDonnee }
   | { motif: 'varianteDUnAutreSigne'; signe: NomDeDonnee }
   | { motif: 'budgetInvalide'; px: number; argent: Money }
   | { motif: 'editionHorsCoeur'; edition: Coeur; coeur: Coeur }
   | { motif: 'niveauHorsCarriere'; carriere: { id: string }; niveau: number }
+  | { motif: 'planInconnu' | 'profilInconnu' }
   | { motif: 'planHorsCarriere'; plan: { id: string }; carriere: { id: string } }
   | { motif: 'aucuneEspece'; carriere: { id: string } }
-  | { motif: 'profilInconnu'; profil: { id: string } }
   | { motif: 'maxiAtteint'; talent: RefDesignee }
   | { motif: 'repartitionDesPoints'; raison: RaisonDuRefus }
+  | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
+      | 'noBattementTarget' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
+      | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
+      | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
+      | 'unableToAct' | 'actionSpent' }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace'; qui: NomDeDonnee }
+  | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'focusBlocked'; par: NomDeDonnee }
+  | { motif: 'reserveDUnAutreVent'; vent: NomDeDonnee }
+  | { motif: 'offreAbsente'; action: { id: string } }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
@@ -385,7 +399,6 @@ export type RaisonDuRefus =
   | { motif: 'sansNiveau'; sorte: { id: string } }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'membreHorsReserve'; id: string; compagnie: string }
   | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
   | { motif: 'sortHorsDePortee'; sort: { id: string }; portee: number }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }

@@ -84,7 +84,7 @@ describe('l’Auberge relais', () => {
       const minuit = (dayIndex(e.etat.gameTime) + 1) * MINUTES_PER_DAY;
       e.etat.avancerLHorloge(minuit - e.etat.gameTime);
       const bourse = bourseDe(e.roster);
-      expect(ameliorer(e, 'relais')).toBe(t('jet.ferme.etapesDues'));
+      expect(ameliorer(e, 'relais')).toBe(t('refus.jetFerme.etapesDues'));
       expect(bourseDe(e.roster)).toEqual(bourse);
       expect(e.niveaux.relais).toBe(0);
 
@@ -151,7 +151,7 @@ describe('l’Auberge relais', () => {
       expect(attendreUneSemaine(e)).toBeNull();
       expect(e.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);
       expect(couronnes(e.roster)).toBe(0);
-      expect(e.journal.join(' ')).not.toContain(t('jet.ferme.noteNonCouverte'));
+      expect(e.journal.join(' ')).not.toContain(t('refus.jetFerme.noteNonCouverte'));
       expect(e.roster.every((h) => (h.c.hunger?.days ?? 0) === 0)).toBe(true);
       return e.heros(id)!.c;
     } finally { e.session.partie.fermer(); }
@@ -452,7 +452,7 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
       poserLesTrophees(e, trophees);
       expect(ameliorer(e, 'relais')).toBeNull();
       expect([couronnes(e.roster), e.trophees, e.niveaux.relais, reposDuRelais(e)?.quality]).toEqual([0, 0, 2, 'grande']);
-      expect(ameliorer(e, 'relais')).toBe(t('eff.developper.acheve', { name: SORTES_DU_HAMEAU.relais.label }));
+      expect(ameliorer(e, 'relais')).toBe(t('refus.etablissementAcheve', { qui: SORTES_DU_HAMEAU.relais.label }));
     } finally { e.session.partie.fermer(); }
   });
 });

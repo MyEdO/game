@@ -220,7 +220,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         try {
           geste = withActingSeat(siege, () => gesteDuVerbe(get(), { type: action, args }, SANS_PISTE));
         } catch (erreur) {
-          if (erreur instanceof ErreurDeGeste && erreur.categorie === 'validation') return t('coop.intentRefused');
+          if (erreur instanceof ErreurDeGeste && erreur.categorie === 'validation') return t('refus.jetFerme.horsSiege');
           throw erreur;
         }
         return appliquer(geste.type, geste.args, siege);

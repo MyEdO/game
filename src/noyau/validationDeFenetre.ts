@@ -13,7 +13,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture, humanizeRefus } from './codex/refus';
 import { estFenetreAValider, seanceDuChapitre, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet } from '../engine/journal';
@@ -23,7 +23,6 @@ import { semaineAReprendre } from './choixDeFenetre';
 import { activitesDuNavireEnResolution } from './seaActivities';
 import { interludeDrawPending, obligationDeRevenus } from './verdictsDInterlude';
 import { fermetureDuRoundSuivant } from './massBattleFlow';
-import { humanizeRefus } from './codex/humanize';
 
 /** Le verbe qui valide une fenêtre (`ActionsDuNoyau.fenetreValider`). */
 export const VERBE_DE_VALIDATION = 'fenetreValider' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreValider'>;

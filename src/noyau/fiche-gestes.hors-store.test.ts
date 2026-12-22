@@ -20,7 +20,7 @@ import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 import { ditParLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
@@ -342,7 +342,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
   it('embarquer sur un navire laissé à quai ailleurs : refusé, la mule reste avec le groupe', () => {
     const etat = { ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } })] };
     avecPartie(etat, (partie) => {
-      const attendu = { motif: 'ailleurs', chose: dataLabel(possessionLabel(partie.etat().possessions[1])) } as const;
+      const attendu = { motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(partie.etat().possessions[1])) } as const;
       expect(refusGestePossession(partie.etat(), mule.uid, { kind: 'embarquer', hostUid: 'pos-2' })).toEqual(attendu);
       const appel = partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
       expect(partie.etat().possessions[0].location, 'la mule a embarqué sur un navire absent').toEqual({ kind: 'avec-son-proprietaire' });
@@ -366,7 +366,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
       expect(partie.etat().possessions[0].location, 'la mule a rejoint le groupe depuis un autre Lieu').toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } });
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'ailleurs', chose: dataLabel(possessionLabel(aAltdorf)) }) });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(aAltdorf)) }) });
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
@@ -382,7 +382,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
       expect(partie.etat().possessions[0].location, 'la mule a quitté un navire resté à Altdorf').toEqual({ kind: 'embarquee', hostUid: 'pos-2' });
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'ailleurs', chose: dataLabel(possessionLabel(aQuai)) }) });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(aQuai)) }) });
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
@@ -434,7 +434,7 @@ describe('ouvrirLeMedecin — le verdict (`refusDeSoins`) est celui du geste', (
     enCombat((partie, H) => {
       partie.envoyer({ type: 'ouvrirLeMedecin', args: [H.id] });
       expect(partie.etat().medic).toBeFalsy();
-      expect(partie.etat().refus?.texte).toBe(t('medic.inCombat'));
+      expect(partie.etat().refus?.texte).toBe(t('refus.soinsParLaBarre'));
       expect(refusDeSoins(partie.etat(), H.id)).toEqual({ motif: 'soinsParLaBarre' });
     });
   });
@@ -444,7 +444,7 @@ describe('ouvrirLeMedecin — le verdict (`refusDeSoins`) est celui du geste', (
     avecPartie({ ...etatInitialDuJeu(), party: [heros] }, (partie) => {
       const appel = partie.envoyer({ type: 'ouvrirLeMedecin', args: [heros.id] });
       expect(partie.etat().medic, 'l’infirmerie s’est ouverte sur un héros indemne').toBeFalsy();
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('medic.rienASoigner', { name: nomDe(heros) }) });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('refus.rienASoigner', { qui: nomDe(heros) }) });
       const raison = refusDeSoins(partie.etat(), heros.id);
       expect(raison).toEqual({ motif: 'rienASoigner', qui: nomDe(heros) });
       expect(humanizeRefus(raison!), 'l’écran lit le refus que rend le geste').toBe(partie.etat().refus?.texte);

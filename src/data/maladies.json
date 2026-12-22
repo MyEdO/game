@@ -104,7 +104,7 @@
           "page": 180,
           "note": "CRB 039 l.59-69, l.173"
         },
-        "contractDifficulty": "accessible",
+        "contractDifficulty": "facile",
         "aggravationInfection": {
           "id": "infection-du-sang"
         },
@@ -134,7 +134,9 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": "complexe",
+        "maison": "Contraction : CRB 039 l.63 dit Average (+2 SL), le Trait Infected (CRB 115, p.359) et les dix profils des ch. 105 à 108 disent Easy (+4 SL) ; le spécifique l’emporte sur le général. Traitement : CRB 039 l.67 dit « Until cured » sans Difficulté ; Complexe (−1 DR), celle de l’Infection d’une plaie (CRB 038 l.31), révisable."
       }
     ]
   },
@@ -237,7 +239,8 @@
         "neToucheQue": null,
         "suite": null,
         "endTestDifficulty": null,
-        "maison": "CRB 039 l.37-47 : le CRB ne donne pas de Test de contraction ; difficulté maison reprise du LDB 20 (Très facile), révisable."
+        "maison": "CRB 039 l.37-47 : le CRB ne donne pas de Test de contraction ; difficulté maison reprise du LDB 20 (Très facile), révisable.",
+        "traitement": null
       }
     ]
   },
@@ -343,7 +346,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": null
       }
     ]
   },
@@ -458,7 +462,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": null
       }
     ]
   },
@@ -571,7 +576,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": null
       }
     ]
   },
@@ -680,7 +686,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": null
       }
     ]
   },
@@ -776,7 +783,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": null
       }
     ]
   },
@@ -872,7 +880,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": null
       }
     ]
   },
@@ -980,7 +989,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": null
+        "endTestDifficulty": null,
+        "traitement": null
       }
     ]
   },
@@ -1089,7 +1099,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": "accessible"
+        "endTestDifficulty": "accessible",
+        "traitement": null
       }
     ]
   },
@@ -1197,7 +1208,8 @@
         "reExposition": null,
         "neToucheQue": null,
         "suite": null,
-        "endTestDifficulty": "accessible"
+        "endTestDifficulty": "accessible",
+        "traitement": null
       }
     ]
   },

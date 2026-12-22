@@ -45,9 +45,9 @@
     "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
   },
   "carnet-carnet": {
-    "date": "2026-12-19",
-    "empreinte": "b846d762f410c173cf64a74770245500e5906592b3c09001940b1e0761e57146",
-    "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7871118742"
+    "date": "2026-12-21",
+    "empreinte": "f6bc15edbbcb1f045c50cc8ed9b49af3ddc5a9ecec03f422cd93d238cc18239c",
+    "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7922945150"
   },
   "carnet-objectifs": {
     "date": "2026-12-19",
@@ -58,6 +58,16 @@
     "date": "2026-12-19",
     "empreinte": "581bc734e65cfb7ad06d300e55a1ad4a8fa71881f9eb808505ff04ee18c5b6bf",
     "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7871118742"
+  },
+  "tableau-d-annonces-tableau": {
+    "date": "2026-12-21",
+    "empreinte": "c8f576b85bbb11062bef1b5baa4a96164b26b794449c18f3d5134eb6dd9d3a65",
+    "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7922945150"
+  },
+  "tableau-d-annonces-tableau-refus": {
+    "date": "2026-12-21",
+    "empreinte": "fce2bd3a6904f7d90805675fcef7a51360b2baa8db05576b1e5961541d4a10cc",
+    "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7922945150"
   },
   "carte-du-monde-carte-du-monde-depart-de-nuit": {
     "date": "2026-12-17",

@@ -43,14 +43,14 @@ type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possession
 
 /** Refus d'un geste sur l'objet `uid` que personne ne porte ; `null` sinon. */
 export function refusSansPorteur(s: EtatDesPorteurs, uid: string): string | null {
-  return porteurDeLObjet(s, uid) ? null : t('pf.objetSansPorteur');
+  return porteurDeLObjet(s, uid) ? null : t('refus.objetSansPorteur');
 }
 
 /** Refus d'un geste d'un héros sur l'objet `uid` (sa bourse, ses PX, son Test) : personne ne le porte, ou son porteur
  *  n'est pas un héros à sa place (`placeDuHeros`, MyEdO/game#5251) ; `null` sinon. */
 export function refusDuHerosPorteur(s: EtatDesPorteurs, uid: string): string | null {
   const id = porteurDeLObjet(s, uid);
-  return !id ? t('pf.objetSansPorteur') : placeDuHeros(s, id) ? null : t('pf.objetHorsDesHeros');
+  return !id ? t('refus.objetSansPorteur') : placeDuHeros(s, id) ? null : t('pf.objetHorsDesHeros');
 }
 
 /** Ce qui SITUE un porteur (`carriersColocated`, `engine/cargo.ts`) : un héros est avec la compagnie de sa place

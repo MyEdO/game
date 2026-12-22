@@ -558,24 +558,27 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  * non (#1695) — sinon il survivrait au fait qui le porte.
  *
  * Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
- * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`).
+ * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`) ; sans ceux qui portent leur propre échéance
+ * au repos (`parLeRepos`).
  */
-export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus()): number {
+export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus(), parLeRepos = false): number {
   etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);
   if (!existing || (!parSaSource && isConditionLocked(existing, c, cat))) return 0;
-  return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat));
+  return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat, parLeRepos));
 }
 
 type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
 
-function protege(p: PionLie, c: Combatant, cat: Catalogue): boolean {
-  return p.jusquA != null || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
+/** Le pion `p` résiste-t-il à un retrait ? Une échéance tient seule un pion de Blessure critique, et tout pion au repos.
+ *  CRB 038 l.111-117 ; CRB 028 l.214 ; CRB 042 l.93-95 */
+function protege(p: PionLie, c: Combatant, cat: Catalogue, parLeRepos: boolean): boolean {
+  return (p.jusquA != null && (parLeRepos || p.critiqueId != null)) || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
 }
 
-function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue): number {
-  return inst.pionsLies?.filter((p) => protege(p, c, cat)).length ?? 0;
+function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue, parLeRepos = false): number {
+  return inst.pionsLies?.filter((p) => protege(p, c, cat, parLeRepos)).length ?? 0;
 }
 
 /** Associe la main au dernier saignement natif. CRB 038 l.132 */
@@ -591,7 +594,7 @@ export function lierMainAuSaignement(c: Combatant, main: NonNullable<PionLie['ma
 
 /** Le premier pion libre part en premier. Les apports dérivés ne font pas partie des rangs.
  *  À l'échéance, seuls les pions de cette horloge disparaissent. CRB 038 l.111-117+132 */
-function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat: Catalogue, cible?: (p: PionLie) => boolean, verrouCompris = false): void {
+function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat: Catalogue, cible?: (p: PionLie) => boolean, portee: PorteeDuRetrait = 'natifs', verrouCompris = false): void {
   if (!inst.pionsLies?.length) return;
   const avant = inst.pionsLies;
   let retraits = 0;
@@ -600,7 +603,7 @@ function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat:
   for (const p of avant) {
     if (!cible) retraits += Math.min(n - retraits, p.rang - precedent - 1);
     precedent = p.rang;
-    if (cible ? cible(p) : retraits < n && (verrouCompris || !protege(p, c, cat))) retraits++;
+    if (cible ? cible(p) : retraits < n && (verrouCompris || !protege(p, c, cat, portee === 'parLeRepos'))) retraits++;
     else restants.push({ ...p, rang: p.rang - retraits });
   }
   if (restants.length) inst.pionsLies = restants;
@@ -644,17 +647,17 @@ export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat:
   retirerLesPions(c, pionLieEchu(a), journal, cat);
 }
 
-/** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les natifs verrou compris, ou tous ceux
- *  de sa source. CRB 042 l.33 */
-type PorteeDuRetrait = 'natifs' | 'verrouCompris' | 'parSaSource';
+/** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les mêmes sans échéance propre, les natifs
+ *  verrou compris, ou tous ceux de sa source. CRB 042 l.33, l.93-95 */
+type PorteeDuRetrait = 'natifs' | 'parLeRepos' | 'verrouCompris' | 'parSaSource';
 
 function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
-  const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat));
+  const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat, portee === 'parLeRepos'));
   if (!existing) return;
   const n = portee === 'verrouCompris' ? Math.min(value, natifs(existing)) : libres;
   if (n <= 0) return;
-  if (portee !== 'parSaSource') retirerPionsLies(c, existing, n, cat, undefined, n > libres);
+  if (portee !== 'parSaSource') retirerPionsLies(c, existing, n, cat, undefined, portee, n > libres);
   existing.value -= n;
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
@@ -858,28 +861,36 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * la source qui l'a posé (#1695).
  *
  * IDEMPOTENTE : rejouée sans changement du fait source, elle n'écrit rien et rend un journal vide.
- * Mute `c`, renvoie le journal et ses faits.
+ * Mute `c`, renvoie le journal et ses faits. `maintenant` : l'heure de la pose, d'où le journal dit la durée d'horloge
+ * d'un porteur.
  */
-export function syncDerivedConditions(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
+export function syncDerivedConditions(c: Combatant, cat: Catalogue = catalogueDuProcessus(), maintenant?: number): Applique {
   if (reconciliationEnCours.has(c)) return [];
   reconciliationEnCours.add(c);
   try {
-    return reconcilierEtatsDerives(c, cat);
+    return reconcilierEtatsDerives(c, cat, maintenant);
   } finally {
     reconciliationEnCours.delete(c);
   }
 }
 
-function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
-  // `rounds` : le reste du porteur le plus long, `null` dès qu'un porteur ne dure pas en Rounds.
-  const cible = new Map<string, { stacks: number; src?: CodexTarget; rounds: number | null }>();
+/** Ce qui reste à l'effet porteur `d` : ses Rounds, ou ses minutes depuis `maintenant` ; `null` sinon. */
+function resteDuPorteur(d: Duration | undefined, maintenant: number | undefined): ResteDuPorteur | null {
+  if (d?.scale === 'rounds') return { unite: 'rounds', reste: d.left };
+  return d?.scale === 'clock' && maintenant != null ? { unite: 'minutes', reste: d.until - maintenant } : null;
+}
+type ResteDuPorteur = { unite: 'rounds' | 'minutes'; reste: number };
+
+function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: number | undefined): Applique {
+  // `reste` : celui du porteur le plus long, `null` dès que deux porteurs ne se comptent pas dans la même unité.
+  const cible = new Map<string, { stacks: number; src?: CodexTarget; reste: ResteDuPorteur | null }>();
   for (const m of passiveMods(c, cat)) {
     if (m.op.op !== 'condition') continue;
     const n = typeof m.op.value === 'number' ? m.op.value : 1;
-    const r = m.duration?.scale === 'rounds' ? m.duration.left : null;
+    const r = resteDuPorteur(m.duration, maintenant);
     const e = cible.get(m.op.id.id);
-    if (e) { e.stacks += n; e.rounds = e.rounds == null || r == null ? null : Math.max(e.rounds, r); }
-    else cible.set(m.op.id.id, { stacks: n, ...(m.src ? { src: m.src } : {}), rounds: r });
+    if (e) { e.stacks += n; e.reste = e.reste?.unite === r?.unite && e.reste && r ? { ...r, reste: Math.max(e.reste.reste, r.reste) } : null; }
+    else cible.set(m.op.id.id, { stacks: n, ...(m.src ? { src: m.src } : {}), reste: r });
   }
   const sortie: Applique = [];
   // `?? []` : un porteur FORGÉ (coque de navire, sonde de test) peut n'avoir aucune liste d'États — la
@@ -912,8 +923,8 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue): Applique {
       const suites: Applique = [];
       const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat, suites);
       // #4948
-      const r = voulu?.rounds;
-      sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r != null ? { duree: { rounds: r } } : {}) }));
+      const r = voulu?.reste;
+      sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r ? { duree: r.unite === 'rounds' ? { rounds: r.reste } : { minutes: r.reste } } : {}) }));
       if (perte) sortie.push(entreeDeFait(c, perte));
       sortie.push(...suites);
       continue;

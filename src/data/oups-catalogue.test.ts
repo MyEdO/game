@@ -46,7 +46,7 @@ const canon = (...q: { id: string; value?: number }[]): Weapon =>
 const porteur = (over: Partial<Combatant> = {}): Combatant =>
   ({ id: 'p', label: 'p', kind: 'heros', items: [], weapons: [], ...over }) as unknown as Combatant;
 
-const MISFIRE: OupsResolved = { roll: 44, kind: 'misfire', label: 'Incident de Tir !' };
+const MISFIRE: OupsResolved = { roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
 const SONNE: OupsResolved = { roll: 33, kind: 'selfWound', label: 'Vous vous blessez' };
 const cles = (d: { cle: string }[]): string[] => d.map((x) => x.cle);
 

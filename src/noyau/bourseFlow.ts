@@ -15,7 +15,7 @@ import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import {
   compagnieParId,
   effectifDeLaCompagnie,

@@ -128,7 +128,7 @@ describe('le tour d’une compagnie de l’IA', () => {
     g().creerLaCompagnie('Bande', 'pillards');
     const id = g().compagnies[g().compagnies.length - 1].id;
     banc.recomposer(catalogueDuBanc());
-    expect(refusDuProfil(profil, g().catalogue, null), 'la règle retirée en cours de partie').toBe(`aucune espèce n'offre la carrière « ${OUVERTE_PAR_SA_REGLE} »`);
+    expect(refusDuProfil(profil, g().catalogue, null), 'la règle retirée en cours de partie').toBe('aucune espèce n\'offre la carrière « Chevaucheur de blaireau »');
     g().avancerLeTemps(PERIODE);
     expect(fiches(effectifDeLaCompagnie(g(), id))).toEqual([['chasseur', undefined]]);
   });

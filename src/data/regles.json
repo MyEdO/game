@@ -4278,6 +4278,24 @@
         "amount": 1
       }
     },
+    "degatsDeChute": {
+      "parMetre": 3,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "auDelaDuBE": {
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ]
+      }
+    },
     "variants": [
       {
         "when": {
@@ -4300,7 +4318,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 157,
-          "note": "CRB 032 l.41-43"
+          "note": "CRB 032 l.41-43 ; CRB 037 l.45"
         },
         "tests": [
           {
@@ -4325,6 +4343,70 @@
             "every": 1,
             "amount": 1,
             "apresLePremier": true
+          }
+        },
+        "degatsDeChute": {
+          "parMetre": 3,
+          "auDelaDuBE": {
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          },
+                          "value": 1
+                        },
+                        {
+                          "op": "blessureCritique",
+                          "lieu": "jambe"
+                        }
+                      ],
+                      "on": "target"
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -5
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "blessureCritique",
+                            "lieu": "aleatoire"
+                          }
+                        ],
+                        "on": "target"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
       }

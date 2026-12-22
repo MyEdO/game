@@ -47,7 +47,7 @@ import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
-import { refusDit } from '../codex/humanize';
+import { refusDit } from '../codex/refus';
 import type { RaisonDuRefus } from '../../engine/journal';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */

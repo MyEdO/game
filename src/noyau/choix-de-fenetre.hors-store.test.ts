@@ -14,7 +14,7 @@ import { siegeDe } from './sieges';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { t } from '../i18n';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture } from './codex/refus';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
@@ -72,7 +72,7 @@ describe('fenetreChoisir', () => {
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', args)), 'MJ invité : son siège').toEqual([1]);
     const chezLHote = banc.getState();
     banc.getState().fenetreChoisir(...args);
-    expect(banc.getState().refus?.texte, 'refusé dans l’état de l’hôte, qui ne tient plus le monde').toBe(t('groupe.refus.siege', { siege: 'Invité' }));
+    expect(banc.getState().refus?.texte, 'refusé dans l’état de l’hôte, qui ne tient plus le monde').toBe(t('refus.decideParUnAutreSiege', { siege: 'Invité' }));
     fenetreIntacte(chezLHote);
   });
 

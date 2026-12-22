@@ -300,28 +300,13 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 60_000);
 });
 
-/** Le tableau d'annonces de la tour d'Eriksson et l'annonce de la carte. */
+/** Le tableau d'annonces de la tour d'Eriksson : des contrats seuls (décision de Clément du 2026-12-20,
+ *  https://github.com/MyEdO/game/issues/7025#issuecomment-7893575713). */
 const TABLEAU = 'tableau-de-la-place';
-const CARTE = 'carte';
-const LIEU_DU_TABLEAU = PAQUET.worldMap!.places.find((p) => p.services?.some((sv) => sv.id === TABLEAU))!;
-const ANNONCE = LIEU_DU_TABLEAU.services!.find((sv) => sv.id === TABLEAU)!.offres!.find((o) => o.id === CARTE)!;
 
-describe('l’annonce de l’Ambition « Find a map » au tableau de la tour d’Eriksson (Lustria 81 l.20)', () => {
-  it('le groupe, venu à la tour, la prend sans prix : l’Ambition posée à son compte ; reprise, rien ne double', () => {
-    const effet = ANNONCE.flow.kind === 'effet' ? ANNONCE.flow.effet : null;
-    const ambition = PAQUET.narratif.ambitions!.find((a) => effet?.type === 'poserAmbition' && a.id === effet.ambitionId)!;
-    const x = ouvrir();
-    leverLeHeros(x, CAS.defricheur.carriere);
-    allerA(x, 'stockade');
-    allerA(x, LIEU_DU_TABLEAU.id);
-    const duGroupe = () => x.partie.etat().objectives.filter((o) => !o.porteur).map((o) => o.id);
-    expect(duGroupe()).toEqual([]);
-    const g = x.partie.etat().compagnieDuGroupe;
-    const bourse = toBrass(bourseDeLaCompagnie(x.partie.etat(), g));
-    jouer(x, 'prendreLOffre', TABLEAU, CARTE);
-    expect(duGroupe(), 'la première étape de l’Ambition').toEqual([ambition.etapes[0].id]);
-    expect(toBrass(bourseDeLaCompagnie(x.partie.etat(), g)), 'sans prix').toBe(bourse);
-    jouer(x, 'prendreLOffre', TABLEAU, CARTE);
-    expect(duGroupe(), 'reprise').toEqual([ambition.etapes[0].id]);
-  }, 60_000);
+describe('le tableau d’annonces de la tour d’Eriksson', () => {
+  it('ne porte que des contrats : chaque annonce pose un objectif', () => {
+    const tableau = PAQUET.worldMap!.places.flatMap((p) => p.services ?? []).find((sv) => sv.id === TABLEAU)!;
+    expect(tableau.offres!.map((o) => (o.flow.kind === 'effet' ? o.flow.effet.type : o.flow.kind))).toEqual(tableau.offres!.map(() => 'setObjective'));
+  });
 });

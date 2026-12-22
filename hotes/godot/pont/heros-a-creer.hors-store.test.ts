@@ -20,7 +20,7 @@ describe('l’Effet de scène « nouveau héros » par le pont', () => {
     expect(suite.vue.zones['creation.titre'], 'aucune création avant le geste').toEqual([]);
     const groupe = suite.vue.zones['groupe.heros'].map((c) => c.nom);
 
-    const refus = t('pf.partyFull', { max: groupe.length });
+    const refus = t('refus.partyFull', { max: groupe.length });
     expect(suite.vue.zones['groupe.gestes'].find((b) => b.id === 'creation')?.refus, 'témoin : le groupe est plein, « Nouveau héros » refusé').toBe(refus);
 
     ({ suite } = drainer(appel, appel('jouer', signer!.jeu)));
