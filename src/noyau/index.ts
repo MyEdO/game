@@ -365,7 +365,7 @@ export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
-export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
+export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue, type GainDAmbition } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction } from './cascade';
 export type {

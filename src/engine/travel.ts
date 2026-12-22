@@ -81,8 +81,11 @@ export function distanceDeRoute(km: number, sea: boolean | undefined): Distance 
   return { valeur: km, unite: sea ? 'milles' : 'km' };
 }
 
-/** « <valeur arrondie> <unité traduite> » : seule composition du texte d'une distance. */
+/** « <valeur arrondie> <unité traduite> », sous le kilomètre en mètres, à la cinquantaine : seule composition du texte
+ *  d'une distance. */
 export function libelleDeDistance(d: Distance): string {
+  const metres = Math.max(50, Math.round(d.valeur * 20) * 50);
+  if (d.unite === 'km' && d.valeur > 0 && metres < 1000) return t('distance.valeur', { valeur: metres, unite: t('distance.m') });
   return t('distance.valeur', { valeur: Math.round(d.valeur), unite: t(`distance.${d.unite}`) });
 }
 

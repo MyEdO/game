@@ -702,12 +702,12 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
   | Médecin | les Défricheurs | `monter-camp` : le bilan de l'Étape ouvre son camp |
   | Défricheur | personne : il mène le groupe | recrue à gages (LDB 75), `ordonner` ; au travail, ses Revenus |
 
-  En donnée du projet, une annonce : l'Ambition de groupe « Find a map » (Lustria 81 l.20) au tableau de la tour
-  d'Eriksson (`poserAmbition`), sans prix.
+  En donnée du projet, l'Ambition de groupe « Find a map » (Lustria 81 l.20), qu'une rumeur du Cast Away révèle au
+  carnet et dont la carte se vend au quartier des Étrangers (#7312).
 - **Preuve** :
   - `projets/lustrie/suites/carrieres.test.ts` : chaque cas déclaré par la suite (carrière, faction qui embauche ou
     personne, affaire), sans entrée de `careers.json` nommée : la place offerte au lieu de la compagnie, les gages
-    (`gagesHebdo`) débités de l'employeur, ou les Revenus de la semaine ; l'affaire jouée ; l'annonce prise ;
+    (`gagesHebdo`) débités de l'employeur, ou les Revenus de la semaine ; l'affaire jouée ;
   - une **sonde** collée au ticket, non committée : la création d'un Défricheur sous le cœur 5e par la procédure de
     `src/noyau/creation`, commande et sortie. Si la forme des carrières du CRB (CRB 018) exige ce qu'une carrière de
     supplément n'a pas, la sonde le montre : c'est alors la classe de toutes les carrières des livres sans cœur, à
@@ -718,7 +718,7 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
   avec son sujet, par l'Activité existante ; #6581 n'apporte qu'un sujet écrit en donnée pour une carte vendue par un
   marchand ou posée dans un butin, ce que la tranche ne demande pas. Débloque 0.14.
 - **Ticket** : #7021. En relation avec #5358 (Lustria ch. X) et #6581.
-- **Valeurs d'adaptation** : l'annonce de « Find a map » au tableau de la tour d'Eriksson.
+- **Valeurs d'adaptation** : la rumeur, le prix et la vente unique de la carte de Huatl (#7312).
 
 ### 0.13 — Le budget du monde : sources, puits, oubli (N puis L)
 

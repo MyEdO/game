@@ -17,6 +17,7 @@ import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/fo
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant, redigerLEntree } from '../../src/hote/journal';
+import { libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
   combattantsTries,
@@ -471,8 +472,7 @@ function lignesDuTrajet(trajet: TrajetEnVue): string[] {
   return [
     `${trajet.route} · ${trajet.vers} (${trajet.destination}) · ${libelleDeDistance(trajet.distance)}`,
     ...trajet.modes.flatMap((mode) => {
-      const libelle = mode.jours === null ? mode.mode.nom : t('ecran.carte.mode', { mode: mode.mode.nom, jours: mode.jours });
-      const ligne = `  ${mode.mode.id} · ${libelle}`;
+      const ligne = `  ${mode.mode.id} · ${libelleDuMode(mode)}${mode.donne ? ' · ordre donné, ce geste le retire' : ''}`;
       return mode.refus === null
         ? [ligne, `  ${appelEcrit('jouer', { gestes: [mode.geste] })}`]
         : [`${ligne} · refus : ${mode.refus}`];
@@ -528,15 +528,18 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
 
 /** `carnet` (`BORNES.lignes.carnet`) : les trois parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
  *  chaque affaire et ses indices, chaque rumeur, chaque objectif du groupe (son poseur, son échéance, son montant, son
- *  état) et chaque Ambition, ses étapes franchies ou à faire. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
+ *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire, puis
+ *  chaque Ambition offerte et le verbe qui la choisit. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
 export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
-  const { affaires, rumeurs, objectifs } = carnetEnVue(etat);
+  const { affaires, rumeurs, objectifs, choix } = carnetEnVue(etat);
   const lignes = [
     ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
     ...rumeurs.map((r) => `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
       ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`]
-      : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
+      : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
+    ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'}${c.refus ? ` · ${c.refus}` : ''}`,
+      ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${o.choisir.verbe}(${o.choisir.args.join(', ')})`)]),
   ].flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);
   if (!lignes.length) return ['carnet vide'];
   const { elements, suite } = page(lignes, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'carnet', depuis: k }));

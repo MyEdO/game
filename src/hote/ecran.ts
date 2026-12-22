@@ -16,6 +16,7 @@ import {
   formatDice,
   CADRE,
   carnetEnVue,
+  type GainDAmbition,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
   EMPRISE_ENTIERE,
@@ -129,7 +130,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
-import { elision, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, elision, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
@@ -669,11 +670,15 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
   ];
 }
 
-/** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes avec ses jours de
- *  route, fermé avec sa raison (`trajetEnEntite`). */
+/** Le mode `m` d'un trajet en clair : son nom, ses jours de route et le prix de son passage. */
+export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
+  [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.prix ? [formatMoney(m.prix)] : [])].join(' · ');
+
+/** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes (`libelleDuMode`), pressé
+ *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`). */
 const departDuTrajet = (tr: TrajetEnVue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
-  valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), m.geste, m.refus)),
+  valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, libelleDuMode(m), m.geste, m.refus, m.donne)),
 });
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
@@ -769,13 +774,13 @@ function domaineSurPlace(etat: Jeu): Entite[] {
 }
 
 /** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
- *  engage (le récit, le poseur, le montant et le délai d'un objectif ; l'Ambition qu'elle pose) puis le bouton `prendre`,
+ *  engage (le récit, le poseur, le montant et le délai de l'objectif) puis le bouton `prendre`,
  *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; tout autre geste, son
  *  bouton. MyEdO/game#7024 ; MyEdO/game#7025 */
 function gesteDuServiceEnElement(g: GesteDuService): Element {
   const e = g.engage;
   if (!e) return boutonDeGeste(g.id, g.libelle, g.geste, g.refus);
-  const engage = e.nature === 'ambition' ? [puce('ambition', t('carnet.ambition'), e.ambition.nom)] : [
+  const engage = [
     ...(e.recit ? [ligne('recit', e.recit)] : []),
     ...(e.poseur ? [puce('poseur', t('carnet.poseur'), e.poseur.nom)] : []),
     ...(e.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(e.montantAuSolde)))]),
@@ -789,7 +794,8 @@ function gesteDuServiceEnElement(g: GesteDuService): Element {
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
  *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`) et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
- *  (`departDuTrajet`). */
+ *  (`departDuTrajet`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
+ *  le sien pressé, ceux où il pratique une Compétence à part (`pratique`). */
 function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
   const l = lieuEnVue(etat);
   if (!l) return [];
@@ -813,6 +819,17 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
     })),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map(trajetEnEntite),
+    ...(l.marcheurs.length ? [ligne('lieu/marche', t('ecran.lieu.marche'))] : []),
+    ...l.marcheurs.map((m): Entite => {
+      const choix = (id: string, libelle: string, roles: typeof m.roles): Element[] => (roles.length ? [{
+        type: typeDuChoix(roles.length), id, ton: 'neutre', focus: false, refus: null, libelle,
+        valeurs: roles.map((r) => boutonDeGeste(r.id, r.competence ?? r.libelle, r.geste, r.refus, r.tenu)),
+      }] : []);
+      return { type: 'entite', id: `marche/${m.id}`, ton: 'neutre', nom: m.nom, elements: [
+        ...choix('role', m.roles.find((r) => r.tenu)?.libelle ?? '', m.roles.filter((r) => r.competence === null)),
+        ...choix('pratique', t('ecran.lieu.pratique'), m.roles.filter((r) => r.competence !== null)),
+      ] };
+    }),
     ...domaineSurPlace(etat),
   ];
 }
@@ -1945,11 +1962,38 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
  * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`
  * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
- * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>`, son porteur,
- * ses étapes `etape/<id>`, franchies dites) du groupe ; le carnet a un titre dès qu'il a l'un ou l'autre.
- * MyEdO/game#4411 ; MyEdO/game#7024 */
+ * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>/<porteur>`, son porteur, ce
+ * qu'elle rapporte, ses étapes `etape/<id>`, franchies dites) du groupe ; puis le choix d'une Ambition à chaque
+ * emplacement libre (`choix/<emplacement>`, ce qu'elle rapporte, chaque offerte avec son récit, ses étapes et le geste
+ * `choisir`), celui d'un emplacement tenu dans l'Ambition qu'il tient, ou la raison qui la garde (`refus`) ; le carnet a
+ * un titre dès qu'il a l'un ou l'autre. MyEdO/game#4411 ; MyEdO/game#7024 ; MyEdO/game#7315 */
 function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
-  const { affaires, objectifs } = carnetEnVue(etat);
+  const { affaires, objectifs, choix } = carnetEnVue(etat);
+  const gain = (g: GainDAmbition) => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin, s: pluriel(g.destin) }));
+  /** Deux héros tiennent la même Ambition, chacun sous son id. */
+  const idDAmbition = (id: string, porteur: string | undefined) => ['ambition', id, ...(porteur ? [porteur] : [])].join('/');
+  const choixEnElement = (c: (typeof choix)[number]): Entite => ({
+    type: 'entite', id: `choix/${c.id}`, ton: 'neutre',
+    nom: c.heros ? t('carnet.choix.heros', { deNom: deElide(c.heros.nom.split(' ')[0]) }) : t('carnet.choix.groupe'),
+    elements: [
+      ...(c.recompenses.progres ? [puce('progres', t('carnet.progres'), gain(c.recompenses.progres))] : []),
+      ...(c.recompenses.accomplissement ? [puce('accomplissement', t('carnet.accomplissement'), gain(c.recompenses.accomplissement))] : []),
+      ...c.offertes.map((o): Entite => ({
+        type: 'entite', id: idDAmbition(o.ambition.id, c.heros?.id), nom: o.ambition.nom, ton: 'neutre',
+        elements: [
+          ligne('recit', o.recit),
+          boutonDeGeste('choisir', t('carnet.choisir'), o.choisir, null),
+          ...o.etapes.map((e): Entite => ({ type: 'entite', id: `etape/${e.id}`, nom: e.nom, ton: 'neutre', elements: [] })),
+        ],
+      })),
+    ],
+  });
+  /** Ce que l'emplacement de l'Ambition tenue `id` par `porteur` lui ajoute : la raison qui la garde, ou de quoi changer. */
+  const changer = (id: string, porteur: string | undefined): Element[] => {
+    const c = choix.find((x) => x.tenue === id && x.heros?.id === porteur);
+    if (!c) return [];
+    return c.refus ? [ligne('refus', c.refus)] : c.offertes.length ? [choixEnElement(c)] : [];
+  };
   const documents = new Map<string, Entite>();
   const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   const engagements = objectifs.map((o): Entite => (o.nature === 'objectif'
@@ -1966,14 +2010,17 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
       ],
     }
     : {
-      type: 'entite', id: `ambition/${o.ambition.id}`, nom: o.ambition.nom, ton: 'neutre',
+      type: 'entite', id: idDAmbition(o.ambition.id, o.porteur?.id), nom: o.ambition.nom, ton: 'neutre',
       elements: [
         ...(o.porteur ? [puce('porteur', t('carnet.porteur'), o.porteur.nom)] : []),
+        ...(o.recompenses.accomplissement ? [puce('accomplissement', t(o.accomplie && o.recompenses.auSolde ? 'carnet.recompenseRecue' : 'carnet.accomplissement'), gain(o.recompenses.accomplissement))] : []),
+        ...(o.accomplie ? [puce('accomplie', t('carnet.accomplie'), null)] : []),
+        ...changer(o.ambition.id, o.porteur?.id),
         ...o.etapes.map(({ etape, franchie }): Entite => ({
           type: 'entite', id: `etape/${etape.id}`, nom: etape.nom, ton: 'neutre', elements: franchie ? [puce('franchie', t('carnet.franchie'), null)] : [],
         })),
       ],
-    }));
+    })).concat(choix.filter((c) => c.tenue === null).map(choixEnElement));
   return {
     'carnet.titre': affaires.length || engagements.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
     'carnet.affaires': [...affaires.map((a): Entite => ({

@@ -186,6 +186,8 @@ describe('unité de distance (#231 : MapRoute.km porte des MILLES en route sea)'
   it('libelleDeDistance arrondit et traduit l’unité', () => {
     expect(libelleDeDistance({ valeur: 18, unite: 'km' })).toBe('18 km');
     expect(libelleDeDistance({ valeur: 5.5, unite: 'km' })).toBe('6 km');
+    expect(libelleDeDistance({ valeur: 0.32, unite: 'km' })).toBe('300 m');
+    expect(libelleDeDistance({ valeur: 0.98, unite: 'km' })).toBe('1 km');
     expect(libelleDeDistance({ valeur: 480.4, unite: 'milles' })).toBe('480 milles');
   });
 });
