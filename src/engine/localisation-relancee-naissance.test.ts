@@ -1,6 +1,7 @@
+import { hitLocationByShape } from './localisations';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { resolveMelee, hitLocationByShape } from './combat';
+import { resolveMelee } from './combat';
 import { setRule, resetRule } from './policy';
 import type { RNG } from './dice';
 import type { Combatant, Weapon } from './types';

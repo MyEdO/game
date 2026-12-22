@@ -89,8 +89,9 @@ import { crediterLesPx } from './partyFlow';
 import { membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
-import { ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
+import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
 import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
+import { changerLesEtapes, trajetDEtape, voyageursDuHeros, type TrajetDEtape } from './voyageursDuTrajet';
 import { prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 
@@ -102,14 +103,20 @@ export const exigeUnReferent = (o: GameOp): boolean => !(estOpDeLaTenue(o) || es
  *  `null` sans trajet, en mer ou au fleuve. EDOC 08 l.50 */
 const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.travelPlan.river ? s.travelPlan : null);
 
+/** Le trajet terrestre en cours des voyageurs du héros `porteurId`, du groupe sans porteur. */
+function trajetDuPorteur(s: Jeu, porteurId: string | undefined): TrajetDEtape | null | undefined {
+  const voyageurs = porteurId === undefined ? 'groupe' : voyageursDuHeros(s, porteurId);
+  return voyageurs === 'groupe' ? trajetTerrestre(s) : trajetDEtape(s, voyageurs);
+}
+
 type LigneDuMonde = string | EntreeDuJournal;
 
 /** L'état que lisent les refus : le jeu et, en partie, son catalogue. */
 type EtatDuRefus = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Le refus PUR d'une op du trajet sur l'état `s` (`null` : elle se joue) et son geste, qui se fie au refus. */
+/** Le refus PUR d'une op du trajet sur l'état `s`, portée par le héros `porteurId` (`null` : elle se joue) et son geste, qui se fie au refus. */
 type GesteDuTrajet<N extends NomDOpDuTrajet> = {
-  refus: (s: EtatDuRefus) => RaisonDuRefus | null;
+  refus: (s: EtatDuRefus, o: Extract<GameOp, { op: N }>, porteurId: string | undefined) => RaisonDuRefus | null;
   jouer: (get: Get, set: Set, o: Extract<GameOp, { op: N }>, ctx: ContexteDuMonde) => LigneDuMonde[];
 };
 
@@ -135,23 +142,26 @@ const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
   reecrireLeTrajet(get, set, op, ({ montureEnFuite: _effacee, ...plan }) => plan);
 
 /** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230,
- *  l.233 ; LDB 51 l.215 */
+ *  l.233 ; LDB 51 l.215 ; Lustria 83 l.119 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
     jouer: (get, set, o) => poserLaMeteoDuProchainJet(get, set, o.mod),
   },
   etapes: {
-    refus: (s) => {
-      const plan = trajetTerrestre(s);
-      if (plan?.etapes === undefined) return { motif: 'horsDuTrajetParEtapes' };
-      // #6498 lot E
-      return plan.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
+    refus: (s, o, porteurId) => {
+      const trajet = trajetDuPorteur(s, porteurId);
+      if (trajet?.etapes === undefined) return { motif: 'horsDuTrajetParEtapes' };
+      return o.n < 0 && trajet.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
     },
-    jouer: (get, set, o) => {
-      reecrireLeTrajet(get, set, 'etapes', (plan) => ({ ...plan, etapes: Math.max(1, garanti(plan.etapes, 'etapes', 'Étapes du trajet') + o.n) }));
+    jouer: (get, set, o, ctx) => {
+      changerLesEtapes(set, voyageursDuHeros(get(), garanti(ctx.heros()[0], 'etapes', 'voyageur du trajet')), o.n);
       return [];
     },
+  },
+  vivresGates: {
+    refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId)?.stage ? null : { motif: 'horsDEtape' }),
+    jouer: (get, set, _o, ctx) => gaterLesVivres(get, set, voyageursDuHeros(get(), garanti(ctx.heros()[0], 'vivresGates', 'voyageur du trajet')), sourceDuLot(ctx.label ? { label: ctx.label } : {})),
   },
   activiteDeVoyageSupplementaire: {
     refus: (s) => (trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
@@ -211,11 +221,12 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
 /** Le geste de l'op du trajet `o` : la table indexée par son nom. */
 const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
 
-/** Le refus PUR de l'op du monde `o` sur l'état `s`, déclaré par sa famille ; `null` : elle se joue. */
-export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): RaisonDuRefus | null =>
+/** Le refus PUR de l'op du monde `o` sur l'état `s`, portée par le héros `porteurId`, déclaré par sa famille ; `null` :
+ *  elle se joue. */
+export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): RaisonDuRefus | null =>
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
-      : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s)
+      : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
         : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
           : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
 
@@ -479,7 +490,7 @@ function cederLaDette(get: Get, set: Set, ref: RefDeLieu, sorte: string, ancien:
 /** L'op du trajet `o`, jouée si son refus ne la retient pas. */
 function jouerLOpDuTrajet(get: Get, set: Set, o: OpDuTrajet, ctx: ContexteDuMonde): LigneDuMonde[] {
   const geste = gesteDuTrajet(o);
-  return geste.refus(get()) === null ? geste.jouer(get, set, o, ctx) : [];
+  return geste.refus(get(), o, ctx.heros()[0]) === null ? geste.jouer(get, set, o, ctx) : [];
 }
 
 /** Le modificateur `mod` du prochain jet de Météo du trajet terrestre en cours (`TravelPlan.prochaineMeteo`), servi à la

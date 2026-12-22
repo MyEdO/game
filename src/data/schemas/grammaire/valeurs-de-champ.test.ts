@@ -271,7 +271,7 @@ const NOMMES = [
   // `classeDeCarriere.depuis` : la Classe de l'une des carrières du porteur, passées comprises (AA 12 l.5).
   'toujours',
   // `regles.augmentationExigee` : quand l'aidant d'un Soutien doit posséder une Augmentation (LDB 12 l.195 ; CRB 024 l.146).
-  'toujours|competenceAvancee',
+  'toujours|competenceAvancee', 'tous|unSuffit|pourSoi',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
@@ -335,7 +335,7 @@ const NOMMES = [
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
-  'plusPrecieux|auHasard',
+  'plusPrecieux|auHasard|plusLourds',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.

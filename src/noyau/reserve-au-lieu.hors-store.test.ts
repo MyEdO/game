@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { opPoseeDe } from '../engine/journal.testkit';
 import { itemFromTrappingById } from '../engine/items';
-import { isRation } from '../engine/provisions';
+import { isRation } from '../engine/items';
 import { contractDisease } from '../engine/disease';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { deDeLaPartie, deFixe, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';

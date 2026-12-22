@@ -52,7 +52,7 @@ import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { isRation } from '../engine/provisions';
+import { isRation } from '../engine/items';
 import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById, itemLabel } from '../engine/items';
 import { resetRule, setRule } from '../engine/policy';

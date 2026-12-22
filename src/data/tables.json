@@ -9019,7 +9019,7 @@
                 "spec": "rurale"
               },
               "difficulty": "intermediaire",
-              "chacun": true,
+              "chacun": "tous",
               "stake": {
                 "key": {
                   "dataset": "voyage",
@@ -10632,7 +10632,52 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-migration-de-lezards-tonnerre",
+                "entryId": "migration-de-lezards-tonnerre",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "times": {
+                      "of": 5,
+                      "factor": {
+                        "cransSousLaTaille": "monstrueuse"
+                      }
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 6,
@@ -10653,7 +10698,89 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-pieges-des-hommes-lezards",
+                "entryId": "pieges-des-hommes-lezards",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 10,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1,
+                      "localisationAuHasard": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "piegeage"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-piege-desamorce",
+                      "entryId": "pieges-des-hommes-lezards",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 10,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "min": 1,
+                        "localisationAuHasard": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
       },
       {
         "min": 16,
@@ -10674,7 +10801,64 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "emprise-sur-les-animaux"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-predateurs-a-l-affut",
+                "entryId": "predateurs-a-l-affut",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "choix",
+            "invite": "Le prédateur bondit. Encaisser son attaque plutôt que de lui laisser ton bien le plus précieux ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 10,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "plusPrecieux"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Lustria 83 l.116 laisse aussi un allié PNJ disparaître : ce choix n’est pas offert. Le bien perdu est le plus précieux du Personnage"
       },
       {
         "min": 26,
@@ -10695,7 +10879,68 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "natation"
+                },
+                "difficulty": "accessible"
+              }
+            ],
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-crues-subites",
+                "entryId": "crues-subites",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "choix",
+            "invite": "Le courant t’entraîne. Avaler de l’eau plutôt que de lâcher ton bien le plus précieux ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "plusPrecieux"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Le bien perdu est le plus précieux du Personnage"
       },
       {
         "min": 36,
@@ -10744,7 +10989,12 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "vivresGates"
+          }
+        ],
+        "maison": "Lustria 83 l.119 n’exempte du Test de Faim que le fourrage de l’Étape : une ration trouvée après la perte, au camp, en dispense aussi tant qu’elle est au sac"
       },
       {
         "min": 51,
@@ -10765,7 +11015,44 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-terre-avide",
+                "entryId": "terre-avide",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "plusLourds",
+                  "encGarde": 4
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Lustria 83 l.120 laisse au Personnage le choix des objets abandonnés : les plus lourds partent d’abord, ceux qu’il porte sur lui en dernier"
       },
       {
         "min": 61,
@@ -10786,7 +11073,45 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-malediction-magique",
+                "entryId": "malediction-magique",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 66,
@@ -10807,7 +11132,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "orientation"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-pistes-mouvantes",
+                "entryId": "pistes-mouvantes",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 71,
@@ -10828,7 +11187,67 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nuage-de-spores",
+                "entryId": "nuage-de-spores",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 5
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "pourLaProchaineAventure": "jusquALaFin",
+                  "effects": [
+                    {
+                      "trigger": "onCombatStart",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "beginPsych",
+                              "type": {
+                                "id": "frenesie"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 76,
@@ -10849,7 +11268,44 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nuee-d-insectes",
+                "entryId": "nuee-d-insectes",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "charMod",
+                  "characteristic": "sociabilite",
+                  "mod": -10,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 86,
@@ -10870,7 +11326,15 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 1
+          }
+        ]
       },
       {
         "min": 91,
@@ -10891,7 +11355,42 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-mauvais-presages",
+                "entryId": "mauvais-presages",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "chanceInterdite",
+                  "pourLaProchaineAventure": "jusquALaFin"
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 96,
@@ -10912,7 +11411,42 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-protections-de-desorientation",
+                "entryId": "protections-de-desorientation",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },

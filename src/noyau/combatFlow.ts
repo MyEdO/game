@@ -63,7 +63,7 @@ import {
   type ModificateursDuTest,
   avecDR,
 } from '../engine/types';
-import { brasDeLaMain } from '../engine/localisations';
+import { hitLocationByShape, brasDeLaMain } from '../engine/localisations';
 import { battleRng } from './battleRng';
 import {
   entiteDAction,
@@ -114,7 +114,6 @@ import {
   rollGrappleForce,
   GRAPPLE_TEST_CTX,
   assertAttackWeapon,
-  hitLocationByShape,
   locationLabel,
   lancerDeLaSecondeMain,
   woundsFromHit,
@@ -294,7 +293,6 @@ import {
   runMultiplier,
   isSkittishMount, immuneToSpellDomain, traitALaCapacite,
 } from '../engine/traits/dispatch';
-import { isRation } from '../engine/provisions';
 import {
   toucheParLIncantation,
   type IncantationDuProjectile,
@@ -519,6 +517,7 @@ import {
   REACH_IDS,
   retirerLesUnites,
   mainLibrePour,
+  isRation,
 } from '../engine/items';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';

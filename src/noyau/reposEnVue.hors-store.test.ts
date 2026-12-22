@@ -14,7 +14,7 @@ import { routeLieu } from './restFlow';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
-import { isRation } from '../engine/provisions';
+import { isRation } from '../engine/items';
 import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items';
 import { resetRule, rule, setRule } from '../engine/policy';

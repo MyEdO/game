@@ -641,7 +641,7 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     expect([0, -1, 2].map((n) => mecaniqueDe(REGIMES_DE_SCENE).flow.safeParse(flow(n)).success)).toEqual([false, true, true]);
   });
 
-  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis une Étape ouverte', () => {
+  it('refusée sans trajet, sans Étapes au trajet (règle éteinte), puis, à la baisse, une Étape ouverte', () => {
     poser(enEtapes(3), false);
     const sansTrajet = refusDOpDuMonde(get(), op);
     partir();
@@ -656,5 +656,6 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), op)]).toEqual([
       { motif: 'horsDuTrajetParEtapes' }, { motif: 'horsDuTrajetParEtapes' }, null, { motif: 'etapeDejaOuverte' },
     ]);
+    expect(refusDOpDuMonde(get(), { op: 'etapes', n: 1 }), 'une Étape de plus se joue en route (Lustria 83 l.122, l.127)').toBeNull();
   });
 });

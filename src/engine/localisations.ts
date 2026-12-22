@@ -1,10 +1,24 @@
 import type { CritTableKey } from '../data/schemas/catalogue/criticals';
-import type { Main } from './types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
+import { findTableEntry } from './tables';
+import type { BodyShape, Main } from './types';
 
 /** Localisations d'impact. LDB 13 l.140-145. */
 export const LOCALISATIONS_DE_COUP = ['tete', 'brasG', 'brasD', 'corps', 'jambeG', 'jambeD'] as const;
 /** Une Localisation de la table d'impact. */
 export type HitLocation = (typeof LOCALISATIONS_DE_COUP)[number];
+
+/**
+ * Localisation selon la FORME du corps (LDB « Point d'Impact des Créatures » p.312), data-driven.
+ * Humanoïde / quadrupède / oiseau partagent la table humanoïde (seule l'étiquette change, p.312) ;
+ * serpent (01-19 Tête / 20-00 Corps) et araignée (01-09 / 10-79 Pattes / 80-00 Abdomen) ont la leur.
+ */
+export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoide', cat: Catalogue = catalogueDuProcessus()): HitLocation {
+  const { shapes } = garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation');
+  return findTableEntry(shapes[shape] ?? shapes.humanoide, reversed).loc;
+}
 
 /** Le bras de chaque main : tout le monde est droitier, la main directrice au bras droit. #153 */
 const BRAS_DE_LA_MAIN = { main: 'brasD', secondaire: 'brasG' } as const satisfies Record<Main, HitLocation>;

@@ -750,7 +750,7 @@ export function forceBatchParticipant(p: BatchParticipant): CascadeRoll {
 
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
  *  concept de domaine) : `best` = le meilleur DR l'emporte ; `tous` = réussi si chaque participant réussit, au
- *  pire DR ; `summed-dr` (défaut) = Σ des DR (les
+ *  pire DR ; `unSuffit` = réussi si l'un d'eux réussit, au meilleur DR ; `summed-dr` (défaut) = Σ des DR (les
  *  participants `essential` comptent DOUBLE, MDG 14 l.19) + `flatDR` (modificateur plat versé par le
  *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras l.55) ;
  *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
@@ -772,6 +772,10 @@ export function aggregateBatchRolls(
   if (aggregate === 'tous') {
     const sl = parts.reduce((m, p) => Math.min(m, p.result?.sl ?? 0), Infinity);
     return { sl, success: parts.every((p) => p.result?.success === true) };
+  }
+  if (aggregate === 'unSuffit') {
+    const sl = parts.reduce((m, p) => Math.max(m, p.result?.sl ?? 0), -Infinity);
+    return { sl, success: parts.some((p) => p.result?.success === true) };
   }
   let total = opts.flatDR ?? 0;
   for (const p of parts) if (p.result) total += p.essential ? p.result.sl * 2 : p.result.sl;

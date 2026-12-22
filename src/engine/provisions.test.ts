@@ -19,7 +19,6 @@ import {
   isStarving,
   hungerCharPenalties,
   rationCount,
-  isRation,
   dailyWaterUpkeep,
   applySoifTest,
   isThirsty,
@@ -32,6 +31,7 @@ import {
   donnerLesRations,
 } from './provisions';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { isRation } from './items';
 import { lotsDeCale } from './caleDeTest.testkit';
 import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -188,6 +188,12 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(isStarving(c)).toBe(true);
     const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
     expect(d2.log).toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ sujet: RESISTANCE }), contexte: { id: 'faim', malus: 0 } }));
+  });
+
+  it('un seul Test par Étape de sept jours, quand le trajet éprouve la faim par Étape (Lustria 83 l.119)', () => {
+    const c = hero({ rations: 0 });
+    const jours = Array.from({ length: 14 }, () => dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue, 7));
+    expect(jours.flatMap((j, i) => (j.log.some((e) => e.sorte === 'jet') ? [i + 1] : []))).toEqual([7, 14]);
   });
 
   it('1ᵉʳ échec → −10 F et E (effectiveChar) ; 2ᵉ échec → dégâts ignorant les PA (min 1) + −10 ailleurs', () => {

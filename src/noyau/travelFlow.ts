@@ -92,7 +92,7 @@ import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours,
 import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
 import {
-  buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, etapesDuTrajet, groupeAuxAguets,
+  buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, etapesDuTrajet, groupeAuxAguets,
   suffixeDEtape, type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
@@ -233,6 +233,8 @@ export interface TravelPlan {
   etapes?: number;
   /** Combien d'Étapes du trajet sont ouvertes (`etapesDuJour`). EDOC 08 l.9 */
   etapesOuvertes?: number;
+  /** Les vivres des voyageurs ont gâté (`gaterLesVivres`) : leur Faim se teste à la fin de chaque Étape. Lustria 83 l.119 */
+  vivresGates?: true;
   /** Cumul du Test ÉTENDU de cartographie (Établir des cartes, EDOC 8 l.161) — cf. `extendedTestStep`. */
   extendedProgress?: number;
   /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
@@ -1599,6 +1601,7 @@ export const TABLES = {
       const { bande, applique } = dispenseParLePleinAir(stage) ? { bande: [], applique: [] } : buildExposureSteps(get(), voyageurs, stage);
       return { applique, insert: [
         ...bande,
+        ...epreuvesDeFaimDeLEtape(get, voyageurs),
         ...(etapeSuivanteAtteinte(plan, stage.index, kmFin) ? etapeDeMeteo(get, voyageurs, stage.index + 1, kmFin) : []),
       ] };
     },

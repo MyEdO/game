@@ -2,8 +2,7 @@
 import { d100, d10, rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
-import { hitLocationByShape } from './combat';
-import { brasDeLaMain } from './localisations';
+import { hitLocationByShape, brasDeLaMain } from './localisations';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation, MAINS } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

@@ -350,11 +350,11 @@ function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet, cat: Cata
   return characteristic ?? (skill ? skillCharKeyById(skill.id, cat) : undefined);
 }
 
-/** Vrai quand un effet actif interdit à `c` la Chance aux Tests de la Caractéristique de `sujet`
- *  (`ActiveEffect.chanceInterdite`). CRB 047 l.77 */
-export function chanceInterdite(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const car = caracteristiqueDuSujet(sujet, cat);
-  return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
+/** Vrai quand un effet actif interdit à `c` toute Chance, ou celle des Tests de la Caractéristique de `sujet`
+ *  (`ActiveEffect.chanceInterdite`) ; sans `sujet`, la dépense n'est pas celle d'un Test. Lustria 83 l.126 ; CRB 047 l.77 */
+export function chanceInterdite(c: Combatant, sujet: SujetDuJet | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const car = sujet && caracteristiqueDuSujet(sujet, cat);
+  return (c.activeEffects ?? []).some((e) => e.chanceInterdite === 'toute' || (car !== undefined && e.chanceInterdite === car));
 }
 
 /** Le Test au choix où `actor` a la plus forte valeur, parmi ceux qu'il peut tenter (`peutTenter`), et cette valeur ;

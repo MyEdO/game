@@ -885,9 +885,9 @@ export interface ActiveEffect {
    *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI, sauf `testBrut`
    *  (`drDesTestsBruts`, quelle que soit l'issue). CRB 038 l.159 */
   drBonus?: ({ skill?: RefDesignee; domaine?: string; bonus: number } | { characteristic: CharKey; bonus: number; testBrut?: true })[];
-  /** Aucun point de Chance aux Tests de cette Caractéristique, sa Compétence comprise (op `chanceInterdite`). Lu par
-   *  `chanceInterdite` (engine/skills) à la dépense de Chance de la porte des jets. CRB 047 l.77 */
-  chanceInterdite?: CharKey;
+  /** Aucun point de Chance (`toute`), ou aucun aux Tests de cette Caractéristique, sa Compétence comprise (op
+   *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
+  chanceInterdite?: CharKey | 'toute';
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
    *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
   maladresseIgnoree?: true;

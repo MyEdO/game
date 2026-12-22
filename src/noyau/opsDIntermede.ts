@@ -12,7 +12,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
-import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
 import { actorStatus } from '../engine/social';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
@@ -224,7 +224,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
     if (h && objet) {
       const vole = structuredClone(h);
       const faits: EntreeDuJournal[] = [];
-      retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) }, faits, source, catalogue);
+      retirerLesUnites(vole, prisesEntieres(vole, [objet]), faits, source, catalogue);
       set(ecrireLesPorteurs(get(), { [id]: () => structuredClone(vole.items ?? []) }, catalogue));
       lignes.push(...faits);
     }

@@ -1,0 +1,96 @@
+/**
+ * Les trois modes du Test que chaque héros fait (`chacun`) : `tous`, `unSuffit`, et `pourSoi`, dont chaque héros porte sa
+ * branche ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 08 l.227 ; Lustria 83 l.114-127
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { runFlow } from './combatEffects';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { hasCondition } from '../engine/conditions';
+import { testScene } from '../scenes/test-fixture';
+
+const [ECHOUE, REUSSI] = ['echoue-de-la-fixture', 'reussi-de-la-fixture'];
+const AVANCEE = 'competence-avancee-de-la-fixture';
+const CAT = (() => {
+  const base = livreDe(catalogueDuBanc());
+  return catalogueDeTest({
+    ...base,
+    'etats.json': [...(base['etats.json'] ?? []), ...[ECHOUE, REUSSI].map((id) => (
+      { id, type: 'etats', label: id, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#6a6a90' }))] as never,
+    'skills.json': [...(base['skills.json'] ?? []), { id: AVANCEE, type: 'skills', label: 'Compétence de la fixture', desc: 'Texte.', characteristic: 'dexterite', acces: 'avancee', specs: [], source: { book: 'livre-de-base', page: 1 } }] as never,
+  });
+})();
+
+let banc: Banc;
+beforeEach(() => {
+  banc = ouvrirLeBanc({ catalogue: CAT });
+  banc.setState({
+    battle: null, scene: testScene(),
+    party: [heros('fort', { force: 80, agilite: 10 }), heros('faible', { force: 20, agilite: 30 })],
+  } as never);
+});
+
+const heros = (id: string, carac: { force: number; agilite: number }) => {
+  const c = combattantDeTest({ id, kind: 'heros' });
+  return { ...c, characteristics: { ...c.characteristics, ...carac } };
+};
+const poser = (id: string, on: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'condition', id: { id } }] } } as never);
+const test = (chacun: NonNullable<FlowTest['chacun']>, plus: Partial<FlowTest> = {}): FlowTest => ({ characteristic: 'force', chacun, ...plus });
+/** Le Test joué, chaque dé posé à 50, jusqu'à la fin de sa cascade. */
+function jouer(t: FlowTest, on: string, echec: Flow = poser(ECHOUE, on)): void {
+  runFlow(banc.getState, banc.setState, { kind: 'test', test: t, reussite: poser(REUSSI, on), echec } as never, 'Chacun');
+  for (let i = 0; i < 10 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => 50);
+}
+/** Pour chaque héros, les États de fixture qu'il porte. */
+const portes = () => banc.getState().party.map((h) => [ECHOUE, REUSSI].filter((id) => hasCondition(h, id, banc.getState().catalogue)));
+
+describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
+  it('`tous` : un seul échec, la branche échec du groupe', () => {
+    jouer(test('tous'), 'groupe');
+    expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
+  });
+
+  it('`unSuffit` : une seule réussite, la branche réussite du groupe ; aucune, sa branche échec', () => {
+    jouer(test('unSuffit'), 'groupe');
+    expect(portes()).toEqual([[REUSSI], [REUSSI]]);
+    banc.setState({ party: [heros('faible-1', { force: 20, agilite: 10 }), heros('faible-2', { force: 20, agilite: 10 })] });
+    jouer(test('unSuffit'), 'groupe');
+    expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
+  });
+
+  it('`pourSoi` : chacun porte sa propre branche', () => {
+    jouer(test('pourSoi'), 'heros');
+    expect(portes()).toEqual([[REUSSI], [ECHOUE]]);
+  });
+
+  it('`pourSoi` : le Test de la branche est celui du héros qui la porte', () => {
+    jouer(test('pourSoi'), 'heros', { kind: 'test', test: { characteristic: 'force' }, reussite: EMPTY_FLOW, echec: poser(ECHOUE, 'heros') } as never);
+    expect(portes()).toEqual([[REUSSI], [ECHOUE]]);
+  });
+
+  it('chacun prend sa meilleure voie, à la Difficulté de cette voie', () => {
+    jouer(test('pourSoi', { ou: [{ characteristic: 'agilite', difficulty: 'accessible' }] } as never), 'heros');
+    expect(portes(), 'le faible, Agilité 30 et +20, réussit à 50 là où sa Force 20 échoue').toEqual([[REUSSI], [REUSSI]]);
+  });
+});
+
+describe('le Flow que porte un héros', () => {
+  const porte = (f: Flow) => runFlow(banc.getState, banc.setState, f, 'Porté', undefined, { heroId: 'faible' });
+
+  it('le Test d’une Compétence avancée qu’il n’a pas est raté sans jet (LDB 09 l.30 ; Lustria 83 l.115)', () => {
+    porte({ kind: 'test', test: { skill: { id: AVANCEE } }, reussite: poser(REUSSI, 'heros'), echec: poser(ECHOUE, 'heros') } as never);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(portes()).toEqual([[], [ECHOUE]]);
+  });
+
+  it.each([['sans bien de prix, laisser son bien est fermé', [], true], ['avec un bien de prix, le choix est ouvert', [{ price: { gold: 1, silver: 0, brass: 0 } }], false]] as const)('%s (Lustria 83 l.116-117)', (_, biens, ferme) => {
+    banc.setState({ party: banc.getState().party.map((h) => ({ ...h, items: biens.map((b, i) => ({ uid: `bien-${i}`, label: 'Bien', kind: 'misc', qualities: [], enc: 1, equipped: false, ...b })) })) } as never);
+    porte({ kind: 'choix', invite: 'Encaisser ?', oui: EMPTY_FLOW, non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'objetPerdu', tirage: 'plusPrecieux' }] } } } as never);
+    const etape = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'choixDeFlux');
+    expect(etape?.options?.map((x) => x.refus !== undefined)).toEqual([false, ferme]);
+  });
+});

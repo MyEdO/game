@@ -90,7 +90,7 @@ import {
   travelArrivalCare,
   type DevisDeTrajet,
 } from './travelFlow';
-import { etatInitialDEtape, marcheursDe, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
+import { etatInitialDEtape, marcheursDe, minuteDeMarche, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
@@ -845,13 +845,6 @@ function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLi
  *  `travelPlanCalc` (`src/engine/travel.ts`), `H` heures au début de chaque tranche de 24 h. PUR. */
 const heuresMarchees = (tau: number, H: number): number =>
   Math.floor(tau / MINUTES_PER_DAY) * H + Math.min(tau % MINUTES_PER_DAY, 60 * H) / 60;
-
-/** La minute, comptée du départ, où les heures marchées (`heuresMarchees`) à `H` heures par jour atteignent `heures` :
- *  l'arrivée d'un départ et celle du vaincu qui rebrousse chemin. PUR. */
-function minuteDeMarche(heures: number, H: number): number {
-  const jours = Math.max(0, Math.ceil(heures / H - 1e-9) - 1);
-  return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
-}
 
 /** La part de sa route que le trajet `tr` a faite depuis `depuis` à la minute `t`. PUR. */
 const partFaite = (tr: TrajetDuTour, t: number): number =>
