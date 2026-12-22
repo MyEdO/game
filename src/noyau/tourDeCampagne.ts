@@ -489,9 +489,9 @@ export function siegesEnAttente(s: Jeu): number[] {
 export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie; offre: OrdreDeCampagne[]; ordre?: OrdreDeCampagne }[] =>
   compagniesDuSiege(s, siege).map((c) => ({ compagnie: c.id, offre: offreDOrdres(s, c.id), ordre: s.tourDeCampagne?.ordres[c.id] }));
 
-/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, tour déjà révélé, une fin de campagne due,
- *  consommée ou non (`clotureDue`, MyEdO/game#7432), sous une fenêtre autre que l'écran du lieu qui tient la main
- *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), la
+/** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, une fin de campagne due, consommée ou
+ *  non, sans rencontre en attente (`clotureDue`, MyEdO/game#7432), sous une fenêtre autre que l'écran du lieu qui tient
+ *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, la
  *  compagnie du groupe sur la carte avec un membre vivant hors de l'écran de son lieu (`lieuOuvert`, plan du lot B
  *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont le
  *  marche ordonnée est refusée (`refusDeLaMarche`, passage compris : ses bourses ont pu se vider depuis l'ordre), nommée
