@@ -142,8 +142,14 @@ export function edgeAppearance(facade: FacadeEdge | undefined, seg: WallSeg, cat
   return facadeRegit(facade, seg) ? facadeStructureAppearance(facade.appearance, cat) : wallApp(seg, cat);
 }
 
+/** La hauteur (m) d'un mur d'apparence `apparence` : son `wallHeightM`, sinon un étage (`WALL_H_M`, qui vaut
+ *  `METRES_PER_LEVEL`). PUR. */
+export function hauteurDeLApparence(apparence: ApparenceDeStructure | undefined): number {
+  return apparence?.wallHeightM ?? WALL_H_M;
+}
+
 /** Le sommet en mètres du mur du segment `seg` de `scene` d'apparence `apparence` : la face pleine dressée à son pied
- *  (`piedDeLArete`) sur sa hauteur (`wallHeightM`, sinon un étage). */
+ *  (`piedDeLArete`) sur sa hauteur (`hauteurDeLApparence`). */
 export function sommetDuMur(scene: Pick<Scene, 'dimensions' | 'layers'>, seg: WallSeg, apparence: ApparenceDeStructure, cat: Catalogue = catalogueDuProcessus()): number {
-  return piedDeLArete(scene, seg, cat) + (apparence.wallHeightM ?? WALL_H_M);
+  return piedDeLArete(scene, seg, cat) + hauteurDeLApparence(apparence);
 }

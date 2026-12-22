@@ -17,6 +17,7 @@
     { "cle": "creation", "titre": "Création de Personnage" },
     { "cle": "avancement", "titre": "Avancement (Points d'Expérience)" },
     { "cle": "magie", "titre": "Magie (règles)" },
+    { "cle": "familiers", "titre": "Familiers (Vents de Magie, Archives of the Empire III)" },
     { "cle": "religion", "titre": "Religion (Prières, Bénédictions, Miracles)" },
     { "cle": "equipement", "titre": "Équipement, objets & encombrement" },
     { "cle": "economie", "titre": "Économie : monnaie, marché, fabrication" },
@@ -26,7 +27,8 @@
     { "cle": "lustrie", "titre": "Campagne en Lustrie (Lustria)" },
     { "cle": "crime-organise", "titre": "Crime organisé (Deft Steps, Light Fingers)" },
     { "cle": "contacts", "titre": "Contacts criminels (Deft Steps, Light Fingers)" },
-    { "cle": "justice", "titre": "Justice (Guet, procès, peines, prison, pot-de-vin)" }
+    { "cle": "justice", "titre": "Justice (Guet, procès, peines, prison, pot-de-vin)" },
+    { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

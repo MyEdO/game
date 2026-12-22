@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { buildStageSteps } from './travelPostes';
 import { seaActivityRefus } from './seaActivities';
 import { applierDe, startCascade } from './cascade';
-import { spyApplier, TESTE_DE_TEST, lignesDeLApplier } from './cascade.testkit';
+import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { ECHEC_SANS_JET } from '../engine/tests';
 import { activityById, applyTravelActivityResult, travelActivitySpec } from '../engine/activities';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
@@ -47,7 +47,6 @@ const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial
 
 const appliquer = (step: CascadeStep, hero?: Combatant) =>
   applierDe(step.kind)!(banc.getState, banc.setState, step, hero, { steps: [step], index: 0 });
-const ligneDe = (out: ReturnType<typeof appliquer>): string => lignesDeLApplier(out).join(' ');
 const refusRagot = (h: Combatant) => refusNePeutTenter(h, { skill: { id: 'ragot' } });
 
 /** Étape MONO de Ragot non tentable, montée par `monoStep` avec le refus de son porteur. */
@@ -155,7 +154,7 @@ describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)
     const avant = banc.getState().gameTime;
     const out = appliquer(step, hero);
     expect(banc.getState().gameTime).toBe(avant + MINUTES_PER_DAY);
-    expect(ligneDe(out)).toContain(t('mf.rechercheSansJet'));
+    expect(out).toEqual({});
   });
 
   it('port-vente-ragot : aucun acheteur, aucune recherche d’acheteur enchaînée (MDG 15 l.366-372)', () => {

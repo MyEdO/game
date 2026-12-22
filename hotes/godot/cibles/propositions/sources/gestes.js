@@ -165,25 +165,15 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     if (d.classList.contains('au-pied')) d.scrollTop = d.scrollHeight;
     else if (pieds.length) d.scrollTop += Math.max(0, Math.max(...pieds) - d.getBoundingClientRect().bottom);
   });
-  /* ce qui se pagine (`Kit.defile(contenu, { classe: 'pages' })`) : sa page tient un nombre entier de ses lignes, la suite est aux pages
-     suivantes ; le folio de son cadre dit la page lue et leur nombre, à partir de deux */
-  const paginer = () => document.querySelectorAll('.defile.pages').forEach((d) => {
-    const interligne = parseFloat(getComputedStyle(d).lineHeight), hauteur = Math.floor(d.clientHeight / interligne) * interligne;
-    Object.assign(d.style, { flex: 'none', height: `${hauteur}px` });
-    const n = Math.ceil(d.scrollHeight / d.clientHeight);
-    const folio = d.closest('.cadre').querySelector('.folio');
-    folio.querySelector('b').textContent = `Page 1 sur ${n}`;
-    folio.hidden = n < 2;
-  });
   /* une ligne de liste dont le nom ne tient pas sur une ligne le passe sur deux (`Kit.plierLesLignes`), une liste qui ne
      défile qu'au besoin défile si elle déborde (`Kit.defilerAuBesoin`), puis la ligne cochée de chaque liste défilante
      vient en vue (`Kit.montrerLesCochees`) */
   const plier = () => { Kit.plierLesLignes(document); Kit.defilerAuBesoin(document); Kit.montrerLesCochees(document); };
   /* pose les pièces ; une fois les polices chargées, range les cartes, dégage les rubans de leurs clous, plie les lignes
-     trop longues, pose les bulles, annonce les suites et les pages ; passe le grain */
+     trop longues, pose les bulles, annonce les suites et les pages (`Kit.paginer`) ; passe le grain */
   const monter = (pieces) => {
     document.getElementById('ui').innerHTML = pieces.join('');
-    document.fonts.ready.then(() => { ranger(); degager(); plier(); poserLesBulles(); suites(); paginer(); });
+    document.fonts.ready.then(() => { ranger(); degager(); plier(); poserLesBulles(); suites(); Kit.paginer(document); });
     document.getElementById('grain').style.backgroundImage = svgUrl(`<svg xmlns='${NS}' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`);
   };
 

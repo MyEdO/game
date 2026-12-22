@@ -2,7 +2,7 @@
 name: modeleur
 description: Construit un lot d'éléments 3D (GLB et manifeste schéma 3) depuis une illustration et son contrat, spécifié par l'orchestrateur. Pour toute production ou retouche d'élément 3D.
 tools: Read, Edit, Grep, Glob, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_patch, mcp__lean-ctx__ctx_search, mcp__lean-ctx__ctx_glob, Write, Bash, PowerShell, Skill
-model: fable
+model: opus
 effort: medium
 ---
 

@@ -7,9 +7,11 @@ export interface Couche {
   readonly types?: readonly string[];
   /** Pour une zone importée, les seuls modules qu'elle en lit (chemins relatifs à la racine). */
   readonly portes?: Readonly<Record<string, readonly string[]>>;
-  /** La zone survit à la bascule : aucun paquet de l'hôte web (`PAQUETS_DE_L_HOTE_WEB`), même pour un type, aucun JSX,
+  /** La zone survit à la bascule : paquets web fermés par défaut, aucun JSX,
    *  aucun module hors des zones. */
   readonly survit?: true;
+  /** Paquets de l'hôte web que les modules de cette zone chargent en production. */
+  readonly paquets?: readonly string[];
   /** Pour un outillage de la zone (clé : `couvre`), les seuls modules hors des zones qu'il lit (chemins relatifs à la racine). */
   readonly outillage?: Readonly<Record<string, readonly string[]>>;
   /** Pour un outillage de la zone (clé : `couvre`), les seuls paquets de l'hôte web que ses modules chargent ; aucun module de
@@ -46,7 +48,7 @@ export const SURFACES_DU_NOYAU: readonly ["src/noyau/index.ts", "src/noyau/vocab
 /** Les zones dont la production ne réexporte rien hors des surfaces du noyau. */
 export const ZONES_SANS_REEXPORTATION: readonly string[];
 
-/** Les paquets de l'hôte web : aucune zone qui survit à la bascule ne les charge. */
+/** Les paquets de l'hôte web : fermés par défaut aux zones qui survivent. */
 export const PAQUETS_DE_L_HOTE_WEB: readonly string[];
 
 /** La clé d'outillage `cle` couvre-t-elle `rel` : finie par `/`, `rel` est sous ce dossier ; sinon, `rel` est ce fichier. */
@@ -59,9 +61,8 @@ export function horsZoneOuvert(de: string, importeurRel: string, cibleRel: strin
  *  `null` sinon. */
 export function outillageAtteint(de: string, importeurRel: string, cibleRel: string): string | null;
 
-/** La zone `de` refuse-t-elle le paquet `paquet` à `importeurRel` : elle survit à la bascule, c'est un paquet de l'hôte web,
- *  et aucun outillage de la zone ne le lui ouvre ? Sans importeur, le verdict de la zone. */
-export function paquetFerme(de: string, paquet: string | null, importeurRel?: string): boolean;
+/** En clôture, l'outillage est celui de la racine et le droit de production celui du membre. */
+export function paquetFerme(de: string, paquet: string | null, importeurRel?: string, membreRel?: string): boolean;
 
 /** Les zones du dépôt et leurs sens d'import (#2882, #2928). */
 export const COUCHES: Readonly<Record<string, Couche>>;

@@ -14,6 +14,7 @@ import {
   harvestRaritySchema,
   entityAppearanceSchema,
   moneySchema,
+  venteDeJeuneSchema,
   profilChiffreSchema,
 } from '../grammaire/valeurs';
 import {
@@ -107,7 +108,10 @@ const champs = {
     purchase: nommerChamps(z.strictObject({
       price: moneySchema,
       availability: availabilitySchema.optional(),
-    }), { price: { label: "prix" }, availability: { label: "disponibilité" } }).optional(),
+      /** ADE3 69 l.13 */
+      jeune: venteDeJeuneSchema.optional(),
+      dresse: refs('trait').optional(),
+    }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
     /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302). */
     embauche: baremeDEmbaucheSchema.optional(),
     /** LDB 85 l.112 */

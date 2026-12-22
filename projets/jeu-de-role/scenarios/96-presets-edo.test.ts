@@ -1,4 +1,4 @@
-import { idsDeTest, savoirVoiesFluvialesBonus } from '../../../src/noyau/moteur.testkit';
+import { idsDeTest, drDuSavoirFluvial } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect } from 'vitest';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
@@ -27,7 +27,7 @@ describe('Presets EDO — specs de Compétence keyées par ID (MSRC 7 l.13)', ()
 
   it('Josef Quartjin : le +1 DR de Navigation fluviale part (MSRC 7 l.13)', () => {
     const josef = spawnPreset('edo-josef-quartjin');
-    expect(savoirVoiesFluvialesBonus(josef, CAT)).toBeGreaterThan(0);
+    expect(drDuSavoirFluvial(josef, CAT)).toMatchObject([{ dr: 1, ref: { category: 'skills', id: 'savoir' } }]);
   });
 
   it('Phillipe Descartes : Projectiles (Poudre noire) est interrogeable par son id', () => {

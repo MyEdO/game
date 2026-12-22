@@ -4,7 +4,7 @@
  *
  * SENS DES FACES : toute `Face` déclare son régime (`oriented`, requis) — une face de coquille close, comme
  * une paroi ou une contremarche de sol, porte son dehors dans son sens de parcours ; une surface ouverte
- * (nappe de sol, toit, montant) déclare `false` et reçoit alors le régime de la cuisson : normale vers le
+ * (nappe de sol, toit, montant) déclare `false` et reçoit alors le régime de la loi d'orientation : normale vers le
  * HAUT si elle est horizontale, vers l'EXTÉRIEUR de la carte si elle est verticale (`orienterPoly`,
  * `./worldTris.ts`).
  */
@@ -12,7 +12,7 @@ import type { CellSide, FacadeFeature } from '../scene';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 
 /** Point MONDE : (x,y) en unités de GRILLE continues (coins de case à ±0.5), `h` en MÈTRES.
- *  Jamais de rotation ni d'écran ici — la cuisson le porte en mètres : `{ x·mpt, y·mpt, h }`
+ *  Jamais de rotation ni d'écran ici — la conversion monde le porte en mètres : `{ x·mpt, y·mpt, h }`
  *  (`faceQuadsOriented`, `./worldTris.ts`). */
 export interface GP {
   x: number;

@@ -95,7 +95,7 @@ Signature : `ligneDeListe({ marque, nom, precision, fin, choisie, refus, apercu,
 | `puce(coche)` | coche en trait | C |
 | `separateur()` | « · » entre deux espaces, sans boîte (`display:contents`) ; les « · » écrits en texte dans `rendu.js` passent tous par lui, sauf le texte SVG de la frise (`R:910`) | C |
 
-Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaque, d'un prix) est du placement de la feuille de famille. Restent hors de la liste : la case à cocher de la séance (chapitre, fin de séance), la ligne de l'Index du Compendium (`ligneDIndex`, nom et compte en colonnes), la couche du bivouac, la ligne du butin, l'objet du partage, la ligne du jet de nuit, la pastille posée sur une entité du combat (`R:518`) et les cartes de choix en liste (liste « hors des natures »).
+Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaque, d'un prix) est du placement de la feuille de famille. Restent hors de la liste : la ligne de l'Index du Compendium (`ligneDIndex`, nom et compte en colonnes), la couche du bivouac, la ligne du butin, l'objet du partage, la ligne du jet de nuit, la pastille posée sur une entité du combat (`R:518`) et les cartes de choix en liste (liste « hors des natures »).
 
 ### Natures qui ont une primitive, dispersée
 
@@ -215,7 +215,7 @@ de sa place `cadre/onglet-k`, une section `null` laissant la sienne vide.
 
 Variantes : **22 aujourd'hui** (1 propre). **Cible : 19.**
 
-Les primitives hors kit entrent au kit avec le lot qui les migre : `S/lieux-et-nuit/commun.js` (bandeau, hôte, rail, poste).
+Les primitives hors kit entrent au kit avec le lot qui les migre : `S/lieux-et-nuit/commun.js` (bandeau, hôte, rail) ; le poste et la marque d’une chose de la scène y sont (`poste`, `marqueDeScene` de `hotes/kit/scene.ts`).
 
 ### Natures que les tables d'essai ajoutent
 

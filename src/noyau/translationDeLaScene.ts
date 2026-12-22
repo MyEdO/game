@@ -10,6 +10,8 @@ import { architectureEdgeRefSchema, rectSchema, sceneSchema, zoneAreaSchema } fr
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ptSchema } from '../data/schemas/defs-scenes/communs';
 import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
+import { ajoutDEmpriseSchema, tourelleDeToitSchema } from '../data/schemas/grammaire/bati';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { cell2Schema, pointDuPlanSchema, rectDeCasesSchema } from '../data/schemas/grammaire/valeurs';
 import { casesDeLArete, coteVers, type CellSide, type Scene } from './monde/scene';
 import type { Pt } from './monde/path';
@@ -29,6 +31,7 @@ export const POSITIONS_DE_CASE: ReadonlyMap<unknown, readonly PaireDeCase[]> = n
   [architectureEdgeRefSchema, XY],
   [wallSegSchema, XY],
   [setDoorSchema, XY],
+  [tourelleDeToitSchema, XY],
   [zoneRectangle, XY],
   [zoneDisque, [['cx', 'cy']]],
 ]);
@@ -36,6 +39,7 @@ export const POSITIONS_DE_CASE: ReadonlyMap<unknown, readonly PaireDeCase[]> = n
 /** Les nœuds du schéma de scène à paire de coordonnées qui ne sont pas des cases de la grille, chacun avec sa raison. */
 export const HORS_GRILLE: ReadonlyMap<unknown, string> = new Map<unknown, string>([
   [pointDuPlanSchema, 'calage d’un décor dans sa case, de -1 à +1'],
+  ...ajoutDEmpriseSchema.options.filter(({ shape }) => 'x' in shape && 'y' in shape).map((o) => [o, 'ajout d’une emprise, en mètres au repère de son côté'] as const),
 ]);
 
 /** Une application de cases : la case où va chaque case. */
@@ -73,7 +77,13 @@ export function porterLesCases<T>(schema: unknown, valeur: T, carte: CarteDeCase
   return copie;
 }
 
-/** La scène `scene` dont chaque case posée (`POSITIONS_DE_CASE`) est décalée de `(dx, dy)`. PUR. */
+/** La scène `scene` dont chaque case posée (`POSITIONS_DE_CASE`) est décalée de `(dx, dy)`. Son relevé reste en place :
+ *  l'origine d'une scène qui en porte un recule d'autant de mètres, et ce qui s'y mesure (repères des emprises, quais,
+ *  pontons) garde ses coordonnées. PUR. */
 export function translaterLaScene(scene: Scene, dx: number, dy: number): Scene {
-  return !dx && !dy ? scene : porterLesCases(sceneSchema, scene, decalage(dx, dy));
+  if (!dx && !dy) return scene;
+  const portee = porterLesCases(sceneSchema, scene, decalage(dx, dy));
+  if (!scene.origineDuReleve && !scene.emprises && !scene.quais && !scene.pontons) return portee;
+  const m = sceneMetresPerTile(scene), { x, z } = scene.origineDuReleve ?? { x: 0, z: 0 };
+  return { ...portee, origineDuReleve: { x: x - dx * m, z: z - dy * m } };
 }

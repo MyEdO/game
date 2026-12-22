@@ -8,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { attendUnPoison, consommableDe, estUnPoison } from '../engine/consumables';
+import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items';
 import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
@@ -229,7 +229,7 @@ describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 
     applyOps(c, [MALUS], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
     banc.setState(touchActors(banc.getState()));
     if (de !== undefined) imposerLesD100(de);
-    runConsumable(banc.getState, banc.setState, c, antidoteDe(POISON), consommableDe(antidoteDe(POISON), resoudre, CAT));
+    runConsumable(banc.getState, banc.setState, c, antidoteDe(POISON));
     return c;
   }
   const enCombat = (banc: Banc, c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;

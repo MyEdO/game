@@ -1,6 +1,6 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
 import { elanDe } from '../engine/elan';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeCompte } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
@@ -141,16 +141,17 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
     enfoncerLaPorte: () => {
       const p = get().pendingForceDoor;
       if (!p) return;
-      const { degats: dmg, reste: doorB, cede } = bilanDuRound(p);
+      const { degats, reste: doorB, cede } = bilanDuRound(p);
+      const compte = entreeDeCompte({ flux: 'enfoncement', porte: dataLabel(p.label), degats, reste: Math.max(0, doorB) });
       if (cede) {
         sortirDeLHote(get, set, { pendingForceDoor: null }, () => { // la porte cède → ferme la situation (data + cascade hôte)
-          get().ecrireAuJournal(ligneDeTexte(t('store.doorYields', { label: p.label, n: dmg, s: dmg > 1 ? 's' : '' })));
+          get().ecrireAuJournal(compte);
           if (p.flag) set({ flags: { ...get().flags, [p.flag]: true } }); // ouverture en jeu (porte d'éditeur)
         });
       } else {
         // La porte tient : un nouveau Round s'ouvre (chacun re-frappe — jets remis à zéro).
         set({ pendingForceDoor: { ...p, doorB, participants: p.participants.map((x) => ({ ...x, result: null, rerolled: false, forcee: undefined })) } });
-        get().ecrireAuJournal(ligneDeTexte(t('store.doorHolds', { label: p.label, n: dmg, s: dmg > 1 ? 's' : '', left: doorB, sB: doorB > 1 ? 's' : '' })));
+        get().ecrireAuJournal(compte);
       }
     },
     /** Acquitte un test de compétence : applique la branche réussite/échec. */

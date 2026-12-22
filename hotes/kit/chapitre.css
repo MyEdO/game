@@ -1,0 +1,23 @@
+/* Le chapitre (`chapitre.ts`), sur le grand titre libre (`ouverture.css`) : le tome, le chapitre sur sa toile ; à la
+   clôture, ses bandes et ses objectifs soldés. */
+#carton .tome{font-size:28px;line-height:38px;font-weight:500;color:#efe2c0;letter-spacing:.5px}
+#carton .toile-ombre{width:max-content;max-width:100%;filter:drop-shadow(0 16px 24px rgba(0,0,0,.8))}
+#carton .toile{position:relative;display:grid;place-items:center;width:600px;max-width:100%;height:58px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,220,160,.06) 0 1px,transparent 1px 3px),linear-gradient(180deg,#6a2218,#3c110b);box-shadow:inset 0 0 0 2px rgba(226,192,106,.6),inset 0 0 44px rgba(0,0,0,.55);clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%,18px 50%)}
+#carton .toile::before{content:"";position:absolute;inset:6px 30px;border:1px solid rgba(226,192,106,.45)}
+#carton .toile span{font-size:24px;line-height:34px;letter-spacing:.5px;color:#f3e6c6;text-shadow:0 3px 4px rgba(0,0,0,.75);white-space:nowrap}
+#carton .bande{display:flex;justify-content:space-between;align-items:baseline;margin:11px 0 6px;padding-bottom:3px;border-bottom:1px solid rgba(226,192,106,.45);font-size:13.5px;letter-spacing:1.6px;color:var(--or)}
+#carton .bande b{font-weight:600;font-size:17px;letter-spacing:.2px;color:#f6e9c8}
+#carton .bande .px b{margin-left:8px}
+#carton .place>p{max-width:760px}
+#carton .solde{display:flex;align-items:center;gap:11px;height:27px;font-size:16px;color:#efe4c8;white-space:nowrap}
+#carton .deux{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}
+#carton .deux p{margin:0;font-size:15px;line-height:21px}
+
+/* sur une colonne : le chapitre passe à la ligne sur sa toile, ses bandes l'une sous l'autre */
+@media (max-width:899px){
+  #carton .toile-ombre{margin-bottom:10px}
+  #carton .toile{height:auto;min-height:58px;padding:10px 44px}
+  #carton .toile span{white-space:normal;text-align:center;font-size:20px;line-height:26px}
+  #carton .solde{height:auto;min-height:27px;white-space:normal}
+  #carton .deux{grid-template-columns:1fr}
+}

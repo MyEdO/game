@@ -22,7 +22,7 @@ import {
 } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { roll, rollDice } from '../engine/dice';
+import { roll } from '../engine/dice';
 import { facteurDePrixALaNaissance } from '../engine/size';
 import {
   isImpressiveSuccess,
@@ -42,7 +42,7 @@ import {
   lierLaSuite,
   MAIN_RENDUE,
 } from './combatEffects';
-import { appliquerLeBonusDeDressage, resoudreLeDressage } from './dressageDInterlude';
+import { appliquerLeBonusDeDressage, ciblesDeDressage, resoudreLeDressage } from './dressageDInterlude';
 import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBetes';
 import { jouerLaRangee } from './rangeesDeTable';
 import { ouvrirLEvasion } from './evasionFlow';
@@ -98,10 +98,10 @@ import {
   revelerLObjet,
   unitesDeLObjet,
 } from '../engine/items';
-import type { IdDeDepot } from './designations';
+import type { IdDArticle, IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
-import { dayIndex } from '../engine/clock';
+import { dayIndex, joursParSemaine } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
 import { contactsATirer, cleDuContact, ecrireLeContact, sorteDuContact } from './contacts';
@@ -111,10 +111,12 @@ import { reglerLesQuotas } from './adhesions';
 import { etablissementDe } from '../engine/factions';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
-import { sansRabaisDIntermede } from './merchantFlow';
+import { livrerLUnite, sansRabaisDIntermede } from './merchantFlow';
+import { catalogEntryOf, cleDeLUnite, type UniteVendue } from '../engine/articles';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import {
+  bonusDesEchecs,
   activiteDeMecenat,
   activiteDuVerbe,
   inventionPlanifiee,
@@ -137,6 +139,8 @@ import {
   etablissementADevelopper,
   niveauAFinancer,
   apportsDeLaComposition,
+  objetAComposer,
+  objetCompose,
   specialisationChoisie,
   opsDeReussite,
   viseDuTrait,
@@ -228,12 +232,12 @@ import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
 import {
+  entreeDeCompte,
   entreeDeDonnee,
   entreeDeJalon,
   entreeDeNarration,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
@@ -591,17 +595,22 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   const expeditions: CascadeStep[] = [];
+  const unitesLivrees: { hero: Combatant; unit: UniteVendue; source: SourceDuFait }[] = [];
   for (const o of get().pendingOrders ?? []) {
     const hero = party.find((h) => h.id === o.heroId);
     if (o.genre === 'expedition') {
       if (hero) expeditions.push(etapeDeLExpedition(hero, o));
       continue;
     }
-    const it = hero ? itemFromTrappingById(o.trappingId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat) : null;
-    if (hero && it) {
+    if (!hero) continue;
+    const commande = activiteDuVerbe(hero, 'commande', cat);
+    const source = commande ? { entite: { kind: 'activite', id: commande.id } } as const : { libelle: msg('interlude.commande') };
+    const unit = catalogEntryOf(o.articleId, cat)?.unit;
+    if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
+    const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
+    if (it) {
       recevoirLObjet(hero, it, cat);
-      const commande = activiteDuVerbe(hero, 'commande', cat);
-      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
+      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), source));
     }
   }
   const perHero: Record<string, InterludeHeroState> = {};
@@ -625,6 +634,12 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const suites = etapesDesSuites(get, set, party);
   const steps: CascadeStep[] = [...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
+  // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
+  for (const { hero, unit, source } of unitesLivrees) {
+    const { uid, appris } = livrerLUnite(get, set, unit, hero.id, INTERLUDE_PURPOSE);
+    const nom = dataLabel(garanti(catalogEntryOf(cleDeLUnite(unit), cat), unit.id, 'unité livrée').label);
+    for (const e of [entreeDeFait(hero, faitDePossession(hero, { possession: { id: uid, nom } }, 1), source), ...appris]) get().ecrireAuJournal(e);
+  }
   set(touchActors(get()));
 }
 
@@ -1147,6 +1162,15 @@ function reputationSansTest(get: Get, set: Set, heroId: string, def: ActivityDef
   for (const l of r.lines) get().ecrireAuJournal(l);
 }
 
+/** Dressage que le Talent du héros `h` réussit d'office (`voiesParGroupe`) : l'Activité dépensée, aucun dé de Test, l'effet
+ *  d'une réussite ; le choix `pratiquer` l'a jugé (`refusDeLaComposition`). ADE3 70 l.5 */
+function dressageSansTest(get: Get, set: Set, h: Combatant, def: ActivityDef, { animalUid, disciplineId }: CiblesChoisies): void {
+  if (animalUid === undefined || disciplineId === undefined) return ouverteSansCible(def);
+  const lines = resoudreLeDressage(get, set, h, { animalUid, disciplineId }, 'interlude', joursParSemaine(get().catalogue));
+  depenserDesActivites(get, set, h.id, def);
+  for (const l of lines) get().ecrireAuJournal(l);
+}
+
 /** Ce résolveur appartient-il à la famille INTERLUDE (`RESOLVER_OWNER`) ? */
 const ownedByInterlude = (r: ActivityResolver): r is ResolverOf<'interlude'> => RESOLVER_OWNER[r] === 'interlude';
 
@@ -1163,7 +1187,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
   switch (resolver) {
     case 'dressageAnimal': {
       if (!pa.success || !pa.dressage) return { lines: [] };
-      return { lines: resoudreLeDressage(get, set, h, pa.dressage) };
+      return { lines: resoudreLeDressage(get, set, h, pa.dressage, 'interlude', joursParSemaine(cat)) };
     }
     case 'income': {
       // Revenus : le gain du Statut à la part de la bande (`payoutPct`), crédité après le gaspillage ; une autre Activité
@@ -1221,7 +1245,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // en vain des PX et de l'argent » → argent du tuteur ET PX consommés MÊME sur échec.
       const talentId = pa.talent;
       if (!talentId) return { lines: [] };
-      const talentLabel = refLabel('talents', { id: talentId }, undefined, cat);
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
       const tuteur = garanti(prixDeLEtape(get(), pa, h.id), talentId, 'prix du tuteur');
@@ -1237,7 +1260,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payerLeTuteur(get, set, h.id, tuteur, sourceDuTuteur);
       return {
-        lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
+        lines: [entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: talentId }, bonus: bonusDesEchecs(learnFails[talentId]) })],
         patch: { learnFails },
       };
     }
@@ -1275,7 +1298,8 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it?.trappingId) return { lines: [] };
       h.masteredWeapons = [...new Set([...(h.masteredWeapons ?? []), it.trappingId])];
-      return { lines: [ligneDeTexte(msg('if.masterWeapon', { name: nomDe(h), item: it.label }))] };
+      const activite = activitySource(pa);
+      return { lines: [entreeDeFait(h, faitDAcquis(h, { quoi: 'maitrise', objet: objetTenu(it) }, false), activite ? { entite: activite } : undefined)] };
     }
     case 'identifyByResearch': {
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
@@ -1341,28 +1365,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const revenus = revenusDeLActivite(get, set, pa, h, st, pa.success);
       return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
     }
-    case 'contremaitre': {
-      // Remaniement du contremaître (AA 12 l.51-61) : Test de Ragot pour localiser l'ancien associé —
-      // en cas de succès, tire les TROIS tables du Générateur de mission (l.63-144, `tables.json`).
-      // La mission elle-même (Test de Corps à corps/Projectiles Complexe, objet + Blessure Critique
-      // HORS dégâts de combat) exigerait une couture « Blessure Critique isolée » absente du moteur
-      // (les Blessures Critiques sont posées par la résolution de DÉGÂTS de combat, jamais hors
-      // combat) — mesuré, non fabriqué (#510).
-      if (!pa.success) return { lines: [] };
-      const rng = battleRng();
-      // Trois tirages de MONDE au dé de chaque table (`effectTableDie`) : ils sont la CONSÉQUENCE du
-      // Test de Ragot déjà joué et surfacé (`pa`), pas une occasion de pose de plus.
-      const tirer = (id: string) => findTableEntry(findEffectTableById(id, cat).entries, rollDice(effectTableDie(id, cat), rng));
-      const lieu = tirer('contremaitre-lieu');
-      const objectif = tirer('contremaitre-objectif');
-      const perso = tirer('contremaitre-personnalite');
-      return {
-        lines: [
-          ligneDeTexte(msg('if.contremaitreOk', { name: nomDe(h), lieu: ligneNommee(lieu, 'contremaitre-lieu'), objectif: ligneNommee(objectif, 'contremaitre-objectif'), perso: ligneNommee(perso, 'contremaitre-personnalite') })),
-          ligneDeTexte(msg('if.contremaitreNote')),
-        ],
-      };
-    }
     case 'invention': {
       // Plan d'une invention : CRB 048 l.165, l.169
       if (!h.craft) return { lines: [] };
@@ -1412,25 +1414,25 @@ function falseQualities(item: { kind: string; qualities: QualityInstance[]; subT
 
 /** Passer commande (LDB 23 l.178-184 ; CRB 048 l.78-84) : marchandise chiffrée hors du stock ordinaire (`orderBlockOf`,
  *  porte d'entrée PARTAGÉE avec `orderCatalog`) payée MAINTENANT, « achevé après votre prochaine
- *  aventure » (livré à l'ouverture du prochain interlude). 1 objet par Activité, celle de l'édition du héros
- *  (`activiteDuVerbe`). */
-export function orderItem(get: Get, set: Set, heroId: string, trappingId: string): void {
+ *  aventure » (livré à l'ouverture du prochain interlude). 1 article par Activité, bêtes et véhicules vendus compris, celle de l'édition du héros
+ *  (`activiteDuVerbe`). ADE3 69 l.13 */
+export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArticle): void {
   const st = heroState(get(), heroId);
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
-  if (refuseSi(get, set, (s) => refusDeCommande(s, heroId, trappingId))) return;
+  if (refuseSi(get, set, (s) => refusDeCommande(s, heroId, articleId))) return;
   const cat = get().catalogue;
-  const t = entreeDe('trappings', trappingId, cat);
-  if (!st || !h || !t) return;
-  const price = prixDeLaCommande(h, t, cat);
-  const planifiee = inventionPlanifiee(h, cat)?.resultat === t.id;
+  const article = catalogEntryOf(articleId, cat);
+  if (!st || !h || !article) return;
+  const price = prixDeLaCommande(h, articleId, cat);
+  const planifiee = inventionPlanifiee(h, cat)?.resultat === articleId;
   const debits = soloPayer(heroId, fromBrass(price));
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   if (planifiee) garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de la commande').craft = undefined;
-  set({ ...touchActors(get()), pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, trappingId: t.id }] });
+  set({ ...touchActors(get()), pendingOrders: [...(get().pendingOrders ?? []), { genre: 'commande', heroId, articleId }] });
   const commande = activiteDuVerbe(h, 'commande', cat);
   depenserDesActivites(get, set, heroId, commande);
   const source = commande ? { entite: { kind: 'activite', id: commande.id } } as const : { libelle: msg('interlude.commande') };
-  const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, { trapping: t.id, nom: dataLabel(t.label) }, 1), nom: nomDe(h) };
+  const differe: EntreeDuJournal = { sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(h, article.unit ? { custom: dataLabel(article.label) } : { trapping: articleId, nom: dataLabel(article.label) }, 1), nom: nomDe(h) };
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), differe]) get().ecrireAuJournal(e);
 }
 
@@ -1588,7 +1590,6 @@ function appliquerLActivite(get: Get, set: Set): void {
   } else {
     // Défs à TABLE d'issues (bandes de DR).
     const bands = matchOutcomes({ ...def, outcomes }, { success: pa.success, sl: pa.sl, roll, fumble });
-    if (fumble && outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       lines.push(...jouerLesOpsDIssue(get, set, h, band.ops ?? [], def, pa.sl));
@@ -1900,19 +1901,12 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
   }
 }
 
-/** Le libellé d'une ligne de table DESCRIPTIVE (le contremaître) : une ligne muette y est un défaut de donnée (#1906). */
-function ligneNommee(ligne: { label?: string }, table: string): string {
-  const { label } = ligne;
-  if (label === undefined) throw new Error(`[${table}] ligne sans libellé dans une table descriptive (#1906)`);
-  return label;
-}
-
 export function creerActionsDInterlude(get: Get, set: Set) {
   return {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
     deposerALaBanque: (heroId, kind, amountBrass, indice) => bankDeposit(get, set, heroId, kind, amountBrass, indice),
     retirerDeLaBanque: (depotId) => bankWithdraw(get, set, depotId),
-    commanderLObjet: (heroId, trapping) => orderItem(get, set, heroId, trapping),
+    commanderLObjet: (heroId, articleId) => orderItem(get, set, heroId, articleId),
   } satisfies FabriqueDuNoyau;
 }
 
@@ -1933,6 +1927,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
     const developpe = etablissementADevelopper(get(), heroId, def);
+    const objet = objetAComposer(def) && c.ouvrage !== undefined ? garanti(objetCompose(heros, c.ouvrage, c.atouts, cat), c.ouvrage, 'objet composé') : undefined;
     if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
     conclureLaPrise(get, set, {
       offre: { ...def, prix: prix && !('debits' in prix) ? prix : undefined },
@@ -1940,13 +1935,14 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
         ...(c.contact === undefined ? {} : { contact: c.contact }),
-        ...(c.vehicule === undefined ? {} : { vehicule: c.vehicule }),
+        ...(c.possession === undefined ? {} : { possession: c.possession }),
         ...(c.montant === undefined ? {} : { montant: c.montant }),
         ...benediction,
         ...(taille === undefined ? {} : { taille }),
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
         ...(developpe ? { cible: developpe } : {}),
         ...(rejoint ? { rejoint } : {}),
+        ...(objet ? { objet } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
         periode: periodeDuFlow(get(), heroId, def.id),
       }),
@@ -1973,6 +1969,8 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     prendreLeTuteur(get, set, heroId, def, { talent: garanti(c.cibles.talentId, heroId, 'Talent composé') });
   } else if (def.resolver === 'reputation' && !activityRolls(def)) {
     reputationSansTest(get, set, heroId, def);
+  } else if (def.resolver === 'dressageAnimal' && ciblesDeDressage(get(), heros, def).some((x) => x.dOffice && x.bete.uid === c.cibles.animalUid && x.voie?.discipline.id === c.cibles.disciplineId)) {
+    dressageSansTest(get, set, heros, def, c.cibles);
   } else {
     openCatalogActivity(get, set, heroId, def, c.cibles);
   }
@@ -2011,7 +2009,7 @@ export function choixDInterlude(get: Get, set: Set) {
       dieu: poser('dieu'),
       benediction: poser('benediction'),
       etablissement: poser('etablissement'),
-      vehicule: poser('vehicule'),
+      possession: poser('possession'),
       montant: (montant, pid) => composer(pid, { ...composee(pid), montant }),
       associe: poser('associe'),
       apport: (apport, pid) => {

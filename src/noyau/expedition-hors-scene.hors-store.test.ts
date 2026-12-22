@@ -378,11 +378,11 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
     expect(objets(compagnie.reserve[0].heros), 'le butin chez le membre').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele]));
   });
 
-  it('le maître d’un site vaincu par le groupe ne lève pas la défense devant une compagnie de l’IA', () => {
+  it('la garde franchie par le groupe reste devant une compagnie de l’IA', () => {
     const membre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 }), id: 'r1' };
     const b = ouvrirLeBanc({
       etat: {
-        flags: { __maitreDuSiteVaincu: true },
+        site: { lieu: RUINES, rangee: RANGEES.ensevelie, surPiste: false, closes: [], voieLibre: true, vague: 1 },
         worldMap: carteAuSite({ rangee: RANGEES.ensevelie }),
         compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
       },

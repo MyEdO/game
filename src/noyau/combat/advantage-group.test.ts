@@ -1,6 +1,7 @@
 import { poserLElan } from '../../engine/elan';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
+import { nomDe } from '../../engine/nom';
 import {
   appliquerLAvantage,
   avantageDuCoup,
@@ -245,7 +246,7 @@ describe('roundEndAdvantageTransfer — domination de fin de Round (AA 11 l.44)'
     const combatants = [mk('h1', 'heros'), mk('h2', 'heros'), mk('e1', 'ennemi')];
     const { get, battle } = makeGet(combatants, { allies: 1, adversaires: 2 });
     void get;
-    roundEndAdvantageTransfer(battle);
+    expect(roundEndAdvantageTransfer(battle)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: 'allies', pris: true, reserves: { allies: 2, adversaires: 1 } } }]);
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 1 }); // alliés majoritaires (2 c.1)
     expect(combatants[0].advantage).toBe(2); // projection alliés
     expect(combatants[2].advantage).toBe(1); // projection adverses
@@ -258,7 +259,7 @@ describe('creditOpposingAdvantage — fournisseur ctx.onOpposingAdvantage (Redou
     const a = mk('h1', 'heros');
     const e = mk('e1', 'ennemi', { advantage: elanFixe(3)}); // l'op appelante venait d'écrire cette projection AVANT de créditer l'adverse
     const { get, battle } = makeGet([a, e], { allies: 0, adversaires: 3 });
-    creditOpposingAdvantage(get, e, 3);
+    expect(creditOpposingAdvantage(get, e, 3)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e1', nom: nomDe(e) }, camp: 'allies', n: 3, total: 3 } }]);
     expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 3 }); // + Indice (3) côté alliés (camp OPPOSÉ de la créature)
     expect(a.advantage).toBe(3);
   });
@@ -291,6 +292,13 @@ describe('Redoutable — clause AA bout-en-bout (op topUpAdvantage{feedOpposingP
     expect(e.advantage).toBe(3); // regain propre (op topUpAdvantage) jusqu'à l'Indice
     expect(battle.advantagePools).toEqual({ allies: 3, adversaires: 3 }); // + Indice plein côté alliés (camp OPPOSÉ)
     expect(a.advantage).toBe(3); // projection
+  });
+
+  it('réserve adverse vide : le camp dominant gagne 1 Avantage, rien n’est pris ; à égalité, rien ne se dit (AA 11 l.44)', () => {
+    reglerLaPartie('combat-aa-avantage-groupe', true);
+    const adverses = makeGet([mk('h1', 'heros'), mk('e1', 'ennemi'), mk('e2', 'ennemi')], { allies: 0, adversaires: 0 }).battle;
+    expect(roundEndAdvantageTransfer(adverses)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: false, reserves: { allies: 0, adversaires: 1 } } }]);
+    expect(roundEndAdvantageTransfer(makeGet([mk('h1', 'heros'), mk('e1', 'ennemi')], { allies: 2, adversaires: 2 }).battle)).toEqual([]);
   });
 
   it('garde-fou Empêtré/Inconscient/Surpris (MDG 16 l.11) : op gatée par la donnée → RIEN ne part au camp adverse, MÊME avec Avantage déjà plein (le cas que le proxy `c.advantage >= indice` ratait)', () => {

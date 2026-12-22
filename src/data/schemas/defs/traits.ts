@@ -14,6 +14,7 @@ import {
 import { tableTotale } from '../../../lib/tableTotale';
 
 import { idDe, ref, refs } from '../grammaire/ref';
+import { harmonieSchema } from '../grammaire/dressage';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
@@ -246,6 +247,8 @@ const doc = document(
     disciplineDeDressage: z.literal(true).optional(),
     /** LDB 85 l.106 ; CRB 115 l.338 */
     bonusDeCaracteristiqueAppris: z.partialRecord(charKeySchema, deDeTirageSchema).optional(),
+    /** ADE3 70 l.7 */
+    harmonie: harmonieSchema.optional(),
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
     aura: nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura).optional(),
     standard: z.boolean().optional(),
@@ -300,6 +303,7 @@ const doc = document(
     passive: { label: 'Effets passifs' },
     disciplineDeDressage: { label: 'Appris par le Dressage' },
     bonusDeCaracteristiqueAppris: { label: 'Bonus de caractéristique appris' },
+    harmonie: { label: 'Appris par l’harmonie', hint: 'Jours passés auprès de son propriétaire lanceur de Sorts qui apprennent ce Trait à une bête du groupe' },
     capabilities: {
       label: 'Capacités mécaniques (liste fermée)',
       hint: 'Sac de flags fermé (vol, immunités, résistances structurelles…)',

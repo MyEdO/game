@@ -25,6 +25,7 @@ import childProcess from 'node:child_process'
 import path from 'node:path'
 import { register, syncBuiltinESMExports } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import { isMainThread } from 'node:worker_threads'
 import {
   canoniser,
@@ -35,7 +36,7 @@ import {
   projeterListingMesure,
   relatifEntreCheminsCanoniques,
 } from './chemin-mesure.mjs'
-import { normaliserRequeteMesuree, verifierRequeteMesuree } from '../../guards/lib/requeteMesuree.mjs'
+import { environnementDeLecture, normaliserRequeteMesuree, verifierRequeteMesuree } from '../../guards/lib/requeteMesuree.mjs'
 import { cheminAbsent, correspondGlob, parUnitesDeCode } from '../../guards/lib/lister.mjs'
 
 const MARQUE = Symbol.for('wfrp.enregistreur-lectures')
@@ -219,13 +220,14 @@ export function installer({ racine, ignores, cibles = [], motifsPropres = [], mo
     }
     return delta
   })
+  const envRejouable = (env) => env === undefined || isDeepStrictEqual({ ...env }, environnementDeLecture(process.env))
   const noterGit = (commande, args, options, vu) => {
     if (!/(?:^|[\\/])git(?:\.exe)?$/i.test(String(commande))) return
     mesurer(() => {
       const canonique = canoniserParDossier(path.resolve(options?.cwd ?? process.cwd()), memoireCanonique)
       const cwd = relatifEntreCheminsCanoniques(base, canonique)
       if (cwd === null) throw new Error('requête Git mesurée hors racine')
-      if (options?.input !== undefined || options?.env !== undefined || options?.shell) throw new Error('requête Git mesurée avec entrée, environnement ou shell non rejouable')
+      if (options?.input !== undefined || !envRejouable(options?.env) || options?.shell) throw new Error('requête Git mesurée avec entrée, environnement ou shell non rejouable')
       const requete = normaliserRequeteMesuree(base, { args: args ?? [], cwd, ...(vu.canal ? { canal: vu.canal } : {}), status: vu.status, stdout: vu.stdout, stderr: vu.stderr })
       verifierRequeteMesuree(requete)
       if (vu.error || vu.signal || vu.status === null) throw new Error('requête Git mesurée sans résultat')

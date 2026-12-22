@@ -10,8 +10,9 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
+import { texteRedige } from '../../hote/journal.testkit';
 import { MAIN_RENDUE } from '../../noyau/combatEffects';
-import { texteDe, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 
 const CAT = catalogueDuBanc();
@@ -74,7 +75,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     runEnemyAI(banc.getState, banc.setState, archer.id);
     banc.reprendreLesEnAttente();
     const lignes = banc.getState().battle!.log.slice(avant);
-    expect(lignes.some((l) => l.kind === 'tir'), `premier acte du tireur : ${lignes.map((l) => texteDe(l.entree)).join(' | ')}`).toBe(true);
+    expect(lignes.some((l) => l.kind === 'tir'), `premier acte du tireur : ${lignes.map((l) => texteRedige(l.entree)).join(' | ')}`).toBe(true);
   });
 
   it('TIR de l’extérieur sur la protégée : la sauvegarde s’ouvre À LA PORTE et nomme le Trait', () => {
@@ -87,7 +88,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
       // Depuis #1508 le coup est SUSPENDU sur l'étape de dé : c'est la fenêtre qui jette le 1d10.
       const suspendu = applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir());
       expect(suspendu, 'le coup doit être suspendu sur sa sauvegarde, jamais résolu en silence').toBe(MAIN_RENDUE);
-      sauve = draineEtLit(banc.getState).some((x) => /sauvegarde 1d10 : \d+ ≥ Protection \(6\+\) du Dôme\./.test(x));
+      sauve = draineEtLit(banc.getState, texteRedige).some((x) => /^\d+ ≥ Protection \(6\+\) du Dôme$/.test(x));
     }
     expect(sauve, 'aucune sauvegarde du Dôme en 40 tirs : elle ne s’ouvre pas').toBe(true);
   });
@@ -96,19 +97,14 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
     // Le défaut vécu : la ratée ne s'écrivait pas, et le joueur voyait ses Blessures tomber sous sa
     // propre protection sans une ligne pour l'expliquer.
     const { protegee, archer } = startDome();
-    // Les étapes s'APPENDENT à la séquence de l'arène (doctrine du slot) : ce qu'un tir ajoute se lit
-    // donc en DELTA de ce que le joueur a lu, jamais en valeur absolue.
-    let vues = 0;
     for (let i = 0; i < 20; i++) {
       protegee.wounds.current = 30;
       applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir());
-      const lignes = draineEtLit(banc.getState);
-      const total = lignes.filter((x) => /sauvegarde 1d10 : \d+ [≥<] Protection \(6\+\) du Dôme\./.test(x)).length;
+      const lignes = draineEtLit(banc.getState, texteRedige);
       expect(
-        total - vues,
+        lignes.filter((x) => /^\d+ [≥<] Protection \(6\+\) du Dôme$/.test(x)),
         `tir ${i + 1} — une ligne de sauvegarde et une seule : ${lignes.join(' | ')}`,
-      ).toBe(1);
-      vues = total;
+      ).toHaveLength(1);
     }
   });
 
@@ -119,10 +115,10 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
       protegee.wounds.current = 20;
       const suspendu = applyAttackResult(banc.getState, banc.setState, orc, protegee, epee, tir());
       expect(suspendu, 'aucune étape de sauvegarde ne s’ouvre en mêlée sous la voûte').toBeUndefined();
-      lues.push(...draineEtLit(banc.getState));
+      lues.push(...draineEtLit(banc.getState, texteRedige));
     }
     expect(
-      [...banc.getState().battle!.log.map((l) => texteDe(l.entree)), ...lues].some((x) => x.includes('du Dôme')),
+      [...banc.getState().battle!.log.map((l) => texteRedige(l.entree)), ...lues].some((x) => x.includes('du Dôme')),
       'le dôme ne couvre pas le corps à corps',
     ).toBe(false);
   });

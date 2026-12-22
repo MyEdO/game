@@ -1,0 +1,1487 @@
+[
+  {
+    "id": "m01",
+    "type": "modeles-de-batiment",
+    "label": "Taudis empilé",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 140,
+      "note": "ACE 06 l.336 : galeries en bois décrépit, pièces qui débordent sur l’extérieur, huttes à clayonnage enduit de torchis. Allure : EDOC_p022_x1023, immeubles de bois sombres empilés. Valeurs : valeur d’adaptation, celles de la maison du milieu de la rangée de taudis du n° 27 d’Ubersreik (`fosse-rang-est-rang-milieu`, la plus haute). Exemplaire : doublure `ubersreik:fosse-rang-est-rang-nord`, `ubersreik:fosse-rang-est-rang-milieu` et `ubersreik:fosse-rang-est-rang-sud`, la rangée de taudis du n° 27, valeur d’adaptation ; sur une copie de la doublure, une petite fenêtre au 3e niveau des côtés libres des maisons nord et sud, qui n’ont que 2 niveaux dans la ville."
+    },
+    "palier": "pauvre",
+    "fonction": {
+      "id": "maison"
+    },
+    "valeurs": {
+      "genre": "taudis",
+      "floors": 3,
+      "story": 2.5,
+      "h": 7.82,
+      "rise": 2.3,
+      "couleurDuToit": "#5b4c40",
+      "enduit": "#a8957a",
+      "pierre": "#8a7d6c",
+      "style": 1,
+      "cheminee": true
+    },
+    "declinaisons": [
+      {
+        "id": "schwarzehalle",
+        "label": "Schwarzehalle",
+        "source": {
+          "book": "boite-d-initiation",
+          "page": 24,
+          "note": "livre d’Ubersreik, « La Fosse aux Cochons » : le bidonville de Schwarzehalle. Valeurs : valeur d’adaptation, celles des deux maisons basses de la rangée de taudis du n° 27 (`fosse-rang-est-rang-nord`). Exemplaire : doublure `ubersreik:fosse-rang-est-rang-nord`, la maison du porcher, valeur d’adaptation."
+        },
+        "valeurs": {
+          "floors": 2,
+          "story": 2.6,
+          "h": 5.52
+        },
+        "exemplaire": {
+          "pieces": [
+            {
+              "contour": [
+                {
+                  "x": 2.68359375,
+                  "y": 0.55859375
+                },
+                {
+                  "x": 3.73828125,
+                  "y": 2.51171875
+                },
+                {
+                  "x": 1.0750384330749512,
+                  "y": 3.949869751930237
+                },
+                {
+                  "x": 0.020350933074951172,
+                  "y": 1.9967447519302368
+                },
+                {
+                  "x": 0,
+                  "y": 1.453125
+                },
+                {
+                  "x": 0.046875,
+                  "y": 0.265625
+                },
+                {
+                  "x": 0.671875,
+                  "y": 0.015625
+                },
+                {
+                  "x": 1.515625,
+                  "y": 0
+                },
+                {
+                  "x": 1.765625,
+                  "y": 0.34375
+                },
+                {
+                  "x": 2.13671875,
+                  "y": 0.65625
+                }
+              ],
+              "repere": {
+                "x": 3.0408633640745393,
+                "z": 3.1792618750844213,
+                "a": -2.0659295556078696,
+                "w": 7.460635224447063,
+                "d": 6.053475389201513
+              },
+              "cotesAveugles": [
+                1,
+                4,
+                5,
+                6
+              ],
+              "ajouts": [
+                {
+                  "type": "porteCintree",
+                  "cote": 2,
+                  "x": 0.8,
+                  "z": 0.1,
+                  "r": 0.45,
+                  "naissance": 1.4,
+                  "couleur": "#8a7d6c",
+                  "teinte": "#5a4030"
+                },
+                {
+                  "type": "fenetre",
+                  "cote": 2,
+                  "x": -1.2,
+                  "y": 1.4,
+                  "z": -0.062,
+                  "w": 0.5,
+                  "h": 0.6,
+                  "couleur": "#4b3a2b",
+                  "graine": 25840,
+                  "volets": false
+                },
+                {
+                  "type": "fenetre",
+                  "cote": 2,
+                  "x": 0.9,
+                  "y": 4,
+                  "z": -0.062,
+                  "w": 0.6,
+                  "h": 0.8,
+                  "couleur": "#4b3a2b",
+                  "graine": 25841,
+                  "volets": true
+                },
+                {
+                  "type": "fenetre",
+                  "cote": 2,
+                  "x": -1.1,
+                  "y": 4.1,
+                  "z": -0.062,
+                  "w": 0.45,
+                  "h": 0.55,
+                  "couleur": "#4b3a2b",
+                  "graine": 25842,
+                  "volets": false
+                },
+                {
+                  "type": "fenetre",
+                  "cote": 0,
+                  "x": 0.6,
+                  "y": 1.5,
+                  "z": -0.062,
+                  "w": 0.5,
+                  "h": 0.6,
+                  "couleur": "#4b3a2b",
+                  "graine": 25843,
+                  "volets": true
+                },
+                {
+                  "type": "fenetre",
+                  "cote": 0,
+                  "x": -0.8,
+                  "y": 4,
+                  "z": -0.062,
+                  "w": 0.6,
+                  "h": 0.8,
+                  "couleur": "#4b3a2b",
+                  "graine": 25844,
+                  "volets": false
+                }
+              ],
+              "batisseur": {
+                "toit": {
+                  "pans": [
+                    {
+                      "sommets": [
+                        {
+                          "u": -3.7303176122236206,
+                          "v": 0.01856111636025637,
+                          "t": 1
+                        },
+                        {
+                          "u": -3.7303176122235904,
+                          "v": -3.026737540751512,
+                          "t": 1.7763568394002505e-15
+                        },
+                        {
+                          "u": 0.7090800893937106,
+                          "v": -3.026737694600753,
+                          "t": 0
+                        },
+                        {
+                          "u": 1.6850874615773557,
+                          "v": -2.545950849828531,
+                          "t": 0.15787839970092465
+                        },
+                        {
+                          "u": 3.730317612223472,
+                          "v": -1.3349811171811516,
+                          "t": 0.5555306301965145
+                        },
+                        {
+                          "u": 3.5763342139835848,
+                          "v": 0.0024750925941425805,
+                          "t": 0.9947178348128981
+                        },
+                        {
+                          "u": 3.5680288368601705,
+                          "v": 0.018560863432917518,
+                          "t": 1
+                        }
+                      ]
+                    },
+                    {
+                      "sommets": [
+                        {
+                          "u": 0.7090800893937097,
+                          "v": 3.0267375407515194,
+                          "t": 1.6653345369377348e-15
+                        },
+                        {
+                          "u": -3.7303176122235913,
+                          "v": 3.0267376946007607,
+                          "t": 0
+                        },
+                        {
+                          "u": -3.7303176122236206,
+                          "v": 0.01856111636025637,
+                          "t": 1
+                        },
+                        {
+                          "u": 3.5680288368601705,
+                          "v": 0.018560863432917518,
+                          "t": 1
+                        },
+                        {
+                          "u": 2.802017516017616,
+                          "v": 1.5021638815604,
+                          "t": 0.5068098720292522
+                        },
+                        {
+                          "u": 1.9595081016868934,
+                          "v": 1.6154517307062903,
+                          "t": 0.4691499085923231
+                        },
+                        {
+                          "u": 1.0569176553366906,
+                          "v": 1.9715384776003466,
+                          "t": 0.3507769652650835
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "fenetresManuelles": true
+              }
+            }
+          ],
+          "facade": {
+            "piece": 0,
+            "cote": 2
+          }
+        }
+      }
+    ],
+    "exemplaire": {
+      "pieces": [
+        {
+          "contour": [
+            {
+              "x": 2.68359375,
+              "y": 0.55859375
+            },
+            {
+              "x": 3.73828125,
+              "y": 2.51171875
+            },
+            {
+              "x": 1.0750384330749512,
+              "y": 3.949869751930237
+            },
+            {
+              "x": 0.020350933074951172,
+              "y": 1.9967447519302368
+            },
+            {
+              "x": 0,
+              "y": 1.453125
+            },
+            {
+              "x": 0.046875,
+              "y": 0.265625
+            },
+            {
+              "x": 0.671875,
+              "y": 0.015625
+            },
+            {
+              "x": 1.515625,
+              "y": 0
+            },
+            {
+              "x": 1.765625,
+              "y": 0.34375
+            },
+            {
+              "x": 2.13671875,
+              "y": 0.65625
+            }
+          ],
+          "repere": {
+            "x": 3.0408633640745393,
+            "z": 3.1792618750844213,
+            "a": -2.0659295556078696,
+            "w": 7.460635224447063,
+            "d": 6.053475389201513
+          },
+          "cotesAveugles": [
+            1,
+            4,
+            5,
+            6
+          ],
+          "ajouts": [
+            {
+              "type": "porteCintree",
+              "cote": 2,
+              "x": 0.8,
+              "z": 0.1,
+              "r": 0.45,
+              "naissance": 1.4,
+              "couleur": "#8a7d6c",
+              "teinte": "#5a4030"
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": -1.2,
+              "y": 1.4,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25840,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": 0.9,
+              "y": 4,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.8,
+              "couleur": "#4b3a2b",
+              "graine": 25841,
+              "volets": true
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": -1.1,
+              "y": 4.1,
+              "z": -0.062,
+              "w": 0.45,
+              "h": 0.55,
+              "couleur": "#4b3a2b",
+              "graine": 25842,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 0.6,
+              "y": 1.5,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25843,
+              "volets": true
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": -0.8,
+              "y": 4,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.8,
+              "couleur": "#4b3a2b",
+              "graine": 25844,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 0.3,
+              "y": 6.4,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25859,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": 0.1,
+              "y": 6.4,
+              "z": -0.062,
+              "w": 0.55,
+              "h": 0.7,
+              "couleur": "#4b3a2b",
+              "graine": 25860,
+              "volets": false
+            }
+          ],
+          "batisseur": {
+            "toit": {
+              "pans": [
+                {
+                  "sommets": [
+                    {
+                      "u": -3.7303176122236206,
+                      "v": 0.01856111636025637,
+                      "t": 1
+                    },
+                    {
+                      "u": -3.7303176122235904,
+                      "v": -3.026737540751512,
+                      "t": 1.7763568394002505e-15
+                    },
+                    {
+                      "u": 0.7090800893937106,
+                      "v": -3.026737694600753,
+                      "t": 0
+                    },
+                    {
+                      "u": 1.6850874615773557,
+                      "v": -2.545950849828531,
+                      "t": 0.15787839970092465
+                    },
+                    {
+                      "u": 3.730317612223472,
+                      "v": -1.3349811171811516,
+                      "t": 0.5555306301965145
+                    },
+                    {
+                      "u": 3.5763342139835848,
+                      "v": 0.0024750925941425805,
+                      "t": 0.9947178348128981
+                    },
+                    {
+                      "u": 3.5680288368601705,
+                      "v": 0.018560863432917518,
+                      "t": 1
+                    }
+                  ]
+                },
+                {
+                  "sommets": [
+                    {
+                      "u": 0.7090800893937097,
+                      "v": 3.0267375407515194,
+                      "t": 1.6653345369377348e-15
+                    },
+                    {
+                      "u": -3.7303176122235913,
+                      "v": 3.0267376946007607,
+                      "t": 0
+                    },
+                    {
+                      "u": -3.7303176122236206,
+                      "v": 0.01856111636025637,
+                      "t": 1
+                    },
+                    {
+                      "u": 3.5680288368601705,
+                      "v": 0.018560863432917518,
+                      "t": 1
+                    },
+                    {
+                      "u": 2.802017516017616,
+                      "v": 1.5021638815604,
+                      "t": 0.5068098720292522
+                    },
+                    {
+                      "u": 1.9595081016868934,
+                      "v": 1.6154517307062903,
+                      "t": 0.4691499085923231
+                    },
+                    {
+                      "u": 1.0569176553366906,
+                      "v": 1.9715384776003466,
+                      "t": 0.3507769652650835
+                    }
+                  ]
+                }
+              ]
+            },
+            "fenetresManuelles": true
+          }
+        },
+        {
+          "contour": [
+            {
+              "x": 3.73828125,
+              "y": 2.51171875
+            },
+            {
+              "x": 5.063254877671099,
+              "y": 4.9653736160576045
+            },
+            {
+              "x": 1.7104608624961202,
+              "y": 6.775882384252071
+            },
+            {
+              "x": 0.3854872348250211,
+              "y": 4.322227518194495
+            }
+          ],
+          "repere": {
+            "x": 5.44874211249612,
+            "z": 9.2876011342521,
+            "a": 1.075663063326491,
+            "w": 5.577087883744373,
+            "d": 7.620805655021601
+          },
+          "cotesAveugles": [
+            3
+          ],
+          "ajouts": [
+            {
+              "type": "porteCintree",
+              "cote": 0,
+              "x": -1.2,
+              "z": 0.1,
+              "r": 0.5,
+              "naissance": 1.45,
+              "couleur": "#8a7d6c",
+              "teinte": "#5a4030"
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 1.3,
+              "y": 1.4,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.7,
+              "couleur": "#4b3a2b",
+              "graine": 25845,
+              "volets": true
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 1.4,
+              "y": 3.9,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.8,
+              "couleur": "#4b3a2b",
+              "graine": 25846,
+              "volets": true
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": -1,
+              "y": 3.9,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.7,
+              "couleur": "#4b3a2b",
+              "graine": 25847,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 0.2,
+              "y": 6.4,
+              "z": -0.062,
+              "w": 0.55,
+              "h": 0.7,
+              "couleur": "#4b3a2b",
+              "graine": 25848,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": -1.5,
+              "y": 1.4,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25849,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": 1.2,
+              "y": 3.9,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.8,
+              "couleur": "#4b3a2b",
+              "graine": 25850,
+              "volets": true
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": -1.3,
+              "y": 3.9,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.8,
+              "couleur": "#4b3a2b",
+              "graine": 25851,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": 0,
+              "y": 6.4,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25852,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": 2.4,
+              "y": 3.9,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25853,
+              "volets": true
+            }
+          ],
+          "batisseur": {
+            "toit": {
+              "pans": [
+                {
+                  "sommets": [
+                    {
+                      "u": 2.7885439418721365,
+                      "v": 0.05224438298593581,
+                      "t": 1
+                    },
+                    {
+                      "u": 2.788543941872187,
+                      "v": 3.8104028275108117,
+                      "t": 7.105427357601002e-15
+                    },
+                    {
+                      "u": -2.7885439418722,
+                      "v": 3.810402827510815,
+                      "t": 0
+                    },
+                    {
+                      "u": -2.788543941872197,
+                      "v": 0.052244382985839666,
+                      "t": 1
+                    }
+                  ]
+                },
+                {
+                  "sommets": [
+                    {
+                      "u": -2.788543941872187,
+                      "v": -3.8104028275108117,
+                      "t": 0
+                    },
+                    {
+                      "u": 2.7885439418722,
+                      "v": -3.810402827510815,
+                      "t": 0
+                    },
+                    {
+                      "u": 2.7885439418721365,
+                      "v": 0.05224438298593581,
+                      "t": 1
+                    },
+                    {
+                      "u": -2.788543941872197,
+                      "v": 0.052244382985839666,
+                      "t": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "fenetresManuelles": true
+          }
+        },
+        {
+          "contour": [
+            {
+              "x": 1.7104608624961202,
+              "y": 6.775882384252071
+            },
+            {
+              "x": 3.889807215856294,
+              "y": 5.599035353437586
+            },
+            {
+              "x": 5.020762765174965,
+              "y": 7.693397481805533
+            },
+            {
+              "x": 2.841416411814791,
+              "y": 8.870244512620019
+            }
+          ],
+          "repere": {
+            "x": 6.731223627671056,
+            "z": 14.469279866057718,
+            "a": 1.0756630633264954,
+            "w": 4.760425686543848,
+            "d": 4.953592418373242
+          },
+          "cotesAveugles": [
+            0
+          ],
+          "ajouts": [
+            {
+              "type": "porteCintree",
+              "cote": 2,
+              "x": -1,
+              "z": 0.1,
+              "r": 0.5,
+              "naissance": 1.45,
+              "couleur": "#8a7d6c",
+              "teinte": "#5a4030"
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": 1.2,
+              "y": 1.4,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.7,
+              "couleur": "#4b3a2b",
+              "graine": 25854,
+              "volets": true
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": 0.3,
+              "y": 3.8,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.8,
+              "couleur": "#4b3a2b",
+              "graine": 25855,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": 0.4,
+              "y": 1.4,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25856,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": -0.5,
+              "y": 3.8,
+              "z": -0.062,
+              "w": 0.6,
+              "h": 0.7,
+              "couleur": "#4b3a2b",
+              "graine": 25857,
+              "volets": true
+            },
+            {
+              "type": "porteCintree",
+              "cote": 1,
+              "x": 0.9,
+              "z": 0.1,
+              "r": 0.4,
+              "naissance": 1.4,
+              "couleur": "#8a7d6c",
+              "teinte": "#5a4030"
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": -0.8,
+              "y": 3.8,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25858,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": 0.2,
+              "y": 6.4,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25861,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 2,
+              "x": -0.6,
+              "y": 6.4,
+              "z": -0.062,
+              "w": 0.55,
+              "h": 0.7,
+              "couleur": "#4b3a2b",
+              "graine": 25862,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": 0.5,
+              "y": 6.4,
+              "z": -0.062,
+              "w": 0.5,
+              "h": 0.6,
+              "couleur": "#4b3a2b",
+              "graine": 25863,
+              "volets": false
+            }
+          ],
+          "batisseur": {
+            "toit": {
+              "pans": [
+                {
+                  "sommets": [
+                    {
+                      "u": -2.3802128432719605,
+                      "v": 2.4767962091865456,
+                      "t": 1.532107773982716e-14
+                    },
+                    {
+                      "u": -2.3802128432719636,
+                      "v": 0.06943003528380876,
+                      "t": 1
+                    },
+                    {
+                      "u": 2.380212843271898,
+                      "v": 0.06943003528380687,
+                      "t": 1
+                    },
+                    {
+                      "u": 2.380212843271901,
+                      "v": 2.476796209186544,
+                      "t": 0
+                    }
+                  ]
+                },
+                {
+                  "sommets": [
+                    {
+                      "u": -2.3802128432719636,
+                      "v": 0.06943003528380876,
+                      "t": 1
+                    },
+                    {
+                      "u": -2.380212843272047,
+                      "v": -2.4767962091867517,
+                      "t": 0
+                    },
+                    {
+                      "u": 2.38021284327176,
+                      "v": -2.476796209186654,
+                      "t": 1.4432899320127035e-14
+                    },
+                    {
+                      "u": 2.380212843271898,
+                      "v": 0.06943003528380687,
+                      "t": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "fenetresManuelles": true
+          }
+        }
+      ],
+      "facade": {
+        "piece": 1,
+        "cote": 0
+      }
+    }
+  },
+  {
+    "id": "m12",
+    "type": "modeles-de-batiment",
+    "label": "Échoppe étroite et haute",
+    "source": {
+      "book": "batiments-du-reikland",
+      "page": 4,
+      "note": "BDR 05 l.13 : la fromagerie d’Harzert, étroite et haute, taxée à la largeur de sa façade ; sur la cave, quatre niveaux hors sol : l’échoppe, le logis d’Harzert et les deux étages loués, au folio 5 (même chapitre, ligne 20). Élévation et plans de niveau : page 4 du PDF, Batiments-9.png. Valeurs : valeur d’adaptation, celles du logis et échoppe étroite d’Ubersreik (`rang-51-sud-d`, trois niveaux), portées aux quatre niveaux de la source, la hauteur accrue d’un étage. Exemplaire : doublure `ubersreik:marche-couvert-est`, la maison des commissionnaires, valeur d’adaptation ; son gabarit, 6,0 × 21,6 m, approche celui d’Harzert, environ 6 × 22 m à l’échelle de la page 4."
+    },
+    "palier": "colombageMarchand",
+    "fonction": {
+      "id": "echoppe"
+    },
+    "valeurs": {
+      "genre": "marchand",
+      "floors": 4,
+      "story": 3,
+      "h": 12.32,
+      "rise": 2.4,
+      "couleurDuToit": "#5c5865",
+      "enduit": "#c6a781",
+      "pierre": "#a09184",
+      "style": 2,
+      "cheminee": true
+    },
+    "exemplaire": {
+      "pieces": [
+        {
+          "contour": [
+            {
+              "x": 0,
+              "y": 0.625
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 0.78125
+            },
+            {
+              "x": 3,
+              "y": 10.59375
+            },
+            {
+              "x": 0,
+              "y": 10.78125
+            }
+          ],
+          "repere": {
+            "x": 3,
+            "z": 10.78125,
+            "a": 0,
+            "w": 6,
+            "d": 21.5625
+          },
+          "cotesAveugles": [
+            2,
+            4
+          ],
+          "ajouts": [
+            {
+              "type": "porteCintree",
+              "cote": 1,
+              "x": 0,
+              "z": 0.1,
+              "r": 0.78,
+              "naissance": 1.75,
+              "couleur": "#b9a898",
+              "teinte": "#68462e"
+            }
+          ],
+          "batisseur": {
+            "toit": {
+              "pans": [
+                {
+                  "sommets": [
+                    {
+                      "u": -3,
+                      "v": -9.53125,
+                      "t": 0
+                    },
+                    {
+                      "u": -3,
+                      "v": -10.78125,
+                      "t": 0
+                    },
+                    {
+                      "u": -0.0625,
+                      "v": -10.016276041666629,
+                      "t": 1
+                    },
+                    {
+                      "u": -0.0625,
+                      "v": 10.59765625,
+                      "t": 1
+                    },
+                    {
+                      "u": -3,
+                      "v": 10.78125,
+                      "t": 0
+                    }
+                  ]
+                },
+                {
+                  "sommets": [
+                    {
+                      "u": -0.0625,
+                      "v": -10.016276041666629,
+                      "t": 1
+                    },
+                    {
+                      "u": 3,
+                      "v": -9.21875,
+                      "t": 0
+                    },
+                    {
+                      "u": 3,
+                      "v": 10.40625,
+                      "t": 0
+                    },
+                    {
+                      "u": -0.0625,
+                      "v": 10.59765625,
+                      "t": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "facade": {
+        "piece": 0,
+        "cote": 1
+      }
+    }
+  },
+  {
+    "id": "m13",
+    "type": "modeles-de-batiment",
+    "label": "Entrepôt de quai",
+    "source": {
+      "book": "batiments-du-reikland",
+      "page": 5,
+      "note": "BDR 05 l.28 : murs de pierre au rez, étage en bois aux fenêtres trop étroites pour un homme, toit d’ardoise, porte double presque aussi large que le mur sur les quais. Élévation : page 5 du PDF ; Halles-source.png. Valeurs : valeur d’adaptation, celles de l’entrepôt d’Unterdaumen d’Ubersreik (`unterdaumen-1`, un niveau sans fenêtres), portées aux deux niveaux de la source, la hauteur accrue d’un étage, les fenêtres rendues ; le rez entier en soubassement de pierre et l’ossature de l’étage en planches, pour les murs de la source. Exemplaire : doublure `ubersreik:quai-du-graal-grand`, le grand entrepôt de négoce, valeur d’adaptation ; sur une copie de la doublure, le portail du quai élargi à 6 m sur 7 et des fenêtres étroites à l’étage (0,30 m), d’après BDR 05 l.28 et l’élévation de la page 5."
+    },
+    "palier": "colombageMarchand",
+    "fonction": {
+      "id": "entrepot"
+    },
+    "valeurs": {
+      "genre": "quais",
+      "floors": 2,
+      "story": 4.5,
+      "h": 9.32,
+      "rise": 2.84,
+      "couleurDuToit": "#525968",
+      "enduit": "#9b8470",
+      "pierre": "#85705e",
+      "style": 3,
+      "cheminee": false,
+      "ossatureBois": "worn",
+      "soubassementM": 4.5
+    },
+    "exemplaire": {
+      "pieces": [
+        {
+          "contour": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 3.51953125,
+              "y": 0.265625
+            },
+            {
+              "x": 3.51953125,
+              "y": 5.013671875
+            },
+            {
+              "x": 3.51953125,
+              "y": 9.36328125
+            },
+            {
+              "x": 0,
+              "y": 9.197265625
+            },
+            {
+              "x": 0,
+              "y": 4.84765625
+            }
+          ],
+          "repere": {
+            "x": 3.51953125,
+            "z": 9.36328125,
+            "a": 0,
+            "w": 7.0390625,
+            "d": 18.7265625
+          },
+          "cotesAveugles": [
+            2,
+            5
+          ],
+          "ajouts": [
+            {
+              "type": "portail",
+              "cote": 3,
+              "x": 0,
+              "largeur": 6,
+              "hauteur": 2.85,
+              "teinte": "#6a4930",
+              "treuil": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": -2.6,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 1,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": -1.6,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 2,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": -0.7,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 3,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": 0.2,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 4,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 3,
+              "x": 2.8,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 5,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": -2.6,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 6,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": -1.3,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 7,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 0,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 8,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 1.3,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 9,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 0,
+              "x": 2.6,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 10,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": -3.9,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 11,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": -2.6,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 12,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": -1.3,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 13,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": 0,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 14,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": 1.3,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 15,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": 2.6,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 16,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 1,
+              "x": 3.9,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 17,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 4,
+              "x": -3.25,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 18,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 4,
+              "x": -1.95,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 19,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 4,
+              "x": -0.65,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 20,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 4,
+              "x": 0.65,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 21,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 4,
+              "x": 1.95,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 22,
+              "volets": false
+            },
+            {
+              "type": "fenetre",
+              "cote": 4,
+              "x": 3.25,
+              "y": 5.6,
+              "z": -0.062,
+              "w": 0.3,
+              "h": 0.85,
+              "couleur": "#584333",
+              "graine": 23,
+              "volets": false
+            }
+          ],
+          "batisseur": {
+            "toit": {
+              "pans": [
+                {
+                  "sommets": [
+                    {
+                      "u": -3.51953125,
+                      "v": -9.36328125,
+                      "t": 0
+                    },
+                    {
+                      "u": 0.1328125,
+                      "v": -9.087632665094361,
+                      "t": 1
+                    },
+                    {
+                      "u": 0.1328125,
+                      "v": 9.203530365566053,
+                      "t": 1
+                    },
+                    {
+                      "u": -3.51953125,
+                      "v": 9.03125,
+                      "t": 0
+                    },
+                    {
+                      "u": -3.51953125,
+                      "v": 0.33203125,
+                      "t": 0
+                    }
+                  ]
+                },
+                {
+                  "sommets": [
+                    {
+                      "u": 0.1328125,
+                      "v": -9.087632665094361,
+                      "t": 1
+                    },
+                    {
+                      "u": 3.51953125,
+                      "v": -8.83203125,
+                      "t": 0
+                    },
+                    {
+                      "u": 3.51953125,
+                      "v": 0.6640625,
+                      "t": 0
+                    },
+                    {
+                      "u": 3.51953125,
+                      "v": 9.36328125,
+                      "t": 0
+                    },
+                    {
+                      "u": 0.1328125,
+                      "v": 9.203530365566053,
+                      "t": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "fenetresManuelles": true
+          }
+        }
+      ],
+      "facade": {
+        "piece": 0,
+        "cote": 3
+      }
+    }
+  }
+]

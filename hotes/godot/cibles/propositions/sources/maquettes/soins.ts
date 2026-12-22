@@ -5,7 +5,6 @@
  * prix, le soigneur choisi au bandeau du jet (`../../exploration-et-recit.md`, section `soins-entre-heros`).
  */
 import { BOURSES, groupe } from './compagnie.ts';
-import { LA_DILIGENCE } from './exploration.ts';
 import type { Ecran } from './maquette.ts';
 
 export default {
@@ -26,7 +25,7 @@ export default {
     retour: 'Retour au quartier',
     groupe: groupe({ greta: { texte: 'Cuisse lacérée, à recoudre', mal: true } }, 'greta'),
   }, {
-    nom: 'soins-entre-heros', gabarit: 'lieu-et-voyage', decor: 'salle', titre: LA_DILIGENCE,
+    nom: 'soins-entre-heros', gabarit: 'lieu-et-voyage', decor: 'salle', titre: { nom: 'La Diligence', sous: 'Auberge-relais · salle commune' },
     patient: { qui: 'greta' },
     actes: [
       { id: 'soin', nom: 'Panser les Blessures', test: 'Guérison', texte: 'Lui rend le Bonus d’Intelligence du soigneur, plus ses degrés de réussite.', prise: true },

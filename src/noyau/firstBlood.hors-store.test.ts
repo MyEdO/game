@@ -66,7 +66,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     expect(e.outOfRencontre).toBe(true);
     expect(e.exitReason).toBe('firstBlood');
     const coupEtFaits = banc.getState().battle!.log.flatMap((ev): ('coup' | FaitApplique)[] => (ev.entree.sorte === 'coup' ? ['coup'] : ev.entree.sorte === 'fait' ? [ev.entree.fait] : []));
-    expect(coupEtFaits, 'le coup, puis le retrait du perdant').toEqual(['coup', { genre: 'retrait', cible: E.id, camp: 'hostile', raison: 'firstBlood', valeur: -1 }]);
+    expect(coupEtFaits, 'le coup, puis le retrait du perdant').toEqual(['coup', { genre: 'presence', cible: E.id, camp: 'hostile', raison: 'firstBlood', valeur: -1 }]);
     const over = checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState);
     expect(over).toBe(true);
