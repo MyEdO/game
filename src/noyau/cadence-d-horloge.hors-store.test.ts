@@ -282,11 +282,11 @@ describe('une échéance à Test', () => {
 });
 
 describe('les échéances franchies pendant un combat', () => {
-  /** Le héros `h`, de Trait `idDuTrait`, en combat 5 minutes après la pose de son repère. */
-  const enCombat = (idDuTrait: string) => {
+  /** Le héros `h`, de Trait `idDuTrait`, en combat après `avant` minutes d'horloge ; à 0, l'horloge n'a fait aucun pas. */
+  const enCombat = (idDuTrait: string, avant: number) => {
     const banc = ouvrir([heros('h', idDuTrait)]);
     banc.getState().lancerLaScene(testScene());
-    banc.getState().avancerLHorloge(5);
+    if (avant) banc.getState().avancerLHorloge(avant);
     banc.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
@@ -302,19 +302,21 @@ describe('les échéances franchies pendant un combat', () => {
     };
   };
 
-  it.each([['dix-minutes', 1], ['eprouvant', 4]])('%s : jouées sur la copie en jeu, la suivante à son heure après le retour', (idDuTrait, blessures) => {
-    const { banc, enJeu, auGroupe, rentrer } = enCombat(idDuTrait);
-    banc.getState().avancerLHorloge(20);
+  it.each([
+    ['dix-minutes', 1, 5, 20, 2], ['eprouvant', 4, 5, 20, 2], ['dix-minutes', 1, 0, 15, 1],
+  ])('%s (perte de %i), %i min avant le combat, %i pendant : %i jouées sur la copie en jeu, la suivante à son heure après le retour', (idDuTrait, blessures, avant, pendant, jouees) => {
+    const { banc, enJeu, auGroupe, rentrer } = enCombat(idDuTrait, avant);
+    banc.getState().avancerLHorloge(pendant);
     draineCascade(banc.getState);
-    expect([enJeu(), auGroupe()]).toEqual([2 * blessures, 0]);
+    expect([enJeu(), auGroupe()]).toEqual([jouees * blessures, 0]);
     rentrer();
-    expect(auGroupe()).toBe(2 * blessures);
+    expect(auGroupe()).toBe(jouees * blessures);
     banc.getState().avancerLHorloge(4);
     draineCascade(banc.getState);
-    expect(auGroupe(), 'avant son heure').toBe(2 * blessures);
+    expect(auGroupe(), 'avant son heure').toBe(jouees * blessures);
     banc.getState().avancerLHorloge(1);
     draineCascade(banc.getState);
-    expect(auGroupe(), 'à son heure').toBe(3 * blessures);
+    expect(auGroupe(), 'à son heure').toBe((jouees + 1) * blessures);
   });
 });
 
