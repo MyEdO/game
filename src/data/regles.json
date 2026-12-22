@@ -4951,6 +4951,30 @@
     }
   },
   {
+    "id": "difficulte-et-modificateurs-du-personnage",
+    "type": "regles",
+    "label": "Difficulty and Character Modifiers",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "difficulty-and-character-modifiers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "b1cc90528b615bf5"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 131,
+      "note": "CRB 024 l.56-77"
+    }
+  },
+  {
     "id": "statut",
     "type": "regles",
     "label": "Statut et Charme",

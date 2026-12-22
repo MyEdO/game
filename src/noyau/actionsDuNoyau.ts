@@ -1,4 +1,4 @@
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { CharKey, Difficulty, Main } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
@@ -177,7 +177,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  déclaration ouvre (`refusDeLaValidation`). */
   fenetreValider: (fenetre: FenetreAValider) => void;
   /** Épingle (`epingle`) ou désépingle un indice du carnet (suivi joueur) ; refusé, et dit, si l'indice est encore
-   *  caché (`carnet.refus.indiceInconnu`). */
+   *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
    *  (`emplacementsDAmbition`), à la place de celle qu'il porte ; refusé, et dit, en combat, d'une Ambition que
@@ -350,6 +350,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros `heros` mène la fouille `fouille` du site où se tient le groupe (Lustria 84 l.44-51) ; refusé et dit par
    *  `refusDeFouillerLeSite` (`noyau/sites.ts`). */
   fouillerLeSite: (heros: IdDeHeros, fouille: IdDeFouille) => void;
+  /** Le groupe entier combat la garde ou les poursuivants de l'Activité `fouille` (`ActivityDef.adversaires`) ; la victoire la
+   *  franchit comme son Test réussi. Refusé et dit par `refusDAffronterLaGarde` (`noyau/sites.ts`). Lustria 84 l.44-51,
+   *  85 l.27-51 ; MyEdO/game#7442 */
+  affronterLaGarde: (fouille: IdDeFouille) => void;
   /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient la compagnie `compagnie`, par défaut celle du
    *  groupe (forgeron du hub de ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`).
    *  MyEdO/game#5214 */
@@ -473,7 +477,7 @@ export interface GesteDuNoyau {
 }
 
 /** Un geste du noyau et ce qui le ferme maintenant (`null` : il se joue). */
-export interface GesteFermable { geste: GesteDuNoyau; refus: RefusDuCanal | null }
+export interface GesteFermable { geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
 /** Le clic du champ, en combat comme en exploration : la case, et ce qu'elle porte. En combat, un premier clic pose
  *  l'aperçu, le même clic le confirme (`battle.preview`). */

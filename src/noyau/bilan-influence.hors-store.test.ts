@@ -180,17 +180,26 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
     expect([aDessouler(lu()), porteurDIvresse(lu())?.duration.scale]).toEqual([false, 'clock']);
   });
 
-  it('avancerLeTemps 24h SANS jet (ration consommée) → témoin groupé en ÉTAPE d’affichage de la MÊME séquence', () => {
-    const a = hero({ id: 'A', label: 'Repue', items: [ration('r1')] });
+  it('avancerLeTemps 24h SANS jet (faim apaisée) → témoin groupé en ÉTAPE d’affichage de la MÊME séquence', () => {
+    const a = hero({ id: 'A', label: 'Affamée', items: [ration('r1')], hunger: { days: 2, tests: 1, failures: 1 } });
     banc.setState({ party: [a], gameTime: 0, lastUpkeepDay: 0, lastNightDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
 
     // #942 L8 : les deux issues du MÊME entretien ouvrent la MÊME séquence ('upkeep') — le témoin
-    // groupé des lignes SANS jet (rations…) y est l'étape d'AFFICHAGE, plus une file parallèle.
+    // groupé des lignes SANS jet y est l'étape d'AFFICHAGE, plus une file parallèle.
     const c = banc.getState().pendingCascade;
     expect(c?.purpose).toBe('upkeep');
     expect(c!.participants).toHaveLength(1);
     expect(c!.participants[0].reveal?.title).toBe('Entretien quotidien');
+  });
+
+  it('avancerLeTemps 24h, ration mangée seule → au journal, sans fenêtre (#7288)', () => {
+    const a = hero({ id: 'A', label: 'Repue', items: [ration('r1')] });
+    banc.setState({ party: [a], gameTime: 0, lastUpkeepDay: 0, lastNightDay: 1, pendingCascade: null });
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+
+    expect({ sac: banc.getState().party[0].items, fenetre: banc.getState().pendingCascade }).toEqual({ sac: [], fenetre: null });
+    expect(banc.getState().journal).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ genre: 'possession', cible: 'A', valeur: -1 }) }));
   });
 });
 

@@ -33,7 +33,7 @@ import {
 import type { TestDesigne } from '../engine/skills';
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
 import { t } from '../i18n';
-import type { EntreeDuCoup, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
 
 type EtatDIncantation = Jeu & Partial<CatalogueDeLaPartie>;
@@ -42,7 +42,7 @@ type EtatDIncantation = Jeu & Partial<CatalogueDeLaPartie>;
 const EFFETS_CRITIQUES: readonly CritChoice[] = ['critique', 'puissance', 'ineluctable'];
 
 /** Un pas de Surincantation sur un axe : les pas alloués et ce qui refuse d'en rendre ou d'en allouer un. */
-interface AxeDeSurincantation { axe: OvercastAxis; pas: number; refusDeRendre: RefusDuCanal | null; refusDAllouer: RefusDuCanal | null }
+interface AxeDeSurincantation { axe: OvercastAxis; pas: number; refusDeRendre: RaisonDuRefus | null; refusDAllouer: RaisonDuRefus | null }
 
 /** La Surincantation d'un jet qui lance le Sort : le budget en pas, ce qu'il en reste, le coût d'un pas en DR, les axes
  *  que le Sort ouvre, la capacité de cibles supplémentaires et celles déjà désignées (choisies sur la carte en combat,
@@ -55,7 +55,7 @@ interface SurincantationEnVue {
   axes: AxeDeSurincantation[];
   cibles: { capacite: number; designees: number; surLaCarte: boolean; candidats: string[] } | null;
   bonusDeDegats: number;
-  jetsSurLeTableau: { choisis: number; max: number; refusDeDecliner: RefusDuCanal | null; refusDeRefaire: RefusDuCanal | null } | null;
+  jetsSurLeTableau: { choisis: number; max: number; refusDeDecliner: RaisonDuRefus | null; refusDeRefaire: RaisonDuRefus | null } | null;
 }
 
 /** La ligne du jet du lanceur : le Test, sa valeur et ses modificateurs, la cible, et le d100 tombé (`null` avant). */
@@ -95,11 +95,11 @@ export interface FenetreDIncantation {
    *  avec la raison qui le refuse ; vide quand le jet n'ouvre aucun pas. LDB 47 l.15-17 */
   crans: ChoixNomme<number>[];
   /** La pose de la zone après le jet (`jetRegler('incantation', 'carte', 'zone')`) : la raison qui la refuse ; `null` sans zone à poser. */
-  pose: { refus: RefusDuCanal | null } | null;
+  pose: { refus: RaisonDuRefus | null } | null;
   /** Les fermetures du flux `incantation` (`FLOWS.incantation.fermetures`). */
   fermetures: FermeturesDuJet;
   /** Pourquoi l'annulation est refusée (`fermetures.cancel`), `null` si elle est offerte. */
-  annulation: RefusDuCanal | null;
+  annulation: RaisonDuRefus | null;
   /** L'issue du jet (`issueDeLIncantation`), `null` avant le jet ou quand l'opposition l'annule. */
   issue: IssueDuLancer | null;
 }
@@ -107,38 +107,38 @@ export interface FenetreDIncantation {
 /** Ce que refuse le réglage `reglage` de l'incantation maintenant, en mots du joueur ; `null` : ouvert. La fermeture
  *  est celle que `jetRegler` applique (`fermetureDuReglage` : sa phase, puis son offre) ; la fenêtre et les refus de
  *  valeur ci-dessous la lisent ici. */
-export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'incantation'>): RefusDuCanal | null {
+export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'incantation'>): RaisonDuRefus | null {
   const f = fermetureDuReglage(() => s, 'incantation', reglage);
   return f ? { motif: 'jetFerme', fermeture: f } : null;
 }
 
 /** Ce qui refuse l'effet d'Incantation Critique `choix` (`null` : offert) : le réglage fermé, ou la Blessure Critique
  *  d'un Sort qui n'inflige pas de Dégâts. LDB 46 l.30 ; LDB 47 l.453 */
-export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): RefusDuCanal | null {
+export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): RaisonDuRefus | null {
   const ferme = refusDuReglage(s, 'effetCritique');
   if (ferme) return ferme;
   const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, catalogueDu(s));
-  return choix === 'critique' && sort && !sortInfligeDesDegats(sort) ? t('incantation.refus.sansDegats') : null;
+  return choix === 'critique' && sort && !sortInfligeDesDegats(sort) ? { motif: 'sortSansDegats' } : null;
 }
 
 /** Ce qui refuse la forme d'arme invoquée `arme` (id de l'arme) : le réglage fermé, ou une forme que le lanceur
  *  n'a pas. LDB 47 */
-export function refusDeLaForme(s: EtatDIncantation, arme: IdDeFormeConjuree): RefusDuCanal | null {
+export function refusDeLaForme(s: EtatDIncantation, arme: IdDeFormeConjuree): RaisonDuRefus | null {
   const ferme = refusDuReglage(s, 'formeConjuree');
   if (ferme) return ferme;
   const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return lanceur && conjureFormOptions(lanceur, catalogueDu(s)).some((f) => f.weapon === arme) ? null : t('incantation.refus.formeNonOfferte');
+  return lanceur && conjureFormOptions(lanceur, catalogueDu(s)).some((f) => f.weapon === arme) ? null : { motif: 'formeNonOfferte' };
 }
 
 /** Refus du choix de cibles dans la phase ou hors des options déclarées par le sort. */
-export function refusDuChoixDeCibles(s: EtatDIncantation, id: IdDeChoixDeCibles): RefusDuCanal | null {
+export function refusDuChoixDeCibles(s: EtatDIncantation, id: IdDeChoixDeCibles): RaisonDuRefus | null {
   return refusDuReglage(s, 'choixDeCibles')
-    ?? (choixDeCiblesEnAttente(s).some((option) => option.id === id) ? null : t('incantation.refus.choixDeCibles'));
+    ?? (choixDeCiblesEnAttente(s).some((option) => option.id === id) ? null : { motif: 'choixDeCiblesNonOffert' });
 }
 
 /** Refus du cap de poussée dans la phase ou hors des caps offerts. VDM 06 l.427 */
-export function refusDuCapDePoussee(s: EtatDIncantation, id: IdDeCapDePoussee): RefusDuCanal | null {
-  return refusDuReglage(s, 'directionDePoussee') ?? (estCapDePoussee(id) ? null : t('incantation.refus.capDePoussee'));
+export function refusDuCapDePoussee(s: EtatDIncantation, id: IdDeCapDePoussee): RaisonDuRefus | null {
+  return refusDuReglage(s, 'directionDePoussee') ?? (estCapDePoussee(id) ? null : { motif: 'capDePousseeNonOffert' });
 }
 
 /** Ce que permet maintenant la Surincantation du jet en attente : `null` sans jet, sans lanceur ou sans Sort. */
@@ -156,26 +156,26 @@ function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
 /** Ce qui refuse `pas` pas alloués à la Surincantation sur `axe` (la valeur de son réglage, `REGLAGE_DE_L_AXE`) : jet
  *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé.
  *  LDB 47 l.15-17 */
-export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxis, pas: number): RefusDuCanal | null {
+export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxis, pas: number): RaisonDuRefus | null {
   const e = etatDeLaSurincantation(s, catalogueDu(s));
   if (!e) return { motif: 'jetFerme', fermeture: 'jetNonLance' };
   if (!influencesLocally(s, e.lanceur.id)) return { motif: 'jetFerme', fermeture: 'rangeeTemoin' };
-  if (!e.axes.includes(axe)) return t('incantation.refus.axeFerme');
-  if (!Number.isInteger(pas) || pas < 0) return t('incantation.refus.aucunPas');
-  if (pas > e.oc[axe] && e.restant - (pas - e.oc[axe]) < 0) return t('incantation.refus.budgetEpuise');
+  if (!e.axes.includes(axe)) return { motif: 'axeFerme' };
+  if (!Number.isInteger(pas) || pas < 0) return { motif: 'aucunPasARendre' };
+  if (pas > e.oc[axe] && e.restant - (pas - e.oc[axe]) < 0) return { motif: 'surincantationEpuisee' };
   return null;
 }
 
 /** Ce qui refuse la pose de la zone (`on`) ou le retour à la fenêtre (`!on`) : aucune zone à poser hors combat, jet non
  *  lancé, Sort qui ne part pas (`castAfterCrit`), lanceur d'un autre siège. LDB 47 l.15, l.28 ; LDB 46 l.31 */
-export function refusDeLaPose(s: EtatDIncantation, on: boolean): RefusDuCanal | null {
+export function refusDeLaPose(s: EtatDIncantation, on: boolean): RaisonDuRefus | null {
   const pc = s.pendingCast;
   if (!zoneNonPosee(pc) || !s.battle) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   if (!on) return pc.zone.placing ? null : { motif: 'jetFerme', fermeture: 'nonOffert' };
   const spell = entreeDe('spells', pc.spellId, catalogueDu(s));
   if (!spell || ancreDeLaZdE(spell) !== 'point') return { motif: 'jetFerme', fermeture: 'nonOffert' };
   if (!pc.result) return { motif: 'jetFerme', fermeture: 'jetNonLance' };
-  if (!castAfterCrit(pc.result, pc.critChoice)) return t('incantation.refus.sortNonLance');
+  if (!castAfterCrit(pc.result, pc.critChoice)) return { motif: 'sortNonLance' };
   return influencesLocally(s, pc.casterId) ? null : { motif: 'jetFerme', fermeture: 'rangeeTemoin' };
 }
 
@@ -214,8 +214,8 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
       ? null
       : {
           choisis, max: oc.duration,
-          refusDeDecliner: tableau ?? (choisis > 0 ? null : t('incantation.refus.aucunJetADecliner')),
-          refusDeRefaire: tableau ?? (choisis < oc.duration ? null : t('incantation.refus.tousLesJetsFaits')),
+          refusDeDecliner: tableau ?? (choisis > 0 ? null : { motif: 'aucunJetADecliner' }),
+          refusDeRefaire: tableau ?? (choisis < oc.duration ? null : { motif: 'tousLesJetsFaits' }),
         },
   };
 }

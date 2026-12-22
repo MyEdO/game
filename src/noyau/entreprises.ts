@@ -6,7 +6,7 @@
  * lectures pures, et les écritures pures que les Effets `batir` et `developper`, les ops de l'Entreprise et la clôture de
  * l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08 ; ADE3 09
  */
-import type { RefusDuCanal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -19,7 +19,7 @@ import { garanti } from '../lib/garanti';
 import { ecrireLaCarte, niveauQuiSuit } from './worldMap';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { Combatant, EntrepriseDeDepart } from '../engine/types';
-import { formatMoney, fromBrass } from '../engine/money';
+import { fromBrass } from '../engine/money';
 import { niveauSousLesMarques, sourcesAtteintes, type SourceAtteinte } from '../engine/croissances';
 import { actorStatus, statusMeets } from '../engine/social';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -108,21 +108,21 @@ export function niveauACredit(sorte: EntreeDuDataset<'lieuxServices'>, niveau: N
 /** Refus des apports `somme`, en sous de cuivre, au niveau à crédit `niveau`, sous le créancier `creancier` : au-delà du
  *  coût ; puis, les apports conclus (`conclus`), sous l'apport minimal, ou un créancier hors de ceux de la sorte quand ils
  *  ne couvrent pas le coût ; `null` : ils financent le niveau. PUR. ADE3 06 l.24 ; ADE3 07 l.7 */
-export function refusDesApports(niveau: NiveauACredit, somme: number, creancier: string | undefined, conclus = true): RefusDuCanal | null {
-  if (somme > niveau.cout) return t('entreprise.apportAuDela', { cout: formatMoney(fromBrass(niveau.cout)) });
+export function refusDesApports(niveau: NiveauACredit, somme: number, creancier: string | undefined, conclus = true): RaisonDuRefus | null {
+  if (somme > niveau.cout) return { motif: 'apportAuDela', cout: fromBrass(niveau.cout) };
   if (!conclus) return null;
-  if (somme < niveau.credit.minimum) return t('entreprise.apportMinimal', { minimum: formatMoney(fromBrass(niveau.credit.minimum)) });
-  return somme < niveau.cout && !niveau.creanciers.some((x) => x === creancier) ? t('interlude.choisir.creancier') : null;
+  if (somme < niveau.credit.minimum) return { motif: 'apportMinimal', minimum: fromBrass(niveau.credit.minimum) };
+  return somme < niveau.cout && !niveau.creanciers.some((x) => x === creancier) ? { motif: 'choixAFaire', choix: 'creancier' } : null;
 }
 
 /** Refus de l'Entreprise de départ `e` sous `cat` : un apport qui n'est pas un entier positif ou nul, une sorte dont le
  *  niveau 1 ne porte pas de crédit, ou son apport refusé (`refusDesApports`) ; `null` : elle se fonde. PUR.
  *  ADE3 06 l.20, l.24 */
-export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): RefusDuCanal | null {
-  if (!Number.isInteger(e.apport) || e.apport < 0) return t('entreprise.apportInvalide');
+export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue): RaisonDuRefus | null {
+  if (!Number.isInteger(e.apport) || e.apport < 0) return { motif: 'apportInvalide' };
   const sorte = entreeDe('lieuxServices', e.sorte, cat);
   const niveau = sorte && niveauACredit(sorte, niveauQuiSuit({}, sorte.niveaux));
-  return niveau ? refusDesApports(niveau, e.apport, e.creancier) : t('entreprise.sansCredit', { sorte: sorte?.label ?? e.sorte });
+  return niveau ? refusDesApports(niveau, e.apport, e.creancier) : { motif: 'etablissementSansCredit', sorte: { id: e.sorte } };
 }
 
 /** L'Entreprise de l'établissement `ref` ; `undefined` : il n'en porte aucune. PUR. */

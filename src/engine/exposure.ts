@@ -12,9 +12,8 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
-import { encDeLObjet } from './qualities/dispatch';
 import { chuteSansCritique, degatsDePrivation, EFFET_D_EXPOSITION, penaliteDEchec, PREMIER_ECHEC } from './passifsDePrivation';
-import { estUneArmureDuPorteur, itemLabel, retirerLesUnites, unitesDeLObjet } from './items';
+import { encombrementPorte, estUneArmureDuPorteur, itemLabel, prisesEntieres, retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -117,20 +116,20 @@ export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogu
   return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
 }
 
-/** L'objet porté le plus lourd de `c` (Encombrement le plus élevé, strictement positif), `undefined` si rien n'a
- *  d'Encombrement. LDB 18 l.332 */
+/** L'objet de `c` qui compte le plus dans son Encombrement (`encombrementPorte`, strictement positif), `undefined` si rien
+ *  n'y compte. LDB 18 l.332 ; LDB 61 l.29 */
 export function heaviestPossession(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return (c.items ?? []).reduce<{ it: ItemInstance; enc: number } | undefined>((best, it) => {
-    const enc = encDeLObjet(it, cat);
+    const enc = encombrementPorte(it, cat);
     return enc > 0 && (!best || enc > best.enc) ? { it, enc } : best;
   }, undefined)?.it;
 }
 
-/** Retire de l'inventaire de `c` sa Possession la plus lourde (`retirerLesUnites`), dite dans `a` sous `source` ; rien sans
+/** Retire de l'inventaire de `c` sa Possession la plus lourde et ce qu'elle contient (`prisesEntieres`), dites dans `a` sous `source` ; rien sans
  *  objet à jeter. Mute `c`. LDB 18 l.332 */
 export function dropHeaviestPossession(c: Combatant, a: Applique, source: SourceDuFait, cat: Catalogue): void {
   const it = heaviestPossession(c, cat);
-  if (it) retirerLesUnites(c, { [it.uid]: unitesDeLObjet(it) }, a, source, cat);
+  if (it) retirerLesUnites(c, prisesEntieres(c, [it]), a, source, cat);
 }
 
 /**

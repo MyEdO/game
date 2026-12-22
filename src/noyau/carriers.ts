@@ -35,7 +35,6 @@ import {
   cargoRaidLossPct,
   type CargoRaidOutcome,
 } from '../engine/cargo';
-import { t } from '../i18n';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -46,7 +45,7 @@ import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDeChargement } from '../engine/faits';
-import type { EntreeDuJournal, SourceDuFait, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { effectifNominal, nombreDInscrits } from './shipCrew';
 
@@ -271,7 +270,7 @@ export interface ChoixDeTransfert { fromId?: string; toId?: string; lotId?: stri
  *  SOURCE UNIQUE de `deplacerLaCargaison` et de la surface de transfert. PUR. */
 export type PlanDeTransfert = { sources: CargoCarrier[]; dests: CargoCarrier[]; maxEnc: number; enc: number } & (
   | { refus: null; from: CargoCarrier; to: CargoCarrier; lot: CargoLot }
-  | { refus: RefusDuCanal; from?: CargoCarrier; to?: CargoCarrier; lot?: CargoLot }
+  | { refus: RaisonDuRefus; from?: CargoCarrier; to?: CargoCarrier; lot?: CargoLot }
 );
 
 export function planDeTransfert(carriers: CargoCarrier[], choix: ChoixDeTransfert): PlanDeTransfert {
@@ -283,10 +282,10 @@ export function planDeTransfert(carriers: CargoCarrier[], choix: ChoixDeTransfer
   const maxEnc = lot && to ? Math.min(lot.enc, carrierFreeEnc(to)) : 0;
   const enc = choix.enc == null ? maxEnc : Math.max(0, Math.min(Math.floor(choix.enc), maxEnc));
   const commun = { sources, dests, maxEnc, enc };
-  if (!from || !lot) return { ...commun, from, to, lot, refus: t('cg.rienATransferer') };
-  if (!to) return { ...commun, from, lot, refus: t('cg.aucunPorteurColocalise') };
-  if (maxEnc <= 0) return { ...commun, from, to, lot, refus: t('cg.ciblePleine', { porteur: to.label }) };
-  if (enc <= 0) return { ...commun, from, to, lot, refus: t('cg.quantiteNulle') };
+  if (!from || !lot) return { ...commun, from, to, lot, refus: { motif: 'rienATransferer' } };
+  if (!to) return { ...commun, from, lot, refus: { motif: 'aucunPorteurColocalise' } };
+  if (maxEnc <= 0) return { ...commun, from, to, lot, refus: { motif: 'ciblePleine', porteur: dataLabel(to.label) } };
+  if (enc <= 0) return { ...commun, from, to, lot, refus: { motif: 'quantiteNulle' } };
   return { ...commun, from, to, lot, refus: null };
 }
 
@@ -296,7 +295,7 @@ export function planDuTransfertDemande(carriers: CargoCarrier[], lotId: string, 
   const fromId = carriers.find((c) => c.cargo.some((l) => l.uid === lotId))?.id;
   const plan = planDeTransfert(carriers, { fromId, toId, lotId, enc });
   const retenu = fromId !== undefined && plan.from?.id === fromId && plan.to?.id === toId && plan.lot?.uid === lotId;
-  return retenu ? plan : { ...plan, refus: t('cg.transfertNonRetenu') };
+  return retenu ? plan : { ...plan, refus: { motif: 'transfertNonRetenu' } };
 }
 
 /** Retrouve un porteur du groupe par son id STABLE. */

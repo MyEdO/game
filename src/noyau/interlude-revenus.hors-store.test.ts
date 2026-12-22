@@ -30,7 +30,7 @@ describe('refusDeRevenus — le geste Revenus d’un héros dont la Classe est b
   it('un roublard : le geste est refusé, la raison est dite, aucune Activité consommée, rien en attente', () => {
     const { banc, heroId } = apresLaRepression('voleur', 'Larron');
     const raison = refusDeRevenus(banc.getState(), heroId);
-    expect(raison).toBe('Larron ne peut pas entreprendre Revenus (événement : Répression du crime).');
+    expect(raison).toEqual({ motif: 'incomeBlocked', qui: 'Larron', evenement: { category: 'effectTableRows', id: 'repression-du-crime' } });
     const avant = JSON.stringify(banc.getState().interlude);
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, heroId, 'revenus');

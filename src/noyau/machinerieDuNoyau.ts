@@ -6,7 +6,7 @@
 import type { DocumentRemis } from './campagne';
 import type { Combatant, CharKey } from '../engine/types';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import type { EntreeDuJournal, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { SupportDetail } from '../engine/skills';
 import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -18,7 +18,7 @@ import type { CibleMesuree } from '../engine/tests';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
-import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeTireurRapide, IdDIntention } from './designations';
+import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeFouille, IdDeTireurRapide, IdDIntention } from './designations';
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { BattleClickOpts, OptionsDuClic } from './targetingModes';
@@ -44,7 +44,7 @@ export interface MachinerieDuNoyau {
   /** Le brouillon `depart` mené par les défauts de la création jusqu'à l'étape `jusqua` (`remplirJusquAuTirage`), chaque
    *  tirage par la porte des jets au porteur de la levée, qu'aucun siège ne tient (`Jeu.levee`) ; ou le refus d'une étape.
    *  #6118 */
-  leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: RefusDuCanal };
+  leverLeBrouillon: (depart: CreatorDraft, jusqua: StepId) => CreatorDraft | { refus: RaisonDuRefus };
   /** Le brouillon `depart` après le seul tirage `tirage`, joué par la porte des jets au porteur de la levée (`Jeu.levee`),
    *  pour un générateur qui fait lui-même ses choix. #6121 */
   leverLeTirage: (depart: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft;
@@ -92,6 +92,9 @@ export interface MachinerieDuNoyau {
   /** Lance le combat de la rencontre `encounterId` ; `opts.camps`, les compagnies qui en tiennent les camps (#5252,
    *  MyEdO/game#5753). */
   lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre }) => void;
+  /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
+   *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
+  franchirLaGarde: (fouille: IdDeFouille) => void;
   /** Amorce une bataille de masse et bascule sur sa vue. */
   amorcerLaBataille: (spec: MassBattleSpec) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */

@@ -14,8 +14,8 @@ import {
   type Combatant,
   type SujetDuJet,
   testSkillLabel,
+  humanizeRefus,
   voiesDuTestDeFlux,
-  refusDit,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
@@ -62,7 +62,7 @@ export function conduireLEpreuve(
         const voie = reference.genre === 'competence' ? voies.find((v) => v.skill?.id === reference.id) : undefined;
         if (voie) resolu = { jet, voie };
       }
-      if (r.refus) { refus = refusDit(r.refus); journal.push(refus); }
+      if (r.refus) { refus = humanizeRefus(r.refus); journal.push(refus); }
   });
   const { partie, pomper } = pilote;
   pomper();

@@ -31,7 +31,7 @@ import type { CandidatDuTest } from './pendings';
 import { candidatsDeLEtape } from './rollSeam';
 import { nomDuSiege, worldSeat } from './sieges';
 import { texteDe } from '../engine/journal.testkit';
-import type { EntreeDuJournal, RaisonDuRefus, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { patchDeLEquipement } from './monde/carrier';
@@ -219,12 +219,12 @@ export const candidatsDuTest = (s: Pick<Jeu, 'pendingCascade'>): readonly Candid
 export const lignesDeLAppel = ({ journal }: ResultatDeLAppel): string[] => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 
 /** Ce que dit l'appel `r` de la partie `p` : ses lignes au journal, et le refus du geste à l'écran (`refuserGeste`). */
-export const ditParLAppel = (p: Pick<Partie, 'etat'>, r: ResultatDeLAppel): { journal: string[]; refus: RefusDuCanal | null } =>
+export const ditParLAppel = (p: Pick<Partie, 'etat'>, r: ResultatDeLAppel): { journal: string[]; refus: RaisonDuRefus | null } =>
   ({ journal: lignesDeLAppel(r), refus: p.etat().refus?.raison ?? null });
 
 /** Ce que dit le geste `geste` joué sur le banc : les lignes qu'il ajoute au journal, et le refus qu'il dit à l'écran
  *  (`refuserGeste`), `null` s'il n'en dit aucun. */
-export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): { journal: string[]; refus: RefusDuCanal | null } {
+export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): { journal: string[]; refus: RaisonDuRefus | null } {
   const avant = banc.getState();
   geste();
   const apres = banc.getState();

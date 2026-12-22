@@ -106,7 +106,7 @@ describe('Réunir des ingrédients (VDM 12 l.364)', () => {
 
   it('sans potion choisie, la pratique est refusée', () => {
     const { banc, h } = cueillette(true);
-    expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, h.id)).toBe('Potion à choisir.');
+    expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, h.id)).toEqual({ motif: 'specialisationDOuvrageAChoisir', source: 'Potion' });
   });
 
   it('le Test porte la Difficulté des ingrédients ; sa réussite donne les ingrédients de la potion, et l’autre objet tel quel (VDM 12 l.149)', () => {
