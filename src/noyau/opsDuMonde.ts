@@ -65,7 +65,7 @@ import {
   poserAuLieu,
   refusDeLEtatDuLieu,
 } from './etatsDesLieux';
-import { choixDesDestructions, detruireDesStructures, detruireLesEtablissements, niveauDe, perdreUnNiveau, ravitaillementEnPlus } from './developpement';
+import { choixDesDestructions, bienDuHeros, dechoir, detruireDesStructures, detruireLesEtablissements, ravitaillementEnPlus } from './developpement';
 import {
   avecLEntreprise, coutDeReference, ecrireLesEntreprises, entrepriseAuModDeGain, entrepriseAvecReleve, entrepriseAvecSuite, entrepriseCedee,
   entrepriseDe, entrepriseDesendettee, entrepriseDuHeros, entrepriseInnovante, entrepriseMajoree, entrepriseMultipliee, entrepriseSansSuites,
@@ -277,9 +277,14 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
 /** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
  *  son créancier, saisie, réduction, vente à un autre créancier), son niveau perdu ou suspendu, son rachat, l'Événement de sa
  *  sorte, le Statut de ses Sources, une Source inventée, le modificateur de ses Tests de gain, les suites de ses
- *  Événements, une Faveur rabaissée ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
- *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 */
+ *  Événements, une Faveur rabaissée ; le niveau perdu (`dechoir`) d'une `sorte` nommée est celui de l'établissement qu'il en
+ *  tient (`bienDuHeros`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
+ *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 ; DSLF 059 l.25 */
 function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  if (o.op === 'niveauPerdu' && o.sorte) {
+    const bien = bienDuHeros(get(), heroId, o.sorte.id);
+    return bien ? dechoir(get, set, bien) : [];
+  }
   const ref = entrepriseDuHeros(get(), heroId);
   const e = ref && entrepriseDe(get(), ref);
   if (!ref || !e) return [];
@@ -308,9 +313,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
         ecrire(entrepriseSuspendue);
         return entree({ nature: 'niveauPerdu', suspendu: true });
       }
-      if (niveauDe(get(), ref) <= 0) return [];
-      perdreUnNiveau(get, set, ref);
-      return entree({ nature: 'niveauPerdu', suspendu: false });
+      return dechoir(get, set, ref);
     case 'detteReduite': {
       if (!dette) return [];
       const montant = Math.ceil((dette.montant * o.pct) / 100);
