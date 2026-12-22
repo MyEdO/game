@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
+import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
 import { refs } from './ref';
 import { qualityRefSchema } from './reference';
@@ -33,7 +34,7 @@ export const sauvegardeDObjetSchema = structureDuDomaine(nommerChamps(z.strictOb
 
 /** Ce qu'une Qualité, dont les capacités ont la forme `capacites`, ajoute ou retire à l'objet d'un de ces Groupes.
  *  ADE II 04 l.343, l.365 */
-export const clauseDuGroupeDe = <C,>(capacites: z.ZodType<C>) => structureDuDomaine(nommerChamps(z.strictObject({
+export const clauseDuGroupeDe = <C,>(capacites: z.ZodType<C>) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
   groupes: refs('weaponGroup', { min: 1 }),
   capabilities: capacites.optional(),
   confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
@@ -43,4 +44,4 @@ export const clauseDuGroupeDe = <C,>(capacites: z.ZodType<C>) => structureDuDoma
   capabilities: { label: 'Capacités mécaniques' },
   confere: { label: 'Qualités conférées' },
   retire: { label: 'Qualités retirées' },
-}), admission('ce qu’une Qualité donne selon le Groupe de l’objet : seule `qualities.json` le déclare'));
+}), 'clauseDuGroupeDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon le Groupe de l’objet : seule `qualities.json` le déclare'));
