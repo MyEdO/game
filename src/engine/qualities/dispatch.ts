@@ -21,6 +21,7 @@ import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/obj
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
+import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
 import { avecLArgument, flowFromEffects, spellEffectOps } from '../flowCore';
 
@@ -83,7 +84,8 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   if (!w) return [];
   const own = w.qualities ?? [];
   const propres = new Set(own.map((q) => refKey(q.id, q.arg)));
-  const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupeDeLArme(w, cat), cat)?.qualities ?? []);
+  const groupe = groupeDeLArme(w, cat);
+  const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupe, cat)?.qualities ?? []);
   const merged = [...own, ...familyQualities.filter((q) => !propres.has(refKey(q.id, q.arg))).map(qualityInstance)];
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
@@ -126,12 +128,23 @@ export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): b
   return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && resolveQualities(w, cat).some((r) => exclut.some((e) => e === r.id)));
 }
 
-/** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère. ADE II 04
- *  l.216, l.251, l.371 */
-export function capacitesMagiques(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
+/** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
+ *  ADE II 04 l.216, l.251, l.371 */
+export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
   const propres = w.qualities ?? [];
   const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return data ? qualitesConferees(data, w, cat).map((x) => refKey(x.id, x.arg)) : []; }));
   return propres.filter((q) => entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique && !conferees.has(refKey(q.id, q.arg)));
+}
+
+/** `w` ne peut-il plus recevoir la Qualité `q` : il la refuse (`qualiteRefusee`), il l'a déjà sans qu'elle se répète, ou elle
+ *  ferait dépasser le nombre de ses capacités magiques (fiche `creation-d-artefact`) ? ADE II 04 l.216, l.251, l.351, l.371 */
+export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Catalogue): boolean {
+  const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
+  if (qualiteRefusee(w, q.id, cat)) return true;
+  if (!capacites?.repetable && resolveQualities(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return true;
+  if (!capacites?.objetMagique) return false;
+  const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
+  return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax;
 }
 
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */

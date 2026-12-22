@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { findSpellById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
@@ -22,6 +23,7 @@ import { applyAttackResult, applyCast, perdreDesBlessures, subirUneBlessureCriti
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { refusDePorter } from './partyFlow';
+import { capacitesDeLOuvrage } from './verdictsDInterlude';
 import { fireTriggers } from './triggeredEffects';
 import { purgeClockEffects } from './upkeep';
 
@@ -68,6 +70,22 @@ describe('une armure faite pour une autre Taille (ADE II 04 l.306)', () => {
   it('la plate trop petite se refuse ; la maille, la plate à sa Taille et la plate trop grande se portent', () => {
     const refus = (id: string, size: 'moyenne' | 'petite', sizeFor: 'petite' | 'grande' = 'petite') => { const o = { ...itemFromTrappingById(id, idsDeTest)!, sizeFor }; return refusDePorter({ ...combattant('h', 'heros', [o], 0), size }, o.uid)?.motif ?? null; };
     expect([refus('plastron', 'moyenne'), refus('cotte-de-mailles', 'moyenne'), refus('plastron', 'petite'), refus('plastron', 'moyenne', 'grande')]).toEqual(['armureHorsDeSaTaille', null, null, null]);
+  });
+});
+
+describe('les capacités offertes à l’ouvrage d’un forgeron (ADE II 04 l.216, l.251, l.351, l.371)', () => {
+  const offertes = (ouvrage: string, ...atouts: string[]) => capacitesDeLOuvrage(ouvrage, catalogueDuProcessus(), atouts);
+  it('le gromril et l’ithilmar s’excluent, et le cuir ne reçoit ni l’un ni l’autre', () => {
+    expect(offertes('plastron')).toEqual(expect.arrayContaining(['armure-magique', 'armure-en-gromril', 'armure-en-ithilmar']));
+    expect(offertes('plastron', 'armure-en-gromril')).not.toContain('armure-en-ithilmar');
+    expect(offertes('veste-de-cuir')).toContain('armure-de-chance');
+    expect(offertes('veste-de-cuir')).not.toContain('armure-en-gromril');
+  });
+  it('ce qu’une capacité confère ne s’offre plus, et la cinquième ferme la liste', () => {
+    expect(offertes('plastron', 'armure-de-chance')).not.toContain('armure-magique');
+    const quatre = ['armure-de-chance', 'armure-du-farceur', 'armure-de-resilience', 'armure-sans-faille'];
+    expect(offertes('plastron', ...quatre)).toContain('armure-de-soulagement');
+    expect(offertes('plastron', ...quatre, 'armure-de-soulagement')).toEqual([]);
   });
 });
 

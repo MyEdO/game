@@ -73,8 +73,8 @@ import { bypassedAP } from './armourBypass';
 import {
   bouclierQuiCompte,
   hasQuality,
-  capacitesMagiques,
   qualiteRefusee,
+  qualiteSuperflue,
   resolveQualities,
 } from './qualities/dispatch';
 import { qualitesAuChoix } from './qualities/craftEconomy';
@@ -138,7 +138,7 @@ import {
   fateSaveOrDie,
   constaterDeces,
 } from './fortune';
-import { acquerirTalent, refKey } from './careerSlots';
+import { acquerirTalent } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
   damageLeatherArmour,
@@ -1511,7 +1511,7 @@ interface RangeeTiree { id?: string; ops: GameOp[]; rolled: number }
 
 /** La rangée `ops` pose-t-elle à `objet` une Qualité qu'il ne peut pas recevoir (`qualiteRefusee`) ? ADE II 04 l.351, l.371 */
 const rangeeRefusee = (ops: readonly GameOp[], objet: ItemInstance, cat: Catalogue): boolean =>
-  ops.some((o) => o.op === 'poserDesQualites' && !!o.qualites?.some((q) => qualiteRefusee(objet, q.id, cat)));
+  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => qualiteRefusee(objet, q.id, cat)));
 
 /** Développe une op `rollTable` en rangées tirées, sans rien appliquer : un jet par rangée rendue, tiré à la
  *  demande (l'appelant qui applique une rangée avant la suivante garde l'ordre des tirages de `rng`). Le dé se relance tant
@@ -1531,10 +1531,11 @@ export function* tirerLaTable(
   const times = nombreDeTirages(o, ctx);
   for (let i = 0; i < times; i++) {
     const refuse = (r: { ops: GameOp[] }): boolean => objet !== undefined && rangeeRefusee(r.ops, objet, catalogue);
-    const tirer = (champ: ReturnType<typeof champDuTirage>, mod: number): RangeeTiree => {
+    const relancable = rows.some((r) => !refuse(r));
+    const tirer = (champ: ReturnType<typeof champDuTirage>, mod: number) => {
       let rolled = lireDe?.(champ) ?? rollDice(de, rng);
       let rangee = findTableEntry(rows, rolled + mod);
-      if (refuse(rangee) && rows.some((r) => !refuse(r))) while (refuse(rangee)) rangee = findTableEntry(rows, (rolled = rollDice(de, rng)) + mod);
+      if (relancable) while (refuse(rangee)) rangee = findTableEntry(rows, (rolled = rollDice(de, rng)) + mod);
       const { id, ops } = rangee;
       return { ...(id !== undefined ? { id } : {}), ops, rolled };
     };
@@ -2010,15 +2011,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (sorte && ctx.sansMunitions) break;
         const munitions = sorte && { ...itemFromGive({ trappingId: sorte }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), qty: Math.max(1, Math.round(formuleDuCtx(o.enMunitions!.nombre, sujets, ctx))) };
         const objet = munitions ?? enJeu;
-        const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
         const nommees = o.qualites ?? [];
         const tirees = o.cible ? tablesDuTirage(o).map((table) => ({ ...nommees[0], arg: tirerUneCible(table, rng, cat) })) : nommees;
         const posees = tirees.filter((q) => {
-          const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
-          if (qualiteRefusee(objet, q.id, cat) || (!capacites?.repetable && resolveQualities(objet, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg)))) return false;
-          const pose = [...objet.qualities, qualityInstance(q)];
-          if (capacites?.objetMagique && capacitesMagiques({ ...objet, qualities: pose }, cat).length > capacitesMax) return false;
-          objet.qualities = pose;
+          const instance = qualityInstance(q);
+          if (qualiteSuperflue(objet, instance, cat)) return false;
+          objet.qualities = [...objet.qualities, instance];
           return true;
         });
         if (!posees.length) break;

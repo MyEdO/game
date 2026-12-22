@@ -379,18 +379,21 @@ const coutsDe = <T>(c: CibleACout<T>) => (
 };
 /** Un Atout ou un Défaut d'Artisanat, nommé. */
 const qualite = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat').label);
-/** Les qualités que vise l'ouvrage composé (`retenue`), parmi les Atouts, les Défauts, puis les capacités magiques de son
- *  genre (`capacitesDeLOuvrage`). LDB 23 l.95 ; ADE II 04 l.25-36 */
-const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', retenue: (c: CompositionDActivite, q: string) => boolean) =>
+/** Les qualités `lire` de l'ouvrage que compose le héros. LDB 23 l.95 */
+const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: (c: CompositionDActivite, cat: Catalogue) => readonly string[]) =>
   reglage('interlude', axe, (s, pid, cat) => {
     const lu = composee(s, pid, aEngager, cat);
-    const { atouts, defauts } = qualitesDArtisanat(cat);
-    return lu ? [...atouts, ...defauts, ...capacitesDeLOuvrage(lu.c.ouvrage, cat)].filter((q) => retenue(lu.c, q)).map((id) => qualite(id, cat)) : [];
+    return lu ? lire(lu.c, cat).map((id) => qualite(id, cat)) : [];
   });
+/** Les qualités que peut encore viser l'ouvrage composé `c` : les Atouts, les Défauts, puis les capacités magiques
+ *  (`capacitesDeLOuvrage`). LDB 23 l.95 ; ADE II 04 l.25-36 */
+const qualitesAAjouter = (c: CompositionDActivite, cat: Catalogue): string[] => {
+  const { atouts, defauts } = qualitesDArtisanat(cat);
+  return [...[...atouts, ...defauts].filter((q) => !c.atouts.includes(q) && !c.defauts.includes(q)), ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts)];
+};
 /** Les compagnies du lieu où le groupe joue `axe`, partir avec elle ou la quitter (`gestesAupresDesCompagnies`). MyEdO/game#7024 */
 const aupresDUneCompagnie = (axe: GesteAupresDUneCompagnie['axe']) => reglage('ecranDuLieu', axe, (s) =>
   gestesAupresDesCompagnies(s).flatMap((g) => (g.axe === axe ? [ouverte(g.compagnie, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, g.refus)] : [])));
-const visee = (c: CompositionDActivite, q: string): boolean => c.atouts.includes(q) || c.defauts.includes(q);
 /** Les choix du marché de cargaison `fenetre` ouvert : chaque offre, et sur l'achat en composition (`cargaison.ts`) chaque
  *  porteur du groupe fermé par la raison du marché, l'Enc borné par le devis, la conclusion fermée par sa raison ; chaque
  *  lot des porteurs du groupe, sa vente et son bradage fermés par la raison du marché. */
@@ -603,8 +606,8 @@ export const OUVERTS_DU_CHOIX = {
       ...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat), ...valeursDeLaCible('ouvrage', SPECIALISATION)(s, pid, cat),
     ],
       (s, pid, cat) => composee(s, pid, (...lu) => [aEngager, aPlanifier, aSpecialiser].some((lue) => lue(...lu)), cat)?.c.ouvrage ?? null),
-    ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (c, q) => !visee(c, q)),
-    retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', visee),
+    ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', qualitesAAjouter),
+    retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', (c) => [...c.atouts, ...c.defauts]),
     objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => { const { armes, artefacts } = ciblesDActivite(h, def, cat); return [...armes, ...artefacts]; }, valeur: (i) => i.uid, libelle: (i) => i.label }),
     sort: cibleDuCatalogue('sort', 'spellId', SORT),
     traitPsychologique: cibleDuCatalogue('traitPsychologique', 'traitPsy', {

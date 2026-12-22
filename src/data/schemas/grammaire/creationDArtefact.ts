@@ -28,11 +28,11 @@ export const coutDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObjec
 export const creationDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dr: z.number().int().positive(),
   talent: ref('talent'),
-  capacitesMax: z.number().int().positive(),
   produitFini: ref('activity'),
+  capacitesMax: z.number().int().positive(),
 }), {
   dr: { label: 'DR du Test étendu' },
   talent: { label: 'Talent exigé' },
-  capacitesMax: { label: 'Capacités magiques au plus' },
   produitFini: { label: 'Produit fini', hint: 'L’Activité dont les issues disent ce que devient l’ouvrage achevé' },
+  capacitesMax: { label: 'Capacités magiques au plus' },
 }), admission('les valeurs de la création d’un artefact : seule sa fiche de `regles.json` les déclare'));
