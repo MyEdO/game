@@ -1392,6 +1392,74 @@
     }
   },
   {
+    "id": "route-monture-poussee",
+    "type": "stakes",
+    "label": "Monture poussée au-delà de son endurance",
+    "cascade": "voyage",
+    "template": "Pour chaque heure durant laquelle l'animal est poussé au-delà de son Endurance normale de déplacement, il gagne un État *Exténué* et doit faire un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, l'animal prend un nouvel État *Exténué,* ce qui nécessite un jet sur le Tableau des incidents de monte ci-après.",
+    "form": "verbatim",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.146"
+    }
+  },
+  {
+    "id": "route-incident-de-monte",
+    "type": "stakes",
+    "label": "Incident de monte",
+    "cascade": "voyage",
+    "template": "Un tirage sur les Incidents de monte : la sellerie cède, l'animal perd un fer, devient Boiteux ou se brise une patte.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chevaucher",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.146, l.148-155 (tableau)"
+    }
+  },
+  {
+    "id": "route-chute-de-selle",
+    "type": "stakes",
+    "label": "Rester en selle",
+    "cascade": "voyage",
+    "template": "Le cavalier doit réussir un Test de **Chevaucher Complexe (-10)** ou tomber (d'une hauteur de 2 mètres).",
+    "form": "verbatim",
+    "rule": {
+      "id": "chevaucher",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.167, l.174"
+    }
+  },
+  {
+    "id": "route-monture-effondree",
+    "type": "stakes",
+    "label": "Monture effondrée",
+    "cascade": "voyage",
+    "template": "Un dernier Test de **Résistance Intermédiaire (+0)** est effectué, sans aucun modificateur ; un échec indique que la pauvre bête a été poussée jusqu'à la mort.",
+    "form": "verbatim",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 07 l.146"
+    }
+  },
+  {
     "id": "mer-naufrage-nage",
     "type": "stakes",
     "label": "Naufrage — rejoindre la côte",

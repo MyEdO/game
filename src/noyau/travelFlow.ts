@@ -18,6 +18,7 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import { fatigueDuJourEnSelle } from './journeeEnSelle';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
@@ -61,8 +62,7 @@ import {
   vehicleTravel, travelPlanCalc, type TravelPlanCalc,
 } from '../engine/travel';
 import {
-  type Allure, ALLURE_KMH_PER_M, mountProfileById, partyMounts, partyFullyMounted, resolveMountedDay,
-  type MountInjury,
+  type Allure, ALLURE_KMH_PER_M, mountProfileById, partyFullyMounted,
 } from '../engine/mountTravel';
 import { possessionLabel, type Possession } from '../engine/possession';
 import {
@@ -72,7 +72,7 @@ import {
 import { bonus } from '../engine/characteristics';
 import { mountIncidentEffects, vehicleProblemDie } from '../engine/travelTables';
 import { applyOps } from '../engine/ops';
-import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects';
+import { jouerFlowEntier, applyEffectsLoot } from './combatEffects';
 import { declareDisease } from '../engine/disease';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -97,7 +97,6 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { monoStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
-import { detruireLaPossession } from './possessionsFlow';
 import { effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
 import {
   ecrireLEtatDEtape,
@@ -834,16 +833,16 @@ function runTravelDays(get: Get, set: Set): void {
     }
     log(get, set, dayLines);
 
-    // Journée EN SELLE : `resolveMountedTravelDay` (EDOC 07 l.142-174).
-    // `prior.mount` = heures DÉJÀ chevauchées aujourd'hui : l'endurance se compte sur le jour, pas le trajet (#340).
-    if (plan.mode === 'monture') resolveMountedTravelDay(get, set, hoursToday, plan.allure ?? 'pas', recapDay, prior.mount);
+    // EDOC 07 l.142-174 ; #340
+    const enSelle = plan.mode === 'monture' ? fatigueDuJourEnSelle(get, set, hoursToday, plan.allure ?? 'pas', prior.mount) : undefined;
+    if (enSelle) { log(get, set, enSelle.applique); recapDay.lines.push(...recapDe(enSelle.applique)); }
 
     // Sous-système OPTIONNEL « Voyage par Étapes » (EDOC 8, parent `voyage-etapes`) : les Étapes que le jour ouvre
     // et clôt ; puis les PÉRIPÉTIES du jour (d'auteur puis table d10 RAW). TOUS les JETS du jour (Activités d'Étape,
     // Exposition de fin d'Étape, Survie/Perception des péripéties) sont des ÉTAPES d'une CASCADE influençable
     // (`purpose:'travelDay'`, Chance/Pacte/Résilience) — plus d'auto-résolution inline. Ordre RAW (l.10)
     // : Météo → activités → péripéties.
-    const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, kmDone, sante);
+    const daySteps = [...(enSelle?.insert ?? []), ...buildTravelDayCascade(get, set, route, marchHeroes, kmDone, sante)];
     // Récap du SEGMENT posé sur le plan : la cascade suspend le `while`, donc son `recap`/`recapDay`
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
@@ -1119,50 +1118,6 @@ export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpri
   return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris });
 }
 
-/**
- * Applique la journée EN SELLE (EDOC 07 l.142-146) : le moteur PUR `resolveMountedDay` rend la fatigue
- * des bêtes et les Incidents de monte ; ici on APPLIQUE — chute du cavalier (Dégâts de Chute, brique
- * `applyFall`, ouverte à la porte par `ouvrirChute`), état persistant sur la Possession (`mountInjury`, SOCLE POSSESSIONS #617/#618), bête
- * morte/condamnée marquée `destroyed`. La route se dégrade à pied en tête de la journée suivante (`runTravelDays`).
- */
-function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure: Allure, day: TravelRecapDay, priorHours = 0): void {
-  const outcomes = resolveMountedDay(partyMounts(get().party, get().possessions, get().catalogue), hoursToday, allure, battleRng(), priorHours, get().catalogue);
-  const lines: EntreeDuJournal[] = [];
-  const injuries = new Map<string, MountInjury>();
-  const chutes: { hero: Combatant; metres: number }[] = [];
-  for (const o of outcomes) {
-    lines.push(...o.lines.map((l) => ligneDeTexte(l)));
-    for (const mt of o.tests) {
-      day.entries!.push({ actorId: o.mount.hero.id, icon: 'voyage/en-selle', label: mt.label, d: mt, tone: mt.success ? 'reussite' : 'echec' });
-    }
-    for (const inc of o.incidents) {
-      if (inc.riderTest) {
-        day.entries!.push({
-          actorId: o.mount.hero.id, icon: 'voyage/en-selle', label: t('tf.incidentDeMonture', { incident: inc.entry.label }), d: inc.riderTest,
-          tone: inc.riderTest.success ? 'reussite' : 'echec',
-        });
-      }
-      // Chute de selle (2 mètres, EDOC 07 l.167/l.174) — Dégâts de Chute (LDB 15) via la brique partagée.
-      // Le 1d10 passe par la PORTE (#1508) : une étape à dé nu du cavalier, appendue à la journée en
-      // cours ; ce qu'il encaisse se dit à la résolution de son dé. Servies APRÈS la boucle, comme les
-      // blessures de monture : la journée finit de se composer avant qu'une fenêtre ne s'ouvre.
-      if (inc.riderFallM) chutes.push({ hero: o.mount.hero, metres: inc.riderFallM });
-      if (inc.injury) injuries.set(o.mount.possession.uid, inc.injury);
-    }
-    // Bête morte (poussée jusqu'à la mort, l.146) ou Patte brisée (« peu d'espoir qu'elle y survive »,
-    // l.163) : marquée `destroyed` — abandonnée sur la route.
-    const injury = injuries.get(o.mount.possession.uid) ?? o.mount.possession.mountInjury;
-    if (o.dead || injury === 'patte-brisee') lines.push(...detruireLaPossession(get, set, o.mount.possession.uid, { libelle: t('tf.abandonSurLaRoute') }));
-  }
-  if (injuries.size) {
-    set({
-      possessions: get().possessions.map((p) => (p.nature === 'bete' && !p.destroyed && injuries.has(p.uid) ? { ...p, mountInjury: injuries.get(p.uid) } : p)),
-    });
-  }
-  log(get, set, lines);
-  day.lines.push(...recapDe(lines));
-  for (const c of chutes) ouvrirChute(get, set, c.hero, c.metres);
-}
 
 /** Les bêtes de l'attelage telles que le résolveur pur les attend : `draft.count` pions du MÊME profil
  *  (`montures.json`), dont le Bonus d'Endurance dérive de l'Endurance du profil. EDOC 07 l.253 */
@@ -1351,7 +1306,7 @@ export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTraj
     const eff = p.nature === 'bete' ? mountIncidentEffects(p.mountInjury, get().catalogue) : undefined;
     const h = heroById.get(p.ownerId);
     if (!eff || eff.notHealedByCare || !h || p.location.kind !== 'avec-son-proprietaire') return p; // séquelle hors de portée des soins d'étape (Patte brisée), ou bête hors du groupe
-    lines.push(ligneDeTexte(t('tf.montureSoignee', { mount: possessionLabel(p, get().catalogue), owner: nomDe(h), soin: t(eff.preventsMount ? 'tf.montureGuerie' : 'tf.vehiculeRepare') })));
+    lines.push(entreeDeDonnee({ category: 'incidentsMonture', id: garanti(p.nature === 'bete' ? p.mountInjury : undefined, p.uid, 'séquelle soignée') }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)), levee: true }));
     touched = true;
     return { ...p, mountInjury: undefined };
   });

@@ -3609,6 +3609,10 @@ export const fr = {
   'step.conduiteForcee': "Conduite d'attelage (allure forcée)",
   'step.reprendreControle': 'Reprendre le contrôle',
   'step.problemeDeVehicule': 'Problème de véhicule',
+  'step.auDelaDeLEndurance': 'Au-delà de l’endurance',
+  'step.incidentDeMonte': 'Incident de monte',
+  'step.resterEnSelle': 'Rester en selle',
+  'step.effondrementDeLaMonture': 'Effondrement',
   'step.stagePostes': 'Postes de l’Étape',
   'step.stageAgg': 'Bilan de l’Étape',
   'step.stageAggSupplement': 'Bilan de l’Activité supplémentaire',
@@ -3898,7 +3902,7 @@ export const fr = {
   'tf.titreDuJour': 'Journée de route',
   'tf.titreDuJourForce': 'Journée de route — allure forcée',
   'tf.abandonSurLaRoute': 'Abandon sur la route',
-  'tf.incidentDeMonture': '{incident} — Chevaucher',
+  'tf.mortDEpuisement': 'Poussée jusqu’à la mort',
   'tf.sansRencontre': 'Aucune rencontre',
   'tf.rencontreSurvenue': 'Rencontre !',
   'tf.beteLabel': "Une bête de l'attelage ({skill})",
@@ -3906,9 +3910,6 @@ export const fr = {
   'tf.beteBlessee': '{n} Blessure{s}',
   'tf.problemeDeVehicule': 'Problème de véhicule ({vehicule}) : {label}.',
   'tf.beteTientBon': 'elle tient bon',
-  'tf.montureSoignee': "{mount} ({owner}) est {soin} à l'étape.",
-  'tf.montureGuerie': 'soignée',
-  'tf.vehiculeRepare': 'remise en état',
   'tf.jourDeDetour': 'Le détour coûte une journée entière au groupe.',
 
   // ── #1318 V8c₂ — NAVIGATION FLUVIALE (`noyau/riverVoyageFlow.ts`, `fleuve.*`, MSRC 7). Mêmes règles que
@@ -4237,8 +4238,7 @@ export const fr = {
   // s'affichent sur la ligne de jet de la cascade de nuit, pas seulement au journal.
   'prov.faim': 'Faim',
   'prov.soif': 'Soif',
-  // Gabarit NEUTRE : la Compétence lancée vient de `skills.json` (`refLabel`), jamais bakée ici —
-  // même règle que `mt.testOf`. `kind` = `prov.faim`/`prov.soif`, les deux seuls appelants.
+  // Gabarit NEUTRE : la Compétence lancée vient de `skills.json` (`refLabel`). `kind` = `prov.faim`/`prov.soif`, les deux seuls appelants.
   'prov.testLabel': '{kind} : Test de {skill}{malus}',
   'prov.fragTestMalus': ' (−{n})',
   'prov.fragTestMalusDR': ' (−{n} DR)',
@@ -4356,20 +4356,7 @@ export const fr = {
   'mt.allureTrot': 'Trot',
   'mt.allureGalop': 'Petit galop',
   'mt.incident': 'Incident de monte ({mount}) : {label}.',
-  'mt.testOf': '{skill} ({mount})',
-  'mt.testCollapseOf': '{skill} ({mount}, effondrement)',
-  'mt.riderFalls': '{name} vide les étriers et chute ({metres} mètres).',
-  'mt.riderHolds': '{name} se maintient en selle.',
-  'mt.injuryRidingPenalty': '{mount} : {penalty} aux Tests de Chevaucher tant que la séquelle dure.',
-  'mt.injuryRidingPenaltyUntil': '{mount} : {penalty} aux Tests de Chevaucher {fin}.',
-  'mt.injuryForcedAllure': '{mount} ne peut plus aller qu’au {allure}.',
-  'mt.injuryForcedAllureUntil': '{mount} ne peut plus aller qu’au {allure} {fin}.',
-  'mt.injuryPreventsMount': '{mount} ne peut plus être montée ni attelée.',
-  'mt.injuryOutcome': '{mount} : {issue}.',
-  'mt.injuryNotHealedByCare': '{mount} : les soins d’une halte n’y peuvent rien.',
-  'mt.collapseDead': "{mount} s'effondre, poussée jusqu'à la mort.",
-  'mt.collapse': "{mount} s'effondre d'épuisement (Sonné, À Terre).",
-  'mt.wearyDay': '{mount} termine la journée fourbue (+{n} Exténué).',
+  'mt.incidentLeve': 'Remise en état à l’étape ({mount}) : {label}.',
 
   // ── #1318 V8c₄ — ENTRETIEN QUOTIDIEN (`noyau/upkeep.ts`, `upkeep.*`).
   'plaie.infectee': '{name} contracte une Infection de plaie.',

@@ -1,12 +1,12 @@
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  rollMountIncident,
   mountIncidentEffects,
   mountIncidentDie,
   vehicleProblemDie,
 } from './travelTables';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { findTableEntry } from './tables';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { schema as incidentsMontureSchema } from '../data/schemas/defs/incidents-monture';
@@ -25,7 +25,7 @@ describe('tables de voyage EDOC (data-driven, JSON)', () => {
       },
     });
     expect(mountIncidentDie(cat)).toEqual({ n: 1, sides: 20 });
-    expect([1, 12, 13, 20].map((jet) => rollMountIncident(jet, cat).id)).toEqual(['faux-pas', 'faux-pas', 'boiterie', 'boiterie']);
+    expect([1, 12, 13, 20].map((jet) => findTableEntry(collectionDuCatalogue('incidentsMonture', cat), jet).id)).toEqual(['faux-pas', 'faux-pas', 'boiterie', 'boiterie']);
     expect(mountIncidentEffects('boiterie', cat)).toEqual({ preventsMount: true });
     expect(mountIncidentEffects(undefined, cat)).toBeUndefined();
   });

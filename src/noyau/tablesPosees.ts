@@ -60,6 +60,7 @@ import type * as gages from './gages';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
 import type * as travelFlow from './travelFlow';
+import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
 import type * as creationEnCours from './creation/creationEnCours';
@@ -124,6 +125,7 @@ export type GenreDEtape =
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
+  | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]

@@ -1,5 +1,5 @@
 /** EDOC 07 l.150-174/259-264 */
-import { deDeLaTableTiree, findTableEntry, type DeDeTable, type PorteurDeDe } from './tables';
+import { deDeLaTableTiree, type DeDeTable, type PorteurDeDe } from './tables';
 import { type RangeeDe } from '../data/schemas/rangees';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -33,10 +33,6 @@ const problemesDeVehiculeDe = (cat: Catalogue) => {
   return garanti(document, 'problemes-vehicule.json', 'document problemes-vehicule.json');
 };
 
-/** EDOC 07 l.150-174 */
-export function rollMountIncident(roll: number, cat: Catalogue = catalogueDuProcessus()): IncidentDeMonte {
-  return findTableEntry(incidentsDeMonteDe(cat).entries, roll);
-}
 /** SÉQUELLE déclarée par l'Incident de monte d'id `injuryId` (l'état persistant `mountInjury` d'une
  *  Possession EST l'id de son incident) — lookup par id STABLE, jamais un branchement. */
 export function mountIncidentEffects(injuryId: string | undefined, cat: Catalogue = catalogueDuProcessus()): MountIncidentEffects | undefined {

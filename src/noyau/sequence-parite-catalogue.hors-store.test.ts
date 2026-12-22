@@ -307,12 +307,6 @@ const V8C2: Site[] = [
     }))!,
   },
   {
-    // L'apostrophe de « à l'étape » est DROITE au site (U+0027) : le catalogue la reprend telle quelle.
-    site: 'travelFlow.ts — soin de monture à l’étape (cavalier + issue en 2ᵉ clé)',
-    avant: `${BETE}${` (${HEROS3})`} est ${'soignée'} à l'étape.`,
-    apres: t('tf.montureSoignee', { mount: BETE, owner: HEROS3, soin: t('tf.montureGuerie') }),
-  },
-  {
     site: 'riverVoyageFlow.ts — vent du jour (force lue à la DONNÉE + direction en 2ᵉ clé)',
     avant: `Vent du jour : ${'Modéré'} ; vent relatif : ${'vent contraire'}.`,
     apres: t('fleuve.ventDuJour', { force: riverForceLabel('modere', catalogueDuBanc()), dir: t('fleuve.ventContraire') }),
@@ -368,7 +362,6 @@ const V8C3: Site[] = [
  * étaient rendues en ID brut (« Critique navire (greement) », « carrière → chasseur-de-primes ») —
  * la parité avec un bug n'est pas un abri (précédent V8c₂/V8c₃). */
 
-const BETE4 = 'Jument de trait';
 
 const V8C4: Site[] = [
   {
@@ -403,11 +396,6 @@ const V8C4: Site[] = [
     site: 'suffocation.ts — souffle retenu (secondes + apostrophe droite)',
     avant: `${HEROS3} retient son souffle (${18} s d'air).`,
     apres: t('suff.holding', { name: HEROS3, s: 18 }),
-  },
-  {
-    site: 'mountTravel.ts — Test d’effondrement d’une monture (Compétence lue à `skills.json`)',
-    avant: `Résistance (${BETE4}, effondrement)`,
-    apres: t('mt.testCollapseOf', { skill: refLabel('skills', { id: 'resistance' }), mount: BETE4 }),
   },
   {
     site: 'spellRangeFormat.ts — cible en ZdE (l’ÉTENDUE est un fragment, rayon/diamètre)',
@@ -543,11 +531,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(4);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(9);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(11);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(10);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(6);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(11);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(14);
-    expect(TOUS.length).toBe(73);
+    expect(TOUS.length).toBe(71);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

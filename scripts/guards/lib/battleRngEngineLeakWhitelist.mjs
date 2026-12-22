@@ -20,8 +20,7 @@
 // `combat/turnHooks.ts` 1, `combatEffects.ts` 6, `riverVoyageFlow.ts` 3, `seaVoyageFlow.ts` 1.
 //
 // Entrées PROPRES à ce garde (au-delà de la whitelist sœur), portant leur dette #370 en propre :
-//  - `combatSlice.ts` (cf. ci-dessus) ;
-//  - `travelFlow.ts` : `resolveMountedDay` (#6408), sorti du stock direct (#6873).
+//  - `combatSlice.ts` (cf. ci-dessus).
 
 import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mjs';
 
@@ -29,7 +28,6 @@ import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mj
 export const BATTLE_RNG_ENGINE_LEAK_WHITELIST = new Set([
   ...ROLL_SEAM_FILE_WHITELIST,
   'src/noyau/combatSlice.ts',
-  'src/noyau/travelFlow.ts',
 ]);
 
 /** @param {string} rel @returns {boolean} */

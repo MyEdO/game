@@ -35,7 +35,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/summonFlow.ts': 2,
   'src/noyau/tavernFlow.ts': 3,
   'src/noyau/testsDeScene.ts': 2,
-  'src/noyau/travelFlow.ts': 3,
+  'src/noyau/travelFlow.ts': 1,
   'src/noyau/voyageCadence.ts': 1,
 };
 
