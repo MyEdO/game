@@ -1691,6 +1691,10 @@ export interface CascadeStepMeta {
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
    *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
   temperature?: Id<'temperature'>;
+  /** Le volet de l'échec d'Exposition que joue le dé de l'étape `expositionDe` (`appliquerLeDeDExposition`), et les
+   *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
+  volet?: import('../engine/exposure').ExposureKind;
+  minutesEcoulees?: number;
   /** CRB 021 l.203 */
   defuntId?: string;
   /** LDB 14 l.142-151 ; CRB 021 l.195 */

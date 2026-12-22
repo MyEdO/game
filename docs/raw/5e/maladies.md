@@ -29,6 +29,8 @@ Soigner un poison, c'est l'identifier puis administrer son antidote. L'identific
 
 **Portée.** L'antidote lève tout ce que ce poison a posé : les États, au premier rang desquels *Poisoned* (`CRB 040 l.7`), les Symptômes et les modificateurs. Le *Fatigued* dû au poison reste : il « requires a night's sleep » (`CRB 042 l.95`). Les États d'un autre poison ou d'une autre cause restent.
 
+**Plusieurs préparations.** Une plante peut être un poison sous une préparation et un remède sous une autre (la racine des tombes, `MSRC 04 l.223-225`). Arbitrage révisable : l'antidote ne lève que ce que ses préparations toxiques ont posé.
+
 **Poison qui n'a pas encore agi [lacune].** Ni `CRB 040` ni `ZI 13` n'en parlent. Arbitrage révisable : l'antidote n'annule pas un poison différé qui n'a pas agi.
 
 **Implémente :** [État calculé](../implemente.generated.md#5emaladiesidentification-et-antidote)

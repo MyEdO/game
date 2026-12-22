@@ -12965,38 +12965,49 @@
       "page": 13
     },
     "consumable": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "resistance"
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible",
+          "label": "Gesundheit"
         },
-        "difficulty": "accessible",
-        "label": "Gesundheit"
-      },
-      "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "ops": [
-            {
-              "op": "reduceDiseaseDays",
-              "days": 0,
-              "daysPerSL": {
-                "every": 1,
-                "amount": 1
-              },
-              "disease": {
-                "id": "blessure-purulente"
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "reduceDiseaseDays",
+                "days": 0,
+                "daysPerSL": {
+                  "every": 1,
+                  "amount": 1
+                },
+                "disease": {
+                  "id": "blessure-purulente"
+                }
               }
-            }
-          ]
+            ]
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
         }
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
       }
     },
+    "dose": "jour",
+    "preparation": "cataplasme",
     "milieux": [
       "foret-mixte"
     ],
@@ -13103,20 +13114,43 @@
                 }
               }
             ]
-          },
-          {
-            "op": "diseaseTestMod",
-            "diseases": [
-              "blessure-purulente"
-            ],
-            "amount": 20
           }
         ]
       }
     },
-    "consumableDuration": {
-      "days": 1
-    },
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "diseaseTestMod",
+                  "diseases": [
+                    "blessure-purulente"
+                  ],
+                  "amount": 20
+                }
+              ]
+            }
+          }
+        },
+        "consumableDuration": {
+          "days": 1
+        }
+      }
+    ],
     "milieux": [
       "clairiere",
       "cimetiere"
@@ -13188,13 +13222,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "diseaseTestMod",
-                "diseases": [
-                  "blessure-purulente"
-                ],
-                "amount": 20
               }
             ]
           }
@@ -13237,16 +13264,6 @@
         "type": "ops",
         "ops": [
           {
-            "op": "reduceDiseaseDays",
-            "dice": {
-              "n": 1,
-              "sides": 10
-            },
-            "disease": {
-              "id": "verole-du-tanneur"
-            }
-          },
-          {
             "op": "diseaseTestMod",
             "diseases": [
               "verole-du-tanneur"
@@ -13259,6 +13276,40 @@
     "consumableDuration": {
       "days": 1
     },
+    "dose": "jour",
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "reduceDiseaseDays",
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "disease": {
+                    "id": "verole-du-tanneur"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "milieux": [
       "colline"
     ],
@@ -13403,7 +13454,41 @@
           }
         ]
       }
-    }
+    },
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "heal",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "perdues": "froid"
+                }
+              ]
+            }
+          }
+        },
+        "dose": "jour"
+      }
+    ]
   },
   {
     "id": "schlafenkraut",
@@ -13547,86 +13632,236 @@
     "consumable": {
       "kind": "si",
       "condition": {
-        "kind": "not",
-        "of": {
-          "kind": "has",
-          "who": "target",
-          "what": "immunity",
-          "ref": {
-            "id": "poison"
-          }
-        }
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
       },
       "alors": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "ops": [
-            {
-              "op": "delayed",
-              "afterMinutes": {
-                "dice": {
-                  "n": 2,
-                  "sides": 10,
-                  "plus": 10
-                }
-              },
-              "forHours": 4,
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "inconscient"
-                  },
-                  "durationHours": 4
+        "kind": "si",
+        "condition": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10,
+                    "plus": 10
+                  }
                 },
-                {
-                  "op": "effetsDeclenches",
-                  "effects": [
-                    {
-                      "trigger": "onReveilDuDormeur",
-                      "on": "soi",
-                      "flow": {
-                        "kind": "test",
-                        "test": {
-                          "characteristic": "endurance",
-                          "skill": {
-                            "id": "resistance"
+                "forHours": 4,
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "durationHours": 4
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onReveilDuDormeur",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "characteristic": "endurance",
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "intermediaire",
+                            "menace": "poison",
+                            "label": "Schlafenkraut"
                           },
-                          "difficulty": "intermediaire",
-                          "menace": "poison",
-                          "label": "Schlafenkraut"
-                        },
-                        "reussite": {
-                          "kind": "sequence",
-                          "etapes": []
-                        },
-                        "echec": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "extenue"
-                                },
-                                "value": 3
-                              }
-                            ]
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  },
+                                  "value": 3
+                                }
+                              ]
+                            }
                           }
                         }
                       }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "force-mentale",
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "poison",
+                "label": "Schlafenkraut"
+              },
+              "reussite": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire",
+                  "menace": "poison",
+                  "label": "Schlafenkraut"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "delayed",
+                      "afterMinutes": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "forHours": 2,
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          },
+                          "durationHours": 2
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onReveilDuDormeur",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "test",
+                                "test": {
+                                  "characteristic": "endurance",
+                                  "skill": {
+                                    "id": "resistance"
+                                  },
+                                  "difficulty": "intermediaire",
+                                  "menace": "poison",
+                                  "label": "Schlafenkraut"
+                                },
+                                "reussite": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                },
+                                "echec": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "extenue"
+                                        },
+                                        "value": 3
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
-              ]
+              }
             }
-          ]
+          }
         }
       }
-    }
+    ],
+    "maison": "MSRC 04 l.262 : le livre ne dit ni quand se joue le Test de Calme de la potion, ni combien d’États Exténué coûte le Test de Résistance de qui résiste au sommeil ; lecture maison révisable : les deux se jouent à la prise, et l’échec coûte les trois États de l’infusion (l.258)."
   },
   {
     "id": "assortiment-d-herbes",
@@ -19030,8 +19265,83 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Puissant poison de contact extrait du dard d'une vouivre. Les personnes qui subissent une Blessure à cause d'une lame, flèche ou carreau recouvert de baiser de la vouivre doivent réussir un Test de Résistance, sous peine de recevoir immédiatement 5 Blessures supplémentaires qui ignorent l'Endurance et l'Armure. Une arme traitée doit être utilisée dans un délai de 2+1d10 Rounds avant que le poison ne s'évapore.",
-    "qualities": []
+    "desc": "Ce puissant poison, qui agit au contact, utilise du venin directement extrait du dard situé au bout de la queue d'une vouivre. Les personnes qui subissent une Blessure à cause d'une lame, d'une flèche ou d'un carreau recouvert de baiser de la vouivre doivent réussir un Test de **Résistance**, sous peine de recevoir immédiatement 5 Blessures supplémentaires qui ignorent l'Endurance et l'Armure. Le baiser de la vouivre se dissipe rapidement à l'air libre. Une arme traitée avec ce produit doit être utilisée dans un délai de 2+1d10 Rounds, avant que le poison ne s'évapore sans danger.",
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 5,
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "plus": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    "preparation": "onguent",
+    "maison": "ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "boursoufleur",
@@ -19053,8 +19363,118 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Poison dérivé du venin d'arachnarok. Un simple contact provoque des boursouflures et fait fondre la chair. Une arme traitée doit être utilisée dans l'heure ; les lames recouvertes sont tachetées de vert, souvent de façon permanente. Quand une arme recouverte de boursoufleur inflige au moins 1 Blessure, elle applique automatiquement 1d10 Blessures supplémentaires. Quiconque en ingère doit faire un Test de Résistance Difficile (-20) ou subir immédiatement une Blessure Critique au torse.",
-    "qualities": []
+    "desc": "Contrairement à la plupart des poisons d'origine animale, qui sont concentrés par l'alchimiste pour en augmenter la puissance, les poisons dérivés du venin d'arachnarok doivent être affaiblis pour pouvoir être conservés et utilisés sans tuer l'empoisonneur. Un simple contact provoque des boursouflures et fait fondre la chair, et une seule dose suffit généralement pour donner la mort.\n\nUne arme traitée avec ce produit doit être utilisée dans l'heure, avant que le poison ne s'évapore. Les lames recouvertes de ce venin sont tachetées de vert, souvent de manière permanente. La fourberie de ceux qui emploient de telles méthodes est ainsi exposée à la vue de tous.\n\nQuand une arme recouverte de boursoufleur inflige au moins 1 Blessure, elle applique automatiquement 1d10 Blessures supplémentaires. Toute personne ayant la malchance d'ingérer du boursoufleur doit faire un Test de **Résistance Difficile (-20)** ou subir immédiatement une Blessure Critique au niveau du torse.",
+    "qualities": [],
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Boursoufleur"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "blessureCritique",
+              "lieu": "corps"
+            }
+          ]
+        }
+      }
+    },
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "immunity",
+                              "ref": {
+                                "id": "poison"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "ignoreTB": true,
+                              "ignoreAP": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "long-sommeil",
@@ -19076,8 +19496,78 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Venin distillé de mangeuse d'hommes de la Drakwald, presque impossible à détecter (-40 à toute tentative). Si une dose complète est ingérée, la victime doit réussir un Test de Résistance Difficile (-20). En cas d'échec, elle ressent juste une fatigue précoce, puis s'endort ; une fois endormie, il est presque impossible de la sauver et elle ne se réveillera jamais.",
-    "qualities": []
+    "desc": "Le venin d'une mangeuse d'hommes de la Drakwald est déjà redoutable lorsqu'il est infligé par une morsure. Toutefois, quand il est distillé correctement par un spécialiste, il devient encore plus redoutable. Ce poison est presque impossible à détecter : toute tentative dans ce sens subit une pénalité de -40. Si une dose complète est ingérée, la victime doit réussir un Test de **Résistance Difficile (-20)**. En cas de succès, il ne se passe rien. Cependant, si le Test se solde par un échec, la victime ne remarque rien d'anormal, sauf une fatigue qui arrive un peu plus rapidement que d'habitude. À ce stade, on peut encore lui sauver la vie avec un antidote puissant ou un sort. En revanche, il est presque impossible de remédier à la situation une fois qu'elle s'est endormie.\n\nLa victime doit alors faire un Test de **Résistance Difficile (-20)**. En cas d'échec, elle ne se réveillera jamais. La plupart des témoins mettront ce décès sur le compte d'un arrêt cardiaque. Nul ne sait combien de grands nobles, de généraux et d'autres dignitaires sont morts du long sommeil au fil des années, mais ce nombre est certainement plus élevé qu'on ne le pense.",
+    "qualities": [],
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Long Sommeil"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "atExpiry",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile",
+                  "menace": "poison",
+                  "label": "Long Sommeil"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 8
+    },
+    "preparation": "potion",
+    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "sibilance",
@@ -19099,8 +19589,382 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Poison difficile à détecter. Pendant six heures après l'ingestion, la victime se fatigue très facilement : toute tâche impliquant la moindre stimulation physique inflige l'État Exténué, et les activités qui en causent normalement un en appliquent deux. À la fin de chaque heure, un Test de Résistance Intermédiaire (+0) réussi stoppe l'aggravation.",
-    "qualities": []
+    "desc": "La sibilance est elle aussi difficile à détecter, même si elle n'est pas populaire pour autant auprès des empoisonneurs. Pendant six heures après l'ingestion d'une dose de sibilance, la victime se fatigue très facilement. Même les activités les plus ordinaires, comme grimper à une échelle ou marcher sur une courte distance, deviennent épuisantes, quel que soit l'état physique de la personne touchée. Toute tâche impliquant la moindre stimulation physique inflige l'État *Exténué*. Les activités qui causent normalement l'État *Exténué* en appliquent deux à la place.\n\nÀ la fin de chaque heure, la victime peut tenter de faire un Test de **Résistance Intermédiaire (+0)** pour annuler cet effet. En cas de succès, elle ne subit plus d'État *Exténué* supplémentaire lié au poison. Cependant, les États *Exténué* qu'elle possède déjà persistent jusqu'à son prochain repos.",
+    "qualities": [],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "not",
+        "of": {
+          "kind": "has",
+          "who": "target",
+          "what": "immunity",
+          "ref": {
+            "id": "poison"
+          }
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 1,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 2,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 3,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 4,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 5,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 6,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "preparation": "potion",
+    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "potion-a-deux-tetes",
@@ -19189,7 +20053,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation.",
+    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
     "variants": [
       {
         "when": {
@@ -19246,7 +20110,7 @@
             "etapes": []
           }
         },
-        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue à la prise de l’antidote, que son échec gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue à la prise de l’antidote, que son échec gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
     ]
   },
@@ -25564,15 +26428,11 @@
           {
             "op": "heal",
             "amount": {
-              "sum": [
-                {
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
-                  }
-                },
-                1
-              ]
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "plus": 1
+              }
             }
           },
           {
