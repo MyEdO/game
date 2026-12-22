@@ -113,7 +113,9 @@ import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
 import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreationDeCompagnie } from './partyFlow';
-import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
+import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
+import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
+import { valeurDeLaBande } from './valeurDuCombattant';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
@@ -192,7 +194,8 @@ export interface ReponseAuGrief { profil: IdDeProfil; label: string }
  *  activité de poursuite (`reponses`, MyEdO/game#6501). Une rencontre en chemin se joue au combat de sa
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
- *  MyEdO/game#7010. `oubli` : le délai, en jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne
+ *  MyEdO/game#7010. `victoire` : les PX que vaut une rencontre gagnée aux membres vivants du camp vainqueur, par paliers de
+ *  `rapport` croissant, le premier à 0 (`palierDeVictoire`) ; absent, aucun. MyEdO/game#7430. `oubli` : le délai, en jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne
  *  tient rien sort de l'état (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
@@ -200,6 +203,7 @@ export interface ReglageDuTour {
   levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>>;
   reponses?: Partial<Record<Id<'activity'>, ReponseAuGrief>>;
   rencontres: 'jouees' | 'resumees';
+  victoire?: readonly { rapport: number; px: TermeDeBareme }[];
   oubli?: DureeEnJours;
 }
 
@@ -227,7 +231,9 @@ export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCamp
  *  `suite` non vide, qu'une compagnie, partie route par route, ne tient pas (MyEdO/game#5894), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas, ou d'un rythme ou d'un plafond non entier ou nul
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
- *  déclare pas (MyEdO/game#6501), un délai d'oubli non entier ou nul (MyEdO/game#7022) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
+ *  déclare pas (MyEdO/game#6501), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
+ *  premier rapport n'est pas 0, qui ne croissent pas ou dont le terme de barème est refusé (`refusDuTermeDeBareme`,
+ *  MyEdO/game#7430) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
 export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RefusDuCanal | null {
   const entier = (n: number) => Number.isInteger(n) && n > 0;
@@ -242,6 +248,12 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
   }
   const oubli = r.oubli === undefined ? undefined : dureeEnJours(r.oubli, catalogueDu(s));
   if (oubli !== undefined && !entier(oubli)) return t('tour.reglage.oubli', { oubli });
+  if (r.victoire) {
+    const rapports = r.victoire.map((p) => p.rapport);
+    if (rapports[0] !== 0 || !rapports.every((n, i) => i === 0 || n > rapports[i - 1])) return t('tour.reglage.victoire', { rapports: rapports.join(', ') });
+    const refus = r.victoire.map((p) => refusDuTermeDeBareme(p.px)).find((x) => x !== null);
+    if (refus) return refus;
+  }
   for (const [activite, { profil }] of reponsesDu(r)) {
     if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return t('tour.reglage.reponseActiviteInconnue', { activite });
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.reponseProfilInconnu', { activite, profil });
@@ -1828,18 +1840,36 @@ const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } a
 /** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
 const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<IssueDeLaBataille, Extract<RapportDeRencontre, { issue: unknown }>['issue']>;
 
+/** Ce que l'issue de la rencontre `rencontre` lit du monde `s` d'avant elle : ses morts (`mortsDesCompagnies`) et la valeur
+ *  de chaque camp (`valeurDeLaBande`). */
+const avantLaRencontre = (s: Jeu & Partial<CatalogueDeLaPartie>, { camps }: Extract<RencontreDuTour, { camps: unknown }>) => ({
+  morts: mortsDesCompagnies(s),
+  valeurs: camps.map((camp) => valeurDeLaBande(camp.flatMap((id) => effectifDeLaCompagnie(s, id)), catalogueDu(s))),
+});
+
+/** Le palier de victoire du réglage `r` que vaut à un camp de valeur `vainqueur` sa victoire sur un camp de valeur
+ *  `vaincu` : le plus haut dont le `rapport` ne passe pas `vaincu` / `vainqueur`. Valeur maison du tour. MyEdO/game#7430 */
+const palierDeVictoire = (r: ReglageDuTour, vainqueur: number, vaincu: number) =>
+  r.victoire?.filter((p) => p.rapport * vainqueur <= vaincu).pop();
+
 /** La suite de l'issue `issue` de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou résumée
- *  (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `morts`
- *  (`journaliserLesMorts`), la restitution des objets réclamés (`restituer`), avant toute dissolution, la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la
+ *  (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `avant`
+ *  (`journaliserLesMorts`), les PX du camp vainqueur (`palierDeVictoire` aux valeurs d'`avant`, `recompenserLaCompagnie` ;
+ *  aucun à une impasse), la restitution des objets réclamés (`restituer`), avant toute dissolution, la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la
  *  prise du lieu d'une rencontre de lieu et le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une
  *  route), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune n'attend plus, la reprise
  *  du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une rencontre de lieu
- *  (`cloreLeTour`). MyEdO/game#5221, MyEdO/game#7010 */
-function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], morts: ReadonlySet<string>, cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
+ *  (`cloreLeTour`). MyEdO/game#5221, MyEdO/game#7010, MyEdO/game#7430 */
+function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], avant: ReturnType<typeof avantLaRencontre>, cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
   const { numero } = get().tourDeCampagne!;
-  const vainqueurs = issue === 'impasse' ? null : rencontre.camps[issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
+  const gagnant = issue === 'impasse' ? null : issue === 'victoire' ? 0 : 1;
+  const vainqueurs = gagnant === null ? null : rencontre.camps[gagnant].map((c) => designeLaCompagnie(get(), c));
   journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(cause ? { cause: { entite: cause } } : {}) });
-  journaliserLesMorts(get, morts);
+  journaliserLesMorts(get, avant.morts);
+  if (gagnant !== null) {
+    const palier = palierDeVictoire(get().reglageDuTour!, avant.valeurs[gagnant], avant.valeurs[1 - gagnant]);
+    if (palier) for (const id of rencontre.camps[gagnant]) recompenserLaCompagnie(get, set, id, palier.px);
+  }
   restituer(get, set, rencontre, issue);
   if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, issue);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
@@ -1869,7 +1899,7 @@ function resumerLaRencontre(get: Get, set: Set): void {
   const cat = catalogueDu(s);
   const [allies, ennemis] = rencontre.camps.map((camp) => camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!));
   const puissances = puissancesDeDepart(allies, ennemis, cat);
-  if (puissances.decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(puissances.allie, puissances.ennemi)], mortsDesCompagnies(s), REGLE_DE_L_ESCARMOUCHE);
+  if (puissances.decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(puissances.allie, puissances.ennemi)], avantLaRencontre(s, rencontre), REGLE_DE_L_ESCARMOUCHE);
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
   const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${camp}`, kind: 'escarmoucheDeRencontre',
@@ -1914,7 +1944,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   const ids = compagniesDe(rencontre);
   const rendues = new Map(compagnies.map((c) => [c.id, c.reserve]));
   const membres = membresDe({ party: rapport.party, compagnies, compagnieDuGroupe: get().compagnieDuGroupe }, ids);
-  const morts = mortsDesCompagnies(get());
+  const avant = avantLaRencontre(get(), rencontre);
   set((s: Jeu) => ({
     compagnies: s.compagnies.map((c) => (rendues.has(c.id) ? { ...c, reserve: rendues.get(c.id)! } : c)),
     ...(ids.includes(s.compagnieDuGroupe) ? { party: rapport.party } : {}),
@@ -1922,7 +1952,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   }));
   get().marquerLesIdsPortes(rapport);
   if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
-  suivreLIssue(get, set, rencontre, issue, morts);
+  suivreLIssue(get, set, rencontre, issue, avant);
   return null;
 }
 
@@ -1967,7 +1997,7 @@ export const TABLES = {
         dr: garanti(etape.result, etape.id, 'Test de Puissance de l’escarmouche résolu').sl,
       }));
       const restantes = tests.map(({ base }, camp) => clampMight(base - mightReduction(tests[1 - camp].dr)));
-      const morts = mortsDesCompagnies(get());
+      const avant = avantLaRencontre(get(), rencontre);
       const a: Applique = [];
       const cat = catalogueDu(get());
       rencontre.camps.forEach((camp, i) => {
@@ -1978,7 +2008,7 @@ export const TABLES = {
       });
       set(touchActors(get()));
       if (a.length) get().ecrireAuJournal(a);
-      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(restantes[0], restantes[1])], morts, REGLE_DE_L_ESCARMOUCHE);
+      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(restantes[0], restantes[1])], avant, REGLE_DE_L_ESCARMOUCHE);
       return a.length ? { applique: a, dejaDites: true } : undefined;
     },
     /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du second camp, avec sa paire, l'étape
