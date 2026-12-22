@@ -21,7 +21,7 @@ import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, type Echelle } from '../geometry/grid';
 import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, isSkittishMount } from '../engine/traits/dispatch';
@@ -113,7 +113,7 @@ export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon |
  *  — mieux vaut un choix cohérent qu'aucun. `undefined` si aucune arme de mêlée n'atteint la cible. */
 export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons): Weapon | undefined {
   const tGeom = combatGeomOfList(combatants, target);
-  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom) <= reachTiles(w, sceneMetresPerTile(scene)));
+  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom) <= reachTiles(w, echelleDe(scene)));
   return inRange.find((w) => !structureImmune(w, target)) ?? inRange[0];
 }
 export function meleeWeaponInRange(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant): Weapon | undefined {
@@ -165,7 +165,7 @@ export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[
     }
   }
   const personal = personalWeaponsOf(attacker);
-  if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, sceneMetresPerTile(scene)));
+  if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, echelleDe(scene)));
   return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => !w.uid || !armeTientUnPion(combatants, w.uid))) ?? assertAttackWeapon(personal, false);
 }
 export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
@@ -291,13 +291,13 @@ export function mouvementDeMarche(battle: BattleState, c: Combatant): number {
   return effectiveMovement(mountOf(battle, c) ?? c);
 }
 
-/** Le budget de Déplacement du Tour en CASES à l'échelle `metresPerTile` : la Marche `2·M` mètres
+/** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : la Marche `2·M` mètres
  *  (`mouvementDeMarche`), ou le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
  *  2 m), #4127. */
-export function mountMovement(battle: BattleState, c: Combatant, metresPerTile: number): number {
+export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle): number {
   const vol = mouvementDeVol(mountOf(battle, c) ?? c) ?? 0;
-  return Math.max(casesDansLaPortee(2 * mouvementDeMarche(battle, c), metresPerTile), casesDansLaPortee(vol, metresPerTile));
+  return Math.max(casesDansLaPortee(2 * mouvementDeMarche(battle, c), echelle), casesDansLaPortee(vol, echelle));
 }
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
@@ -309,23 +309,23 @@ export function mouvementDeCourse(battle: BattleState, c: Combatant): number {
 /** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou la Marche
  *  plus la Course jouée (`distanceDeCourse` du DR `dr`) s'ils portent plus loin. LDB 15 l.41. SOURCE UNIQUE du budget
  *  joué (`battle.runBudget`) et de la zone nominale (`budgetDeCourse`, `dr` 0). */
-export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, metresPerTile: number): number {
-  return Math.max(mountMovement(battle, c, metresPerTile), distanceDeCourse(mouvementDeMarche(battle, c), mouvementDeCourse(battle, c), dr, metresPerTile));
+export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, echelle: Echelle): number {
+  return Math.max(mountMovement(battle, c, echelle), distanceDeCourse(mouvementDeMarche(battle, c), mouvementDeCourse(battle, c), dr, echelle));
 }
 
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
  *  (déplacement DÉCOMPOSABLE — règle maison, cf. `BattleState.movementUsed`). Le budget est la Marche
  *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41). Le
  *  reliquat ne se dépense que si `refusDuMouvement` l'admet (aucune Marche avant l'Action). */
-export function movementRemaining(battle: BattleState, c: Combatant, metresPerTile: number): number {
-  const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c, metresPerTile));
+export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle): number {
+  const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle));
   return Math.max(0, budget - (battle.movementUsed ?? 0));
 }
 
 /** Le Mouvement du Tour EN COURS, tel que la jauge le montre (#2898) : ce qui reste (`movementRemaining`) et le
  *  budget du Tour, le parcouru compris. Lu par la console et par l'hôte texte. */
-export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile: number): { restant: number; total: number } {
-  const restant = movementRemaining(battle, c, metresPerTile);
+export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Echelle): { restant: number; total: number } {
+  const restant = movementRemaining(battle, c, echelle);
   return { restant, total: restant + (battle.movementUsed ?? 0) };
 }
 
@@ -333,9 +333,9 @@ export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
  *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement ») ; `mouvementEpuise` sans Mouvement
  *  restant. Faire « Action puis Mouvement » reste permis. */
-export function refusDuMouvement(battle: BattleState, c: Combatant, metresPerTile: number): 'mouvementEpuise' | 'mouvementEntrelace' | null {
+export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle): 'mouvementEpuise' | 'mouvementEntrelace' | null {
   if (battle.acted && battle.movedPreAction) return 'mouvementEntrelace';
-  return movementRemaining(battle, c, metresPerTile) > 0 ? null : 'mouvementEpuise';
+  return movementRemaining(battle, c, echelle) > 0 ? null : 'mouvementEpuise';
 }
 
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus

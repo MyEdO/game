@@ -21,6 +21,8 @@ export const sceneDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject
   label: z.string().min(1),
   desc: z.string(),
   dimensions: tailleDeGrilleSchema,
+  /** `Scene.deplacement` de la scène bâtie. */
+  deplacement: z.literal('libre').optional(),
   terrain: identifiant,
   ambiance: ambianceSchema,
   northDeg: z.number(),
@@ -31,6 +33,7 @@ export const sceneDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject
   label: { label: 'libellé', texte: { regime: 'designation' } },
   desc: { label: 'texte', texte: { regime: 'atelier', usage: 'description de scène réservée à l’atelier' } },
   dimensions: { label: 'dimensions' },
+  deplacement: { label: 'déplacement' },
   terrain: { label: 'terrain', texte: { regime: 'technique' } },
   ambiance: { label: 'ambiance' },
   northDeg: { label: 'orientation du nord' },

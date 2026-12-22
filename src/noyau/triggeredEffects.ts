@@ -55,7 +55,7 @@ import { distanceDeCombat } from './monde/footprint';
 import { chebyshev, porteeEnCases } from '../engine/grid';
 import { tileSeenByFoe } from './monde/lineOfSight';
 import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
@@ -226,9 +226,9 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
     // GÉOMÉTRIE : tous les combattants à portée d'un centre (arc d'Azyr, Trait/Talent d'aire)
     const center = on.near === 'soi' ? actor : victim;
     if (!center?.pos) return [];
-    const mpt = sceneMetresPerTile(get().scene);
-    const radius = porteeEnCases(on.radiusMeters, mpt);
-    const inner = on.radiusInnerMeters === undefined ? undefined : porteeEnCases(on.radiusInnerMeters, mpt);
+    const echelle = echelleDe(get().scene);
+    const radius = porteeEnCases(on.radiusMeters, echelle);
+    const inner = on.radiusInnerMeters === undefined ? undefined : porteeEnCases(on.radiusInnerMeters, echelle);
     const dist = (c: Combatant) => distanceDeCombat(get().scene, center, c, cat);
     const inclus = on.centreCompris ? center.id : undefined; // #4202
     // ORCHESTRATEUR d'aire PARTAGÉ (combatantsWithinRadius), distance d'EMPREINTE (la Taille compte) : un effet
