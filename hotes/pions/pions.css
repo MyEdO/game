@@ -179,6 +179,8 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .fiche-de-la-carte .aucun { margin: 0; }
 .fiche-de-la-carte .gestes { justify-content: flex-start; }
 .fiche-de-la-carte .ligne-de-liste > svg { flex: none; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste { height: auto; min-height: 44px; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste > .n { white-space: normal; }
 .portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }
 
