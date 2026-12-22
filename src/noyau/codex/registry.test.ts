@@ -330,7 +330,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
       'aaCriticalsTete', 'aaCriticalsBras', 'aaCriticalsCorps', 'aaCriticalsJambe',
       'crbCriticalsTete', 'crbCriticalsBras', 'crbCriticalsCorps', 'crbCriticalsJambe',
       'incidentsMonture', 'problemesVehicule', 'montures', 'tavernGames', 'obsessions', 'structureCriticals',
-      'cargoes', 'riverPerils', 'crewMoraleFactors', 'crewMoraleBands', 'steamBreakdowns',
+      'cargoes', 'riverPerils', 'crewMorale', 'jauges', 'steamBreakdowns',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -350,29 +350,12 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
     expect(traumaSec.rows.every((r) => r.t === 'ref' && r.category === 'traumas')).toBe(true);
   });
 
-  it('Moral d’équipage — Effets : le dataset PORTE ses `label` (titres de bande MDG 14) et le Codex les projette TELS QUELS — jamais l’`id`', () => {
-    const items = categoryByKey('crewMoraleBands')!.items;
-    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
-    expect(items).toHaveLength(bandes.length);
-    for (const b of bandes) {
-      const it = items.find((i) => i.id === b.id)!;
-      expect(it, `bande ${b.id} exposée au Codex`).toBeTruthy();
-      expect(it.label).toBe(b.label);
-      expect(it.label).not.toBe(b.id);
-    }
-  });
-
-  it('les 4 titres de bande de Moral sont gelés nominativement (verbatim MDG 14) — non vides et distincts de l’id', () => {
-    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
-    expect(bandes.map((b) => b.label)).toEqual([
-      'Mené de main de maître !',
-      'Un excellent équipage',
-      'Un équipage satisfait',
-      'Des canailles que je ne parviens pas à mater',
-    ]);
-    for (const b of bandes) {
-      expect(b.label.trim()).not.toBe('');
-      expect(b.label).not.toBe(b.id);
+  it('une jauge à paliers les montre tous sur sa fiche, chacun sous son libellé et sa prose (MDG 14 l.187-202)', () => {
+    const jauges = collectionDuCatalogue('jauges', catalogueDuProcessus()).filter((j) => j.paliers);
+    expect(jauges.length).toBeGreaterThan(0);
+    for (const j of jauges) {
+      const fiche = JSON.stringify(categoryByKey('jauges')!.items.find((i) => i.id === j.id));
+      for (const p of j.paliers!) for (const texte of [p.label, p.desc]) expect(fiche, `${j.id} › ${p.id}`).toContain(JSON.stringify(texte).slice(1, -1));
     }
   });
 });

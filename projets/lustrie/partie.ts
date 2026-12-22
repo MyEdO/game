@@ -67,7 +67,7 @@ export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
       ...lancementDuProjet({ worldMap, scenes }, groupe, lieu.scene.id, null),
       bourse: { gold: 30, silver: 0, brass: 0 },
       vessel: {
-        vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        vehicleId: 'cogue',
         wounds: { current: 50, max: 50 }, waterLitres: 2900,
         // Valeur d'adaptation (#2853) : le minimum des voiles de la cogue moins les quatre colons, un inscrit aux rôles essentiels
         // de la Manœuvre, de la Perception et de l'Affalage (`crew-test-types.json`), des mousses pour le reste. MDG 12 l.94 ; MDG 14 l.293-302

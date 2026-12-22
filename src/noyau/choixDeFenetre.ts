@@ -13,7 +13,8 @@ import { compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
-import { findMoraleFactor, payChoices } from '../engine/crewMorale';
+import { jaugeDuMoral, payChoices } from '../engine/crewMorale';
+import { facteurDeLaJauge } from '../engine/jauges';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -486,7 +487,7 @@ export const OUVERTS_DU_CHOIX = {
   },
   conseil: {
     paie: reglage('conseil', 'paie', (s, _pid, cat) => (s.pendingCouncil?.phase === 'choix'
-      ? payChoices(cat).map(({ factorId }) => ouverte(factorId, garanti(findMoraleFactor(factorId, cat), factorId, 'choix de paie').label, refusDeChoixDePaie(s, factorId)))
+      ? payChoices(cat).map(({ factorId }) => ouverte(factorId, facteurDeLaJauge(jaugeDuMoral(cat), factorId).label, refusDeChoixDePaie(s, factorId)))
       : [])),
   },
   relacheATerre: { accorder: reglage('relacheATerre', 'accorder', ouiNon((s) => !!s.pendingShoreLeave)) },

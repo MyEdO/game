@@ -25,6 +25,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import type { RaisonDuRefus } from '../engine/journal';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -334,7 +335,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
   const mule: Possession = { uid: 'pos-1', ownerId: 'h1', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession;
   const navire = (location: Possession['location']): Possession => ({
     uid: 'pos-2', ownerId: 'h1', nature: 'navire', vehicleId: 'barge-fluviale', location, items: [],
-    naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+    jauges: moralDeTest({ score: 0 }),
   }) as unknown as Possession;
   const heros = () => ({ ...heroDuDuel(), id: 'h1' });
 

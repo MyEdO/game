@@ -460,13 +460,13 @@ export interface DetailDePresence {
  * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
  */
 export interface DetailDeJauge {
-  /** Le score du navire : une jauge du catalogue, id et libellé, ou `moral`, `salissures`, `sabotage`. */
+  /** Le score du navire : une jauge du catalogue, id et libellé, ou `salissures`, `sabotage`. */
   jauge: FaitDeJauge['jauge'];
   /** La jauge après le fait. */
   total: number;
   /** Le facteur qui a joué : son id et son libellé à la naissance du fait. */
   facteur?: Designe;
-  /** La bande de Moral atteinte, quand le fait en change. */
+  /** Le palier de la jauge atteint, quand le fait en change. */
   bande?: Designe;
 }
 

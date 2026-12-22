@@ -58,6 +58,7 @@ import { bulkCarriers } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
+import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
@@ -292,7 +293,7 @@ const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activiti
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
-const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'crewMoraleFactors' | 'creatures'): Designation['nom'] => (s) => {
+const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures'): Designation['nom'] => (s) => {
   const cat = catalogueDu(s);
   return (id) => entreeDe(cle, id, cat)?.label ?? null;
 };
@@ -405,7 +406,7 @@ export const DESIGNATIONS = {
     lire: (s) => ids(capsDePousseeEnAttente(s)),
     nom: (s) => parLabel(capsDePousseeEnAttente(s)),
   },
-  IdDeChoixDePaie: { mot: 'id de choix de paie', lire: choixDePaieOuverts, nom: nomDeLEntree('crewMoraleFactors') },
+  IdDeChoixDePaie: { mot: 'id de choix de paie', lire: choixDePaieOuverts, nom: (s) => parLabel(jaugeDuMoral(catalogueDu(s)).facteurs) },
   IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: creaturesADepecer, nom: nomDuVaincu },
   IdDuCoupleMonte: { mot: 'id du couple monté', lire: idsDuCoupleMonte, nom: nomDeCombattant },
   IdDActiviteEnMer: { mot: 'id d’Activité en mer', lire: (s) => ids(seaActivitiesCatalog(undefined, catalogueDu(s))), nom: (s) => parLabel(seaActivitiesCatalog(undefined, catalogueDu(s))) },

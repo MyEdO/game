@@ -48,6 +48,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { navireVise } from './navireOps';
 import { membreDuBord } from './shipCrew';
 import { composerLeJeu } from '../hote/catalogue';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -805,7 +806,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
    *  imposés. Rend le banc, le héros et le membre à son dernier état dans la série. */
   function serieSurLeMembre(registres: Partial<CampaignVessel>, des: number[], nombre: number, o = op, { catalogue }: { catalogue?: EntreesDuBanc['catalogue'] } = {}) {
     const { banc, H } = horsBataille(testScene(), catalogue);
-    banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
+    banc.setState({ vessel: { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
     imposerLesD100(100);
     applyEffects(banc.getState, banc.setState, [auHasard(o)]);
     const etape = banc.getState().pendingCascade!.participants[0];
@@ -843,7 +844,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
       const n: Record<string, number> = {};
       let indices = 1;
       for (let i = 0; i < indices; i++) {
-        banc.setState({ ...avant, vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
+        banc.setState({ ...avant, vessel: { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
         let tire = false;
         vi.spyOn(battleRng(), 'int').mockImplementation((min, max) => {
           if (tire) return min;
@@ -876,7 +877,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     ['3 inscrits : 3 postes, le dernier inscrit', { crew: [{ roleId: 'timonier', count: 3 }] }, [0, 4 * 3 - 1], 'timonier'],
   ])('bornes du tirage, %s (MDG 15 l.161 ; MDG 14 l.293-302)', (_, registres, bornes, cible) => {
     const { banc } = horsBataille(testScene());
-    banc.setState({ vessel: registres && { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
+    banc.setState({ vessel: registres && { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
     imposerLesD100(100);
     applyEffects(banc.getState, banc.setState, [auHasard(op)]);
     expect(vi.mocked(battleRng().int).mock.calls[0]).toEqual(bornes);
@@ -913,7 +914,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('C5-mort — le membre rendu à l’équipage en condition de mort, sans être mort : sa mort constatée une fois, l’effectif du bord une fois (LDB 18 l.34 ; MDG 14 l.293-302)', () => {
     const { banc } = horsBataille(testScene());
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'navigateur', count: 15 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'navigateur', count: 15 }] } });
     const cat = banc.getState().catalogue;
     const poste = { roleId: 'navigateur', registre: 'crew' } as const;
     const membre = membreDuBord(poste, 'membre-du-banc', cat);
@@ -956,7 +957,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   it('en bataille : refus nommé, aucun état posé', () => {
     const banc = ouvrirLeBanc();
     heroFaceAUnEnnemi(banc, testScene());
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } });
     const avant = etatTouche(banc.getState());
     expect(() => applyEffects(banc.getState, banc.setState, [auHasard(op)])).toThrow(t('eff.attaquesSubiesSerieEngagee'));
     expect(etatTouche(banc.getState())).toEqual(avant);

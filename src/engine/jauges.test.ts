@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/jauges';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { compterLeFacteur, etatDeLaJauge, type EtatDeJauge, type Jauge } from './jauges';
+import { desEnSuite } from './dice.testkit';
+import { minutesParSemaine } from './clock';
+import {
+  compterLeFacteur, echeancesDeLaJauge, etatDeLaJauge, jaugesNeuves, noterLeFacteur, palierAtteint, palierDeLaJauge, passifsDesJauges, recalculer,
+  reglerLesJauges, varier, type EtatDeJauge, type Jauge,
+} from './jauges';
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const facteur = (id: string, plus: number, n: number, sign: 1 | -1 = 1, groupe?: string) =>
@@ -19,7 +24,7 @@ function compter(ids: readonly string[], face: (id: string) => number, jauge = J
   const issues = ids.map((id) => {
     const compte = compterLeFacteur(etat, jauge, jauge.facteurs.find((f) => f.id === id)!, { int: () => face(id) });
     etat = compte.etat;
-    return 'sansObjet' in compte ? compte.sansObjet : compte.delta;
+    return 'sansObjet' in compte ? compte.sansObjet : 'delta' in compte ? compte.delta : 'note';
   });
   return { etat, issues };
 }
@@ -55,6 +60,73 @@ describe('le compte d’un facteur (MDG 15 l.85)', () => {
   });
 });
 
+/** La jauge du banc, recalculée chaque semaine sur trois paliers à bouts ouverts. MDG 14 l.143, l.187-202 */
+const palier = (id: string, min: number | null, max: number | null, bonus: number) =>
+  ({ id, label: id, desc: id, min, max, ...(bonus ? { passive: [{ op: 'skillDRBonus', testType: 'tous', bonus }] } : {}), source });
+const { uneFois: _uneFoisDuBanc, ...sansUneFois } = JAUGE;
+const CADENCEE = { ...sansUneFois, cadence: { semaines: 1 }, paliers: [palier('haut', 11, null, 1), palier('milieu', 0, 10, 0), palier('bas', null, -1, -1)] } as unknown as Jauge;
+const facteurDuBanc = (id: string) => CADENCEE.facteurs.find((f) => f.id === id)!;
+const SEMAINE = minutesParSemaine();
+
+describe('les paliers d’une jauge (MDG 14 l.187-202)', () => {
+  const cat = catalogueDeTest({ 'jauges.json': [CADENCEE as never] });
+
+  it('le palier se lit au score courant, bornes incluses, bouts ouverts', () => {
+    expect([1000, 11, 10, 0, -1, -1000].map((score) => palierDeLaJauge(CADENCEE, score)?.id)).toEqual(['haut', 'haut', 'milieu', 'milieu', 'bas', 'bas']);
+    expect(palierDeLaJauge(JAUGE, 3)).toBeUndefined();
+  });
+
+  it('un palier n’est atteint que s’il change', () => {
+    expect(palierAtteint(CADENCEE, 10, 11)?.id).toBe('haut');
+    expect(palierAtteint(CADENCEE, 3, 9)).toBeUndefined();
+  });
+
+  it('les passifs suivent le score ; une jauge non tenue vaut sa base et joue son palier', () => {
+    const bonus = (score?: number) => passifsDesJauges('navire', score === undefined ? {} : { [CADENCEE.id]: { score } }, cat).map((o) => (o as { bonus?: number }).bonus);
+    expect([bonus(), bonus(11), bonus(-1)]).toEqual([[], [1], [-1]]);
+    const haute = catalogueDeTest({ 'jauges.json': [{ ...CADENCEE, base: 50 } as never] });
+    expect(passifsDesJauges('navire', undefined, haute)).toHaveLength(1);
+  });
+
+  it('une borne extrême chiffrée arrête le score, un bout ouvert non', () => {
+    const fermee = { ...CADENCEE, paliers: [palier('haut', 5, 10, 0), palier('bas', 0, 4, 0)] } as unknown as Jauge;
+    expect([varier({ score: 3 }, fermee, 50), varier({ score: 3 }, fermee, -50)]).toEqual([{ etat: { score: 10 }, delta: 7 }, { etat: { score: 0 }, delta: -3 }]);
+    expect(varier({ score: 3 }, CADENCEE, -50)).toEqual({ etat: { score: -47 }, delta: -50 });
+  });
+});
+
+describe('le recalcul périodique d’une jauge (MDG 14 l.143)', () => {
+  it('un facteur compté se note sans rien tirer, une fois', () => {
+    const jamais = desEnSuite([]);
+    const { etat, ...compte } = compterLeFacteur({ score: 3 }, CADENCEE, facteurDuBanc('faute'), jamais);
+    expect([etat, compte]).toEqual([{ score: 3, notes: ['faute'] }, { note: true }]);
+    expect(compterLeFacteur(etat, CADENCEE, facteurDuBanc('faute'), jamais)).toEqual({ etat, sansObjet: 'dejaCompte' });
+  });
+
+  it('dans un groupe, le dernier noté compte seul', () => {
+    const notes = ['petit', 'faute', 'grand', 'moyen'].reduce<EtatDeJauge>((etat, id) => noterLeFacteur(etat, CADENCEE, facteurDuBanc(id)), { score: 3 }).notes;
+    expect(notes).toEqual(['faute', 'moyen']);
+  });
+
+  it('le recalcul tire les facteurs suscités puis les notés, chacun une fois, ignore un id inconnu et vide les notes', () => {
+    const { etat, jets } = recalculer({ score: 3, depuis: 0, notes: ['faute', 'faveur'] }, CADENCEE, ['faveur', 'inexistant'], SEMAINE, desEnSuite([4, 6]));
+    expect(jets.map((j) => [j.facteur.id, j.delta, j.score])).toEqual([['faveur', 4, 7], ['faute', -6, 1]]);
+    expect(etat).toEqual({ score: 1, depuis: SEMAINE });
+  });
+
+  it('une jauge neuve ouvre sa première période à sa naissance ; ses échéances sont celles de la période', () => {
+    const cat = catalogueDeTest({ ...livreDe(catalogueDuProcessus()), 'jauges.json': [CADENCEE as never, { ...JAUGE, id: 'sans-cadence' } as never] });
+    const naissance = 40 * SEMAINE + 5;
+    const neuves = jaugesNeuves('navire', naissance, cat);
+    expect(neuves).toEqual({ [CADENCEE.id]: { score: 3, depuis: naissance } });
+    const echeances = (now: number) => echeancesDeLaJauge(neuves[CADENCEE.id], CADENCEE, now, cat).length;
+    expect([naissance, 41 * SEMAINE, 43 * SEMAINE].map(echeances)).toEqual([0, 1, 3]);
+    const { portees, recalculs } = reglerLesJauges('navire', { [CADENCEE.id]: { score: 3, depuis: naissance, notes: ['faute'] } }, 43 * SEMAINE, desEnSuite([4]), cat);
+    expect(recalculs.map((r) => [r.avant, r.jets.map((j) => j.delta)])).toEqual([[3, [-4]], [-1, []], [-1, []]]);
+    expect(portees).toEqual({ [CADENCEE.id]: { score: -1, depuis: 43 * SEMAINE } });
+  });
+});
+
 describe('le schéma d’une jauge', () => {
   const juger = (jauge: object) => parserSousCatalogue(schema, [jauge], catalogueDuProcessus()).error?.issues.map((i) => [i.path.join('.'), i.message]) ?? [];
 
@@ -62,6 +134,17 @@ describe('le schéma d’une jauge', () => {
     expect(juger(JAUGE)).toEqual([]);
     const { uneFois: _uneFois, ...libre } = JAUGE;
     expect(juger(libre)[0]).toEqual(['0.facteurs.0.groupe', expect.stringContaining('une seule fois')]);
+  });
+
+  it('admet la jauge à recalcul et à paliers, et refuse qu’un facteur y compte une seule fois', () => {
+    expect(juger(CADENCEE)).toEqual([]);
+    expect(juger({ ...CADENCEE, uneFois: true }).map(([champ]) => champ)).toEqual(['0.uneFois']);
+  });
+
+  it('refuse des paliers troués, en les nommant, ou une base hors d’eux', () => {
+    const [haut, milieu, bas] = CADENCEE.paliers!;
+    expect(juger({ ...CADENCEE, paliers: [haut, { ...milieu, max: 8 }, bas] })).toEqual([['0.paliers', expect.stringContaining(haut.id)]]);
+    expect(juger({ ...CADENCEE, base: 99, paliers: [{ ...haut, max: 20 }, milieu, bas] })).toEqual([['0.paliers', expect.stringContaining('hors des paliers')]]);
   });
 
   it('un catalogue sans jauge portée rend la base', () => {

@@ -21,6 +21,7 @@ import { faitsDe, nomDeSource } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
 import { t } from '../i18n';
+import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -253,7 +254,7 @@ describe('Effet setVessel (navire de campagne, MDG 13-15)', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'cogue' } }]);
     const v = banc.getState().vessel;
     expect(v?.vehicleId).toBe('cogue');
-    expect(v?.morale.score).toBe(75); // moraleBase() (nouvel équipage)
+    expect(moralDe(v).score).toBe(75); // la base de la jauge (nouvel équipage)
     expect(v?.wounds).toBeUndefined(); // coque intacte (aucun hullMax authoré)
     expect(banc.getState().journal).toEqual([entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: v!.uid, nom: 'Cogue' } })]);
   });
@@ -261,7 +262,7 @@ describe('Effet setVessel (navire de campagne, MDG 13-15)', () => {
   it('Moral et coque INITIAUX authorés sont appliqués', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'cogue' }, morale: 60, hullMax: 50, hullCurrent: 20 }]);
     const v = banc.getState().vessel;
-    expect(v?.morale.score).toBe(60);
+    expect(moralDe(v).score).toBe(60);
     expect(v?.wounds).toEqual({ current: 20, max: 50 });
   });
 
@@ -304,7 +305,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
   beforeEach(() => banc.setState({ vessel: undefined }));
 
   it('le nom et le sabotage changés se disent au nom d’avant, chacun par son fait ; inchangés, ils se taisent (#6861)', () => {
-    banc.setState({ journal: [], vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'Le Cormoran', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
+    banc.setState({ journal: [], vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'Le Cormoran', jauges: moralDeTest(), saboteurDR: -2 } });
     const ajuster = () => applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', label: 'La Sirène', saboteurDR: 0 }]);
     ajuster();
     ajuster();
@@ -318,9 +319,8 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
       vessel: {
         uid: 'navire-1', vehicleId: 'cogue',
         label: 'Le Cormoran',
-        morale: { score: 60, lastMoraleWeek: 2, factors: ['x'] },
         wounds: { current: 10, max: 30 },
-        jauges: { 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } },
+        jauges: { ...moralDeTest({ score: 60, semaine: 2, notes: ['maladie-fait-rage'] }), 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } },
         saboteurDR: -2,
         crew: [{ roleId: 'timonier', count: 1 }],
       },
@@ -329,35 +329,34 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     const v = banc.getState().vessel!;
     expect(v.saboteurDR).toBe(0);
     expect(v.label).toBe('Le Cormoran');
-    expect(v.morale).toEqual({ score: 60, lastMoraleWeek: 2, factors: ['x'] });
     expect(v.wounds).toEqual({ current: 10, max: 30 });
-    expect(v.jauges).toEqual({ 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } });
+    expect(v.jauges).toEqual({ ...moralDeTest({ score: 60, semaine: 2, notes: ['maladie-fait-rage'] }), 'humeur-de-manann': { score: 5, appliques: { 'petit-sacrifice': 5 } } });
     expect(v.crew).toEqual([{ roleId: 'timonier', count: 1 }]);
   });
 
   it('saboteurDR hors [-5,0] → clampé (MDG 14 l.45-47)', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', saboteurDR: -9 }]);
     expect(banc.getState().vessel?.saboteurDR).toBe(-5);
   });
 
   it('patch hullCurrent seul (coque déjà endommagée) → max préservé', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 10, max: 30 } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), wounds: { current: 10, max: 30 } } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', hullCurrent: 25 }]);
     expect(banc.getState().vessel?.wounds).toEqual({ current: 25, max: 30 });
   });
 
   it('#241 — patch waterLitres seul → posé, clampé à ≥0, reste des champs INTACT', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, saboteurDR: -2 } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), saboteurDR: -2 } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', waterLitres: -5 }]);
     expect(banc.getState().vessel?.waterLitres).toBe(0);
     expect(banc.getState().vessel?.saboteurDR).toBe(-2);
   });
 
-  it('patch morale seul → score changé, semaine/facteurs préservés', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 3, factors: ['a'] } } });
+  it('patch morale seul → score changé, dernier recalcul et facteurs notés préservés', () => {
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ semaine: 3, notes: ['maladie-fait-rage'] }) } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', morale: 20 }]);
-    expect(banc.getState().vessel?.morale).toEqual({ score: 20, lastMoraleWeek: 3, factors: ['a'] });
+    expect(moralDe(banc.getState().vessel)).toEqual(moralDe({ jauges: moralDeTest({ score: 20, semaine: 3, notes: ['maladie-fait-rage'] }) }));
   });
 });
 
@@ -369,7 +368,7 @@ describe('Op `jauge` sur la cible `navire` (MDG 15 l.83-125)', () => {
   /** Ce que la dernière op a dit au journal. */
   const raison = () => { const e = banc.getState().journal.slice(-1)[0]; return e?.sorte === 'sansObjet' ? e.raison : undefined; };
   beforeEach(() => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [] });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() }, journal: [] });
     banc.getState().ensemencerLeTirage(7);
   });
 

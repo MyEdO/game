@@ -36,6 +36,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 import { buildSeaPlan } from '../../noyau/seaVoyageFlow';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../../engine/moralDeTest.testkit';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 
@@ -116,7 +117,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     });
     if (enMer) {
       banc.setState({ gameTime: 8 * 60, vessel: {
-        uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(),
         meteosImposees: [{ label: 'Brouillard', jusqua: MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
       } });
       const plan = buildSeaPlan(banc.getState, 'route', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' })!;

@@ -31,6 +31,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const RICHE = 100_000;
 
@@ -347,7 +348,7 @@ describe('le navire paie son équipage par la même primitive', () => {
     const banc = ouvrirLeBanc({ cadence: 'rapide', etat: { gameTime: 0, lastUpkeepDay: 0 } });
     banc.getState().recruterLeHeros(engage('b1'));
     enrichir(banc, 'b1');
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
     const payes: Money[] = [];
     const ns = bourseFlow as unknown as Record<string, unknown>;
     const vrai = bourseFlow.payerLesGages;
