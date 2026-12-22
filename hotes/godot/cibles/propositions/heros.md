@@ -39,12 +39,12 @@ vignette d'objet, champ manuscrit, jeton de PX en grand, ligne d'exigence, stati
 prix en fer, figure dont la sanguine descend d'étape en étape.
 
 ## Grille du choix
-La colonne du choix (`choix`) porte sept places fixes (`choix/*`, `PLACES` de `hotes/kit/ecran.ts`), le même rect
+La colonne du choix (`choix`) porte huit places fixes (`choix/*`, `PLACES` de `hotes/kit/ecran.ts`), le même rect
 dans les douze états : quatre rangées, chacune sa rubrique (ou sa tête de liste de 28 px) et sa liste, les rangées 3 et
-4 sous un filet (`rangee-1` 104 px, `rangee-2` 48, `rangee-3` 149, `rangee-4` 112) ; `rangees-2-3`, la haute des
+4 sous un filet (`rangee-1` 104 px, `rangee-2` 48, `rangee-3` 149, `rangee-4` 112) ; `bascules` (32), au pied de la rangée 3 ; `rangees-2-3`, la haute des
 rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une place n'en couvre d'autres que si aucune
 étape ne les porte ensemble ; une liste plus longue que sa place défile (`defile`), sans pousser ses voisines.
-- Caractéristiques : la méthode, le tirage, les deux répartitions (rangées 1 à 4). Talents : race, au choix, les
+- Caractéristiques : la méthode, le tirage, les deux répartitions (rangées 1 à 4), l'importance d'un PNJ entre elles (`bascules`, #7426). Talents : race, au choix, les
   tirages, la carrière (rangées 1 à 4, un groupe par rangée : les quatre tiennent, ni regroupement ni onglet).
   Signe : le tirage, les signes qui défilent (`rangees-2-3`), la variante. Possessions : la bourse, l'option au choix,
   une dotation par rangée 3 et 4, chacune défile. Identité : sexe, nom tiré et ligne écrite (rangée 1), le physique

@@ -16,7 +16,7 @@ const MOTS = { surPlace: 'Sur place', recit: 'Le lieu', partir: 'Partir', compag
 type Zones = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.corps' | 'fenetre.gestes' | 'groupe.heros' | 'carnet.titre'> & Partial<ZonesDeLaSuite & Pick<ZonesDeLEcran, 'exploration.gestes' | 'groupe.gestes'>>;
 
 /** Les attributs du bouton `b`, fermé par sa raison. */
-const attributs = (b: Bouton) => gesteDuBouton(b) + (b.refus === null ? '' : ` disabled title="${esc(b.refus)}"`);
+const attributs = (b: Bouton) => gesteDuBouton(b) + (b.refus === null ? '' : ` disabled data-bulle="${esc(b.refus)}"`);
 
 /** Un service du lieu : son icône et son nom, l'accueil de son hôte, chacune de ses offres (`offresDe`) au bouton qui
  *  ouvre son annonce (`data-tableau`, `data-annonce`), puis ses autres gestes. */

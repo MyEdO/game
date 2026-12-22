@@ -23,7 +23,6 @@ import {
   entreeDeCompte,
   entreeDeJalon,
   entreeDeRefus,
-  ligneDeTexte,
   type EffetDeBataille,
   type EntreeDuJournal,
   type FermetureDuJet,
@@ -63,9 +62,9 @@ import {
 } from '../engine/activities';
 import { depenserDesActivites } from './opsDIntermede';
 import {
-  gapDifficulty, resolveClash, rallyHealAmount, battleOutcome, isDestroyed,
+  estUneSceneDeCombat, gapDifficulty, resolveClash, rallyHealAmount, battleOutcome, isDestroyed,
   battleHazard, deDAleaDeBataille, clampMight, initHoldState, resolveHoldRound, holdEnemyBonus, jetDePuissance,
-  type HazardRow, type IssueDeLaBataille, type HoldState, type BattleHold, type MassBattleSpec,
+  scenesSansRencontre, type HazardRow, type IssueDeLaBataille, type HoldState, type BattleHold, type MassBattleSpec,
 } from '../engine/massBattle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -236,11 +235,6 @@ export function battleActivityById(id: string, cat: Catalogue = catalogueDuProce
   return d?.contexts.includes('bataille') ? d : undefined;
 }
 
-/** Une Scène est-elle un COMBAT tactique (combat/menace) ? (engage tout le groupe, `lancerLeCombat`). */
-function isCombatScene(def: ActivityDef): boolean {
-  return def.sceneKind === 'combat' || def.sceneKind === 'threat';
-}
-
 // ── Utilitaires purs de composition ──────────────────────────────────────────────────────────────
 
 function uniq(ids: string[]): string[] {
@@ -302,7 +296,7 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): voi
   const enemyMight = clampMight(spec.puissanceEnnemie);
   const cat = get().catalogue;
   // ADE II 08 l.116-118, l.122-124
-  const defaultPool = ROUND_SCENES(cat).filter((d) => d.sceneKind !== 'rally').map((d) => d.id);
+  const defaultPool = ROUND_SCENES(cat).filter((d) => d.sceneKind !== 'rally').map((d) => d.id).filter((id) => !scenesSansRencontre([id], spec.sceneEncounters, cat).length);
   const pool = (spec.scenes && spec.scenes.length ? spec.scenes : defaultPool).filter((id) => !!battleSceneById(id, cat));
   const mb: MassBattleState = {
     allie: makeArmy(nomDArmee(spec, 'allie'), allyMight, cat),
@@ -474,7 +468,7 @@ export function assignedHeroesFor(mb: MassBattleState, party: Combatant[], actio
 export function postesDeBataille(mb: MassBattleState, cat: Catalogue = catalogueDuProcessus()): ActivityDef[] {
   if (mb.phase === 'prep') return battlePrepEntries(mb, cat).filter((e) => e.def.assisted && !e.done).map((e) => e.def);
   if (mb.phase !== 'round' || mb.awaitingNext) return [];
-  return mb.situation.map((id) => battleSceneById(id, cat)).filter((d): d is ActivityDef => !!d && !isCombatScene(d) && !mb.resolvedScenes.includes(d.id));
+  return mb.situation.map((id) => battleSceneById(id, cat)).filter((d): d is ActivityDef => !!d && !estUneSceneDeCombat(d) && !mb.resolvedScenes.includes(d.id));
 }
 
 /** Les PJ qui se postent : en préparation, les vivants ; au Round, ceux qui n'ont pas agi ce Round (`herosLibres`). */
@@ -573,7 +567,7 @@ export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sce
   if (!mb || mb.phase !== 'round' || !scene || !mb.situation.includes(sceneId)) return { motif: 'sceneHorsSituation' };
   if (mb.awaitingNext) return { motif: 'roundJoue' };
   if (mb.resolvedScenes.includes(sceneId)) return { motif: 'sceneResolue' };
-  if (isCombatScene(scene)) return null;
+  if (estUneSceneDeCombat(scene)) return null;
   if (scene.sceneKind === 'hold' && mb.sceneState[sceneId]?.broken) return { motif: 'positionDejaRompue', scene: dataLabel(scene.label) };
   const libres = herosLibres(mb, s.party);
   return libres.length ? battleActionRefus(mb, libres, scene, cat) : { motif: 'allActed' };
@@ -597,7 +591,7 @@ function openMassBattleScene(get: Get, set: Set, sceneId: string): void {
   const mb = get().massBattle!;
   const cat = get().catalogue;
   const scene = battleSceneById(sceneId, cat)!;
-  if (isCombatScene(scene)) { startBattleCombat(get, set, scene); return; }
+  if (estUneSceneDeCombat(scene)) { startBattleCombat(get, set, scene); return; }
   const mod = massBattleThreatPenalty(mb, cat);
   const surLaCible = activityModLines(mod, mod ? t('mbf.modThreat') : undefined);
   const tenue = scene.sceneKind === 'hold';
@@ -812,12 +806,8 @@ function startBattleCombat(get: Get, set: Set, scene: ActivityDef): void {
   if (!mb) return;
   // Lue par l'id de l'Activité courante, une chaîne : la table des rencontres s'élargit à ses clés.
   const rencontres: Partial<Record<string, { id: string }>> = mb.sceneEncounters ?? {};
-  const encId = rencontres[scene.id]?.id;
-  const enc = encId && get().scene?.encounters.find((e) => e.id === encId);
-  if (!enc) {
-    get().ecrireAuJournal(ligneDeTexte(t('mbf.noEncounter', { scene: scene.label, enc: encId ?? '?' })));
-    return;
-  }
+  const encId = garanti(rencontres[scene.id]?.id, scene.id, 'rencontre de la Scène de combat');
+  garanti(get().scene?.encounters.find((e) => e.id === encId), encId, 'rencontre de la scène');
   set({ massBattle: { ...mb, combatScene: { sceneId: scene.id, hits: 0, hitters: [] } }, screen: 'campaign' });
   get().ecrireAuJournal(entreeDeJalon({ flux: 'sceneDeBataille', moment: 'ouverture', scene: { category: 'activities', id: scene.id } }));
   get().lancerLeCombat(encId);

@@ -96,6 +96,8 @@
     "label": "Vin",
     "icon": "objet/tonneau",
     "voie": "mer",
+    "etanche": true,
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "price": {
       "dice": {
         "n": 3,
@@ -150,6 +152,8 @@
     "label": "Huile",
     "icon": "objet/pot",
     "voie": "mer",
+    "etanche": true,
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "price": {
       "printemps": 3,
       "ete": 2,
@@ -324,6 +328,8 @@
     "label": "Vin/Eau-de-vie",
     "icon": "objet/tonneau",
     "voie": "terre",
+    "etanche": true,
+    "maison": "Les livres ne nomment aucune cargaison étanche (MDG 13 l.672 ; MSRC 7 l.105) : un liquide voyage en tonneau fermé, que l’eau ne gâte pas.",
     "wine": true,
     "price": {
       "printemps": 3,

@@ -3,6 +3,8 @@
  * `possession` signé, au nombre d'unités, sur ce propriétaire, par un seul producteur ; l'écriture en rencontre ne fait
  * fuir aucun champ de rencontre vers la copie du groupe. LDB 58 l.9 ; LDB 22 l.107
  */
+import { entreeDeFait } from '../engine/faits';
+import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -91,6 +93,17 @@ describe('les sorties d’une op du monde (P1)', () => {
     expect(entrees.map((e) => e.sorte)).toEqual(['fait']);
     expect(possessions(entrees)).toEqual([{ cible: 'p', valeur: -1, objet: { custom: 'Joyau de la fixture' } }]);
     expect(entrees[0]).toMatchObject({ source: { libelle: 'Mise à sac' } });
+  });
+
+  it('la planque pillée au-dessus du seuil part en un seul fait de dépôt négatif, son butin en sous ; sans planque, rien (LDB 22 l.107)', () => {
+    enScene([heros('p', 'Pia', [joyau(1000)]), heros('q', 'Quentin', [])]);
+    get().ouvrirLInterlude(1);
+    set({ bank: [{ uid: 'a', heroId: 'p', kind: 'planque', brass: 99000, rate: 10 }, { uid: 'b', heroId: 'p', kind: 'planque', brass: 1000, rate: 10 }] });
+    const pia = get().party[0];
+    expect(ajoutees(() => applyEffects(get, set, [planque]))).toEqual([
+      entreeDeFait(pia, { genre: 'depot', cible: 'p', camp: 'groupe', depot: 'planque', montant: 100000, valeur: -1 }, { libelle: fixtureText('Mise à sac') }),
+    ]);
+    expect(get().bank).toEqual([]);
   });
 
   it('en rencontre, la planque pillée et le paiement en objets disent un fait par payeur, et le groupe ne reçoit aucun champ de rencontre', () => {
@@ -195,7 +208,7 @@ describe('les entrées dites par un fait (P2)', () => {
 
   it('la commande livrée à l’ouverture de l’intermède dit +1 de l’objet commandé, sous « Passer commande » (LDB 23 l.182)', () => {
     enScene([heros('a', 'Anna')]);
-    set({ pendingOrders: [{ heroId: 'a', trappingId: OBJET }] } as never);
+    set({ pendingOrders: [{ heroId: 'a', articleId: OBJET }] } as never);
     const entrees = ajoutees(() => get().ouvrirLInterlude(1));
     expect(possessions(entrees)).toEqual([{ cible: 'a', valeur: 1, objet: { trapping: OBJET, nom: nomDe(OBJET) } }]);
     expect(entrees.find((e) => e.sorte === 'fait')).toMatchObject({ source: { libelle: 'Passer commande' } });

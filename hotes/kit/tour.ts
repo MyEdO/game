@@ -302,7 +302,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
       classe: `${adverse ? 'adverse' : ''}${aLaPlaceDe('situation').length ? ' etendu' : ''}`, tete: `${onglets}<div id="tour-outils">${outils}</div>${clouer()}`, attrs: `id="barre" data-piece="socle" ${place(CADRES.socle)}`,
     }),
     `<div id="actif-portrait" data-mobile data-ancre="ancre">${visage?.type === 'portrait' ? d.portrait(visage.combattant, 'maitre') : ''}</div>`,
-    `<div id="actif-nom" data-mobile data-ancre="ancre" style="--lettres:${actif.nom.length}">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" title="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
+    `<div id="actif-nom" data-mobile data-ancre="ancre" style="--lettres:${actif.nom.length}">${nom({ texte: esc(actif.nom), cle: "nom de l'actif" })}<div class="a rubrique" data-bulle="${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(', ')}">${(actif.arme ?? []).map((p) => esc(p.valeur ?? '')).join(separateur())}</div></div>`,
   ].join('') : '';
   const liste = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);
   const candidat = liste?.valeurs.find((b) => b.id === survol);

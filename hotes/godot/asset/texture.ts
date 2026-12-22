@@ -1,6 +1,7 @@
 /**
  * LE REJEU DES TEXTURES ÉPINGLÉES (#4527) : chaque texture du catalogue (`projet/textures/`, `epingles.ts`) se
- * refabrique depuis sa source CC0 par le traitement que sa provenance consigne. La provenance est la seule recette :
+ * refabrique depuis sa source CC0 par le traitement que sa provenance consigne, sauf celle dont la `source` dit les
+ * octets fournis (`FOURNIE`), que le rejeu refuse. La provenance est la seule recette :
  * `source` nomme la page, l'archive et le fichier pris, la texture du catalogue dont elle dérive (« ; dérivée de
  * <fichier> »), ou dit qu'aucune image ne la précède (`FABRIQUEE`) ; `traitement` porte les arguments d'ImageMagick,
  * entre l'image lue et l'image écrite, ou, pour une texture fabriquée, tout ce qui précède l'image écrite : son
@@ -13,35 +14,40 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameS
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sha256 } from './empreinte.ts';
-import { DOSSIER_DES_TEXTURES, type ProvenanceFabriquee } from './epingles.ts';
+import { DOSSIER_DES_TEXTURES } from './dossierDeProduction.ts';
+import type { ProvenanceFabriquee } from './epingles.ts';
 import type { Telecharger } from './release.ts';
 
 /** Le cache des sources téléchargées, hors de l'arbre. */
 export const CACHE_DES_SOURCES = join(homedir(), '.cache', 'wfrp-sources-de-textures');
 
 /** D'où vient l'image que le traitement lit : une texture du catalogue, un fichier téléchargé, seul ou pris dans
- *  une archive, ou aucune pour une texture que le traitement fabrique. */
+ *  une archive, ou aucune pour une texture que le traitement fabrique ; `fournie` : ses octets ne se refabriquent pas. */
 export type Origine =
+  | { readonly fournie: true }
   | { readonly fabriquee: true }
   | { readonly deriveeDe: string }
   | { readonly url: string; readonly fichier: string; readonly archive?: string };
 
 /** La `source` d'une texture que son traitement fabrique sans image lue. */
 export const FABRIQUEE = 'fabriquée par ImageMagick, sans image source';
+/** Ce que dit la `source` d'une texture dont les octets sont fournis. */
+const FOURNIE = /^image générée par Codex pour l'utilisateur\b| ; octets du prototype d'Ubersreik, dist\/assets\/[\w-]+\.(?:webp|png)$/;
 const DERIVEE = / ; dérivée de ([\w.-]+\.jpg)$/;
 const AMBIENTCG = /^https:\/\/ambientcg\.com\/view\?id=\w+ \(([\w-]+\.zip) : ([\w-]+\.jpg)\)$/;
-const POLYHAVEN = /^https:\/\/polyhaven\.com\/a\/(\w+) \((\w+_1k\.jpg), [^()]+\)$/;
+const POLYHAVEN = /^https:\/\/polyhaven\.com\/a\/(\w+) \((\w+_(1k|2k)\.jpg), [^()]+\)$/;
 
 /** L'origine que nomme la `source` d'une provenance, ou lève sur une forme qu'aucun site connu ne porte. */
 export function origineDe(source: string): Origine {
   if (source === FABRIQUEE) return { fabriquee: true };
+  if (FOURNIE.test(source)) return { fournie: true };
   const derivee = DERIVEE.exec(source);
   if (derivee) return { deriveeDe: derivee[1] as string };
   const ambientcg = AMBIENTCG.exec(source);
   if (ambientcg) return { url: `https://ambientcg.com/get?file=${ambientcg[1]}`, archive: ambientcg[1] as string, fichier: ambientcg[2] as string };
   const polyhaven = POLYHAVEN.exec(source);
-  if (polyhaven) return { url: `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/${polyhaven[1]}/${polyhaven[2]}`, fichier: polyhaven[2] as string };
-  throw new Error(`source « ${source} » : ni ambientCG « <page> (<archive>.zip : <fichier>.jpg) », ni Poly Haven « <page> (<fichier>_1k.jpg, <auteur>) », ni « … ; dérivée de <fichier>.jpg », ni « ${FABRIQUEE} »`);
+  if (polyhaven) return { url: `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/${polyhaven[3]}/${polyhaven[1]}/${polyhaven[2]}`, fichier: polyhaven[2] as string };
+  throw new Error(`source « ${source} » : ni ambientCG « <page> (<archive>.zip : <fichier>.jpg) », ni Poly Haven « <page> (<fichier>_<1k|2k>.jpg, <auteur>) », ni « … ; dérivée de <fichier>.jpg », ni « ${FABRIQUEE} », ni « image générée par Codex pour l'utilisateur… », ni « … ; octets du prototype d'Ubersreik, dist/assets/<fichier> »`);
 }
 
 const IMAGEMAGICK = 'ImageMagick : ';
@@ -96,7 +102,7 @@ type Rejouer = (noms: readonly string[], provenance: Readonly<Record<string, Pro
 
 /** Refabrique dans `sortie` les textures `noms` de `provenance`, et celles dont elles dérivent, chacune après celle
  *  qu'elle lit, par `convertir` (ImageMagick `convert`, ses arguments) ; rend la somme SHA-256 de chaque fichier écrit.
- *  Lève sur un nom que la provenance n'épingle pas. */
+ *  Lève sur un nom que la provenance n'épingle pas, ou dont les octets sont fournis. */
 export async function rejouerLesTextures(
   noms: readonly string[], provenance: Readonly<Record<string, ProvenanceFabriquee>>, sortie: string,
   { cache = CACHE_DES_SOURCES, telecharger = fetch, convertir = (args) => executer('convert', args) }: { cache?: string; telecharger?: Telecharger; convertir?: (args: readonly string[]) => void } = {},
@@ -108,6 +114,7 @@ export async function rejouerLesTextures(
     const entree = provenance[nom];
     if (!entree) throw new Error(`${nom} : absent de la provenance des textures`);
     const origine = origineDe(entree.source);
+    if ('fournie' in origine) throw new Error(`${nom} : octets fournis, aucun rejeu ne les refabrique (source « ${entree.source} »)`);
     const lu = 'fabriquee' in origine ? [] : ['deriveeDe' in origine ? await rejouer(origine.deriveeDe) : await sourceEnCache(origine, cache, telecharger)];
     convertir([...lu, ...argumentsDeTraitement(entree.traitement), ecrit]);
     sommes.set(nom, sha256(readFileSync(ecrit)));

@@ -21,7 +21,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { openCastCascade } from './combatFlow';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 
@@ -100,7 +100,7 @@ describe('ZdE ennemie — fenêtre de Contre-sort (parité missile, chemin PARTA
     const refus = vi.fn();
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'jetAnnuler', ['cascade'], refus), 'l’invité passe').toBe('appliquee');
     banc.getState().jetValider('incantation');
-    expect([banc.getState().refus, banc.getState().journal.map((e) => texteDe(e)).filter((l) => l.startsWith(`${PROJECTILE_DE_ZONE.label} : zone hors de portée`))]).toEqual([null, []]);
+    expect([banc.getState().refus, banc.getState().journal.map((e) => texteRedige(e)).filter((l) => l.startsWith(`${PROJECTILE_DE_ZONE.label} : zone hors de portée`))]).toEqual([null, []]);
     expect(refus).not.toHaveBeenCalled();
   });
 

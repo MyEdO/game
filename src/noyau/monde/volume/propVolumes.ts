@@ -19,8 +19,8 @@
  *
  * ORIENTATION : chaque polygone sort tourné vers le DEHORS de la primitive qui le porte, dans la
  * convention du rendu (`(x, y, h) → three (X, Y, Z) = (x, h, y)`, `noyau/monde/volume/worldTris:gpToWorld`),
- * et le DÉCLARE par `Face.oriented` — la cuisson (`backends/webgl/sceneMeshes`) propage ce sens tel quel
- * pour la carte d'ombre au lieu de le re-dériver du centre de la carte.
+ * et le DÉCLARE par `Face.oriented` — le volume du monde (`trianglesOrientes`, `./worldTris`) garde ce
+ * sens tel quel au lieu de le re-dériver du centre de la carte.
  */
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';

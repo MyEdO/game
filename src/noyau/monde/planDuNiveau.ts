@@ -465,22 +465,21 @@ function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cibl
  *  carrière (`planDe`) jusqu'au niveau courant que la vue offre et que `selection` retient, chacun jusqu'à sa cible,
  *  l'offre d'un Talent prise par `choixDuPlan`, chaque Talent acheté suivi de ses sorts inclus (`sortsInclus`) ; puis, le niveau incomplet sous une exigence (`exigenceDuNiveau`), un Talent du niveau et les Augmentations qui le
  *  complètent, départagés par `selection`, puis par les points, puis par le rang du plan (`rangDansLePlan`) ; puis le
- *  niveau suivant. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
-export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus()): EtapeDeProgression[] {
+ *  niveau suivant. Chaque étape se simule quand elle est demandée. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
+function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus()): Generator<EtapeDeProgression, void, undefined> {
   const plan = planDe(c, cat);
   const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? Number.MAX_SAFE_INTEGER;
   let heros = budgetDeDevis(c);
   let vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
-  const etapes: EtapeDeProgression[] = [];
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
     const r = simulerLePasDuPlan(heros, vue, pas, selection, cat);
     if (!r) continue;
-    etapes.push(...r.etapes);
+    yield* r.etapes;
     heros = r.heros;
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
   const exigence = exigenceDuNiveau(c);
-  if (!exigence) return etapes;
+  if (!exigence) return;
 
   const completion = exigence.type === 'completion' ? exigence : null;
   const talents = offresDeTalent(vue).map((t) => ({ t, achat: { genre: 'talent', ref: t.ref } as const }))
@@ -494,7 +493,7 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
       if (!r) continue;
       heros = r.heros;
       vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
-      etapes.push(...r.etapes);
+      yield* r.etapes;
       break;
     }
   }
@@ -530,15 +529,17 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
     if (!r.fois) continue;
 
     const points = pointsDe(r.heros, choisie.cible) - choisie.points;
-    etapes.push({ ...choisie.cible, label: choisie.label, fois: r.fois, points, cout: r.cout, geste: choisie.geste });
+    yield { ...choisie.cible, label: choisie.label, fois: r.fois, points, cout: r.cout, geste: choisie.geste };
     heros = r.heros;
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
 
   const prochain = niveauSuivant(vue);
-  if (prochain?.refus === null) etapes.push({ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste });
-  return etapes;
+  if (prochain?.refus === null) yield { genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste };
 }
+
+/** Le plan conseillé entier du niveau courant de `c` (`etapesDuNiveau`). */
+export const planDuNiveau = (...a: Parameters<typeof etapesDuNiveau>): EtapeDeProgression[] => [...etapesDuNiveau(...a)];
 
 /** Les gestes d'un plan, chacun autant de fois que son étape l'achète. */
 const gestesDuPlan = (plan: readonly EtapeDeProgression[]): GesteDAchatDeProgression[] => plan.flatMap((x) => Array.from({ length: x.fois }, () => x.geste));
@@ -613,14 +614,15 @@ export function porterParLeBudget(
       }
       porte = remettreEtPorter(withBourseMoney(porte, reste, idNeuf, cat), [{ ref }], idNeuf, cat);
     }
-    const plan = planDuNiveau(porte, selection, cat);
-    for (const etape of plan) {
+    let passe = false;
+    for (const etape of etapesDuNiveau(porte, selection, cat)) {
       if (etape.cout > (porte.xp ?? 0)) return porte;
       const r = simulerAchatsDeProgression({ ...HORS_COMBAT, catalogue: cat }, porte, gestesDuPlan([etape]));
       if (r.refus !== null) throw new Error(`porterParLeBudget : ${porte.career} ${etape.label} refusé (${JSON.stringify(r.refus)})`);
       porte = r.heros;
+      passe ||= etape.genre === 'niveau';
     }
-    if (!plan.some((x) => x.genre === 'niveau')) return porte;
+    if (!passe) return porte;
   }
 }
 
@@ -671,7 +673,7 @@ export function suivreLePlan<R>(
       achats.push({ genre: 'objet', ref, label: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
     }
     let passe = false;
-    for (const etape of planDuNiveau(membre(), selection, cat)) {
+    for (const etape of etapesDuNiveau(membre(), selection, cat)) {
       const achat = achatDeLEtape(etape, depart.careerLevel ?? 1);
       const avant = membre();
       const points = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(avant, etape) : 0;

@@ -88,6 +88,8 @@ function raccordeLeLongDeLaVolee(scene: SceneDuVolume, x: number, y: number, z: 
 /** Le dessus de la case (x,y,z) présente. */
 export function dessusDe(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): Dessus {
   const h = displayHeightAt(scene, x, y, z, cat);
+  const relief = [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => displayHeightAt(scene, x + dx, y + dy, z, cat) !== h));
+  if (!relief) return { x, y, h, quarts: Array.from({ length: 4 }, () => ({ ex: h, ny: h, diag: h })), pente: false, marches: false, divisions: 1 };
   const bati = terrainBuilt(tileAt(scene, x, y, z, cat), cat);
   const raccorde = (dx: number, dy: number): boolean =>
     rejointAPied(scene, x, y, x + dx, y + dy, z, cat) && (!bati || raccordeLeLongDeLaVolee(scene, x, y, z, dx, dy, cat));

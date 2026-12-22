@@ -413,7 +413,7 @@
           "files": [
             "milieux.json"
           ],
-          "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient) ; désignés par `ref('milieu')` depuis les herbes, les potions et les régions de la carte"
+          "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient ; `motif` : le motif de zone qui le dessine) ; désignés par `ref('milieu')` depuis les herbes, les potions, les régions de la carte et son décor"
         },
         {
           "files": [
@@ -687,6 +687,12 @@
             "buildings.json"
           ],
           "desc": "LES types de bâtiment — empreinte offerte à la pose, couverture par défaut des nappes de toit, ornements d'identité posés en billboard ; lu par la façade `src/noyau/monde/buildings.ts`"
+        },
+        {
+          "files": [
+            "modeles-de-batiment.json"
+          ],
+          "desc": "LES modèles de bâtiment — par entrée, la provenance (`source`, `note` : image, page du PDF, valeur d'adaptation), le palier de moyens, l'architecture régionale, la fonction (un type de `buildings.json`), les `valeurs` de maison qu'un modèle copie dans une emprise, ses `declinaisons` (variantes locales, chacune avec son propre `exemplaire` au besoin) et son `exemplaire` (géométrie type tracée à la main, lue par le seul banc d'essai `src/scenes/villes/banc.ts`) ; le rendu ne le lit jamais"
         },
         {
           "files": [

@@ -59,6 +59,7 @@ import { file as fichierReglesOptionnelles } from '../../data/schemas/defs/regle
 import { file as fichierCargaisons } from '../../data/schemas/defs/cargoes';
 import { file as fichierConstructionNavale } from '../../data/schemas/defs/ship-construction';
 import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schemas/defs/buildings';
+import { file as fichierModelesDeBatiment, architectureSchema, palierSchema } from '../../data/schemas/defs/modeles-de-batiment';
 import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
@@ -165,7 +166,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
-import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup } from './humanize';
+import { humanizeCastBonus, humanizeCondition, humanizeFormula, effetDeContrecoup, humanizeDonneDuTest } from './humanize';
 import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
@@ -368,7 +369,7 @@ const fact = (label: string, value: unknown): CodexFact | null =>
 
 /** Le Test associé `test` d'un Talent, lié à sa Compétence quand il n'en désigne qu'une, sans condition à juger. */
 const testDuTalent = (test: EntreeDuDataset<'talents'>['test'], cat: Catalogue): CodexFact | null => {
-  const f = fact(tr('codex.fiche.test'), test?.raw ?? null);
+  const f = fact(tr('codex.fiche.test'), test?.raw ?? humanizeDonneDuTest(test ?? undefined, ETATS_DU_CODEX, cat));
   const [seule, autre] = test?.matches ?? [];
   return f && seule?.skill && !autre && !seule.manual
     ? { ...f, kref: { category: 'skills', id: seule.skill.id, label: refLabelAuCatalogue('skills', { id: seule.skill.id }, undefined, cat) } } : f;
@@ -915,12 +916,11 @@ function travelEntryItem(e: RangeeDeVoyage, de: DeDeTable, cat: Catalogue): Code
   return depuisEnveloppe(e, { sub: bandeAuDe(de, e.min, e.max) }, cat);
 }
 
-/** Item Codex d'un Problème de véhicule : la rangée de voyage, ses Dégâts du véhicule et son effet sur les occupants. */
+/** Item Codex d'un Problème de véhicule : la rangée de voyage, son effet sur le véhicule et sur les occupants. */
 function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
   return {
     ...travelEntryItem(e, de, cat),
-    meta: facts(fact(tr('codex.fiche.degatsVehicule'), e.vehicleWounds ? formatDice(e.vehicleWounds.dice) : null)),
-    sections: sections(passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
+    sections: sections(passiveSection(e.vehicleOps, tr('codex.fiche.effetSurLeVehicule'), cat), passiveSection(e.occupantOps, tr('codex.fiche.effetSurLesOccupants'), cat)),
   };
 }
 
@@ -2337,6 +2337,8 @@ const CODEX_SPECS = {
             { t: 'kv', k: tr('codex.fiche.cheminDeRonde'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.cheminDeRonde, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.masseDUnMurPlein'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.masse, undefined, cat) },
             { t: 'kv', k: tr('codex.fiche.pontDeNavire'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.pont, undefined, cat) },
+            { t: 'kv', k: tr('codex.fiche.plancherDEmprise'), v: refLabelAuCatalogue('terrains', defautsDeCompilation.plancherDEmprise, undefined, cat) },
+            { t: 'kv', k: tr('codex.fiche.enversDEmprise'), v: refLabelAuCatalogue('materials', defautsDeCompilation.enversDEmprise, undefined, cat) },
           ],
         }),
       }];
@@ -2447,6 +2449,20 @@ const CODEX_SPECS = {
               ? b.features.map((f) => `${propLabel(f.id, cat)} (${libelleDeValeur(buildingAnchorSchema, f.anchor)})`).join(' · ')
               : null,
           ),
+        ),
+      }, cat));
+    },
+  },
+  modelesDeBatiment: {
+    label: 'codex.fiche.modelesDeBatiment', genre: 'codex.genre.modelesDeBatiment', group: 'monde',
+    build: (_bibliotheque, cat) => {
+      const meta = metaPourFichier(fichierModelesDeBatiment);
+      const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
+      return collectionDuCatalogue('modelesDeBatiment', cat).map((m) => depuisEnveloppe(m, {
+        meta: facts(
+          fact(nom('palier'), libelleDeValeur(palierSchema, m.palier)),
+          fact(nom('architecture'), m.architecture && libelleDeValeur(architectureSchema, m.architecture)),
+          fact(nom('fonction'), refLabelAuCatalogue('buildings', m.fonction, undefined, cat)),
         ),
       }, cat));
     },

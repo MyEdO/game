@@ -5,32 +5,32 @@
 import { describe, expect, it } from 'vitest';
 import { careersForSpecies, especesOffertes, newDraft } from '../../../src/noyau';
 import {
-  brouillonRepris,
   brouillonSuiviNeuf,
   carrieresOuvertes,
-  choixDuBrouillon,
   divinitesOffertes,
   diviniteDuSuivi,
   faconPJ,
-  lireLeBrouillon,
   personnageDuProfil,
   profilsDuBestiaire,
+  selonLeBrouillon,
+  suiviALaDivinite,
   tirageDuHasard,
 } from '../atelier';
-import { chargerLePnjEnCours, type PnjGarde } from '../mesPnj';
+import { chargerLePnjEnCours, ecrireLeDocument, lireLeDocument, type PnjGarde } from '../mesPnj';
 import { cat, choisir, ecrite, page, presser } from './page.testkit';
 
 /** Les carrières de création qui offrent un dieu, chacune avec une espèce qui y accède. */
 const AUX_DIEUX = especesOffertes(newDraft(0), cat).flatMap((sp) => careersForSpecies(sp, false, cat).map((c) => ({ espece: sp.id, carriere: c.id })))
   .filter(({ carriere }, i, l) => divinitesOffertes(carriere).length > 1 && l.findIndex((x) => x.carriere === carriere) === i);
 const GRAINES = [0, 1, 2, 3, 4, 5, 6, 7];
-/** La divinité du PNJ gardé `p`, relue de ses choix de brouillon (`brouillonRepris`). */
-const diviniteGardee = (p: PnjGarde | undefined): string | undefined => (p?.brouillon ? diviniteDuSuivi(brouillonRepris(p.entite, p.brouillon)) : undefined);
+/** La divinité du PNJ gardé `p`, relue de son brouillon (`diviniteDuSuivi`). */
+const diviniteGardee = (p: PnjGarde | undefined): string | undefined => (p?.brouillon ? diviniteDuSuivi({ ...p, brouillon: p.brouillon }) : undefined);
+const IMPORTANT = { important: true } as const;
 
 /** Les dieux que nomment les Talents de la fiche au Niveau 3 de `carriere` du brouillon suivi neuf de graine `graine`, à
  *  la divinité `divinite`, chacun une fois. */
 const dieuxDeLaFiche = (espece: string, carriere: string, graine: number, divinite?: string): string[] => {
-  const ent = faconPJ(personnageDuProfil(profilsDuBestiaire()[0].id), brouillonSuiviNeuf(espece, carriere, graine, divinite), { [carriere]: 3 });
+  const ent = faconPJ(personnageDuProfil(profilsDuBestiaire()[0].id), brouillonSuiviNeuf(espece, carriere, graine, IMPORTANT, divinite), { [carriere]: 3 });
   const offerts = divinitesOffertes(carriere).map((d) => d.id);
   return [...new Set(ent.heros!.talents.flatMap((t) => (t.spec !== undefined && offerts.includes(t.spec) ? [t.spec] : [])))];
 };
@@ -43,7 +43,7 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : figée, chaque divinité offerte est celle de la fiche, Talent de carrière ou suivie par le plan', (_c, { espece, carriere }) => {
     const ecarts: string[] = [];
     for (const { id } of divinitesOffertes(carriere)) {
-      const suivi = brouillonSuiviNeuf(espece, carriere, GRAINES[0], id);
+      const suivi = brouillonSuiviNeuf(espece, carriere, GRAINES[0], IMPORTANT, id);
       if (diviniteDuSuivi(suivi) !== id) ecarts.push(`${id} : suivi ${diviniteDuSuivi(suivi)}`);
     }
     expect(ecarts).toEqual([]);
@@ -51,10 +51,22 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
   });
 
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : libre, deux graines tirent deux divinités, au brouillon comme au PNJ au hasard', (_c, { espece, carriere }) => {
-    expect(new Set(GRAINES.map((g) => diviniteDuSuivi(brouillonSuiviNeuf(espece, carriere, g)))).size).toBeGreaterThan(1);
+    expect(new Set(GRAINES.map((g) => diviniteDuSuivi(brouillonSuiviNeuf(espece, carriere, g, IMPORTANT)))).size).toBeGreaterThan(1);
     expect(new Set(GRAINES.map((g) => tirageDuHasard(g, { espece, carriere }).divinite)).size).toBeGreaterThan(1);
     const [dieu] = divinitesOffertes(carriere);
     expect(GRAINES.map((g) => tirageDuHasard(g, { espece, carriere, divinite: dieu.id }).divinite)).toEqual(GRAINES.map(() => dieu.id));
+  });
+
+  it('la fiche suit d’une divinité à l’autre, chacun des deux brouillons sous la sienne (#7427)', () => {
+    const vide = personnageDuProfil(profilsDuBestiaire()[0].id);
+    const changees = AUX_DIEUX.map(({ espece, carriere }) => {
+      const [de, vers] = divinitesOffertes(carriere).map((d) => brouillonSuiviNeuf(espece, carriere, GRAINES[0], IMPORTANT, d.id));
+      const [avant, apres] = [de, vers].map((s) => faconPJ(vide, s, { [carriere]: 3 }));
+      const talents = (ent: typeof avant) => ent.heros!.talents.map((x) => JSON.stringify(x)).sort();
+      expect(talents(selonLeBrouillon(avant, de, vers)), carriere).toEqual(talents(apres));
+      return JSON.stringify(talents(avant)) !== JSON.stringify(talents(apres));
+    });
+    expect(changees).toContain(true);
   });
 
   it('« PNJ au hasard » tire une carrière ouverte à son espèce, tirée ou figée (#7160)', () => {
@@ -66,21 +78,26 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
 
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : sur l’id d’aperçu constant, la fiche au Niveau 3 suit sa divinité, Invocation comprise, et plus d’un dieu sort (sonde B)', (_c, { espece, carriere }) => {
     const dieux = GRAINES.map((g) => {
-      const dieu = diviniteDuSuivi(brouillonSuiviNeuf(espece, carriere, g));
+      const dieu = diviniteDuSuivi(brouillonSuiviNeuf(espece, carriere, g, IMPORTANT));
       expect(dieuxDeLaFiche(espece, carriere, g), `graine ${g}`).toEqual([dieu]);
       return dieu;
     });
     expect(new Set(dieux).size).toBeGreaterThan(1);
   });
 
-  it('la divinité se garde avec les choix du brouillon, et se relit', () => {
-    const { espece, carriere } = AUX_DIEUX[0];
-    const [, dieu] = divinitesOffertes(carriere);
-    const suivi = brouillonSuiviNeuf(espece, carriere, GRAINES[0], dieu.id);
-    const choix = choixDuBrouillon(suivi);
-    const ent = faconPJ(personnageDuProfil(profilsDuBestiaire()[0].id), suivi, { [carriere]: 1 });
-    expect(lireLeBrouillon(ent, JSON.parse(JSON.stringify(choix)))).toEqual({ brouillon: choix });
-    expect(diviniteDuSuivi(brouillonRepris(ent, choix))).toBe(dieu.id);
+  it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : chaque divinité se garde avec le brouillon, à son Talent de carrière ou à part, et se relit', (_c, { espece, carriere }) => {
+    for (const { id } of divinitesOffertes(carriere).slice(0, 2)) {
+      const suivi = brouillonSuiviNeuf(espece, carriere, GRAINES[0], IMPORTANT, id);
+      const lu = lireLeDocument(ecrireLeDocument([{ entite: faconPJ(personnageDuProfil(profilsDuBestiaire()[0].id), suivi, { [carriere]: 1 }), ...suivi }], []));
+      expect(lu).toMatchObject({ refus: [], pnj: [JSON.parse(JSON.stringify(suivi))] });
+      expect('pnj' in lu && diviniteGardee(lu.pnj[0])).toBe(id);
+    }
+  });
+
+  it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : un dieu qu’elle n’offre pas est ignoré sans lever, un des siens est tenu', (_c, { espece, carriere }) => {
+    const { brouillon } = brouillonSuiviNeuf(espece, carriere, GRAINES[0], IMPORTANT);
+    const offerts = divinitesOffertes(carriere).map((d) => d.id);
+    expect(offerts).toContain(diviniteDuSuivi(suiviALaDivinite(brouillon, 'dieu-hors-de-la-carriere')));
   });
 
   it('la page offre le champ Dieu à cadenas : choisi, il fait la fiche ; figé, « PNJ au hasard » le garde, et le cadenas se garde', () => {
@@ -94,12 +111,12 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
     presser(racine, 'cadenas', 'carriere');
     presser(racine, 'onglet', 'magie');
     choisir(racine, 'dieu', dieu.id);
-    expect(ecrite(racine).heros).toEqual(faconPJ(ecrite(racine), brouillonSuiviNeuf(espece, carriere, 0, dieu.id), { [carriere]: 1 }).heros);
+    expect(ecrite(racine).heros).toEqual(faconPJ(ecrite(racine), brouillonSuiviNeuf(espece, carriere, 0, IMPORTANT, dieu.id), { [carriere]: 1 }).heros);
     presser(racine, 'cadenas', 'dieu');
     for (let k = 0; k < 3; k++) {
       presser(racine, 'auHasard');
-      expect(diviniteGardee(chargerLePnjEnCours()), `tirage ${k}`).toBe(dieu.id);
+      expect(diviniteGardee(chargerLePnjEnCours().pnj), `tirage ${k}`).toBe(dieu.id);
     }
-    expect(chargerLePnjEnCours()?.cadenas).toEqual(['carriere', 'dieu']);
+    expect(chargerLePnjEnCours().pnj?.cadenas).toEqual(['carriere', 'dieu']);
   });
 });

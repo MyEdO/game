@@ -1,5 +1,5 @@
-"""Données des roches (#4335) : un GLB par décor `rocher`, `menhir`, `stalagmite`, `gravats`, `trilithe`, `cairn`
-et `bouche-de-grotte` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
+"""Données des roches (#4335) : un GLB par décor `rocher`, `menhir`, `stalagmite`, `gravats`, `trilithe`, `cairn`,
+`bouche-de-grotte`, `blocs-moussus`, `chaines-au-roc`, `recif-de-corail` et `recif-d-ossements` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au
 corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le
 repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut) ; un azimut est un angle en degrés
 dans le plan du sol, de +x vers +y.
@@ -19,6 +19,11 @@ dans le plan du sol, de +x vers +y.
 - `bouche-de-grotte` : un affleurement en bancs : deux parois inégales aux faces du dedans dressées, un fond, un toit
   en dalle qui les coiffe et avance en auvent, une tête à l'ouest et une épaule en dévers à l'est ; l'ombre de la
   recette, une nappe au sol sous le toit.
+- `blocs-moussus` : les blocs d'un mur écroulé, l'un sur l'autre, sous des coussins de mousse.
+- `chaines-au-roc` : un piton en trois masses ; trois chaînes scellées à une plaque de fer pendent à son front et
+  finissent au sol par un fer de cheville.
+- `recif-de-corail` : une base de roche ; quatre touffes de corail, chacune de sa couleur, leurs branches en éventail.
+- `recif-d-ossements` : la même base, une cage thoracique dressée, deux crânes, une touffe de corail.
 
 Matière : `pierre-atre`, que nomme chaque recette ; `bois-mort` pour la perche du cairn et `ombre` pour la nappe de la
 grotte, que nomment les leurs. Le catalogue n'a ni calcite humide de grotte pour la stalagmite, ni
@@ -29,13 +34,17 @@ pierre : elle prend `corps` ; l'ombre, `accent`."""
 ROCHE = {"pierre": ("corps", "pierre-atre")}
 MATERIAUX = {"rocher": ROCHE, "menhir": ROCHE, "stalagmite": ROCHE, "gravats": ROCHE, "trilithe": ROCHE,
              "cairn": {**ROCHE, "bois": ("bois", "bois-mort")},
-             "bouche-de-grotte": {**ROCHE, "ombre": ("accent", "ombre")}}
+             "bouche-de-grotte": {**ROCHE, "ombre": ("accent", "ombre")},
+             "blocs-moussus": {**ROCHE, "mousse": ("vegetal", "feuillage")},
+             "chaines-au-roc": {**ROCHE, "fer": ("metal", "fer-noirci")},
+             "recif-de-corail": {**ROCHE, "orange": ("cuir", "cuir-tanne"), "rouge": ("vet1", "toile-rouge"), "rose": ("accent", "petale")},
+             "recif-d-ossements": {**ROCHE, "os": ("vet2", "os"), "ombre": ("accent", "ombre"), "rouge": ("vet1", "toile-rouge")}}
 
 BUDGET_TRIANGLES = {"rocher": 1000, "menhir": 500, "stalagmite": 3000, "gravats": 4000, "trilithe": 600, "cairn": 3600,
-                    "bouche-de-grotte": 2600}
+                    "bouche-de-grotte": 2600, "blocs-moussus": 1500, "chaines-au-roc": 5000, "recif-de-corail": 5000, "recif-d-ossements": 4000}
 
 ANGLE_LISSE = {"rocher": 12, "menhir": 12, "stalagmite": 50, "gravats": 12, "trilithe": 12, "cairn": 12,
-               "bouche-de-grotte": 12}
+               "bouche-de-grotte": 12, "blocs-moussus": 25, "chaines-au-roc": 25, "recif-de-corail": 35, "recif-d-ossements": 35}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`) : la roche cassée reste à facettes, la
 concrétion est polie par l'eau."""
 
@@ -124,6 +133,28 @@ BLOCS = {
         {"porte": 0, "centre": (1.30, -0.85, -0.93), "demi": (0.40, 0.16, 0.10), "taille": "pierre"},
         {"porte": 1, "centre": (-1.25, -0.80, -0.92), "demi": (0.36, 0.18, 0.12), "taille": "pierre"},
     ],
+    "blocs-moussus": [
+        {"porte": 0, "centre": (0.0, 0.0, 0.0), "demi": (1.25, 1.25, 1.30), "taille": "paroi", "plans": [((0.05, -0.03, 1.0), 0.62)]},
+        {"porte": 1, "centre": (0.0, 0.0, 0.0), "demi": (1.25, 1.25, 1.30), "taille": "paroi", "plans": [((-0.10, 0.06, 1.0), 0.62)]},
+        {"porte": 2, "centre": (0.0, 0.0, 0.0), "demi": (1.25, 1.25, 1.30), "taille": "paroi", "plans": [((0.08, 0.10, 1.0), 0.61)]},
+        {"porte": 3, "centre": (0.0, 0.0, 0.0), "demi": (1.25, 1.25, 1.35), "taille": "paroi", "plans": [((-0.04, 0.05, 1.0), 0.60)]},
+    ],
+    "chaines-au-roc": [
+        {"porte": 0, "centre": (0.0, 0.0, -0.40), "demi": (1.10, 1.10, 1.70), "taille": "masse"},
+        {"porte": 1, "centre": (0.0, 0.0, -0.60), "demi": (1.15, 1.15, 1.90), "taille": "masse"},
+        {"porte": 2, "centre": (0.0, 0.0, -0.40), "demi": (1.15, 1.15, 1.80), "taille": "bloc"},
+        {"porte": 0, "centre": (0.72, -0.80, -0.85), "demi": (0.22, 0.20, 0.28), "taille": "pierre"},
+        {"porte": 0, "centre": (-0.80, 0.70, -0.88), "demi": (0.20, 0.22, 0.24), "taille": "pierre"},
+    ],
+    "recif-de-corail": [
+        {"porte": 0, "centre": (0.0, 0.0, 0.0), "demi": (1.25, 1.25, 1.30), "taille": "paroi", "plans": [((0.03, -0.02, 1.0), 0.80)]},
+        {"porte": 0, "centre": (0.62, 0.45, -0.40), "demi": (0.42, 0.45, 0.80), "taille": "pierre"},
+        {"porte": 0, "centre": (-0.60, -0.55, -0.50), "demi": (0.40, 0.42, 0.70), "taille": "pierre"},
+    ],
+    "recif-d-ossements": [
+        {"porte": 0, "centre": (0.0, 0.0, 0.0), "demi": (1.25, 1.25, 1.30), "taille": "paroi", "plans": [((-0.02, 0.03, 1.0), 0.76)]},
+        {"porte": 0, "centre": (0.66, 0.40, -0.45), "demi": (0.38, 0.45, 0.80), "taille": "pierre"},
+    ],
 }
 
 # Concrétions d'un décor : les primitives empilées qui portent la colonne, la part de leur rayon qu'elle prend ; ses
@@ -192,3 +223,40 @@ PIERRE = ((0.8, 1.3), (0.8, 1.3), (0.5, 0.9))
 MOELLON = (0.30, 0.10, ((1.0, 1.5), (0.6, 0.85), (0.4, 0.6)))
 """Un moellon de tas : dévers de son lit, jeu de chaque coin (fraction du demi-côté), et ses demi-côtés (longueur,
 largeur, hauteur) en fractions de sa taille, chacun tiré entre ses bornes."""
+
+# Mousse d'un décor (`modele.coussin`) : par coussin, la primitive de pierre dont il couvre le dessus, son milieu (en
+# demi-côtés), son rayon (fraction du plus petit demi-côté), son épaisseur (fraction de la hauteur de la primitive) ;
+# `COUSSIN` : ses côtés, sa bosse (tirée), son profil.
+MOUSSES = {"blocs-moussus": ((3, (0.0, 0.0), 0.95, 0.42), (0, (0.58, 0.30), 0.55, 0.28), (0, (-0.60, 0.55), 0.50, 0.24), (1, (0.10, -0.10), 0.85, 0.40), (2, (-0.10, -0.05), 0.85, 0.45))}
+COUSSIN = {"cotes": 13, "bosse": (0.62, 1.0), "profil": ((0.0, 1.0), (0.55, 0.94), (0.90, 0.62))}
+
+# Chaînes au roc : rang de la plaque ; par chaîne, le rang de son cylindre ; `coude` : le point où elle quitte la roche
+# (parts de l'écart de la plaque au cylindre, part de la hauteur de la plaque) ; un maillon : rayon, fer (m), segments du
+# tour et de la section, son pas (en rayons) ; `cheville` : rayon et fer du fer qui la finit (m) ; `recul` : ce dont elle pend en
+# retrait de l'axe du cylindre, vers la roche (m) ; `boulons` : leur
+# place (demi-côtés de la plaque), leur rayon et leur saillie (m).
+CHAINES = {"plaque": 4, "chaines": (5, 6, 7), "coude": (0.82, 0.68), "maillon": (0.085, 0.021, (8, 4), 1.45), "cheville": (0.12, 0.028, (12, 5)), "recul": 0.06,
+           "boulons": (0.72, 0.045, 0.035), "chanfrein": 0.02}
+
+# Coraux (`modele.corail`) : par décor, (rang du cylindre, matériau, tiges, ouverture de l'éventail en parts de la hauteur).
+# `CORAIL` : `bord` : la part de sa portée jusqu'à l'enveloppe où s'arrête une tige ; hauteur d'une tige (part de celle du cylindre, tirée) ; son arc (part de l'ouverture, part de la hauteur) ;
+# ses rayons au pied et au bout (parts de l'apothème) ; ses rameaux : places sur la tige, écart d'azimut (degrés),
+# portée et montée (parts de la hauteur) ; `cotes` ; `pas`.
+CORAUX = {
+    "recif-de-corail": ((1, "orange", 7, 0.32), (2, "rouge", 8, 0.30), (3, "rose", 7, 0.36), (4, "rose", 5, 0.34)),
+    "recif-d-ossements": ((7, "rouge", 7, 0.26),),
+}
+CORAIL = {"haut": (0.60, 0.90), "bord": 0.72, "arc": ((0.0, 0.0), (0.55, 0.50), (1.0, 1.0)), "rayons": (0.26, 0.10), "pas": 2, "cotes": 4,
+          "rameaux": ((0.45, 55, 0.18, 0.26), (0.68, -60, 0.14, 0.22)), "boule": 1.9}
+
+# Ossements du récif : rang de l'échine et des trois côtes de la recette, qui donnent leur hauteur et leur portée ; `vertebres` :
+# leur nombre, leur rayon (en apothèmes), leur hauteur (part de leur pas) ; `cotes_du_thorax` : leur courbe (part de
+# la portée sur x, écart en demi-largeur, montée en parts de la portée), leurs rayons (m), entre deux rangs de la
+# recette une côte de plus ; `cranes` : rangs de leurs boîtes ; `crane` : profil de la voûte (hauteur et part des
+# demi-côtés), orbites (azimut, hauteur, rayon en parts du demi-côté), nez, mâchoire (bas et haut, part), `pans`.
+CAGE = {
+    "echine": 1, "cotes_de_la_recette": (2, 3, 4), "vertebres": (9, 1.0, 0.72), "arc": ((0.0, 0.0, 0.0), (0.22, 0.85, 0.10), (0.62, 1.0, 0.06), (0.95, 0.55, -0.10), (1.02, 0.12, -0.16)),
+    "rayons": (0.036, 0.018), "pans": 5, "pas": 2, "cranes": (5, 6),
+    "crane": {"profil": ((-0.30, 0.55), (-0.10, 0.88), (0.25, 1.0), (0.62, 0.90), (0.88, 0.55)), "cotes": 14, "orbites": (30, 0.02, 0.24), "nez": (0, -0.24, 0.11),
+              "machoire": (-1.0, -0.28, 0.58, 0.45), "dents": 5},
+}

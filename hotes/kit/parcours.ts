@@ -39,11 +39,12 @@ export interface DispositionDeLEtape {
 }
 
 /** Un parcours : ses zones (le titre qui porte ses étapes, `Ligne.etapes` ; le corps de l'étape ouverte ; ses gestes de
- *  pas ; celle du bouton qui l'ouvre, dont la page est son porteur ; son groupe), les mots de son groupe en bande, les
+ *  pas ; celle du bouton qui l'ouvre, dont la page est son porteur ; son groupe), `horsGroupe`, la zone dont la présence retire le groupe, les mots de son groupe en bande, les
  *  ids de ce qu'une étape gagne (`gains`), que le registre dit et qu'aucune place n'attend, la disposition de chaque
  *  étape, par son id. */
 export interface Parcours<E extends string = string> {
   zones: Readonly<Record<'etapes' | 'corps' | 'pas' | 'porteur' | 'groupe', keyof ZonesDeLEcran>>;
+  horsGroupe?: keyof ZonesDeLEcran;
   groupe: { titre: string; vide: string };
   gains: readonly string[];
   etapes: Readonly<Record<E, DispositionDeLEtape>>;
@@ -67,7 +68,7 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
  *  ce que ni une place ni le détail ne prend, rendu par le kit (`dessinerLesElements`) ; le détail de l'élément
  *  pressé (`o.pressee`, un élément de la page de l'un d'eux compris, `dansLesPages` ; le premier sinon, sauf quand le
  *  détail a sa pièce du pressé, `presse`) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
- *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande et, au coin
+ *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande, sauf quand la zone `horsGroupe` est présente, et, au coin
  *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; la fenêtre qui tient la main
  *  (`decisionDuGroupe` à la disposition `o.disposition`, sinon `fenetreEnBandeau`) posée à son rôle (`fenetreAuRole`) devant le parcours, inerte sous elle. Vide sans étape ouverte. */
 export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; avis?: string; disposition?: string; coin?: string } = {}): string {
@@ -106,7 +107,7 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
     cadreA(CADRES.detail, `<div class="page-c">${DETAILS[explicite && detail.presse ? detail.presse : detail.piece](ouverts, pressee, d, detail.titre, ouvrir?.page, avec)}</div>`, { ruban: esc(rubanDu(detail.ruban, pressee ?? ouverts[0], ouvrir?.page)), classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="detail" data-piece="detail"' }),
     cadreA(CADRES['registre-des-etapes'], registreDesEtapes(ouvrir?.page, etapes), { fond: 'bois', classe: 'panneau-de-pieces', attrs: 'id="registre-des-etapes" data-piece="registre-des-etapes"' }),
     cadreA(CADRES['pas-du-parcours'], gestesDePas(zone('pas').filter((b): b is Bouton => b.type === 'bouton'), d, o.avis), { fond: 'bois', attrs: 'id="pas" data-piece="pas-du-parcours"' }),
-    cadreA(CADRES['groupe-en-bande'], bandeDuGroupe(zone('groupe').filter((e): e is Entite => e.type === 'entite'), d, p.groupe), { fond: 'bois', attrs: 'id="groupe-en-bande" data-piece="groupe-en-bande"' }),
+    p.horsGroupe && lues[p.horsGroupe] ? '' : cadreA(CADRES['groupe-en-bande'], bandeDuGroupe(zone('groupe').filter((e): e is Entite => e.type === 'entite'), d, p.groupe), { fond: 'bois', attrs: 'id="groupe-en-bande" data-piece="groupe-en-bande"' }),
     o.coin ? coins(o.coin, 'data-piece="coins"') : '',
   ].join('');
   return ecran({ nom: ouverte.libelle, cadres: `<div class="parcours-par-etapes"${fenetre ? ' inert' : ''}>${cadres}</div>${fenetre}` });

@@ -4,8 +4,6 @@
  * (`FLOWS.soins`, `jetValider('soins')`) et la fenêtre (`fenetreDuSoin`). PUR.
  */
 import type { RaisonDuRefus } from '../engine/journal';
-import { unitesOffertes } from './drDuSoin';
-import { avecSigne } from '../lib/avecSigne';
 import type { Combatant, Trauma } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
@@ -34,7 +32,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { PendingHeal } from './pendings';
 import type { IdDeHeros } from './designations';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
-import { rollLine, type RollLineParts } from './ligneDeJet';
+import { rollLine, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
 import { libelleDuSoin } from './jetsEnVue';
 import { libelleDuReglage } from './libelles';
@@ -62,12 +60,12 @@ const parametresDuSoin = (ph: Pick<PendingHeal, 'test' | 'bandagesDe'>): Paramet
 
 /** Valeur, Difficulté et ligne du Test de soin `test` d'un soigneur combattant ; Guérison : Soutien `support` fondu
  *  (LDB 12). Lu par l'ouverture en combat et par les réglages `soins.test`/`soins.mode`. */
-export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealMode, patient: Combatant, cat: CatalogueDeLaPartie['catalogue'], support?: SupportDetail): { skillValue: number; difficulty: PendingHeal['difficulty']; ligne: RollLineParts } {
+export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealMode, patient: Combatant, whenHolds: RollLineSpec['whenHolds'], cat: CatalogueDeLaPartie['catalogue'], support?: SupportDetail): { skillValue: number; difficulty: PendingHeal['difficulty']; ligne: RollLineParts } {
   const ids = IDS_DU_TEST_DE_SOIN[test];
   const soutien = test === 'guerison' ? support : undefined;
   const skillValue = testValue(soigneur, ids, undefined, cat) + (soutien?.bonus ?? 0);
   const difficulty = difficulteDuSoin(test, mode, cat, patient);
-  return { skillValue, difficulty, ligne: rollLine({ actor: soigneur, test: ids, difficulty, valeur: skillValue, soutien }, cat) };
+  return { skillValue, difficulty, ligne: rollLine({ actor: soigneur, test: ids, difficulty, valeur: skillValue, soutien, whenHolds }, cat) };
 }
 
 /** Pourquoi le héros `porteurId` ne peut engager ses Bandages dans le soin en cours (`porteurId` `null` : les retirer),
@@ -178,20 +176,4 @@ export function infirmerieEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): {
     actes: new Map(actesDeSoinOfferts(cat).map((acte) => [acte, { exige: exigeUnChirurgien(acte) ? t('medic.chirurgie') : libelleDuSoin(test, cat), prix: m.npc?.acts.find((a) => a.act === acte)?.montant ?? null }])),
     bourse: totalDesBourses(porteursDeLaCotisation(s, m.npc?.portee)),
   };
-}
-
-/** CRB 021 l.680. Le même choix sur le soin et sur une passe de Guérison. */
-export function fenetreDuDRDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { unites: ChoixNomme<boolean> } | null {
-  const p = s.pendingSurgery ?? s.pendingHeal;
-  const unites = unitesOffertes(s, p);
-  if (!p || unites == null) return null;
-  const flux = s.pendingSurgery ? 'chirurgie' : 'soins';
-  return { unites: {
-    geste: gesteDuReglage(flux, 'unites'), libelle: libelleDuReglage(flux, 'unites', catalogueDu(s)),
-    choisie: p.unitesDuJet === p.roll,
-    options: [
-      { valeur: false, libelle: t('heal.drDuJet', { dr: avecSigne(p.sl) }) },
-      { valeur: true, libelle: t('heal.drDesUnites', { dr: avecSigne(unites) }) },
-    ],
-  } };
 }

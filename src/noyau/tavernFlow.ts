@@ -154,7 +154,6 @@ import {
   entreeDeCompte,
   entreeDeGeste,
   entreeDeJalon,
-  ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
   type JalonDeFlux,
@@ -1458,9 +1457,8 @@ function potOuvreManche(get: Get, seq: SequenceState<TavernPayload>, game: Taver
   const manche = p.manche ?? 1;
   const ante = p.stakeBrass;
   const out = seats.filter((s) => !potSolvable(get, p.net ?? {}, s, ante)).map((s) => s.id);
-  const log = seats.filter((s) => out.includes(s.id)).map((s) => t('tavern.potInsolvable', { who: s.label }));
   const enJeu = seats.filter((s) => !out.includes(s.id));
-  for (const ligne of log) get().ecrireAuJournal(ligneDeTexte(ligne));
+  get().ecrireAuJournal(seats.filter((s) => out.includes(s.id)).map((s) => entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: { id: s.id, nom: s.label } })));
   if (enJeu.length < 2) {
     get().ecrireAuJournal(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
     return potFin({ ...p, out, pot: 0, mises: {} });
@@ -2403,11 +2401,10 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
   const log: EntreeDuJournal[] = [entreeDeCompte({
     flux: 'jeuDeTaverne', quoi: 'prises', jeu: { category: 'tavernGames', id: game.id },
     prises: {
-      [CAMP_PLAYER]: { cote: { id: mien.id, nom: mien.label }, prises: cumuls[CAMP_PLAYER] },
-      [CAMP_OPPONENT]: { cote: { id: sien.id, nom: sien.label }, prises: cumuls[CAMP_OPPONENT] },
+      [CAMP_PLAYER]: { cote: { id: mien.id, nom: mien.label }, prises: cumuls[CAMP_PLAYER], ...(critMien ? { critique: true } : {}) },
+      [CAMP_OPPONENT]: { cote: { id: sien.id, nom: sien.label }, prises: cumuls[CAMP_OPPONENT], ...(critSien ? { critique: true } : {}) },
     },
   })];
-  if (critMien || critSien) log.push(ligneDeTexte(t('tavern.sideCritique', { camp: critMien ? mien.label : sien.label })));
   if (!gagneMien && !gagneSien) return { suite: 'poursuivre', cumuls, chargeUtile, log };
   return {
     suite: 'fin',
@@ -2612,8 +2609,8 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
   const perdant = !regles.markLoser || drMien === drSien ? undefined : drMien < drSien ? CAMP_PLAYER : CAMP_OPPONENT;
   if (perdant) {
     marques[perdant] = (marques[perdant] ?? 0) + 1;
-    const qui = perdant === CAMP_PLAYER ? nomDe(garanti(sides.acteurDuJoueur, p.challengerId, 'cérévis')) : p.opponentName;
-    log.push(ligneDeTexte(t('tavern.cerevisChouette', { who: qui, dr: perdant === CAMP_PLAYER ? drMien : drSien })));
+    const joueur = perdant === CAMP_PLAYER ? { id: p.challengerId, nom: nomDe(garanti(sides.acteurDuJoueur, p.challengerId, 'cérévis')) } : { id: idAdverse(p), nom: p.opponentName };
+    log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'chouette', joueur, dr: perdant === CAMP_PLAYER ? drMien : drSien }));
   }
 
   for (const camp of CAMPS_DE_TAVERNE) {

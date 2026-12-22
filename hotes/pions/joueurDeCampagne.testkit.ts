@@ -8,7 +8,7 @@ type Demarrer = ReturnType<typeof pageDeCampagne>;
 
 /** La page de la campagne ouverte sur `stockage`, sa partie joueur demandée au lieu `lieu` ; `clic` presse un élément qui
  *  doit être là, sans refus à l'écran. */
-function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stockageEnMemoire()) {
+export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stockageEnMemoire()) {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);

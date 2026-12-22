@@ -6,12 +6,14 @@
  * l'acte (`lancerLActeDeSoin`) vit côté flux, dans `medicFlow`.
  */
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import type { Combatant, Difficulty, Trauma } from '../engine/types';
+import type { Combatant, Difficulty, LigneDeSource, Trauma } from '../engine/types';
 import type { IdDeHeros, IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { sourcesDAvantage } from '../engine/conditions';
+import { conditionsTenues } from './soldeDuJet';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -47,7 +49,7 @@ import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { placeDuHeros } from './compagnies';
-import { actorIn, betesHorsRencontre, ecrireActeur } from './monde/combatants';
+import { actorIn, betesHorsRencontre, ecrireActeur, porteurParId } from './monde/combatants';
 
 /** PNJ soigneur payant (effet `medicalAid`) : sa compétence + son tarif PAR ACTE. La Compétence est
  *  une RÉFÉRENCE portant sa valeur de Test imprimée (`SkillRef`) — le PNJ n'a pas de fiche. */
@@ -68,6 +70,9 @@ export interface MedicState {
   npc?: MedicNpc;
   /** Le héros qui soigne, choisi par le réglage `soins.soigneur` ; absent : le meilleur du groupe (`bestHealerFor`). */
   soigneurId?: IdDeHeros;
+  /** Les soigneurs qui ont déjà agi dans le Round dont l'infirmerie tient le Test de sortie (`infirmerieDuRound`) ;
+   *  absent hors d'un Round. MyEdO/game#7415 */
+  soigneursDuRound?: readonly string[];
   patientId: string | null;
   /** Opération armée. CRB 038 l.88 ; LDB 10 l.184 ; LDB 18 l.120/179 */
   surgery?: {
@@ -147,18 +152,22 @@ interface Soigneur { id?: string; actor?: Combatant; label: PlayerText; skill: n
  *  `pendingSurgery`), montée par le monteur canonique (`rollLine`, #1153) : la valeur est DÉCOMPOSABLE quand le
  *  soigneur est un héros (Guérison + Soutien LDB 12), et sans fiche pour un PNJ payant — la cible est alors le seuil
  *  fourni, écrêté comme `rollTest` l'écrêtera. */
-function ligneDuSoigneur(healer: { actor?: Combatant; skill: number; support?: SupportDetail; test: TestDeSoin }, difficulty: Difficulty, cat: Catalogue): RollLineParts {
+function ligneDuSoigneur(healer: { actor?: Combatant; skill: number; support?: SupportDetail; test: TestDeSoin }, difficulty: Difficulty, s: EtatDesPatients, sources?: LigneDeSource[]): RollLineParts {
   return rollLine({
     actor: healer.actor,
     ...(healer.actor ? { test: IDS_DU_TEST_DE_SOIN[healer.test] } : {}),
-    valeur: healer.skill, soutien: healer.support, difficulty,
-  }, cat);
+    valeur: healer.skill, soutien: healer.support, difficulty, whenHolds: conditionsTenues(s), sources,
+  }, catalogueDu(s));
 }
 
 // CRB 038 l.27+88
 export function testDuPraticien(patient: Combatant, cat: Catalogue): 'guerison' | 'soin-aux-animaux' {
   return entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true && estUnAnimal(patient, cat) ? 'soin-aux-animaux' : 'guerison';
 }
+
+/** Les héros de `party` qui n'ont pas encore agi dans le Round de l'infirmerie `m`. */
+const soigneursLibres = (party: Combatant[], m: Pick<MedicState, 'soigneursDuRound'> | null): Combatant[] =>
+  (m?.soigneursDuRound?.length ? party.filter((h) => !m.soigneursDuRound!.includes(h.id)) : party);
 
 /** Le soigneur de l'acte `act` sur `patient` : le chirurgien figé de l'opération armée qu'il reprend, le PNJ payant
  *  (sa Guérison imprimée), sinon le meilleur du groupe (`bestHealerFor`) ; `null` : personne. */
@@ -171,7 +180,7 @@ function soigneurDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMode,
     const skill = test === 'guerison' ? m.npc.skill.value : m.npc.soinAnimal;
     return skill == null ? null : { id: m.npc.id, label: m.npc.label, skill, intBonus: m.npc.intBonus, test };
   }
-  const best = bestHealerFor(s.party, act, patient, catalogueDu(s), m?.soigneurId);
+  const best = bestHealerFor(soigneursLibres(s.party, m), act, patient, catalogueDu(s), m?.soigneurId);
   return best && { id: best.actor.id, actor: best.actor, label: nomDe(best.actor), skill: best.value, intBonus: bonus(effectiveChar(best.actor, 'intelligence', catalogueDu(s))), support: best.support, test: best.test };
 }
 
@@ -181,7 +190,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = { readonly catalogue?: Catalogue } & Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+export type EtatDesPatients = { readonly catalogue?: Catalogue } & Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'flags' | 'gameTime'>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -270,6 +279,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (s.pendingSurgery) return { motif: 'jetDeSoinEnCours' };
   const reprise = m.surgery?.kind === act;
   if (m.surgery && !reprise && !estActeImmediat(act)) return { motif: 'operationEnCours' };
+  if (m.soigneursDuRound && !estActeImmediat(act)) return { motif: 'acteAuDelaDuRound' };
   const patient = patientDe(s, m.patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
   const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s));
@@ -285,7 +295,8 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   }
   const fournitures = refusDesFournitures(act, patient, s.party, catalogueDu(s));
   if (fournitures) return fournitures;
-  if (bestHealerFor(s.party, act, patient, catalogueDu(s), m.soigneurId)) return null;
+  if (bestHealerFor(soigneursLibres(s.party, m), act, patient, catalogueDu(s), m.soigneurId)) return null;
+  if (m.soigneursDuRound?.length && bestHealerFor(s.party, act, patient, catalogueDu(s), m.soigneurId)) return { motif: 'soigneursDuRoundPris' };
   if (m.soigneurId !== undefined) return { motif: 'soigneurSansActe', qui: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) };
   if (exigeUnChirurgien(act)) return { motif: 'aucunChirurgien' };
   return estUnAnimal(patient, catalogueDu(s)) ? { motif: 'aucunSoigneurDAnimal' } : { motif: 'nonTentable', qui: null, quoi: { skill: { id: HEAL_SKILL } } };
@@ -294,7 +305,7 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
 /** Pourquoi l'infirmerie, tenue par `tenue` (le PNJ, le soigneur choisi), ne soigne pas le héros `heroId`, `null` si un acte
  *  s'offre sur lui : rien à soigner (`isHealable`), sinon le refus du premier acte qui traite ce qu'il porte
  *  (`besoinDuMode`, `refusDeLActeALInfirmerie`). Verdict UNIQUE de l'ouverture (`refusDeSoins`) et du choix du patient. */
-export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): RaisonDuRefus | null {
+export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId' | 'soigneursDuRound'> = {}): RaisonDuRefus | null {
   const patient = patientDe(s, patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
   if (!isHealable(patient, catalogueDu(s))) return { motif: 'rienASoigner', qui: nomDe(patient) };
@@ -313,7 +324,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   // Chirurgie : Intermédiaire +0 (LDB 10). Récupération d'usage : Accessible +20 (LDB 18 l.120/179).
   const difficulty: Difficulty = reprise ? reprise.difficulty : act === 'reeducation' ? 'accessible' : act === 'chirurgie' ? 'intermediaire' : difficulteDuSoin(soigneur.test, act, catalogueDu(s), patient);
   const plaie = estOperation(act) && !reprise ? plaiesDeLActe(patient, act)[0]?.uid : undefined;
-  const ligne = ligneDuSoigneur(soigneur, difficulty, catalogueDu(s));
+  const ligne = ligneDuSoigneur(soigneur, difficulty, s);
   return {
     healerId: soigneur.id ?? 'pnj-soigneur', healerName: soigneur.label, targetId: patient.id,
     mode: act, intBonus: soigneur.intBonus, test: soigneur.test, bandagesDe: null, skillValue: soigneur.skill, support: soigneur.support,
@@ -336,7 +347,7 @@ export function brouillonTenu(s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingH
   const maladresse = [s.pendingCascade, ...(s.suspendedCascades ?? [])].some((suite) =>
     suite?.participants.some((e) => e.kind === 'maladresseDeSoin' && !e.committed));
   if (maladresse) return ph ? { pendingHeal: null } : {};
-  if (ph?.targetId === m.patientId && refusDeLActeALInfirmerie(s, ph.mode) === null) return {};
+  if (ph?.targetId === m.patientId && !m.soigneursDuRound?.includes(ph.healerId) && refusDeLActeALInfirmerie(s, ph.mode) === null) return {};
   const acte = (m.surgery ? [m.surgery.kind, ...actesDeSoin(catalogueDu(s))] : actesDeSoin(catalogueDu(s))).find((a) => refusDeLActeALInfirmerie(s, a) === null);
   if (acte) return { pendingHeal: soinDeLActe(s, acte) };
   return ph ? { pendingHeal: null } : {};
@@ -349,7 +360,9 @@ export function passeDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic'>): Pend
   const sg = garanti(m.surgery, m.patientId ?? undefined, 'opération armée');
   const patient = garanti(patientDe(s, m.patientId), m.patientId ?? undefined, 'patient opéré');
   const test = sg.test ?? 'guerison';
-  const ligne = ligneDuSoigneur({ skill: sg.skill, support: sg.support, test }, sg.difficulty, catalogueDu(s));
+  const chirurgien = porteurParId(s as Jeu, sg.healerId ?? '');
+  const ligne = ligneDuSoigneur({ skill: sg.skill, support: sg.support, test }, sg.difficulty, s,
+    chirurgien && sourcesDAvantage(chirurgien, IDS_DU_TEST_DE_SOIN[test], conditionsTenues(s), catalogueDu(s)));
   return {
     healerId: sg.healerId ?? 'pnj-soigneur', targetId: patient.id,
     intBonus: sg.intBonus, ligne, ...cibleMesuree(ligne), roll: null, ...ISSUE_AVANT_LE_JET,

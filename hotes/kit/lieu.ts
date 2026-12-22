@@ -194,7 +194,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
 
   const fenetre = z[LIEU.titre.zone]?.[0]?.texte ?? '';
   const fin = (z[LIEU.geste] ?? []).map((b) => b.type === 'bouton'
-    ? retour(esc(b.libelle), d.icone('temps/heure'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ` disabled title="${esc(b.refus)}"` : ''}`)
+    ? retour(esc(b.libelle), d.icone('temps/heure'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ` disabled data-bulle="${esc(b.refus)}"` : ''}`)
     : elements([b])).join('');
   const cadres = cartoucheAuTitre({ icone: d.icone(LIEU.titre.icone), nom: esc(fenetre), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"', sous: ligne('semaines') })
     + suite

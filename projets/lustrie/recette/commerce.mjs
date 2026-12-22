@@ -9,7 +9,7 @@ const script = fileURLToPath(new URL('./halle.ts', import.meta.url));
 const parties = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', script], { encoding: 'utf8' }));
 const navigateur = await lancer();
 try {
-  for (const cas of ['achat', 'vente', 'port']) {
+  for (const cas of ['achat', 'vente', 'butin', 'port']) {
     const p = await page(navigateur, [1280, 720], parties[cas], '.commerce .ecran-plein');
     p.setDefaultTimeout(30000);
     const clic = (s) => p.locator(s).first().click();
@@ -57,6 +57,18 @@ try {
         await clic('#page button[data-id="vendre"]');
         await p.locator('#jet [data-id^="jetLancer"]').waitFor();
         await capture('acheteur');
+      } else if (cas === 'butin') {
+        await clic('[data-negoce^="vente/"]');
+        const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
+        await ornements.click();
+        const compte = p.locator('.compte');
+        const couronnes = async () => Number((await compte.innerText()).match(/Bourse\s+(?:(\d+) CO)?/)[1] ?? 0);
+        const avant = await couronnes();
+        assert.match(await compte.innerText(), /Vendre le lot · 7 CO/);
+        await capture('vente-butin');
+        await clic('[data-id="vendre"]:enabled');
+        assert.equal(await couronnes(), avant + 7);
+        assert.equal(await ornements.count(), 0);
       } else {
         for (const { id, ouvert, liste } of [
           { id: 'negoce', ouvert: true }, { id: 'chantier', liste: '#scene-du-commerce [data-commerce-choisi^="pose/"]' },

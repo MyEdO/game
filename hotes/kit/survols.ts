@@ -4,7 +4,8 @@
  * `apercuDe`) : son nom, sa nature, ce que valent ses lignes, son texte et, au pied, sa source, ou ce qui la refuse à sa place. La bulle se pose au-dessus de
  * ce qu'elle qualifie, dessous s'il manque la place ; l'aperçu à sa droite, à gauche s'il manque la place ; tous deux
  * restent dans l'écran, et leur pointe, dans leur bord, montre ce qu'ils qualifient. Une chose dont le détail est déjà
- * montré (la choisie, la pressée) ne pose pas son aperçu.
+ * montré (la choisie, la pressée) ne pose pas son aperçu. Au doigt, un toucher bref montre ce qui ne se joue pas et le geste
+ * refusé, un appui long montre aussi ce qui se joue, sans le jouer ; le toucher suivant cache. MyEdO/game#7513
  */
 import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
 import { lignesDApercu } from './pages';
@@ -93,16 +94,58 @@ function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Aperc
  *  `aria-pressed`, la case `marquee` de `caseDeCarac`) ; son aperçu ne se pose pas, sa bulle de refus si. */
 export const MONTREE = '.choisie, .marquee, [aria-pressed="true"]';
 
-function montrer(survols: Survols, cible: EventTarget | null) {
+/** Montre l'aperçu ou la bulle de ce qui porte `cible`, à la place des précédents ; rend s'il a de quoi montrer. */
+function montrer(survols: Survols, cible: EventTarget | null): boolean {
   const el = cible instanceof Element ? cible : null;
   const porteur = el?.closest<HTMLElement>('[data-apercu], [data-bulle]');
   cacher(survols);
-  if (!porteur) return;
+  if (!porteur) return false;
   if (porteur.dataset.apercu && !porteur.matches(MONTREE)) {
     const a = JSON.parse(porteur.dataset.apercu) as Apercu;
     poserLApercu(survols, porteur, porteur.dataset.bulle ? { ...a, pied: porteur.dataset.bulle } : a);
   }
   else if (porteur.dataset.bulle) poserLaBulle(survols.bulle, porteur, porteur.dataset.bulle);
+  return !survols.bulle.hidden || !survols.apercu.hidden;
+}
+
+/** Ce qu'un toucher bref joue. */
+const JOUABLE = 'button, summary, a[href], [role="button"], [data-jeu], [data-a], [data-geste], input, select, textarea, label';
+/** Un appui du doigt est long au bout de `duree` ms ; au-delà de `glisse` px, il défile ou glisse et ne montre rien. */
+const APPUI_LONG = { duree: 450, glisse: 10 };
+
+/** Montre au doigt ce que la souris montre au survol ; rend ce que le clic qui suit devient : `jouer`, `garder` ce que
+ *  le toucher a montré, ou `retenir` le geste que l'appui long a montré. */
+function brancherLeToucher(survols: Survols): () => 'jouer' | 'garder' | 'retenir' {
+  let appui: { id: number; x: number; y: number; minuteur: ReturnType<typeof setTimeout> } | null = null;
+  let suite: 'jouer' | 'garder' | 'retenir' = 'jouer';
+  const lacher = () => {
+    clearTimeout(appui?.minuteur);
+    appui = null;
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    lacher();
+    suite = 'jouer';
+    if (ev.pointerType !== 'touch') return;
+    cacher(survols);
+    if (!ev.isPrimary) return;
+    appui = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, minuteur: setTimeout(() => {
+      if (montrer(survols, ev.target)) suite = 'retenir';
+    }, APPUI_LONG.duree) };
+  }, true);
+  document.addEventListener('pointermove', (ev) => {
+    if (appui?.id === ev.pointerId && Math.hypot(ev.clientX - appui.x, ev.clientY - appui.y) > APPUI_LONG.glisse) lacher();
+  }, true);
+  document.addEventListener('pointercancel', lacher, true);
+  document.addEventListener('pointerup', (ev) => {
+    if (appui?.id !== ev.pointerId) return;
+    lacher();
+    const geste = ev.target instanceof Element ? ev.target.closest(JOUABLE) : null;
+    if (suite === 'jouer' && (!geste || geste.matches(':disabled')) && montrer(survols, ev.target)) suite = 'garder';
+  }, true);
+  document.addEventListener('contextmenu', (ev) => {
+    if (suite === 'retenir') ev.preventDefault();
+  }, true);
+  return () => suite;
 }
 
 /** Pose les survols une fois pour toute la page ; `texte` rend le texte d'un aperçu dans son corps. */
@@ -115,8 +158,16 @@ export function installerLesSurvols(texte: (texte: string) => Node[]): void {
   const cacherLesSurvols = () => cacher(survols);
   cacherLesSurvols();
   document.body.append(bulle, apercu);
+  const suiteDuToucher = brancherLeToucher(survols);
   document.addEventListener('mouseover', (ev) => montrer(survols, ev.target));
   document.addEventListener('focusin', (ev) => montrer(survols, ev.target));
   document.addEventListener('scroll', cacherLesSurvols, true);
-  document.addEventListener('click', cacherLesSurvols, true);
+  document.addEventListener('click', (ev) => {
+    const suite = suiteDuToucher();
+    if (suite === 'jouer' || !ev.detail) return cacherLesSurvols();
+    if (suite === 'retenir') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+  }, true);
 }

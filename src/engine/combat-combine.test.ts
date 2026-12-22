@@ -5,7 +5,7 @@ import { ligneDeValeur, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import type { Combatant, ModLine, Weapon } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -191,7 +191,7 @@ describe('rangeBandId / rangeBandName — table de portée unique (identité du 
 
 describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées (B1, parité avec l’attaque)', () => {
   it('l’Avantage de la DÉFENSE est `famille: \'jet\'` → +80 NON plafonné à +60', () => {
-    const d = { advantage: elanFixe(8), conditions: [], weapons: [], defensiveStance: false } as unknown as Combatant;
+    const d = combattantDeTest({ advantage: elanFixe(8) });
     const mods = defenseModifiers(d, 'esquive', undefined, undefined, cat).mods;
     expect(ligneDe(mods, refDeRegle('avantage'))).toMatchObject({ value: 80, famille: 'jet' });
     expect(combineMods(mods, cat)).toBe(80);
@@ -200,7 +200,7 @@ describe('defenseModifiers — Avantage hors plafond, circonstances plafonnées 
   it('la CIRCONSTANCE se plafonne (LDB 14 l.95), les modificateurs du jeteur s’ajoutent à côté', () => {
     // Esquive en terrain profond (−30, entrée de table l.82) + 2 pions Aveuglé (−20, État → jet) + Maniement de deux armes
     // (−10, Talent → jet) + Avantage +30 (jet). La combinaison ne borne QUE la neige : −30 (circonstances) + (30 − 20 − 10) = −30.
-    const d = { advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], weapons: [], defensiveStance: false, dualStrikeDefensePenalty: -10 } as unknown as Combatant;
+    const d = combattantDeTest({ advantage: elanFixe(3), conditions: [{ id: 'aveugle', value: 2 }], dualStrikeDefensePenalty: -10 });
     const neige = ligneDeValeur('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)!;
     const mods = defenseModifiers(d, 'esquive', { parade: [], esquive: [neige] }, undefined, cat).mods;
     expect(mods.filter((m) => m.value < 0).map((m) => [m.ref, m.value, m.famille]))
