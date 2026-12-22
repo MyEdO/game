@@ -12,6 +12,7 @@ import { runFlow } from './combatEffects';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
+import { refusDeCommande } from './verdictsDInterlude';
 
 type Bete = Extract<Possession, { nature: 'bete' }>;
 const NUIT = 'chercher-un-animal-doue-la-nuit';
@@ -36,6 +37,14 @@ const poser = (banc: Banc, n: number) => avanceEtapeCascade(banc.getState, poseS
 const domptee = (b: Bete) => profilDeLaBete(b).traits.some((t) => t.id === 'dresse-dompte');
 
 describe('Commande d’un animal doué (ADE3 69 l.13)', () => {
+  it('sans expert connu, la commande se refuse et rien ne se paie (LDB 23 l.184)', () => {
+    const { banc, id } = interludeDe();
+    const avant = bourse(banc);
+    expect(refusDeCommande(banc.getState(), id, 'renard-doue')).toMatchObject({ motif: 'expertRequis' });
+    banc.actions.commanderLObjet(id, 'renard-doue');
+    expect([avant - bourse(banc), banc.getState().pendingOrders]).toEqual([0, []]);
+  });
+
   it.each([
     { article: 'renard-doue|jeune', prix: 200, jeune: true },
     { article: 'renard-doue', prix: 100, jeune: undefined },
