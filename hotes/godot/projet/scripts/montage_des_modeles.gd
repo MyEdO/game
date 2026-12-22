@@ -235,7 +235,7 @@ func _placer(cle: String, scene: Node3D) -> void:
 ## métrique du plateau, le +Z de son repère tourné vers son cap et son biais (`PoseDeDecor.biaisDeg`), son origine au point de la carte de la pose, à la
 ## hauteur de son pied.
 func _transformee(cle: String, servie: Dictionary) -> Transform3D:
-	return _repere_a_l_echelle(cle).rotated(Vector3.UP, MiseEnPage.lacet_de_proue(MiseEnPage.LACETS_DES_CAPS[servie.cap]) - deg_to_rad(servie.get("biaisDeg", 0.0))).translated(_origine(servie))
+	return _repere_a_l_echelle(cle).rotated(Vector3.UP, MiseEnPage.lacet_de_la_pose(MiseEnPage.LACETS_DES_CAPS[servie.cap], servie.get("biaisDeg", 0.0))).translated(_origine(servie))
 
 
 ## Le repère de la scène nue de la pose `cle`, à l'échelle métrique du plateau.

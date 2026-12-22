@@ -1412,11 +1412,11 @@ const formulairesDesRegistres = tableTotale(Object.keys(FORMULAIRES_DES_REGISTRE
   (registre) => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> };
 
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
- *  contexte (`choixDuPersonnage`) ; d'un décor, ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
+ *  contexte (`choixDuPersonnage`) ; d'un décor, son biais et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
  *  (`choixDuDecor`), son assise s'écrivant à ses places ; d'un départ de héros, aucun champ. */
 const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema' | 'exclus'> } = {
   personnage: { champs: champsDuPersonnage, choix: choixDuPersonnage },
-  prop: { champs: () => [ACTIONS_DU_DECOR], choix: choixDuDecor },
+  prop: { champs: () => [['biaisDeg'], ACTIONS_DU_DECOR], choix: choixDuDecor },
   heroStart: { champs: () => [] },
 };
 
