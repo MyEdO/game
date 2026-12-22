@@ -199,6 +199,16 @@ describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074
       expect(banc.getState().pendingCorruption).toMatchObject({ heroId: a.id, level: 'mineure' });
     });
 
+    it('sans héros désigné, elle vise le porteur du Flow, sinon le premier du groupe ; un héros désigné prime (MyEdO/game#7431)', () => {
+      const { a, b, party } = party2();
+      const vise = (heroId: string | undefined, porteur?: string) => {
+        banc.setState({ party, pendingCorruption: null });
+        applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId }], undefined, undefined, porteur === undefined ? undefined : { heroId: porteur });
+        return banc.getState().pendingCorruption?.heroId;
+      };
+      expect([vise(undefined, b.id), vise('', b.id), vise(undefined), vise(a.id, b.id)]).toEqual([b.id, b.id, a.id, a.id]);
+    });
+
     it('sous un abri de deux crans, une Majeure s’ouvre en Mineure (VDM 05 l.269)', () => {
       const { a, party } = party2();
       a.activeEffects = ABRI;

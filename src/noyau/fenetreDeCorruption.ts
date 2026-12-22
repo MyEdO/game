@@ -6,7 +6,7 @@
 import type { RefusDuCanal } from '../engine/journal';
 import type { Jeu } from './etat';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
-import { actorIn } from './monde/combatants';
+import { porteurParId } from './monde/combatants';
 import { libelleDuReglage } from './libelles';
 import { fermetureDuReglage, ligneDuTestNomme } from './rollFlowSpecs';
 import { NATURES_D_INFLUENCE, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
@@ -34,7 +34,7 @@ export function refusDeLaNature(s: Jeu): RefusDuCanal | null {
 export function fenetreDeCorruption(s: Jeu & Partial<CatalogueDeLaPartie>): { nature: ChoixDeNature | null } | null {
   const pc = s.pendingCorruption;
   if (!pc) return null;
-  const heros = actorIn(s, pc.heroId);
+  const heros = porteurParId(s, pc.heroId);
   if (pc.kind === 'seuil' || pc.natureFixee || !heros) return { nature: null };
   const cat = catalogueDu(s);
   return {

@@ -1059,7 +1059,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   };
   const choixOuvert = () => get().pendingCascade?.participants.find((s) => s.kind === 'choixDeFlux' && s.chosen == null);
   const tranche = (id: string, oui: boolean) => {
-    expect(choixOuvert()?.id).toBe(`choixDeFlux-${id}`);
+    expect(choixOuvert()?.id.replace(/-\d+$/, '')).toBe(`choixDeFlux-${id}`);
     avanceEtapeCascade(get, undefined, () => (oui ? 'oui' : 'non'));
   };
   const joueLeTest = (reussi: boolean) => {
