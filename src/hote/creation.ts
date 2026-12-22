@@ -84,6 +84,7 @@ const LIBELLE_DU_GESTE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
   competencesDeCarriere: 'crea.vue.competencesDeCarriere',
   restrictions: 'crea.vue.restrictions',
   cotiers: 'crea.vue.cotiers',
+  important: 'crea.vue.important',
   tirerLaBourse: 'crea.vue.tirerBourse',
   tirerLePhysique: 'crea.vue.tirerPhysique',
   tirerLAstrologie: 'crea.vue.tirerAstrologie',
@@ -128,20 +129,24 @@ const NOM_DU_TIRAGE: Partial<Record<GesteDuBrouillon['geste'], MsgKey>> = {
 const nomDuGesteAGain = (r: Rubrique<'geste'>, d: Extract<Rubrique<'geste'>['donnees'], { genre: 'tirage' | 'gain' }>): string =>
   (d.genre === 'tirage' ? t(NOM_DU_TIRAGE[r.geste.geste]!, { die: formatDice(d.de) }) : t(LIBELLE_DU_GESTE[r.geste.geste]!));
 
-/** La page d'un geste qui vaut un gain : son nom nu, son gain en puces (`gain/<part>`), « sans PX » quand il ne vaut
- *  rien. */
+/** La page d'un geste qui vaut un gain : son nom nu, son gain en puces (`gain/<part>`), « sans PX » quand le geste qui
+ *  retire ne vaut rien. */
 const pageDuGesteAGain = (r: Rubrique<'geste'>, d: Extract<Rubrique<'geste'>['donnees'], { genre: 'tirage' | 'gain' }>): Entite => {
   const gain = pucesDuGain(d.gain);
-  return entite(r.id, nomDuGesteAGain(r, d), gain.length ? gain : [puce('gain/px', t('crea.vue.px'), t('crea.vue.sansPx'))]);
+  return entite(r.id, nomDuGesteAGain(r, d), gain.length || d.genre === 'tirage' ? gain : [puce('gain/px', t('crea.vue.px'), t('crea.vue.sansPx'))]);
 };
 
-/** Le libellé d'un geste : ce qu'il tire, au dé de sa table, et son gain, le geste qui retire et son gain (« sans PX »
+/** Le libellé d'un geste : ce qu'il tire, au dé de sa table, et son gain s'il en a, le geste qui retire et son gain (« sans PX »
  *  quand il ne vaut rien), la relance de carrière (sans gain, « Relancer »), la carrière de son second lancer, les
  *  Talents et leurs dés, le Talent relancé, l'origine du nom ; sinon son verbe (`LIBELLE_DU_GESTE`). */
 function libelleDuGeste(r: Rubrique<'geste'>): string {
   const d = r.donnees;
   switch (d?.genre) {
-    case 'tirage': case 'gain': return t('crea.vue.etSonGain', { nom: nomDuGesteAGain(r, d), gain: libelleDuGain(d.gain) || t('crea.vue.sansPx') });
+    case 'tirage': case 'gain': {
+      const nom = nomDuGesteAGain(r, d);
+      const gain = libelleDuGain(d.gain) || (d.genre === 'gain' ? t('crea.vue.sansPx') : '');
+      return gain ? t('crea.vue.etSonGain', { nom, gain }) : nom;
+    }
     case 'relance': {
       const gain = libelleDuGain(d.gain);
       return gain ? t('crea.vue.deuxJetsDePlus', { gain }) : t('crea.vue.relancerCarriere');
@@ -452,9 +457,11 @@ function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, c
   return entite(id, v.nom, [
     ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f') }))),
     puce('fait/mouvement', t('codex.fiche.mouvement'), String(e.mouvement)),
-    puce('fait/supplementaires', t('crea.vue.pointsSupplementaires'), String(e.reserves.supplementaires)),
-    puce('fait/destin', t('codex.fiche.destin'), String(e.reserves.destin)),
-    puce('fait/resilience', t('codex.fiche.resilience'), String(e.reserves.resilience)),
+    ...(e.reserves ? [
+      puce('fait/supplementaires', t('crea.vue.pointsSupplementaires'), String(e.reserves.supplementaires)),
+      puce('fait/destin', t('codex.fiche.destin'), String(e.reserves.destin)),
+      puce('fait/resilience', t('codex.fiche.resilience'), String(e.reserves.resilience)),
+    ] : []),
     entite('profil', t('codex.fiche.caracteristiques'), pucesDesCaracteristiques(e.caracteristiques, cat)),
     nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', e.talents, cat),
     ...paragraphes(desc),
@@ -575,7 +582,7 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Catalogu
 }
 
 /** Le héros que le brouillon `d` crée, à l'id de son aperçu (`ID_D_APERCU`, que `combattantDeLEcran` résout), ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ses PX
- *  de création (`px`, `etatCivilDuBrouillon`), ce que
+ *  de création (`px`, `etatCivilDuBrouillon`), aucuns pour un PNJ, ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
  *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
  *  carrière et sa classe, son signe, son Statut et sa bourse une fois sa carrière choisie, son physique ; son profil
@@ -583,7 +590,7 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Catalogu
 function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Catalogue): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
   return entite(ID_D_APERCU, d.label || t('ecran.creation.creer'), [
-    puce('px', t('crea.vue.px'), String(civil.px)),
+    ...(civil.px === null ? [] : [puce('px', t('crea.vue.px'), String(civil.px))]),
     ...acquisDuBrouillon(d, page, cat).map((a) => entite(`acquis/${a.page}`, t(`crea.page.${a.page}`), [
       ...(a.retenu ? [puce('valeur', retenuEnMots(a.retenu), null)] : []),
       ...pucesDuGain(a.gain),

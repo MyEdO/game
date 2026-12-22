@@ -5265,6 +5265,7 @@ export const fr = {
   'crea.vue.classe': 'Classe',
   'crea.vue.carriere': 'Carrière',
   'crea.vue.restrictions': 'Ignorer les restrictions de race',
+  'crea.vue.important': 'PNJ important',
   'crea.vue.cotiers': 'Côtiers à la place des Riverains',
   'crea.vue.methode': 'Méthode',
   'crea.vue.methode.tire': 'Garder les jets',

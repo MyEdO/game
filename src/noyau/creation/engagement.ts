@@ -70,8 +70,7 @@ export function refusDuBudget(b: BudgetDEngagement): RaisonDuRefus | null {
 /** Un brouillon de création engagé : l'id du héros qu'il bâtit posé quand le roster du siège le garde (absent : un id
  *  neuf), l'id de son entrée de roster quand ce n'est pas le sien (`Combatant.idDeRoster`), le plan de carrière qu'il
  *  suit (`Combatant.planDeCarriere`), l'initialisation de sa fiche de recrutement, le niveau de sa carrière où il
- *  entre (absent : le premier) ou son budget, qui le porte au niveau qu'il atteint (`niveauDeLEngagement`), et s'il
- *  engage un PNJ, important ou non (`Combatant.important`, absent : un Personnage Joueur). LDB 17 l.9 */
+ *  entre (absent : le premier) ou son budget, qui le porte au niveau qu'il atteint (`niveauDeLEngagement`). */
 interface EngagementDuBrouillon {
   brouillon: HorsDesignation<CreatorDraft>;
   id?: HorsDesignation<string>;
@@ -80,7 +79,6 @@ interface EngagementDuBrouillon {
   initialisation?: HorsDesignation<InitialisationDuRecrute>;
   niveau?: number;
   budget?: BudgetDEngagement;
-  pnj?: { important?: true };
 }
 
 /** Une fiche de créature de la donnée, portée à un parcours de carrière s'il en a un : les champs de la branche `ref` de
@@ -162,7 +160,7 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
 
 /** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
- *  niveau de son engagement (`porterAuNiveau`) ; un PNJ engagé est désigné important, sinon il perd son Destin et sa
+ *  niveau de son engagement (`porterAuNiveau`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
  *  Résilience (`pnjDeLEngagement`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5959 */
 function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   let hero = buildHero(h.brouillon, idNeuf, h.id, cat);
@@ -173,13 +171,13 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, cat: Ca
   }
   hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
   hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, cat);
-  if (h.pnj) hero = pnjDeLEngagement(hero, h.pnj);
+  if (h.brouillon.pnj) hero = pnjDeLEngagement(hero, h.brouillon.pnj);
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
 /** Le PNJ `pnj` que devient le héros `hero` : important, il garde ses réserves ; sinon ses réserves de Destin et de
  *  Résilience sont vides. LDB 17 l.9 */
-function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<EngagementDuBrouillon['pnj']>): Combatant {
+function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>): Combatant {
   if (pnj.important) return { ...hero, important: true };
   return { ...hero, fate: 0, ...(hero.resilience !== undefined ? { resilience: 0 } : {}) };
 }
