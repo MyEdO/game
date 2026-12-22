@@ -26,12 +26,13 @@ export interface Resultat { rencontre: RencontreGardee; refus: string[] }
 /** Une ligne d'un camp : ses exemplaires égaux (`cleDe`), dans l'ordre où ils sont entrés dans la rencontre. */
 export interface Ligne { ids: string[]; nom: string; sousTitre: string; nombre: number }
 /** Un membre de la rencontre à lancer : l'entité de la scène, et son appartenance. */
-interface Enrole { entite: SceneEntity; membre: NonNullable<Scene['encounters'][number]['members']>[number] }
+export interface Enrole { entite: SceneEntity; membre: NonNullable<Scene['encounters'][number]['members']>[number] }
 
-const campDe = ({ membre }: Enrole): Equipe => membre.side ?? 'ennemi';
+/** Le camp de l'enrôlé, ennemi d'office. */
+export const campDe = ({ membre }: Enrole): Equipe => membre.side ?? 'ennemi';
 
 /** Les membres de la rencontre à lancer de `r`, dans l'ordre où ils y sont entrés. */
-function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
+export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
   const entites = new Map(scene.entities.map((e) => [e.id, e]));
   return (scene.encounters.find((enc) => enc.id === combat)?.members ?? []).flatMap((membre) => {
     const entite = entites.get(membre.entityId.id);
@@ -48,13 +49,20 @@ export function numerote(base: string, noms: ReadonlySet<string>): string {
 /** Le nom `nom` sans le numéro que `numerote` lui donne. */
 const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
 
-/** Ce que deux exemplaires d'une ligne ont d'égal : l'entité hors son id, sa case, son étage et son numéro, et son
- *  appartenance, pilotage compris. */
-function cleDe(x: Enrole): string {
-  const { id: _i, pos: _p, z: _z, label, ...entite } = x.entite;
-  const { entityId: _e, ...membre } = x.membre;
-  return jsonCanonique({ entite, nom: label && sansNumero(label), membre: { ...membre, side: campDe(x) } });
+/** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, sa case, son étage et son numéro. */
+function pnjDe({ id: _i, pos: _p, z: _z, label, ...entite }: SceneEntity) {
+  return { entite, nom: label && sansNumero(label) };
 }
+/** Ce que deux exemplaires d'une ligne ont d'égal : le PNJ (`pnjDe`) et son appartenance, pilotage compris. */
+function cleDe(x: Enrole): string {
+  const { entityId: _e, ...membre } = x.membre;
+  return jsonCanonique({ ...pnjDe(x.entite), membre: { ...membre, side: campDe(x) } });
+}
+
+/** Vrai si la rencontre à lancer de `r` tient, à l'un ou l'autre camp, un exemplaire de `ent` (`pnjDe`) ou un membre de
+ *  son nom. */
+export const tientDeja = (r: RencontreGardee, ent: SceneEntity): boolean => membresDe(r).some(({ entite }) =>
+  (ent.label !== undefined && entite.label === ent.label) || jsonCanonique(pnjDe(entite)) === jsonCanonique(pnjDe(ent)));
 
 /** Les membres du camp `camp` de `r`, réunis par ligne (`cleDe`). */
 function lignesDe(r: RencontreGardee, camp: Equipe): Enrole[][] {
@@ -159,7 +167,7 @@ export function changerDeTerrain(r: RencontreGardee, terrain: Omit<RencontreGard
   return { rencontre, refus };
 }
 
-/** Les dangers d'une rencontre : la part de la valeur du camp d'en face que vise une bande tirée, et la part des combats
+/** Les dangers d'une rencontre : la part de la valeur des alliés que vise une bande tirée, et la part des combats
  *  gagnés par les alliés à partir de laquelle une mesure se lit ainsi. Valeurs d'adaptation de l'atelier, calées par
  *  `mesurerLaRencontre`. MyEdO/game#7507 */
 export const DANGERS = [
@@ -178,19 +186,19 @@ const EFFECTIF_MAX = 12;
  *  personne, et rien ne se retire. */
 export type MemoireDuTirage = readonly Enrole[];
 
-/** Ce qu'un tirage a visé et tiré : la valeur, celle du camp d'en face ou d'un groupe neuf à la part du danger, et la
+/** Ce qu'un tirage a visé et tiré : la valeur, celle des alliés ou d'un groupe neuf à la part du danger, et la
  *  bande, chaque profil et son effectif. */
 export interface Tirage extends Resultat { visee: { valeur: number; source: 'campDEnFace' | 'groupeNeuf' }; bande: ReturnType<typeof tirerUneBande>; memoire: MemoireDuTirage }
 
-/** `r` où une bande tirée au milieu `lieu` entre au camp `camp` (`tirerUneBande`), à la place des exemplaires de
+/** `r` où une bande tirée au milieu `lieu` entre chez les ennemis (`tirerUneBande`), à la place des exemplaires de
  *  `precedent` que personne n'a touchés ; sans bande, ou sans place pour elle, `r` et `precedent` tels quels. */
-export function tirer(r: RencontreGardee, camp: Equipe, { lieu, danger, graine }: { lieu: string; danger: Danger; graine: number }, precedent: MemoireDuTirage = []): Tirage {
-  const enFace = valeurDuCamp(r.scene, r.combat, camp === 'allie' ? 'ennemi' : 'allie');
+export function tirer(r: RencontreGardee, { lieu, danger, graine }: { lieu: string; danger: Danger; graine: number }, precedent: MemoireDuTirage = []): Tirage {
+  const enFace = valeurDuCamp(r.scene, r.combat, 'allie');
   const visee = { valeur: (enFace || valeurDUnGroupeNeuf(graine)) * DANGERS.find((d) => d.id === danger)!.part, source: enFace ? 'campDEnFace' : 'groupeNeuf' } as const;
   const bande = tirerUneBande(makeRNG(graine), candidatsDuMilieu(lieu), { valeur: visee.valeur, effectifMax: EFFECTIF_MAX });
   if (!bande.length) return { rencontre: r, refus: [`Aucun profil de ce lieu ne vaut ${Math.floor(visee.valeur)} ou moins.`], visee, bande, memoire: precedent };
   const intacts = membresDe(r).filter((m) => precedent.some((p) => p.entite === m.entite && p.membre === m.membre));
-  const { rencontre, refus, ids } = poserAuCamp(sansLesExemplaires(r, intacts.map((m) => m.entite.id)), camp, bande.map((b) => ({ entite: personnageDuProfil(b.profil), fois: b.effectif })));
+  const { rencontre, refus, ids } = poserAuCamp(sansLesExemplaires(r, intacts.map((m) => m.entite.id)), 'ennemi', bande.map((b) => ({ entite: personnageDuProfil(b.profil), fois: b.effectif })));
   if (!ids.length) return { rencontre: r, refus, visee, bande, memoire: precedent };
   return { rencontre, refus, visee, bande, memoire: membresDe(rencontre).filter((m) => ids.includes(m.entite.id)) };
 }
@@ -199,5 +207,17 @@ export function tirer(r: RencontreGardee, camp: Equipe, { lieu, danger, graine }
  *  gagnent, et en une phrase. */
 export function lireLaMesure(m: MesureDeLaRencontre): { danger: Danger; phrase: string } {
   const { id, libelle } = findTierEntry(DANGERS, m.victoires / m.combats)!;
-  return { danger: id, phrase: `${libelle}. Sur ${m.combats} combats, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}.` };
+  return { danger: id, phrase: `${libelle}. Sur ${m.combats} combat${m.combats > 1 ? 's' : ''}, vos alliés ${m.victoires ? `en gagnent ${m.victoires}` : 'n’en gagnent aucun'}.` };
+}
+
+/** `rencontres` où celle de nom `de` prend le nom `vers`, son bilan la suivant dans `bilans` ; ou le refus d'un nom vide
+ *  ou déjà pris. MyEdO/game#7507 */
+export function renommer(rencontres: readonly RencontreGardee[], bilans: ReadonlyMap<string, string>, de: string, vers: string): { rencontres: RencontreGardee[]; bilans: Map<string, string> } | { refus: string } {
+  const nom = vers.trim();
+  if (!nom) return { refus: 'Une rencontre porte un nom.' };
+  if (nom !== de && rencontres.some((r) => r.nom === nom)) return { refus: `« ${nom} » est déjà le nom d’une autre rencontre.` };
+  return {
+    rencontres: rencontres.map((r) => (r.nom === de ? { ...r, nom } : r)),
+    bilans: new Map([...bilans].map(([cle, bilan]) => [cle === de ? nom : cle, bilan])),
+  };
 }

@@ -1,9 +1,9 @@
 /** Les dialogues de la suppression, de la troupe et de la fiche du Codex. MyEdO/game#5817, #7507 */
 import { dialogue } from '../kit/dialogues';
 import { esc, plaque } from '../kit/kit';
-import { champ, listeAChoisir } from '../kit/saisies';
+import { champ } from '../kit/saisies';
 import { pluriel } from '../kit/textes';
-import { coche, COCHE, type ListeDAtelier } from './saisieDAtelier';
+import { coche } from './saisieDAtelier';
 
 const fermer = 'data-a="fermerDialogue"';
 
@@ -18,10 +18,7 @@ export function dialogueDeSuppression(noms: readonly string[], cible: 'selection
 }
 
 interface Troupe {
-  rencontres: ListeDAtelier;
-  attente: string;
   nombre: number;
-  rencontre: string;
   nomsDifferents: boolean;
   varies: boolean;
 }
@@ -31,7 +28,6 @@ export function dialogueDeTroupe(v: Troupe): string {
     titre: 'Garder en troupe', fermer,
     corps: [
       champ('Nombre', 'data-a="troupeNombre" min="2" max="30"', { valeur: String(v.nombre), nature: 'nombre' }),
-      listeAChoisir(v.rencontres, v.rencontre, 'data-a="troupeRencontre"', { libelle: 'Rencontre', coche: COCHE, attente: v.attente, libre: true }),
       `<div class="barre">${coche('Noms différents', 'data-a="troupeNoms"', v.nomsDifferents)}${coche('Profils variés', 'data-a="troupeVaries"', v.varies)}</div>`,
     ].join(''),
     pied: plaque('Garder la troupe', 'data-a="garderLaTroupe"', { armee: true }),

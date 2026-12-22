@@ -44,7 +44,7 @@ describe('le document de la version 3', () => {
         expect(ficheALaDivinite(d, ENTITE.heros!.carrieres, p.divinite)).toEqual(ENTITE.heros);
       }
       expect([cle, cleEnCours].map((k) => localStorage.getItem(k))).toEqual([null, null]);
-      expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([4, 4]);
+      expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([5, 5]);
       expect(chargerMesPnj().pnj).toEqual(JSON.parse(JSON.stringify(mes.pnj)));
     });
 

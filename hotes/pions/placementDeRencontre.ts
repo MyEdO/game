@@ -17,7 +17,7 @@ export function placementDeRencontre(v: Placement): Partial<ZonesDeLEditeur> {
     ...bouton(`aPoser-${rang}`, nom, { type: 'aPoser', args: [rang] }, choisi), focus: choisi,
   }));
   const aPoser = choix('pnj', 'PNJ à poser', pnj);
-  if (!pnj.length) aPoser.refus = 'Aucun personnage dans cette rencontre : écrivez son nom au champ Rencontre d’un personnage (Modifier, Identité).';
+  if (!pnj.length) aPoser.refus = 'Aucun personnage gardé à poser.';
   return {
     'editeur.titre': [ligne('rencontre', v.nom), ligne('plateau', v.plateau)],
     'editeur.fichier': [

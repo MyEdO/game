@@ -65,7 +65,7 @@ describe('le document de la version 2', () => {
     recharger();
     const [embuscade, ...autres] = rencontresGardees();
     expect([embuscade.nom, autres, [...membres(embuscade)].sort(), localStorage.getItem(CLE_DU_STOCKAGE_V2)]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), null]);
-    expect(gardes().map((p) => [p.entite, p.rencontre])).toEqual([ALLIE, TRIPLE, SANS_CAMP, gabarite].map((e) => [e, 'Embuscade']));
+    expect(gardes()).toEqual([ALLIE, TRIPLE, SANS_CAMP, gabarite].map((entite) => ({ entite })));
   }, 60_000);
 
   it('importé en fichier, il entre au document du jour par la même conversion', async () => {
@@ -76,6 +76,6 @@ describe('le document de la version 2', () => {
     input.dispatchEvent(new Event('change', { bubbles: true }));
     await expect.poll(() => racine.querySelector('.message[role="status"]')!.textContent).toBe('4 personnage(s) importé(s).');
     const [embuscade, ...autres] = rencontresGardees();
-    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 4]);
+    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 5]);
   }, 60_000);
 });

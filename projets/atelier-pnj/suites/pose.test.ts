@@ -78,6 +78,6 @@ describe('la pose', () => {
   it('la rencontre posée se joue jusqu’à une issue, là où le coin du plateau ne se marche pas', () => {
     const plateau = auRez.find((s) => !tientDebout(s, startOf(s)!, new Set(), cat)(0, 0))!;
     const { scene, ennemis } = rencontre(plateau, faceALAutreCamp);
-    expect(mesurerLaRencontre(scene, ennemis.combat!, 1, 3).impasses).toBe(0);
+    expect([...mesurerLaRencontre(scene, ennemis.combat!, 1, 3)].map((m) => m.impasses)).toEqual([0, 0, 0]);
   });
 });

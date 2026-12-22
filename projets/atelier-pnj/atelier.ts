@@ -1280,21 +1280,23 @@ export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, 
 /** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp. */
 export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp> };
 
-/** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) jouée `combats` fois en
- *  cadence automatique, aux graines `graine`, `graine + 1`…, chaque camp tenu par l'IA (`jouerLeCombat`) ; les alliés
- *  sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549 */
-export function mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): MesureDeLaRencontre {
-  const issues = Array.from({ length: combats }, (_, i) => {
-    const o = lancer(scene, combat, nouvellesEntrees({ graine: graine + i, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
+/** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) après chacun des `combats`
+ *  combats, joués un à un à la demande de l'appelant, en cadence automatique, aux graines `graine`, `graine + 1`…, chaque
+ *  camp tenu par l'IA (`jouerLeCombat`) ; les alliés sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549,
+ *  MyEdO/game#7507 */
+export function* mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): Generator<MesureDeLaRencontre, void> {
+  const issues: IssueDuCombat[] = [];
+  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
+  while (issues.length < combats) {
+    const o = lancer(scene, combat, nouvellesEntrees({ graine: graine + issues.length, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
     try {
-      return jouerLeCombat(o, [o.lancement]);
+      issues.push(jouerLeCombat(o, [o.lancement]));
     } finally {
       o.partie.fermer();
     }
-  });
-  const { parCamp, ...issuesComptees } = bilanDesCombats(issues, catalogue());
-  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
-  return { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune } };
+    const { parCamp, ...issuesComptees } = bilanDesCombats(issues, catalogue());
+    yield { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune } };
+  }
 }
 
 /** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */

@@ -75,7 +75,7 @@ interface IdentiteDeCreation {
   nom: string; nomParDefaut: string; genre: string; peuple: string;
   nomFige?: Verrou; genreFige?: Verrou;
   sousTitre: string; sousTitreParDefaut: string; apparence: string;
-  description: string; notes: string; rencontre: string; attente: string;
+  description: string; notes: string;
 }
 export function identiteDeCreation(i: IdentiteDeCreation): string {
   return bloc('Identité', [
@@ -86,7 +86,6 @@ export function identiteDeCreation(i: IdentiteDeCreation): string {
     `<div class="nom-et-tirage">${champ('Apparence', 'data-a="apparence"', { valeur: i.apparence, attente: 'Âge, taille, yeux, cheveux' })}${plaque('Tirer', 'data-a="tirerApparence"', { taille: 'petite' })}</div>`,
     champ('Description d’accroche', 'data-a="description"', { valeur: i.description, nature: 'lignes' }),
     champ('Notes du MJ', 'data-a="notes"', { valeur: i.notes, nature: 'lignes' }),
-    champ('Rencontre', 'data-a="rencontre"', { valeur: i.rencontre, attente: i.attente }),
   ]);
 }
 

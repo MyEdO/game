@@ -5,7 +5,7 @@
  *  sa seule place. MyEdO/game#7507 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { personnageDuProfil, profilsDuBestiaire, valeurDuPersonnage } from '../atelier';
-import { chargerLePnjEnCours, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, ecrireLeDocument, lireLeDocument, type PnjGarde } from '../mesPnj';
+import { chargerLePnjEnCours, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, ecrireLeDocument, lireLeDocument, rencontreNeuve, type PnjGarde } from '../mesPnj';
 import { choisir, garder, gardes, garderEnTroupe, ouvrir, page, pageSansPersonnage, presser, recharger } from './page.testkit';
 
 const profils = profilsDuBestiaire();
@@ -150,7 +150,7 @@ describe('la liste et sa sélection', () => {
   });
 
   it('« Choisir » montre les cases ; imprimer, exporter et supprimer ne touchent que les choisis', async () => {
-    const racine = pageSansPersonnage(ecrireLeDocument(tenus(3), []));
+    const racine = pageSansPersonnage(ecrireLeDocument(tenus(3), [rencontreNeuve('Duel')]));
     vi.stubGlobal('print', () => dispatchEvent(new Event('beforeprint')));
     let exporte: Promise<string> | undefined;
     const creer = URL.createObjectURL;
@@ -164,7 +164,7 @@ describe('la liste et sa sélection', () => {
       presser(racine, 'imprimerLaSelection');
       expect(racine.querySelectorAll('.impression article')).toHaveLength(2);
       presser(racine, 'exporterLaSelection');
-      expect(lireLeDocument(await exporte!)).toMatchObject({ pnj: [{ entite: { id: 'tenu-0' } }, { entite: { id: 'tenu-2' } }] });
+      expect(lireLeDocument(await exporte!)).toMatchObject({ pnj: [{ entite: { id: 'tenu-0' } }, { entite: { id: 'tenu-2' } }], rencontres: [] });
       presser(racine, 'supprimerLaSelection');
       expect($(racine, '[role="dialog"]')!.textContent).toContain('Tenu 0, Tenu 2');
       expect(gardes()).toHaveLength(3);
@@ -177,7 +177,7 @@ describe('la liste et sa sélection', () => {
   });
 
   it('« Exporter tout » emporte le document entier', async () => {
-    const racine = pageSansPersonnage(ecrireLeDocument([{ ...tenus(1)[0], rencontre: 'Duel' }, tenus(2)[1]], []));
+    const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), [rencontreNeuve('Duel')]));
     let exporte: Promise<string> | undefined;
     const creer = URL.createObjectURL;
     URL.createObjectURL = (b: Blob | MediaSource) => { exporte = (b as Blob).text(); return 'blob:'; };
@@ -215,7 +215,7 @@ describe('chaque geste à sa seule place', () => {
       vus.push(...zone('.colonne-de-saisie'));
     }
     expect(vus.filter((a, i) => vus.indexOf(a) !== i)).toEqual([]);
-    expect(vus).toEqual(expect.arrayContaining(['creer reprise', 'mode', 'espece', 'carriere', 'niveau', 'retirer', 'nom', 'sexe', 'rencontre', 'augmCar', 'augmComp', 'rangTalent', 'ajouterPossession', 'bourse', 'domaine']));
+    expect(vus).toEqual(expect.arrayContaining(['creer reprise', 'mode', 'espece', 'carriere', 'niveau', 'retirer', 'nom', 'sexe', 'augmCar', 'augmComp', 'rangTalent', 'ajouterPossession', 'bourse', 'domaine']));
   });
 
   it('aucun texte de la page ne dit « encadré »', () => {
