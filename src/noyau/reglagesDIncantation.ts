@@ -25,13 +25,15 @@ import { DIR8_ORDER } from '../geometry/dir8';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
+const SUR_SOI = { kind: 'self' } as const;
+
 /** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, durée ni effet. VDM 12 l.79 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: { kind: 'self' }, target: { kind: 'self' }, duration: null,
+  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null,
 });
 
 /** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, ou elle qui s'inscrit (`sortInscrit`). */
-function sortARegler(pc: Pick<PendingCast, 'spellId' | 'support'> | null, cat: Catalogue): SortJoue | undefined {
+export function sortARegler(pc: Pick<PendingCast, 'spellId' | 'support'> | null, cat: Catalogue): SortJoue | undefined {
   const sort = pc ? entreeDe('spells', pc.spellId, cat) : undefined;
   return sort && pc?.support && 'inscription' in pc.support ? sortInscrit(sort, pc.support.uid) : sort;
 }
@@ -98,8 +100,9 @@ export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc?.result || pc.result.dispelled || !sort || !lanceur || castInfoIsPrayer(sort)) return undefined;
   const charge = objetChargeDe(lanceur, 'blessuresContreDR', objetDuNarratif(s.campaignNarratif, cat), s.gameTime);
+  if (!charge) return undefined;
   const issue = issueDuJetDIncantation(sort, pc.result, undefined, cat).id;
-  if (!charge || !(issue === 'sousLeNi' || (issue === 'echec' && getTestPolicy(cat).verdict === 'dr'))) return undefined;
+  if (!(issue === 'sousLeNi' || (issue === 'echec' && getTestPolicy(cat).verdict === 'dr'))) return undefined;
   const max = Math.min(charge.op.plafond, lanceur.wounds.current);
   return max > 0 ? { ...charge, max } : undefined;
 }
