@@ -67,6 +67,7 @@ import {
   type CarteTenue,
   type MondeEnLecture,
   type TrajetEnLecture,
+  etablissementsDesHeros,
 } from './factions';
 import { croissanceDuLieu, etablissementsBatis, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
@@ -440,8 +441,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!lieu || !monde) return false;
-      const vacants = cond.enFonction ? structuresVacantes(lieu, monde) : new Set<string>();
-      return etablissementsBatis(lieu, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)).length >= cond.min;
+      const duHeros = cond.duHeros && etablissementsDesHeros(monde, (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id])), cond.sortes, lieu.id).map(cleDuNoeud);
+      const lieux = duHeros ? (monde.worldMap?.places ?? []) : [lieu];
+      return lieux.flatMap((l) => {
+        const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
+        return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
+          && (!duHeros || duHeros.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
+          && (cond.niveau === undefined || (niveauEnVue(monde, l.id, s) ?? 0) >= cond.niveau));
+      }).length >= cond.min;
     }
     case 'croissance': {
       const monde = ctx.monde;

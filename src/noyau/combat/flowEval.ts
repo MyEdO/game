@@ -20,8 +20,9 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 /** SOURCE UNIQUE du `ConditionCtx` de combat : vues des acteurs + l'`OpsCtx` de la touche/du Round (géométrie
  *  d'arène, sl/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
  *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`). Toute clé d'`OpsCtx` lue par une Condition
- *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). */
-export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps): ConditionCtx {
+ *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). `monde` : la vue du monde que lisent
+ *  les Conditions de campagne, dérivée à la première qui la lit. */
+export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, monde?: () => ConditionCtx['monde']): ConditionCtx {
   const cat = catalogueDu(ctx);
   return {
     flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], sl: ctx.sl,
@@ -31,6 +32,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps):
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat),
+    get monde() { return monde?.(); },
   };
 }
 
@@ -58,7 +60,7 @@ function vueDeLaCible(vue: ActorView | undefined, blessuresRecues: number | unde
  * détectable au lieu de redevenir un jet silencieux. MÊME doctrine pour une op qui DEMANDE UN DÉ
  * (#1508) : sa magnitude s'ouvre à la porte (`applyLeafOps`/`ouvrirChute`), et `applyOps` la tirerait
  * ici en silence — un `fall` authoré sur un passif/trait y perdait ses deux dés. */
-export function runPureFlowLines(target: Combatant, caster: Combatant | undefined, flow: Flow, ctx: OpsCtx): EntreeDuJournal[] {
+export function runPureFlowLines(target: Combatant, caster: Combatant | undefined, flow: Flow, ctx: OpsCtx, monde?: () => ConditionCtx['monde']): EntreeDuJournal[] {
   const catalogue = catalogueDu(ctx);
   const contexte = ctx.catalogue == null ? { ...ctx, catalogue } : ctx;
   if (flowHasOpADe(flow, catalogue)) throw new Error('runPureFlowLines: une op à DÉ ouvre sa magnitude à la porte — utiliser applyLeafOps/runCombatFlow.');
@@ -66,7 +68,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
   return executerFlow<Effect, EntreeDuJournal[]>(flow, {
     // Condition `compare` : `target` = la cible du sous-Flow, `caster` = le lanceur/porteur.
     // `location`/`woundsDealt` : contexte de la touche courante (Assommante Tête, Venin sur PB).
-    conditions: () => combatConditionCtx(target, { ...contexte, caster }),
+    conditions: () => combatConditionCtx(target, { ...contexte, caster }, monde),
     feuille: (f) => {
       if (f.effet.type === 'ops') {
         const unit = f.effet.on === 'caster' ? caster : target;
