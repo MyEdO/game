@@ -161,6 +161,7 @@ const plaques = (D: Dessins) => feuille('Plaques et cartes', 'bois',
     piece('{ corps, hors }', large(250, carte({ nom: 'Jocelin Brandenstadter', sous: 'Pyromancien', attrs: '', hors: true, corps: mesure('Blessures', '0 / 10', 0) + glose({ texte: 'Hors de combat', variante: 'avertissement' }), portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'moyen' }) }))),
     piece('{ corps, retrait, fermee, titre }', large(250, carte({ nom: 'Athren Siegenhaus', sous: 'Ratier', attrs: '', retrait: true, fermee: true, titre: 'Au séjour à l’hospice.', corps: mesure('Hospice', '3 j', 0.4) + glose({ texte: 'revient dans 3 jours' }), portrait: portrait(BUSTES.mira, 'heros', { taille: 'moyen' }) })))),
   suite(piece('onglets(noms, actif)', scene(40, onglets([['etat', 'État'], ['charge', 'Charge'], ['cargaison', 'Cargaison']], 'etat')), 360),
+    piece('onglets à comptes, { geste }', scene(40, onglets([['pj', 'Joueurs', 4], ['pnj', 'PNJ', 12]], 'pj', { geste: 'lieu' })), 260),
     piece("signets(sections, 'combat')", scene(180, signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat', compte: 22, marque: true }, { id: 'destin', nom: 'Destin & Résistance', compte: 1 }], 'combat'), 200), 200)));
 
 const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · ${fond}`, fond,

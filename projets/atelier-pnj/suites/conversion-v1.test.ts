@@ -12,7 +12,7 @@ import { caracteristiqueDeLaCompetence, libelleDe, profilsDuBestiaire } from '..
 import { RENFORTS } from '../aides';
 import { convertirLExportV1 } from '../conversion-v1';
 import { REFUS_DE_LA_VERSION_1 } from '../mesPnj';
-import { cat, ficheDuNoyau, gardes, page, presser } from './page.testkit';
+import { cat, ficheDuNoyau, gardes, page } from './page.testkit';
 
 /** Un passif de profil du catalogue : un modificateur de Caractéristique, plancher compris, ou de Mouvement. */
 type Passif = { op: string; characteristic?: CharKey; mod: number; min?: number };
@@ -185,7 +185,6 @@ describe('convertisseur v1', () => {
 
   it('l’import refuse un export v1 ; « Convertir un export v1 » l’accepte, affiche son rapport, et deux conversions gardent deux PNJ', async () => {
     const racine = page();
-    presser(racine, 'voirMesPnj');
     const envoyer = async (a: string, texte: string) => {
       const avant = racine.querySelector('.message[role="status"]')!.textContent;
       const input = racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`)!;
@@ -196,7 +195,7 @@ describe('convertisseur v1', () => {
     };
     expect(await envoyer('importer', EXPORT_V1)).toBe(REFUS_DE_LA_VERSION_1);
     const lu = converti([PNJ_V1]);
-    expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 PNJ converti(s).', ...lu.rapport].join('\n'));
+    expect(await envoyer('convertir', EXPORT_V1)).toBe(['1 personnage(s) converti(s).', ...lu.rapport].join('\n'));
     expect(gardes()).toEqual(lu.pnj);
     await envoyer('convertir', exportV1(NU));
     expect(gardes().map((x) => x.entite.id)).toEqual(['v1-1', 'v1-2']);

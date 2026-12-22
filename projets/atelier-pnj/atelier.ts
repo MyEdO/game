@@ -245,12 +245,12 @@ export function brouillonDuPJ(espece: string, carriere: string, graine: number, 
   return leve(withCareer({ ...withSpecies(newDraft(graine), espece), ignoreRestrictions, ...(pnj ? { pnj } : {}) }, carriere), 'presentation');
 }
 
-/** Les Niveaux que tire « PNJ au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
+/** Les Niveaux que tire « Au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
  *  MyEdO/game#5817. */
 const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
 export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
-/** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
+/** Le PNJ que tire « Au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
  *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`),
  *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
  *  MyEdO/game#6622 */
@@ -685,7 +685,7 @@ export function nomTire(ent: SceneEntity, graine: number): string {
   return nomDEntite(reste, () => undefined, catalogue()) ?? ent.id;
 }
 
-/** `ent` au nom fixé : le sien, sinon celui que le noyau lui donne (`nomDEntite`), qui le suit dans Mes PNJ et au
+/** `ent` au nom fixé : le sien, sinon celui que le noyau lui donne (`nomDEntite`), qui le suit dans Mes personnages et au
  *  combat. MyEdO/game#5815 */
 export const auNomFixe = (ent: SceneEntity): SceneEntity => (ent.label ? ent : nomme(ent, nomDEntite(ent, () => undefined, catalogue()) ?? ''));
 

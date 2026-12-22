@@ -1,7 +1,7 @@
 /** Les zones du gabarit d'édition pour le placement dans une rencontre. MyEdO/game#6787 */
 import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import { bouton, choix, ligne } from '../../src/hote/elements';
-import type { RencontreDAtelier } from './dialoguesDAtelier';
+import type { RencontreDAtelier } from './vueDAtelier';
 
 interface Placement extends RencontreDAtelier {
   message: string;
@@ -17,7 +17,7 @@ export function placementDeRencontre(v: Placement): Partial<ZonesDeLEditeur> {
     ...bouton(`aPoser-${rang}`, nom, { type: 'aPoser', args: [rang] }, choisi), focus: choisi,
   }));
   const aPoser = choix('pnj', 'PNJ à poser', pnj);
-  if (!pnj.length) aPoser.refus = 'Aucun PNJ rangé dans cette rencontre : rangez-en depuis Mes PNJ.';
+  if (!pnj.length) aPoser.refus = 'Aucun personnage dans cette rencontre : écrivez son nom au champ Rencontre d’un personnage (Modifier, Identité).';
   return {
     'editeur.titre': [ligne('rencontre', v.nom), ligne('plateau', v.plateau)],
     'editeur.fichier': [

@@ -8,20 +8,24 @@
     color: #24211d;
     font: 15px/1.4 var(--interface-atelier);
   }
-  .vue.atelier .atelier-tete { gap: 8px 24px; margin-bottom: 16px; }
-  .vue.atelier .atelier-tete .titre { color: var(--accent-atelier); font: 30px "Fell SC", Georgia, serif; text-shadow: none; }
+  .vue.atelier .atelier-tete { border-color: var(--ligne-atelier); }
+  .vue.atelier .atelier-tete .titre { color: var(--accent-atelier); font: 26px "Fell SC", Georgia, serif; text-shadow: none; }
+  .vue.atelier .onglets > .ruban {
+    font: 700 15px/1.4 var(--interface-atelier); letter-spacing: normal; color: var(--accent-atelier); text-shadow: none;
+    background: none; box-shadow: none; clip-path: none; filter: none; height: auto; padding: 8px 11px;
+  }
+  .vue.atelier .onglets > .ruban::before, .vue.atelier .onglets > .ruban::after { display: none; }
+  .vue.atelier .atelier-tete > .onglets { align-self: stretch; }
+  .vue.atelier .atelier-tete > .onglets > * { display: flex; align-items: center; gap: .3em; min-height: 56px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; font-size: 16px; }
+  .vue.atelier .atelier-tete > .onglets > .ruban { border-color: var(--accent-atelier); }
+  .vue.atelier .onglets-des-reglages { margin-bottom: -1px; }
+  .vue.atelier .onglets-des-reglages .onglets > * { border: 1px solid transparent; border-radius: 6px 6px 0 0; }
+  .vue.atelier .onglets-des-reglages .onglets > .ruban { background: #f8f7f3; border-color: var(--ligne-atelier); border-bottom-color: #f8f7f3; }
   .vue.atelier .cadre:is(.saisie, .encadre-du-pnj), .vue.atelier .cadre.encadre-du-pnj > .fond {
     padding: 0; background: none; box-shadow: none; border: 0; margin: 0;
   }
-  .vue.atelier > .cadre.saisie { margin-bottom: 16px; }
   .vue.atelier .cadre:is(.saisie, .encadre-du-pnj) > .ferrure { display: none; }
   .vue.atelier .saisie > .fond { border: 1px solid var(--ligne-atelier); border-radius: 6px; padding: 14px; box-shadow: none; }
-  .vue.atelier .saisie > .onglets { flex-wrap: wrap; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--ligne-atelier); }
-  .vue.atelier .saisie > .onglets > .ruban {
-    font: 700 15px/1.4 var(--interface-atelier); letter-spacing: normal; color: var(--accent-atelier); text-shadow: none;
-    border: 1px solid var(--ligne-atelier); border-radius: 4px; background: #f8f7f3; padding: 6px 10px; box-shadow: none;
-  }
-  .vue.atelier .saisie .onglets > .ruban::before, .vue.atelier .saisie .onglets > .ruban::after { display: none; }
   .vue.atelier button.plaque, .vue.atelier .autres-gestes > summary {
     background: white; border: 1px solid var(--ligne-atelier); border-radius: 4px; box-shadow: none; color: #24211d;
   }
@@ -31,7 +35,10 @@
   }
   .vue.atelier button.plaque.petite > div { font-size: 13px; padding-inline: 8px; }
   .vue.atelier .onglets button.plaque { background: transparent; color: #6b645b; border-color: transparent; }
-  .vue.atelier .onglets button.plaque > div { font-weight: 700; }
+  .vue.atelier .onglets button.plaque > div { font: 700 15px/1.4 var(--interface-atelier); padding-inline: 11px; }
+  .vue.atelier .atelier-tete .onglets button.plaque > div { font-size: 16px; }
+  .vue.atelier .onglets em { font: 400 13px/1 var(--interface-atelier); }
+  .vue.atelier .atelier-tete > .autres-gestes > summary { background: none; border-color: transparent; }
   .vue.atelier button.plaque.armee { background: var(--accent-atelier); color: #fff8f0; }
   .vue.atelier button.plaque:hover:enabled { border-color: #6b645b; }
   .vue.atelier button.plaque:disabled { opacity: .6; }
@@ -42,13 +49,12 @@
   .vue.atelier :focus-visible { outline: 2px solid #b5651d; outline-offset: 1px; }
 }
 @media screen {
-  .vue.atelier .descriptions-de-l-encadre, .vue.atelier .autres-gestes > .menu {
+  .vue.atelier .options-de-la-fiche, .vue.atelier .autres-gestes > .menu {
     background: #f8f7f3; color: #24211d; border: 1px solid var(--ligne-atelier); border-radius: 6px; box-shadow: none;
   }
-  .vue.atelier .descriptions-de-l-encadre .rub {
+  .vue.atelier .options-de-la-fiche .rub {
     color: #6b645b; font: 700 12px/1.4 var(--interface-atelier); text-transform: uppercase; text-shadow: none; white-space: normal;
   }
-  .vue.atelier .saisie .onglets > .ruban { clip-path: none; }
   .vue.atelier .segments { box-shadow: 0 0 0 1px var(--ligne-atelier); }
   .vue.atelier .segments > button { font: 700 14px/1.4 var(--interface-atelier); background: white; color: #6b645b; }
   .vue.atelier .segments > button.la { background: var(--accent-atelier); color: #fff8f0; box-shadow: none; }
@@ -57,4 +63,16 @@
   .vue.atelier .saisie > .fond { background: #f8f7f3; color: #24211d; font: 15px/1.4 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
   .vue.atelier .saisie .bloc > .rub { font: 700 12px/1.4 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; text-transform: uppercase; color: #6b645b; }
   .vue.atelier .saisie .bloc + .bloc { border-color: #d6d1c7; }
+  .vue.atelier:not([data-vue="reglages"]) .saisie .bloc > .rub { font-size: 16px; text-transform: none; color: #24211d; }
+  .vue.atelier .tete-des-reglages > .plaque, .vue.atelier .encadre > .gestes > [data-a="liste"] { background: none; border-color: transparent; color: var(--accent-atelier); }
+  .vue.atelier :is(.tete-des-reglages > .plaque, .encadre > .gestes > [data-a="liste"]) > div { padding-inline: 2px 6px; font-size: 16px; font-weight: 700; }
+  .vue.atelier .tete-des-reglages b { font-size: 16px; }
+  .vue.atelier .mes-personnages { margin-inline: -14px; }
+  .vue.atelier .mes-personnages > .glose { padding-inline: 14px; }
+  .vue.atelier .fiche-ouverte > .glose { padding: 14px; color: #6b645b; }
+  .vue.atelier .mes-personnages .ligne-de-liste { padding-inline: 14px; border: 0; border-top: 1px solid var(--ligne-atelier); border-radius: 0; font: 700 16px/1.3 var(--interface-atelier); color: #24211d; }
+  .vue.atelier .mes-personnages .ligne-de-liste > .n > .precision { font: 13.5px/1.4 var(--interface-atelier); color: #6b645b; }
+  .vue.atelier .mes-personnages .ligne-de-liste > em.chiffres { font: 15px/1.4 var(--interface-atelier); font-variant-numeric: lining-nums tabular-nums; color: #6b645b; }
+  .vue.atelier .mes-personnages .ligne-de-liste.choisie { background: white; box-shadow: inset 3px 0 0 var(--accent-atelier); }
+  .vue.atelier .mes-personnages .case-a-cocher { padding-left: 14px; }
 }

@@ -170,10 +170,12 @@ export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu?: Aperc
   return `<div class="case-objet ${o.taille ?? 'petite'}${vide ? ' vide' : ''}" data-primitive="caseObjet">${boite}<span class="nom-objet">${esc(o.nom)}</span></div>`;
 }
 
-/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques ; `place`, chacun dans
- *  sa place, nommée par son id. */
-export const onglets = (noms: [string, string][], actif: string, { place }: { place?: Place } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme]) => {
-  const onglet = id === actif ? ruban(nomme) : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' });
+/** Les onglets du kit sur le bord haut d'un cadre, chacun son id, son nom et son compte s'il en a un : l'actif est le
+ *  ruban, les autres des plaques ; `place`, chacun dans sa place, nommée par son id ; `geste`, celui que leurs plaques
+ *  jouent (`data-a`). */
+export const onglets = (noms: [id: string, nom: string, compte?: number][], actif: string, { place, geste = 'onglet' }: { place?: Place; geste?: string } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme, compte]) => {
+  const libelle = compte == null ? nomme : `${nomme} <em class="chiffres">${compte}</em>`;
+  const onglet = id === actif ? ruban(libelle) : plaque(libelle, `data-a="${geste}" data-k="${id}"`, { taille: 'petite' });
   return place ? `<div class="place" ${place(id)}>${onglet}</div>` : onglet;
 }).join('')}</div>`;
 

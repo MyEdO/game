@@ -69,7 +69,7 @@ describe('mode statbloc', () => {
     presser(racine, 'retirerDuStatbloc');
     sb = { ...sb, skills: sb.skills!.slice(1) };
     montreLaFiche(racine, auStatbloc(arme.id, sb));
-    expect(ecrite(racine)).toEqual(auStatbloc(arme.id, sb, 'pnj-1'));
+    expect(ecrite(racine)).toEqual(auStatbloc(arme.id, sb));
   });
 
   it.each(profils.filter((_, i) => i % 60 === 0).map((p) => [p.id]))('montre, sans retouche, la fiche du profil %s, hors son nom et sa source', (id) => {

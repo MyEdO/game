@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** La page de l'atelier écrit, à chaque geste, l'entité personnage du PNJ, et montre la fiche que rend le noyau pour
  *  elle (`ficheEditee` puis `ficheDuCombattant`), ou ses fautes (`fautesDeLEntite`) : dans chaque mode de création et
- *  pour chaque option ; Mes PNJ gardés, rechargés, une entité fautive écartée, un document v1 refusé, une troupe aux
+ *  pour chaque option ; personnages gardés, rechargés, une entité fautive écartée, un document v1 refusé, une troupe aux
  *  ids distincts, l'export réimporté à l'identique. MyEdO/game#5705 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -30,11 +30,14 @@ import {
   cocher,
   ecrite,
   ficheDuNoyau,
-  gardes,
+  garder,
   garderEnTroupe,
+  gardes,
   GRAINE,
   montreLaFiche,
+  ouvrir,
   page,
+  pageSansPersonnage,
   POS,
   presser,
 } from './page.testkit';
@@ -71,7 +74,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const fiche = racine.querySelector('.atelier-corps .fiche')!;
     expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map(fauteLisible));
     expect(fiche.querySelector('[data-section]')).toBeNull();
-    presser(racine, 'garder');
+    garder(racine);
     expect([localStorage.getItem(CLE_DU_STOCKAGE), racine.querySelector('.message[role="status"]')!.textContent]).toEqual([null, `pnj-0 n’est pas gardé : ${fautes.map(fauteLisible).join(' ; ')}`]);
     presser(racine, 'imprimer');
     expect(racine.querySelector('.impression article')).toBeNull();
@@ -143,7 +146,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
       expect(ecrite(racine)).toEqual(auNomDuNoyau(ent));
     });
 
-  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous un nom neuf, le gardé intact', () => {
+  it('façon PJ : la fiche du brouillon de création, re-tirée sur une graine neuve sous un nom neuf, à la place de la gardée', () => {
     const racine = page();
     presser(racine, 'mode', 'heros');
     choisir(racine, 'espece', especeDuProfil.id);
@@ -154,10 +157,10 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const garde = ecrite(racine);
     expect(garde).toEqual(auNomDuNoyau(ent));
     presser(racine, 'retirer');
-    const retire: SceneEntity = { id: 'pnj-1', kind: 'personnage', pos: POS, important: true, heros: heros(1) };
+    const retire: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, important: true, heros: heros(1) };
     montreLaFiche(racine, retire);
     expect(ecrite(racine)).toEqual(auNomDuNoyau(retire));
-    expect(gardes()[0].entite).toEqual(garde);
+    expect(gardes()).toHaveLength(1);
   });
 
   it('« Varier au hasard » se ferme, sa raison dite, sur la fiche d’un individu nommé ; s’offre sur une autre (LDB 77 l.85, MyEdO/game#5883)', () => {
@@ -165,7 +168,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const varier = (id: string) => {
       const racine = page();
       choisir(racine, 'profil', id);
-      presser(racine, 'onglet', 'caracteristiques');
+      presser(racine, 'onglet', 'origine');
       const b = racine.querySelector<HTMLButtonElement>('button[data-a="varier"]')!;
       return [b.disabled, b.dataset.bulle ?? null];
     };
@@ -175,7 +178,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(varier(anonyme.id)).toEqual([false, null]);
   });
 
-  it('options : nom fixé, variation, mutation, possession, sorts d’un lanceur ; garder un PNJ déjà gardé change l’id', () => {
+  it('options : nom fixé, variation, mutation, possession, sorts d’un lanceur ; un gardé qu’on règle garde son id', () => {
     const lanceur = profils.find((p) => {
       const pose: SceneEntity = { id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: p.id } };
       const c = ficheEditee(pose, emptyNarratif(), cat);
@@ -196,24 +199,23 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     expect(ecrite(racine)).toEqual(auNomDuNoyau(anonyme));
     choisir(racine, 'nom', 'Nom de test');
     montreLaFiche(racine, { ...anonyme, label: 'Nom de test' });
-    expect(ecrite(racine)).toEqual({ ...anonyme, id: 'pnj-1', label: 'Nom de test' });
+    expect(ecrite(racine)).toEqual({ ...anonyme, label: 'Nom de test' });
   });
 });
 
-describe('Mes PNJ', () => {
-  it('garde chaque PNJ neuf à part, sous un id libre ; « Garder » ne remplace que le PNJ rouvert', () => {
+describe('Mes personnages', () => {
+  it('garde chaque PNJ neuf à part, sous un id libre ; un réglage du gardé ne touche que lui', () => {
     const racine = page();
-    choisir(racine, 'profil', profils[0].id);
-    presser(racine, 'garder');
-    choisir(racine, 'profil', profils[1].id);
-    presser(racine, 'garder');
+    choisir(racine, 'quelPnj', `profil|${profils[0].id}`);
+    garder(racine);
+    choisir(racine, 'quelPnj', `profil|${profils[1].id}`);
+    garder(racine);
+    const noms = gardes().map((p) => p.entite.label);
     expect(gardes().map((p) => p.entite.creature?.id)).toEqual([profils[0].id, profils[1].id]);
     expect(new Set(gardes().map((p) => p.entite.id)).size).toBe(2);
-    expect(gardes().map((p) => p.entite.label)).toEqual(gardes().map(({ entite: { label: _l, ...anonyme } }) => ficheDuNoyau(anonyme).nom));
-    presser(racine, 'ouvrir');
+    ouvrir(racine);
     choisir(racine, 'nom', 'Nom de test');
-    presser(racine, 'garder');
-    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test', ficheDuNoyau(gardes()[1].entite).nom]);
+    expect(gardes().map((p) => p.entite.label)).toEqual(['Nom de test', noms[1]]);
   });
 
   it.each([['statbloc'], ['nom fixé']])('garde une troupe de N PNJ en %s', (cas) => {
@@ -231,28 +233,28 @@ describe('Mes PNJ', () => {
     choisir(racine, 'profil', profils[1].id);
     choisir(racine, 'rencontre', 'Rencontre de test');
     choisir(racine, 'notes', 'Note de test');
-    presser(racine, 'garder');
+    garder(racine);
     const garde = gardes();
-    racine = page(localStorage.getItem(CLE_DU_STOCKAGE)!);
+    racine = pageSansPersonnage(localStorage.getItem(CLE_DU_STOCKAGE)!);
     expect(gardes()).toEqual(garde);
-    presser(racine, 'voirMesPnj');
-    expect(racine.querySelector('.mes-pnj [data-rencontre="Rencontre de test"] .garde')).not.toBeNull();
-    presser(racine, 'ouvrir');
+    ouvrir(racine);
     montreLaFiche(racine, garde[0].entite);
     presser(racine, 'onglet', 'identite');
     expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('Note de test');
     presser(racine, 'supprimer');
+    expect(racine.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toContain(garde[0].entite.label);
+    presser(racine, 'fermerDialogue');
     expect(gardes()).toEqual(garde);
+    presser(racine, 'supprimer');
     presser(racine, 'confirmerSuppression');
-    expect(gardes()).toEqual([]);
+    expect([gardes(), racine.querySelector('[role="dialog"]'), racine.querySelector('.atelier-corps .fiche'), racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]').length]).toEqual([[], null, null, 0]);
   });
 
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
     const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
     const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
-    const racine = page(JSON.stringify({ format: 'atelier-des-pnj', version: 3, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
-    presser(racine, 'voirMesPnj');
-    expect(racine.querySelectorAll('.mes-pnj .garde')).toHaveLength(1);
+    const racine = pageSansPersonnage(JSON.stringify({ format: 'atelier-des-pnj', version: 3, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
+    expect(racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]')).toHaveLength(1);
     const [faute] = fautesDeLEntite(fautive, cat);
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${fauteLisible(faute)}`);
   });
@@ -268,7 +270,7 @@ describe('Mes PNJ', () => {
       expect(p.rencontre).toBe('Embuscade de test');
       expect(p.entite.combat?.randomChars).toBe(true);
     }
-    expect(racine.querySelectorAll('.mes-pnj [data-rencontre="Embuscade de test"] .garde')).toHaveLength(4);
+    expect(racine.querySelectorAll('.mes-personnages [data-a="choisir"]:checked'), 'la troupe est choisie dans la liste').toHaveLength(4);
   });
 
   it('exporte la sélection, que l’import rend à l’identique ; refuse un document v1', async () => {
@@ -283,7 +285,6 @@ describe('Mes PNJ', () => {
     presser(racine, 'exporterLaSelection');
     await expect.poll(() => exporte).not.toBe('');
     racine = page();
-    presser(racine, 'voirMesPnj');
     const importer = async (texte: string) => {
       const input = racine.querySelector<HTMLInputElement>('[data-a="importer"]')!;
       Object.defineProperty(input, 'files', { value: [new File([texte], 'pnj.json')], configurable: true });

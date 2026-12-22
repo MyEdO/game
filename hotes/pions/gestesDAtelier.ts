@@ -69,8 +69,8 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     if (cible.classList.contains('voile-du-dialogue')) return g.saisir('fermerDialogue', lire(cible));
     const terme = cible.closest<HTMLElement>('[data-renvoi]');
     if (terme) return consulter(terme);
-    const el = cible.closest<HTMLElement>('button[data-a]');
-    el?.closest('details')?.removeAttribute('open');
+    const el = cible.closest<HTMLElement>('button[data-a], [role="button"][data-a]');
+    for (const menu of racine.querySelectorAll('.autres-gestes[open]')) if (el || !menu.contains(cible)) menu.removeAttribute('open');
     if (el?.dataset.a === 'importerFichier' || el?.dataset.a === 'convertirFichier') {
       const action = el.dataset.a === 'importerFichier' ? 'importer' : 'convertir';
       return racine.querySelector<HTMLInputElement>(`[data-a="${action}"]`)!.click();
@@ -91,12 +91,17 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
   racine.addEventListener('keydown', (ev) => {
     if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
+    const menu = cible.closest<HTMLElement>('.autres-gestes[open]');
+    if (ev.key === 'Escape' && menu) {
+      menu.removeAttribute('open');
+      return menu.querySelector('summary')!.focus();
+    }
     if (ev.key === 'Escape' && g.dialogueOuvert() && !cible.matches('[data-filtre][aria-expanded="true"]')) g.saisir('fermerDialogue', lire(cible));
   });
   cliquerAuClavier(racine);
   racine.addEventListener('toggle', (ev) => {
     const d = ev.target as HTMLDetailsElement;
-    if (d.matches?.('details.descriptions-de-l-encadre')) g.options(d.open);
+    if (d.matches?.('details.options-de-la-fiche')) g.options(d.open);
     if (d.matches?.('details.reserve')) g.reserve(d.dataset.liste!, d.open);
   }, true);
   racine.addEventListener('input', (ev) => {

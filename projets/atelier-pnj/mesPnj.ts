@@ -41,7 +41,7 @@ export const FORMAT = 'atelier-des-pnj';
 export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v4';
 /** La clé du PNJ en cours au stockage du navigateur, repris au rechargement. MyEdO/game#5817 */
 export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v4-en-cours';
-/** Les champs que « PNJ au hasard » ne tire pas, figés par leur cadenas. MyEdO/game#5817 ; MyEdO/game#6622 */
+/** Les champs que « Un autre » ne tire pas, figés par leur cadenas. MyEdO/game#5817 ; MyEdO/game#6622 */
 export const CADENAS = ['profil', 'carriere', 'classe', 'niveau', 'nom', 'genre', 'dieu'] as const;
 export type Cadenas = (typeof CADENAS)[number];
 
@@ -235,8 +235,8 @@ export function chargerLePnjEnCours(): { pnj?: PnjGarde; refus: string[] } {
   const { pnj: [pnj], refus } = charger(CLE_DU_PNJ_EN_COURS, CLE_DU_PNJ_EN_COURS_V3, CLE_DU_PNJ_EN_COURS_V2);
   return { pnj, refus };
 }
-/** Garde le PNJ en cours `p` au stockage du navigateur. MyEdO/game#5817 */
-export const garderLePnjEnCours = (p: PnjGarde): boolean => garder(CLE_DU_PNJ_EN_COURS, [p], []);
+/** Garde le PNJ en cours `p`, ou qu'il n'y en a pas, au stockage du navigateur. MyEdO/game#5817 */
+export const garderLePnjEnCours = (p: PnjGarde | undefined): boolean => garder(CLE_DU_PNJ_EN_COURS, p ? [p] : [], []);
 
 /** Les textes d'historique du brouillon que ses notes tiennent, chacun au début de sa ligne. MyEdO/game#7427 */
 const LIGNES_DES_NOTES = [['motivation', 'Motivation : '], ['ambitionShort', 'Ambition à court terme : '], ['ambitionLong', 'Ambition à long terme : ']] as const;
