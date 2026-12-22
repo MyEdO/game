@@ -1,0 +1,285 @@
+/**
+ * LE PLAN D'UN BÂTIMENT (MyEdO/game#7260) : la seule dérivation des pièces et des passages tracés, en mètres du relevé.
+ * Deux lecteurs : la 3D (`batir.ts`) et l'espace libre où l'on marche et voit sans cases (`espaceLibre.ts`).
+ *
+ * Un mur ne se trace pas : le bord commun de deux pièces est l'axe de leur cloison. Les deux espaces qu'un passage relie se
+ * lisent au point où il est posé.
+ */
+import earcut from 'earcut';
+import { abscisseSurLeSegment, aireOrientee, carreDeLaDistanceAuSegment, contourRecule } from '../../../geometry/contour';
+import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
+import { croisement, dansLeContour } from '../../decorDeCarte';
+import type { Batiment } from '../../../data/schemas/grammaire/batiment';
+import { EYE_H } from '../iso';
+import { CONTREMARCHE_M } from '../volume/pente';
+
+export interface Point { x: number; y: number }
+type Cloison = NonNullable<Batiment['cloison']>;
+type Passage = NonNullable<Batiment['passages']>[number];
+export type NatureDeParoi = 'facade' | 'cloison' | 'gardeCorps';
+
+/** Un percement, en mètres le long de l'axe de sa paroi ; `bas` et `haut` au-dessus du plancher ; `battant`, sa porte
+ *  à l'arrivée du groupe. `passage` nomme la porte de l'emprise, ou `<bâtiment>|<passage>`. */
+export interface BaieDuPlan { passage: string; debut: number; fin: number; bas: number; haut: number; battant?: Extract<Passage, { type: 'baie' }>['battant'] }
+/** Un mur ou un garde-corps de `a` à `b`, son axe, de la cote `bas` à la cote `haut`. */
+export interface Paroi {
+  nature: NatureDeParoi; a: Point; b: Point; epaisseur: number; bas: number; haut: number; baies: BaieDuPlan[];
+  matiere?: Cloison['matiere'];
+}
+/** Une part de volée : une montée droite, ou un palier (`marches` nul) ; `contour` la borne au sol. */
+export interface Troncon { a: Point; b: Point; bas: number; haut: number; marches: number; contour: Point[] }
+export interface VoleeDuPlan { passage: string; bas: number; haut: number; largeur: number; troncons: Troncon[]; trappe?: true }
+/** Un plancher : celui d'un niveau d'une emprise, ou celui d'une pièce du dehors ; `trous`, des convexes. */
+export interface PlancherDuPlan {
+  niveau: number; sol: number; plafond: number; contour: Point[]; trous: Point[][];
+  /** L'emprise dont `contour` est la façade ; aucune pour une cave ou une pièce du dehors. */
+  emprise?: string;
+  comble?: true;
+  pieces: { id: string; contour: Point[] }[];
+  parois: Paroi[];
+}
+export interface PlanDuBatiment { id: string; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[] }
+/** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
+export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble'> & { emprise: string };
+
+/** L'écart (m) sous lequel deux bords tracés sont le même. */
+export const TOLERANCE_M = 0.05;
+/** L'écart (m) à un mur jusqu'auquel un passage lui appartient. */
+const PORTEE_DU_PASSAGE_M = 0.35;
+/** La hauteur libre qu'une volée garde sous le plancher qu'elle perce. */
+export const HAUTEUR_DE_TETE_M = EYE_H + 0.2;
+/** Le plus court segment (m) d'un trajet qui porte une marche. */
+const GIRON_MINIMAL_M = 0.2;
+export const HAUTEUR_DE_GARDE_CORPS_M = 0.94;
+const EPAISSEUR_DE_GARDE_CORPS_M = 0.08;
+/** Le bout de garde-corps (m) qu'une volée ne laisse pas à côté d'elle. */
+const BOUT_DE_GARDE_CORPS_M = 0.2;
+
+const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
+export const entrePoints = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+/** Le vecteur unitaire de `a` vers `b`. */
+const direction = (a: Point, b: Point): Point => {
+  const l = distance(a, b);
+  return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
+};
+const cotesDe = (contour: readonly Point[]) => contour.map((a, i) => ({ a, b: contour[(i + 1) % contour.length] }));
+const aBord = (p: Point, contour: readonly Point[], marge = TOLERANCE_M) =>
+  cotesDe(contour).some(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b) <= marge ** 2);
+/** Le rectangle de demi-largeur `r` autour de l'axe `a`–`b`. */
+export function bande(a: Point, b: Point, r: number): Point[] {
+  const u = direction(a, b), n = { x: -u.y * r, y: u.x * r };
+  return [{ x: a.x + n.x, y: a.y + n.y }, { x: b.x + n.x, y: b.y + n.y }, { x: b.x - n.x, y: b.y - n.y }, { x: a.x - n.x, y: a.y - n.y }];
+}
+
+interface Bord { a: Point; b: Point; gauche?: string; droite?: string; horsBornes?: true }
+
+/** Les bords de `contours`, coupés là où un sommet d'un autre s'y pose, chacun une fois, avec ce qui le touche des deux
+ *  côtés selon `quoi`, et là où ils croisent `bornes` ; deux morceaux alignés aux mêmes voisins n'en font qu'un.
+ *  `horsBornes` : le morceau est hors de `bornes`, ou le long d'elles. */
+function bordsPartages(contours: readonly (readonly Point[])[], quoi: (p: Point) => string | undefined, bornes: readonly (readonly Point[])[] = []): Bord[] {
+  const sommets = contours.flat(), vus: Bord[] = [];
+  for (const contour of contours) for (const { a, b } of cotesDe(contour)) {
+    const l = distance(a, b), u = direction(a, b);
+    const coupes = [0, l, ...sommets.filter((p) => carreDeLaDistanceAuSegment(p, a, b) <= TOLERANCE_M ** 2)
+      .map((p) => abscisseSurLeSegment(p, a, b) * l), ...bornes.flatMap(cotesDe).flatMap((c) => croisement(a, b, c.a, c.b) ?? []).map((t) => t * l)].sort((p, q) => p - q);
+    let dernier: Bord | undefined;
+    for (let i = 1; i < coupes.length; i++) {
+      if (coupes[i] - coupes[i - 1] <= TOLERANCE_M) continue;
+      const p = entrePoints(a, b, coupes[i - 1] / l), q = entrePoints(a, b, coupes[i] / l), m = entrePoints(p, q, 0.5);
+      if (vus.some((v) => carreDeLaDistanceAuSegment(m, v.a, v.b) <= TOLERANCE_M ** 2)) { dernier = undefined; continue; }
+      const cote = (s: number) => quoi({ x: m.x + s * 2 * TOLERANCE_M * -u.y, y: m.y + s * 2 * TOLERANCE_M * u.x });
+      const bord: Bord = { a: p, b: q, gauche: cote(1), droite: cote(-1), ...(bornes.length && !bornes.some((c) => dansLeContour(m, c) && !aBord(m, c)) && { horsBornes: true }) };
+      if (dernier && dernier.gauche === bord.gauche && dernier.droite === bord.droite && dernier.horsBornes === bord.horsBornes) dernier.b = q;
+      else vus.push(dernier = bord);
+    }
+  }
+  return vus;
+}
+
+/** Les tronçons d'une volée dont l'axe suit `trajet` de `bas` à `haut` : une montée droite par segment, un palier à chaque
+ *  coude, les marches réparties au prorata des longueurs montantes. Un segment trop court pour une marche prolonge le palier. */
+export function tronconsDeVolee(trajet: readonly Point[], largeur: number, bas: number, haut: number): Troncon[] {
+  const r = largeur / 2, n = trajet.length - 1;
+  const montees = trajet.slice(1).map((q, i) => {
+    const p = trajet[i], u = direction(p, q), debut = i ? r : 0, longueur = distance(p, q) - debut - (i < n - 1 ? r : 0);
+    return { p, q, u, debut, longueur: longueur < GIRON_MINIMAL_M ? 0 : longueur };
+  });
+  const total = montees.reduce((s, m) => s + m.longueur, 0), marches = Math.ceil((haut - bas) / CONTREMARCHE_M);
+  const cote = (k: number) => bas + (haut - bas) * k / marches;
+  const troncons: Troncon[] = [];
+  let parcouru = 0, gravies = 0;
+  montees.forEach(({ p, q, u, debut, longueur }, i) => {
+    const sur = (d: number): Point => ({ x: p.x + u.x * d, y: p.y + u.y * d });
+    const palier = (a: Point, b: Point) => troncons.push({ a, b, bas: cote(gravies), haut: cote(gravies), marches: 0, contour: bande(a, b, r) });
+    if (!longueur && i && i < n - 1) return void palier(sur(-r), sur(distance(p, q) + r));
+    if (i && montees[i - 1].longueur) palier(sur(-r), sur(r));
+    parcouru += longueur;
+    const suivantes = total ? Math.round(marches * parcouru / total) : 0, a = sur(debut), b = sur(debut + longueur);
+    if (suivantes > gravies) troncons.push({ a, b, bas: cote(gravies), haut: cote(suivantes), marches: suivantes - gravies, contour: bande(a, b, r) });
+    gravies = suivantes;
+  });
+  return troncons;
+}
+
+/** Les convexes que la volée ôte au plancher de la cote `y` : ce qu'elle a de plus haut que `y` moins la hauteur de tête. */
+export function tremiesDe({ troncons, largeur }: Pick<VoleeDuPlan, 'troncons' | 'largeur'>, y: number): Point[][] {
+  const seuil = y - HAUTEUR_DE_TETE_M;
+  return troncons.flatMap(({ a, b, bas, haut, contour }) => {
+    if (haut <= seuil) return [];
+    if (bas >= seuil || haut === bas) return [contour];
+    return [bande(entrePoints(a, b, (seuil - bas) / (haut - bas)), b, largeur / 2)];
+  });
+}
+
+export const dansUn = (p: Point, contours: readonly (readonly Point[])[]) => contours.some((c) => dansLeContour(p, c));
+
+const CLOISON_PAR_DEFAUT: Cloison = { matiere: 'mortar', epaisseurM: 0.14 };
+const MUR_DE_CAVE: Cloison = { matiere: 'stone', epaisseurM: 0.4 };
+/** L'écart (m) à la face d'un mur sous lequel un bord n'a pas besoin de garde-corps. */
+const LONGE_UN_MUR_M = 0.12;
+
+/** Une porte de façade du rez, posée sur l'emprise (`PorteDuBati`). */
+export type SeuilDuRez = { id: string; x: number; z: number; largeur: number; hauteur: number };
+
+/** Un point de l'intérieur du contour. */
+function pointDansLeContour(contour: Point[]): Point {
+  const [i, j, k] = earcut(contour.flatMap(({ x, y }) => [x, y])).slice(0, 3).map((n) => contour[n]);
+  return { x: (i.x + j.x + k.x) / 3, y: (i.y + j.y + k.y) / 3 };
+}
+
+/** Le refus d'un bâtiment dont le plan ne se tient pas : ce qui cloche, nommé. */
+export class PlanRefuse extends Error {}
+const refuser = (batiment: string, faute: string): never => { throw new PlanRefuse(`Bâtiment « ${batiment} » : ${faute}`); };
+
+const enPlan = (contour: readonly { x: number; z: number }[]): Point[] => contour.map(({ x, z }) => ({ x, y: z }));
+
+/** La position de `p` le long de l'axe de `paroi`, et son écart à cet axe. */
+function surLaParoi({ a, b }: Paroi, p: Point) {
+  const t = abscisseSurLeSegment(p, a, b);
+  return { le: t * distance(a, b), ecart: Math.sqrt(carreDeLaDistanceAuSegment(p, a, b)) };
+}
+
+/** Perce la paroi la plus proche de `p`, et la façade mitoyenne quand deux emprises s'y touchent ; les parois percées. */
+function percer(parois: readonly Paroi[], p: Point, baie: Omit<BaieDuPlan, 'debut' | 'fin'>, largeur: number, portee = PORTEE_DU_PASSAGE_M): Paroi[] {
+  const proches = parois.map((paroi) => ({ paroi, ...surLaParoi(paroi, p) })).filter(({ ecart }) => ecart <= portee).sort((m, n) => m.ecart - n.ecart);
+  if (!proches.length) return [];
+  const u = direction(proches[0].paroi.a, proches[0].paroi.b);
+  const percees = proches.filter(({ paroi }, i) => {
+    const v = direction(paroi.a, paroi.b);
+    return !i || (paroi.nature === 'facade' && proches[0].paroi.nature === 'facade' && Math.abs(u.x * v.y - u.y * v.x) < 0.1);
+  });
+  for (const { paroi, le } of percees) paroi.baies.push({ ...baie, debut: le - largeur / 2, fin: le + largeur / 2 });
+  return percees.map(({ paroi }) => paroi);
+}
+
+/** Le contour en convexes. */
+export const convexesDe = (contour: Point[]): Point[][] => {
+  const n = contour.length, signes = contour.map((p, i) => {
+    const q = contour[(i + 1) % n], r = contour[(i + 2) % n];
+    return Math.sign(Math.round(((q.x - p.x) * (r.y - q.y) - (q.y - p.y) * (r.x - q.x)) * 1e6));
+  }).filter(Boolean);
+  if (signes.every((s) => s === signes[0])) return [contour];
+  const plat = contour.flatMap(({ x, y }) => [x, y]), indices = earcut(plat);
+  return Array.from({ length: indices.length / 3 }, (_, i) => indices.slice(3 * i, 3 * i + 3).map((k) => contour[k]));
+};
+
+/** Le plan du bâtiment `b`, dont `corps` donne les niveaux des emprises et `seuils` les portes de façade du rez. */
+export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seuils: readonly SeuilDuRez[] = []): PlanDuBatiment {
+  const parDefaut = b.cloison ?? CLOISON_PAR_DEFAUT;
+  const pieces = (b.pieces ?? []).map((p) => ({ ...p, contour: enPlan(p.contour), vides: (p.vides ?? []).map(enPlan) }));
+  const planchers: PlancherDuPlan[] = corps.map((c) => ({ ...c, pieces: [], trous: [], parois: [] }));
+
+  const caves = pieces.filter((p) => p.niveau < 0 && !p.dehors);
+  if (caves.length && !b.caveM) return refuser(b.id, `la pièce « ${caves[0].id} » est à la cave, dont la profondeur manque.`);
+  const cave: PlancherDuPlan | undefined = caves.length ? { niveau: -1, sol: -b.caveM!, plafond: 0, contour: corps[0].contour, pieces: caves, trous: [], parois: [] } : undefined;
+  if (cave) planchers.push(cave);
+  for (const p of pieces) {
+    if (caves.includes(p)) continue;
+    if (p.dehors) {
+      const cote = corps.find((c) => c.niveau === p.niveau);
+      if (!cote) return refuser(b.id, `la pièce « ${p.id} » est au niveau ${p.niveau}, que ses emprises n’ont pas.`);
+      planchers.push({ niveau: p.niveau, sol: cote.sol, plafond: cote.plafond, contour: p.contour, pieces: [p], trous: [], parois: [] });
+      continue;
+    }
+    const milieu = pointDansLeContour(p.contour);
+    const plancher = planchers.find((c) => c.emprise && c.niveau === p.niveau && dansLeContour(milieu, c.contour));
+    if (!plancher) return refuser(b.id, `la pièce « ${p.id} » est hors de ses emprises au niveau ${p.niveau}.`);
+    plancher.pieces.push(p);
+    plancher.trous.push(...p.vides.flatMap(convexesDe));
+  }
+
+  const sousTrappe: Point[][] = [];
+  const volees = (b.passages ?? []).flatMap((p): VoleeDuPlan[] => {
+    if (p.type !== 'volee') return [];
+    const trajet = enPlan(p.trajet), [pied, tete] = [trajet[0], trajet[trajet.length - 1]];
+    const sousLePied = planchers.find((c) => c.niveau === p.niveau && dansLeContour(pied, c.contour));
+    const bas = sousLePied?.sol ?? (p.niveau === 0 ? 0 : refuser(b.id, `le pied de l’escalier « ${p.id} » n’est sur aucun plancher du niveau ${p.niveau}.`));
+    const arrivee = planchers.filter((c) => c.sol > bas + CONTREMARCHE_M && (dansLeContour(tete, c.contour) || aBord(tete, c.contour))).sort((c, d) => c.sol - d.sol)[0]
+      ?? refuser(b.id, `l’arrivée de l’escalier « ${p.id} » n’est sous aucun plancher.`);
+    const volee = { passage: `${b.id}|${p.id}`, bas, haut: arrivee.sol, largeur: p.largeurM, troncons: tronconsDeVolee(trajet, p.largeurM, bas, arrivee.sol), ...(p.trappe && { trappe: p.trappe }) };
+    const tremies = tremiesDe(volee, arrivee.sol);
+    if (arrivee.emprise) arrivee.trous.push(...tremies);
+    if (p.trappe) sousTrappe.push(...tremies);
+    return [volee];
+  });
+
+  for (const plancher of planchers) {
+    const { niveau, sol, plafond, contour, trous, emprise, parois } = plancher;
+    const gardeCorps = (a: Point, q: Point): Paroi => ({ nature: 'gardeCorps', a, b: q, epaisseur: EPAISSEUR_DE_GARDE_CORPS_M, bas: sol, haut: sol + HAUTEUR_DE_GARDE_CORPS_M, baies: [] });
+    if (emprise) {
+      const sens = Math.sign(aireOrientee(contour)), r = RETOUR_DE_POSE_M / 2;
+      for (const { a, b: q } of cotesDe(contour)) {
+        const u = direction(a, q), n = { x: -u.y * sens * r, y: u.x * sens * r };
+        parois.push({ nature: 'facade', a: { x: a.x + n.x, y: a.y + n.y }, b: { x: q.x + n.x, y: q.y + n.y }, epaisseur: 2 * r, bas: sol, haut: plafond, baies: [] });
+      }
+    }
+    // Les pièces : leurs bords communs, et ceux qui ne donnent sur aucune autre.
+    const chez = (p: Point) => plancher.pieces.find((q) => dansLeContour(p, q.contour))?.id;
+    const dedans = emprise ? contourRecule(contour, RETOUR_DE_POSE_M).map((boucle) => boucle.map(({ debut }): Point => debut)) : [];
+    for (const { a, b: q, gauche, droite, horsBornes } of bordsPartages(plancher.pieces.map((p) => p.contour), chez, dedans)) {
+      if (gauche === droite || horsBornes) continue;
+      const limite = b.limites?.find(({ entre }) => entre.length === (gauche && droite ? 2 : 1) && entre.every((id) => id === gauche || id === droite));
+      if (limite?.forme === 'ouverte' || (!limite && !emprise && plancher !== cave)) continue;
+      const { matiere, epaisseurM } = limite?.forme === 'cloison' ? limite : plancher === cave && !(gauche && droite) ? MUR_DE_CAVE : parDefaut;
+      parois.push(limite?.forme === 'gardeCorps' ? gardeCorps(a, q)
+        : { nature: 'cloison', a, b: q, epaisseur: epaisseurM, bas: sol, haut: plafond, baies: [], matiere });
+    }
+    // Un garde-corps borde ce d'où l'on tombe : un trou, ou le bord d'une pièce du dehors en étage.
+    const murs = [...parois];
+    const garder = (contours: Point[][], quoi: (p: Point) => string | undefined, tombe: (gauche?: string, droite?: string) => boolean) => {
+      for (const { a, b: q, gauche, droite } of bordsPartages(contours, quoi)) {
+        const m = entrePoints(a, q, 0.5);
+        if (tombe(gauche, droite) && !murs.some((p) => surLaParoi(p, m).ecart <= p.epaisseur / 2 + LONGE_UN_MUR_M)) parois.push(gardeCorps(a, q));
+      }
+    };
+    if (emprise) garder(trous.filter((t) => !sousTrappe.includes(t)), (p) => dansUn(p, trous) ? 'creux' : dansLeContour(p, contour) ? 'plein' : undefined, (g, d) => !!g && !!d && g !== d);
+    else if (niveau > 0) {
+      const voisins = planchers.filter((c) => Math.abs(c.sol - sol) < CONTREMARCHE_M).map((c) => c.contour);
+      garder([contour], (p) => dansUn(p, voisins) ? 'plein' : undefined, (g, d) => g !== d);
+    }
+    const gardes = parois.filter((p) => p.nature === 'gardeCorps');
+    for (const { passage, bas, haut, largeur, troncons } of volees) {
+      const bout = bas === sol ? troncons[0].a : haut === sol ? troncons[troncons.length - 1].b : undefined;
+      if (!bout) continue;
+      for (const g of percer(gardes, bout, { passage, bas: 0, haut: Infinity }, largeur, 0.15)) {
+        const baie = g.baies[g.baies.length - 1], l = distance(g.a, g.b);
+        if (baie.debut < BOUT_DE_GARDE_CORPS_M) baie.debut = 0;
+        if (baie.fin > l - BOUT_DE_GARDE_CORPS_M) baie.fin = l;
+      }
+    }
+    if (niveau === 0 && emprise) for (const { id, x, z, largeur, hauteur } of seuils) percer(murs.filter((p) => p.nature === 'facade'), { x, y: z }, { passage: id, bas: 0, haut: hauteur, battant: 'ferme' }, largeur);
+  }
+
+  for (const p of b.passages ?? []) {
+    if (p.type === 'volee') continue;
+    const murs = planchers.filter((c) => c.niveau === p.niveau).flatMap((c) => c.parois).filter((m) => m.nature !== 'gardeCorps');
+    const percees = percer(murs, { x: p.x, y: p.z }, { passage: `${b.id}|${p.id}`, bas: 0, haut: p.hauteurM, ...(p.battant && { battant: p.battant }) }, p.largeurM);
+    if (!percees.length) return refuser(b.id, `le passage « ${p.id} » n’est sur aucun mur du niveau ${p.niveau}.`);
+    if (p.niveau === 0 && percees.length === 1 && percees[0].nature === 'facade') return refuser(b.id, `le passage « ${p.id} » est sur la façade du rez-de-chaussée, où la porte se pose sur l’emprise.`);
+    for (const { a, b: q, baies } of percees) {
+      const { debut, fin } = baies[baies.length - 1];
+      if (debut < -TOLERANCE_M || fin > distance(a, q) + TOLERANCE_M) return refuser(b.id, `le passage « ${p.id} » déborde de son mur.`);
+    }
+  }
+  return { id: b.id, planchers, volees };
+}

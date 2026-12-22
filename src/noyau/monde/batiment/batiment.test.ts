@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+import type { Batiment } from '../../../data/schemas/grammaire/batiment';
+import { aireOrientee } from '../../../geometry/contour';
+import { portesDuDedans } from './batir';
+import { espaceLibre } from './espaceLibre';
+import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
+import { piecesAtteintes, signalementsDuBatiment } from './verifications';
+
+const rectangle = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+const releve = (...r: [number, number, number, number]) => rectangle(...r).map(({ x, y }) => ({ x, z: y }));
+const niveau = (n: number, emprise = 'maison', contour = rectangle(0, 0, 10, 8)): CorpsDuNiveau => ({ emprise, niveau: n, sol: 3 * n, plafond: 3 * n + 3, contour });
+const RUE = { id: 'porte-de-rue', x: 2.5, z: 8, largeur: 1, hauteur: 2.1 };
+
+/** Une boutique et un logis au rez, une chambre à l'étage au bout d'une volée partie du logis. */
+const MAISON: Batiment = {
+  id: 'essai', emprises: ['maison'],
+  locaux: [{ id: 'commerce', label: 'Commerce' }, { id: 'logis', label: 'Logis' }],
+  pieces: [
+    { id: 'boutique', label: 'Boutique', niveau: 0, contour: releve(0, 0, 5, 8), local: { id: 'commerce' } },
+    { id: 'salle', label: 'Salle', niveau: 0, contour: releve(5, 0, 10, 8), local: { id: 'logis' } },
+    { id: 'chambre', label: 'Chambre', niveau: 1, contour: releve(0, 0, 10, 8), local: { id: 'logis' } },
+  ],
+  passages: [
+    { type: 'baie', id: 'arriere-boutique', niveau: 0, x: 5, z: 6.5, largeurM: 0.95, hauteurM: 2.05, battant: 'ferme' },
+    { type: 'volee', id: 'escalier', niveau: 0, trajet: [{ x: 9.2, z: 6 }, { x: 9.2, z: 1.5 }], largeurM: 0.9 },
+  ],
+};
+const avec = (change: Partial<Batiment>): Batiment => ({ ...MAISON, ...change });
+const batir = (b: Batiment, corps = [niveau(0), niveau(1)], seuils = [RUE]) => planDuBatiment(b, corps, seuils);
+const au = (plan: PlanDuBatiment, n: number) => plan.planchers.find((c) => c.niveau === n)!;
+const aire = (contours: { x: number; y: number }[][]) => contours.reduce((s, c) => s + Math.abs(aireOrientee(c)), 0);
+
+describe('planDuBatiment', () => {
+  it('fait du bord commun de deux pièces une cloison, d’une façade à l’autre, percée de sa porte', () => {
+    const cloisons = au(batir(MAISON), 0).parois.filter((p) => p.nature === 'cloison');
+    expect(cloisons).toHaveLength(1);
+    const [{ a, b, bas, haut, baies }] = cloisons;
+    expect([a.x, b.x, bas, haut]).toEqual([5, 5, 0, 3]);
+    expect([a.y, b.y].sort()[0]).toBeCloseTo(0.25);
+    expect([a.y, b.y].sort()[1]).toBeCloseTo(7.75);
+    expect(baies).toMatchObject([{ passage: 'essai|arriere-boutique', battant: 'ferme' }]);
+    expect(baies[0].fin - baies[0].debut).toBeCloseTo(0.95);
+  });
+
+  it('laisse sans mur une limite ouverte, et borde d’un garde-corps celle qui en demande un', () => {
+    const limitee = (forme: 'ouverte' | 'gardeCorps') => au(batir(avec({ passages: [], limites: [{ forme, entre: ['boutique', 'salle'] }] })), 0).parois.filter((p) => p.nature !== 'facade');
+    expect(limitee('ouverte')).toEqual([]);
+    expect(limitee('gardeCorps').map((p) => p.nature)).toEqual(['gardeCorps']);
+  });
+
+  it('perce les deux façades de deux emprises qui se touchent', () => {
+    const voisines = [niveau(0), niveau(0, 'annexe', rectangle(10, 0, 16, 8))];
+    const plan = batir({ id: 'essai', emprises: ['maison', 'annexe'], passages: [{ type: 'baie', id: 'percee', niveau: 0, x: 10, z: 4, largeurM: 1, hauteurM: 2 }] }, voisines, []);
+    expect(plan.planchers.map((c) => c.parois.flatMap((p) => p.baies).map((o) => o.passage))).toEqual([['essai|percee'], ['essai|percee']]);
+  });
+
+  it('ouvre le plancher là où la tête du passant le toucherait, et le borde sauf devant l’arrivée', () => {
+    const plan = batir(MAISON), etage = au(plan, 1), [{ troncons: [montee] }] = plan.volees;
+    const part = 1 - (3 - HAUTEUR_DE_TETE_M) / 3;
+    expect(aire(etage.trous)).toBeCloseTo(0.9 * Math.hypot(montee.b.x - montee.a.x, montee.b.y - montee.a.y) * part);
+    const gardes = etage.parois.filter((p) => p.nature === 'gardeCorps');
+    expect(gardes.length).toBeGreaterThan(0);
+    expect(gardes.flatMap((p) => p.baies).map((o) => o.passage)).toEqual(['essai|escalier']);
+  });
+
+  it('monte d’un plancher à l’autre par des marches égales, un palier à chaque coude', () => {
+    const troncons = tronconsDeVolee([{ x: 0, y: 0 }, { x: 3, y: 0 }, { x: 3, y: 3 }], 1, 0, 3);
+    expect(troncons.map((t) => t.marches > 0)).toEqual([true, false, true]);
+    expect(troncons.reduce((s, t) => s + t.marches, 0)).toBe(15);
+    expect(troncons[2].haut).toBe(3);
+    for (let i = 1; i < troncons.length; i++) expect(troncons[i].bas).toBe(troncons[i - 1].haut);
+  });
+
+  it('creuse la cave à sa profondeur, entre des murs de pierre', () => {
+    const plan = batir(avec({ caveM: 2.4, pieces: [...MAISON.pieces!, { id: 'cave', label: 'Cave', niveau: -1, contour: releve(1, 1, 6, 6) }] }));
+    expect(au(plan, -1)).toMatchObject({ sol: -2.4, plafond: 0 });
+    expect(au(plan, -1).parois.map((p) => p.matiere)).toEqual(['stone', 'stone', 'stone', 'stone']);
+  });
+
+  it.each<[string, Partial<Batiment>, RegExp]>([
+    ['une cave sans profondeur', { pieces: [{ id: 'cave', label: 'Cave', niveau: -1, contour: releve(1, 1, 6, 6) }], passages: [], locaux: [] }, /profondeur manque/],
+    ['une pièce hors des emprises', { pieces: [{ id: 'grange', label: 'Grange', niveau: 0, contour: releve(20, 0, 25, 5) }], passages: [], locaux: [] }, /hors de ses emprises/],
+    ['une porte loin de tout mur', { passages: [{ type: 'baie', id: 'perdue', niveau: 0, x: 2, z: 4, largeurM: 0.9, hauteurM: 2, battant: 'ferme' }] }, /sur aucun mur/],
+    ['une porte plus large que son mur', { passages: [{ type: 'baie', id: 'large', niveau: 0, x: 5, z: 0.4, largeurM: 1.4, hauteurM: 2, battant: 'ferme' }] }, /déborde/],
+    ['une porte de façade au rez', { passages: [{ type: 'baie', id: 'rue', niveau: 0, x: 5, z: 8, largeurM: 0.9, hauteurM: 2, battant: 'ferme' }], pieces: [], locaux: [] }, /se pose sur l’emprise/],
+    ['un escalier sans plancher au-dessus', { passages: [{ type: 'volee', id: 'vain', niveau: 1, trajet: [{ x: 2, z: 2 }, { x: 6, z: 2 }], largeurM: 0.9 }] }, /sous aucun plancher/],
+  ])('refuse %s', (_, change, faute) => {
+    expect(() => batir(avec(change))).toThrow(faute);
+  });
+});
+
+describe('espaceLibre', () => {
+  const plan = batir(MAISON);
+  const espace = (ouvertes: readonly string[]) => espaceLibre([plan], { ouverte: (id) => ouvertes.includes(id), dehors: () => 0 });
+  const toutes = espace(['porte-de-rue', 'essai|arriere-boutique']);
+
+  it('passe une porte ouverte, et s’arrête à une porte fermée', () => {
+    const [rue, boutique] = [{ x: 2.5, y: 9.5 }, { x: 2.5, y: 6.5 }];
+    expect(toutes.aller(rue, boutique, 0)).toBe(0);
+    expect(espace([]).aller(rue, boutique, 0)).toBeNull();
+    expect(toutes.aller(boutique, { x: 7, y: 6.5 }, 0)).toBe(0);
+  });
+
+  it('s’arrête à une cloison', () => {
+    expect(toutes.aller({ x: 4, y: 3 }, { x: 6, y: 3 }, 0)).toBeNull();
+  });
+
+  it('monte et redescend la volée sans quitter le sol', () => {
+    const [pied, tete] = [{ x: 9.2, y: 6.6 }, { x: 9.2, y: 1 }];
+    expect(toutes.aller(pied, tete, 0)).toBe(3);
+    expect(toutes.aller(tete, pied, 3)).toBe(0);
+    expect(toutes.pieceA(tete, 3)).toEqual({ batiment: 'essai', niveau: 1, piece: 'chambre' });
+  });
+
+  it('ne tombe pas dans la trémie, et n’entre pas dans la volée par le côté', () => {
+    expect(toutes.aller({ x: 7, y: 3 }, { x: 9.2, y: 3 }, 3)).toBeNull();
+    expect(toutes.aller({ x: 7, y: 4.5 }, { x: 9.2, y: 4.5 }, 0)).toBeNull();
+  });
+});
+
+describe('signalementsDuBatiment', () => {
+  const dits = (b: Batiment) => signalementsDuBatiment(b, batir(b));
+
+  it('dit le logis qu’on n’atteint qu’à travers le commerce', () => {
+    expect(dits(MAISON)).toEqual([expect.stringMatching(/« Logis » ne s’atteint qu’en traversant celui d’un autre : « Salle » \(salle\), « Chambre » \(chambre\)/)]);
+  });
+
+  it('se tait quand chaque logis a son chemin', () => {
+    const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p) });
+    expect(dits(b)).toEqual([]);
+    expect([...piecesAtteintes(batir(b))].sort()).toEqual(['boutique', 'chambre', 'salle']);
+  });
+
+  it('dit le niveau sans pièce, sauf un comble', () => {
+    const b: Batiment = { id: 'essai', emprises: ['maison'], pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: releve(0, 0, 10, 8) }] };
+    const corps = (comble: boolean) => [niveau(0), { ...niveau(1), ...(comble && { comble: true as const }) }];
+    expect(signalementsDuBatiment(b, batir(b, corps(false)))).toEqual(['Le niveau 1 de l’emprise « maison » n’a aucune pièce.']);
+    expect(signalementsDuBatiment(b, batir(b, corps(true)))).toEqual([]);
+  });
+
+  it('dit les pièces sans accès, le local vide et le sol sans pièce', () => {
+    const b = avec({ passages: [], locaux: [{ id: 'commerce', label: 'Commerce' }, { id: 'logis', label: 'Logis' }, { id: 'vide', label: 'Vide' }],
+      pieces: MAISON.pieces!.map((p) => p.id === 'chambre' ? { ...p, contour: releve(0, 0, 10, 6) } : p) });
+    expect(dits(b)).toEqual([
+      'La pièce « Salle » (salle) ne s’atteint pas depuis la rue.',
+      'La pièce « Chambre » (chambre) ne s’atteint pas depuis la rue.',
+      'Le local « Vide » n’a aucune pièce.',
+      'Au niveau 1, 20,0 m² de sol ne sont à aucune pièce.',
+    ]);
+  });
+});
+
+describe('portesDuDedans', () => {
+  it('ouvre vers le dedans une porte de façade d’étage, à la cote de son plancher', () => {
+    for (const contour of [rectangle(0, 0, 10, 8), rectangle(0, 0, 10, 8).reverse()]) {
+      const b: Batiment = { id: 'essai', emprises: ['maison'], passages: [{ type: 'baie', id: 'galerie', niveau: 1, x: 5, z: 0, largeurM: 0.9, hauteurM: 2, battant: 'ferme' }] };
+      const [porte] = portesDuDedans(planDuBatiment(b, [niveau(0, 'maison', contour), niveau(1, 'maison', contour)]), 'maison');
+      expect(porte).toMatchObject({ id: 'essai|galerie', baseM: 3, epaisseurM: 0.25, nz: -1 });
+    }
+  });
+});

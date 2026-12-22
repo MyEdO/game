@@ -58,7 +58,7 @@ export function dansLeContour(p: Point, sommets: readonly Point[]): boolean {
 }
 
 /** Où le segment `a`–`b` croise le segment `c`–`d` : la fraction de `a` vers `b`, `undefined` sans croisement. */
-function croisement(a: Point, b: Point, c: Point, d: Point): number | undefined {
+export function croisement(a: Point, b: Point, c: Point, d: Point): number | undefined {
   if (Math.max(c.x, d.x) < Math.min(a.x, b.x) || Math.min(c.x, d.x) > Math.max(a.x, b.x) || Math.max(c.y, d.y) < Math.min(a.y, b.y) || Math.min(c.y, d.y) > Math.max(a.y, b.y)) return undefined;
   const det = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
   if (det === 0) return undefined;

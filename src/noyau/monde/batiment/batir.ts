@@ -1,0 +1,183 @@
+/** Le dedans d'un bâtiment en trois dimensions, bâti sur son plan (`plan.ts`) : planchers percés, cloisons, garde-corps, volées et cave. MyEdO/game#7260 */
+import earcut from 'earcut';
+import { carreDeLaDistanceAuSegment, resteSansConvexes } from '../../../geometry/contour';
+import { dansLeContour } from '../../decorDeCarte';
+import type { AtelierDeBati, PointDeBati, UvDeBati } from '../bati/atelier';
+import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
+import type { PorteDuBati } from '../bati/portesDuBati';
+import { dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
+
+const TEINTES = { mortar: 0xe7d5b9, worn: 0xa87f58, stone: 0xb9afa1 } as const;
+const ECART_DES_BALUSTRES_M = 0.24;
+/** Le jour (m) entre la tête d'une cloison et le plancher qui la couvre. */
+const JOUR_DE_TETE_M = 0.02;
+const POTEAU_M = 0.14;
+
+/** Le plancher `contour` à la cote `y`, moins ses `trous` ; le même fil de bois pour toute la pièce. */
+export function plancherPerce(a: AtelierDeBati, contour: readonly Point[], y: number, trous: readonly Point[][], mat = 'worn', teinte = 0xb28b62) {
+  const { x: ox, y: oz } = contour[0], indices = earcut(contour.flatMap(({ x, y: z }) => [x, z]));
+  a.base(ox, oz);
+  for (let i = 0; i < indices.length; i += 3) {
+    const triangle = indices.slice(i, i + 3).map((k) => [contour[k].x, contour[k].y]);
+    for (const reste of resteSansConvexes(triangle, trous)) {
+      const pts = reste.map(([x, z]): PointDeBati => [x - ox, y, z - oz]);
+      a.face(mat, teinte, pts, 1, 1, 0, 0, pts.map(([u, , v]): UvDeBati => [u / 2.8, v / 2.8]), 'exacts');
+    }
+  }
+}
+
+/** Le repère de `a` posé en `p`, son premier axe vers `q` ; la distance de l'un à l'autre. */
+function selon(a: AtelierDeBati, p: Point, q: Point) {
+  a.base(p.x, p.y, Math.atan2(q.y - p.y, q.x - p.x));
+  return Math.hypot(q.x - p.x, q.y - p.y);
+}
+
+/** Une cloison entre deux poteaux, qui ferment ses angles. */
+function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere: mat = 'mortar' }: Paroi) {
+  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, teinte = TEINTES[mat], pierre = mat === 'stone', bois = 'oak', brun = 0x6b4a30;
+  const pan = (debut: number, fin: number, sol: number, tete: number) => {
+    if (fin - debut > 0.01 && tete - sol > 0.01) a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
+  };
+  const lisse = (debut: number, fin: number, y: number, h: number) => {
+    if (fin - debut > 0.01) a.box((debut + fin) / 2, y, 0, fin - debut, h, ep + 0.024, bois, brun);
+  };
+  const percees = [...baies].sort((m, n) => m.debut - n.debut);
+  let debut = 0;
+  for (const { debut: g, fin: d, bas: seuil, haut: linteau } of percees) {
+    pan(debut, g, bas, haut);
+    pan(g, d, bas, bas + seuil);
+    pan(g, d, bas + linteau, haut);
+    if (!pierre) lisse(debut, g - 0.09, bas + 0.07, 0.14);
+    for (const u of [g - 0.045, d + 0.045]) a.box(u, bas + linteau / 2, 0, 0.09, linteau, ep + 0.03, bois, brun);
+    a.box((g + d) / 2, bas + linteau + 0.05, 0, d - g + 0.18, 0.1, ep + 0.03, bois, brun);
+    debut = d;
+  }
+  pan(debut, l, bas, haut);
+  const poteau = pierre ? { cote: ep, mat, teinte } : { cote: ep + 0.036, mat: bois, teinte: brun };
+  for (const u of [0, l]) a.box(u, (bas + haut) / 2, 0, poteau.cote, haut - bas, poteau.cote, poteau.mat, poteau.teinte);
+  if (pierre) return;
+  lisse(debut ? debut + 0.09 : 0, l, bas + 0.07, 0.14);
+  lisse(0, l, haut - 0.08, 0.16);
+}
+
+/** Une main courante de `p` à `q` (repère courant) sur ses balustres, au-dessus des cotes `y0` et `y1`. */
+function rampe(a: AtelierDeBati, p: Point, q: Point, y0: number, y1: number) {
+  const l = Math.hypot(q.x - p.x, q.y - p.y), n = Math.max(1, Math.round(l / ECART_DES_BALUSTRES_M)), h = HAUTEUR_DE_GARDE_CORPS_M;
+  if (l < 0.05) return;
+  a.rod([p.x, y0 + h, p.y], [q.x, y1 + h, q.y], 0.066, 0.062, MAIN_COURANTE, 'oak');
+  a.rod([p.x, y0 + 0.1, p.y], [q.x, y1 + 0.1, q.y], 0.05, 0.05, NOYAU, 'oak');
+  for (let i = 0; i <= n; i++) {
+    const { x, y } = entrePoints(p, q, i / n), pied = y0 + (y1 - y0) * i / n, ep = i === 0 || i === n ? 0.075 : 0.036;
+    a.box(x, pied + h / 2, y, ep, h, ep, 'oak', NOYAU);
+  }
+}
+
+function gardeCorps(a: AtelierDeBati, { a: p, b: q, bas, baies }: Paroi) {
+  const l = selon(a, p, q);
+  let debut = 0;
+  const jusqua = (fin: number) => { if (fin - debut > 0.08) rampe(a, { x: debut, y: 0 }, { x: fin, y: 0 }, bas, bas); };
+  for (const { debut: g, fin: d } of [...baies].sort((m, n) => m.debut - n.debut)) {
+    jusqua(Math.min(l, g));
+    debut = Math.max(debut, d);
+  }
+  jusqua(l);
+}
+
+const longeUnMur = (murs: readonly Paroi[], p: Point, y: number) =>
+  murs.some((m) => m.bas <= y && m.haut > y && Math.sqrt(carreDeLaDistanceAuSegment(p, m.a, m.b)) < m.epaisseur / 2 + 0.2);
+
+/** Marches, limons et rampes ; une rive longée d'un mur n'a pas de rampe. */
+function volee(a: AtelierDeBati, { troncons, largeur }: VoleeDuPlan, murs: readonly Paroi[]) {
+  const r = largeur / 2;
+  const longe = (p: Point, y: number) => longeUnMur(murs, p, y);
+  const voisin = (p: Point) => troncons.filter((t) => carreDeLaDistanceAuSegment(p, t.a, t.b) < (r + 0.04) ** 2).length > 1;
+  for (const { a: p, b: q, bas, haut, marches } of troncons) {
+    const l = selon(a, p, q), u = { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
+    const auPlan = (x: number, z: number) => ({ x: p.x + u.x * x - u.y * z, y: p.y + u.y * x + u.x * z });
+    if (!marches) {
+      a.box(l / 2, bas - 0.035, 0, l, 0.07, largeur, 'oak', CHENE);
+      a.box(l / 2, bas - 0.13, 0, l, 0.12, largeur - 0.06, 'oak', NOYAU);
+      const coins = [{ x: 0, y: -r }, { x: l, y: -r }, { x: l, y: r }, { x: 0, y: r }];
+      coins.forEach((c, i) => {
+        const d = coins[(i + 1) % 4], milieu = auPlan((c.x + d.x) / 2, (c.y + d.y) / 2);
+        const dedans = (s: Point) => ({ x: s.x + (s.x ? -0.04 : 0.04), y: s.y + (s.y > 0 ? -0.04 : 0.04) });
+        if (!longe(milieu, bas) && !voisin(milieu)) rampe(a, dedans(c), dedans(d), bas, bas);
+      });
+      continue;
+    }
+    const giron = l / marches, pas = (haut - bas) / marches, pente = (x: number) => bas + x * pas / giron;
+    for (let i = 0; i < marches; i++) {
+      const x = (i + 0.5) * giron, y = bas + (i + 1) * pas;
+      a.box(x, y - 0.025, 0, giron + 0.025, 0.05, largeur - 0.08, 'oak', i % 2 ? 0xbb8556 : 0xb47c4c);
+      a.box(x - giron / 2 + 0.012, y - pas / 2 - 0.02, 0, 0.024, pas - 0.04, largeur - 0.1, 'oak', CHENE);
+    }
+    for (const z of [-r + 0.03, r - 0.03]) {
+      a.rod([0, bas + pas * 0.3, z], [l, haut - pas * 0.7, z], 0.26, 0.06, NOYAU, 'oak');
+      if (!longe(auPlan(l / 2, z), pente(l / 2) + 1)) rampe(a, { x: 0.05, y: z }, { x: l - 0.02, y: z }, pente(0.05) + pas / 2, haut);
+    }
+  }
+}
+
+/** Le panneau d'une trappe, levé contre le côté de sa baie le plus proche d'un mur. */
+function panneauDeTrappe(a: AtelierDeBati, v: VoleeDuPlan, murs: readonly Paroi[]) {
+  const auMur = (p: Point) => Math.min(...murs.filter((m) => m.bas <= v.haut && m.haut > v.haut).map((m) => carreDeLaDistanceAuSegment(p, m.a, m.b)));
+  for (const [g, h, d, e] of tremiesDe(v, v.haut)) {
+    const [p, q] = [[h, g], [e, d]].sort(([p, q], [r, s]) => auMur(entrePoints(p, q, 0.5)) - auMur(entrePoints(r, s, 0.5)))[0];
+    const l = selon(a, p, q);
+    a.box(l / 2, v.haut + v.largeur / 2, -0.03, l, v.largeur, 0.05, 'worn', 0x8a6746);
+    for (const u of [l * 0.2, l * 0.8]) a.box(u, v.haut + v.largeur / 2, 0.01, 0.1, v.largeur - 0.1, 0.03, 'oak', NOYAU);
+  }
+}
+
+/** Les poteaux des paliers que nul mur ne porte, du sol d'où part l'escalier à leur plancher. */
+function poteauxDesPaliers(a: AtelierDeBati, { planchers, volees }: PlanDuBatiment, murs: readonly Paroi[]) {
+  const poses = new Map<string, { p: Point; bas: number; haut: number }>();
+  const porter = (contour: readonly Point[], haut: number, bas: number) => {
+    const centre = { x: contour.reduce((s, p) => s + p.x, 0) / contour.length, y: contour.reduce((s, p) => s + p.y, 0) / contour.length };
+    for (const coin of contour) {
+      if (longeUnMur(murs, coin, haut)) continue;
+      const p = entrePoints(coin, centre, POTEAU_M / 2 / Math.hypot(centre.x - coin.x, centre.y - coin.y)), cle = `${p.x.toFixed(1)}|${p.y.toFixed(1)}`;
+      const pose = poses.get(cle);
+      poses.set(cle, { p, bas: Math.min(bas, pose?.bas ?? bas), haut: Math.max(haut, pose?.haut ?? haut) });
+    }
+  };
+  for (const c of planchers) if (!c.emprise && c.niveau > 0) porter(c.contour, c.sol, 0);
+  const etages = planchers.filter((c) => c.emprise).map((c) => c.contour);
+  for (const { troncons, bas } of volees) for (const t of troncons) if (!t.marches && t.bas > bas) porter(t.contour, t.bas, dansUn(t.a, etages) ? bas : 0);
+  for (const { p, bas, haut } of poses.values()) {
+    a.base(p.x, p.y);
+    a.box(0, (bas + haut) / 2 - 0.05, 0, POTEAU_M, haut - bas - 0.1, POTEAU_M, 'oak', NOYAU);
+  }
+}
+
+/** Les ouvrages du dedans que les emprises ne portent pas : cloisons, garde-corps, volées, cave et plateformes du dehors. */
+export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: string) {
+  a.rattacher(emprise, null, 'habillage');
+  const murs = plan.planchers.flatMap((c) => c.parois).filter((p) => p.nature !== 'gardeCorps');
+  for (const { niveau, sol, contour, pieces, trous, parois, emprise: portee } of plan.planchers) {
+    for (const p of parois) {
+      if (p.nature === 'cloison') cloison(a, p);
+      if (p.nature === 'gardeCorps') gardeCorps(a, p);
+    }
+    if (niveau < 0) for (const p of pieces) plancherPerce(a, p.contour, sol + 0.01, [], 'stone', 0x8d857a);
+    else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
+  }
+  for (const v of plan.volees) {
+    volee(a, v, murs);
+    if (v.trappe) panneauDeTrappe(a, v, murs);
+  }
+  poteauxDesPaliers(a, plan, murs);
+}
+
+/** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur ; une porte de façade s'ouvre vers le dedans. */
+export function portesDuDedans(plan: PlanDuBatiment, emprise: string): PorteDuBati[] {
+  const vues = new Set<string>();
+  return plan.planchers.flatMap(({ sol, contour, parois }) => parois.flatMap(({ nature, a, b, epaisseur, baies }) => baies.flatMap((o): PorteDuBati[] => {
+    if (!o.battant || !o.passage.startsWith(`${plan.id}|`) || vues.has(o.passage)) return [];
+    vues.add(o.passage);
+    const l = Math.hypot(b.x - a.x, b.y - a.y), { x, y: z } = entrePoints(a, b, (o.debut + o.fin) / 2 / l);
+    const n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }, sens = nature === 'facade' && dansLeContour({ x: x + n.x * epaisseur, y: z + n.y * epaisseur }, contour) ? -1 : 1;
+    return [{ id: o.passage, emprise, cote: -1, x, z, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut,
+      baseM: sol, epaisseurM: epaisseur, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }) }];
+  })));
+}

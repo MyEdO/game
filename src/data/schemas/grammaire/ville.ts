@@ -1,11 +1,12 @@
 /**
- * LA VILLE TRACÉE (MyEdO/game#7142) : la scène qui la porte et ses secteurs, chacun avec ses emprises, ses quais, ses
+ * LA VILLE TRACÉE (MyEdO/game#7142) : la scène qui la porte et ses secteurs, chacun avec ses emprises, ses bâtiments, ses quais, ses
  * pontons et ses décors, dans les formes de la scène. Structures du domaine (`structureDuDomaine`) : le document d'une
  * ville (`defs-scenes/ville.ts`) seul les compose.
  */
 import { z } from 'zod';
 import { empriseSchema, origineDuReleveSchema, pontonLibreSchema, quaiSchema } from './bati';
-import { listeCle } from './collection-cle';
+import { batimentSchema, PORTEES_DES_BATIMENTS } from './batiment';
+import { listeCle, ouvrirPortees } from './collection-cle';
 import { decorsPosesSchema } from './entiteDeScene';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
@@ -37,15 +38,17 @@ export const sceneDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject
   heroStart: { label: 'départ du groupe' },
 }), DE_LA_VILLE);
 
-export const secteursDeVilleSchema = listeCle(structureDuDomaine(nommerChamps(z.strictObject({
+export const secteursDeVilleSchema = listeCle(structureDuDomaine(nommerChamps(ouvrirPortees(z.strictObject({
   id: identifiant,
   emprises: listeCle(empriseSchema, 'id'),
+  batiments: listeCle(batimentSchema, 'id').optional(),
   quais: listeCle(quaiSchema, 'id').optional(),
   pontons: listeCle(pontonLibreSchema, 'id').optional(),
   decors: decorsPosesSchema,
-}), {
+}), PORTEES_DES_BATIMENTS), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
   emprises: { label: 'emprises' },
+  batiments: { label: 'bâtiments habités' },
   quais: { label: 'quais' },
   pontons: { label: 'pontons' },
   decors: { label: 'décors' },

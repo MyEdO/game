@@ -12,7 +12,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
-  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, passageEnVille, posesDesDecors, RAYON_DE_L_OEIL_M, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
+  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, combleHabitable, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, ENJAMBEE_M, espaceLibre, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, passageEnVille, posesDesDecors, RAYON_DE_L_OEIL_M, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
   type AreteDessinee, type JeuDuNoyau, type PoseDeDecor, type RoleDAnimation,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
@@ -30,7 +30,7 @@ import { marcheEnVille } from './marcheEnVille';
 import { posesDesVehicules } from './vehicules';
 import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lumiere';
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
-import { geometrieDuMaillage } from './monde';
+import { geometrieDuMaillage, ouvrirLeSol } from './monde';
 import { maillageDuLot } from './lotDuBati';
 import { lens } from './optique';
 import { poserLesPortes, type Passant } from './portes';
@@ -154,7 +154,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   const matieres = new Map<string, Promise<Material>>();
   const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
   const monde = new Group();
-  const [{ lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines }, aretes, { decors, decorsServis }, fond, panorama] = await Promise.all([
+  const [{ lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, plans }, aretes, { decors, decorsServis }, fond, panorama] = await Promise.all([
     bati,
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     decorsPoses(posesDesDecors(sceneDuVolume, cat), currentSeason(etat.gameTime, cat), mpc, servis),
@@ -163,6 +163,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   ]);
   await respirer();
   const { origine } = milieu;
+  const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
+    .flatMap((c) => c.trous.map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })))));
   const ensemble = new Group();
   scene.add(ensemble);
   if (fond) {
@@ -190,9 +192,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       contour.holes.push(new Path([...river.map(([x, nord]) => plan(x - origine.x, nord - origine.z)),
         ...river.map(([x, , sud]) => plan(x - origine.x, sud - origine.z)).reverse()]));
     }
-    const sol = new Mesh(new ShapeGeometry(contour), new MeshStandardMaterial({ color: 0x867a68 }));
-    sol.position.y = -0.02;
-    sol.rotation.x = -Math.PI / 2;
+    const sol = new Mesh(ouvrirLeSol(new ShapeGeometry(contour).rotateX(-Math.PI / 2).translate(0, -0.02, 0), surLesCaves), new MeshStandardMaterial({ color: 0x867a68 }));
     sol.receiveShadow = true;
     ensemble.add(sol);
   }
@@ -203,7 +203,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
   await respirer();
   await Promise.all([...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)].map(async (g) => {
     const { geometrie, matieres: noms } = geometrieDuMaillage(g);
-    monde.add(new Mesh(geometrie, await Promise.all(noms.map(matiere))));
+    monde.add(new Mesh(ouvrirLeSol(geometrie, surLesCaves), await Promise.all(noms.map(matiere))));
   }));
   const refletantes = await instancier(monde, [...aretes, ...decors], servis.fichiers, lire);
   monde.traverse((o) => {
@@ -307,7 +307,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       return niveau === null ? null : niveau + oeilM;
     };
     await respirer();
-    const passageDuRegard = passageDeLOeil(scene3d, cat, 0, plateau.oeilM, portes, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
+    const portesDuRez = portes.filter((p) => p.baseM === undefined);
+    const passageDuRegard = passageDeLOeil(scene3d, cat, 0, plateau.oeilM, portesDuRez, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
     const passageAuRez = passageAuPiedDesVis(escaliers, origine, mpc, plateau.oeilM, passageDuRegard);
     const avecBattants = (passage: typeof passageDuRegard) => (de: VueDeLOeil['case'], vers: VueDeLOeil['case'], saufEmprise?: string, hauteurDeVueM?: number) =>
       passage(de, vers, saufEmprise, hauteurDeVueM) && (battants?.passageLibre(vers.x * mpc, vers.y * mpc) ?? true);
@@ -389,7 +390,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       camera.updateProjectionMatrix();
       oeil?.demonter();
       const passage = !z && oeilM === plateau.oeilM ? passageAuRez :
-        oeilM > plateau.oeilM ? () => true : passageDeLOeil(scene3d, cat, z, oeilM, portes, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
+        oeilM > plateau.oeilM ? () => true : passageDeLOeil(scene3d, cat, z, oeilM, portesDuRez, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
       const batiLibre = avecBattants(!z && oeilM < plateau.oeilM ? passageAuPiedDesVis(escaliers, origine, mpc, oeilM, passage) : passage);
       const auReleve = (p: VueDeLOeil['case']) => ({ x: origine.x + p.x * mpc, y: origine.z + p.y * mpc });
       const libre: typeof passageAuRez = !z && oeilM <= plateau.oeilM
@@ -398,13 +399,37 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
         : batiLibre;
       etages = escaliers.length && !z && oeilM <= plateau.oeilM
         ? suivreLesEscaliers(indications, camera, scene3d, mpc, oeilM, escaliers, libre, conduits) : undefined;
+      const interieur = plans.length && !z && oeilM <= plateau.oeilM ? marcheDansLesBatiments(libre, (x, y, depuis) => hauteur(x, y, 0, depuis), oeilM) : undefined;
       oeil = menerLOeil(camera, toile, mpc, z, (x, y, niveau) => hauteur(x, y, niveau, camera.position.y - oeilM), libre,
-        (clic) => (etages?.auRez() ?? true) && !!battants?.actionner(clic), etages);
+        (clic) => (etages?.auRez() ?? true) && !!battants?.actionner(clic), etages, interieur);
       oeil.suspendre(discussions > 0);
       battants?.indiquer();
       derniere = undefined;
       aDessiner = true;
       rendu.shadowMap.needsUpdate = true;
+    }
+    /** La marche libre où un bâtiment porte un plan : la cote de l'œil au point visé (repère de la scène), `null` arrêté, `undefined` hors des plans. */
+    function marcheDansLesBatiments(libre: typeof passageAuRez, hauteur: (x: number, y: number, depuis: number) => number | null, oeilM: number) {
+      const vers = (p: { x: number; y: number }) => ({ x: (p.x - origine.x) / mpc, y: (p.y - origine.z) / mpc });
+      const combles = new Map<string, ReturnType<typeof combleHabitable>>();
+      const combleDe = (id: string) => combles.has(id) ? combles.get(id) : combles.set(id, combleHabitable(scene3d.emprises!.find((e) => e.id === id)!, scene3d)).get(id);
+      const parId = new Map(portes.map((p) => [p.id, p]));
+      const espace = espaceLibre(plans, {
+        ouverte: (id) => battants?.estOuverte(parId.get(id)!) ?? true, obstacles: conduits,
+        sousLeToit: ({ emprise }, p) => combleDe(emprise!)?.hauteurLibre(p.x, p.y) ?? 0,
+        dehors(p, y) {
+          const { x, y: rang } = vers(p), h = hauteur(x, rang, y);
+          return h === null ? null : h - oeilM;
+        },
+      });
+      return (u: number, v: number) => {
+        if (etages && !etages.auRez()) return undefined;
+        const de = { x: camera.position.x + origine.x, y: camera.position.z + origine.z }, a = { x: u + origine.x, y: v + origine.z };
+        if (!espace.touche(de) && !espace.touche(a)) return undefined;
+        const y = camera.position.y - oeilM, cote = espace.aller(de, a, y);
+        if (cote === null || !(battants?.passageLibre(u, v) ?? true)) return null;
+        return Math.abs(y) < ENJAMBEE_M && Math.abs(cote) < ENJAMBEE_M && !libre(vers(de), vers(a)) ? null : cote + oeilM;
+      };
     }
     const enCases = marche?.cases ?? ((x: number, z: number) => ({ x: (x - origine.x) / mpc, y: (z - origine.z) / mpc }));
     const libreEnMetres = (x: number, z: number) => placeLibre(enCases(x, z));
@@ -430,10 +455,10 @@ export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, se
       return { x, z };
     }
     await respirer();
-    const { adresses, acces } = adressesDevantLesSeuils(ville?.adresses ?? [], portes, libreDansLaRue);
+    const { adresses, acces } = adressesDevantLesSeuils(ville?.adresses ?? [], portesDuRez, libreDansLaRue);
     function poserAdresse({ x, z, lacet, tangage }: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil) {
       if (demonte) return;
-      const seuil = emprise ? devantLeSeuil(portes, emprise, undefined, 3, libreDansLaRue) : undefined;
+      const seuil = emprise ? devantLeSeuil(portesDuRez, emprise, undefined, 3, libreDansLaRue) : undefined;
       const arrivee = seuil ?? arriveeLibre(x, z, lacet, (u, v) =>
         libreDansLaRue(u, v) && !habitants?.occupe((p) => Math.hypot(p.x - u, p.z - v) < 4 * RAYON_DE_L_OEIL_M));
       poser({

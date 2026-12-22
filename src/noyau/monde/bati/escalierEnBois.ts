@@ -2,9 +2,9 @@ import type { AtelierDeBati, PointDeBati } from './atelier';
 import { coteDuPalier, DEMI_PALIER_RAD, HAUTEUR_RAMPE, type EscalierDuBati } from './escaliersDuBati';
 import type { Plan } from './lot';
 
-const CHENE = 0x996038;
-const NOYAU = 0x673d24;
-const MAIN_COURANTE = 0xc88b53;
+export const CHENE = 0x996038;
+export const NOYAU = 0x673d24;
+export const MAIN_COURANTE = 0xc88b53;
 const RETRAIT_DU_BORD = 0.055;
 
 const angleDeMarche = (e: EscalierDuBati, i: number) =>

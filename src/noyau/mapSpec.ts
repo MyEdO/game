@@ -235,6 +235,7 @@ export interface MapSpec {
   northDeg?: number;
   /** Origine du plan relevé (`Scene.origineDuReleve`). */
   origineDuReleve?: Scene['origineDuReleve'];
+  batiments?: Scene['batiments'];
   quais?: Scene['quais'];
   pontons?: Scene['pontons'];
   music?: Scene['music'];
@@ -664,6 +665,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.visibilite !== undefined) s.visibilite = spec.visibilite;
   if (spec.music !== undefined) s.music = spec.music;
   if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
+  if (spec.batiments?.length) s.batiments = spec.batiments;
   if (spec.quais?.length) s.quais = spec.quais;
   if (spec.pontons?.length) s.pontons = spec.pontons;
   if (spec.rest !== undefined) s.rest = spec.rest;

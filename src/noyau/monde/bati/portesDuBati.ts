@@ -25,6 +25,9 @@ export interface PorteDuBati {
   versDehors?: true;
   ouverteAuDepart?: true;
   leveeM?: number;
+  /** La cote du seuil et l'épaisseur du mur d'une porte du dedans (`portesDuDedans`). */
+  baseM?: number;
+  epaisseurM?: number;
   seuil?: PieceDeBati['seuil'];
   maconnerie?: true;
   vantail?: LotDeBati[];

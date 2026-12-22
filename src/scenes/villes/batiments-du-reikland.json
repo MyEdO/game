@@ -1,0 +1,1660 @@
+{
+ "type": "ville",
+ "id": "batiments-du-reikland",
+ "label": "Bâtiments du Reikland",
+ "maison": "ville d’essai des bâtiments habités, dessinée d’après BDR 05 l.13, l.20 (Harzert) et l.24, l.28 (Oldenhaller) — hauteurs, matières et percements sont des valeurs d’adaptation",
+ "scene": {
+  "id": "batiments-du-reikland",
+  "label": "Bâtiments du Reikland",
+  "desc": "Deux bâtiments d’un recueil du Reikland, posés sur un terrain nu : la fromagerie d’Harzert et l’entrepôt Oldenhaller.",
+  "dimensions": {
+   "w": 36,
+   "h": 30
+  },
+  "terrain": "pave-de-ville",
+  "ambiance": "exterieur",
+  "northDeg": 0,
+  "origineDuReleve": {
+   "x": 0,
+   "z": 0
+  },
+  "heroStart": {
+   "x": 14,
+   "y": 23
+  }
+ },
+ "secteurs": [
+  {
+   "id": "exemplaires",
+   "emprises": [
+    {
+     "id": "fromagerie-harzert",
+     "label": "Fromagerie d’Harzert",
+     "style": {
+      "id": "maison"
+     },
+     "graine": 41200,
+     "contour": [
+      {
+       "x": 10.0,
+       "y": 10.0
+      },
+      {
+       "x": 12.3,
+       "y": 10.0
+      },
+      {
+       "x": 12.3,
+       "y": 12.325
+      },
+      {
+       "x": 13.05,
+       "y": 12.325
+      },
+      {
+       "x": 13.05,
+       "y": 20.85
+      },
+      {
+       "x": 10.0,
+       "y": 20.85
+      }
+     ],
+     "repere": {
+      "x": 23.05,
+      "z": 30.85,
+      "a": 0,
+      "w": 6.1,
+      "d": 21.7
+     },
+     "batisseur": {
+      "type": "maisonMarchande",
+      "genre": "marchand",
+      "floors": 4,
+      "story": 3,
+      "h": 12.32,
+      "rise": 2.4,
+      "couleurDuToit": "#5c5865",
+      "enduit": "#c6a781",
+      "pierre": "#a09184",
+      "style": 2,
+      "cheminee": true,
+      "fenetresManuelles": true,
+      "ossatureBois": "clay",
+      "soubassementM": 0.56,
+      "retraitsDeNiveau": [
+       {
+        "niveau": 0,
+        "cote": 1,
+        "retraitM": -1.45
+       },
+       {
+        "niveau": 1,
+        "cote": 1,
+        "retraitM": -1.45
+       },
+       {
+        "niveau": 2,
+        "cote": 1,
+        "retraitM": -1.45
+       },
+       {
+        "niveau": 0,
+        "cote": 4,
+        "retraitM": 0.8
+       }
+      ],
+      "toit": {
+       "pans": [
+        {
+         "sommets": [
+          {
+           "u": -3.05,
+           "v": -10.85,
+           "t": 0
+          },
+          {
+           "u": 0.0,
+           "v": -10.85,
+           "t": 1
+          },
+          {
+           "u": 0.0,
+           "v": 10.85,
+           "t": 1
+          },
+          {
+           "u": -3.05,
+           "v": 10.85,
+           "t": 0
+          }
+         ]
+        },
+        {
+         "sommets": [
+          {
+           "u": 0.0,
+           "v": -10.85,
+           "t": 1
+          },
+          {
+           "u": 1.55,
+           "v": -10.85,
+           "t": 0.4918032786885246
+          },
+          {
+           "u": 1.55,
+           "v": -6.2,
+           "t": 0.4918032786885246
+          },
+          {
+           "u": 3.05,
+           "v": -6.2,
+           "t": 0
+          },
+          {
+           "u": 3.05,
+           "v": 10.85,
+           "t": 0
+          },
+          {
+           "u": 0.0,
+           "v": 10.85,
+           "t": 1
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "ajouts": [
+      {
+       "type": "porteCintree",
+       "cote": 4,
+       "x": 0.9,
+       "z": 0.1,
+       "r": 0.6,
+       "naissance": 1.6,
+       "couleur": "#b9a898",
+       "teinte": "#68462e"
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": -1.25,
+       "y": 0.95,
+       "z": 0.06,
+       "w": 1.5,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 1,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": -0.05,
+       "y": 4.0,
+       "z": 0.06,
+       "w": 1.3,
+       "h": 1.25,
+       "couleur": "#584333",
+       "graine": 10,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 2.05,
+       "y": 4.0,
+       "z": 0.06,
+       "w": 0.75,
+       "h": 1.25,
+       "couleur": "#584333",
+       "graine": 20,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": -0.05,
+       "y": 7.0,
+       "z": 0.06,
+       "w": 1.3,
+       "h": 1.25,
+       "couleur": "#584333",
+       "graine": 11,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 2.05,
+       "y": 7.0,
+       "z": 0.06,
+       "w": 0.75,
+       "h": 1.25,
+       "couleur": "#584333",
+       "graine": 21,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": -0.05,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 1.3,
+       "h": 1.25,
+       "couleur": "#584333",
+       "graine": 12,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 2.05,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 0.75,
+       "h": 1.25,
+       "couleur": "#584333",
+       "graine": 22,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": 8.85,
+       "y": 4.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 30,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": 2.65,
+       "y": 4.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 40,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": -9.55,
+       "y": 4.0,
+       "z": 0.06,
+       "w": 0.7,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 50,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": 8.85,
+       "y": 7.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 31,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": 2.65,
+       "y": 7.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 41,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": -9.55,
+       "y": 7.0,
+       "z": 0.06,
+       "w": 0.7,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 51,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": 8.85,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 32,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": 2.65,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 42,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 5,
+       "x": -9.55,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 0.7,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 52,
+       "volets": false
+      },
+      {
+       "type": "porteCintree",
+       "cote": 0,
+       "x": 0,
+       "z": 0.1,
+       "r": 0.45,
+       "naissance": 1.6,
+       "couleur": "#b9a898",
+       "teinte": "#68462e"
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": -0.275,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 0.9,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 60,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0.725,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 61,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": -2.075,
+       "y": 10.0,
+       "z": 0.06,
+       "w": 0.8,
+       "h": 1.2,
+       "couleur": "#584333",
+       "graine": 62,
+       "volets": false
+      }
+     ]
+    },
+    {
+     "id": "entrepot-oldenhaller",
+     "label": "Entrepôt Oldenhaller",
+     "style": {
+      "id": "maison"
+     },
+     "graine": 41300,
+     "contour": [
+      {
+       "x": 20.0,
+       "y": 13.05
+      },
+      {
+       "x": 25.8,
+       "y": 13.05
+      },
+      {
+       "x": 25.8,
+       "y": 20.85
+      },
+      {
+       "x": 20.0,
+       "y": 20.85
+      }
+     ],
+     "repere": {
+      "x": 45.8,
+      "z": 33.9,
+      "a": 0,
+      "w": 11.6,
+      "d": 15.6
+     },
+     "batisseur": {
+      "type": "maisonMarchande",
+      "genre": "quais",
+      "floors": 2,
+      "story": 4.5,
+      "h": 8.8,
+      "rise": 4.3,
+      "couleurDuToit": "#6d5a4e",
+      "enduit": "#b89268",
+      "pierre": "#a89f90",
+      "style": 0,
+      "cheminee": false,
+      "fenetresManuelles": true,
+      "ossatureBois": "worn",
+      "soubassementM": 0.56,
+      "retraitsDeNiveau": [
+       {
+        "niveau": 0,
+        "cote": 1,
+        "retraitM": 0.5
+       },
+       {
+        "niveau": 0,
+        "cote": 3,
+        "retraitM": 0.5
+       },
+       {
+        "niveau": 0,
+        "cote": 2,
+        "retraitM": 0.3
+       },
+       {
+        "niveau": 0,
+        "cote": 0,
+        "retraitM": 0.3
+       }
+      ],
+      "toit": {
+       "pans": [
+        {
+         "sommets": [
+          {
+           "u": -5.8,
+           "v": -7.8,
+           "t": 0
+          },
+          {
+           "u": 0.0,
+           "v": -7.8,
+           "t": 1
+          },
+          {
+           "u": 0.0,
+           "v": 7.8,
+           "t": 1
+          },
+          {
+           "u": -5.8,
+           "v": 7.8,
+           "t": 0
+          }
+         ]
+        },
+        {
+         "sommets": [
+          {
+           "u": 0.0,
+           "v": -7.8,
+           "t": 1
+          },
+          {
+           "u": 5.8,
+           "v": -7.8,
+           "t": 0
+          },
+          {
+           "u": 5.8,
+           "v": 7.8,
+           "t": 0
+          },
+          {
+           "u": 0.0,
+           "v": 7.8,
+           "t": 1
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "ajouts": [
+      {
+       "type": "portail",
+       "cote": 2,
+       "x": -0.06,
+       "largeur": 5.4,
+       "hauteur": 3.4,
+       "teinte": "#6a4930"
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 5.0,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 70,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 1.0,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 71,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": -1.1,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 72,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": -2.9,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 73,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": -4.9,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 74,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 6.2,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 90,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 3.1,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 91,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0.0,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 92,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": -3.1,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 93,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": -6.2,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 94,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 6.2,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 110,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 3.1,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 111,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0.0,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 112,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": -3.1,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 113,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": -6.2,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 114,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 3.3,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 130,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0.0,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 131,
+       "volets": false
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": -3.3,
+       "y": 6.0,
+       "z": 0.06,
+       "w": 0.55,
+       "h": 1.3,
+       "couleur": "#584333",
+       "graine": 132,
+       "volets": false
+      }
+     ]
+    }
+   ],
+   "batiments": [
+    {
+     "id": "maison-d-harzert",
+     "emprises": [
+      "fromagerie-harzert"
+     ],
+     "caveM": 2.4,
+     "locaux": [
+      {
+       "id": "fromagerie",
+       "label": "Fromagerie d’Harzert",
+       "occupant": "Harzert"
+      },
+      {
+       "id": "logis-d-harzert",
+       "label": "Logis d’Harzert",
+       "occupant": "Harzert"
+      },
+      {
+       "id": "logis-du-deuxieme",
+       "label": "Logis loué du 2e étage"
+      },
+      {
+       "id": "logis-du-troisieme",
+       "label": "Logis loué du 3e étage"
+      }
+     ],
+     "pieces": [
+      {
+       "id": "cave",
+       "label": "Cave d’affinage",
+       "niveau": -1,
+       "contour": [
+        {
+         "x": 20.3,
+         "z": 26.0
+        },
+        {
+         "x": 25.8,
+         "z": 26.0
+        },
+        {
+         "x": 25.8,
+         "z": 40.6
+        },
+        {
+         "x": 20.3,
+         "z": 40.6
+        }
+       ],
+       "local": {
+        "id": "fromagerie"
+       }
+      },
+      {
+       "id": "boutique",
+       "label": "Boutique",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 20,
+         "z": 25.7
+        },
+        {
+         "x": 26.1,
+         "z": 25.7
+        },
+        {
+         "x": 26.1,
+         "z": 41.7
+        },
+        {
+         "x": 20,
+         "z": 41.7
+        }
+       ],
+       "local": {
+        "id": "fromagerie"
+       }
+      },
+      {
+       "id": "bureau",
+       "label": "Bureau",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 20,
+         "z": 20
+        },
+        {
+         "x": 23.7,
+         "z": 20
+        },
+        {
+         "x": 23.7,
+         "z": 22.3
+        },
+        {
+         "x": 26.1,
+         "z": 22.3
+        },
+        {
+         "x": 26.1,
+         "z": 25.7
+        },
+        {
+         "x": 20,
+         "z": 25.7
+        }
+       ],
+       "local": {
+        "id": "fromagerie"
+       }
+      },
+      {
+       "id": "debarras",
+       "label": "Débarras",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 23.7,
+         "z": 20
+        },
+        {
+         "x": 26.1,
+         "z": 20
+        },
+        {
+         "x": 26.1,
+         "z": 22.3
+        },
+        {
+         "x": 23.7,
+         "z": 22.3
+        }
+       ],
+       "local": {
+        "id": "fromagerie"
+       }
+      },
+      {
+       "id": "salon-1",
+       "label": "Salon",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 20,
+         "z": 20
+        },
+        {
+         "x": 24.55,
+         "z": 20
+        },
+        {
+         "x": 24.55,
+         "z": 24.65
+        },
+        {
+         "x": 26.1,
+         "z": 24.65
+        },
+        {
+         "x": 26.1,
+         "z": 28.3
+        },
+        {
+         "x": 20,
+         "z": 28.3
+        }
+       ],
+       "local": {
+        "id": "logis-d-harzert"
+       }
+      },
+      {
+       "id": "cuisine-1",
+       "label": "Cuisine",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 24.55,
+         "z": 20
+        },
+        {
+         "x": 26.1,
+         "z": 20
+        },
+        {
+         "x": 26.1,
+         "z": 24.65
+        },
+        {
+         "x": 24.55,
+         "z": 24.65
+        }
+       ],
+       "local": {
+        "id": "logis-d-harzert"
+       }
+      },
+      {
+       "id": "chambre-1",
+       "label": "Chambre",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 20,
+         "z": 28.3
+        },
+        {
+         "x": 26.1,
+         "z": 28.3
+        },
+        {
+         "x": 26.1,
+         "z": 41.7
+        },
+        {
+         "x": 20,
+         "z": 41.7
+        }
+       ],
+       "local": {
+        "id": "logis-d-harzert"
+       }
+      },
+      {
+       "id": "salon-2",
+       "label": "Salon",
+       "niveau": 2,
+       "contour": [
+        {
+         "x": 20,
+         "z": 20
+        },
+        {
+         "x": 24.55,
+         "z": 20
+        },
+        {
+         "x": 24.55,
+         "z": 24.65
+        },
+        {
+         "x": 26.1,
+         "z": 24.65
+        },
+        {
+         "x": 26.1,
+         "z": 28.3
+        },
+        {
+         "x": 20,
+         "z": 28.3
+        }
+       ],
+       "local": {
+        "id": "logis-du-deuxieme"
+       }
+      },
+      {
+       "id": "cuisine-2",
+       "label": "Cuisine",
+       "niveau": 2,
+       "contour": [
+        {
+         "x": 24.55,
+         "z": 20
+        },
+        {
+         "x": 26.1,
+         "z": 20
+        },
+        {
+         "x": 26.1,
+         "z": 24.65
+        },
+        {
+         "x": 24.55,
+         "z": 24.65
+        }
+       ],
+       "local": {
+        "id": "logis-du-deuxieme"
+       }
+      },
+      {
+       "id": "chambre-2",
+       "label": "Chambre",
+       "niveau": 2,
+       "contour": [
+        {
+         "x": 20,
+         "z": 28.3
+        },
+        {
+         "x": 26.1,
+         "z": 28.3
+        },
+        {
+         "x": 26.1,
+         "z": 41.7
+        },
+        {
+         "x": 20,
+         "z": 41.7
+        }
+       ],
+       "local": {
+        "id": "logis-du-deuxieme"
+       }
+      },
+      {
+       "id": "cuisine-3",
+       "label": "Cuisine",
+       "niveau": 3,
+       "contour": [
+        {
+         "x": 20,
+         "z": 20
+        },
+        {
+         "x": 24.6,
+         "z": 20
+        },
+        {
+         "x": 24.6,
+         "z": 24.65
+        },
+        {
+         "x": 20,
+         "z": 24.65
+        }
+       ],
+       "local": {
+        "id": "logis-du-troisieme"
+       }
+      },
+      {
+       "id": "chambre-3",
+       "label": "Chambre",
+       "niveau": 3,
+       "contour": [
+        {
+         "x": 20,
+         "z": 24.65
+        },
+        {
+         "x": 26.1,
+         "z": 24.65
+        },
+        {
+         "x": 26.1,
+         "z": 28.3
+        },
+        {
+         "x": 20,
+         "z": 28.3
+        }
+       ],
+       "local": {
+        "id": "logis-du-troisieme"
+       }
+      },
+      {
+       "id": "salon-3",
+       "label": "Salon",
+       "niveau": 3,
+       "contour": [
+        {
+         "x": 20,
+         "z": 28.3
+        },
+        {
+         "x": 26.1,
+         "z": 28.3
+        },
+        {
+         "x": 26.1,
+         "z": 41.7
+        },
+        {
+         "x": 20,
+         "z": 41.7
+        }
+       ],
+       "local": {
+        "id": "logis-du-troisieme"
+       }
+      },
+      {
+       "id": "palier-1",
+       "label": "Palier du 1er étage",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 22.6,
+         "z": 17.9
+        },
+        {
+         "x": 24.2,
+         "z": 17.9
+        },
+        {
+         "x": 24.2,
+         "z": 20
+        },
+        {
+         "x": 22.6,
+         "z": 20
+        }
+       ],
+       "commune": true,
+       "dehors": true
+      },
+      {
+       "id": "palier-2",
+       "label": "Palier du 2e étage",
+       "niveau": 2,
+       "contour": [
+        {
+         "x": 22.6,
+         "z": 17.9
+        },
+        {
+         "x": 24.2,
+         "z": 17.9
+        },
+        {
+         "x": 24.2,
+         "z": 20
+        },
+        {
+         "x": 22.6,
+         "z": 20
+        }
+       ],
+       "commune": true,
+       "dehors": true
+      },
+      {
+       "id": "palier-3",
+       "label": "Palier du 3e étage",
+       "niveau": 3,
+       "contour": [
+        {
+         "x": 22.6,
+         "z": 17.9
+        },
+        {
+         "x": 24.2,
+         "z": 17.9
+        },
+        {
+         "x": 24.2,
+         "z": 20
+        },
+        {
+         "x": 22.6,
+         "z": 20
+        }
+       ],
+       "commune": true,
+       "dehors": true
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "du-bureau",
+       "niveau": 0,
+       "x": 21.64,
+       "z": 25.7,
+       "largeurM": 0.9,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "du-debarras",
+       "niveau": 0,
+       "x": 23.7,
+       "z": 21.3,
+       "largeurM": 0.85,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "trappe-de-cave",
+       "niveau": -1,
+       "trajet": [
+        {
+         "x": 25.15,
+         "z": 28.65
+        },
+        {
+         "x": 25.15,
+         "z": 27.3
+        }
+       ],
+       "largeurM": 0.95,
+       "trappe": true
+      },
+      {
+       "type": "baie",
+       "id": "cuisine-1",
+       "niveau": 1,
+       "x": 24.55,
+       "z": 22.45,
+       "largeurM": 1.0,
+       "hauteurM": 2.1
+      },
+      {
+       "type": "baie",
+       "id": "chambre-1",
+       "niveau": 1,
+       "x": 23.0,
+       "z": 28.3,
+       "largeurM": 0.9,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "cuisine-2",
+       "niveau": 2,
+       "x": 24.55,
+       "z": 22.45,
+       "largeurM": 1.0,
+       "hauteurM": 2.1
+      },
+      {
+       "type": "baie",
+       "id": "chambre-2",
+       "niveau": 2,
+       "x": 23.0,
+       "z": 28.3,
+       "largeurM": 0.9,
+       "hauteurM": 2.1
+      },
+      {
+       "type": "baie",
+       "id": "cuisine-3",
+       "niveau": 3,
+       "x": 21.9,
+       "z": 24.65,
+       "largeurM": 2.2,
+       "hauteurM": 2.3
+      },
+      {
+       "type": "baie",
+       "id": "salon-3",
+       "niveau": 3,
+       "x": 23.0,
+       "z": 28.3,
+       "largeurM": 0.9,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "logis-1",
+       "niveau": 1,
+       "x": 23.4,
+       "z": 20,
+       "largeurM": 0.9,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-1",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 22.62,
+         "z": 18.4
+        },
+        {
+         "x": 20.5,
+         "z": 18.4
+        },
+        {
+         "x": 20.5,
+         "z": 19.45
+        },
+        {
+         "x": 22.62,
+         "z": 19.45
+        }
+       ],
+       "largeurM": 0.9
+      },
+      {
+       "type": "baie",
+       "id": "logis-2",
+       "niveau": 2,
+       "x": 23.4,
+       "z": 20,
+       "largeurM": 0.9,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-2",
+       "niveau": 1,
+       "trajet": [
+        {
+         "x": 22.62,
+         "z": 18.4
+        },
+        {
+         "x": 20.5,
+         "z": 18.4
+        },
+        {
+         "x": 20.5,
+         "z": 19.45
+        },
+        {
+         "x": 22.62,
+         "z": 19.45
+        }
+       ],
+       "largeurM": 0.9
+      },
+      {
+       "type": "baie",
+       "id": "logis-3",
+       "niveau": 3,
+       "x": 23.4,
+       "z": 20,
+       "largeurM": 0.9,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "escalier-3",
+       "niveau": 2,
+       "trajet": [
+        {
+         "x": 22.62,
+         "z": 18.4
+        },
+        {
+         "x": 20.5,
+         "z": 18.4
+        },
+        {
+         "x": 20.5,
+         "z": 19.45
+        },
+        {
+         "x": 22.62,
+         "z": 19.45
+        }
+       ],
+       "largeurM": 0.9
+      }
+     ]
+    },
+    {
+     "id": "entrepot-oldenhaller",
+     "emprises": [
+      "entrepot-oldenhaller"
+     ],
+     "cloison": {
+      "matiere": "worn",
+      "epaisseurM": 0.12
+     },
+     "pieces": [
+      {
+       "id": "halle",
+       "label": "Halle",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 40,
+         "z": 26.1
+        },
+        {
+         "x": 51.6,
+         "z": 26.1
+        },
+        {
+         "x": 51.6,
+         "z": 37.9
+        },
+        {
+         "x": 48.97,
+         "z": 37.9
+        },
+        {
+         "x": 48.97,
+         "z": 41.7
+        },
+        {
+         "x": 40,
+         "z": 41.7
+        }
+       ]
+      },
+      {
+       "id": "poste-de-garde",
+       "label": "Poste de garde",
+       "niveau": 0,
+       "contour": [
+        {
+         "x": 48.97,
+         "z": 37.9
+        },
+        {
+         "x": 51.6,
+         "z": 37.9
+        },
+        {
+         "x": 51.6,
+         "z": 41.7
+        },
+        {
+         "x": 48.97,
+         "z": 41.7
+        }
+       ]
+      },
+      {
+       "id": "galerie",
+       "label": "Galerie",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 40,
+         "z": 26.1
+        },
+        {
+         "x": 51.6,
+         "z": 26.1
+        },
+        {
+         "x": 51.6,
+         "z": 41.7
+        },
+        {
+         "x": 45.6,
+         "z": 41.7
+        },
+        {
+         "x": 45.6,
+         "z": 39.25
+        },
+        {
+         "x": 40,
+         "z": 39.25
+        }
+       ],
+       "vides": [
+        [
+         {
+          "x": 42.35,
+          "z": 28.73
+         },
+         {
+          "x": 46.3,
+          "z": 28.73
+         },
+         {
+          "x": 46.3,
+          "z": 36.5
+         },
+         {
+          "x": 42.96,
+          "z": 36.5
+         },
+         {
+          "x": 42.96,
+          "z": 33.2
+         },
+         {
+          "x": 42.35,
+          "z": 33.2
+         }
+        ]
+       ]
+      },
+      {
+       "id": "bureau",
+       "label": "Bureau",
+       "niveau": 1,
+       "contour": [
+        {
+         "x": 40,
+         "z": 39.25
+        },
+        {
+         "x": 45.6,
+         "z": 39.25
+        },
+        {
+         "x": 45.6,
+         "z": 41.7
+        },
+        {
+         "x": 40,
+         "z": 41.7
+        }
+       ]
+      }
+     ],
+     "limites": [
+      {
+       "forme": "cloison",
+       "entre": [
+        "halle",
+        "poste-de-garde"
+       ],
+       "matiere": "stone",
+       "epaisseurM": 0.35
+      }
+     ],
+     "passages": [
+      {
+       "type": "baie",
+       "id": "du-poste",
+       "niveau": 0,
+       "x": 50.0,
+       "z": 37.9,
+       "largeurM": 0.95,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "bureau-fond",
+       "niveau": 1,
+       "x": 41.35,
+       "z": 39.25,
+       "largeurM": 0.95,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "bureau-droite",
+       "niveau": 1,
+       "x": 45.6,
+       "z": 40.5,
+       "largeurM": 0.95,
+       "hauteurM": 2.1,
+       "battant": "ferme"
+      },
+      {
+       "type": "baie",
+       "id": "treuil",
+       "niveau": 1,
+       "x": 48.85,
+       "z": 41.7,
+       "largeurM": 1.8,
+       "hauteurM": 2.3,
+       "battant": "ferme"
+      },
+      {
+       "type": "volee",
+       "id": "escalier",
+       "niveau": 0,
+       "trajet": [
+        {
+         "x": 44.6,
+         "z": 27.7
+        },
+        {
+         "x": 41.6,
+         "z": 27.7
+        },
+        {
+         "x": 41.6,
+         "z": 33.2
+        }
+       ],
+       "largeurM": 1.5
+      }
+     ]
+    }
+   ],
+   "decors": []
+  }
+ ]
+}

@@ -106,6 +106,27 @@ export function aireCommune(polygone: readonly Sommet[], convexe: readonly Somme
   return Math.abs(aireOrientee(reste));
 }
 
+/** Ce qui reste du polygone CONVEXE `polygone` une fois ôtés les polygones CONVEXES `convexes` : des convexes, sommets à
+ *  attributs compris (leurs deux premières composantes sont le plan). PUR. */
+export function resteSansConvexes(polygone: readonly SommetAAttributs[], convexes: readonly (readonly Sommet[])[]): SommetAAttributs[][] {
+  let restes: SommetAAttributs[][] = [[...polygone]];
+  for (const convexe of convexes) {
+    const sens = Math.sign(aireOrientee(convexe));
+    restes = restes.flatMap((reste) => {
+      const gardes: SommetAAttributs[][] = [];
+      let dedans: SommetAAttributs[] = reste;
+      for (let k = 0; k < convexe.length && dedans.length >= 3; k++) {
+        const a = convexe[k], b = convexe[(k + 1) % convexe.length];
+        const [part, dehors] = coupeSelonLEcart(dedans, dedans.map(([x, y]) => sens * ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x))));
+        gardes.push(dehors);
+        dedans = part;
+      }
+      return dedans.length < 3 ? [reste] : gardes.filter((g) => g.length >= 3 && Math.abs(aireOrientee(g.map(([x, y]) => ({ x, y })))) > EPS);
+    });
+  }
+  return restes;
+}
+
 /** Le signe de l'aire orientée du triangle (`a`, `b`, `c`) : 1 à gauche de `a`→`b`, -1 à droite, 0 aligné. */
 const sens = (a: Sommet, b: Sommet, c: Sommet): number => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
 

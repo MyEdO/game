@@ -42,6 +42,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const party = [herosDeScenario(idNeuf, 'soldat')];
       const repere = { origineDuReleve: ville.scene.origineDuReleve, metresPerTile: sceneMetresPerTile(cat['semences-de-scene.json']) };
       const emprises = lireEmprises(secteurs.flatMap((s) => s.emprises), repere, cat);
+      const batiments = secteurs.flatMap((s) => s.batiments ?? []);
       const quais = secteurs.flatMap((s) => s.quais ?? []);
       const pontons = secteurs.flatMap((s) => s.pontons ?? []);
       const decors = parserSousCatalogue(sceneEntitySchema.array(), secteurs.flatMap((s) => s.decors), cat);
@@ -56,7 +57,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const { dimensions: { w, h }, heroStart: { x, y }, ...scene } = ville.scene;
       return {
         party,
-        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, quais, pontons, entities: decors.data }, cat),
+        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, entities: decors.data }, cat),
       };
     },
   };

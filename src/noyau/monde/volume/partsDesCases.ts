@@ -54,7 +54,7 @@ export function contourAuRez({ contour, batisseur: b }: EmpriseAuSol, mpc: numbe
 type Point = Emprise['contour'][number];
 
 /** Disque à l'arrêt, capsule sur le trajet. Chaque sommet est le début d'un côté du contour fermé. */
-function toucheLeBati(contour: readonly Point[], r2: number, depart: Point, arrivee?: Point): boolean {
+export function toucheLeBati(contour: readonly Point[], r2: number, depart: Point, arrivee?: Point): boolean {
   if (dansLeContour(depart, contour)) return true;
   return contour.some((a, i) => {
     const b = contour[(i + 1) % contour.length];

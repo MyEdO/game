@@ -4,7 +4,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seCoupent } from '../../src/geometry/contour';
-import { battantDePorte, distanceAuDebattement, type PorteDuBati, RAYON_DE_L_OEIL_M, vantauxDePorte } from '../../src/noyau/index';
+import { battantDePorte, distanceAuDebattement, EYE_H, type PorteDuBati, RAYON_DE_L_OEIL_M, vantauxDePorte } from '../../src/noyau/index';
 import { maillageDuLot } from './lotDuBati';
 
 type Point = { x: number; z: number };
@@ -64,7 +64,9 @@ export async function poserLesPortes(
   const vantaux = portes.map(vantauxDePorte);
   const debattements = vantaux.map((groupe) => groupe.map(distanceAuDebattement));
   const occupee = (i: number, point: Point) => debattements[i].some((distance) => distance(plan(point)) < RAYON_DE_L_OEIL_M - 1e-8);
-  const simples = portes.filter((p) => !p.vantail);
+  const simples = portes.filter((p) => !p.vantail && p.epaisseurM === undefined);
+  /** La porte est-elle à l'étage de l'œil. */
+  const auNiveau = (p: PorteDuBati) => Math.abs(camera.position.y - (p.baseM ?? 0) - EYE_H) < 1.4;
   const nombreDePlanches = vantaux.reduce((n, groupe) => n + (groupe[0].vantail ? 0 : groupe.length), 0);
   const instances = (g: BufferGeometry, m: Material, nombre = nombreDePlanches) => {
     const lot = new InstancedMesh(g, m, nombre);
@@ -86,7 +88,7 @@ export async function poserLesPortes(
     const x = b.x - a.x, z = b.z - a.z;
     return matrice.set(
       x, 0, -z / p.largeur, a.x - origine.x,
-      0, p.hauteur, 0, (p.leveeM ?? 0) * fraction,
+      0, p.hauteur, 0, (p.baseM ?? 0) + (p.leveeM ?? 0) * fraction,
       z, 0, x / p.largeur, a.z - origine.z,
       0, 0, 0, 1,
     );
@@ -148,7 +150,6 @@ export async function poserLesPortes(
     return naissance === undefined || y <= naissance || Math.hypot((impact.x - 0.5) * p.largeur, y - naissance) <= p.largeur / 2;
   }
   const visee = (clic?: PointerEvent) => {
-    if (camera.position.y > 3) return -1;
     if (clic) {
       const r = racine.getBoundingClientRect();
       camera.updateMatrixWorld();
@@ -163,7 +164,7 @@ export async function poserLesPortes(
       const lateral = p.leveeM ? Math.max(-p.largeur / 2, Math.min(p.largeur / 2, x * p.nz - z * p.nx)) : 0;
       const u = x - lateral * p.nz, v = z + lateral * p.nx;
       const d2 = u * u + v * v;
-      if (d2 > PORTEE_M ** 2 || animations.has(i)) continue;
+      if (d2 > PORTEE_M ** 2 || animations.has(i) || !auNiveau(p)) continue;
       const devant = dx * x + dz * z;
       const ecart = Math.abs(dx * z - dz * x);
       if (clic) {
@@ -174,7 +175,7 @@ export async function poserLesPortes(
         const auContact = Math.abs(distanceAuPlan) <= RAYON_DE_L_OEIL_M + 0.25
           && face * distanceAuPlan > 0 && Math.abs(x * p.nz - z * p.nx) <= p.largeur / 2;
         if (!auContact) {
-          const h = camera.position.y + devant * Math.tan(camera.rotation.x);
+          const h = camera.position.y - (p.baseM ?? 0) + devant * Math.tan(camera.rotation.x);
           if (devant <= 0 || ecart > p.largeur / 2 + 0.19 * devant || h < -0.4 * devant || h > p.hauteur + 0.4 * devant) {
             if (!p.seuil?.deuxVantaux || !estOuverte(p)) continue;
             rayon.ray.origin.copy(camera.position);
@@ -186,7 +187,7 @@ export async function poserLesPortes(
       const score = d2 + (clic ? 0 : 5 * (p.leveeM ? Math.max(0, ecart - p.largeur / 2) : ecart) ** 2);
       if (score >= meilleur) continue;
       const cible = { x: depart.x + u * 0.999, y: depart.y + v * 0.999 };
-      if (murs.some((mur) => mur.some((a, j) => seCoupent(depart, cible, a, mur[(j + 1) % mur.length])))) continue;
+      if (!p.baseM && murs.some((mur) => mur.some((a, j) => seCoupent(depart, cible, a, mur[(j + 1) % mur.length])))) continue;
       indice = i;
       meilleur = score;
     }
@@ -217,7 +218,7 @@ export async function poserLesPortes(
     if (i < 0) return false;
     const p = portes[i];
     if (!occupee(i, yeux())) {
-      if ((!p.leveeM || estOuverte(p)) && passant?.((point) => occupee(i, point))) {
+      if (!p.baseM && (!p.leveeM || estOuverte(p)) && passant?.((point) => occupee(i, point))) {
         aide.hidden = aide.disabled = false;
         aide.textContent = estOuverte(p) ? 'Un passant empêche la fermeture · E pour réessayer'
           : 'Un passant empêche l’ouverture · E pour réessayer';
@@ -234,11 +235,11 @@ export async function poserLesPortes(
     estOuverte, actionner, indiquer,
     horsDebattement(x: number, z: number) {
       const point = { x, z };
-      return !debattements.some((_, i) => occupee(i, point));
+      return !debattements.some((_, i) => !portes[i].baseM && occupee(i, point));
     },
     passageLibre(x: number, z: number) {
       for (const i of animations.keys()) {
-        if (occupee(i, { x: x + origine.x, z: z + origine.z })) return false;
+        if (auNiveau(portes[i]) && occupee(i, { x: x + origine.x, z: z + origine.z })) return false;
       }
       return true;
     },

@@ -36,6 +36,7 @@ import type {
 } from '../../data/schemas/defs-scenes/scene';
 import type { faceDAreteSchema, wallClimbSchema, wallSecretSchema, wallSegSchema, wallSideSchema } from '../../data/schemas/grammaire/arete';
 import type { empriseSchema } from '../../data/schemas/grammaire/bati';
+import type { Batiment } from '../../data/schemas/grammaire/batiment';
 import type { entityKindSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -400,6 +401,8 @@ export interface Scene {
   architecture?: ArchitectureBody[];
   /** Emprises bâties : volumes clos et polygonaux, voisins des corps de l'architecture, qu'on ne parcourt pas. */
   emprises?: Emprise[];
+  /** Bâtiments habités : ce qui réunit des emprises et dit leur dedans, en mètres du relevé (`origineDuReleve`). */
+  batiments?: Batiment[];
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
