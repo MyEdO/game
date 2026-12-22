@@ -25,7 +25,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
 import { ligneDeTexte } from '../engine/journal';
-import { texteDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { dePoseDe, texteDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 /** Les entrées du journal de combat (`journaliser` : combat ouvert → `battle.log`). */
@@ -118,7 +118,7 @@ describe('option ON + héros piloté — le dé se saisit AVANT et APRÈS le jet
     banc.getState().jetImposerLeResultat('attaque', 33);
     // La valeur JOURNALISÉE est celle RÉELLEMENT appliquée au jet, relue sur le slot après commit.
     expect(attackRoll()).toBe(33);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte(`Att : d100 à ${attackRoll()}.`), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Att'), attackRoll()!), deFixe: true });
   });
 });
 
@@ -158,7 +158,7 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
     banc.getState().jetImposerLeResultat('attaque', 33);
     expect(attackRoll()).toBe(33);
     expect(banc.getState().pendingAttack!.fixed).toBe(true);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Att : d100 à 33.'), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Att'), 33), deFixe: true });
   });
 });
 
@@ -225,7 +225,7 @@ describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` 
     openHandGate();
     setDesFixes(true);
     banc.getState().jetImposerLeResultat('mainEnsanglantee', 41);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Héros : d100 à 41.'), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Héros'), 41), deFixe: true });
   });
 });
 

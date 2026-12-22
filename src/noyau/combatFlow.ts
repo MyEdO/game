@@ -150,6 +150,7 @@ import {
   attackHandGate,
   canFireWhileEngaged,
   coupApplique,
+  coupSansDefense,
   coupSansJet,
   type IncidentDuCoup,
   type IssueDuGroupe,
@@ -550,6 +551,7 @@ import {
   sansReactionAuxEtats,
   ecoulerLeTourDe,
   basculerHorsDeCombat,
+  viderLesBlessures,
   sortirDeLaRencontre,
   sourceDeLEtat,
   poserLEtat,
@@ -4060,8 +4062,8 @@ function appliquerLaTouche(
     if (!isInanimate(target)) markAttacked(attacker, target); // trace orientée du Round (LDB 85 l.383, `agressifEnvers`)
     const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
     const avantLeCoup = instantaneAvantLeCoup(target);
-    basculerHorsDeCombat(target, attacker.id, () => { target.wounds.current = 0; }, get().catalogue);
     const mort: Applique = [];
+    viderLesBlessures(target, attacker.id, mort, get().catalogue);
     finalizeHeroDeath(get, set, target, avantLeCoup, mort, attacker);
     delierLeHorsDeCombat(get, target);
     if (attacker.pos && target.pos) {
@@ -4070,7 +4072,7 @@ function appliquerLaTouche(
     bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind: 'melee', defense: 'aucune', weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: coupApplique(res) });
     const b = get().battle ? markActed(get, set) : null; // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
     const log = [
-      ev('attaque', ligneDeTexte(tr('cf.achevementSansDefense', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id),
+      ev('attaque', coupSansDefense(attacker, target), attacker.id, target.id),
       ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id),
     ];
     journaliserLeCoup(get, set, b, log, true);
@@ -9606,7 +9608,10 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   }
   battle.bleedDoomed = undefined;
   // (3) Avantage : LDB 14 l.219 ; AA 11 l.44 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
-  if (groupAdvantage(catalogue)) roundEndAdvantageTransfer(battle);
+  if (groupAdvantage(catalogue)) {
+    const vivante = garanti(get().battle, undefined, 'combat en fin de Round');
+    vivante.log = prolonger(get(), vivante.log, evLines(roundEndAdvantageTransfer(battle), 'detail'));
+  }
   for (const c of battle.combatants) {
     if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !c.gainedAdvThisRound) perdreLElan(c, 1, 'finDeRound', catalogue);
     if (!c.meleeThisRound?.length) perdreLElan(c, 'tout', 'pauseDuCombat', catalogue);

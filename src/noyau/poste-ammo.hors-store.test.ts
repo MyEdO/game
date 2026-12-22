@@ -12,7 +12,6 @@ import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import type { Applique } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
 
@@ -140,7 +139,7 @@ describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
     expect(poste.loaded).toBe(false); // … mais la pièce a fait feu : déchargée
     expect(poste.reloadProgress).toBe(0);
     expect(poste.ammo![0].qty).toBe(1); // … et son boulet est parti (2 → 1)
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/MANQUE/i); // aucun jet silencieux : le journal de combat le DIT
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual({ sorte: 'coup', issue: { id: 'manque', attaquant: 'chef', cible: 'Inconnu' } }); // aucun jet silencieux : le journal de combat le DIT
   });
 });
 

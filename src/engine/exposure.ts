@@ -1,7 +1,7 @@
 /**
  * Exposition. LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 14 l.277-279 ; MDG 13 l.203-225
  */
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
+import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
 import type { RNG } from './dice';
@@ -19,7 +19,6 @@ import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
-import { nomDe } from './nom';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -170,7 +169,7 @@ export function applyExposureFailure(
     log.push(...consequences);
   }
   const chute = avant > 0 && c.wounds.current <= 0;
-  let annonce;
+  let echeance: EntreeDuJournal | undefined;
   if (sansCritique && chute && !c.dead) {
     // CRB 037 l.57-59. Un soin et une rechute ne repoussent pas l'échéance.
     log.push(...poserInconscientSiAbsent(c, null, cat));
@@ -181,13 +180,13 @@ export function applyExposureFailure(
       else {
         applyActiveEffect(c, { perilDExposition: true, label: t('exp.peril'), source, bonus: 0,
           duration: { scale: 'clock', until: minuteDuTest + reste } }, log, cat);
-        annonce = t('exp.sombre', { name: nomDe(c), heures: reste / 60 });
+        echeance = entreeDeFait(c, { genre: 'privation', cible: c.id, camp: campOf(c), besoin: kind, valeur: 0, heuresAvantMort: reste / 60 });
       }
     }
   } else if (!sansCritique && kind === 'froid' && chute) { // LDB 18 l.334
     log.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null }));
   }
-  if (annonce) log.push(ligneDeTexte(annonce));
+  if (echeance) log.push(echeance);
   fixerLEcheanceDExposition(c, minuteDuTest, cat);
   return { log, wounds };
 }

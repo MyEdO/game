@@ -215,6 +215,8 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'jalon': return texteDuJalon(e.jalon);
     case 'compte': return texteDuCompte(e.compte);
     case 'piste': return texteDeLaPiste(e.piste);
+    case 'dePose': return t(e.nom != null ? 'journal.dePose' : 'journal.dePose.sansNom', { ...(e.nom != null ? { name: e.nom } : {}), de: nomDesDes(e.des), n: e.roll });
+    case 'testDEquipage': return t('journal.testDEquipage', { libelle: e.libelle, dr: avecSigne(e.dr), issue: t(e.reussi ? 'journal.testDEquipage.reussi' : 'journal.testDEquipage.rate') });
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -276,6 +278,14 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'annoncerLeNombre': return t('journal.geste.annoncerLeNombre', { name, nombre: g.nombre });
     case 'viserLaRangee': return t('journal.geste.viserLaRangee', { name, rangee: g.rangee });
     case 'menerLeCamp': return t('journal.geste.menerLeCamp', { name, camp: g.camp.nom });
+    case 'pousser': return 'annule' in g
+      ? t('journal.geste.pousser.annule', { name, engin: g.engin.nom })
+      : t('journal.geste.pousser', { name, engin: g.engin.nom, cases: g.cases, s: pluriel(g.cases) });
+    // MDG 14 l.9, l.39, l.128
+    case 'lacherLaBordee': {
+      const params = { name, cible: g.cible.nom, bord: t(`bord.${g.bord}`), pieces: g.pieces, s: pluriel(g.pieces) };
+      return g.chef ? t('journal.geste.lacherLaBordee.chef', { ...params, chef: g.chef.nom }) : t('journal.geste.lacherLaBordee', params);
+    }
     default: { const jamais: never = g; return jamais; }
   }
 }
@@ -433,6 +443,12 @@ export function texteDeLaPiste(p: Piste): string {
 /** La phrase du mouvement de compteur `c`. */
 export function texteDuCompte(c: CompteDeFlux): string {
   switch (c.flux) {
+    case 'combat':
+      switch (c.quoi) {
+        case 'reserveAlimentee': return t(`journal.compte.combat.reserveAlimentee.${c.camp}`, { name: c.par.nom, n: c.n, s: pluriel(c.n), total: c.total });
+        case 'domination': return t(`journal.compte.combat.domination.${c.camp}.${c.pris ? 'pris' : 'gagne'}`, { ...c.reserves });
+        default: { const jamais: never = c; return jamais; }
+      }
     case 'poursuite': {
       const ecart = avecSigne(c.ecart);
       if ('enMer' in c) return t(c.ecart >= 0 ? 'journal.compte.poursuite.mer.gain' : 'journal.compte.poursuite.mer.perte', { ecart });
@@ -801,6 +817,8 @@ function teteDuCoup(e: EntreeDuCoup): string {
     case 'repousseAuBouclier': return t('cf.repousseAuBouclier', { name: i.attaquant, foe: i.cible });
     // CRB 021 l.63
     case 'battement': return t('cf.battement', { name: i.attaquant, foe: i.cible });
+    // LDB 16 l.113
+    case 'sansDefense': return t('touche.sansDefense', { attaquant: i.attaquant, cible: i.cible });
     // CRB 021 l.195
     case 'desarmement': return t('cf.desarmement', { name: i.attaquant, foe: i.cible });
   }
@@ -1003,16 +1021,17 @@ export function texteDuVentDuFleuve({ force, direction }: { force: string; direc
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
  *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour une Faveur, pour un échange de ravitaillement, pour une op
  *  sans objet, pour une conséquence perdue, pour une narration, pour une zone, pour un geste, pour un jalon de flux, pour une piste, pour une étape de Sort et pour le Round d'un Test étendu qui tient ; l'échec du
- *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
+ *  groupe pour la méfiance d'un marchand, le verdict d'un Test d'équipage, et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
+    case 'testDEquipage': return e.reussi ? 'reussite' : 'echec';
     case 'mefiance': case 'recolteVide': return 'echec';
   }
 }
@@ -1122,9 +1141,13 @@ const TEXTE_DE_PRIVATION = {
 } satisfies Record<'faim' | 'soif', Record<'tombe' | 'aggrave' | 'sort', MsgKey>> & Record<'froid' | 'chaleur', Record<'tombe' | 'aggrave', MsgKey>>
   & Record<'air', Record<'tombe' | 'souffle' | 'roundsAvantMort', MsgKey>> & Record<Extract<FaitApplique, { genre: 'privation' }>['besoin'], object>;
 
-/** La phrase d'une Exposition : sa pénalité, ou le Désavantage qu'elle impose au régime du cœur 5e. LDB 18 l.330, l.334 ;
+/** Les dés d'un jet, nommés sans compte pour un seul. */
+const nomDesDes = (d: Extract<EntreeDuJournal, { sorte: 'dePose' }>['des']): string => `${d.n > 1 ? d.n : ''}d${d.sides}`;
+
+/** La phrase d'une Exposition : les heures avant la mort, sa pénalité, ou le Désavantage qu'elle impose au régime du cœur 5e. LDB 18 l.330, l.334 ;
  *  CRB 037 l.57-59 */
 function texteDExposition(f: Extract<FaitApplique, { genre: 'privation'; besoin: 'froid' | 'chaleur' }>, name: string): string {
+  if ('heuresAvantMort' in f) return t('exp.heuresAvantMort', { name, heures: f.heuresAvantMort });
   if (f.desavantage) {
     const cause = t(f.besoin === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur');
     return t('exp.desavantage', { name, cause, tests: f.aggrave ? t('exp.tousLesTests') : exposureFirstFailChars(f.besoin) });

@@ -1976,8 +1976,7 @@ export function coupAApplique(res: AttackResult, grapple: boolean | undefined, c
   return grapple && toucheAvecPrise(res) && peutEtreEmpoigne(cible) ? { ...res, woundsLost: 0, autoKill: false, sansPrise: 'empoignade' } : res;
 }
 
-/** L'entrée de journal du coup `res` sur ses chiffres : seule construction de l'entrée d'un coup, au jet comme à
- *  l'application. */
+/** L'entrée de journal du coup `res` sur ses chiffres, au jet comme à l'application. */
 function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
   const incidents = res.incidents?.length ? { incidents: res.incidents } : {};
   return 'mitigation' in res.issue
@@ -2044,7 +2043,7 @@ export type IssueDuGroupe = 'victoire' | 'defaite';
 /** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { id: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' })
+  | (CampsDuCoup & { id: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'sansDefense' })
   | (CampsDuCoup & { id: 'rateEtAvantage'; unite: UniteDElan; n: number })
   | (CampsDuCoup & { id: 'repoussement'; metres: number; bloque: boolean })
   | { id: 'horsDePortee'; attaquant: PlayerText };
@@ -2062,6 +2061,10 @@ export function coupSansJet(arme: Weapon, attaquant: Combatant, cible: Combatant
   const issue: ToucheDuCoup = { id: 'touche', attaquant: nomDe(attaquant), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' }, ...(cible.id === attaquant.id ? { surSoi: true } : {}) };
   return { entree: entreeDuCoup({ issue }, { lieu, relance: false, critique: false, degats, blessures }), blessures };
 }
+
+/** L'entrée du coup porté à une cible sans défense. LDB 16 l.113 */
+export const coupSansDefense = (attaquant: Combatant, cible: Combatant): EntreeDuCoup =>
+  ({ sorte: 'coup', issue: { id: 'sansDefense', attaquant: nomDe(attaquant), cible: nomDe(cible) } });
 
 /** L'entrée de la touche d'un Projectile magique au jet d'incantation : sa Localisation, ses Dégâts, ses Blessures, la
  *  marque Critique de l'incantation. LDB 46 l.30 ; LDB 18 l.53 */

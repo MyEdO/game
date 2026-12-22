@@ -15,8 +15,7 @@ import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { donneeDe, texteDe } from '../engine/journal.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { dePoseDe, donneeDe, texteDe } from '../engine/journal.testkit';
 import type { FaitApplique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -424,7 +423,7 @@ describe('l’échec d’Exposition au froid se dit par son fait de privation, p
     banc.setState({ party: [h] });
     const H = { cible: h.id, camp: 'groupe' } as const;
     const E = (fait: FaitApplique) => ({ sorte: 'fait', fait, nom: nomDe(h) });
-    const de = ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 100 }));
+    const de = dePoseDe(nomDe(h), 100);
     const entrees = capterLesEntrees(banc);
     froidDeScene(() => 100);
     const premier = entrees.splice(0);

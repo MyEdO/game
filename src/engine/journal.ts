@@ -31,6 +31,8 @@ import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
+import type { AdvantageCamp, AdvantagePools } from './advantagePool';
+import type { DiceSpec } from './dice';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
@@ -656,7 +658,9 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, ce qui applique son
  *  lot (`SourceDuFait`). `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
- *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
+ *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `dePose` : le dé `des` que
+ *  le joueur a posé à `roll`, son total naturel. `testDEquipage` : le total `dr` d'un Test d'équipage qu'aucune fenêtre n'a
+ *  montré, et son verdict (MDG 14 l.13). `coup` : ce qu'un coup a
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
  *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
  *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
@@ -681,6 +685,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'jet'; camp: CampDuJet; reussi: boolean; contexte?: ContexteDuJet }
   | { sorte: 'opposition'; attaquant: CampOppose; defenseur: CampOppose; vainqueur: VainqueurOppose }
   | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string; seuil?: SeuilDeSauvegarde }
+  | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; roll: number }
+  | { sorte: 'testDEquipage'; libelle: PlayerText; dr: number; reussi: boolean }
   | Coup
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
   | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
@@ -812,6 +818,11 @@ type EffetsDeLaResolution =
  *  activités et jeux par leur donnée, les nombres bruts, l'argent en sous de cuivre. Un total courant n'y figure que
  *  là où aucune surface ne le montre, ou là où une maquette validée le montre au journal. */
 export type CompteDeFlux =
+  /** La réserve d'Avantage du `camp` que `par` alimente de `n`. MDG 16 l.13 */
+  | { flux: 'combat'; quoi: 'reserveAlimentee'; par: Designe; camp: AdvantageCamp; n: number; total: number }
+  /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à l'autre réserve ou gagné ; `reserves`, après lui.
+   *  AA 11 l.44 */
+  | { flux: 'combat'; quoi: 'domination'; camp: AdvantageCamp; pris: boolean; reserves: Readonly<AdvantagePools> }
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
@@ -886,7 +897,12 @@ export type GesteJoue =
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
   | { verbe: 'annoncerLeNombre'; nombre: number }
   | { verbe: 'viserLaRangee'; rangee: PlayerText }
-  | { verbe: 'menerLeCamp'; camp: Designe };
+  | { verbe: 'menerLeCamp'; camp: Designe }
+  /** `annule` : la poussée défaite avant toute Action. ADE II 08 l.258 */
+  | { verbe: 'pousser'; engin: Designe; cases: number }
+  | { verbe: 'pousser'; engin: Designe; annule: true }
+  /** La bordée de `pieces` pièces du côté `bord` ; `chef`, l'Artilleur du groupe qui la dirige. MDG 14 l.9, l.39, l.128 */
+  | { verbe: 'lacherLaBordee'; bord: FireArc; cible: Designe; pieces: number; chef?: Designe };
 
 /** L'entrée du geste `geste` que joue `acteur` (`null` : le groupe). */
 export const entreeDeGeste = (acteur: Designe | null, geste: GesteJoue): EntreeDuJournal => ({ sorte: 'geste', acteur, geste });

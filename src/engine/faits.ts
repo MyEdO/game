@@ -438,8 +438,9 @@ export type FaitDePrivation = FaitSurUneCible & { genre: 'privation' } & (
     endurancePerdue?: number;
     joursAvantMort?: number;
   } & IssueDePrivation)
-  /** `aggrave` : le second échec. LDB 18 l.330, l.334 ; CRB 037 l.57-59 */
-  | { besoin: 'froid' | 'chaleur'; valeur: 1; aggrave?: true; desavantage?: true }
+  /** `aggrave` : le second échec ; `heuresAvantMort` : ce qui reste avant la mort sans protection. LDB 18 l.330, l.334 ;
+   *  CRB 037 l.57-59, l.63 */
+  | ({ besoin: 'froid' | 'chaleur' } & ({ valeur: 1; aggrave?: true; desavantage?: true } | { valeur: 0; heuresAvantMort: number }))
   /** Privé d'air (`valeur` 1), le souffle qui reste en secondes, ou les Rounds avant la mort. LDB 18 l.344-346 */
   | ({ besoin: 'air' } & ({ valeur: 1 } | { valeur: 0; souffle: number } | { valeur: 0; roundsAvantMort: number })));
 

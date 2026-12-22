@@ -10,6 +10,7 @@ import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import { nomDe } from './nom';
 import { campOf } from './relations';
+import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** La prose d'une entrée : le texte d'une `ligne` ou d'une `narration`, la chaîne vide pour les autres, qui n'en ont pas ;
@@ -21,7 +22,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   switch (e.sorte) {
     case 'ligne': case 'narration': return e.texte;
     case 'plaie': return '';
-    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
+    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'testDEquipage': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return '';
     case 'chirurgie': return '';
     default: { const jamais: never = e; return jamais; }
@@ -85,6 +86,8 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'jet': return campEnClair(e.camp);
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
+    case 'dePose': return e.nom ?? '';
+    case 'testDEquipage': return e.libelle;
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
     case 'incantation': case 'focalisation': return e.lanceur;
     case 'fiasco': return e.tirage.rangee.id;
@@ -127,6 +130,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
       const c = e.compte;
       if (c.flux === 'poursuite') return c.quoi === 'recalcul' ? c.sans.nom : '';
       if (c.flux === 'batailleDeMasse') return '';
+      if (c.flux === 'combat') return c.quoi === 'reserveAlimentee' ? c.par.nom : '';
       switch (c.quoi) {
         case 'touche': return `${c.lanceur.nom} ${c.rangee}`;
         case 'tour': return 'adversaire' in c ? c.adversaire.nom : '';
@@ -167,3 +171,6 @@ export const MANQUE_DE_TEST = Object.freeze({ id: 'manque', attaquant: TOUCHE_DE
 
 /** L'issue des fixtures qui pilotent la réussite du coup. */
 export const issueDuCoupDeTest = (touche: boolean) => touche ? TOUCHE_DE_TEST : MANQUE_DE_TEST;
+
+/** L'entrée du dé posé à `roll` par le geste « Dés fixés » de `nom`, un d100 sauf `des`. */
+export const dePoseDe = (nom: PlayerText | null, roll: number, des = { n: 1, sides: 100 }): EntreeDuJournal => ({ sorte: 'dePose', nom, des, roll });

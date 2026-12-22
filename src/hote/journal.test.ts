@@ -208,6 +208,7 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
       'Cobaye — Exposition (froid) — Désavantage aux Tests (Capacité de Tir/Agilité/Dextérité).'],
     ['chaleur, Désavantage du 2e échec', { genre: 'privation', ...sur, besoin: 'chaleur', valeur: 1, aggrave: true, desavantage: true },
       'Cobaye — Exposition (chaleur) — Désavantage aux Tests (tous).'],
+    ['froid, l’échéance de la mort', { genre: 'privation', ...sur, besoin: 'froid', valeur: 0, heuresAvantMort: 3 }, 'Cobaye mourra dans 3 h sans protection.'],
     ['air, souffle retenu', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, souffle: 10 }, 'Cobaye retient son souffle (10 s d\'air).'],
     ['air, privé d’air', { genre: 'privation', ...sur, besoin: 'air', valeur: 1 }, 'Cobaye n\'a plus d\'air — la suffocation commence.'],
     ['air, Rounds avant la mort', { genre: 'privation', ...sur, besoin: 'air', valeur: 0, roundsAvantMort: 3 }, 'Cobaye étouffe — mort dans 3 Round(s).'],
@@ -283,6 +284,18 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
   it('un dé nu : son total, avec son unité, porteur ou non', () => {
     expect(redigerLEntree({ sorte: 'de', nom: fixtureText('Brawn'), libelle: fixtureText('Hauteur de chute'), roll: 7, total: 7, unite: 'm' })).toBe('Brawn — Hauteur de chute : dé 7, soit 7 m.');
     expect(redigerLEntree({ sorte: 'de', nom: null, roll: 4, total: 6 })).toBe('Tirage : dé 4, soit 6.');
+  });
+
+  it('un dé posé : son vrai dé et son total naturel, porteur ou non (#6974)', () => {
+    expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 100 }, roll: 41 })).toBe('Brawn : d100 à 41.');
+    expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 10 }, roll: 4 })).toBe('Brawn : d10 à 4.');
+    expect(redigerLEntree({ sorte: 'dePose', nom: null, des: { n: 2, sides: 10 }, roll: 13 })).toBe('2d10 à 13.');
+  });
+
+  it('un Test d’équipage : son DR total et son verdict, au ton du verdict (MDG 14 l.13)', () => {
+    const test = (dr: number, reussi: boolean): EntreeDuJournal => ({ sorte: 'testDEquipage', libelle: fixtureText('Tir de batterie'), dr, reussi });
+    expect([test(2, true), test(-3, false)].map(redigerLEntree)).toEqual(['Test d’équipage (Tir de batterie) : DR +2, réussi.', 'Test d’équipage (Tir de batterie) : DR −3, raté.']);
+    expect([test(2, true), test(-3, false)].map(tonDeLEntree)).toEqual(['reussite', 'echec']);
   });
 
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
@@ -1407,6 +1420,10 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
     ['sanction ratée', SANCTION, 'Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.'],
     ['balayage', { flux: 'jeuDeTaverne', quoi: 'balayage', jeu: torchon, sobres: { joueur: 1, adversaire: 1 } }, 'Trop sobres : 1 de votre équipe, 1 en face — 1 et 1 points perdus.'],
+    ['réserve du groupe alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'allies', n: 3, total: 4 }, 'Dragon donne 3 Avantages à la réserve de votre camp, soit 4.'],
+    ['réserve adverse alimentée', { flux: 'combat', quoi: 'reserveAlimentee', par: { id: 'e', nom: 'Dragon' }, camp: 'adversaires', n: 1, total: 1 }, 'Dragon donne 1 Avantage à la réserve adverse, soit 1.'],
+    ['domination du groupe', { flux: 'combat', quoi: 'domination', camp: 'allies', pris: true, reserves: { allies: 3, adversaires: 1 } }, 'Plus nombreux, votre camp prend 1 Avantage à la réserve adverse (3 contre 1).'],
+    ['domination adverse, réserve vide', { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: false, reserves: { allies: 0, adversaires: 2 } }, 'Plus nombreux, vos adversaires gagnent 1 Avantage (2 contre 0).'],
   ])('%s', (_cas, compte, texte) => {
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);

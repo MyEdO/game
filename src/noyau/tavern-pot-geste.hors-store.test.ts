@@ -11,7 +11,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
-import { entreeDeJalon, ligneDeTexte, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
+import { dePoseDe } from '../engine/journal.testkit';
 import { t } from '../i18n';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -68,7 +69,7 @@ function tableDeTrois() {
 }
 
 /** Le dé du lancer de `s0` imposé à `n`, au journal. */
-const deFixe = (n: number): EntreeDuJournal => ({ ...ligneDeTexte(t('roll.dieFixedBy', { name: 'Siège zéro', n })), deFixe: true });
+const deFixe = (n: number): EntreeDuJournal => ({ ...dePoseDe(fixtureText('Siège zéro'), n, { n: 2, sides: 10 }), deFixe: true });
 
 /** Impose le dé du lancer courant à `n`, valide, et rend ce que le journal en a reçu. */
 function lancer(n: number): EntreeDuJournal[] {

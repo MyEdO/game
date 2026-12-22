@@ -1,6 +1,7 @@
 /** #4574, classe A : `texteDuGeste` rédige chaque verbe de `GesteJoue` par sa clé `journal.geste.*`. */
 import { describe, expect, it } from 'vitest';
 import type { Designe, GesteJoue } from '../noyau/index';
+import { FIRE_ARCS } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { redigerLEntree, tonDeLEntree } from './journal';
 
@@ -40,6 +41,8 @@ const GESTES: readonly GesteJoue[] = [
   ...(['faireFace', 'abandonner', 'ignorer', 'affronter'] as const).flatMap((choix) =>
     (['groupe', 'adversaires'] as const).map((camp) => ({ verbe: 'poursuite' as const, choix, camp, retardataire: F }))),
   { verbe: 'annoncerLeNombre', nombre: 7 }, { verbe: 'viserLaRangee', rangee: fixtureText('Rangée') }, { verbe: 'menerLeCamp', camp: F },
+  { verbe: 'pousser', engin: F, cases: 2 }, { verbe: 'pousser', engin: F, annule: true },
+  ...FIRE_ARCS.flatMap((bord) => [{ verbe: 'lacherLaBordee' as const, bord, cible: F, pieces: 2 }, { verbe: 'lacherLaBordee' as const, bord, cible: F, pieces: 1, chef: H }]),
 ];
 
 describe('texteDuGeste : chaque branche de `GesteJoue` a sa phrase (C19)', () => {

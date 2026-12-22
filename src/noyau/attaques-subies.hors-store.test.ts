@@ -784,7 +784,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const assaillant = s.serieSubie!.assaillant;
     expect(s.pendingDefense).toBeNull();
     expect(s.party[0].wounds.current).toBe(0);
-    expect(s.journal.map((e) => texteDe(e)).join(' ')).toContain(t('cf.achevementSansDefense', { name: nomDe(assaillant), foe: nomDe(H) }));
+    expect(s.journal.filter((e) => e.sorte === 'coup')).toMatchObject([{ issue: { id: 'sansDefense', attaquant: nomDe(assaillant), cible: nomDe(H) } }]);
     expect(s.pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: assaillant.id } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 7 });
   });

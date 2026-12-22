@@ -480,11 +480,6 @@ const V8C5: Site[] = [
     apres: t('trv.forcedMarchLabel', { skill: refLabel('skills', { id: 'resistance' }) }),
   },
   {
-    site: 'rollFlowFactory.ts — relance OFFERTE (repli sur « Bénédiction de Chance »)',
-    avant: `${HEROS5} relance sans dépenser de Chance (${'Bénédiction de Chance'}).`,
-    apres: t('roll.freeReroll', { name: HEROS5, src: t('roll.blessingFallback') }),
-  },
-  {
     site: 'shipManeuver.ts — manœuvre ratée sans barreur nommé (repli « L’équipage »)',
     avant: `${"L'équipage"} rate la manœuvre de ${'La Mouette'} (DR ${-2}) — le cap tient.`,
     apres: t('shipManv.failLine', { helmsman: t('shipManv.crewFallback'), ship: 'La Mouette', dr: -2 }),
@@ -551,8 +546,8 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(11);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(6);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
-    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(74);
+    expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(14);
+    expect(TOUS.length).toBe(73);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

@@ -373,7 +373,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     poser(99);
     lancer(); // « Proposer la moitié »
     poser(99);
-    expect(get().journal.filter((e) => !(e.sorte === 'ligne' && e.deFixe))).toEqual([]); // la trace des dés posés, seule
+    expect(get().journal.filter((e) => e.sorte !== 'dePose')).toEqual([]); // la trace des dés posés, seule
     expect(get().pendingCascade).toBeNull();
   });
 });

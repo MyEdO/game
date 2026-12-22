@@ -108,10 +108,10 @@ const entreesLues = (): EntreeDuJournal[] => [
   ...(banc.getState().pendingCascade?.participants ?? []).flatMap((s) => (s.outcome ?? []).map((l) => l.entree)),
   ...(banc.getState().battle?.log ?? []).map((l) => l.entree),
 ];
-/** Le journal de combat, rédigé par l'hôte. */
 /** Les Maladresses au journal de combat, du porteur nommé `nom`. */
 const maladresses = (nom: string): number =>
   (banc.getState().battle?.log ?? []).filter(({ entree }) => entree.sorte === 'donnee' && entree.detail?.nature === 'maladresse' && entree.detail.nom === nom).length;
+/** Le journal de combat, rédigé par l'hôte. */
 const journalRedige = (): string[] => (banc.getState().battle?.log ?? []).map((l) => texteRedige(l.entree));
 /** Les faits d'objet brisé du journal de combat. */
 const brisees = () => faitsDe((banc.getState().battle?.log ?? []).map((l) => l.entree)).filter((f) => f.genre === 'objet' && f.issue === 'brisee');

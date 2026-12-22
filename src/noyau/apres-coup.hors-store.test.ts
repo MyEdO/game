@@ -13,6 +13,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -258,6 +259,23 @@ describe('mise hors de combat automatique (`autoKill`, LDB 16 l.113) : l’aprè
     applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'morsure' }, enchainement: { mode: 'aucun' } } });
     expect(g().battle!.combatants.find((c) => c.id === 'h')!.wounds.current, 'la cible est mise hors de combat').toBe(0);
     expect(g().battle!.acted, 'frappe GRATUITE : la suite rend l’Action consommée par la mort-auto').toBe(false);
+  });
+
+  it.each([['sans Destin, il meurt', 0], ['au Destin, sa mort attend sa décision (LDB 17 l.29)', 1]] as const)('le journal dit le coup sans défense, puis les Blessures perdues : %s', (_, fate) => {
+    const { h, e } = duel();
+    (h as { fate?: number }).fate = fate;
+    const pb = h.wounds.current;
+    const noms = { attaquant: nomDe(e), cible: nomDe(h) };
+    const res = { hit: true, autoKill: true, attackerRoll: 20, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false,
+      advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
+    applyAttackResult(g, banc.setState, e, h, e.weapons[0], res);
+    const sur = { cible: 'h', camp: 'groupe' } as const;
+    expect(g().battle!.log.slice(0, fate ? 2 : 3).map((l) => l.entree)).toEqual([
+      { sorte: 'coup', issue: { id: 'sansDefense', ...noms } },
+      { sorte: 'fait', fait: { genre: 'blessures', ...sur, valeur: -pb }, nom: noms.cible },
+      ...(fate ? [] : [{ sorte: 'fait', fait: expect.objectContaining({ genre: 'mort', ...sur }), nom: noms.cible }]),
+    ]);
+    expect(g().pendingFateSave?.heroId).toBe(fate ? 'h' : undefined);
   });
 });
 

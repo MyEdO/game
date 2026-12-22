@@ -479,7 +479,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     verifierLeRepli();
     const rencontre = rencontreCourante();
     expect(rencontre.table?.result ?? null).toBeNull();
-    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ max: faces.length * sides });
+    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ des: { n: faces.length, sides } });
     expect(get().travelPlan?.evenements ?? []).toEqual([]);
     const des = vi.spyOn(battleRng(), 'int').mockImplementation(desEnSuite(faces).int);
     try {
