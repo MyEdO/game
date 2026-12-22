@@ -36,7 +36,7 @@ import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
 import { segments } from './saisies';
 import { etiquette, glose, ligne as regle, nom, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
 import { filet, ligneDeListe, mention, separateur } from './listes';
-import { defile } from './pages';
+import { cartesPaginees, defile } from './pages';
 
 
 /** Les mots du gabarit de combat (au précédent de `MOTS`, `compendium.ts`), composés des champs décomposés de l'hôte
@@ -418,7 +418,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
 /** Le héros qui choisit ou subit sans seuil, dans l'ordre de ses éléments : son portrait ; son nom suivi de ses puces,
  *  ses lignes dessous, ce que son choix coûte (`cout`) en étiquette, chaque jauge en mesure sur son seuil ; puis son jet, ses deux d10, ou le dé qu'il tire (`tirage`), le sceau de chaque puce
  *  qui le suit, vide avant le dé, et les lignes de son issue. Menacé (`alerte`), il se lit en rouge. */
-function heros(e: Entite, d: DessinsDeLHote): string {
+export function heros(e: Entite, d: DessinsDeLHote): string {
   const k = e.elements.findIndex((x) => x.type === 'jet' || x.id === 'tirage');
   const jet = e.elements[k]?.type === 'jet' ? e.elements[k] : undefined;
   const [avant, apres] = k < 0 ? [e.elements, []] : [e.elements.slice(0, k), e.elements.slice(jet ? k + 1 : k)];
@@ -441,21 +441,22 @@ const annonce = (e: Entite): string =>
 
 /** L'autre camp, en miroir (`camp`), dans l'ordre de ses éléments : son portrait, son nom, sa première ligne dessous ;
  *  puis la silhouette de la puce dont l'id est une localisation (`LOCALISATIONS`), le sceau de chaque autre puce, les
- *  lignes suivantes en issue. Atteint (`alerte`), il se lit touché ; visé, sa vie en jauge et sur son maximum ; `cote`,
+ *  lignes suivantes en issue, ou sa `replique`, qui défile. Atteint (`alerte`), il se lit touché ; visé, sa vie en jauge et sur son maximum ; `cote`,
  *  à droite, ou à la place de ce qu'un choix vise. */
-function autre(e: Entite, d: DessinsDeLHote, cote: CoteDuCamp = 'droite'): string {
+export function autre(e: Entite, d: DessinsDeLHote, cote: CoteDuCamp = 'droite'): string {
   const visage = e.elements.find((x) => x.type === 'portrait');
   const lignes = e.elements.filter((x) => x.type === 'ligne');
   const vie = e.elements.find((x) => x.type === 'jauge');
+  const replique = lignes.find((x) => x.id === 'replique');
   const marques = e.elements.map((x) => {
     if (x.type !== 'puce') return '';
     const partie = LOCALISATIONS.find((p) => p === x.id);
     return partie ? silhouette(50, { [partie]: 'touchee' }) : sceau(esc(x.valeur ?? ''), 'grand');
   }).join('');
   return camp({
-    cote, classe: e.ton === 'alerte' ? 'touche' : vie ? 'visee' : '', portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'grand') : '',
+    cote, classe: replique ? 'parle' : e.ton === 'alerte' ? 'touche' : vie ? 'visee' : '', portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'grand') : '',
     nom: esc(e.nom), ligne: esc(lignes[0]?.texte ?? ''),
-    rangee: vie?.type === 'jauge'
+    rangee: replique ? `<p class="defile" data-defile data-texte="réplique">${esc(replique.texte)}</p>` : vie?.type === 'jauge'
       ? `<div class="pv">${jauge(vie.courant / vie.max, { taille: 'forte' })}<b class="rubrique">${vie.courant} / ${vie.max}</b></div>`
       : `<div class="des">${marques}${issueDeLaRangee(lignes.slice(1))}</div>`,
   });
@@ -734,7 +735,7 @@ export function bandeauDeJet(d: DessinsDeLHote, config: {
 const CARTES_DE_LA_FENETRE = 3;
 
 /** La fenêtre qui interrompt le tour, place par place (`FENETRE_DE_COMBAT`, `PIECES_DE_LA_FENETRE`) sur le chrome du combat, ses
- *  gestes en plaques : un choix sans dé en cartes, une valeur par carte tant qu'elles tiennent ; ce que la table ne nomme
+ *  gestes en plaques : un choix sans dé en cartes, une valeur par carte tant qu'elles tiennent, au-delà en liste paginée ; ce que la table ne nomme
  *  pas se dessine à droite, à la suite de ce qui y est placé. Sans titre, le chrome seul. */
 export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, o: { pressee?: string } = {}): string {
   const [{ zones: [etape, corps, reglages, gestes] }, , aPlaces] = FENETRE_DE_COMBAT.cadres;
@@ -751,12 +752,18 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   const horsTable = [etape, corps, reglages].flatMap((cle): readonly Element[] => z[cle] ?? []).filter((e) => !prises.has(e));
   // Un choix que la table ne nomme pas s'offre en cartes comme les autres, tant qu'aucun jet ne tient la fenêtre.
   const offerts = [...de('choix'), ...(testeurALaPlace ? [] : horsTable.filter((e) => e.type === 'choix'))];
-  const choisis = offerts.flatMap((e) => (e.type === 'choix' ? e.valeurs : [])).length <= CARTES_DE_LA_FENETRE ? offerts : [];
+  const enCartes = offerts.flatMap((e) => (e.type === 'choix' ? e.valeurs : [])).length <= CARTES_DE_LA_FENETRE;
+  // Au-delà, un seul choix, que rien ne vise, tient au large en liste paginée.
+  const [pagine] = !enCartes && offerts.length === 1 && !de('droite').length ? offerts : [];
+  const choisis = enCartes ? offerts : pagine ? [pagine] : [];
   const restes = dessinerLesElements([...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e)), d);
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
   const droite = A_DROITE.map(html).join('') + restes;
   const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());
-  const places = choisis.length ? choixEnCartes(html('gauche') + restes, de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), d) : {
+  const places = pagine?.type === 'choix' ? {
+    gauche: html('gauche') + restes,
+    large: cartesPaginees(PIECES_DE_LA_FENETRE.choix([pagine], d), pagine.valeurs.findIndex((v) => v.presse), CARTES_DE_LA_FENETRE, { precedent: d.icone('interface/precedent'), suivant: d.icone('interface/suivant') }),
+  } : choisis.length ? choixEnCartes(html('gauche') + restes, de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), d) : {
     gauche: html('gauche'), droite, large: html('large'),
     ...(html('pas')
       ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
@@ -774,7 +781,7 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   };
   const plaques = (z[gestes] ?? []).filter((b) => b.type !== 'formulaire').map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
   // Une pause que rien n'occupe (le round qui débute sans choix) tient en son seul geste et laisse le plateau visible.
-  if (prises.size === de('gauche').length && de('gauche').every((e) => e.id === 'annonce') && !restes) {
+  if (prises.size === de('gauche').length && de('gauche').every((e) => e.id === 'annonce') && !choisis.length && !restes) {
     return `${chrome}<div class="fenetre-nue" ${place(CADRES.fenetre)}>${cadre(`<div data-zone="${gestes}">${plaques.join('')}</div>`, { ruban: titre, fond: 'parchemin' })}</div>`;
   }
   // Les réserves du seul testeur placé à gauche : chaque autre jet d'une bande porte les siennes, dépensées à son tour ;
