@@ -108,7 +108,7 @@ describe('Corruption choisie : deux jets de mutation, le porteur garde l’un (M
     expect(genres(etapes).slice(0, 2)).toEqual(['mutationNature', 'mutationTable']);
   });
 
-  it('un héros tenu par un humain : la fenêtre de choix lui revient, sous ses yeux, les deux jets en options', () => {
+  it('un héros tenu par un humain : la fenêtre de choix lui revient, sous ses yeux, les deux jets en options ; tenu par personne, son défaut est déjà pris', () => {
     const [m, p] = [nature('mentale'), nature('physique')];
     const fenetreDuHeros = (aiControlled: boolean) => {
       const banc = bancDuHeros({ talent: true, aiControlled });
@@ -123,7 +123,7 @@ describe('Corruption choisie : deux jets de mutation, le porteur garde l’un (M
     };
     const attendue = { genre: DEUX_JETS, possesseur: 'h', pret: false, fenetreDe: 'h', jets: [m, p], options: ['0', '1'], defaut: '1' };
     expect(fenetreDuHeros(false)).toEqual({ ...attendue, sansTemoin: false });
-    expect(fenetreDuHeros(true)).toEqual({ ...attendue, sansTemoin: true });
+    expect(fenetreDuHeros(true)).toEqual({ ...attendue, pret: true, sansTemoin: true });
   });
 
   it('l’humain garde le jet « 1 » : l’étape doublée arrive déjà tirée à ce jet, aucune fenêtre de dé, puis la table suit', () => {
