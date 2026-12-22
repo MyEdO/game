@@ -1373,7 +1373,7 @@ export const fr = {
   'bati.signalement.piece': '« {piece} » ({id})',
   'bati.signalement.piece-isolee': 'La pièce « {piece} » ({id}) ne s’atteint pas depuis la rue.',
   'bati.signalement.escalier-bouche': 'L’escalier « {passage} » n’a pas la place d’être pris, ni au pied ni à l’arrivée.',
-  'bati.signalement.passage-encombre': 'Un meuble, un conduit ou une maison voisine gêne le passage « {passage} ».',
+  'bati.signalement.passage-encombre': 'Un meuble, une porte ouverte, un conduit ou une maison voisine gêne le passage « {passage} ».',
   'bati.signalement.piece-a-personne': 'La pièce « {piece} » ({id}) n’est ni à un local, ni commune.',
   'bati.signalement.local-sans-piece': 'Le local « {local} » n’a aucune pièce.',
   'bati.signalement.local-traverse': 'Le local « {local} » ne s’atteint qu’en traversant celui d’un autre : {pieces}.',

@@ -34,7 +34,7 @@ import { NEIGHBOURS, capsSolid, floorFaces, isOverhang, montantsDeLaCouche } fro
 import { decorEnVolume, facesDuDecor } from './propVolumes';
 import type { Dir4, Dir8 } from '../../../geometry/dir8';
 import { ancreDuDecor } from '../footprint';
-import { piedDuDecor } from '../poseDuDecor';
+import { piedDuDecor, solDEtage } from '../poseDuDecor';
 import { hash32, hash32AuMillieme } from '../../../lib/hash';
 import { jsonCanonique, memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import { enBase64 } from '../../../lib/base64';
@@ -415,6 +415,8 @@ export interface PoseDeDecor {
    * (`src/data/schemas/props.types.ts`) : `S` laisse la recette telle qu'authorée, chaque cran la tourne de 45° horaires.
    */
   cap: Dir4;
+  /** les degrés horaires dont il tourne au-delà de `cap` (`SceneEntity.biaisDeg`), absent d'un décor droit (`OrnementDuBati.biaisDeg` pour un ornement du bâti). */
+  biaisDeg?: number;
   /**
    * la hauteur de son pied, en mètres : `piedDuDecor` pour une entité `prop`, `heightAt` de sa case pour le terrain,
    * `solM + sureleveM` pour un ornement du bâti.
@@ -435,12 +437,12 @@ export interface PoseDeDecor {
 
 /** `a` et `b` posent-ils le même décor au même endroit, éclairant ou non de même ? */
 const memePose = (a: PoseDeDecor, b: PoseDeDecor): boolean =>
-  a.prop === b.prop && a.ancre.x === b.ancre.x && a.ancre.y === b.ancre.y && a.cap === b.cap && a.piedM === b.piedM
+  a.prop === b.prop && a.ancre.x === b.ancre.x && a.ancre.y === b.ancre.y && a.cap === b.cap && a.biaisDeg === b.biaisDeg && a.piedM === b.piedM
   && memeCase(a.case, b.case) && a.entId === b.entId && a.luminaire === b.luminaire && a.nappe === b.nappe;
 
 /** Ce qu'un site déclare d'un décor à poser (`poser`). */
 type APoser = Readonly<{
-  cle: (surLaCarte: Case) => string; ref: string | undefined; facing: Dir8 | undefined;
+  cle: (surLaCarte: Case) => string; ref: string | undefined; facing: Dir8 | undefined; biaisDeg?: number;
   ancre: { x: number; y: number }; piedM: number; cell: Case; entId?: string; luminaire?: true; nappe?: string;
 }>;
 
@@ -464,14 +466,14 @@ const PREFIXE_DE_CLE = { architecture: 'architecture', ornament: 'ornement', sou
  *  porteuse s'il en a une. PUR. */
 const posesDuBati = (scene: SceneDuBati, cat: Catalogue): PoseAuVolume[] =>
   ornementsDuBati(scene, cat).flatMap((o) => o.cap ? poser(scene, {
-    cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap,
+    cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap, ...(o.biaisDeg ? { biaisDeg: o.biaisDeg } : {}),
     ancre: o.ancre, piedM: o.solM + o.sureleveM, cell: o.case, ...(o.nappe ? { nappe: o.nappe } : {}),
   }, cat) : []);
 
 /** Les décors posés de `scene` vue par son volume (`couchesDuVolume` appliqué) : celui que son terrain pose sur chaque
  *  case de chaque couche (`decorDuTerrain`), case par case, puis chaque entité `prop`, dans l'ordre des entités, puis
- *  les ornements du bâti (`posesDuBati`). PUR. */
-function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVolume[] {
+ *  les ornements du bâti (`posesDuBati`). Un décor d'étage de `maisons` (`solDEtage`) tient à la plus haute couche. PUR. */
+function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue, maisons = scene.emprises): PoseAuVolume[] {
   const { w, h } = scene.dimensions;
   const mpt = sceneMetresPerTile(scene);
   const luminaires = new Set(mapLights(scene, cat).map((source) => source.srcId));
@@ -483,9 +485,11 @@ function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVo
       ancre: { x, y }, piedM: heightAt(scene, x, y, z), cell: { x, y, z },
     }, cat) : [];
   }).flat());
+  const meublee = { ...scene, emprises: maisons }, plusHaute = Math.max(...scene.layers.map((l) => l.z));
   const desEntites = scene.entities.flatMap((ent) => ent.kind === 'prop' ? poser(scene, {
-    cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing,
-    ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(scene, ent, cat), cell: { ...ent.pos, z: ent.z ?? 0 }, entId: ent.id,
+    cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing, ...(ent.biaisDeg ? { biaisDeg: ent.biaisDeg } : {}),
+    ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(meublee, ent, cat), entId: ent.id,
+    cell: { ...ent.pos, z: solDEtage(meublee, ent, cat) === undefined ? ent.z ?? 0 : plusHaute },
     ...(luminaires.has(ent.id) ? { luminaire: true as const } : {}),
   }, cat) : []);
   return [...duTerrain, ...desEntites, ...posesDuBati(scene, cat)];
@@ -493,8 +497,8 @@ function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue): PoseAuVo
 
 /** Le décor `pose` posé, ses faces modelées par la recette de son type (`facesDuDecor`) à l'échelle `mpt`. */
 const decorPose = ({ pose, cell }: PoseAuVolume, mpt: number, cat: Catalogue): DecorPose => {
-  const { prop, ancre, cap, piedM, entId } = pose;
-  const ancrage = { ancre, facing: cap, baseHeightM: piedM, ...(entId !== undefined ? { entId } : {}) };
+  const { prop, ancre, cap, biaisDeg, piedM, entId } = pose;
+  const ancrage = { ancre, facing: cap, biaisDeg, baseHeightM: piedM, ...(entId !== undefined ? { entId } : {}) };
   return { pose, cell, faces: facesDuDecor(prop, ancrage, mpt, cat)! };
 };
 
@@ -696,13 +700,14 @@ export function volumeDuMonde(
 }
 
 /** Les décors posés de `scene` (`PoseDeDecor`), ceux dont le volume du monde (`volumeDuMonde`) pose les faces, dans
- *  son ordre (`posesDuVolume`). Mémoïsés par scène et catalogue. PUR. */
+ *  son ordre (`posesDuVolume`), un décor d'étage au sol des `maisons` (`solDEtage`). Mémoïsés par scène, catalogue et
+ *  maisons. PUR. */
 const posesRetenues = memoByRefDeps<Scene, PoseDeDecor[]>();
 
-export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcessus()): PoseDeDecor[] {
-  return posesRetenues(scene, [cat], () => {
+export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcessus(), maisons = scene.emprises): PoseDeDecor[] {
+  return posesRetenues(scene, [cat, maisons], () => {
     const vue = projectionDuVolume(scene);
-    return posesDuVolume({ ...vue, layers: couchesDuVolume(vue, cat) }, cat).map(({ pose }) => pose);
+    return posesDuVolume({ ...vue, layers: couchesDuVolume(vue, cat) }, cat, maisons).map(({ pose }) => pose);
   });
 }
 

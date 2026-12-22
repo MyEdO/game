@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { hauteurDeLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
+import { glisserLePas, hauteurDeLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
 
 /** Une couche de 3 × 2 cases : le sol monte d'un mètre par colonne. */
 const hauteurs = [{ z: 0, rangees: [[0, 1, 2], [0, 1, 2]] }];
@@ -31,5 +31,32 @@ describe('pose de la vue', () => {
     expect(avant(vue(90, 0)).distanceTo(new Vector3(1, 0, 0))).toBeLessThan(1e-9);
     const t = (30 * Math.PI) / 180;
     expect(avant(vue(180, 30)).distanceTo(new Vector3(0, Math.sin(t), Math.cos(t)))).toBeLessThan(1e-9);
+  });
+});
+
+describe('le pas qui glisse', () => {
+  /** Un mur de biais : le corps reste du côté où `x * nx + y * ny` est positif. */
+  const lelong = (angle: number, dx: number, dy: number) => {
+    const n = { x: Math.sin(angle), y: Math.cos(angle) }, p = { x: 0, y: 0 };
+    for (let i = 0; i < 40; i++) glisserLePas(dx, dy, (x, y) => {
+      if ((p.x + x) * n.x + (p.y + y) * n.y < 0) return false;
+      p.x += x;
+      p.y += y;
+      return true;
+    });
+    return p;
+  };
+
+  it('longe un mur, droit ou de biais, vers où il allait', () => {
+    for (const angle of [0, 0.26, -0.26, 0.78]) {
+      const long = { x: Math.cos(angle), y: -Math.sin(angle) }, cap = angle + Math.PI / 4;
+      const p = lelong(angle, 0.1 * Math.cos(cap), -0.1 * Math.sin(cap));
+      expect(p.x * long.x + p.y * long.y, `mur à ${angle} rad`).toBeGreaterThan(1.5);
+    }
+  });
+
+  it('s’arrête face au mur', () => {
+    const p = lelong(0.26, -0.1 * Math.sin(0.26), -0.1 * Math.cos(0.26));
+    expect(Math.hypot(p.x, p.y)).toBeLessThan(1e-9);
   });
 });
