@@ -38,7 +38,9 @@ Soigner un poison, c'est l'identifier puis administrer son antidote. L'identific
 
 ## Blessure Purulente et cataplasme de gesundheit
 
-> « **Duration:** Until cured » — `CRB 039 l.67`
+> « How long the Symptoms of the disease last if untreated. At the end of the duration, the disease will come to an end. » — `CRB 039 l.15`
+
+Celle de la Blessure Purulente est *Until cured* (`CRB 039 l.67`).
 
 **Le cataplasme [maison].** L'herbe retranche des jours à la Blessure Purulente (`MSRC 04 l.186`) ; celle du CRB n'en compte pas et dure jusqu'à son traitement. Lecture maison révisable : le même Test Accessible, une fois par jour, la guérit à 2 DR ou plus, au rythme moyen d'une durée de 1d10 jours réduite d'un jour par DR.
 

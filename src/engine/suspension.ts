@@ -48,6 +48,10 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
 
+/** Un effet d'id `effectId` agit-il chez `c` (`effetsAgissants`) ? */
+export const effetAgit = (c: { readonly activeEffects?: readonly (EffetSuspendable & Pick<ActiveEffect, 'effectId'>)[] }, effectId: string): boolean =>
+  effetsAgissants(c).some((e) => e.effectId === effectId);
+
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
  *  `conditionId` (facultatif) RESTREINT la suspension à cet État (LDB 17 l.61, un pion à la fois). */

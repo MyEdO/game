@@ -77,7 +77,7 @@ import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/g
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { effetsAgissants } from './suspension';
+import { effetAgit } from './suspension';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -582,7 +582,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.classes.some((c) => siennes.has(c));
     });
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
-    case 'effetDurable': return matchParty(ctx, 'any', (m) => effetsAgissants(m).some((e) => e.effectId === cond.id));
+    case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m, cat), cond.atLeast));

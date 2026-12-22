@@ -3,7 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
 import { reconcilierLesBlessures } from './conditions';
-import { effetsAgissants } from './suspension';
+import { effetAgit } from './suspension';
 
 /** CRB 047 l.41 */
 export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
@@ -15,7 +15,7 @@ export const EFFET_BATTU = 'battue';
 export const EFFET_DISTRAIT = 'distrait';
 
 /** `c` est-il distrait (`EFFET_DISTRAIT`). LDB 10 l.364 ; CRB 021 l.199 */
-export const estDistrait = (c: Pick<Combatant, 'activeEffects'>): boolean => effetsAgissants(c).some((e) => e.effectId === EFFET_DISTRAIT);
+export const estDistrait = (c: Pick<Combatant, 'activeEffects'>): boolean => effetAgit(c, EFFET_DISTRAIT);
 
 /** LDB 46 l.119 */
 export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus()) {
