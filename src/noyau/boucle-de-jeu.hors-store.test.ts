@@ -450,6 +450,7 @@ describe('Boucle de jeu (store)', () => {
     const h = b.combatants.find((c) => c.kind === 'heros')!;
     applyOups(banc.getState, banc.setState, h, h.weapons[0], 'oups');
     jouerLaMaladresse(banc.getState, 85);
+    draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(after.criticalWounds).toBe(1);
     expect(after.traumas?.[0]?.ops?.some((o) => o.op === 'moveScale')).toBe(true); // jambe → Mouvement ÷2
@@ -2634,7 +2635,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     // L'IA (E) frappe H en mêlée SANS défense opposable (cible sans réaction, cas imposé RAW) :
     // résolution non opposée, DR d'attaque plein → overkill car 2 PB < dégâts.
     const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
-    const res = resolveMeleePassive(E, H, E.weapons[0], atk, { rng: makeRNG(1595) });
+    const res = resolveMeleePassive(E, H, E.weapons[0], atk, {});
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -3166,7 +3167,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
     const weapon: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;
     // Touche subie SANS défense opposable (cas imposé RAW) → doit interrompre le rechargement.
-    const res = resolveMeleePassive(E, H, weapon, atk, { rng: makeRNG(1595) }, 'corps');
+    const res = resolveMeleePassive(E, H, weapon, atk, {}, 'corps');
     applyAttackResult(banc.getState, banc.setState, E, H, weapon, res);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBeLessThan(h.wounds.max); // a bien encaissé une touche

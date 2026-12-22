@@ -10,7 +10,6 @@ import { COND, poserLEtat } from '../engine/conditions';
 import { defaultParryWeapon, finishMelee, rangedDefenseModes } from '../engine/combat';
 import { protectriceAP } from '../engine/qualities/dispatch';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { makeRNG } from '../engine/dice';
 import type { Combatant, Weapon } from '../engine/types';
 import { findCreatureById, findTrappingById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -74,7 +73,7 @@ describe.each([
       expect(protectriceAP(defaultParryWeapon(X), b)).toBe(2);
       const atk = evaluateTest(11, cibleDuTest(90), 50);
       const def = evaluateTest(96, cibleDuTest(30), 30);
-      const coup = (bb?: Weapon) => finishMelee(archer, X, EPEE, atk, def, 'parade', { rng: makeRNG(1) }, 'corps', [], undefined, undefined, defaultParryWeapon(X), false, undefined, undefined, bb);
+      const coup = (bb?: Weapon) => finishMelee(archer, X, EPEE, atk, def, 'parade', {}, 'corps', [], undefined, undefined, defaultParryWeapon(X), false, undefined, undefined, bb);
       expect(coup(undefined).woundsLost! - coup(b).woundsLost!).toBe(X === P ? 0 : 2); // P pare déjà de son bouclier
     }
   });

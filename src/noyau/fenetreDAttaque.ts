@@ -47,6 +47,7 @@ import {
   coupAApplique,
   penaliteDeMainSecondaire,
   substitutionJetee,
+  localisationRelanceeDe,
 } from '../engine/combat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
@@ -334,7 +335,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,
     // LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1.
     critiqueALocaliser: res && pa.forcee && coup?.compte.relance
-      ? choix('localisationDuCritique', res.critLocation ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
+      ? choix('localisationDuCritique', localisationRelanceeDe(res) ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
       : null,
     annulation: refusDAnnulerLAttaque(pa),
   };

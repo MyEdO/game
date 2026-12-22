@@ -22,7 +22,7 @@ const EFFECTIFS = [4, 3] as const;
 /** Les graines où chaque test cherche son cas, chacune jouée une fois pour toute la suite, mesurées de 1 à 40 : 1 et 3,
  *  la victoire puis la défaite où le groupe ne met jamais le chef adverse hors de combat ; 10, la première victoire où un
  *  Homme de main l'y met, tous vivants. */
-const GRAINES = [1, 3, 10];
+const GRAINES = [1, 3, 11];
 
 /** La bataille de la graine `graine` entre deux bandes de `EFFECTIFS`, `avantLeSolde` joué sur son groupe, puis son
  *  solde : l'issue, le groupe et les auteurs de la mise hors de combat du chef adverse, la bande adverse, les gains

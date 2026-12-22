@@ -172,6 +172,7 @@ import {
   rangeBandId,
   paireTenue,
   porteLaParade,
+  localisationATirer,
 } from '../engine/combat';
 import { ligneDeRegle, ligneParSeuil, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import {
@@ -608,7 +609,7 @@ import {
   REGIMES_DE_CRITIQUE,
   type OptionsCritique,
   critiqueTriviale,
-  critWoundLocation,
+  type CompteDesCritiques,
   critEntryCodexCategory,
   prendreAmputationsDifferees,
   critTableKeyFor,
@@ -620,13 +621,16 @@ import { deDeLaTableTiree, facesDuDe, findTableEntry } from '../engine/tables';
 import {
   isFumble,
   incidentDeTir,
+  estATirer,
   oupsTire,
+  unitesDuTest,
   CLE_TIRAGE,
   type Maladresse,
   desDOups,
   desDeBrisDeLame,
   casseSurMaladresse,
   CLE_SOLIDE,
+  CLE_DE_LA_TABLE_DE_SALVE,
   armeAPoudre,
   type OupsResolved,
   type DemandeDeCasse,
@@ -668,8 +672,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
-import { tableDeLocalisation } from './tablesDeLocalisation';
+import { lieuTire, localisationTiree, TABLE_DE_LA_JAMBE, tableDeLocalisation } from './tablesDeLocalisation';
 import {
   documentDesCritiquesDeStructure,
   porteLesIncidentsDeSalve,
@@ -983,6 +986,8 @@ import type {
   TirsDeBordee,
   RebondDeChaine,
   SauvegardeSuite,
+  CoupALocaliser,
+  CritiqueSansTouche,
   SortSurLaCible,
   SuiteDeCoup,
   ToucheDeProjectile,
@@ -1715,7 +1720,7 @@ export function resolveAttack(
           ...evaluateTest(res.attackerRoll, cibleDuJetDeCombat(rescued ? res.attackerRoll : ad.target), undefined, getTestPolicy(cat)),
           ...(ad.sources ? { sources: ad.sources } : {}), ...(ad.soldeDAvantage ? { soldeDAvantage: ad.soldeDAvantage } : {}), // CRB 024 l.50-54
         };
-        const stray = resolveStrayRangedHit(attacker, victim, weapon, atk, { rng: battleRng(), catalogue: cat }, ad, withhold);
+        const stray = resolveStrayRangedHit(attacker, victim, weapon, atk, { catalogue: cat }, ad, withhold);
         stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim, defenseEnv: lignesDeDefense };
       }
@@ -1749,7 +1754,7 @@ function tirDevieDansLaMelee(
   if (!ally) return { res };
   const ad = res.attackerDetail!;
   const atk = rejeuSansLaLigne(hydrateAttackTR(ad, cat), penalite, getTestPolicy(cat));
-  const stray = resolveStrayRangedHit(attacker, ally, weapon, atk, { rng: battleRng(), catalogue: cat }, ad, withhold);
+  const stray = resolveStrayRangedHit(attacker, ally, weapon, atk, { catalogue: cat }, ad, withhold);
   stray.incidents = [{ id: 'tirDevieDansLaMelee' }];
   return { res: stray, victim: ally };
 }
@@ -1809,8 +1814,8 @@ export function resolveDualSecond(
   const compo = composeAttack(m, cat);
   const mode = (cannotDefend(target, cat) || isInanimate(target) || defenseSurfaced(get(), target)) ? 'aucune' : bestDefenseMode(target, cat); // OBJET INANIMÉ (structure/véhicule/affût) : jamais de défense
   const res = mode === 'aucune'
-    ? resolveMeleePassive(attacker, target, arme, atk, { rng: battleRng(), catalogue: cat }, opts?.location, env, undefined, false, compo)
-    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, undefined, cat), mode, { rng: battleRng() }, opts?.location, env, lignesDeDefense, undefined, defaultParryWeapon(target, cat), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    ? resolveMeleePassive(attacker, target, arme, atk, { catalogue: cat }, opts?.location, env, undefined, false, compo)
+    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, undefined, cat), mode, { catalogue: cat }, opts?.location, env, lignesDeDefense, undefined, defaultParryWeapon(target, cat), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
   if (res.hit && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
@@ -3072,11 +3077,7 @@ export function applyCriticalToTarget(
     return applyHullCriticalToTarget(target, rig, log, set, { ctx, suppressReveal, get });
   }
   if (porteur === 'inerte') throw new Error(`applyCriticalToTarget : « ${target.label} » est inerte, REGIMES_DE_PORTEUR ne lui compte aucune Blessure critique.`);
-  // La Localisation est RÉSOLUE par l'appelant (Coup Critique = 1d100 frais via `critWoundLocation`, qui
-  // honore aussi la loc choisie « Je ne faillirai pas ! » / le Critique pré-montré ; overkill = loc de
-  // touche) et passée telle quelle : `applyCriticalToTarget` ne re-tire JAMAIS la loc → zéro double tirage.
-  const loc = location;
-  const severity = prerolled ? undefined : resolveCritSeverity(target, loc, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite });
+  const severity = prerolled ? undefined : resolveCritSeverity(target, location, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite });
   const crit = prerolled ?? severity!.crit;
   surLeCritique?.(crit);
   // AA 07 l.79
@@ -3094,11 +3095,11 @@ export function applyCriticalToTarget(
   const portees = target.traumas?.length ?? 0;
   const rechute = critiqueId ? rechuteDuCritique(opts.plaies ?? plaiesDuCoup(target), crit) : 0;
   const sequelles = poserLesSequelles(target, crit.traumas, critiqueId);
-  const locationEffets = crit.localisationEffets ?? loc;
+  const locationEffets = crit.localisationEffets ?? location;
   const auteurId = ctx?.attackerId ?? null;
   const differerLesPertes = critiqueId && (opts.finsDuCoup || crit.testFlow) && !crit.critique.mortelle;
   for (const l of sequelles) log.push({ ...l, rattache: true });
-  const faits: FaitApplique[] = [{ genre: 'localisation', cible: target.id, camp: campOf(target), valeur: loc }, ...faitsDe(sequelles)];
+  const faits: FaitApplique[] = [{ genre: 'localisation', cible: target.id, camp: campOf(target), valeur: location }, ...faitsDe(sequelles)];
   if (!crit.critique.mortelle) {
     // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
     // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
@@ -3408,6 +3409,7 @@ function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec, cat: C
       label: sev.label,
       table: sev.decl,
       critSeverity: sev.charge,
+      meta: { differeLaSuite: true },
       ...(options ? { options, defaultChoice: 'devier' } : {}),
       // Avant le dé, l'enjeu est celui du TABLEAU (fiche `blessures-critiques`) ; après, la re-pose
       // le fait descendre à la Blessure tirée (catégorie déclarée par la table de la Localisation).
@@ -3420,7 +3422,7 @@ function pushDeviationStep(get: Get, set: SetFn, spec: DeviationStepSpec, cat: C
     id: (etapeId = `cons-deviation-${dev.targetId}-${index}`), kind: 'deviation', actorId: dev.targetId, icon: 'feu/explosif',
     label: tr('step.critDevier'),
     options: options ?? [{ key: 'devier', label: tr('opt.devier') }, { key: 'subir', label: tr('opt.subir') }],
-    defaultChoice: 'devier', deviation: dev, reveal: dev.reveal,
+    defaultChoice: 'devier', deviation: dev, reveal: dev.reveal, meta: { differeLaSuite: true },
   }));
   return etapeId;
 }
@@ -3450,8 +3452,8 @@ export function weaponHasBlade(w: Weapon | undefined): boolean {
 }
 
 /** Blessure critique « sèche » de cause `cause` : le double d'un Test opposé (LDB 14 l.3), l'Incantation Critique
- *  d'un Sort à Dégâts hors Projectile (LDB 46 l.30). Localisation = 1d100 frais
- *  (LDB 18 l.53). Critique « sec » → aucune composante de Dégâts de base (overkill=0). La
+ *  d'un Sort à Dégâts hors Projectile (LDB 46 l.30). Sa Localisation se tire à la porte
+ *  (`localisationDuCritiqueSansTouche`, LDB 18 l.53), puis `infligerLeCritiqueSansTouche`. Critique « sec » → aucune composante de Dégâts de base (overkill=0). La
  *  Déviation Critique (LDB 63 l.30) est offerte sur les TROIS chemins via les atomes partagés, sous le
  *  MÊME prédicat (#1426, `tenuParUnHumain`) : un porteur blindé TENU par un siège humain CHOISIT (étape
  *  `self`), un porteur blindé que personne ne tient voit l'automate trancher (`autoDeviate`, rule-gated),
@@ -3467,18 +3469,38 @@ export function applyCoupCritiqueSec(
   auteur: Combatant | undefined,
   avantLeCoup: Combatant,
 ): void {
-  // LDB 14 l.3 ; LDB 46 l.30 : un seul Critique ; LDB 18 l.44, l.46 (Mort subite).
-  const coup = { coupCritique: cause, prise: true, current: victim.wounds.current };
   const cat = get().catalogue;
-  const relance = relanceLaLocalisation(victim, coup, undefined, cat);
-  const compte = critiquesDuCoup(victim, { ...coup, touche: true, relance, blessures: 0 }, undefined, cat);
+  if (!compteDuCritiqueSansTouche(victim, cause, cat).critiques.length) return;
+  const sec: CritiqueSansTouche = { ...ctx, roll, cause };
+  // CRB 070 l.15
+  if (cause === 'incantation-critique' && jeuDeCritique(false, cat) === 'crb') {
+    jouerFlowEntier(infligerLeCritiqueSansTouche(get, set, victim, sec, null, log, auteur, avantLeCoup));
+    return;
+  }
+  const etapeId = pousserLaNouvelleLocalisation(get, set, victim, 'localisationDuCritiqueSansTouche', { critiqueSansTouche: sec });
+  suspendreLeCritique(set, etapeId, victim.id, avantLeCoup);
+}
+
+/** Le compte d'une Blessure critique sans touche. LDB 14 l.3 ; LDB 46 l.30 : un seul Critique ; LDB 18 l.44, l.46 (Mort subite). */
+function compteDuCritiqueSansTouche(victim: Combatant, cause: CauseCoupCritique, cat: Catalogue): CompteDesCritiques {
+  const coup = { coupCritique: cause, prise: true, current: victim.wounds.current };
+  return critiquesDuCoup(victim, { ...coup, touche: true, relance: relanceLaLocalisation(victim, coup, undefined, cat), blessures: 0 }, undefined, cat);
+}
+
+/** La Blessure critique sans touche à la Localisation `tiree`, ou sans Localisation (`null`), après son tirage. Rend
+ *  `MAIN_RENDUE` quand la fenêtre Dévier/Subir du porteur la suspend. */
+function infligerLeCritiqueSansTouche(
+  get: Get, set: SetFn, victim: Combatant, sec: CritiqueSansTouche, tiree: HitLocation | null, log: EntreeDuJournal[],
+  auteur: Combatant | undefined, avantLeCoup: Combatant,
+): SignalDeSuite {
+  const { roll, cause, ...ctx } = sec;
+  const cat = get().catalogue;
+  const compte = compteDuCritiqueSansTouche(victim, cause, cat);
   const [entree] = compte.critiques;
   if (!entree) return;
-  // LDB 18 l.53 ; CRB 038 l.51 ; CRB 070 l.15
-  const sansLocalisation = cause === 'incantation-critique' && jeuDeCritique(false, cat) === 'crb';
-  const loc = sansLocalisation ? 'corps' : critWoundLocation(battleRng(), victim.bodyShape, undefined, cat);
+  const loc = tiree ?? 'corps';
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
-  if (!sansLocalisation && !sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc, cat).critiques.length) {
+  if (tiree && !sansLeCoupCritiqueIgnore({ ...compte, critiques: [entree] }, roll, victim, loc, cat).critiques.length) {
     log.push(entreeDeSansObjet(nomDe(victim), { motif: 'critiqueEcartee', cause: 'impenetrable', localisation: loc, ...(victim.bodyShape ? { forme: victim.bodyShape } : {}) }));
     breakBacleArmour(victim, loc, log, cat);
     return;
@@ -3498,7 +3520,7 @@ export function applyCoupCritiqueSec(
       origine: entree.origine, overkill: 0, reveal, resumeAfter: true, ctx: c2,
     } }, cat);
     suspendreLeCritique(set, etapeId, victim.id, avantLeCoup);
-    return;
+    return MAIN_RENDUE;
   }
   const issue = applyCritAndFinalize(get, set, victim, loc, 0, entree.origine, log, c2, auteur, avantLeCoup);
   breakBacleArmour(victim, loc, log, cat); // LDB 60 l.50
@@ -3602,7 +3624,7 @@ export function reprendreApresSauvegarde(get: Get, set: SetFn, suite: Sauvegarde
     return [...appliquee.lignes, ...jouerLeRebond(get, set, suite.touche)];
   }
   resumeMeleeAfterSuspension(get, set, suite.attackerId, suite.targetId, suite.weapon,
-    { ...suite.res, ...decision }, { ...(suite.sousAttaque ? { sousAttaque: true } : {}), ...(suite.suite ? { suite: suite.suite } : {}) });
+    { ...suite.res, ...decision }, suite.suite ? { suite: suite.suite } : {});
   return [];
 }
 
@@ -3614,8 +3636,6 @@ interface PlanDesCritiques {
   coup: CoupSuspendu;
   /** Les décisions déjà tranchées (reprise). */
   decides: readonly DecisionDeCritique[];
-  /** Sous-attaque, porteur non tenu : aucune étape ; Surpris conservé (LDB 16 l.139 ; LDB 63 l.30). */
-  sousAttaque: boolean;
   /** La garde de la sévérité (`gardeDuCritique`). */
   twice: DeviationCtx['critTwice'];
 }
@@ -3641,6 +3661,10 @@ const libelleDuCoup = (coup: CoupSuspendu): string | undefined => {
 function planifierLesCritiques(get: Get, set: SetFn, p: PlanDesCritiques): { plan: DecisionDeCritique[]; compte: CompteDuCoup } | null {
   const { target, twice } = p;
   const s = get();
+  if (coupATirer(p.coup)) {
+    pousserLaNouvelleLocalisation(get, set, target, 'localisationDuCoup', { coupALocaliser: { ...p.coup, attackerId: p.attacker.id, targetId: target.id } });
+    return null; // suspendu — la résolution part de l'applier 'localisationDuCoup'
+  }
   const { plan, compte, fenetre } = deroulerLesCritiques(s, p, s.catalogue);
   if (!fenetre) return { plan, compte };
   const { entree, lieu: cloc, deviable } = fenetre;
@@ -3660,6 +3684,31 @@ function planifierLesCritiques(get: Get, set: SetFn, p: PlanDesCritiques): { pla
   const reveal = previewCritEntry(target, crit, entree.origine, { attackerId: p.attacker.id, weapon: libelleDuCoup(p.coup) });
   pushDeviationStep(get, set, { targetId: target.id, offerte: true, pretire: { ...p.coup, ...charge, crit, reveal, resumeAfter: true } }, s.catalogue);
   return null; // suspendu — la résolution part de l'applier 'deviation'
+}
+
+/** Le coup `coup` doit-il encore tirer sa nouvelle Localisation ? LDB 18 l.53 ; AA 07 l.32 */
+function coupATirer(coup: CoupSuspendu): boolean {
+  const touche = coup.mode === 'marin' ? coup.coupDuMarin : coup;
+  return localisationATirer(touche.mode === 'melee' ? touche.res : { hit: !!touche.touche.mres.hit, critLocation: touche.touche.critLocation });
+}
+
+/** La touche `touche`, sa nouvelle Localisation tombée sur `critLocation`. */
+function toucheLocalisee<T extends CoupDeTouche>(touche: T, critLocation: HitLocation): T {
+  return touche.mode === 'melee' ? { ...touche, res: { ...touche.res, critLocation } } : { ...touche, touche: { ...touche.touche, critLocation } };
+}
+
+/** Pousse le tirage de la nouvelle Localisation de `porteur` sur la table de sa forme, à l'étape `kind` dont l'applier
+ *  reprend ce que `meta` a suspendu. Rend l'id de l'étape. LDB 18 l.53 ; AA 07 l.32 ; CRB 038 l.51 */
+function pousserLaNouvelleLocalisation(
+  get: Get, set: SetFn, porteur: Combatant, kind: 'localisationDuCoup' | 'localisationDuCritiqueSansTouche' | 'localisationDeCritique',
+  meta: CascadeStep['meta'], tableId = tableDeLocalisation(porteur.bodyShape ?? 'humanoide', get().catalogue),
+): string {
+  let id = '';
+  pushStep(set, (index) => tableStep({
+    id: (id = `${kind}-${porteur.id}-${index}`), kind, label: tr('step.localisation'), icon: 'journal/critique', actorId: porteur.id,
+    table: { tableId }, stake: combatStakeRef('critique-localisation', undefined, get().catalogue), meta: { ...meta, differeLaSuite: true },
+  }), revealPurpose('sequence', false));
+  return id;
 }
 
 /** La première fenêtre du déroulé : la Blessure critique de rang `plan.length`, sa Localisation, la Déviation offerte. */
@@ -3686,7 +3735,7 @@ function deroulerLesCritiques(s: Jeu, p: PlanDesCritiques, cat: Catalogue): { pl
     const deviable = regime.fenetre && !!regleActive('combat-deviation-critique', cat)
       && deviatableArmourAt(apresDeviations(target, lieu, devies(), { casse }, cat), lieu, cat);
     if (deviable && !tenu) { plan.push({ deviation: 'devier', auto: true }); continue; }
-    if (!regime.fenetre || (p.sousAttaque && !tenu) || !(deviable || critSeverityInSeam(!!p.twice, cat))) { plan.push({}); continue; }
+    if (!regime.fenetre || !(deviable || critSeverityInSeam(!!p.twice, cat))) { plan.push({}); continue; }
     return { plan, compte, fenetre: { entree, lieu, deviable } };
   }
   return { plan, compte, fenetre: null };
@@ -3702,7 +3751,7 @@ const entameLArmure = (res: AttackResult, arme: Weapon, cat: Catalogue): boolean
  * Localisation, les Blessures que la cible perdra et l'armure qu'entame l'Atout Taille, lus du déroulé de ses Blessures
  * critiques (`deroulerLesCritiques`) sur une copie de la cible, les Blessures d'un tiers qui encaisse à sa place, puis
  * son Avantage (`avantagesAuJet`). Une Déviation qu'un humain tranche borne la touche à sa Localisation ; un dé de
- * sauvegarde à tirer ou un Destin à trancher la borne aussi, avec l'Avantage de la touche seul. Une mort automatique perd les Blessures
+ * sauvegarde ou une nouvelle Localisation à tirer, ou un Destin à trancher, la borne aussi, avec l'Avantage de la touche seul. Une mort automatique perd les Blessures
  * courantes. PUR. LDB 13 l.161 ; LDB 14 l.159 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.307 ;
  * LDB 63 l.30, l.32 ; LDB 85 l.98, l.278 ; LDB 43 l.107.
  */
@@ -3715,15 +3764,16 @@ export function faitsAuJet(
   const localisation = (valeur: HitLocation): FaitApplique => ({ genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur });
   const touche = toucheAuJet(s, { attacker: attaquant, target: cible, weapon: arme, attaque: arme.type === 'melee' ? 'melee' : 'distance', res: jete, differe });
   const res = coupAApplique(touche.res, grapple, cible);
-  if (touche.suspendu) {
+  if (touche.suspendu || (localisationATirer(res) && !res.autoKill)) {
     const avantage = res.hit && res.autoKill ? [] : avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(s.battle, attaquant, cible), differe, cat).faits;
-    return [...(res.hit ? [localisation(compteDuCoup(res, arme, attaquant, cible, 0, cat).lieu)] : []), ...avantage];
+    const { lieu, lieuATirer } = compteDuCoup(res, arme, attaquant, cible, 0, cat);
+    return [...(res.hit && !lieuATirer ? [localisation(lieu)] : []), ...avantage];
   }
   if (res.hit && res.autoKill) return [localisation(res.location ?? 'corps'), ...blessures(cible, cible.wounds.current)];
   const tiers = touche.encaisses.flatMap(({ porteur, pb }) => blessures(porteur, Math.min(pb, porteur.wounds.current)));
   const p: PlanDesCritiques = {
     attacker: attaquant, target: cible, coup: { mode: 'melee', weapon: arme, res },
-    decides: [], sousAttaque: false, twice: gardeDuCritique(attaquant, arme, cat),
+    decides: [], twice: gardeDuCritique(attaquant, arme, cat),
   };
   let d = deroulerLesCritiques(s, p, cat);
   for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
@@ -3839,9 +3889,6 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   return applique;
 }
 
-/** Une jambe tirée. LDB 14 l.29 ; CRB 037 l.45 */
-const jambeAuHasard = (): HitLocation => (battleRng().int(0, 1) === 0 ? 'jambeG' : 'jambeD');
-
 /** La perte `perte` hors d'un coup, puis ses Blessures critiques à sa Localisation, sans Déviation ; rend les Blessures
  *  perdues. #5173 c.7261759180 Q1 ; LDB 18 l.17, l.53 ; LDB 63 l.30 ; CRB 038 l.9. `avantLeCoup` : le porteur avant
  *  toute écriture de la source de la perte (`instantaneAvantLeCoup`, LDB 17 l.32). */
@@ -3861,24 +3908,18 @@ export function perdreDesBlessures(
   return perdues;
 }
 
-/** La Blessure critique qu'une règle impose à `porteur` hors d'un coup, sans Déviation : à une jambe tirée, ou à une
- *  Localisation tirée, son tableau modifié de sa `severite`. CRB 037 l.45 ; LDB 63 l.30 ; AA 12 l.57 */
+/** La Blessure critique qu'une règle impose à `porteur` hors d'un coup, sans Déviation, à une Localisation imposée ou
+ *  tirée (une jambe, ou toute la table), son tableau modifié de sa `severite`. CRB 037 l.45 ; LDB 63 l.30 ; AA 12 l.57 */
 export function subirUneBlessureCritique(
   get: Get, set: SetFn, porteur: Combatant, { lieu, severite }: Extract<GameOp, { op: 'blessureCritique' }>, log: EntreeDuJournal[],
 ): void {
   if (porteur.dead) return;
   if (severite === 'prixDeLObjet') throw new Error(`Blessure critique de « ${porteur.label} » au prix d’un objet qu’aucune composition n’a figé (flowDeLActivite).`);
-  if (lieu !== 'aleatoire') {
-    applyCritAndFinalize(get, set, porteur, lieu === 'jambe' ? jambeAuHasard() : lieu, 0, 'imposee', log, { severite }, undefined, instantaneAvantLeCoup(porteur));
+  if (lieu !== 'aleatoire' && lieu !== 'jambe') {
+    applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', log, { severite }, undefined, instantaneAvantLeCoup(porteur));
     return;
   }
-  const cat = get().catalogue;
-  pushStep(set, (index) => tableStep({
-    id: `localisationDeCritique-${porteur.id}-${index}`, kind: 'localisationDeCritique', label: tr('step.localisation'), icon: 'journal/critique',
-    actorId: porteur.id, table: { tableId: tableDeLocalisation(porteur.bodyShape ?? 'humanoide', cat) },
-    stake: combatStakeRef('critique-localisation', undefined, cat),
-    ...(severite === undefined ? {} : { meta: { severite } }),
-  }), revealPurpose('sequence', false));
+  pousserLaNouvelleLocalisation(get, set, porteur, 'localisationDeCritique', severite === undefined ? undefined : { severite }, lieu === 'jambe' ? TABLE_DE_LA_JAMBE : undefined);
 }
 
 /** Coup finalisé : Premier sang (#471), 0 PB → À Terre (LDB 18 l.15), puis levée des liens d'une cible hors
@@ -3917,13 +3958,12 @@ function naissanceDuCoupDuMarin(coup: CoupDeTouche, attaquant: Combatant, marin:
   if (coup.mode === 'melee') {
     const { res, weapon } = coup;
     const jet = garanti(res.attackerDetail ?? res.jetDePiece, attaquant.id, "jet d'attaque du coup qui porte le Critique d'Équipage (MDG 13 l.584)");
-    const resDuMarin = toucheAuJetPose(attaquant, marin, weapon, jet, res.netSL, { rng: battleRng(), catalogue: cat }, !!res.retenu, res.dmgProxy);
+    const resDuMarin = toucheAuJetPose(attaquant, marin, weapon, jet, res.netSL, { catalogue: cat }, !!res.retenu, res.dmgProxy);
     return { ...qui, mode: 'melee', weapon, res: resDuMarin };
   }
   const { touche } = coup;
-  const critLocation = localisationRelanceeDuProjectile(touche, marin, cat);
   const mres = evaluateMissile(attaquant, marin, touche.spell, touche.mres, undefined, touche.overcastDamageSteps, cat);
-  return { ...qui, mode: 'projectile', touche: { ...touche, targetId: marin.id, mres, critLocation, critiques: undefined } };
+  return { ...qui, mode: 'projectile', touche: { ...touche, targetId: marin.id, mres, ...nouvelleLocalisationDuProjectile(touche, marin, cat), critiques: undefined } };
 }
 
 /** LE COUP ENCAISSÉ PAR LE MARIN d'un Critique de coque à l'Équipage (MDG 13 l.584), par le pipeline des
@@ -3940,7 +3980,7 @@ function encaisserLeCoupDuMarin(get: Get, set: SetFn, coup: CoupDuMarin, decides
   const lignes: EntreeDuJournal[] = [];
   if (!touche.hit) return lignes;
   const twice = gardeDuCritique(attaquant, touche.arme, get().catalogue);
-  const planifie = planifierLesCritiques(get, set, { attacker: attaquant, target: marin, coup: { mode: 'marin', coupDuMarin: coup }, decides, sousAttaque: true, twice });
+  const planifie = planifierLesCritiques(get, set, { attacker: attaquant, target: marin, coup: { mode: 'marin', coupDuMarin: coup }, decides, twice });
   if (!planifie) return null;
   const perdues = Math.min(planifie.compte.compte.blessures, marin.wounds.current);
   if (perdues > 0) lignes.push(entreeDeFait(marin, { genre: 'blessures', cible: marin.id, camp: campOf(marin), valeur: -perdues }));
@@ -3952,14 +3992,9 @@ function encaisserLeCoupDuMarin(get: Get, set: SetFn, coup: CoupDuMarin, decides
 }
 
 /**
- * CE QUI FAIT DE CE COUP CE COUP, à son application — un objet nommé, jamais des positionnels : une
- * valeur d'une position tenait deux faits (attaque standard / sous-attaque), et le premier appelant qui
- * écrivait `false` pour « rien » perdait l'offre de Déviation.
+ * CE QUI FAIT DE CE COUP CE COUP, à son application.
  */
 export interface ApplicationDuCoup {
-  /** Sous-attaque (maillon de balayage, attaque gratuite, bordée) : porteur non tenu, aucune étape ;
-   *  Surpris conservé (LDB 16 l.139 ; LDB 63 l.30). */
-  sousAttaque?: boolean;
   /** Les Blessures critiques du coup déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
    *  posées par la seule reprise de la fenêtre. */
   critiques?: readonly DecisionDeCritique[];
@@ -4033,7 +4068,7 @@ function appliquerLaTouche(
   res: AttackResult,
   coup: ApplicationDuCoup,
 ): AttackResult | null {
-  const { sousAttaque = false, critiques: decides = [], suite } = coup;
+  const { critiques: decides = [], suite } = coup;
   const deferAttackerAdvantage = suite?.deferAttackerAdvantage;
   // SEAM du télégraphe (#1143) : cette fonction est l'entonnoir UNIQUE de résolution d'une attaque —
   // toutes ses sorties écrivent la ligne de journal du geste, que le bandeau prend alors. Le réticule
@@ -4052,7 +4087,6 @@ function appliquerLaTouche(
   // Focalisation du prêtre vit ici, le registre n'important rien de ce module.
   const laSuite = (courant: AttackResult): Extract<SauvegardeSuite, { mode: 'melee' }> => ({
     mode: 'melee', attackerId: attacker.id, targetId: target.id, weapon, res: courant,
-    ...(sousAttaque ? { sousAttaque } : {}),
     ...(suite ? { suite } : {}),
   });
   const apresModifiers = runHitModifiers({
@@ -4099,9 +4133,13 @@ function appliquerLaTouche(
   const twice = gardeDuCritique(attacker, weapon, get().catalogue);
   const suspendu: CoupSuspendu = { mode: 'melee', weapon, res, ...(suite ? { suite } : {}) };
   const planifie = planifierLesCritiques(get, set, {
-    attacker, target, coup: suspendu, decides, sousAttaque, twice,
+    attacker, target, coup: suspendu, decides, twice,
   });
-  if (!planifie) return null; // suspendu — la résolution part de l'applier 'deviation'
+  if (!planifie) {
+    // La reprise porte la touche déjà passée par les modificateurs : leurs lignes ne se redisent pas.
+    journaliser(get, set, apresModifiers.consequences, 'information', { actorId: attacker.id, targetId: target.id });
+    return null;
+  }
   const { plan, compte: coupCompte } = planifie;
   const battle = get().battle;
   // LDB 10 l.1037 ; LDB 85 l.71 : la frappe passive se joue sur le Test de défense, pas sur un Test d'Action.
@@ -4236,7 +4274,7 @@ function appliquerLaTouche(
       for (const { porteur, echus } of retraits) log.push(...evLines(jouerLesFinsDEffet(get, set, porteur, echus), 'sort', porteur.id));
     }
     const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
-    if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (incident !== 'aTirer') {
+    if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (!estATirer(incident)) {
       ouvrirLaDispersion(set, {
         depuis: attacker.pos, vers: target.pos, distance: DISTANCE_DE_DISPERSION, unite: 'm',
         plafondM: demiDistance(attacker.pos, target.pos, sceneMetresPerTile(get().scene)),
@@ -4247,7 +4285,7 @@ function appliquerLaTouche(
   // Les lignes des flux que le coup a déclenchés (Test d'un Critique, ses États) suivent la ligne qui les porte (#4911).
   log.push(...evLines(critLog, 'critique', attacker.id, target.id), ...drainPendingLog(get, set));
   // Nerveux, bruits forts : LDB 85 l.249 ; #4345
-  if (weapon.type === 'distance' && armeAPoudre(weapon, cat) && incident !== 'aTirer') effrayerDuBruit(get, set, (entree, id) => log.push(ev('etat', entree, id)));
+  if (weapon.type === 'distance' && armeAPoudre(weapon, cat) && !estATirer(incident)) effrayerDuBruit(get, set, (entree, id) => log.push(ev('etat', entree, id)));
   // Effets DÉCLENCHÉS « à la touche » authorés (donnée éditable) : Traits de l'attaquant (Toile, Venin…),
   // Atouts de l'arme (Assommante, Immobilisante…) et Enchantements actifs — agrégés et appliqués par UN
   // dispatcher générique (noyau/triggeredEffects). `location` (Assommante Tête) et `woundsDealt` (Venin
@@ -4406,20 +4444,19 @@ export function defenseGagneeEnMelee(attacker: Combatant, target: Combatant, wea
 function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defenseur: Combatant, q: QueueDuCoup, suivant: QueueDuCoup, incident: IncidentDuCoup): boolean {
   const arme = effectiveWeapon(q.res.parryWeapon ?? armeDeMainPrincipale(defenseur, get().catalogue), undefined, get().catalogue);
   if (contreSurDefenseGagnee(defenseur, q.res.parryWeapon, get().catalogue)?.plafond != null) defenseur.ripostesThisRound = (defenseur.ripostesThisRound ?? 0) + 1;
-  const frappe = toucheDuTestDeDefense(defenseur, attacker, arme, q.res.defenderDetail!, q.res.netSL, { rng: battleRng(), catalogue: get().catalogue });
+  const frappe = toucheDuTestDeDefense(defenseur, attacker, arme, q.res.defenderDetail!, q.res.netSL, { catalogue: get().catalogue });
   const res: AttackResult = { ...frappe, advantageTo: null, incidents: [...(frappe.incidents ?? []), incident] };
   return applyAttackResult(get, set, defenseur, attacker, arme, res, { suite: { enchainement: { mode: 'apresCoup', queue: suivant } } }) === MAIN_RENDUE;
 }
 
 /** ÉCRIT la Maladresse de `porteur` sur `arme` (LDB 14 l.19) — ÉCRITURE UNIQUE des deux temps de
  *  Maladresse d'un coup. `incident` = l'Incident de Tir du tir qui l'a produite (`incidentDeTir`) : déjà résolu
- *  (LDB 14 l.34), ou `aTirer` sur sa table (CRB 036 l.102) ; `null` pour un jet de défense. Rend `true` quand un dé de sa
+ *  (LDB 14 l.34), ou à tirer sur sa table (CRB 036 l.102) ; `null` pour un jet de défense. Rend `true` quand un dé de sa
  *  grappe tient la main (`applyOups`). */
 function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, incident: ReturnType<typeof incidentDeTir>, suivant: QueueDuCoup): boolean {
   const ignoree = maladresseIgnoree(get, set, porteur);
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
-  const maladresse = incident === 'aTirer' ? 'incidentDeTir' : incident ?? 'oups';
-  return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
+  return applyOups(get, set, porteur, arme, incident ?? 'oups', new Map(), suivant) === MAIN_RENDUE;
 }
 
 /** CRB 047 l.21 */
@@ -4719,23 +4756,25 @@ function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide: number 
 /**
  * OUVRE à la porte UN dé de la grappe d'une CASSE D'ARME (#1508 T3b-4) — FABRIQUE UNIQUE des deux
  * lectures : SEUIL (Sauvegarde Solide, `LDB 60 l.30` : la rangée montre « ≥ Solide (9+) » AVANT le
- * lancer) et TABLE (Incidents de Tir par Salve, `AA 10 l.270-277` : la LIGNE tirée est montrée, comme
- * une Blessure critique). Les dés sont servis UN à la fois, dans l'ordre de la grappe ; aucun ne
- * dépend d'un autre (`engine/oups.desDOups`).
+ * lancer), TABLE (Incidents de Tir par Salve, `AA 10 l.270-277` : la LIGNE tirée est montrée, comme
+ * une Blessure critique) et RANG (l'allié touché, `LDB 14 l.30`). Les dés sont servis UN à la fois, dans l'ordre
+ * de la grappe.
  *
  * AUCUNE gate de possession : l'étape est poussée pour TOUT porteur, et c'est le socle qui décide de
  * la fenêtre (`cascade.tirageSansSiege` — un porteur qu'aucun siège ne tient voit son dé roulé d'office).
  */
 function ouvrirDeDeCasse(set: SetFn, porteur: Combatant, demande: DemandeDeCasse, casse: PendingCasseDArme, cat: Catalogue): void {
   const id = `casse-${porteur.id}-${demande.cle}`;
-  const commun = { kind: demande.cle === CLE_TIRAGE ? 'jetDeMaladresse' as const : 'casseDArme' as const, label: demande.libelle, actorId: porteur.id, casse };
+  const { genre, enjeu } = GENRE_DE_DEMANDE[genreDeLaDemande(demande)];
+  const stake = combatStakeRef(enjeu, undefined, cat);
+  const commun = { kind: genre, label: demande.libelle, actorId: porteur.id, casse };
   if (!demande.spec) {
     // MÊME séquence d'accueil que le dé en seuil (`pushDie` ci-dessous) : la grappe ne se scinde pas
     // en deux fenêtres — d'où l'append direct plutôt que `pushTable` (qui vise la séquence 'combat').
     pushStep(set, (index) => tableStep({
       ...commun, id: `${id}-${index}`, icon: 'objet/arme',
       table: { tableId: demande.lecture.tableId },
-      stake: combatStakeRef(demande.cle === CLE_TIRAGE ? 'maladresse' : 'artillerie-salve-incident', undefined, cat),
+      stake,
     }), revealPurpose('sequence', false));
     return;
   }
@@ -4744,7 +4783,7 @@ function ouvrirDeDeCasse(set: SetFn, porteur: Combatant, demande: DemandeDeCasse
     id,
     icon: 'objet/arme',
     spec: demande.spec,
-    seuil: { indice: demande.lecture.indice, source: demande.lecture.source, dome: false },
+    ...(demande.lecture.kind === 'seuil' ? { seuil: { indice: demande.lecture.indice, source: demande.lecture.source, dome: false } } : { stake }),
   }, revealPurpose('sequence', false));
 }
 
@@ -4765,6 +4804,47 @@ function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, c
   if (!r.explosion || !hasQuality(weapon, 'arme-d-equipe', cat) || !c.mannedPoste) return [];
   return exposedCrew((c.mannedPoste.crewIds ?? []).filter((id) => id !== c.id).map((id) => porteurParId(s, id)).filter((x): x is Combatant => !!x));
 }
+
+/** Le combattant que touche le coup `coup` de la Salve de `c`, sa Localisation à tirer (AA 10 l.275-276) : clé de son dé. */
+const cleDeSalve = (coup: number, cible: Combatant): string => `${CLE_DE_SALVE}${coup}-${cible.id}`;
+const CLE_DE_SALVE = 'salve-';
+const CLE_JAMBE = 'jambe';
+const CLE_ALLIE = 'allie';
+
+/** La Salve de l'Incident de Tir `r` de `c`, son dé de table tombé, et ceux qu'elle touche. AA 10 l.264, l.270-277 */
+function salveDeLOups(c: Combatant, weapon: Weapon, exposes: readonly Combatant[], des: ReadonlyMap<string, number>, cat: Catalogue) {
+  const die = des.get(CLE_DE_LA_TABLE_DE_SALVE);
+  return die === undefined ? null : { ...lireSalveMisfire(die, loadRegister(c, weapon).chambered ?? 0, cat), touches: [c, ...exposes] };
+}
+
+/** Les dés que la Maladresse `m` demande encore, dans l'ordre : ceux de son tirage et de l'arme (`desDOups`), puis, la
+ *  rangée connue, la jambe tordue (LDB 14 l.29), l'allié touché parmi plusieurs (LDB 14 l.30) et la Localisation de
+ *  chaque touche d'une Salve (AA 10 l.275-276 ; LDB 13 l.133). */
+function desDeLaMaladresse(s: Jeu, c: Combatant, weapon: Weapon, m: Maladresse, des: ReadonlyMap<string, number>, cat: Catalogue): DemandeDeCasse[] {
+  const premiers = desDOups(c, weapon, m, des, cat);
+  if (premiers.length) return premiers;
+  const r = garanti(oupsTire(m, des, cat), c.id, 'tirage de la Maladresse');
+  const suite: DemandeDeCasse[] = [];
+  if (r.kind === 'trauma') suite.push({ cle: CLE_JAMBE, libelle: tr('step.localisation'), lecture: { kind: 'table', tableId: TABLE_DE_LA_JAMBE } });
+  const exposes = exposesDeLOups(s, c, weapon, r, cat);
+  if (r.kind === 'hitAlly' && exposes.length > 1) suite.push({ cle: CLE_ALLIE, spec: { n: 1, sides: exposes.length }, libelle: tr('step.allieTouche', { allies: exposes.map((x, i) => `${i + 1} : ${nomDe(x)}`).join(', ') }), lecture: { kind: 'rang' } });
+  const salve = r.kind === 'misfire' ? salveDeLOups(c, weapon, exposes, des, cat) : null;
+  if (salve && salve.entry.location !== 'brasPrincipal') {
+    for (let coup = 1; coup <= salve.hits; coup++) {
+      for (const cible of salve.touches) suite.push({ cle: cleDeSalve(coup, cible), libelle: tr('step.localisationDe', { name: nomDe(cible) }), lecture: { kind: 'table', tableId: tableDeLocalisation(cible.bodyShape ?? 'humanoide', cat) } });
+    }
+  }
+  return suite.filter((d) => !des.has(d.cle));
+}
+
+/** Le genre d'étape et l'enjeu de chaque dé d'une grappe. */
+const GENRE_DE_DEMANDE = {
+  tirage: { genre: 'jetDeMaladresse', enjeu: 'maladresse' },
+  casse: { genre: 'casseDArme', enjeu: 'artillerie-salve-incident' },
+  touche: { genre: 'toucheDeMaladresse', enjeu: 'maladresse' },
+} as const;
+const genreDeLaDemande = ({ cle, lecture }: DemandeDeCasse): keyof typeof GENRE_DE_DEMANDE =>
+  cle === CLE_TIRAGE ? 'tirage' : lecture.kind === 'seuil' || cle === CLE_DE_LA_TABLE_DE_SALVE ? 'casse' : 'touche';
 
 /** Ce que l'Oups `r` de `c` fait sans dé, à lui et à ses `exposes` (`exposesDeLOups`) : la Blessure qu'il s'inflige
  *  (LDB 14 l.24) ; Sonné faute d'allié à portée (LDB 14 l.30) ; les Blessures de son Incident de tir au Bras principal
@@ -4801,15 +4881,14 @@ function toucherDeLOups(c: Combatant, weapon: Weapon, cible: Combatant, lieu: Hi
 
 /** LA PRÉVISION de la Maladresse tirée (#4574) : les faits que son application pose sans dé, l'usure de l'arme
  *  (`usureDeLOups`) puis ce que l'Oups fait au porteur et à ses exposés (`oupsSansDe`), sur une copie du porteur, de
- *  l'arme et des exposés ; aucun tant qu'un dé de sa grappe reste à jeter (`desDOups`). Les faits qu'un dé décide à
- *  l'application (`trauma`, un allié touché, la Salve d'un Incident de tir) n'en sont pas. */
+ *  l'arme et des exposés ; aucun tant qu'un dé de sa grappe reste à jeter (`desDeLaMaladresse`). */
 function faitsPrevusDeLOups(s: Jeu, step: CascadeStep, cat: Catalogue): Applique {
   const c = step.actorId ? porteurParId(s, step.actorId) : undefined;
   const die = step.table?.result?.die;
   if (!c || die === undefined || step.casse?.reprise.mode !== 'oups') return [];
   const { weapon, maladresse } = step.casse.reprise;
   const des = new Map(step.casse.des).set(CLE_TIRAGE, die);
-  if (desDOups(c, weapon, maladresse, des, cat).length) return [];
+  if (desDeLaMaladresse(s, c, weapon, maladresse, des, cat).length) return [];
   const r = garanti(oupsTire(maladresse, des, cat), c.id, 'tirage de la Maladresse');
   const copie = structuredClone({ c, weapon, exposes: exposesDeLOups(s, c, weapon, r, cat) });
   const { faits } = usureDeLOups(copie.c, copie.weapon, r, new Map(), cat);
@@ -4823,15 +4902,15 @@ const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
  * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30.
  * Le chiffre des unités du jet sert de DR pour les touches (l.30).
  *
- * POINT D'APPLICATION (#1508 T3b-4) : tant qu'un dé de sa grappe reste à jeter (`engine/oups.desDOups`
- * — la table de la Maladresse, Sauvegarde Solide de l'arme, table des Incidents par Salve), RIEN n'est appliqué : l'étape s'ouvre
+ * POINT D'APPLICATION (#1508 T3b-4) : tant qu'un dé de sa grappe reste à jeter
+ * (`desDeLaMaladresse`), RIEN n'est appliqué : l'étape s'ouvre
  * avec sa charge de reprise et la fonction rend `MAIN_RENDUE`. Ses appelants CONSOMMENT ce retour.
  * `des` = les dés DÉJÀ TOMBÉS de la grappe, par clé ; `coup` = la queue du coup qui l'a déclenchée,
  * emportée par la charge pour être jouée à la reprise (le site appelant l'a rendue suspendue).
  */
 export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, maladresse: Maladresse, des: Map<string, number> = new Map(), coup?: QueueDuCoup): typeof MAIN_RENDUE | { faits: FaitDObjet[] } {
   const { catalogue } = get();
-  const [reste] = desDOups(c, weapon, maladresse, des, catalogue);
+  const [reste] = desDeLaMaladresse(get(), c, weapon, maladresse, des, catalogue);
   if (reste) {
     ouvrirDeDeCasse(set, c, reste, { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, maladresse, ...(coup ? { coup } : {}) } }, catalogue);
     return MAIN_RENDUE;
@@ -4859,13 +4938,13 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       break;
     case 'trauma': {
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
-      const leg = jambeAuHasard(); // LDB 14 l.29
+      const leg = lieuTire(TABLE_DE_LA_JAMBE, des.get(CLE_JAMBE), catalogue); // LDB 14 l.29
       log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), { be: bonus(effectiveChar(c, 'endurance', catalogue)), d10: undefined }, leg, catalogue)]));
       break;
     }
     case 'hitAlly': {
       if (exposes.length) {
-        const ally = exposes[battleRng().int(0, exposes.length - 1)];
+        const ally = exposes[(des.get(CLE_ALLIE) ?? 1) - 1];
         const loc = hitLocationByShape(reverseRoll(r.roll), ally.bodyShape, catalogue);
         log.push(...toucherDeLOups(c, weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, catalogue)); // LDB 13 l.159
       }
@@ -4873,14 +4952,13 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
     }
     case 'misfire': {
       // AA 10 l.264, l.270-277
-      if (hasQuality(weapon, 'salve', catalogue)) {
-        const salve = lireSalveMisfire(des.get('salve-table')!, loadRegister(c, weapon).chambered ?? 0, catalogue);
+      const salve = salveDeLOups(c, weapon, exposes, des, catalogue);
+      if (salve) {
         log.push({ ...entreeDeDonnee({ category: 'artilleryMisfire', id: salve.id }, { nature: 'prose' }), rattache: true });
-        const salveCrew = [c, ...exposedCrew(exposes)];
-        for (let i = 0; i < salve.hits; i++) {
-          for (const s of salveCrew) {
-            const loc: HitLocation = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : hitLocationByShape(reverseRoll(battleRng().int(1, 100)), s.bodyShape, catalogue);
-            log.push(...toucherDeLOups(c, weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + battleRng().int(0, 9), catalogue));
+        for (let coup = 1; coup <= salve.hits; coup++) {
+          for (const s of salve.touches) {
+            const loc = salve.entry.location === 'brasPrincipal' ? brasDeLaMain('main') : lieuTire(tableDeLocalisation(s.bodyShape ?? 'humanoide', catalogue), des.get(cleDeSalve(coup, s)), catalogue);
+            log.push(...toucherDeLOups(c, weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + unitesDuTest(r), catalogue));
           }
         }
       }
@@ -4916,7 +4994,7 @@ function demandesDeLaCasse(get: Get, casse: PendingCasseDArme): DemandeDeCasse[]
     return porteur && lame ? desDeBrisDeLame(porteur, lame, catalogue).filter((d) => !casse.des.some(([cle]) => cle === d.cle)) : [];
   }
   const c = porteurParId(get(), reprise.actorId);
-  return c ? desDOups(c, reprise.weapon, reprise.maladresse, new Map(casse.des), catalogue) : [];
+  return c ? desDeLaMaladresse(get(), c, reprise.weapon, reprise.maladresse, new Map(casse.des), catalogue) : [];
 }
 
 /**
@@ -5512,9 +5590,9 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
   const tireur = inBattleId(battle, tir.tireurId);
   const cible = inBattleId(battle, bordee.targetId);
   if (!tireur || !cible || isOutOfAction(cible, get().catalogue)) return false;
-  const res = toucheAuJetPose(tireur, cible, tir.weapon, tir.jet, tir.jet.sl, { rng: battleRng(), catalogue: get().catalogue });
+  const res = toucheAuJetPose(tireur, cible, tir.weapon, tir.jet, tir.jet.sl, { catalogue: get().catalogue });
   return applyAttackResult(get, set, tireur, cible, tir.weapon, res,
-    { sousAttaque: true, suite: { enchainement: { mode: 'bordee', targetId: bordee.targetId, actedAvant: bordee.actedAvant, tirs } } }) === MAIN_RENDUE;
+    { suite: { enchainement: { mode: 'bordee', targetId: bordee.targetId, actedAvant: bordee.actedAvant, tirs } } }) === MAIN_RENDUE;
 }
 
 // ---------------------------------------------------------------------------
@@ -5562,7 +5640,7 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
     const r = resolveAttack(get, attacker, next, arme);
     if (!r) continue;
     // Le maillon suivant est la SUITE de ce coup : son après-coup la joue (`resumeCleaveChain`).
-    return applyAttackResult(get, set, attacker, r.victim ?? next, r.weapon, r.res, { sousAttaque: true, suite }) === MAIN_RENDUE;
+    return applyAttackResult(get, set, attacker, r.victim ?? next, r.weapon, r.res, { suite }) === MAIN_RENDUE;
   }
   set({ battle: { ...get().battle! } });
   bus.emit(EVT.SCENE_DIRTY);
@@ -5897,7 +5975,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   if (!sansOpposition && maybeOpenDefense(get, set, actor, target, arme, suite)) return MAIN_RENDUE;
   const r = resolveAttack(get, actor, target, arme, undefined, undefined, undefined, undefined, undefined, undefined, undefined, sansOpposition);
   if (!r) return undefined;
-  return applyAttackResult(get, set, actor, r.victim ?? target, r.weapon, r.res, { sousAttaque: true, suite });
+  return applyAttackResult(get, set, actor, r.victim ?? target, r.weapon, r.res, { suite });
 }
 
 /** Pont exécuteur de Flow → vraie frappe, appelé par `runCombatFlow` (`combat/triggeredTest`) sur un
@@ -6131,7 +6209,7 @@ function resumeMeleeAfterSuspension(
  *  - `self` → le Critique pré-tiré d'`applyCoupCritiqueSec`. */
 export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: PendingDeviation, deviate: boolean): void {
   if (dev.mode !== 'self') {
-    reprendreLeCoup(get, set, dev, { crit: dev.crit, deviation: deviate ? 'devier' : 'subir', etape: etapeId });
+    reprendreLeCoup(get, set, dev, [...dev.decides, { crit: dev.crit, deviation: deviate ? 'devier' : 'subir', etape: etapeId }]);
     return;
   }
   const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, etapeId);
@@ -6167,11 +6245,10 @@ export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: Ent
   checkBattleOver(get, set);
 }
 
-/** REPRISE du coup qu'une fenêtre de Blessure critique a suspendu, avec SA décision : un coup d'arme
+/** REPRISE du coup qu'une fenêtre de Blessure critique ou le tirage de sa Localisation a suspendu, `critiques` tranchées : un coup d'arme
  *  ré-entre `applyAttackResult` (après-coup compris) ; le coup du marin ré-entre son seul pipeline
  *  (MDG 13 l.584) ; une touche de Projectile ré-entre son application, puis joue le rebond d'« Attaques en chaîne » (`LDB 47 l.340`) qu'elle déclarait, sur les PB frais. */
-function reprendreLeCoup(get: Get, set: SetFn, dev: PendingDeviation & CoupSuspendu, decision: DecisionDeCritique): void {
-  const critiques = [...dev.decides, decision];
+function reprendreLeCoup(get: Get, set: SetFn, dev: CoupALocaliser, critiques: readonly DecisionDeCritique[]): void {
   if (dev.mode === 'melee') {
     resumeMeleeAfterSuspension(get, set, dev.attackerId, dev.targetId, dev.weapon, dev.res, { critiques, ...(dev.suite ? { suite: dev.suite } : {}) });
     return;
@@ -7734,7 +7811,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     const touche: ToucheDeProjectile = { ...ch, mres };
     const suspendu: CoupSuspendu = { mode: 'projectile', touche };
     const planifie = planifierLesCritiques(get, set, {
-      attacker: caster, target: cible, coup: suspendu, decides: ch.critiques ?? [], sousAttaque: false, twice,
+      attacker: caster, target: cible, coup: suspendu, decides: ch.critiques ?? [], twice,
     });
     if (!planifie) return { issue: 'suspendue-deviation', lignes };
     const { plan, compte } = planifie;
@@ -7780,11 +7857,11 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees);
 }
 
-/** La Localisation relancée d'une touche de Projectile sur `cible`, décidée à sa naissance par
- *  `relanceLaLocalisation`, puis 1d100. LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
-function localisationRelanceeDuProjectile(touche: ToucheDeProjectile, cible: Combatant, cat: Catalogue): HitLocation | undefined {
+/** La nouvelle Localisation d'une touche de Projectile sur `cible` est-elle due à sa naissance (`relanceLaLocalisation`) ?
+ *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
+function nouvelleLocalisationDuProjectile(touche: ToucheDeProjectile, cible: Combatant, cat: Catalogue): Pick<ToucheDeProjectile, 'critLocation'> {
   const coup = { coupCritique: causeDuProjectile(touche), prise: true, current: cible.wounds.current };
-  return relanceLaLocalisation(cible, coup, undefined, cat) ? critWoundLocation(battleRng(), cible.bodyShape, undefined, cat) : undefined;
+  return { critLocation: relanceLaLocalisation(cible, coup, undefined, cat) ? 'aTirer' : undefined };
 }
 
 /**
@@ -7801,13 +7878,11 @@ function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche
   const spell = touche.spell;
   const atteinte = atteinteDuSort(get, caster, spell, cible, { mres: touche.mres, zoneTalentMod: touche.zoneTalentMod });
   if (!atteinte.atteint) return clore(get, touche, atteinte.lignes, { ...touche.mres, woundsLost: 0 }, 0);
-  // LDB 18 l.53, l.55.
-  const critLocation = localisationRelanceeDuProjectile(touche, cible, get().catalogue);
   // Les Dégâts suivent le DR réduit par la Résistance à la Magie ; le jet figé n'est pas rejoué. LDB 85 l.302 ; LDB 13 l.155-163
   const mres = atteinte.drMod !== 0
     ? evaluateMissile(caster, cible, spell, { ...touche.mres, zoneSpellDRMod: touche.zoneTalentMod }, touche.mres.location, touche.overcastDamageSteps, get().catalogue)
     : touche.mres;
-  const appliquee = appliquerToucheDeProjectile(get, set, { ...touche, mres, critLocation });
+  const appliquee = appliquerToucheDeProjectile(get, set, { ...touche, mres, ...nouvelleLocalisationDuProjectile(touche, cible, get().catalogue) });
   return { issue: appliquee.issue, lignes: [...atteinte.lignes, ...appliquee.lignes] };
 }
 
@@ -11599,9 +11674,9 @@ const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'jetDeMaladresse', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
+  'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'localisationDeCritique', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
@@ -11852,6 +11927,7 @@ export const TABLES = {
       return { applique: reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } }) };
     },
     casseDArme: appliquerLeDeDeLaCasse,
+    toucheDeMaladresse: appliquerLeDeDeLaCasse,
     jetDeMaladresse: appliquerLeDeDeLaCasse,
     /** Le dé de direction de la Dispersion est tombé : la rangée qui décale ouvre le dé de distance, sinon ce qui tombe se
      *  pose ; le dé de distance tombé, borné au plafond, pose ce qui tombe. LDB 14 l.142-151 ; CRB 021 l.195 */
@@ -11875,18 +11951,39 @@ export const TABLES = {
       if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       return { applique: desarmer(get, set, attaquant, porteur, dz.arme, step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0 ? 'saisie' : 'chute') };
     },
-    /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
-     *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
-     *  Dispersion. LDB 10 l.306 */
+    // LDB 18 l.53, l.55 ; AA 07 l.32
+    localisationDuCoup: (get, set, step) => {
+      const coup = step.meta?.coupALocaliser;
+      if (!coup) return;
+      const lieu = localisationTiree(step.table?.result?.id);
+      reprendreLeCoup(get, set, coup.mode === 'marin' ? { ...coup, coupDuMarin: toucheLocalisee(coup.coupDuMarin, lieu) } : toucheLocalisee(coup, lieu), []);
+    },
+    // LDB 14 l.3 ; LDB 18 l.53 ; LDB 46 l.30 ; CRB 038 l.51
+    localisationDuCritiqueSansTouche: (get, set, step) => {
+      const sec = step.meta?.critiqueSansTouche;
+      if (!sec) return;
+      const avantLeCoup = reprendreLeCritiqueSuspendu(get, set, step.id);
+      const porteur = porteurParId(get(), step.actorId ?? '');
+      if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (porteur.dead) return;
+      const log: EntreeDuJournal[] = [];
+      const auteur = sec.attackerId ? porteurParId(get(), sec.attackerId) : undefined;
+      const issue = infligerLeCritiqueSansTouche(get, set, porteur, sec, localisationTiree(step.table?.result?.id), log, auteur, avantLeCoup);
+      if (issue === MAIN_RENDUE) journaliser(get, set, log, 'critique', { actorId: sec.attackerId ?? '', targetId: porteur.id });
+      else cloreLaReprise(get, set, porteur, log, sec.attackerId ?? '');
+    },
     // CRB 037 l.45 ; AA 12 l.57
     localisationDeCritique: (get, set, step) => {
       const porteur = porteurParId(get(), step.actorId ?? '');
       if (!porteur || porteur.dead) return {};
-      const lieu = garanti(LOCALISATIONS_DE_COUP.find((l) => l === step.table?.result?.id), step.id, 'Localisation tirée');
+      const lieu = localisationTiree(step.table?.result?.id);
       const applique: Applique = [];
       applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', applique, { severite: step.meta?.severite }, undefined, instantaneAvantLeCoup(porteur));
       return { applique };
     },
+    /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
+     *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
+     *  Dispersion. LDB 10 l.306 */
     issueDuDesarmer: (get, set, step) => {
       const dz = step.meta?.desarmement;
       if (!dz || step.chosen === undefined) return;
@@ -11944,7 +12041,7 @@ export const TABLES = {
       // Les faits de la Blessure critique de rang k vont à l'étape de la fenêtre k, que sa prévision annonçait
       // (`faitsPrevusDuCritique`) : celle-ci, ou une fenêtre d'avant, validée sans rien appliquer.
       const parRang = recueillirLaReprise(() => {
-        if (!step.options && dev.mode !== 'self') reprendreLeCoup(get, set, dev, { crit: dev.crit, etape: step.id });
+        if (!step.options && dev.mode !== 'self') reprendreLeCoup(get, set, dev, [...dev.decides, { crit: dev.crit, etape: step.id }]);
         else resolveDeviation(get, set, step.id, dev, step.chosen === 'devier');
       });
       const rang = dev.mode === 'self' ? 0 : dev.decides.length;

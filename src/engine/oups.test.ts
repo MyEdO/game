@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isFumble, incidentDeTir, lireLesOups, oupsTire, desDOups, CLE_TIRAGE, type DemandeDeCasse, type OupsResolved } from './oups';
+import { estATirer, isFumble, incidentDeTir, lireLesOups, oupsTire, desDOups, CLE_TIRAGE, type DemandeDeCasse, type OupsResolved } from './oups';
 import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from './oups.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { oupsTable, oupsMisfire } from '../data/schemas/catalogue/oups';
@@ -21,7 +21,7 @@ const CAT = catalogueAuCoeur('4e');
 const CAT5 = catalogueAuCoeur('5e');
 const resolu = (jet: number, arme: Weapon = pistol): OupsResolved | null => {
   const r = incidentDeTir(arme, jet, CAT);
-  if (r === 'aTirer') throw new Error('incident sans table attendu');
+  if (estATirer(r)) throw new Error('incident sans table attendu');
   return r;
 };
 
@@ -108,7 +108,7 @@ describe('incidentDeTir (LDB 14 l.19, l.34)', () => {
 
 describe('incidentDeTir au cœur 5e (CRB 036 l.102-113)', () => {
   it('99 ou 00 se tire sur la table de l’Incident ; tout autre jet va au Tableau des Oups !', () => {
-    for (const jet of [99, 100]) expect(incidentDeTir(pistol, jet, CAT5), `jet ${jet}`).toBe('aTirer');
+    for (const jet of [99, 100]) expect(incidentDeTir(pistol, jet, CAT5), `jet ${jet}`).toEqual({ tableau: 'incidentDeTir', jetDuTest: jet });
     for (const jet of [11, 22, 44, 66, 88, 98]) expect(incidentDeTir(pistol, jet, CAT5), `jet ${jet}`).toBeNull();
     expect(incidentDeTir(sword, 100, CAT5)).toBeNull();
   });

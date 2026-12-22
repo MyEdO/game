@@ -15,7 +15,7 @@ import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
 import { hasCondition, COND } from '../engine/conditions';
 import { draineCascade } from './cascade.testkit';
-import { makeRNG } from '../engine/dice';
+import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -42,18 +42,16 @@ const navire = (marin: Combatant): Combatant => {
   c.crewIds = [marin.id];
   return c;
 };
-/** Le combat de `combatants` sous les yeux d'un héros témoin, comme tout combat du jeu (`lancerLeCombat`) : le journal nomme ce que le groupe voit (#4017). */
+/** Le combat de `combatants` sous les yeux d'un héros témoin et d'un ennemi debout, comme tout combat du jeu (`lancerLeCombat`) : le journal nomme ce que le groupe voit (#4017), la bataille reste en cours. */
 const poser = (combatants: Combatant[]): void => {
   const temoin = perso('temoin', { kind: 'heros', pos: { x: 6, y: 6 } });
+  const adversaire = perso('adversaire', { kind: 'ennemi', pos: { x: 15, y: 15 } });
   banc.setState({
-    battle: { combatants: [...combatants, temoin], order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [] } as never,
+    battle: { combatants: [...combatants, temoin, adversaire], order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [] } as never,
     party: [...combatants.filter((c) => c.kind === 'heros'), temoin], scene: emptyScene('scene-test', 20, 20), travelPlan: null, facing: {}, vessel: null,
     journal: [], pendingCascade: null, suspendedCascades: [], pendingFateSave: null,
   } as never);
 };
-/** Graines du dé de sévérité (battleRng) : 1 → Blessure critique non létale ; 37 → létale pour le héros. */
-const SEED_NON_LETAL = 1;
-const SEED_LETAL = 37;
 const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 /** Le Critique de coque à l'Équipage (d100 de Localisation imposé à 5, MDG 13), porté par `coup`. */
@@ -68,10 +66,10 @@ const critiqueDEquipage = (seed: number, attaquant: Combatant, nav: Combatant, m
   return log;
 };
 const enMelee = (attaquant: Combatant, nav: Combatant, roll: number, dmgProxy?: { sb: number; size: Combatant['size'] }): CoupDeTouche =>
-  ({ mode: 'melee', weapon: hache, res: toucheAuJetPose(attaquant, nav, hache, jet(roll), 2, { rng: makeRNG(1595) }, false, dmgProxy) });
+  ({ mode: 'melee', weapon: hache, res: toucheAuJetPose(attaquant, nav, hache, jet(roll), 2, {}, false, dmgProxy) });
 /** Ce que le même jet inflige au marin, calculé contre lui hors flux. */
 const contreLeMarin = (attaquant: Combatant, marin: Combatant, roll: number, dmgProxy?: { sb: number; size: Combatant['size'] }): number =>
-  toucheAuJetPose(attaquant, structuredClone(marin), hache, jet(roll), 2, { rng: makeRNG(1595) }, false, dmgProxy).woundsLost ?? 0;
+  toucheAuJetPose(attaquant, structuredClone(marin), hache, jet(roll), 2, {}, false, dmgProxy).woundsLost ?? 0;
 
 describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé contre lui", () => {
 
@@ -134,7 +132,8 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     const marin = perso('marin', { important: true });
     const nav = navire(marin);
     const avantCoque = nav.criticalWounds ?? 0;
-    critiqueDEquipage(SEED_NON_LETAL, ogre, nav, marin, enMelee(ogre, nav, 43));
+    critiqueDEquipage(1, ogre, nav, marin, enMelee(ogre, nav, 43));
+    draineCascade(banc.getState, 200, () => 1);
     const m = enJeu('marin');
     expect(m.wounds.current).toBe(0);
     expect(m.dead ?? false).toBe(false);
@@ -152,8 +151,8 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     marin.pos = { x: 6, y: 5 };
     marin.fate = 2;
     const nav = navire(marin);
-    critiqueDEquipage(SEED_LETAL, ogre, nav, marin, enMelee(ogre, nav, 44));
-    expect(draineCascade(banc.getState, 200, undefined, () => 'subir'), 'héros tenu : sa fenêtre s’ouvre (LDB 63 l.30)').toEqual(['deviation']);
+    critiqueDEquipage(1, ogre, nav, marin, enMelee(ogre, nav, 44));
+    expect(draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation('tete') : 100), () => 'subir'), 'héros tenu, tête nue : ses dés, puis la Blessure montrée (LDB 18 l.53)').toEqual(['localisationDuCoup', 'deviation', 'critique']);
     expect(banc.getState().pendingFateSave?.heroId).toBe('marin');
     expect(enJeu('marin').criticalWounds ?? 0).toBeGreaterThan(0);
   });

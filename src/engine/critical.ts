@@ -1,8 +1,7 @@
 /** LDB 18 l.17+53 ; AA 07 l.36 ; CRB 038 l.45-53 */
-import { d100, d10, rollDice, RNG } from './dice';
+import { d10, rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
-import { hitLocationByShape } from './localisationDuCoup';
 import { brasDeLaMain } from './localisations';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation, MAINS } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -134,21 +133,6 @@ export function findCritEntrySuffered(
     if (entry) return { entry, table: doc.localisation, jeu: doc.jeu };
   }
   return undefined;
-}
-
-/** Localisation d'un Coup Critique : 1d100 lu directement sur le Tableau de Localisation de la forme
- *  du corps (humanoïde p.159 / Localisations Alternatives p.312). */
-export function critLocationRoll(rng: RNG, shape: BodyShape = 'humanoide', cat: Catalogue = catalogueDuProcessus()): HitLocation {
-  return hitLocationByShape(d100(rng), shape, cat);
-}
-
-/** Localisation de la Blessure critique : 1d100 (LDB 18 l.53 ; AA 07 l.32), ou `override` déjà décidée
- *  (LDB 17 l.68 ; #1595 c.6226467544). */
-export function critWoundLocation(
-  rng: RNG, bodyShape: BodyShape = 'humanoide',
-  override: HitLocation | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): HitLocation {
-  return override ?? critLocationRoll(rng, bodyShape, cat);
 }
 
 /** LDB 18 l.17 ; #1595 c.6222318751. */
