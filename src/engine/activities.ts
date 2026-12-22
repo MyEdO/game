@@ -746,9 +746,22 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 // ── Catalogues des Activités (pour des sélecteurs UI alimentés par la DONNÉE — fini la saisie
 //    du libellé exact). Tout reste cité ; les arbitrages « jeu sans MJ » sont documentés. ──────
 
-/** La Compétence (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`). LDB 23 l.76 ; CRB 048 l.100 */
-export function metierOf(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance | undefined {
-  return c.skills.find((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+/** Les Compétences (≥ 1 avance) du héros `c` que couvre un Test de l'Activité `def` (`tests`), dans l'ordre de sa fiche.
+ *  LDB 23 l.76 ; CRB 048 l.100 */
+export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillInstance[] {
+  return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
+}
+
+/** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
+ *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41 */
+export function sertLeMetier(
+  { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const t = entreeDe('trappings', id, cat);
+  if (t?.outillage?.role !== role) return false;
+  if (spec !== undefined && t.specsSource && poolDeSpecs({ specsSource: t.specsSource }, cat).includes(spec)) return spec === metier.spec;
+  return !t.outillage.metiers || t.outillage.metiers.some((x) => x === metier.spec);
 }
 
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
@@ -778,8 +791,9 @@ export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, fac
 export const creationDArtefact = (cat: Catalogue = catalogueDuProcessus()) =>
   garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
 
-/** Ce que désigne un ouvrage d'Artisanat : son objet, ses Atouts et Défauts, et le Sort qu'il porte. */
-export interface OuvrageVise { atouts: readonly string[]; defauts: readonly string[]; sort?: string }
+/** Ce que désigne un ouvrage d'Artisanat : son objet, ses Atouts et Défauts, le Sort qu'il porte, et ses
+ *  matériaux `offerts` ou non. LDB 23 l.76-95 ; ADE3 11 l.19 */
+export interface OuvrageVise { atouts: readonly string[]; defauts: readonly string[]; sort?: string; offerts?: boolean }
 
 /** Les Atouts `atouts` font-ils de l'ouvrage `t` un artefact : il en est un par sa fiche, ou par une capacité magique ?
  *  ADE II 04 l.25-36, l.92-94 */
@@ -795,9 +809,10 @@ export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> |
 /** L'ouvrage `t` à ce qu'il vise, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ; `null` : non
  *  fabricable. D'un artefact (`estUnArtefact`), les DR sont ceux de la fiche, et le prix, celui de l'objet ou le NI du Sort
  *  en couronnes, est multiplié par le coût de son genre ; ses capacités magiques ne comptent pas parmi les Atouts d'objet.
- *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`). LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 */
+ *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
+ *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 */
 export function ouvrageDArtisanat(
-  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture'>, { atouts, defauts, sort }: OuvrageVise,
+  t: Pick<TrappingData, 'price' | 'availability' | 'categorie' | 'shield' | 'subType' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture'>, { atouts, defauts, sort, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
 ) {
   const genre = genreDArtefactDe(t, cat);
@@ -816,6 +831,7 @@ export function ouvrageDArtisanat(
   return spec && {
     ...spec,
     ...(parNI && ni === null ? { priceBrass: null, materialsBrass: null } : {}),
+    ...(offerts && !artefact ? { materialsBrass: 0 } : {}),
     ...craftTarget(spec.tier, spec.avail, atouts.length - capacites.length, defauts.length, artefact ? creationDArtefact(cat).dr : undefined),
   };
 }
@@ -841,8 +857,8 @@ export interface CraftOption {
  *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
  *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
  *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
- *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés (`ouvrageDArtisanat`).
- *  ADE II 02 l.751 ; ADE II 04 l.94 */
+ *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés, ses matériaux offerts ou
+ *  non (`ouvrageDArtisanat`). ADE II 02 l.751 ; ADE II 04 l.94 ; ADE3 11 l.19 */
 export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: OuvrageVise = { atouts: [], defauts: [] }): CraftOption[] {
   return trappingsEnVente(cat)
     .filter((t) => t.artefact || listedBrass(t.price) > 0)

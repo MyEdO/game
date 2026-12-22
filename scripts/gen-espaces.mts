@@ -44,6 +44,7 @@ import {
   HORS_DE_LA_GRAPHIE,
   lireCleDEspace,
   pasDeLaSuite,
+  pasParId,
   suiteAvecPas,
   suivreLeChemin,
   valeurDuDiscriminant,
@@ -316,7 +317,10 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
   for (const [nom, source] of SOURCES_AU_CATALOGUE) {
     if (!('champs' in source.libelle)) continue;
     const lue = lireCleDEspace(source.univers);
-    if (lue.niche !== undefined || !datasetsDeLEspace.has(lue.fichier)) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : le libellé se lit aux champs d'une entrée de la collection de RACINE de son univers (« ${source.univers} »), qui n'en a pas.`);
+    if (!datasetsDeLEspace.has(lue.fichier)) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : le libellé se lit aux champs d'une entrée de la collection de RACINE de son univers (« ${source.univers} »), qui n'en a pas.`);
+    if (lue.niche === undefined) continue;
+    const chemin = cheminResolu(schemaParNom.get(lue.fichier), brutParNom.get(lue.fichier), lue.niche, atteindre, `SOURCES_DE_SPECS.${nom} (${source.univers})`);
+    if (JSON.stringify(chemin) !== JSON.stringify(pasParId(lue.niche))) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : la niche « ${source.univers} » ne se lit pas par \`id\` (\`pasParId\`).`);
   }
   const regles = brutParNom.get(FICHIER_DES_REGLES) as readonly RegleDuRegistre[] | undefined;
   if (!regles) throw new Error(`gen-espaces: « ${FICHIER_DES_REGLES} » n'est le fichier d'aucun def de SCHEMA_DEFS.`);

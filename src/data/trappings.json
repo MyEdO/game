@@ -10633,7 +10633,11 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "specsSource": "metiers",
+    "outillage": {
+      "role": "atelier"
+    }
   },
   {
     "id": "atelier-apothicaire",
@@ -10673,7 +10677,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "apothicaire"
+      ]
+    }
   },
   {
     "id": "atelier-charpentier",
@@ -10713,7 +10723,17 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "charpentier",
+        "charpentier-naval",
+        "constructeur-de-navires",
+        "construction-de-bateaux"
+      ]
+    },
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-34) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "atelier-forgeron",
@@ -10753,7 +10773,18 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "forgeron",
+        "armurier",
+        "batteur-d-armure",
+        "ferronnier",
+        "marechal-ferrant"
+      ]
+    },
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-34) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "atelier-graveur",
@@ -10793,7 +10824,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "graveur"
+      ]
+    }
   },
   {
     "id": "atelier-artiste",
@@ -10833,7 +10870,15 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "artiste",
+        "peintre"
+      ]
+    },
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-34) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "atelier-herboriste",
@@ -10873,7 +10918,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "herboriste"
+      ]
+    }
   },
   {
     "id": "atelier-ingenieur",
@@ -10913,7 +10964,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "ingenieur"
+      ]
+    }
   },
   {
     "id": "atelier-medecin",
@@ -10993,7 +11050,11 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "specsSource": "metiers",
+    "outillage": {
+      "role": "outils"
+    }
   },
   {
     "id": "outils-professionnels-apothicaire",
@@ -11033,7 +11094,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "apothicaire"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-charpentier",
@@ -11073,7 +11140,17 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "charpentier",
+        "charpentier-naval",
+        "constructeur-de-navires",
+        "construction-de-bateaux"
+      ]
+    },
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-34) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-forgeron",
@@ -11113,7 +11190,18 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "forgeron",
+        "armurier",
+        "batteur-d-armure",
+        "ferronnier",
+        "marechal-ferrant"
+      ]
+    },
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-34) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-graveur",
@@ -11153,7 +11241,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "graveur"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-artiste",
@@ -11193,7 +11287,15 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "artiste",
+        "peintre"
+      ]
+    },
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-34) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-herboriste",
@@ -11233,7 +11335,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "herboriste"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-ingenieur",
@@ -11273,7 +11381,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "ingenieur"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-medecin",
@@ -11377,6 +11491,12 @@
       "book": "livre-de-base",
       "page": 53,
       "note": "LDB 08 l.199"
+    },
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "imprimerie"
+      ]
     }
   },
   {
@@ -11405,6 +11525,12 @@
       "book": "vents-de-la-magie",
       "page": 50,
       "note": "VDM 03 l.659"
+    },
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "alchimiste"
+      ]
     }
   },
   {
@@ -11432,6 +11558,12 @@
       "book": "vents-de-la-magie",
       "page": 160,
       "note": "VDM 12 l.356"
+    },
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "alchimiste"
+      ]
     }
   },
   {

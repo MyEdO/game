@@ -42,8 +42,7 @@ import { activitesNettes } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
-import { lignee, regionDe } from './worldMap';
-import { villeDe } from '../data/schemas/grammaire/region';
+import { lignee, regionDe, villeDuLieu } from './worldMap';
 import { detenteursDuGrief } from './griefs';
 import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
 
@@ -260,7 +259,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
     continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
-    villeDuLieu: (lieu) => villeDe(s.worldMap?.regions ?? [], regionDe(s.worldMap, { lieu }))?.id,
+    villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu),
     detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {
       trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },

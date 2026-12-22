@@ -85,7 +85,7 @@ export function quitterLeTravail(get: Get, set: Set, id: IdDeCompagnie): void {
 /** La première semaine due de la compagnie au travail `id` (`travail.semaine`, avant la semaine courante), hors combat, est
  *  payée : `travail.semaine` passe à la suivante, puis chaque membre vivant qui y travaille (`travail.depuis`), hors un membre à gages, que ses gages paient
  *  (`Combatant.gages`, `reglerLesGages`), fait son Test de gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut
- *  (`sourceDeGain`) s'il en a une, au modificateur de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
+ *  (`sourceDeGain`) s'il en a une, aux modificateurs de ses Tests de gain sur la cible, chacun une étape mono (`monoStep`,
  *  résolue à l'applier `revenusDuTravail`), toutes dans une séquence (`openSequence`) ; puis la paie se poursuit
  *  (`poursuivreLaPaie`), à la clôture de la séquence quand elle ouvre sa fenêtre (`cloturer`). LDB 08 l.107-118 ; LDB 75 l.5 ;
  *  CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; ADE3 06 l.40 ; MyEdO/game#7060 ; MyEdO/game#7129 */
@@ -99,11 +99,11 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     const depuis = travail.depuis[h.id];
     if (h.dead || h.gages || depuis === undefined || depuis > w) return [];
     const source = sourceDeGain(get(), h);
-    const gain = testDeGain(h, cat, source);
+    const gain = testDeGain(get(), h, source);
     const step = gain && monoStep({
       id: `${idDansLaSequence(get, REVENUS_DU_TRAVAIL, 'test')}-${h.id}`, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
       stake: stakeRef('activite', gain.revenus.id, undefined, cat),
-      ligne: { test: gain.test, surLaCible: gain.mod ? [gain.mod] : [] },
+      ligne: { test: gain.test, surLaCible: gain.mods },
       meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
     }, cat);
     return step ? [{ step, titre: gain.revenus.label }] : [];

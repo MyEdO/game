@@ -5,6 +5,7 @@
  * CRB 044 l.21-25
  */
 import { membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe } from './compagnies';
+import type { ModLine } from '../engine/combat';
 import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -82,6 +83,7 @@ import {
   etablissementsDEntreprise,
   entreprisesPurgees,
   porteurDuPalier,
+  modDeLAtelier,
   sorteDeLEntreprise,
   sourceDuHeros,
   TABLE_DES_IMPAYES,
@@ -178,11 +180,14 @@ import {
   sortDeLOuvrage,
   groupeDeLOuvrage,
   savoirDeLaMagie,
+  competenceDeLaComposition,
+  materiauxOfferts,
+  metierDeLOuvrage,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
-  craftTarget, craftSpecOf, creationDArtefact, metierOf, ouvrageDArtisanat, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
+  craftTarget, craftSpecOf, creationDArtefact, ouvrageDArtisanat, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
   activitiesFor, activityById, activityRolls, learnOptionOf, matchOutcomes, activityAvailableAt,
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
@@ -226,7 +231,11 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { bandRowOfStep, choiceStep, idDansLaSequence, monoStep, openSequence, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
-import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
+import {
+  memeSpecialisation,
+  type RefDesignee,
+  refCouvre,
+} from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -839,43 +848,44 @@ const activitySource = (pa: PendingActivity): EffectSource | undefined =>
 /** Libellé d'affichage d'un trapping de catalogue par id (repli sur l'id). */
 const trappingLabelOf = (id: string, cat: Catalogue): string => entreeDe('trappings', id, cat)?.label ?? id;
 
-/** Engage un Artisanat : la Compétence Métier du héros, ou des créateurs d'un artefact (`rolesDeLArtefact`), matériaux
- *  payés avant l'Activité ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
- *  LDB 23 l.76 ; ADE II 04 l.94-98 */
+/** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
+ *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
+ *  LDB 23 l.76 ; ADE II 04 l.94-98 ; ADE3 11 l.19 */
 function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, c: CompositionDActivite, source: SourceDuFait): void {
   const { atouts, defauts } = c;
   const trappingId = garanti(c.ouvrage, heroId, 'ouvrage composé');
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
   const cat = get().catalogue;
-  const roles = h && creeUnArtefact(h, c, cat) ? rolesDeLArtefact(h, get().party.find((x) => x.id === c.associe), def, cat) : undefined;
+  const roles = h && creeUnArtefact(h, c, cat) ? rolesDeLArtefact(get(), h, get().party.find((x) => x.id === c.associe), def) : undefined;
   const artisan = roles ? 'artisan' in roles ? roles.artisan : undefined : h;
-  const metier = artisan && metierOf(artisan, def);
+  const lu = artisan && metierDeLOuvrage(get(), artisan, def);
   const id = idDObjet(trappingId, cat);
   const t = entreeDe('trappings', trappingId, cat);
   // Cotation PARTAGÉE avec le catalogue de l'écran (`ouvrageDArtisanat`).
   const sort = sortDeLOuvrage(c, cat);
   const spec = sort ?? groupeDeLOuvrage(c, cat);
-  const ouvrage = t && ouvrageDArtisanat(t, { atouts, defauts, sort }, h?.size, cat);
-  if (!st || !h || !metier || !id || !ouvrage) return;
+  const ouvrage = t && h && ouvrageDArtisanat(t, { atouts, defauts, sort, offerts: materiauxOfferts(get(), h, def) }, h.size, cat);
+  if (!st || !h || !lu || 'refus' in lu || !id || !ouvrage) return;
   const { tier, avail, materialsBrass: materials, dr, difficulty } = ouvrage;
-  const debits = soloPayer(heroId, fromBrass(garanti(materials, id, 'coût de l’ouvrage')));
+  const cout = garanti(materials, id, 'coût de l’ouvrage');
+  const debits = cout ? soloPayer(heroId, fromBrass(cout)) : {};
   payWithAllocation(get, set, { debits, motif: 'interlude' });
   // `payWithAllocation` remplace l'entrée `party` du héros débité (nouvelle référence) — re-résoudre
   // AVANT de muter `craft`, sinon la mutation porterait sur l'objet PÉRIMÉ (perdue au `set` suivant).
   const h2 = get().party.find((x) => x.id === heroId)!;
   h2.craft = { trappingId: id, ...(spec === undefined ? {} : { spec }), tier, avail, atouts, defauts, drDone: 0, drTarget: dr, difficulty };
   set({ party: [...get().party] });
-  for (const e of journaliserLOuvrage(get, h2, metier, debits, source)) get().ecrireAuJournal(e);
+  for (const e of journaliserLOuvrage(get, h2, lu.metier, debits, source)) get().ecrireAuJournal(e);
 }
 
 /** L'ouvrage d'Artisanat de `h` installé sous `source` : les matériaux débités `debits`, puis l'ouvrage, au Métier
  *  `metier`. LDB 23 l.76 */
-function journaliserLOuvrage(get: Get, h: Combatant, { id, spec }: SkillInstance, debits: Record<string, Money>, source: SourceDuFait): EntreeDuJournal[] {
+function journaliserLOuvrage(get: Get, h: Combatant, metier: RefDesignee, debits: Record<string, Money>, source: SourceDuFait): EntreeDuJournal[] {
   const { trappingId, drTarget } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
   return [
     ...faitsDuMouvement(get(), debits, -1, source),
-    entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id: trappingId }, etape: 'engage', valeur: 1, dr: drTarget, metier: spec === undefined ? { id } : { id, spec } }, source),
+    entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id: trappingId }, etape: 'engage', valeur: 1, dr: drTarget, metier }, source),
   ];
 }
 
@@ -901,7 +911,9 @@ function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityD
   const h2 = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
   h2.craft = { ...garanti(h2.craft, heroId, 'invention planifiée'), etape: undefined };
   set({ party: [...get().party] });
-  for (const e of journaliserLOuvrage(get, h2, garanti(metierOf(h2, def), heroId, 'Métier de l’artisan'), debits, source)) get().ecrireAuJournal(e);
+  const lu = metierDeLOuvrage(get(), h2, def);
+  if ('refus' in lu) throw new Error(`Construction de ${heroId} engagée sans Métier`);
+  for (const e of journaliserLOuvrage(get, h2, lu.metier, debits, source)) get().ecrireAuJournal(e);
 }
 
 /** Le héros `h` reçoit l'ouvrage `objet`, sous l'Activité `activite` ; rend la ligne qui le dit. */
@@ -946,8 +958,9 @@ function avancerLOuvrage(h: Combatant, drDone: number, echoue: boolean, cat: Cat
  *  et le Métier se jettent, chacun par qui le tient (`rolesDeLArtefact`), en une séquence. ADE II 04 l.94-98 */
 function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): void {
   const cat = get().catalogue;
-  const roles = rolesDeLArtefact(h, get().party.find((x) => x.id === c.associe), def, cat);
-  if ('refus' in roles) throw new Error(`Séance d’artefact de ${h.id} ouverte sans rôles`);
+  const roles = rolesDeLArtefact(get(), h, get().party.find((x) => x.id === c.associe), def);
+  const lu = 'refus' in roles ? roles : metierDeLOuvrage(get(), roles.artisan, def);
+  if ('refus' in roles || 'refus' in lu) throw new Error(`Séance d’artefact de ${h.id} ouverte sans rôles`);
   const { difficulty, trappingId } = garanti(h.craft, h.id, 'artefact en cours');
   const activiteDe = (x: Combatant) => (x.id === h.id ? def : activiteDeLAssocie(x, def, cat));
   const titre = (label: string) => stepDetail(dataLabel(label), dataLabel(trappingLabelOf(trappingId, cat)));
@@ -955,9 +968,10 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
     const actor = roles[role];
     const { id } = activiteDe(actor);
     const { dr } = periodeDuFlow(get(), actor.id, id);
+    const mod = modDeLAtelier(get(), actor.id, test);
     return monoStep({
       id: `seance-d-artefact-${h.id}-${role}`, kind: 'seanceDArtefact', label: titre(label), icon: def.icon, actor, difficulty: difficulte,
-      ligne: { test, surLaCible: modsDeLaPeriode(get(), actor.id, id) },
+      ligne: { test, surLaCible: [...modsDeLaPeriode(get(), actor.id, id), ...(mod ? [mod] : [])] },
       stake: combatStakeRef('seance-d-artefact', undefined, cat),
       meta: { source: { kind: 'activite', id }, ouvrageDe: h.id, ...(dr ? { modificateurDR: dr } : {}) },
     }, cat);
@@ -965,7 +979,7 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
   const enchanter = testDeRegle('creation-d-artefact', 'enchanter', cat);
   const steps = [
     etape('savant', enchanter.label, competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur')), enchanter.difficulty),
-    etape('artisan', def.label, competenceTenue(garanti(metierOf(roles.artisan, def), roles.artisan.id, 'Métier du créateur')), difficulty),
+    etape('artisan', def.label, { skill: lu.metier }, difficulty),
   ].flatMap((x) => (x ? [x] : []));
   for (const x of c.associe === undefined || c.associe === h.id ? [h] : [h, roles.savant.id === h.id ? roles.artisan : roles.savant]) depenserDesActivites(get, set, x.id, activiteDe(x));
   openSequence(get, set, { title: titre(def.label), icon: def.icon, purpose: INTERLUDE_PURPOSE, steps });
@@ -975,15 +989,15 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
 const TESTS_DU_PRODUIT_FINI = [['savant', 'achever-la-magie'], ['artisan', 'achever-l-ouvrage']] as const;
 
 /** Les deux Tests du produit fini d'un artefact, chacun par l'auteur de son rôle : `ouvrage` les lie au héros qui le reçoit,
- *  et à l'objet s'il l'a commandé. ADE II 04 l.102-104 */
-function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'objetCommande'>, icon: CascadeStep['icon'], auteur: (role: keyof RolesDArtefact, test: TestNomme) => { actor: Combatant; test: NonNullable<CascadeStep['teste']>; titre: PlayerText }, cat: Catalogue): BuiltCascadeStep[] {
+ *  et à l'objet s'il l'a commandé, sous le modificateur de son `atelier`. ADE II 04 l.102-104 ; ADE3 11 l.19 */
+function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'objetCommande'>, icon: CascadeStep['icon'], auteur: (role: keyof RolesDArtefact, test: TestNomme) => { actor: Combatant; test: NonNullable<CascadeStep['teste']>; titre: PlayerText; atelier?: ModLine }, cat: Catalogue): BuiltCascadeStep[] {
   const { produitFini } = creationDArtefact(cat);
   return TESTS_DU_PRODUIT_FINI.flatMap(([role, cle]) => {
     const regleDuTest = testDeRegle('creation-d-artefact', cle, cat);
-    const { actor, test, titre } = auteur(role, regleDuTest);
+    const { actor, test, titre, atelier } = auteur(role, regleDuTest);
     const etape = monoStep({
       id: `${cle}-${ouvrage.objetCommande ?? ouvrage.ouvrageDe}`, kind: 'produitFini', label: titre, icon, actor, difficulty: regleDuTest.difficulty,
-      ligne: { test }, stake: stakeRef('activite', produitFini.id, undefined, cat), meta: { source: { kind: 'activite', id: produitFini.id }, ...ouvrage },
+      ligne: { test, surLaCible: atelier ? [atelier] : [] }, stake: stakeRef('activite', produitFini.id, undefined, cat), meta: { source: { kind: 'activite', id: produitFini.id }, ...ouvrage },
     }, cat);
     return etape ? [etape] : [];
   });
@@ -1037,7 +1051,9 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   if (!done) return { applique };
   const insert = etapesDuProduitFini({ ouvrageDe: h.id }, step.icon, (role, { label }) => {
     const jete = garanti(paire[role === 'savant' ? 0 : 1], role, 'Test du créateur');
-    return { actor: garanti(get().party.find((x) => x.id === jete.actorId), role, 'créateur de l’artefact'), test: garanti(jete.teste, role, 'Test du créateur'), titre: dataLabel(label) };
+    const actor = garanti(get().party.find((x) => x.id === jete.actorId), role, 'créateur de l’artefact');
+    const test = garanti(jete.teste, role, 'Test du créateur');
+    return { actor, test, titre: dataLabel(label), atelier: modDeLAtelier(get(), actor.id, test) };
   }, cat);
   return { applique, insert };
 };
@@ -1877,8 +1893,9 @@ function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJ
 }
 
 /** Le Test de gain des devoirs du rang de `h` (`testDeGain`). CRB 048 l.19, l.143 */
-function etapeDesChargesDuPouvoir(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
-  const gain = testDeGain(h, cat);
+function etapeDesChargesDuPouvoir(s: Jeu & CatalogueDeLaPartie, h: Combatant): BuiltCascadeStep | undefined {
+  const cat = catalogueDu(s);
+  const gain = testDeGain(s, h);
   if (!gain) return undefined;
   return monoStep({
     id: `charges-du-pouvoir-${h.id}`, kind: 'chargesDuPouvoir', label: dataLabel(refLabel('regles', { id: 'charges-du-pouvoir' }, undefined, cat)),
@@ -1992,7 +2009,7 @@ function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDI
   }
   const etapes = suites.testsDeGain.flatMap((id) => {
     const h = membreParId(get(), id);
-    const etape = h && !h.dead ? etapeDesChargesDuPouvoir(h, get().catalogue) : undefined;
+    const etape = h && !h.dead ? etapeDesChargesDuPouvoir(get(), h) : undefined;
     return etape ? [etape] : [];
   });
   openSequence(get, set, { title: msg('if.chargesDuPouvoirTitre'), icon: 'caracteristique/soc', purpose: INTERLUDE_PURPOSE, steps: etapes });
@@ -2051,6 +2068,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const ouvrage = ouvrageACommander(def, c, cat);
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
+    const competence = finance?.atelier && competenceDeLaComposition(c);
     const developpe = etablissementADevelopper(get(), heroId, def);
     if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
     conclureLaPrise(get, set, {
@@ -2063,7 +2081,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(c.montant === undefined ? {} : { montant: c.montant }),
         ...benediction,
         ...(taille === undefined ? {} : { taille }),
-        ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
+        ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }), ...(competence ? { competence } : {}) } } : {}),
         ...(developpe ? { cible: developpe } : {}),
         ...(rejoint ? { rejoint } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
@@ -2135,6 +2153,7 @@ export function choixDInterlude(get: Get, set: Set) {
         composer(pid, { ...c, apports: { ...c.apports, [c.associe ?? pid]: apport } });
       },
       creancier: poser('creancier'),
+      competence: poser('competence'),
       source: (source, pid) => {
         const c = composee(pid);
         const { sourceId: _, ...cibles } = c.cibles;

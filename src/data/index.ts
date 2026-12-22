@@ -90,7 +90,6 @@ import {
   sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
-  libelleDeSource,
   libelleDeSpecSource,
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
@@ -1522,7 +1521,7 @@ export const SPEC_SOURCES = tableTotale(
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
       pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
-      label: libelleDeSource(decl, entree),
+      label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()),
       entree,
       admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
     };

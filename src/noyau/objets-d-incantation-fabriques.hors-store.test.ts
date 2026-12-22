@@ -13,7 +13,7 @@ import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [PARCHEMIN, BAGUETTE, BATON] = ['parchemin-de-test', 'baguette-de-test', 'baton-de-test'];
@@ -37,7 +37,8 @@ const CAT = catalogueAvec({
 const ARTISANAT = 'craft';
 
 function createur(id: string, { savant = true, artisan = true } = {}): Combatant {
-  const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 741 }), { gold: 50, silver: 0, brass: 0 }, idsDeTest);
+  const nu = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 741 }), { gold: 50, silver: 0, brass: 0 }, idsDeTest);
+  const h = artisan ? outiller(nu) : nu;
   const avances = (char: 'intelligence' | 'dexterite') => 129 - h.characteristics[char];
   return {
     ...h, id, activeEffects: [], spells: savant ? [CONNU, RITUEL] : [],

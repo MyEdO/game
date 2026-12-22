@@ -161,7 +161,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
   });
 
   it('la `spec` d’une dotation s’AFFICHE — sur la donnée réelle, jamais une réf forgée', () => {
-    const site = dotations().find(({ ref }) => 'spec' in ref && ref.id === 'outils-professionnels' && ref.spec === 'Maréchal-ferrant');
+    const site = dotations().find(({ ref }) => 'spec' in ref && ref.id === 'outils-professionnels' && ref.spec === 'marechal-ferrant');
     expect(site, 'aucune dotation `outils-professionnels (Maréchal-ferrant)` en donnée — le témoin a disparu').toBeTruthy();
     expect(trappingRefLabel(site!.ref)).toBe('Outils professionnels (Maréchal-ferrant)');
     const choix = dotations().find(({ ref }) => 'pick' in ref && ref.of.some((b) => 'spec' in b && b.id === 'atelier' && b.spec != null));
