@@ -19483,6 +19483,11 @@
                     "text": "Quelqu’un d’autre possède le double du miroir d’omnivision."
                   }
                 ]
+              },
+              {
+                "min": 71,
+                "max": 100,
+                "ops": []
               }
             ]
           }

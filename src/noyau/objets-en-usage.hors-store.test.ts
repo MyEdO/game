@@ -177,19 +177,20 @@ describe('le document présenté à l’interlocuteur, qui en fait le Test (ADE 
       scene: { ...emptyScene('poste-de-garde'), entities: [{ id: 'garde', kind: 'personnage', creature: { id: 'humain' }, label: 'Garde', pos: { x: 3, y: 0 } }] },
       dialogue: { nodeId: 'n1', session: 1, speakerId: 'garde', dialogue: { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Vos papiers ?', choices: [{
         id: 'presenter', label: 'Présenter la licence',
-        flow: { kind: 'test', test: { skill: { id: 'perception' }, difficulty: 'intermediaire', interlocuteur: true, contexte: 'document' }, reussite: drapeau('demasque'), echec: drapeau('passe') },
+        flow: { kind: 'test', test: { skill: { id: 'perception' }, difficulty: 'accessible', interlocuteur: true, contexte: 'document' }, reussite: drapeau('demasque'), echec: drapeau('passe') },
       }] }] } },
     });
     imposerLesD100(de);
     banc.getState().fenetreChoisir('dialogue', 'reponse', 'presenter');
-    return Object.keys(banc.getState().flags);
+    const { flags, journal } = banc.getState();
+    return { drapeaux: Object.keys(flags), jets: journal.flatMap((entree) => (entree.sorte === 'jet' ? [[entree.camp.nom, entree.camp.cible]] : [])) };
   };
   const perception = 30;
   it.each([
-    ['un document quelconque : le garde le perce à sa Perception', [], perception, 'demasque'],
-    ['le faux, porté par le second du groupe : 30 de moins', ['faux'], perception, 'passe'],
-  ])('%s', (_, objets, de, drapeau) => {
-    expect(presenter(objets, de)).toEqual([drapeau]);
+    ['un document quelconque : le garde le perce à sa Perception', [], perception, 'demasque', 20],
+    ['le faux, porté par le second du groupe : 30 de moins', ['faux'], perception, 'passe', -10],
+  ])('%s, et son jet va au journal', (_, objets, de, drapeau, mod) => {
+    expect(presenter(objets, de)).toEqual({ drapeaux: [drapeau], jets: [['Garde', perception + mod]] });
   });
 });
 
