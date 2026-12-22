@@ -581,15 +581,15 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Catalogu
   ];
 }
 
-/** Le héros que le brouillon `d` crée, à l'id de son aperçu (`ID_D_APERCU`, que `combattantDeLEcran` résout), ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ses PX
+/** Le héros que le brouillon `d` crée, à l'id de son aperçu (`ID_D_APERCU`, que `combattantDeLEcran` résout), ouvert à la page `page` : son nom (`sansNom` tant qu'il n'en a pas), ses PX
  *  de création (`px`, `etatCivilDuBrouillon`), aucuns pour un PNJ, ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
  *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
  *  carrière et sa classe, son signe, son Statut et sa bourse une fois sa carrière choisie, son physique ; son profil
  *  (`profilDuHeros`). */
-function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Catalogue): Entite {
+function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, sansNom: string, cat: Catalogue): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
-  return entite(ID_D_APERCU, d.label || t('ecran.creation.creer'), [
+  return entite(ID_D_APERCU, d.label || sansNom, [
     ...(civil.px === null ? [] : [puce('px', t('crea.vue.px'), String(civil.px))]),
     ...acquisDuBrouillon(d, page, cat).map((a) => entite(`acquis/${a.page}`, t(`crea.page.${a.page}`), [
       ...(a.retenu ? [puce('valeur', retenuEnMots(a.retenu), null)] : []),
@@ -649,7 +649,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
  */
 export interface ZonesDeLaCreation {
   /**
-   * « Nouveau héros », qui ouvre la création, ou reprend celle que le siège a en cours, refusé quand une autre est en
+   * « Nouveau héros », « Nouveau PNJ » quand le brouillon en cours en crée un, qui ouvre la création, ou reprend celle que le siège a en cours, refusé quand une autre est en
    * cours ou que le groupe n'accueille aucun héros nouveau (`refusDOuvrirLaCreation`), pressé quand elle est montrée,
    * qu'il abandonne.
    */
@@ -664,7 +664,7 @@ export interface ZonesDeLaCreation {
   'creation.corps': Element[];
   /**
    * la page précédente, puis la suivante, refusée avec la raison de la page et en focus quand elle se joue, ou à la
-   * dernière page l'engagement, refusé avec la raison de l'engagement.
+   * dernière page l'engagement, « Garder » hors du groupe, refusé avec la raison de l'engagement.
    */
   'creation.gestes': Bouton[];
 }
@@ -680,7 +680,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const enCours = creationDuSiege(etat);
   const montree = enCours && c;
   const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
-  const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDit(refusDOuvrir, catalogueDu(etat)), !!montree);
+  const creer = bouton('creation', t(enCours?.brouillon.pnj ? 'ecran.creation.creerPnj' : 'ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDit(refusDOuvrir, catalogueDu(etat)), !!montree);
   if (!montree) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
   const cat = catalogueDu(etat);
   const { brouillon, entree } = enCours;
@@ -696,14 +696,14 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const faits = () => (profil ??= pucesDuProfil(faitsDuProfil(brouillon, cat), cat));
   const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, refusDit(atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), cat), p === page));
   return {
-    'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, cat) }],
+    'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, creer.libelle, cat) }],
     'creation.titre': [{ ...ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length })), etapes }],
     'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map((r) => element(r, faits, cat)),
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante
         ? bouton('suivante', t('ecran.creation.suivant'), { geste: 'page', args: [suivante] }, refusDit(refus, cat), false, refus === null)
-        : bouton('engager', t('ecran.creation.engager'), { geste: 'engager', args: [] }, refusDit(refus, cat), false, refus === null),
+        : bouton('engager', t('horsGroupe' in entree ? 'ecran.creation.garder' : 'ecran.creation.engager'), { geste: 'engager', args: [] }, refusDit(refus, cat), false, refus === null),
     ],
   };
 }

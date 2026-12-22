@@ -28,6 +28,7 @@ import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } 
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 import type { Stockage } from '../lib/stockage';
+import { t } from '../i18n';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
@@ -143,6 +144,25 @@ describe('ré-importer un export (#2907)', () => {
       ajouterAuRoster(r(s), CAT, lu.entry!);
     }
     expect(chargerLeRoster(r(s), CAT).map((e) => `${e.hero.id}:${e.hero.label}`)).toEqual(['h1:Après', 'h2:Neuf']);
+  });
+});
+
+describe('importer un fichier malformé (#7426)', () => {
+  const fichier = (champs: object) => JSON.stringify({ ...JSON.parse(rosterExport(entry('h1'))), ...champs });
+  it.each<[string, object]>([
+    ['un brouillon sans ses champs', { draft: { procedure: '4e' } }],
+    ['un brouillon en tableau', { draft: [] }],
+    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }],
+  ])('%s : un refus, sans lever ni rien écrire', (_, champs) => {
+    const s = stockageEnMemoire();
+    expect(importerAuRoster(r(s), CAT, fichier(champs))).toEqual({ refus: expect.any(String) });
+    expect(chargerLeRoster(r(s), CAT)).toEqual([]);
+  });
+
+  it('d’un autre format, son brouillon malformé ne masque pas la raison ; bien formé, il entre', () => {
+    const s = stockageEnMemoire();
+    expect(importerAuRoster(r(s), CAT, fichier({ version: 'ancien', draft: {} }))).toEqual({ refus: t('picker.import.error.autreFormat') });
+    expect([importerAuRoster(r(s), CAT, fichier({})), chargerLeRoster(r(s), CAT).map((e) => e.hero.id)]).toEqual([{ avis: null }, ['h1']]);
   });
 });
 

@@ -341,13 +341,14 @@ export function placesOffertes(s: EtatDesOffres): CandidatOffert[] {
 }
 
 /** Ce qu'une entrée de l'engagement (`EntreeDeLEngagement`) dit de son refus : le héros qu'elle édite, ou la compagnie
- *  qui lève le brouillon ; sans l'un ni l'autre, un héros nouveau au groupe. */
-export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie };
+ *  qui lève le brouillon ; hors du groupe, rien ; sans aucun, un héros nouveau au groupe. */
+export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie } | { horsGroupe: true };
 
 /** Le refus de l'entrée `entree` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`) ; sinon le refus de l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du
- *  groupe par défaut (`refusDEntree`). `null` s'il entre. */
+ *  groupe par défaut (`refusDEntree`). `null` s'il entre, ou s'il se crée hors du groupe. */
 export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJuger): RaisonDuRefus | null {
+  if ('horsGroupe' in entree) return null;
   if ('compagnie' in entree) return refusDEntree(s, undefined, entree.compagnie);
   return entree.heroId ? refusDeComposerLeHeros(s, entree.heroId, decidingSeat(s)) : refusDEntree(s, undefined);
 }
@@ -371,15 +372,17 @@ export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId
 export type IntentionDEngagement = Extract<Intention, { type: 'recruterLeHeros' | 'remplacerLeHeros' }>;
 
 /** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId` ;
- *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options`. */
+ *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options` ; ou nulle part, hors du groupe
+ *  (`horsGroupe`) : l'hôte garde le brouillon. */
 export type EntreeDeLEngagement =
   | { idDeLEntree: HorsDesignation<IdDeHerosDuRoster>; heroId?: IdDeHeros }
-  | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement };
+  | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement }
+  | { horsGroupe: true };
 
 /** L'intention qui fait entrer le brouillon `d` par `entree` : levé dans sa compagnie sous un id neuf, ou ajouté au groupe
  *  sous l'id de son entrée de roster (`recruterLeHeros`), ou, en édition, en place du héros `heroId`, qui garde son id et
  *  désigne son entrée par `idDeRoster` quand elle porte un autre id (`remplacerLeHeros`). */
-export function intentionDEngagement(d: CreatorDraft, entree: EntreeDeLEngagement): IntentionDEngagement {
+export function intentionDEngagement(d: CreatorDraft, entree: Exclude<EntreeDeLEngagement, { horsGroupe: true }>): IntentionDEngagement {
   if ('compagnie' in entree) return { type: 'recruterLeHeros', args: [{ brouillon: d }, entree.compagnie, entree.options] };
   const { idDeLEntree, heroId } = entree;
   if (!heroId) return { type: 'recruterLeHeros', args: [{ brouillon: d, id: idDeLEntree }] };

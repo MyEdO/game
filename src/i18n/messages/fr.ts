@@ -910,10 +910,12 @@ export const fr = {
   'ecran.objet.detecter': 'Détecter',
   // La création d'un héros (`src/hote/creation.ts`) : son bouton, la page ouverte et ses gestes.
   'ecran.creation.creer': 'Nouveau héros',
+  'ecran.creation.creerPnj': 'Nouveau PNJ',
   'ecran.creation.page': '{page} · {rang}/{total}',
   'ecran.creation.precedent': 'Précédent',
   'ecran.creation.suivant': 'Suivant',
   'ecran.creation.engager': 'Engager',
+  'ecran.creation.garder': 'Garder',
   // L'éditeur de carte (`src/hote/editeur.ts`, #3508) : ses outils, leurs options, les couches, l'historique,
   // l'enregistrement, l'état.
   'ecran.editeur.outils': 'Outil',
