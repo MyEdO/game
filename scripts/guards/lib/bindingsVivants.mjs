@@ -13,7 +13,7 @@ import { analyserCorpus, ast } from './dialecte.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, posix } from 'node:path';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { estModule } from './importGraph.mjs';
 import { listerArbre } from './lister.mjs';
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs';

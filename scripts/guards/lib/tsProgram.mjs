@@ -64,7 +64,7 @@ const INTERFACES_AUGMENTANTES = ['Object', 'Function', 'CallableFunction', 'Newa
  *  (`getPropertyOfTypeEx`, typescript-go `internal/checker/checker.go`). Une union, une intersection, un type
  *  instanciable, un espace de noms de module ou un nom en `__` (échappé par le vérificateur) vont à la question native. */
 function proprietesParTable(natif, memoisees) {
-  const { SymbolFlags, TypeFlags } = require('typescript/unstable/sync');
+  const { SymbolFlags, TypeFlags } = require('typescript/sync');
   const tables = new Map();
   let augmentes;
   const membresAugmentants = () => augmentes ??= new Set(INTERFACES_AUGMENTANTES.flatMap((nom) => {
@@ -99,16 +99,16 @@ export const membresDe = (type) => membres.get(type) ?? membres.set(type, type.g
 const COMPILATEURS_OUVERTS = new Set();
 process.prependListener('exit', () => { for (const enfant of COMPILATEURS_OUVERTS) enfant.kill('SIGKILL'); });
 
-/** Le `tsc --api` d'une `API` : l'interne `api.client.channel.child` de `typescript/unstable/sync`, épinglé (#2753). */
+/** Le `tsc --api` d'une `API` : l'interne `api.client.channel.child` de `typescript/sync`, épinglé (#2753). */
 function compilateurDe(api) {
   const enfant = api?.client?.channel?.child;
-  if (!(enfant instanceof ChildProcess)) throw new Error('typescript/unstable/sync : api.client.channel.child n’est plus le ChildProcess de tsc --api, arrêt par SIGKILL à réépingler (#2753)');
+  if (!(enfant instanceof ChildProcess)) throw new Error('typescript/sync : api.client.channel.child n’est plus le ChildProcess de tsc --api, arrêt par SIGKILL à réépingler (#2753)');
   return enfant;
 }
 
-function ouvrir(root, fs, configurer, choisirProjet = (snapshot, plan) => snapshot.getProject(plan.openProjects[0])) {
-  const { API } = require('typescript/unstable/sync');
-  let api = new API({ cwd: root, fs });
+function ouvrir(root, configurer, choisirProjet = (snapshot, plan) => snapshot.getConfiguredProject(plan.openProjects[0])) {
+  const { API } = require('typescript/sync');
+  let api = new API({ cwd: root });
   let enfant;
   let snapshot;
   let memo;
@@ -133,7 +133,7 @@ function ouvrir(root, fs, configurer, choisirProjet = (snapshot, plan) => snapsh
     enfant = compilateurDe(api);
     COMPILATEURS_OUVERTS.add(enfant);
     const plan = configurer(api);
-    snapshot = api.updateSnapshot(plan);
+    snapshot = api.createSnapshot(plan);
     const projet = choisirProjet(snapshot, plan);
     if (!projet) throw new Error(`Programme TypeScript introuvable : ${(plan.openProjects ?? plan.openFiles).join(', ')}`);
     memo = checkerMemoise(projet.checker);
@@ -148,21 +148,18 @@ export function repoProgram(root, choisirRootNames, recouvrement = {}, compilerO
   const key = norm(path.resolve(root));
   const config = `${key}/tsconfig.json`;
   const temporaire = `${key}/tsconfig.analyse-virtuelle.json`;
-  const files = new Map(Object.entries(recouvrement).map(([rel, text]) => [norm(path.resolve(key, rel)), text]));
-  const fs = {
-    readFile: name => files.get(norm(name)),
-    fileExists: name => files.has(norm(name)) ? true : undefined,
-  };
-  const session = ouvrir(key, fs, api => {
+  const fichiers = Object.entries(recouvrement).map(([rel, text]) => [norm(path.resolve(key, rel)), text]);
+  const session = ouvrir(key, api => {
+    const { createFileSystemLayer } = require('typescript/fs');
     const parsed = api.parseConfigFile(config);
-    files.set(temporaire, JSON.stringify({
+    fichiers.push([temporaire, JSON.stringify({
       extends: './tsconfig.json',
       compilerOptions: { ...compilerOptions, noEmit: true },
       files: choisirRootNames(parsed.fileNames, key),
       include: [],
       references: [],
-    }));
-    return { openProjects: [temporaire] };
+    })]);
+    return { fileSystem: createFileSystemLayer(fichiers), openProjects: [temporaire] };
   });
   // Les racines sont des modules du programme : un seul relevé refuse l'une comme l'autre.
   try {
@@ -178,24 +175,11 @@ export function virtualProgram(files, options = {}) {
   if (Object.hasOwn(sources, config)) throw new Error(`Fichier réservé à la configuration native : ${config}`);
   const compilerOptions = { ...OPTIONS_VIRTUELLES, ...options };
   sources[config] = JSON.stringify({ compilerOptions, files: Object.keys(sources) });
-  const nativePackage = require.resolve(`@typescript/typescript-${process.platform}-${process.arch}/package.json`);
-  const libDir = `${norm(path.join(path.dirname(nativePackage), 'lib'))}/`;
-  const dansLesLibs = name => !compilerOptions.noLib && (norm(name) === libDir.slice(0, -1) || norm(name).startsWith(libDir));
-  return ouvrir(root, fichiersVirtuels(sources, dansLesLibs), () => ({ openProjects: [config] }));
-}
-
-function fichiersVirtuels(sources, dansLesLibs = () => false) {
-  const { createVirtualFileSystem } = require('typescript/unstable/fs');
-  const fs = createVirtualFileSystem(sources);
-  const read = fs.readFile;
-  const existe = fs.fileExists;
-  const dossier = fs.directoryExists;
-  const entrees = fs.getAccessibleEntries;
-  fs.readFile = name => read(name) ?? (dansLesLibs(name) && name.endsWith('.d.ts') ? undefined : null);
-  fs.fileExists = name => existe(name) || (dansLesLibs(name) && name.endsWith('.d.ts') ? undefined : false);
-  fs.directoryExists = name => dossier(name) || (dansLesLibs(name) ? undefined : false);
-  fs.getAccessibleEntries = name => entrees(name) ?? (dansLesLibs(name) ? undefined : { files: [], directories: [] });
-  return fs;
+  return ouvrir(root, () => {
+    const { createFileSystem, createFileSystemWithLib } = require('typescript/fs');
+    const fileSystem = (compilerOptions.noLib ? createFileSystem : createFileSystemWithLib)(Object.entries(sources));
+    return { fileSystem, openProjects: [config] };
+  });
 }
 
 export function syntaxProgram(files) {
@@ -220,8 +204,8 @@ export function syntaxProgram(files) {
     compilerOptions: { ...OPTIONS_VIRTUELLES, noLib: true, noResolve: true, moduleDetection: 'force', allowJs: true, resolveJsonModule: true, jsx: 'preserve' },
     files: Object.keys(sources),
   });
-  return ouvrir(root, fichiersVirtuels(sources), () => ({ openProjects: [config], openFiles: [entree] }), (snapshot) => {
-    const configure = snapshot.getProject(config);
+  return ouvrir(root, () => ({ fileSystem: require('typescript/fs').createFileSystem(Object.entries(sources)), openProjects: [config], openFiles: [entree] }), (snapshot) => {
+    const configure = snapshot.getConfiguredProject(config);
     const tenus = new Set(configure?.program.getSourceFileNames());
     const hors = corpus.filter(nom => !tenus.has(nom));
     if (hors.length) throw new Error(`Corpus hors de la configuration d’analyse syntaxique : ${hors.join(', ')}`);

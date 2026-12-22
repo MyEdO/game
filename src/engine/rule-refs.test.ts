@@ -22,7 +22,7 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
  * Aucune exemption par fichier : la discrimination porte sur la FORME, à tous les sites.
  */
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
 /** Les clés de `LigneDeModificateur` (`engine/types.ts`) — un littéral qui en porte une autre est d'une autre

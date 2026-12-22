@@ -1,4 +1,4 @@
-import type { SourceFile } from 'typescript/unstable/ast';
+import type { SourceFile } from 'typescript/ast';
 export const ENGINE_ROOT: string;
 
 export function fichiersMoteur(root?: string): string[];

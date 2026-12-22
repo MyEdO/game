@@ -1,4 +1,4 @@
-/** Charge par `kind` de `oups.json` (#1467 L1b V-UNION). LDB 14 l.21-34. */
+/** Charge par `kind` de `oups.json` (#1467 L1b V-UNION). LDB 14 l.21-34 */
 import { describe, expect, it } from 'vitest';
 import { schema } from './oups';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
@@ -11,7 +11,7 @@ const catalogue = catalogueDeTest({
 const BANDE = { id: 'bande', min: 1, max: 20, kind: 'selfWound', label: 'Bande de blessure de test', source: SOURCE } as const;
 const MISFIRE = { id: 'misfire', kind: 'misfire', label: 'Incident de tir de test', source: SOURCE } as const;
 /** Le document mono-table qui porte `lignes`. */
-const table = (...lignes: object[]) => ({ id: 'tableau-des-oups-de-test', type: 'oups', label: 'Tableau des Oups de test', die: { n: 1, sides: 100 }, source: SOURCE, entries: lignes });
+const table = (...lignes: object[]) => ({ id: 'tableau-des-oups-de-test', type: 'oups', label: 'Tableau des Oups de test', die: { n: 1, sides: 100 }, source: SOURCE, incidentDeTir: { jets: 'pairs' }, entries: lignes });
 
 const sans = <T extends object, K extends keyof T>(o: T, k: K): Omit<T, K> => {
   const { [k]: _, ...reste } = o;

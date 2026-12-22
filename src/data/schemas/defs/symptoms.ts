@@ -1,4 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
+import { ref } from '../grammaire/ref';
 /**
  * Schéma de `symptoms.json` et type des capacités de symptôme.
  */
@@ -6,6 +7,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe, flowSchema, noeudTestFixe, passifDuSymptome, perteLocaliseeSchema, triggeredEffectSchema } from '../grammaire/mecanique';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
+import { incisionSchema } from '../grammaire/maladie';
 import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../grammaire/valeurs';
 
 export const file = 'symptoms.json';
@@ -102,6 +104,10 @@ const doc = document(
     /** LDB 20 l.163 ; CRB 039 l.197 */
     aLaFin: noeudTestFixe(flowSchema, { echecSeulServi: 'conditionnel' }).optional(),
     perteLocalisee: perteLocaliseeSchema.optional(),
+    /** CRB 039 l.211-215 ; CRB 097 l.15-17 */
+    groupeDeRemede: ref('groupeDeRemedes').optional(),
+    /** CRB 039 l.153 */
+    incision: incisionSchema.optional(),
   },
   {
     passive: { label: 'Effets passifs' },
@@ -118,13 +124,16 @@ const doc = document(
     visibleLocations: { label: 'Localisations visibles' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué à l’entretien qui suit la guérison de la maladie qui le porte, ou le retrait de l’effet qui l’octroie ; la branche d’échec reçoit la Localisation des dés inversés' },
+    groupeDeRemede: { label: 'Groupe de remèdes', hint: 'Le groupe de symptômes de la règle des remèdes du commerce (`remedes-du-commerce`) qui fixe le prix et la Difficulté de son remède' },
     perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },
+    incision: { label: 'Incision', hint: 'Un soigneur au Talent Chirurgie incise le symptôme par un Test de Guérison : réussi, le symptôme cesse' },
   },
   {
     codex: { keys: ['symptoms'] },
     edit: { dataset: 'symptoms' },
   },
-  { exiges: ['desc'], variantes: 'completes' },
+  // `groupeDeRemede` : univers de la source `remedes` (`grammaire/sourcesDeSpecs.ts`).
+  { exiges: ['desc'], variantes: 'completes', espace: { marqueurs: ['groupeDeRemede'] } },
 );
 
 export const schema = doc.schema;

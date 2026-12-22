@@ -1,4 +1,4 @@
-import type { Declaration, Node } from 'typescript/unstable/ast';
+import type { Declaration, Node } from 'typescript/ast';
 import type { SessionProgramme } from './tsProgram.mjs';
 
 /** Une racine auditée : le schéma d'où part la marche d'identité, le type d'où part le périmètre. */

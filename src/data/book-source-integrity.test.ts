@@ -250,3 +250,21 @@ describe('preuve de folio d’une prose à cheval sur deux folios', () => {
     expect(r.verdict).toBe('folio-ok');
   });
 });
+
+/**
+ * TITRE ATX que l'adresse rend en gras : la marque `#` du Source n'est pas du texte, la desc qui porte le
+ * titre se localise. Fixture FORGÉE.
+ */
+const TITRE_FORGE = '**UN TITRE DE TABLE FORGÉ**';
+const PROSE_SOUS_LE_TITRE = 'Une prose forgée sous le titre, assez longue pour que la voie desc la juge au folio.';
+const LIVRE_A_TITRE = livreForge('zoo-imperial', {
+  '13 - Titres.md': `# Titres\n\n<span id="page-50-0" data-folio="51"></span>\n\n# ${TITRE_FORGE}\n\n${PROSE_SOUS_LE_TITRE}\n\n<span id="page-51-0" data-folio="52"></span>\n\nLa page 52.\n`,
+});
+
+describe('preuve de folio d’une desc qui porte un titre ATX', () => {
+  it('la desc qui rend un titre `#` en gras se localise à son folio', () => {
+    const r = auditFolio({ book: 'zoo-imperial', page: 51, desc: `${TITRE_FORGE}\n\n${PROSE_SOUS_LE_TITRE}` }, LIVRE_A_TITRE);
+    expect(r.ranges).toEqual([{ lo: 51, hi: 51, file: '13 - Titres.md' }]);
+    expect(r.verdict).toBe('folio-ok');
+  });
+});
