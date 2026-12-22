@@ -1,4 +1,4 @@
-import type { SourceFile } from 'typescript/unstable/ast';
+import type { SourceFile } from 'typescript/ast';
 
 export type RegistryIdBranchRule = 'id-equality' | 'id-switch' | 'id-membership' | 'id-record';
 

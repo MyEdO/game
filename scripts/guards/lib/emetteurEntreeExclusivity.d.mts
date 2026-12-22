@@ -1,4 +1,4 @@
-import type { SourceFile } from 'typescript/unstable/ast';
+import type { SourceFile } from 'typescript/ast';
 export const EMETTEUR_BRUT: string;
 export const EMETTEUR_BRUT_RX: RegExp;
 export const SCAN_DIRS: string[];

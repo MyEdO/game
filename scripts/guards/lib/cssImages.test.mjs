@@ -1,7 +1,7 @@
 // La LECTURE des images CSS (`cssImages.mjs`, #1806) : le côté d'un arbre se résout contre les SEULS
 // fichiers de cet arbre. Source en mémoire, racine = ce dépôt, dont le disque porte le composant cité.
 import { test, mock } from 'node:test'
-import { API } from 'typescript/unstable/sync'
+import { API } from 'typescript/sync'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -12,6 +12,7 @@ import { DOSSIER_DES_MEMOS, memosDAnalyse, versionDesMemos } from './memosDAnaly
 import { instanceDeDepot } from './depotGabarit.mjs'
 import { depotDe } from './gitPorte.mjs'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
+import { espionner } from './apiTypeScript.testkit.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 const COMPOSANT = 'src/lib/normalize.ts'
@@ -37,8 +38,7 @@ const importeursDe = (...textes) => tableTotale(IMPORTEURS, (_f, i) => textes[i]
 const reutilises = (source) => [...coteCss(source, { racine: RACINE }).reutilises]
 
 test('importsDansLArbre : un batch conserve ordre, doublons, chemins absents et non-modules', () => {
-  const close = API.prototype.close
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this) })
+  const spy = espionner(API.prototype, 'close')
   try {
     const source = sourceDe({
       ...importeursDe("import { norm } from './normalize'\n", "import './normalize'\n"),
@@ -110,8 +110,7 @@ const IMPORTE = importeursDe("import { norm } from './normalize'\n", "import './
 
 /** Le côté `coteCss` de `source` sous `memos`, et le nombre d'analyses (`API.close`) qu'il a coûtées. */
 function coteMesure(source, memos) {
-  const close = API.prototype.close
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this) })
+  const spy = espionner(API.prototype, 'close')
   try {
     const reutilisesVus = [...coteCss(source, { racine: RACINE, specificateurs: memos.specificateurs }).reutilises]
     memos.sauver()

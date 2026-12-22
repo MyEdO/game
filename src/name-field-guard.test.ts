@@ -1,6 +1,6 @@
 import { ast, analyserCorpus, declarationQuiPorte } from '../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
 // GARDE — aucune NOUVELLE déclaration de champ `name` dans src/** (doctrine utilisateur 2026-07-19,

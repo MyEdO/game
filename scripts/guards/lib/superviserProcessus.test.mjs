@@ -493,7 +493,7 @@ test('confinement : stdin fermé vide, stdout stderr simultanés de plus de 2MiB
 
 test('confinement : argv exact, environnement cible et absence exécutable', { timeout: 30000 }, async (t) => {
   const b = bancSupervision(t)
-  const args = ['', 'deux mots', 'un"guillemet', 'final\\', '\\\"']
+  const args = ['', 'deux mots', 'un"guillemet', 'final\\', '\\"']
   const cible = b.script('argv', "process.stdout.write(JSON.stringify({args:process.argv.slice(2),path:process.env.PATH,secret:process.env.SECRET_2626}));process.exitCode=42")
   for (const chemin of ['', b.dossier]) {
     const vu = await superviserProcessus({ commande: process.execPath, args: [cible, ...args], env: { PATH: chemin, SECRET_2626: 'secret sans argv' } })
