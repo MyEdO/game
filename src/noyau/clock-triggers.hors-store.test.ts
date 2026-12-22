@@ -3,18 +3,17 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runDailyUpkeep } from './upkeep';
-import { fireClockTriggers } from './clockHooks';
 import { sleepParty } from './restFlow';
 import { spellEffectOps, flowHasTest } from '../engine/flowCore';
 import { createHero } from '../engine/character';
 import { attachMutation } from '../engine/corruption';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { findMutationById, findTraitById, findSpellById } from '../data';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
-import { desDuTest } from '../engine/dice.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opPoseeDe } from '../engine/journal.testkit';
@@ -24,10 +23,10 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * HORLOGE de campagne comme cycle d'effets DÉCLENCHÉS (`onDayStart`/`onWake`) — le jumeau hors-combat
+ * HORLOGE de campagne comme cycle d'effets DÉCLENCHÉS (`onHorloge`/`onWake`) — le jumeau hors-combat
  * du cycle de Round. Contrats vérifiés ici :
- *  - le RATTRAPAGE : `runDailyUpkeep` traite chaque jour franchi, donc trois jours sautés doivent trois
- *    émissions `onDayStart` ;
+ *  - le RATTRAPAGE : l'avance de l'horloge joue chaque échéance franchie, donc trois jours sautés doivent
+ *    trois émissions d'un effet quotidien ;
  *  - le RÉVEIL n'est pas le jour : `onWake` n'est émis que le jour d'une nuit JOUÉE (`lastNightDay`) ;
  *  - le RE-CIBLAGE ne s'empile pas : `[removeTrait, grantTrait]` laisse UNE seule instance du Trait,
  *    et ne touche QUE ce que la mutation elle-même a accordé (registre d'instance `TraitInstance.src`) ;
@@ -35,8 +34,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *    l'horloge — le Désespoir ne tire pas au-delà de sa semaine (VDM 09 l.280) ;
  *  - n nuits DORMIES sont n réveils (`sleepParty`), jamais une seule aube ;
  *  - les effets d'une mutation sont lus AU REGISTRE (`mutations.json`), jamais sur l'instance portée ;
- *  - aucun nœud `test` n'est authoré sous un déclencheur d'horloge tant que la cadence n'ouvre pas de
- *    canal de jet DIFFÉRÉ (`onDeferTest`).
+ *  - aucun nœud `test` n'est authoré sous `onWake`, qui n'ouvre pas de canal de jet DIFFÉRÉ (`onDeferTest`).
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -62,6 +60,13 @@ const atDays = (party: Combatant[], from: number, to: number, nightDay = -1): vo
   set({ party, lastUpkeepDay: from, lastNightDay: nightDay, gameTime: to * 24 * 60 + 8 * 60, battle: null, pendingCascade: null });
 };
 
+/** Fait passer l'horloge du jour `from` au jour `to`, 8 h du matin, puis rend le bilan du jour. */
+const passerLesJours = (party: Combatant[], from: number, to: number) => {
+  atDays(party, from, from);
+  get().avancerLHorloge((to - from) * MINUTES_PER_DAY);
+  return runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+};
+
 const haineTraits = (c: Combatant): { id: string; arg?: string }[] => (c.traits ?? []).filter((t) => t.id === 'haine');
 
 /** Porteur du Trait Désespoir posé À LA MAIN (sans borne) — la borne d'horloge est mesurée à part,
@@ -77,13 +82,11 @@ const extenue = (c: Combatant): number => (c.conditions ?? []).find((x) => x.id 
 // seul l'ÉCART entre le désespéré et le témoin mesure l'émission `onWake`.
 const ecart = (): number => extenue(get().party[0]) - extenue(get().party[1]);
 
-describe('onDayStart — une émission PAR JOUR franchi (rattrapage compris)', () => {
+describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (rattrapage compris)', () => {
   it('trois jours sautés = trois re-ciblages de Haine sporadique (EDOC 12 l.217)', () => {
     const h = hero('Rattrapage');
     attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7));
-    atDays([h], 0, 3);
-
-    const lines = runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    const lines = passerLesJours([h], 0, 3);
 
     const gains = lines.filter(({ entree }) => opPoseeDe(entree)?.op === 'grantTrait');
     expect(gains).toHaveLength(3); // un par jour franchi — jamais « un seul pour tout le saut »
@@ -93,8 +96,10 @@ describe('onDayStart — une émission PAR JOUR franchi (rattrapage compris)', (
     const h = hero('MemeJour');
     attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7));
     atDays([h], 3, 3);
+    get().avancerLHorloge(60);
 
     expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} })).toEqual([]);
+    expect(get().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(false);
   });
 });
 
@@ -103,9 +108,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
     const h = hero('Sporadique');
     attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(11));
     expect(haineTraits(h)).toHaveLength(1); // attache : la mutation confère le Trait immédiatement
-    atDays([h], 0, 3);
-
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    passerLesJours([h], 0, 3);
 
     const porte = get().party[0];
     expect(haineTraits(porte)).toHaveLength(1);
@@ -116,9 +119,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
   it('la Cible est RE-TIRÉE : le Trait porté après l’entretien porte un `arg` (Tableau des Obsessions)', () => {
     const h = hero('Cible');
     attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(3));
-    atDays([h], 0, 1);
-
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    passerLesJours([h], 0, 1);
 
     expect(haineTraits(get().party[0])[0].arg).toBeTruthy();
   });
@@ -129,9 +130,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
     const priere = findSpellById('vaincre-les-impies')!;
     applyOps(h, spellEffectOps(priere.effects), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(5), label: priere.label, source: { kind: 'priere', id: priere.id } });
     expect(haineTraits(h)).toHaveLength(4); // 3 du prêtre + 1 de la mutation
-    atDays([h], 0, 1);
-
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    passerLesJours([h], 0, 1);
 
     const args = haineTraits(get().party[0]).map((t) => t.arg);
     expect(args, 'le re-ciblage quotidien de la mutation a purgé les Haine d’un TIERS.').toContain('peau-verte');
@@ -216,12 +215,10 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
   it('une instance SANS `effects` déclenche quand même (la fiche `mutations.json` fait foi)', () => {
     const h = hero('Registre');
     h.mutations = [mutInstance(HAINE_SPORADIQUE)]; // instance nue : aucun `effects` porté
-    set({ party: [h] });
-
-    const lines = fireClockTriggers(get, 'onDayStart', { rng: desDuTest }, get().party);
+    const lines = passerLesJours([h], 0, 1);
 
     expect(lines.some(({ entree, actorId }) => actorId === h.id && opPoseeDe(entree)?.op === 'grantTrait')).toBe(true);
-    expect(findMutationById(HAINE_SPORADIQUE)?.effects?.[0].trigger).toBe('onDayStart');
+    expect(findMutationById(HAINE_SPORADIQUE)?.effects?.[0].trigger).toBe('onHorloge');
   });
 
   it('une mutation MAISON (hors catalogue) qui porte des `effects` sur l’instance n’en déclenche aucun', () => {
@@ -229,14 +226,14 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
     attachMutation(h, mutInstance('mutation-maison-sans-fiche', {
       effects: findMutationById(HAINE_SPORADIQUE)!.effects,
     }), makeRNG(1));
-    set({ party: [h] });
+    const lines = passerLesJours([h], 0, 1);
 
-    expect(fireClockTriggers(get, 'onDayStart', { rng: desDuTest }, get().party)).toEqual([]);
+    expect(lines.some(({ entree }) => opPoseeDe(entree)?.op === 'grantTrait')).toBe(false);
     expect(haineTraits(get().party[0])).toHaveLength(0);
   });
 });
 
-describe('CADENCE — aucun jet authoré sous un déclencheur d’horloge tant que le canal DIFFÉRÉ manque', () => {
+describe('CADENCE — aucun jet authoré sous `onWake` tant que le canal DIFFÉRÉ manque', () => {
   /** Tous les documents authorés des deux racines (mêmes racines que les gardes de structure).
    *  `tests: true` parce que c'est l'INCLUSION qui est le contrat : la mesure porte sur TOUT document
    *  authoré. Aucun `.json` ne porte `.test.` aujourd'hui — sans l'option, un document nommé ainsi
@@ -257,20 +254,20 @@ describe('CADENCE — aucun jet authoré sous un déclencheur d’horloge tant q
   };
 
   it('la marche des documents VOIT les effets d’horloge (sans quoi la garde serait un no-op vert)', () => {
-    const horloge = documents().flatMap((d) => effetsDeclenches(d.json).filter((e) => e.trigger === 'onDayStart' || e.trigger === 'onWake'));
+    const horloge = documents().flatMap((d) => effetsDeclenches(d.json).filter((e) => e.trigger === 'onHorloge' || e.trigger === 'onWake'));
     expect(horloge.length, 'aucun effet d’horloge trouvé dans les données : la marche a divergé.').toBeGreaterThanOrEqual(2);
   });
 
-  it('aucun nœud `test` sous `onDayStart`/`onWake` : `fireClockTriggers` est appelé SANS canal `onDeferTest` (upkeep.ts)', () => {
+  it('aucun nœud `test` sous `onWake` : `fireWakeTriggers` est appelé SANS canal `onDeferTest` (upkeep.ts)', () => {
     const fautifs = documents().flatMap((d) =>
       effetsDeclenches(d.json)
-        .filter((e) => (e.trigger === 'onDayStart' || e.trigger === 'onWake') && flowHasTest(e.flow as Parameters<typeof flowHasTest>[0]))
+        .filter((e) => e.trigger === 'onWake' && flowHasTest(e.flow as Parameters<typeof flowHasTest>[0]))
         .map((e) => `${d.rel} › ${e.trigger}`),
     );
     expect(
       fautifs,
-      'un Test authoré sous un déclencheur d’horloge serait PRÉ-RÉSOLU inline (témoin), ce que la cascade ' +
-        'de nuit interdit (upkeep.ts, `onDeferTest`) : ouvrir le canal différé à `fireClockTriggers` avant ' +
+      'un Test authoré sous `onWake` serait PRÉ-RÉSOLU inline (témoin), ce que la cascade ' +
+        'de nuit interdit (upkeep.ts, `onDeferTest`) : ouvrir le canal différé à `fireWakeTriggers` avant ' +
         'de poser ce jet en donnée.',
     ).toEqual([]);
   });

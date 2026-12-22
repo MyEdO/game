@@ -1044,7 +1044,10 @@
     ],
     "effects": [
       {
-        "trigger": "onDayStart",
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
         "on": "soi",
         "flow": {
           "kind": "effet",
