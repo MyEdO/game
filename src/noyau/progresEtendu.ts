@@ -40,11 +40,17 @@ export function cibleDeLaRangee(p: Pick<PendingExtendedTest, 'aidants' | 'actorI
 }
 
 /** Le progrès du Round courant d'un Test étendu, `null` tant qu'une de ses rangées n'est pas jetée : les DR du meneur et
- *  de ses aidants s'ajoutent au total partagé. LDB 12 l.170-185 ; CRB 076 l.111-115 */
+ *  de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt. LDB 12 l.170-185 ;
+ *  CRB 076 l.111-115 ; DSLF 095 l.7 */
 export function progresDuRound(p: PendingExtendedTest, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestSteps> | null {
-  const jets = rangeesDuRoundCourant(p).map((r) => r.result);
-  if (!jets.length || jets.some((r) => !r)) return null;
-  return extendedTestSteps(p.total, jets.filter((r) => r != null).map((r) => ({ ...r, isDouble: isDoubleRoll(r.roll) })), p.drCible, getTestPolicy(cat));
+  const rangees = rangeesDuRoundCourant(p).map((r) => r.result);
+  const jets = rangees.filter((r) => r != null);
+  if (!jets.length || jets.length < rangees.length) return null;
+  if (!p.drCible) {
+    const cloture = jets.findIndex((r) => r.success);
+    return { total: p.total, done: cloture >= 0, echoue: false, ...(cloture < 0 ? {} : { cloture }) };
+  }
+  return extendedTestSteps(p.total, jets.map((r) => ({ ...r, isDouble: isDoubleRoll(r.roll) })), p.drCible, getTestPolicy(cat));
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
