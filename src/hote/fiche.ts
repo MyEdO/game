@@ -872,7 +872,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ...boutonDuRenvoi(p),
     simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
-    simple('utiliser'),
+    simple('utiliser', t(g.utiliser?.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser')),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
     simple('sortir'),

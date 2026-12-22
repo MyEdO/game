@@ -19,7 +19,17 @@ import type { RefusNonTentable } from './journal';
 import type { Equipe } from './relations';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
+import {
+  DIFFICULTY_LADDER,
+  easeDifficulty,
+  estJete,
+  clampTarget,
+  cibleDuTest,
+  palierDuJet,
+  ECHEC_SANS_JET,
+  type CibleMesuree,
+  type EchecSansJet,
+} from './tests';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -39,6 +49,7 @@ import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
 import type { TestDOption } from '../data/schemas/defs/activities';
+import { garanti } from '../lib/garanti';
 import { parLibelle } from '../lib/ordre.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -367,6 +378,8 @@ export interface TravelActivityResult {
   resolver?: ActivityResolver;
   /** Cible de DR d'un Test ÉTENDU (Établir des cartes : `drPerStage` × Étapes). */
   drTarget?: number;
+  /** Le gibier que visait le poste (`StagePosting.gibier`). DSLF 121 l.15 */
+  gibier?: string;
 }
 
 /** VOIE d'un Test d'Activité : ce que le Test désigne (Compétence ou Caractéristique), sa Difficulté
@@ -436,6 +449,16 @@ export function travelActivitySpec(
     ...clampTarget(retenue.brute, policy, cat), skillMod, drTarget,
     ...(best ? {} : { refus: refusNePeutTenter(actor, test) }),
   };
+}
+
+/** Les voies du Test de l'Activité `def` qui vise le gibier `gibier` : les siennes, leur Difficulté décalée des crans qui
+ *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier ; `undefined`, celles de la donnée, sans gibier. PUR.
+ *  DSLF 121 l.15 ; DSLF 124 l.30-39 */
+export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | undefined, cat: Catalogue): VoieDActivite[] | undefined {
+  if (gibier === undefined) return undefined;
+  const { difficulty } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
+  const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty);
+  return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
 }
 
 /** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 8 l.172) ? PUR. */
@@ -521,9 +544,13 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
   gatherInfo: 'self',
 };
 
-/** Poste tenu par un héros : l'Activité + (pour Pratiquer une Compétence) la compétence choisie. Rôle de
- *  marche PERSISTANT (`Combatant.travelRole`) comme poste d'une Étape (`TravelPlan.postes`). */
-export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
+/** Poste tenu par un héros : l'Activité, et ce qui la précise, la compétence choisie (Pratiquer une Compétence) ou le
+ *  `gibier` visé, un id d'objet (chasse ; petit gibier sans). Rôle de marche PERSISTANT (`Combatant.travelRole`) comme
+ *  poste d'une Étape (`TravelPlan.postes`). DSLF 121 l.13-15 */
+export interface StagePosting { activityId: string; freeSkill?: RefDesignee; gibier?: string }
+
+/** L'Activité `def` vise-t-elle un gibier : son fourrage est une chasse. PUR. DSLF 121 l.13-15 */
+export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def.fourrage === 'chasse';
 
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
 export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
@@ -584,10 +611,12 @@ function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesign
   return !def.freeSkill || (!!freeSkill && competenceOfferte(def, freeSkill));
 }
 
-/** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`). PUR. */
+/** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`), et, s'il vise un gibier, une chasse
+ *  (`viseUnGibier`) et un objet qui en est un. PUR. */
 export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuProcessus()): boolean {
   const def = activityById(posting.activityId, cat);
-  return !!def && activiteTenue(def, posting.freeSkill);
+  return !!def && activiteTenue(def, posting.freeSkill)
+    && (posting.gibier === undefined || (viseUnGibier(def) && !!entreeDe('trappings', posting.gibier, cat)?.gibier));
 }
 
 /** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) et ouvert au héros
@@ -864,15 +893,15 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
  *  « acquérir des objets peu communs ou hautement spécialisés qui ne sont jamais simplement “en
  *  stock” dans les boutiques de l'Empire » (LDB 23 l.180).
  *  - `'sans-prix'` : rien à payer à la commande, donc rien à commander (« Les licences de Guilde ne
- *    s'achètent pas », LDB 68 l.25) ;
+ *    s'achètent pas », LDB 68 l.25), prix qui n'est qu'une revente (`valeurDeRevente`) compris ;
  *  - `'stock-ordinaire'` : Commune/Limitée/Rare — celles-là se tiennent en stock (LDB 59 l.17-19),
  *    elles passent par le marchand.
  *  Restent donc les Exotiques (« seulement disponibles si le MJ le dit, ou si vous passez commande »,
  *  LDB 59 l.21) ET les objets chiffrés hors des quatre classes, que `isTradable` exclut justement du
  *  stock ordinaire — cas imprimé : le bâton enchanté, qui « nécessite l'Activité Passer commande et
  *  coûte 15 CO » (VDM 12 l.42) sans porter de Disponibilité. */
-export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability'>): 'sans-prix' | 'stock-ordinaire' | null {
-  if (listedBrass(t.price) <= 0) return 'sans-prix';
+export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'valeurDeRevente'>): 'sans-prix' | 'stock-ordinaire' | null {
+  if (t.valeurDeRevente || listedBrass(t.price) <= 0) return 'sans-prix';
   if (isTradable(t.availability) && t.availability !== 'exotique') return 'stock-ordinaire';
   return null;
 }

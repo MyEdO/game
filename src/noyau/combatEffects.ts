@@ -136,7 +136,7 @@ import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
-import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
+import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, sitesAUneJournee, TERMINER, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
 import { opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
@@ -3325,7 +3325,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       const preneur = env.hero(env.porteurId);
       if (!preneur) return;
-      const herbes = herbesARecolter(env.get(), zonesDeRecolte(env.get()));
+      const herbes = herbesARecolter(env.get(), sitesAUneJournee(env.get()));
       if (!ouvrirLaRecolte(env.get, env.set, preneur.id, { dr: env.sl ?? 0, herbes, coutEnDR: e.coutEnDR })) {
         env.get().ecrireAuJournal({ sorte: 'recolteVide', preneur: nomDe(preneur) });
       }

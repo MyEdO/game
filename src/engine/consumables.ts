@@ -52,14 +52,26 @@ export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDe
   else c.marquesDeDose = { ...c.marquesDeDose, [cle]: marqueDeDose(periode, c, jour) };
 }
 
-/** Flow de consommation jouable, issu de la fiche courante de l'objet et paramétré par sa spécialisation
- *  (`avecLArgument`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
+/** La ration d'un jour que rend chaque jour de nourriture d'un gibier dépecé. DSLF 124 l.7-22 */
+export const VIANDE_DE_GIBIER = 'viande-de-gibier';
+
+/** Le dépeçage d'un gibier : sa viande, une ration par jour de nourriture, et sa dépouille. DSLF 124 l.7-24 */
+const depecageDe = ({ jours, depouille }: NonNullable<TrappingData['gibier']>): Flow => ({
+  kind: 'effet',
+  effet: { type: 'ops', ops: [
+    { op: 'giveTrapping', objet: { id: VIANDE_DE_GIBIER }, count: jours },
+    ...(depouille ? [{ op: 'giveTrapping' as const, objet: depouille }] : []),
+  ] },
+});
+
+/** Flow de consommation jouable, issu de la fiche courante de l'objet, le dépeçage d'un gibier (`depecageDe`) compris, et
+ *  paramétré par sa spécialisation (`avecLArgument`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
 export function consommableDe(
   item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
 ): Flow | undefined {
   const fiche = ficheDObjetPorte(item, resolveTrapping);
-  const flow = fiche?.consumable;
+  const flow = fiche?.gibier ? depecageDe(fiche.gibier) : fiche?.consumable;
   if (!flow || (flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
   const difficulte = sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
   return avecLArgument(flow, { arg: item.spec, ...(difficulte ? { difficulte } : {}) });
@@ -92,9 +104,13 @@ export function usageConsommeLObjet(item: Pick<ItemInstance, 'trappingId'>, reso
   return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable;
 }
 
-/** L'objet offre-t-il un usage de consommable ? */
+/** L'objet est-il un gibier, que son usage dépèce ? DSLF 124 l.7-24 */
+export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
+  ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;
+
+/** L'objet offre-t-il un usage de consommable en combat comme hors combat ? Un gibier se dépèce hors combat. */
 export function isConsumable(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean {
-  return consommableDe(item, resolveTrapping) !== undefined;
+  return !seDepece(item, resolveTrapping) && consommableDe(item, resolveTrapping) !== undefined;
 }
 
 /** Échéance d'horloge des effets durables du consommable : `now + durée résolue` (minutes/heures/jours,

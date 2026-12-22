@@ -143,7 +143,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     const catalogue = sous(coeur);
     const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     banc.setState({
-      party: [porteur()], battle: null, scene: null, worldMap: { routes: [{ id: 'r' }] } as never,
+      party: [porteur()], battle: null, scene: null, worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { b: { activityId: FOURRAGE.id } } } as never,
     });
     const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);

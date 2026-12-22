@@ -22,6 +22,7 @@ const parametres = {
   'parametre.difficulty': 'Difficulté',
   'parametre.minutes': 'Minutes',
   'parametre.affecterAuRoleDeMarche.id': 'Compétence',
+  'parametre.affecterAuRoleDeMarche.gibier': 'Gibier',
   'parametre.designerLeCreneau.id': 'Compétence ou Talent',
   'parametre.jouerALaTaverne.id': 'Adversaire',
   'parametre.marquerLesIndices.id': 'Indice',
@@ -875,6 +876,7 @@ export const fr = {
   'ecran.objet.main': 'Main principale',
   'ecran.objet.secondaire': 'Main secondaire',
   'ecran.objet.utiliser': 'Utiliser',
+  'ecran.objet.depecer': 'Dépecer',
   'ecran.objet.ranger': 'Ranger dans',
   'ecran.objet.verser': 'Y verser une dose',
   'ecran.objet.sortir': 'Sortir',
@@ -2975,6 +2977,7 @@ export const fr = {
   'refus.bandagesHorsContact': 'En combat, seuls les Bandages du soigneur ou du patient sont accessibles.',
   'refus.bandagesAbsents': '{qui} n’a pas de Bandages',
   'refus.soigneurEnCombat': 'En combat, le soigneur est celui qui agit.',
+  'refus.depecageEnCombat': 'Une bête ne se dépèce pas en combat.',
   'refus.soigneurPnj': '{qui} tient l’infirmerie.',
   'refus.consommableHorsRencontre': '{qui} n’est pas dans la rencontre : son objet ne s’y utilise pas.',
   'refus.consommableSansEffet': '{objet} n’aurait aucun effet sur {qui} : l’objet est gardé.',
@@ -4526,7 +4529,8 @@ export const fr = {
   'tp.roleAuMieux': 'Au mieux : {activite}',
   'tp.roleSans': 'Aucun rôle',
   'tp.supplementChoix': 'Temps libre · {name} · Activité de voyage supplémentaire',
-  'tp.supplementPratiquer': '{activite} : {competence}',
+  'tp.postePrecise': '{activite} : {precision}',
+  'tp.enjeuDePrise': '{gibier} : une prise au moins, une par {jours} j de nourriture que vaut le Test. Rien au pot commun.',
   'tp.supplementRenoncer': 'Renoncer à l’Activité supplémentaire',
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La

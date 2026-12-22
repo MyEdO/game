@@ -529,7 +529,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
     const cartographe = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({
       party: [cartographe('h'), cartographe('o')],
-      worldMap: { routes: [{ id: 'r' }] } as never,
+      worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 2, postes: { h: { activityId: CARTES }, o: { activityId: CARTES } }, extendedProgress: 0 } as never,
     });
   }

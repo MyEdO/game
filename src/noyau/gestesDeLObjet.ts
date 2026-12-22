@@ -12,7 +12,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { ItemInstance, Main } from '../engine/types';
 import { canStow, isWearable, itemLabel } from '../engine/items';
-import { attendUnPoison, consommableDe } from '../engine/consumables';
+import { attendUnPoison, consommableDe, seDepece } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
@@ -51,8 +51,8 @@ export interface GestesDeLObjet {
   donner: GesteAChoix<Carrier> | null;
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
-  /** Un consommable d'un héros (`isConsumable`). */
-  utiliser: GesteFermable | null;
+  /** Un consommable d'un héros (`consommableDe`) : si son usage le dépèce (`seDepece`). */
+  utiliser: (GesteFermable & { depece: boolean }) | null;
   /** Un objet non identifié d'un héros, refusé tant que court le délai de son Évaluation manquée (`refusDEvaluation`). */
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.336). */
@@ -99,7 +99,7 @@ export function gestesDeLObjet(
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
-    utiliser: hero && consommable ? sur('utiliserLObjet', [uid], refusDeConsommer(s, hero, it, consommable)) : null,
+    utiliser: hero && consommable ? { ...sur('utiliserLObjet', [uid], refusDeConsommer(s, hero, it, consommable)), depece: seDepece(it, resoudre) } : null,
     evaluer: inconnu ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: inconnu ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
   };

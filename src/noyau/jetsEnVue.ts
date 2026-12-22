@@ -1169,12 +1169,19 @@ function posteDeLEtape(ref: CascadeStep['stake'], cat: Catalogue) {
   })) };
 }
 
-function posteDeLActivite(id: string, cat: Catalogue) {
+/** Le poste de l'Activité `id` et ses enjeux ; au `gibier` visé, il le nomme, et sa réussite est une prise. DSLF 121 l.15 */
+function posteDeLActivite(id: string, cat: Catalogue, gibier?: string) {
   const activite = activityById(id, cat);
   if (!activite) return undefined;
   const enjeu = activite.stake;
   const enjeux = typeof enjeu === 'string' ? [{ genre: 'regle' as const, titre: '', effet: enjeu }] : enjeu;
-  return { nom: activite.label, enjeux };
+  const vise = gibier === undefined ? undefined : entreeDe('trappings', gibier, cat);
+  if (!vise?.gibier) return { nom: activite.label, enjeux };
+  const { jours } = vise.gibier;
+  return {
+    nom: t('tp.postePrecise', { activite: activite.label, precision: vise.label }),
+    enjeux: enjeux?.map((e) => (e.genre === 'reussite' ? { ...e, effet: t('tp.enjeuDePrise', { gibier: vise.label, jours }) } : e)),
+  };
 }
 
 /** Les lignes d'une rangée de bande (`BatchParticipant`), avec les faits que son étape publie : appliqués, sinon, tant
@@ -1186,7 +1193,7 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant, cat: Ca
   const faits = part.faits ?? (step.committed ? undefined : faitsPrevusDeLaRangee(s, step, part));
   // L'activité qui motive le test est celle de cette rangée, y compris en activité supplémentaire.
   const visible = porteurEnVue(s, part.id);
-  const activite = visible && typeof part.meta?.activityId === 'string' ? posteDeLActivite(part.meta.activityId, cat) : undefined;
+  const activite = visible && typeof part.meta?.activityId === 'string' ? posteDeLActivite(part.meta.activityId, cat, typeof part.meta.gibier === 'string' ? part.meta.gibier : undefined) : undefined;
   const role = visible && part.roleId ? libelleDeRole({ roleId: part.roleId, essential: part.essential }, cat) : '';
   const poste = activite ?? (role ? { nom: role } : undefined);
   return [{ ...(poste ? { poste } : {}),

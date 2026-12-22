@@ -219,6 +219,7 @@ describe('craftCatalog / orderCatalog', () => {
     expect(orderBlockOf(objetDeclare('objet-commun'))).toBe('stock-ordinaire');
     expect(orderBlockOf(objetDeclare('objet-exotique'))).toBeNull();
     expect(orderBlockOf(objetDeclare('objet-sans-disponibilite'))).toBeNull();
+    expect(orderBlockOf({ ...objetDeclare('objet-sans-disponibilite'), valeurDeRevente: true }), 'un prix de revente ne s’achète pas (DSLF 124 l.5)').toBe('sans-prix');
   });
 });
 

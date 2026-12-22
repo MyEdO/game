@@ -114,6 +114,8 @@ Les rendements diffèrent. La VF nourrit deux personnes sur un Test réussi, pui
 
 **Ambiguïtés.** (1) DSLF 121 l.15 place au folio 124 la table des proies ; ce folio porte la *Terrain Table*, sans aucune proie (DSLF 117 l.18-30). La table qui donne terrain et Difficulté par proie est au folio 132 (DSLF 124 l.26-39). (2) Le chapitre ne dit pas si le modificateur de terrain de DSLF 117 l.24-30 s'ajoute à la Difficulté par proie de DSLF 124 l.30-39. (3) Il ne dit pas combien de bêtes un Test réussi rapporte quand une proie précise est visée, ni comment les *Days of Food* de DSLF 124 l.9 s'articulent avec les deux personnes par DR de DSLF 118 l.15 (motifs cherchés dans DSLF 121-132 : per SL, every SL, Days of Food). (4) DSLF 121 l.17 dit les trois résultats *cumulative* sans préciser si ce sont les DR ou les prises.
 
+**Lecture du jeu**, maison et révisable (#7466). Sur (3) : la bête visée est tuée autant de fois que le rendement du Test nourrit de ses *Days of Food*, une fois au moins (`bilanDeLEtape`, `src/noyau/travelPostes.ts`). Sur (2) : la table de DSLF 117 l.24-30 ne s'applique pas, le rendement étant celui de LDB 09 l.563. La Difficulté de la proie durcit celle de l'Activité des crans qui la séparent de Challenging (+0) (`voiesDuGibier`, `src/engine/activities.ts`). Une bête absente de la route laisse la place au petit gibier.
+
 **Implémente :** [État calculé](../implemente.generated.md#4echassechasser-comme-activite-hunting-as-endeavour)
 
 ---
@@ -187,6 +189,8 @@ La viande d'ours est médiocre, sa peau a de la valeur (DSLF 123 l.5). Têtes de
 **Rapprochement VF.** Le livre de base vend un Poulet vivant 5sc (LDB 70 l.24), le même nombre que les 5d de la ligne Chicken (DSLF 124 l.13).
 
 **Ambiguïtés.** (1) La colonne *Days of Food* ne dit pas pour combien de personnes (DSLF 124 l.9). (2) La colonne *Other uses* nomme des sous-produits sans dire si le prix les comprend ; DSLF 124 l.5 dit seulement que le prix vaut pour la dépouille entière. (3) Un Loup rapporte 6 jours de nourriture et 15/- (DSLF 124 l.19) : d'après la note, sa viande n'a aucune valeur marchande (DSLF 124 l.24).
+
+**Lecture du jeu**, maison et révisable (#7466). Chaque bête est un objet au prix du livre ; le Rat se prend par lots de quatre, le Tétras par lots de deux, un jour de nourriture chacun. La dépecer rend ses *Days of Food* en rations d'un jour, sans prix, et une dépouille vendable. Une bête prise reste en bon état : la fraction de l.5, non chiffrée, ne se joue pas. La dépouille vaut le prix de la bête entière pour celles que marque l'astérisque, le quart, arrondi au sou supérieur, pour les autres. Une ration nourrit une personne un jour, ce qui tranche (1).
 
 **Implémente :** [État calculé](../implemente.generated.md#4echassevaleur-du-gibier-et-des-depouilles-a-fast-buck)
 

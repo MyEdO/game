@@ -1,13 +1,14 @@
 /**
- * RÉCOLTER (MyEdO/game#5491) : les zones à une journée de marche du groupe, les herbes de saison qu'un de leurs milieux
- * abrite, et l'étape de choix qui dépense le DR du Test, une dose de chaque herbe au plus. MSRC 04 l.57-70
+ * RÉCOLTER ET CHASSER (MyEdO/game#5491, MyEdO/game#7466) : les sites à une journée de marche du groupe, le gibier et les
+ * herbes de saison qu'un de leurs milieux abrite, et l'étape de choix qui dépense le DR du Test, une dose de chaque herbe
+ * au plus. MSRC 04 l.57-70 ; DSLF 124 l.30-39
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ChoiceSpec } from './rollSeam';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
-import { arcsDesRoutes, distancesDepuis, ouSeTient, trouveDans, type MapRoute, type OuSurLaCarte } from './worldMap';
+import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, trouveDans, type MapRoute, type OuSurLaCarte } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { currentSeason } from '../engine/travelStages';
 import type { Availability } from '../engine/types';
@@ -29,10 +30,10 @@ export const RECOLTE = 'recolte';
 /** L'option qui clôt la récolte. */
 export const TERMINER = 'terminer';
 
-/** Les zones de récolte du groupe : où il se tient, et depuis un lieu, les lieux qu'il atteint à pied en une journée de
- *  route (`baseHoursPerDay`), chaque route marchable (mode `pied`) à son heure de marche (`devisDeTrajet`), et les routes
- *  qui en partent. MSRC 04 l.61 ; LDB 51 l.193-195 */
-export function zonesDeRecolte(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLaCarte[] {
+/** Les sites où le groupe récolte et chasse : où il se tient, et depuis un lieu, les lieux qu'il atteint à pied en
+ *  une journée de route (`baseHoursPerDay`), chaque route marchable (mode `pied`) à son heure de marche (`devisDeTrajet`),
+ *  et les routes qui en partent. MSRC 04 l.61 ; LDB 51 l.193-195 */
+export function sitesAUneJournee(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLaCarte[] {
   const ou = ouSeTient(s);
   const carte = s.worldMap;
   if (!ou || !carte || !('lieu' in ou)) return ou ? [ou] : [];
@@ -58,6 +59,15 @@ export function herbesARecolter(s: Jeu & Partial<CatalogueDeLaPartie>, zones: re
   return trappingsEnVente(cat)
     .filter((o) => o.milieux && isTradable(o.availability) && o.saisons?.includes(saison) && trouveDans(milieux, o.milieux, cat))
     .map((o) => o.id);
+}
+
+/** Le gibier que les sites `sites` offrent, par id d'objet : chaque objet offert (`trappingsEnVente`) à `gibier` dont un
+ *  milieu se trouve dans ceux des sites (`trouveDans`), hors du Nouveau Monde (`auNouveauMonde`). DSLF 124 l.30-39 */
+export function gibierAuxSites(s: Jeu & Partial<CatalogueDeLaPartie>, sites: readonly OuSurLaCarte[]): string[] {
+  const cat = catalogueDu(s);
+  const giboyeux = sites.filter((ou) => !auNouveauMonde(s.worldMap, regionDe(s.worldMap, ou)));
+  const milieux = giboyeux.flatMap((ou) => milieuxAuSite(s.worldMap, ou, cat));
+  return trappingsEnVente(cat).filter((o) => o.gibier && o.milieux && trouveDans(milieux, o.milieux, cat)).map((o) => o.id);
 }
 
 /** Le coût en DR de l'herbe `herbe` : celui de sa Disponibilité au barème de la récolte `r`. MSRC 04 l.63, l.65-70 */
