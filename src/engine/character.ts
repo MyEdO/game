@@ -65,7 +65,7 @@ import { applyStarOps, pettySpellQuotaFor } from './creation';
 import { sizeFromTalents, type SizeCategory } from './size';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
-import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees } from './characteristics';
@@ -360,7 +360,7 @@ export function resolveSpeciesTalentsDetail(
   const talents: TalentDEspece[] = [];
   const aTirer: TirageDeTalentAFaire[] = [];
   /** La rangée est possédée : son Talent, à sa spécialisation quand la table la fixe. CRB 006 l.29 */
-  const possede = ({ id, spec }: RefDesignee) => talents.some((x) => x.ref.id === id && (spec === undefined || x.ref.spec === spec));
+  const possede = (rangee: RefDesignee) => talents.some((x) => refCouvre(rangee, x.ref));
   /** Le Talent `id` à l'utilisation `choisie`, sinon à celle par défaut parmi les non possédées, sinon parmi toutes. */
   const aLUtilisation = (id: string, adresse: AdresseDeCreation, utilisations: readonly string[], choisie: string | undefined): Pick<TalentDEspece, 'ref' | 'acquis'> => {
     if (!utilisations.length) return { ref: { id }, acquis: true };
