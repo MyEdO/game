@@ -71,7 +71,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     choisir(racine, 'profil', id);
     const fautes = fautesDeLEntite({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id } }, cat);
     expect(fautes.length).toBeGreaterThan(0);
-    const fiche = racine.querySelector('.atelier-corps .fiche')!;
+    const fiche = racine.querySelector('.atelier-droite .fiche')!;
     expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map(fauteLisible));
     expect(fiche.querySelector('[data-section]')).toBeNull();
     garder(racine);
@@ -187,7 +187,7 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
     const racine = page();
     choisir(racine, 'profil', lanceur.id);
     presser(racine, 'onglet', 'magie');
-    const sort = racine.querySelector<HTMLElement>('.reserve button[data-a="ajouterSort"]')!.dataset.k!;
+    const sort = racine.querySelector<HTMLElement>('.reserve [data-a="ajouterSort"]')!.dataset.k!;
     presser(racine, 'ajouterSort', sort);
     const mutation = cles(racine, 'ajouterTenu', 'mutation')[0];
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
@@ -246,7 +246,7 @@ describe('Mes personnages', () => {
     expect(gardes()).toEqual(garde);
     presser(racine, 'supprimer');
     presser(racine, 'confirmerSuppression');
-    expect([gardes(), racine.querySelector('[role="dialog"]'), racine.querySelector('.atelier-corps .fiche'), racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]').length]).toEqual([[], null, null, 0]);
+    expect([gardes(), racine.querySelector('[role="dialog"]'), racine.querySelector('.atelier-droite .fiche'), racine.querySelectorAll('.mes-personnages [data-a="ouvrir"]').length]).toEqual([[], null, null, 0]);
   });
 
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
@@ -292,6 +292,17 @@ describe('Mes personnages', () => {
     await importer(JSON.stringify({ format: 'atelier-des-pnj', version: 1, pnj: [] }));
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(REFUS_DE_LA_VERSION_1);
     URL.createObjectURL = lienDeFichier;
+  });
+
+  it('une copie que le navigateur refuse montre le texte sélectionné', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('refus'); } }, configurable: true });
+    const racine = page();
+    choisir(racine, 'profil', profils[0].id);
+    presser(racine, 'copierTexte');
+    await expect.poll(() => racine.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Copier');
+    const texte = racine.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')!;
+    const f = ficheDuNoyau({ id: 'pnj-0', kind: 'personnage', pos: POS, creature: { id: profils[0].id } });
+    expect([texte.value.split('\n')[0], texte.selectionEnd]).toEqual([f.nom.toUpperCase(), texte.value.length]);
   });
 
   it('copie le texte et le Markdown de la fiche du noyau', async () => {

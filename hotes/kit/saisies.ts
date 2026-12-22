@@ -328,7 +328,7 @@ export const caseACocher = (libelle: string, attrs: string, { cochee = false, co
 
 /** Un tableau où l'on saisit : ses `tetes` (HTML, leur `titre` au survol), ses rangs, chacun de ses cellules (HTML : un
  *  texte, un `champ`, une plaque), nommé par sa `tete` s'il en a une ; `centre` : des colonnes égales, leurs valeurs
- *  centrées. */
+ *  centrées ; sans lui, chaque cellule porte le texte de sa tête (`data-tete`), qu'un écran étroit lui met devant. */
 export interface TableauDeSaisie {
   tetes: readonly { texte: string; titre?: string }[]; rangs: readonly { cellules: readonly string[]; tete?: string; attrs?: string }[];
   centre?: boolean; classe?: string; attrs?: string;
@@ -336,7 +336,7 @@ export interface TableauDeSaisie {
 export const tableauDeSaisie = ({ tetes, rangs, centre = false, classe = '', attrs = '' }: TableauDeSaisie) =>
   `<table class="tableau-de-saisie${centre ? ' centre' : ''}${classe ? ` ${classe}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="tableauDeSaisie"><tr>${
     tetes.map(({ texte, titre }) => `<th${titre ? ` title="${esc(titre)}"` : ''}>${texte}</th>`).join('')}</tr>${
-    rangs.map((r) => `<tr${r.attrs ? ` ${r.attrs}` : ''}>${r.tete ? `<th scope="row">${r.tete}</th>` : ''}${r.cellules.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+    rangs.map((r) => `<tr${r.attrs ? ` ${r.attrs}` : ''}>${r.tete ? `<th scope="row">${r.tete}</th>` : ''}${r.cellules.map((c, k) => `<td${centre || !tetes[k].texte ? '' : ` data-tete="${tetes[k].texte}"`}>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 
 /** Le cadenas d'une valeur que le hasard peut changer : `fige`, il la garde ; `nom`, ce qu'il garde ; `bulle`, son effet
  *  au survol ; `dessin` : `interface/verrou`. */

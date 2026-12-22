@@ -28,7 +28,7 @@ interface Pose {
 }
 const poses = new WeakMap<HTMLElement, Pose>();
 
-// ───────── ce que l'utilisateur tient : l'appui en cours, la frappe à remettre à la page
+// ───────── ce que l'utilisateur tient : l'appui en cours (un bouton pressé, Tab), la frappe à remettre à la page
 
 let appui: Node | undefined;
 let enFrappe: EventTarget | null = null;
@@ -82,6 +82,12 @@ function installer(): void {
   // Au doigt, le clic vient après `pointerup` avec ses propres `mousedown` et `mouseup`.
   for (const debut of ['pointerdown', 'mousedown'] as const) document.addEventListener(debut, (ev) => { if (ev.button === 0) appui = ev.target as Node; }, true);
   for (const fin of ['pointerup', 'pointercancel', 'mouseup']) document.addEventListener(fin, () => { appui = undefined; setTimeout(relacher); }, true);
+  // Tab quitte un champ, qui dit son `change`, avant de poser le focus sur le suivant : la pose attend qu'il y soit.
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Tab') return;
+    appui = ev.target as Node;
+    setTimeout(() => { appui = undefined; relacher(); });
+  }, true);
   document.addEventListener('input', (ev) => { enFrappe = ev.target; }, true);
   for (const fin of ['change', 'focusout']) document.addEventListener(fin, (ev) => { if (ev.target === enFrappe) enFrappe = null; }, true);
 }
@@ -283,9 +289,12 @@ function poserLesZones(racine: HTMLElement, ecran: EcranMonte, forcees: readonly
   const posee = avant && avant.premier === racine.firstElementChild ? avant : undefined;
   const hauts = posee?.hauts ?? new Map<string, { cle: string | undefined; haut: number }>();
   const montreAvant = racine.querySelector<HTMLElement>('[data-montre]')?.dataset.montre;
+  const tenaitLeFocus = racine.contains(document.activeElement);
   if (posee && montreAvant !== undefined) hauts.set(montreAvant, { cle: posee.zones.get(montreAvant)?.cle, haut: racine.querySelector('.ecran-plein')!.scrollTop });
 
   if (posee?.squelette === squelette && zones.size) {
+    // Un autre écran de la page a pu poser son échelle entre-temps.
+    ajusterLaScene(HAUTEUR);
     for (const [nom, { html, cle }] of zones) {
       const ancienne = posee.zones.get(nom)!;
       const memes = ancienne.cle === cle;
@@ -310,7 +319,8 @@ function poserLesZones(racine: HTMLElement, ecran: EcranMonte, forcees: readonly
   const lu = hauts.get(montre);
   racine.querySelector('.ecran-plein')!.scrollTop = lu && lu.cle === zones.get(montre)?.cle ? lu.haut : 0;
   const actif = document.activeElement;
-  if (montre !== montreAvant && actif && racine.contains(actif) && actif.checkVisibility?.() === false) {
+  // Une zone vidée ou cachée ne tient pas le focus : il va à ce que l'écran montre.
+  if (tenaitLeFocus && (!racine.contains(actif) || actif?.checkVisibility?.() === false)) {
     const el = zoneDe(racine, montre);
     el.tabIndex = -1;
     el.focus({ preventScroll: true });
@@ -353,6 +363,10 @@ export function poserLeDialogue(couche: HTMLElement, d: Parameters<typeof dialog
   const ouvreur = ouvreurs.get(couche);
   ouvreurs.delete(couche);
   (ouvreur?.el.isConnected ? ouvreur.el : ouvreur?.cle === undefined ? undefined : retrouver(derriere, ouvreur.cle))?.focus({ preventScroll: true });
+  if (derriere.contains(document.activeElement)) return;
+  // Ce qui l'a ouvert a disparu.
+  derriere.tabIndex = -1;
+  derriere.focus({ preventScroll: true });
 }
 
 /** Pose dans `couche` les fiches à imprimer, HTML déjà rendu par le kit, chacune dans son article, et rend ces articles. */

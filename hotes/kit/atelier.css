@@ -12,7 +12,8 @@
 .atelier-du-kit .zone-titre > .titre { margin: 0; }
 .atelier-du-kit .zone-fichiers { margin-left: auto; }
 /* la tête des réglages : le nom prend la place que les gestes laissent */
-.atelier-du-kit .zone-tete > .nom-propre { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.atelier-du-kit .zone-tete { flex-wrap: nowrap; }
+.atelier-du-kit .zone-tete > .nom-propre { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 /* la fiche garde une largeur de lecture, ses gestes et son pied à son aplomb */
 .atelier-du-kit .atelier-droite [data-zone-posee] { padding-inline: max(2px, 50% - 390px); }
 .atelier-du-kit .zone-gestes > .menu-de-gestes { margin-left: auto; }
@@ -32,4 +33,5 @@
   .atelier-du-kit .zone-fichiers { order: -1; }
   .atelier-du-kit .zone-corps { flex: none; overflow: visible; margin-right: 0; padding-right: 2px; }
   .atelier-du-kit .onglets > .plaque { height: 40px; }
+  .atelier-du-kit .onglets > .ruban { padding-inline: 16px; }
 }

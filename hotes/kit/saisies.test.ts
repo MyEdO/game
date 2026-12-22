@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805, MyEdO/game#5814, MyEdO/game#6554
 import { beforeEach, describe, expect, it } from 'vitest';
-import { caseACocher, installerLesListesAChoisir, listeAChoisir, type Branche } from './saisies';
+import { caseACocher, installerLesListesAChoisir, listeAChoisir, tableauDeSaisie, type Branche } from './saisies';
 
 /** Un arbre à deux niveaux de groupes, et une entrée à la racine. */
 const ARBRE: Branche = {
@@ -169,5 +169,14 @@ describe('la liste à choisir', () => {
     const cases = [...hote.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
     expect(cases.map((c) => [c.dataset.a, c.checked])).toEqual([['lanceur', true], ['mutant', false]]);
     expect(cases[0].closest('label')!.textContent).toBe('Lanceur');
+  });
+
+  it('la cellule d’un tableau porte le texte de sa tête, qu’un écran étroit lui met devant ; `centre` garde ses colonnes', () => {
+    const tableau = (centre: boolean) => {
+      const hote = document.createElement('div');
+      hote.innerHTML = tableauDeSaisie({ centre, tetes: [{ texte: 'Armes' }, { texte: 'Dégâts' }, { texte: '' }], rangs: [{ cellules: ['Épée', '+BF+4', '×'] }] });
+      return [...hote.querySelectorAll('td')].map((td) => td.dataset.tete);
+    };
+    expect([tableau(false), tableau(true)]).toEqual([['Armes', 'Dégâts', undefined], [undefined, undefined, undefined]]);
   });
 });

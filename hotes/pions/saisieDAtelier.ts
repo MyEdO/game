@@ -1,7 +1,7 @@
 /** Les blocs de saisie d'un personnage, communs aux modes de création. MyEdO/game#5236, #5815 */
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
-import { cadre, esc, plaque } from '../kit/kit';
+import { esc, plaque } from '../kit/kit';
 import { filet } from '../kit/listes';
 import { cadenas, caseACocher, champ, listeAChoisir, segments, type Branche } from '../kit/saisies';
 import { glose, rubrique } from '../kit/textes';
@@ -111,9 +111,9 @@ export function optionsDeLaFiche(o: {
   ouvertes: boolean; apparence: boolean; notes: boolean; bourse: boolean;
   sortes: (readonly [string, string, boolean])[]; longueurs: readonly (readonly [string, string])[]; longueur: string;
 }): string {
-  return cadre(`<details class="options-de-la-fiche"${o.ouvertes ? ' open' : ''}><summary>${rubrique({ texte: 'Ce que la fiche imprime' })}</summary><div class="barre">${
+  return `<details class="options-de-la-fiche"${o.ouvertes ? ' open' : ''}><summary>${rubrique({ texte: 'Ce que la fiche imprime' })}</summary><div class="barre">${
     coche('Apparence', 'data-a="apparenceDansLEncadre"', o.apparence)}${coche('Notes du MJ', 'data-a="notesDansLEncadre"', o.notes)}${coche('Bourse', 'data-a="bourseDansLEncadre"', o.bourse)
     }</div>${rubrique({ texte: 'Descriptions' })}<div class="barre">${
     o.sortes.map(([k, n, oui]) => coche(n, `data-a="descriptionDe" data-k="${esc(k)}"`, oui)).join('')}${
-    segments(o.longueurs.map(([k, n]) => [k, esc(n)] as const), o.longueur, 'data-a="longueur"')}</div></details>`, { fond: 'parchemin' });
+    segments(o.longueurs.map(([k, n]) => [k, esc(n)] as const), o.longueur, 'data-a="longueur"')}</div></details>`;
 }

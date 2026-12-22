@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { personnageDuProfil, profilsDuBestiaire, valeurDuPersonnage } from '../atelier';
 import { chargerLePnjEnCours, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, ecrireLeDocument, lireLeDocument, rencontreNeuve, type PnjGarde } from '../mesPnj';
-import { choisir, garder, gardes, garderEnTroupe, ouvrir, page, pageSansPersonnage, presser, recharger } from './page.testkit';
+import { choisir, garder, gardes, garderEnTroupe, ouvrir, page, pageSansPersonnage, presser, recharger, ongletOuvert } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 const HORS = `${profils[0].id}-hors-du-bestiaire`;
@@ -16,7 +16,7 @@ beforeEach(() => localStorage.clear());
 const tenus = (n: number): PnjGarde[] => Array.from({ length: n }, (_, k) => ({ entite: { ...personnageDuProfil(profils[k].id, `tenu-${k}`), label: `Tenu ${k}` } }));
 const $ = (racine: HTMLElement, sel: string) => racine.querySelector<HTMLElement>(sel);
 const lignes = (racine: HTMLElement) => [...racine.querySelectorAll<HTMLElement>('.mes-personnages [data-primitive="ligneDeListe"]')];
-const nomDeLaFiche = (racine: HTMLElement) => $(racine, '.atelier-corps .fiche [data-primitive="nom"]')?.textContent;
+const nomDeLaFiche = (racine: HTMLElement) => $(racine, '.atelier-droite .fiche [data-primitive="nom"]')?.textContent;
 const champNom = (racine: HTMLElement) => $(racine, '[data-a="nom"]') as HTMLInputElement;
 /** Les gestes que porte `zone` : ses boutons et ses champs, la création par sa sorte, une liste à choisir par la sienne. */
 const gestes = (zone: Element) => new Set([
@@ -27,7 +27,7 @@ const gestes = (zone: Element) => new Set([
 describe('l’ouverture', () => {
   it('sans personnage : de quoi en créer un et une consigne, aucune fiche, rien au document', () => {
     const racine = pageSansPersonnage();
-    expect([$(racine, '.atelier-corps .fiche'), lignes(racine).length, chargerLePnjEnCours().pnj, gardes()]).toEqual([null, 0, undefined, []]);
+    expect([$(racine, '.atelier-droite .fiche'), lignes(racine).length, chargerLePnjEnCours().pnj, gardes()]).toEqual([null, 0, undefined, []]);
     expect($(racine, '[data-attrs*="quelPnj"]')).not.toBeNull();
     expect($(racine, '.mes-personnages')!.textContent).toContain('navigateur');
     expect($(racine, '[data-a="modifier"], [data-a="garder"], [data-a="choisirPlusieurs"]')).toBeNull();
@@ -35,7 +35,7 @@ describe('l’ouverture', () => {
 
   it('des personnages gardés et rien d’ouvert au dernier passage : leurs lignes, aucune fiche', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
-    expect([lignes(racine).length, $(racine, '[aria-current]'), $(racine, '.atelier-corps .fiche')]).toEqual([2, null, null]);
+    expect([lignes(racine).length, $(racine, '[aria-current]'), $(racine, '.atelier-droite .fiche')]).toEqual([2, null, null]);
     expect(lignes(racine)[1].querySelector('em')!.textContent).toBe(Math.round(valeurDuPersonnage(tenus(2)[1].entite)!).toLocaleString('fr-FR'));
   });
 
@@ -81,7 +81,7 @@ describe('neuf, puis gardé', () => {
     ouvrir(racine);
     choisir(racine, 'nom', 'Admis');
     choisir(racine, 'profil', HORS);
-    expect(racine.querySelectorAll('.atelier-corps .fiche .fautes li').length).toBeGreaterThan(0);
+    expect(racine.querySelectorAll('.atelier-droite .fiche .fautes li').length).toBeGreaterThan(0);
     expect($(racine, '#toast')!.textContent).toContain('Réglage non enregistré');
     expect(gardes()).toEqual([{ entite: { ...tenus(1)[0].entite, label: 'Admis' } }]);
     racine = recharger();
@@ -97,7 +97,7 @@ describe('neuf, puis gardé', () => {
     expect(annuler().disabled).toBe(true);
     champNom(racine).value = 'Changé';
     champNom(racine).dispatchEvent(new Event('change', { bubbles: true }));
-    expect([annuler().disabled, $(racine, '.tete-des-reglages b')!.textContent, gardes()[0].entite.label]).toEqual([false, 'Modifier Changé', 'Changé']);
+    expect([annuler().disabled, $(racine, '.zone-tete .nom-propre')!.textContent, gardes()[0].entite.label]).toEqual([false, 'Modifier Changé', 'Changé']);
     presser(racine, 'onglet', 'origine');
     presser(racine, 'mode', 'heros');
     annuler().click();
@@ -118,7 +118,7 @@ describe('neuf, puis gardé', () => {
 
   it('les réglages rouvrent l’onglet quitté du même personnage, et Identité pour un autre', () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
-    const onglet = () => $(racine, '.atelier-corps')!.dataset.onglet;
+    const onglet = () => ongletOuvert(racine);
     ouvrir(racine);
     presser(racine, 'modifier');
     presser(racine, 'onglet', 'magie');
@@ -195,14 +195,15 @@ describe('chaque geste à sa seule place', () => {
     const racine = page();
     presser(racine, 'auHasard');
     const zone = (sel: string) => [...gestes($(racine, sel)!)];
-    expect(zone('.encadre > .gestes')).toEqual(['liste', 'garder', 'unAutre', 'modifier', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe']);
+    expect(zone('.zone-gestes')).toEqual(['liste', 'garder', 'unAutre', 'modifier', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe']);
     garder(racine);
     presser(racine, 'terminer');
     const zones = {
-      tete: zone('.atelier-tete'), liste: zone('.colonne-de-saisie'), fiche: zone('.encadre > .gestes'), options: zone('.options-de-la-fiche'),
+      tete: zone('.barre-d-outils'), fichiers: zone('.fichiers'), liste: zone('.atelier-gauche .zone-corps'), fiche: zone('.zone-gestes'), options: zone('.options-de-la-fiche'),
     };
     expect(zones).toEqual({
-      tete: ['lieu', 'importerFichier', 'exporterTout', 'convertirFichier', 'importer', 'convertir'],
+      tete: ['lieu', 'importerFichier', 'exporterTout', 'convertirFichier'],
+      fichiers: ['importer', 'convertir'],
       liste: ['auHasard', 'creer pnj', 'creer pj', 'partirDeRien', 'choisirPlusieurs', 'ouvrir', 'quelPnj'],
       fiche: ['liste', 'modifier', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe', 'supprimer'],
       options: ['apparenceDansLEncadre', 'notesDansLEncadre', 'bourseDansLEncadre', 'descriptionDe', 'longueur'],
@@ -212,7 +213,7 @@ describe('chaque geste à sa seule place', () => {
     presser(racine, 'mode', 'heros');
     for (const k of ['identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'origine']) {
       presser(racine, 'onglet', k);
-      vus.push(...zone('.colonne-de-saisie'));
+      vus.push(...zone('.atelier-gauche .zone-corps'));
     }
     expect(vus.filter((a, i) => vus.indexOf(a) !== i)).toEqual([]);
     expect(vus).toEqual(expect.arrayContaining(['creer reprise', 'mode', 'espece', 'carriere', 'niveau', 'retirer', 'nom', 'sexe', 'augmCar', 'augmComp', 'rangTalent', 'ajouterPossession', 'bourse', 'domaine']));

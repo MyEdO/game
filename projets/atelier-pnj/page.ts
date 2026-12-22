@@ -1289,7 +1289,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         } : undefined,
       };
     },
-    saisie, valeurs: { grille, competences }, saisir: jouer,
+    saisie, saisir: jouer,
     memoriser() {
       const p = e.ouvert ? e.mes[rangOuvert()] ?? courant() : undefined;
       if (!p || !fautesDuPersonnage(p.entite).length) garderLePnjEnCours(p);
@@ -1303,9 +1303,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       filtre: e.mes.length < SEUIL_DU_FILTRE ? undefined : { recherche: e.recherche, tris: TRIS, tri: e.tri },
     }),
     aSupprimer: (choisies) => aSupprimer(choisies).map((p) => nomDe(p.entite)),
-    rencontres: () => rencontres().map((nom) => ({
-      ...resumeDeLaRencontre(e.rencontres.find((r) => r.nom === nom)!), ranges: 0,
-    })),
+    rencontres: () => rencontres().map((nom) => resumeDeLaRencontre(e.rencontres.find((r) => r.nom === nom)!)),
     troupe: () => e.troupe,
     creation(sorte) {
       const graine = tirerUneGraine();

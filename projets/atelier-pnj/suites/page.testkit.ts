@@ -105,7 +105,7 @@ export function cocher(racine: HTMLElement, a: string, oui: boolean): void {
 }
 /** Presse le bouton `a` (sa clé `k`). */
 export function presser(racine: HTMLElement, a: string, k?: string): void {
-  trouver(racine, () => racine.querySelector<HTMLElement>(`button[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)).click();
+  trouver(racine, () => racine.querySelector<HTMLElement>(`:is(button, [role="button"])[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`)).click();
 }
 /** Garde le PNJ affiché en troupe de `nombre` par son dialogue (MyEdO/game#5817), « Noms différents » et « Profils variés »
  *  tels que `options` les dit, d'office cochés. */
@@ -148,9 +148,11 @@ export function rencontreComposee(nom: string, poses: readonly (readonly [SceneE
   });
   return { ...r, scene: sceneEditee(s) };
 }
+/** L'onglet ouvert des réglages, que nomme l'identité de leur corps ; aucun hors d'eux. */
+export const ongletOuvert = (racine: HTMLElement): string | undefined => racine.querySelector<HTMLElement>('.atelier-gauche .zone-corps')!.dataset.cle!.split(' ')[1];
 /** L'entité que la page a écrite : celle du personnage ouvert, gardé, la page rendue à l'onglet où elle était. */
 export function ecrite(racine: HTMLElement): SceneEntity {
-  const onglet = racine.querySelector<HTMLElement>('.atelier-corps')!.dataset.onglet;
+  const onglet = ongletOuvert(racine);
   garder(racine);
   if (onglet && !racine.querySelector('[data-a="terminer"]')) presser(racine, 'modifier');
   const { id } = chargerLePnjEnCours().pnj!.entite;
@@ -185,7 +187,7 @@ const attendu = (f: FicheDuPorteur, ent: SceneEntity): Record<string, { noms: st
 /** La page montre la fiche que rend le noyau pour `ent`, section par section. */
 export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const f = ficheDuNoyau(ent);
-  const fiche = racine.querySelector('.atelier-corps .fiche')!;
+  const fiche = racine.querySelector('.atelier-droite .fiche')!;
   expect(fiche.querySelector('.fautes')).toBeNull();
   expect(fiche.querySelector('[data-primitive="nom"]')!.textContent).toBe(f.nom);
   expect([...fiche.querySelectorAll('.profil td')].map((td) => td.textContent))

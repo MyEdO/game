@@ -24,7 +24,7 @@ const talentAuxTroisLongueurs = (racine: HTMLElement): { id: string; texte: stri
 };
 /** La ligne du Talent `id` dans l'encadré. */
 const ligneDuTalent = (racine: HTMLElement, id: string) =>
-  racine.querySelector(`.atelier-corps .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
+  racine.querySelector(`.atelier-droite .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
 
 describe('l’encadré', () => {
   it('ses Attaques : l’arme au contact tenue, puis l’arme à distance rangée dans l’autre set', () => {
@@ -60,7 +60,7 @@ describe('l’encadré', () => {
     expect(JSON.parse(terme.dataset.apercu!)).toMatchObject({ nom: terme.textContent, texte: coupe(texte, 'paragraphe') });
     terme.click();
     const dialogue = racine.querySelector('[role="dialog"]')!;
-    expect(dialogue.querySelector('.corps')!.innerHTML).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));
+    expect(dialogue.querySelector('.corps > .fiche-du-codex')!.outerHTML).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));
     dialogue.querySelector<HTMLElement>('[data-a="fermerDialogue"]')!.click();
     expect(racine.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -81,7 +81,7 @@ describe('le hasard et le rechargement', () => {
     presser(racine, 'cadenas', 'profil');
     presser(racine, 'cadenas', 'nom');
     presser(racine, 'unAutre');
-    expect(racine.querySelector('.atelier-corps .fiche [data-primitive="nom"]')!.textContent).toBe('Nom de test');
+    expect(racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent).toBe('Nom de test');
     presser(racine, 'cadenas', 'nom');
     presser(racine, 'unAutre');
     const tire = ecrite(racine);
@@ -102,11 +102,11 @@ describe('le hasard et le rechargement', () => {
     choisir(racine, 'profil', cles(racine, 'profil')[1]);
     choisir(racine, 'nom', 'Nom de test');
     choisir(racine, 'notes', 'Note de test');
-    const avant = racine.querySelector('.atelier-corps .fiche')!.innerHTML;
+    const avant = racine.querySelector('.atelier-droite .fiche')!.innerHTML;
     racine = recharger();
     presser(racine, 'onglet', 'identite');
     expect([racine.querySelector<HTMLInputElement>('[data-a="nom"]')!.value, racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value]).toEqual(['Nom de test', 'Note de test']);
-    expect(racine.querySelector('.atelier-corps .fiche')!.innerHTML).toBe(avant);
+    expect(racine.querySelector('.atelier-droite .fiche')!.innerHTML).toBe(avant);
   });
 });
 
@@ -142,7 +142,7 @@ describe('Mes personnages et la troupe', () => {
     const racine = page();
     choisir(racine, 'nom', 'Kurt');
     choisir(racine, 'description', '<em>Texte</em> & test');
-    expect(racine.querySelector('.atelier-corps .fiche')!.textContent).toContain('<em>Texte</em> & test');
+    expect(racine.querySelector('.atelier-droite .fiche')!.textContent).toContain('<em>Texte</em> & test');
     garderEnTroupe(racine, 7, { nomsDifferents: false });
     garder(racine);
     const chercher = (nom: string) => {

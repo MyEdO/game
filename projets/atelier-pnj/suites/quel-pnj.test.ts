@@ -137,7 +137,7 @@ describe('« Quel PNJ ? »', () => {
     const bete = profils.find((p) => !especesDuProfil(p.ent).length)!;
     const prendre = (id: string) => {
       choisir(racine, 'quelPnj', `profil|${id}`);
-      return { nom: racine.querySelector('.atelier-corps .fiche [data-primitive="nom"]')!.textContent, sexe: enCours().entite.appearance?.sex };
+      return { nom: racine.querySelector('.atelier-droite .fiche [data-primitive="nom"]')!.textContent, sexe: enCours().entite.appearance?.sex };
     };
     const tire = prendre(anonyme.id);
     expect([tire.nom === anonyme.label, ['M', 'F'].includes(tire.sexe!)]).toEqual([false, true]);

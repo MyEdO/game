@@ -1,7 +1,7 @@
 /* La page de l'atelier (`page.ts`, MyEdO/game#5814, MyEdO/game#7507) : la place de ses pièces. Leur matière est celle du
    kit, et celle de l'encadré d'un PNJ (`../../pions/ficheDePnj.css`) ; l'impression ne montre que les fiches choisies. */
 body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
-main[data-theme="atelier"] { --bandeau: 0px; max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
+main[data-theme="atelier"] { --bandeau: 0px; }
 main[data-theme="atelier"] > .impression { display: none; }
 main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: absolute; left: -10000px; top: 0; width: 196mm; padding: 0; }
 #toast { white-space: pre-line; }
@@ -21,7 +21,9 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .barre > :is(.case-a-cocher, .segments, .champ-de-piece) { align-self: center; }
 .atelier .barre > .case-a-cocher { margin-right: 8px; }
 .atelier :is(div.talents-de-carriere, .genre) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.atelier .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.atelier .puces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.atelier .puces > .etiquette { height: auto; min-height: 26px; max-width: 100%; white-space: normal; }
+.atelier .barre > .menu-de-gestes { margin-left: auto; }
 /* un geste sur la rangée d'un champ, à sa hauteur */
 .atelier .barre:has(> :is(.liste-a-choisir, .champ-de-piece)) > .plaque { height: 38px; }
 .atelier .champ-de-piece { display: inline-flex; align-items: center; gap: 4px; }
@@ -42,18 +44,20 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .atelier .grilles > table + table th:first-child { display: none; }
 .atelier .traits-du-pnj .ligne-de-liste > .champ:first-of-type { width: 120px; }
 .atelier .competences-du-pnj .ligne-de-liste > em.chiffres, .atelier .talents-du-pnj .ligne-de-liste > em.chiffres { width: 40px; text-align: center; }
-.atelier .ligne-de-liste > :is(.plaque, .sans-retrait) { flex: none; width: 82px; }
+.atelier .ligne-de-liste > :is(.plaque, .sans-retrait) { flex: none; width: 40px; }
 .atelier .bloc > :is(.ligne-de-liste, .tete-de-lignes) + .ligne-de-liste { margin-top: 0; }
-.atelier .tete-de-lignes { display: flex; justify-content: flex-end; gap: 8px; padding: 0 100px 0 10px; }
+.atelier .tete-de-lignes { display: flex; justify-content: flex-end; gap: 8px; padding: 0 58px 0 10px; }
 .atelier .tete-de-lignes > .rub { flex: none; width: 40px; text-align: center; }
 .atelier .tete-de-lignes > .rub:first-child { width: 64px; }
 .atelier :is(.possessions, .sorts) { margin-bottom: 8px; }
-.atelier .possessions td:nth-last-child(2) { width: 64px; }
-.atelier :is(.possessions, .sorts) td:last-child { width: 40px; }
+@media (min-width: 561px) {
+  .atelier .possessions td:nth-last-child(2) { width: 64px; }
+  .atelier :is(.possessions, .sorts) td:last-child { width: 40px; }
+}
 .atelier .reserve > summary { padding: 2px 0; }
 .atelier summary > .rub { display: inline-block; margin-left: 4px; }
+.atelier .options-de-la-fiche { margin-top: 14px; }
 .atelier .options-de-la-fiche > :not(summary) { margin-top: 8px; }
-.atelier .fiche-ouverte > .cadre + .cadre { margin-top: 14px; }
 /* Mes personnages et Mes rencontres */
 .atelier .mes-personnages .ligne-de-liste.a-precision { height: auto; min-height: 54px; padding-block: 6px; }
 .atelier .mes-personnages .case-a-cocher { padding-left: 8px; }
@@ -63,8 +67,7 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 /* les dialogues */
 .dialogues .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .dialogues .dialogue { width: min(760px, 100%); }
-.dialogues .dialogue > [role="status"] { max-height: 25vh; overflow-y: auto; overflow-wrap: anywhere; padding: 8px 16px; }
-.dialogues .dialogue > .repli { margin: 0 16px 8px; }
+.dialogues .dialogue [role="status"] { overflow-wrap: anywhere; }
 /* La galerie reste au-dessus du plateau et de son écran de placement. MyEdO/game#6787 */
 .plateaux-a-choisir .voile-du-dialogue { grid-template-columns: minmax(0, 1fr); }
 .plateaux-a-choisir .dialogue { width: min(1420px, 100%); }
@@ -76,57 +79,19 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .atelier :is(button.plaque, .segments > button), .dialogues button.plaque { min-height: 40px; }
   .atelier .cadenas, .dialogues .dialogue > .tete > .fermer { width: 40px; height: 40px; }
-  .atelier .case-a-cocher { min-height: 40px; }
-  .atelier details:not(.autres-gestes) > summary { padding-block: 10px; }
+  .atelier :is(.case-a-cocher, .puces > .etiquette) { min-height: 40px; }
+  .atelier :is(.base-du-pnj, .options-de-la-fiche .barre) > .segments > button { flex: 1 1 auto; text-align: center; }
+  .atelier details:not(.menu-de-gestes) > summary { padding-block: 10px; }
   .atelier :is(.liste-a-choisir .tete > button, .champ > input) { height: 40px; }
   .atelier .liste-a-choisir .deroulant :is(.entree, .ligne-groupe) { min-height: 40px; }
 }
 @media (max-width: 560px) {
-  .atelier :is(.possessions, .sorts) :is(th, td) { padding-inline: 2px; hyphens: auto; }
   .atelier .carriere { grid-auto-flow: row; }
   .atelier .carriere > :is(.cadenas-de-carriere, .plaque) { grid-column: 1 / -1; justify-self: start; }
   .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste { height: auto; min-height: 44px; }
   .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste > .n { white-space: normal; }
+  .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste:not(:has(> .liste-a-choisir)) { flex-wrap: nowrap; }
+  .atelier :is(.competences-du-pnj, .talents-du-pnj) .ligne-de-liste:not(:has(> .liste-a-choisir)) > .n { flex: 1 1 0; }
   .atelier .grilles { flex-direction: column; gap: 6px; }
   .atelier .grilles > table + table th:first-child { display: table-cell; }
-}
-
-/* La mise en page de la page : la tête, le corps et ses colonnes, le menu ⋮ (`autresGestes`). */
-.atelier-tete { display: flex; align-items: center; gap: 8px 18px; margin-bottom: 18px; border-bottom: 1px solid var(--filet-or); }
-.atelier-tete .titre { font-size: 26px; color: var(--or-eclat); }
-.atelier-tete > .autres-gestes { margin-left: auto; }
-.atelier :is(.atelier-tete, .onglets-des-reglages) > .onglets { position: static; gap: 4px; }
-.atelier :is(.atelier-tete, .onglets-des-reglages) .onglets > * { flex: none; white-space: nowrap; }
-.atelier .atelier-corps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
-.atelier .atelier-corps .cadre.saisie + .saisie { margin-top: 14px; }
-.atelier .tete-des-reglages { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 12px; }
-.atelier .tete-des-reglages > .qui { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.atelier .tete-des-reglages b { min-width: 0; overflow-wrap: anywhere; }
-.atelier .onglets-des-reglages { overflow-x: auto; scrollbar-width: none; }
-.atelier .onglets-des-reglages > .onglets { gap: 0; }
-.atelier .encadre { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
-.atelier .encadre > .gestes { justify-content: flex-end; margin-bottom: 12px; }
-.atelier .encadre > .gestes:empty { display: none; }
-.atelier .encadre > .gestes > [data-a="liste"] { margin-right: auto; }
-.atelier .barre:has(> .autres-gestes) { position: relative; align-items: center; }
-.atelier .autres-gestes { position: relative; }
-.atelier .barre > .autres-gestes { position: static; }
-.atelier .autres-gestes > summary { list-style: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 3px; font-size: 22px; color: var(--encre);
-  background: linear-gradient(180deg, var(--or-eclat), var(--or-moyen) 60%, var(--laiton)); box-shadow: 0 0 0 1px var(--contour), 0 2px 4px var(--ombre); }
-.atelier .autres-gestes > summary::-webkit-details-marker { display: none; }
-.atelier .autres-gestes > .menu { position: absolute; z-index: 35; right: 0; top: calc(100% + 6px); display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 260px; padding: 12px; border-radius: 3px; color: var(--encre);
-  background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply; box-shadow: 0 12px 28px var(--ombre-forte), 0 0 0 1px var(--contour), 0 0 0 3px var(--laiton); }
-@media (max-width: 899px) {
-  .atelier .atelier-corps { grid-template-columns: minmax(0, 1fr); }
-  .atelier[data-vue="liste"] .encadre, .atelier[data-vue="fiche"] .atelier-corps > :first-child, .atelier[data-vue="reglages"] .encadre,
-  .atelier:is([data-vue="fiche"], [data-vue="reglages"]) > .atelier-tete { display: none; }
-  .atelier .encadre { position: static; max-height: none; overflow: visible; }
-  .atelier-tete .titre { display: none; }
-}
-@media (max-width: 560px) {
-  .atelier-tete { column-gap: 8px; }
-  .atelier .atelier-tete .onglets > .ruban { padding-inline: 14px; }
-}
-@media (min-width: 900px) {
-  .atelier .encadre > .gestes > [data-a="liste"] { display: none; }
 }

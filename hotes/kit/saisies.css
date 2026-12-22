@@ -91,6 +91,19 @@
 .tableau-de-saisie.centre tr{height:28px}
 .tableau-de-saisie.centre :is(th,td){padding-inline:1px;line-height:20px}
 .tableau-de-saisie.centre th[scope="row"]{width:52px;text-align:left}
+/* sur un écran étroit, un rang sans `centre` se lit sur deux lignes : son nom, puis ses cellules, chacune derrière sa tête */
+@media (max-width:560px){
+  .tableau-de-saisie:not(.centre),.tableau-de-saisie:not(.centre)>tbody{display:block}
+  .tableau-de-saisie:not(.centre) tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:5px 2px}
+  .tableau-de-saisie:not(.centre) tr+tr{border-top:1px solid var(--filet-encre)}
+  .tableau-de-saisie:not(.centre) th:not(:first-child){display:none}
+  .tableau-de-saisie:not(.centre) :is(th,td){width:auto;padding:0;border:0}
+  .tableau-de-saisie:not(.centre) td:first-child{flex:1 0 100%;font-family:"Fell",serif;font-size:15px}
+  .tableau-de-saisie:not(.centre) td:not(:first-child){display:flex;align-items:center;gap:6px;min-width:0}
+  .tableau-de-saisie:not(.centre) td:is(:empty,:last-child:not([data-tete])){margin-left:auto}
+  .tableau-de-saisie:not(.centre) td[data-tete]:not(:first-child,:empty)::before{content:attr(data-tete);flex:none;font-family:"Fell SC",serif;font-size:13px;color:var(--rouille)}
+  .tableau-de-saisie:not(.centre) td>.champ{width:48px}
+}
 /* le cadenas (`cadenas`), à la hauteur du champ qu'il garde ; figé, doré comme la valeur tenue d'un choix */
 .cadenas{display:inline-grid;place-items:center;flex:none;width:30px;height:38px;padding:0;border:0;border-radius:2px;color:var(--encre-2);background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre)}
 .cadenas:hover{color:var(--encre);background:var(--voile-fort)}

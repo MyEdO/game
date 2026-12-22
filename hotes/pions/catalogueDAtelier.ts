@@ -4,13 +4,16 @@ import { monnaie } from '../kit/figures';
 import { esc, plaque } from '../kit/kit';
 import { filet, ligneDeListe, mention } from '../kit/listes';
 import { champ, listeAChoisir, tableauDeSaisie } from '../kit/saisies';
-import { glose, rubrique } from '../kit/textes';
+import { etiquette, glose, rubrique } from '../kit/textes';
 import { bloc, choix, coche, COCHE, type ListeDAtelier } from './saisieDAtelier';
 
 const section = (classe: string, titre: string, contenu: string, attrs = '') => bloc(titre, [contenu], classe, attrs);
 const message = (texte: string) => `<p class="message">${esc(texte)}</p>`;
 const barre = (...champs: string[]) => `<div class="barre">${champs.join('')}</div>`;
-const retirer = (attrs: string) => plaque('Retirer', attrs, { taille: 'petite' });
+/** Le retrait au bout d'une ligne, qui nomme ce qu'il retire. */
+const croix = (attrs: string, nom: string) => plaque('×', `${attrs} aria-label="Retirer ${esc(nom)}"`, { taille: 'petite' });
+/** Une chose à ajouter d'un clic, parmi d'autres (`.puces`). */
+const proposition = (libelle: string, attrs: string) => etiquette({ texte: esc(`+ ${libelle}`), attrs: `role="button" tabindex="0" ${attrs}` });
 const signe = (n: number) => (n ? avecSigne(n) : '');
 const nombre = (attrs: string, v: number | undefined) => champ('', attrs, { valeur: v === undefined ? '' : String(v), nature: 'nombre' });
 
@@ -40,7 +43,7 @@ export function grille(colonnes: Colonne[], sources: { source: string; abrege: s
   const modif = sources.map((x) => `${x.source} (${x.abrege} ${signe(x.valeur)})`);
   const note = modif.length ? `<div class="sources-des-modif">${glose({ texte: `Modif. : ${esc(modif.join(', '))}` })}</div>` : '';
   const blessures = calculees === undefined ? glose({ texte: 'Blessures calculées par le noyau sur le profil.' }) : coche('Blessures calculées', 'data-a="blessuresCalculees"', calculees);
-  return section('grille', 'Caractéristiques', grilles + note + blessures, ' data-rafraichir="grille"');
+  return section('grille', 'Caractéristiques', grilles + note + blessures);
 }
 
 interface Ajout { offerts: ListeDAtelier; attendu?: { id: string; options: ListeDAtelier; libre: boolean } }
@@ -64,7 +67,7 @@ function nomEtSpecialisation(sorte: Sorte, x: Entree): [string, string] {
 }
 /** La tête des colonnes que tiennent les bouts des lignes d'une liste. */
 const tete = (...colonnes: string[]) => `<div class="tete-de-lignes">${colonnes.map((c) => rubrique({ texte: c })).join('')}</div>`;
-const retraitDe = (x: Entree, attrs: string) => (x.deLAuteur ? retirer(attrs) : '<span class="sans-retrait"></span>');
+const retraitDe = (x: Entree, attrs: string) => (x.deLAuteur ? croix(attrs, x.libelle) : '<span class="sans-retrait"></span>');
 
 interface Competence extends Entree { deCarriere: boolean; abrege: string; augm: number; valeur: number }
 export function competences(liste: Competence[], offre: Ajout): string {
@@ -75,7 +78,7 @@ export function competences(liste: Competence[], offre: Ajout): string {
       fin: `${specialisation}${nombre(`data-a="augmComp" data-k="${esc(x.cle)}" aria-label="Augm. ${esc(x.libelle)}"`, x.augm)}<em class="chiffres total">${x.valeur}</em>${retraitDe(x, `data-a="retirerComp" data-k="${esc(x.cle)}"`)}`,
     });
   }).join('');
-  return section('competences-du-pnj', 'Compétences', tete('Augm.', 'Total') + lignes + ajout('skills', offre), ' data-rafraichir="competences"');
+  return section('competences-du-pnj', 'Compétences', tete('Augm.', 'Total') + lignes + ajout('skills', offre));
 }
 
 interface Talent extends Entree { rangEditable: boolean; rang: number; max: number | null }
@@ -98,19 +101,19 @@ export function traits(liste: Trait[], offerts: ListeDAtelier, { facultatifs, st
   const lignes = liste.map((x) => ligneDeListe({
     nom: esc(x.libelle), attrs: `data-rang="${x.rang}"`,
     fin: `${champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
-      champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' })}${retirer('data-a="retirerTrait"')}`,
+      champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' })}${croix('data-a="retirerTrait"', x.libelle)}`,
   })).join('');
   return section('traits-du-pnj', 'Traits ajoutés au profil', [
     lignes, choix('', 'data-a="ajouterTrait" data-codex="traits"', offerts, '', 'Ajouter : traits'),
-    puces('Facultatifs', facultatifs.map((x, i) => plaque(esc(`+ ${x.libelle}`), `data-a="traitFacultatif" data-i="${i}"`, { taille: 'petite', aLaLigne: true }))),
-    puces('Standard', standard.map((x) => plaque(esc(`+ ${x.label}`), `data-a="traitStandard" data-k="${esc(x.id)}"`, { taille: 'petite', aLaLigne: true }))),
+    puces('Facultatifs', facultatifs.map((x, i) => proposition(x.libelle, `data-a="traitFacultatif" data-i="${i}"`))),
+    puces('Standard', standard.map((x) => proposition(x.label, `data-a="traitStandard" data-k="${esc(x.id)}"`))),
   ].join(''));
 }
 
 interface Niveau { carriere: string; titre: string; talents: { cle: string; libelle: string; max: number | null }[] }
 export function talentsDeCarriere(niveaux: Niveau[]): string {
   const lignes = niveaux.map((n) => puces(n.titre, n.talents.map((x) =>
-    plaque(esc(`+ ${x.libelle}${x.max === null ? '' : ` · max ${x.max}`}`), `data-a="talentDeCarriere" data-carriere="${esc(n.carriere)}" data-k="${esc(x.cle)}"`, { taille: 'petite', aLaLigne: true })))).join('');
+    proposition(`${x.libelle}${x.max === null ? '' : ` · max ${x.max}`}`, `data-a="talentDeCarriere" data-carriere="${esc(n.carriere)}" data-k="${esc(x.cle)}"`)))).join('');
   return lignes ? section('talents-de-carriere', 'Talents de carrière non pris', lignes) : '';
 }
 
@@ -132,7 +135,7 @@ interface Gabarit { rang: number; libelle: string; choix: { cle: string; libelle
 export function gabarits(liste: Gabarit[], offerts: ListeDAtelier): string {
   const lignes = liste.map((g) => `<div class="gabarit" data-rang="${g.rang}">${rubrique({ texte: esc(g.libelle) })}${
     g.choix.map((c) => choix(c.libelle, `data-a="choixDuGabarit" data-cle="${esc(c.cle)}"`, c.valeurs, c.valeur)).join('')}${
-    retirer('data-a="retirerGabarit"')}</div>`).join('');
+    plaque('Retirer', 'data-a="retirerGabarit"', { taille: 'petite' })}</div>`).join('');
   return section('gabarits', 'Gabarits de créature', lignes + choix('', 'data-a="ajouterGabarit"', offerts, undefined, 'Appliquer un gabarit'));
 }
 
@@ -150,7 +153,7 @@ function tableau(sorte: 'possession' | 'sort', { titre, colonnes, lignes }: Tabl
       const cle = esc(x.cle);
       const nom = esc(x.libelle);
       const quantite = objet ? [nombre(`data-a="qte" data-k="${cle}" min="1" aria-label="Qté ${nom}"`, x.nombre)] : [];
-      const suppression = x.retirable ? plaque('×', `data-a="${objet ? 'retirerPossession' : 'retirerSort'}" data-k="${cle}" aria-label="Retirer ${nom}"`, { taille: 'petite' }) : '';
+      const suppression = x.retirable ? croix(`data-a="${objet ? 'retirerPossession' : 'retirerSort'}" data-k="${cle}"`, x.libelle) : '';
       return { attrs: `class="${sorte}" data-k="${cle}"`, cellules: [nom, ...x.cellules.map(esc), ...quantite, suppression] };
     }),
   });
@@ -174,7 +177,7 @@ export function bourse(pieces: Monnaie[], refus: string | undefined): string {
 
 interface Reserve { cle: string; libelle: string; quota?: number; ouverte: boolean; sorts: { id: string; libelle: string }[] }
 function reserve(l: Reserve): string {
-  const ajout = (s: Reserve['sorts'][number]) => plaque(esc(`+ ${s.libelle}`), `data-a="ajouterSort" data-k="${esc(s.id)}"`, { taille: 'petite', aLaLigne: true });
+  const ajout = (s: Reserve['sorts'][number]) => proposition(s.libelle, `data-a="ajouterSort" data-k="${esc(s.id)}"`);
   return `<details class="reserve" data-liste="${esc(l.cle)}"${l.ouverte ? ' open' : ''}><summary>${esc(l.libelle)} <small>${l.sorts.length} à ajouter${l.quota === undefined ? '' : ` · ${l.quota} d’office`}</small></summary><div class="puces">${
     l.sorts.map(ajout).join('')}${plaque('Tout ajouter', `data-a="toutAjouter" data-k="${esc(l.cle)}"`, { taille: 'petite' })}</div></details>`;
 }
@@ -195,7 +198,7 @@ export function magie(m: Magie): string {
 }
 
 export function liste(titre: string, sorte: string, codex: string, tenus: { id: string; libelle: string }[], offerts: ListeDAtelier): string {
-  const lignes = tenus.map((x) => ligneDeListe({ nom: esc(x.libelle), fin: retirer(`data-a="retirerTenu" data-sorte="${esc(sorte)}" data-id="${esc(x.id)}"`), attrs: `data-id="${esc(x.id)}"` })).join('');
+  const lignes = tenus.map((x) => ligneDeListe({ nom: esc(x.libelle), fin: croix(`data-a="retirerTenu" data-sorte="${esc(sorte)}" data-id="${esc(x.id)}"`, x.libelle), attrs: `data-id="${esc(x.id)}"` })).join('');
   const ajouter = choix('', `data-a="ajouterTenu" data-sorte="${esc(sorte)}" data-codex="${esc(codex)}"`, offerts, '', `Ajouter : ${titre.toLowerCase()}`);
   return section('tenus', titre, lignes + ajouter, ` data-sorte="${esc(sorte)}"`);
 }

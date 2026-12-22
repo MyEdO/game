@@ -13,21 +13,20 @@ const navigateur = await lancerLeNavigateurEpingle({ args: ['--allow-file-access
  *  d’impression. MyEdO/game#7507 */
 async function parcourir(page) {
   const clic = (a, k) => page.locator(`[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`).click()
-  const menu = (zone) => page.locator(`${zone} .autres-gestes > summary`).click()
-  const vue = () => page.locator('.vue.atelier').getAttribute('data-vue')
-  const corps = page.locator('.atelier-corps')
+  const menu = (zone) => page.locator(`${zone} .menu-de-gestes > summary`).click()
+  const ongletOuvert = async () => (await page.locator('.atelier-gauche .zone-corps').getAttribute('data-cle')).split(' ')[1]
   const dialogue = page.locator('[role="dialog"]')
   /** Va à l'onglet `onglet` des réglages, qui n'est un bouton que fermé. */
   const aller = async (onglet) => {
-    if (await corps.getAttribute('data-onglet') !== onglet) await clic('onglet', onglet)
-    assert.equal(await corps.getAttribute('data-onglet'), onglet)
+    if (await ongletOuvert() !== onglet) await clic('onglet', onglet)
+    assert.equal(await ongletOuvert(), onglet)
   }
   const verifier = async (nom) => {
     const ecarts = await page.evaluate(() => {
       const excedent = (el) => el ? el.scrollWidth - el.clientWidth : 0
-      return { page: excedent(document.documentElement), dialogue: excedent(document.querySelector('[role="dialog"] > .corps')) }
+      return { page: excedent(document.documentElement), corps: excedent([...document.querySelectorAll('.vue .zone-corps')].find((el) => el.checkVisibility())), dialogue: excedent(document.querySelector('[role="dialog"] > .corps')) }
     })
-    assert.deepEqual(ecarts, { page: 0, dialogue: 0 }, `${nom} ${JSON.stringify(ecarts)}`)
+    assert.deepEqual(ecarts, { page: 0, corps: 0, dialogue: 0 }, `${nom} ${JSON.stringify(ecarts)}`)
   }
   await clic('terminer')
   await clic('garder')
@@ -44,12 +43,12 @@ async function parcourir(page) {
       assert.equal(await page.locator('[data-a="mode"][aria-pressed="true"]').getAttribute('data-k'), mode)
       for (const onglet of ['identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'origine']) {
         await aller(onglet)
-        assert.ok(await page.locator('.saisie .bloc').first().isVisible())
+        assert.ok(await page.locator('.atelier-gauche .zone-corps .bloc').first().isVisible())
         await verifier(`${width} ${mode} ${onglet}`)
       }
     }
     await clic('terminer')
-    await menu('.encadre')
+    await menu('.zone-gestes')
     await verifier(`${width} menu de la fiche`)
     await clic('troupe')
     assert.ok(await page.locator('.vue.atelier').evaluate((el) => el.inert))
@@ -59,7 +58,7 @@ async function parcourir(page) {
     if (uneColonne) await clic('liste')
     await clic('choisirPlusieurs')
     await clic('toutChoisir')
-    await menu('.colonne-de-saisie')
+    await menu('.atelier-gauche')
     await verifier(`${width} sélection`)
     await clic('supprimerLaSelection')
     await verifier(`${width} confirmation`)
@@ -71,7 +70,7 @@ async function parcourir(page) {
     await verifier(`${width} rencontres`)
     await clic('lieu', 'personnages')
     await page.locator('.mes-personnages [data-a="ouvrir"]').click()
-    assert.equal(await vue(), 'fiche')
+    assert.ok(await page.locator('.vue .fiche').isVisible())
   }
   console.log(`4 bases, 6 onglets, liste, dialogues et impression vérifiés`)
 }
@@ -130,7 +129,7 @@ async function controler() {
     await page.emulateMedia({ media: 'screen' })
   }
   await page.locator('[data-a="terminer"]').click()
-  await page.locator('.encadre .autres-gestes > summary').click()
+  await page.locator('.zone-gestes .menu-de-gestes > summary').click()
   await page.locator('[data-a="imprimer"]').click()
   await verifier(false)
   await page.locator('[data-a="modifier"]').click()

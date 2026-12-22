@@ -31,7 +31,7 @@ function saisir(racine: HTMLElement, a: string, k: string, valeur: string): void
 }
 /** Le texte de l'étiquette de la ligne `libelle` de la section `section` de l'encadré. */
 const etiquetteDe = (racine: HTMLElement, section: string, libelle: string): string | null | undefined =>
-  [...racine.querySelectorAll(`.atelier-corps .fiche [data-section="${section}"] [data-primitive="ligneDeListe"]`)]
+  [...racine.querySelectorAll(`.atelier-droite .fiche [data-section="${section}"] [data-primitive="ligneDeListe"]`)]
     .find((l) => (l.querySelector('.n > span') ?? l.querySelector('.n'))!.textContent === libelle)?.querySelector('[data-primitive="etiquette"]')?.textContent;
 
 describe('Possessions', () => {
@@ -89,9 +89,9 @@ describe('Bourse', () => {
     presser(racine, 'onglet', 'equipement');
     expect(racine.querySelector<HTMLButtonElement>('[data-a="tirerBourse"]')!.disabled).toBe(true);
     saisir(racine, 'bourse', 'gold', '1');
-    expect(racine.querySelector('.atelier-corps .fiche [data-section="bourse"]')).toBeNull();
+    expect(racine.querySelector('.atelier-droite .fiche [data-section="bourse"]')).toBeNull();
     cocher(racine, 'bourseDansLEncadre', true);
-    expect([...racine.querySelectorAll('.atelier-corps .fiche [data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['monnaie or:1']);
+    expect([...racine.querySelectorAll('.atelier-droite .fiche [data-section="bourse"] .monnaie')].map((p) => `${p.className}:${p.textContent}`)).toEqual(['monnaie or:1']);
     presser(racine, 'mode', 'carriere');
     presser(racine, 'onglet', 'equipement');
     cocher(racine, 'bourseDansLEncadre', false);
@@ -109,9 +109,9 @@ describe('Bourse', () => {
     const racine = page();
     presser(racine, 'onglet', 'equipement');
     expect(racine.querySelector<HTMLInputElement>('[data-a="bourseDansLEncadre"]')!.checked).toBe(false);
-    expect(racine.querySelector('.atelier-corps .fiche [data-section="bourse"]')).toBeNull();
+    expect(racine.querySelector('.atelier-droite .fiche [data-section="bourse"]')).toBeNull();
     cocher(racine, 'bourseDansLEncadre', true);
-    expect(racine.querySelector('.atelier-corps .fiche [data-section="bourse"]')).not.toBeNull();
+    expect(racine.querySelector('.atelier-droite .fiche [data-section="bourse"]')).not.toBeNull();
     garder(racine);
     expect(gardes()[0].bourseDansLEncadre).toBe(true);
   });
@@ -133,7 +133,7 @@ describe('Magie', () => {
     expect(racine.querySelector('.a-faire')!.textContent).toContain('Dieu');
     choisir(racine, 'dieu', dieu);
     expect(racine.querySelector('.a-faire')).toBeNull();
-    const miracle = racine.querySelector<HTMLElement>('.reserve button[data-a="ajouterSort"]')!.dataset.k!;
+    const miracle = racine.querySelector<HTMLElement>('.reserve [data-a="ajouterSort"]')!.dataset.k!;
     expect(entreeDe('gods', dieu, cat)!.miracles).toContain(miracle);
     presser(racine, 'ajouterSort', miracle);
     expect(ecrite(racine).combat!.spells).toEqual([miracle]);
@@ -172,7 +172,7 @@ describe('Magie', () => {
     const ouverts = entreesDuCodex('spells').map((x) => entreeDe('spells', x.id, cat)!).filter((sp) => sp.family === 'arcane' && (sp.ritual
       ? !sp.ritual.domains.length || sp.ritual.domains.some((d) => d === domaine)
       : sp.commun || sp.domainId?.id === domaine || listes.includes(sp.id))).map((sp) => sp.id);
-    const offerts = [...racine.querySelectorAll<HTMLElement>('details.reserve button[data-a="ajouterSort"]')].map((b) => b.dataset.k!);
+    const offerts = [...racine.querySelectorAll<HTMLElement>('details.reserve [data-a="ajouterSort"]')].map((b) => b.dataset.k!);
     expect(offerts.sort()).toEqual(ouverts.sort());
   });
 
@@ -183,7 +183,7 @@ describe('Magie', () => {
     choisir(racine, 'domaine', domaine);
     expect(ecrite(racine).combat!.talents).toEqual([{ id: talentDeLanceur('arcane'), spec: domaine }]);
     const reserve = racine.querySelector<HTMLElement>('details.reserve')!;
-    const offerts = [...reserve.querySelectorAll<HTMLElement>('button[data-a="ajouterSort"]')].map((b) => b.dataset.k!);
+    const offerts = [...reserve.querySelectorAll<HTMLElement>('[data-a="ajouterSort"]')].map((b) => b.dataset.k!);
     expect(offerts.length).toBeGreaterThan(0);
     presser(racine, 'toutAjouter', reserve.dataset.liste!);
     expect(ecrite(racine).combat!.spells).toEqual(offerts);

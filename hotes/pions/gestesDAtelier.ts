@@ -41,9 +41,9 @@ function lire(el: HTMLElement): SaisieDAtelier {
   const ligne = el.closest<HTMLElement>('[data-rang]')?.dataset;
   const champ = el instanceof HTMLInputElement ? el : undefined;
   return {
-    valeur: el instanceof HTMLButtonElement ? d.k ?? '' : (el as HTMLInputElement).value ?? '',
+    valeur: el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value : d.k ?? '',
     cochee: champ?.checked ?? false, nombre: champ?.type === 'number',
-    montants: d.a === 'bourse' ? Object.fromEntries([...el.closest('.atelier-corps')!.querySelectorAll<HTMLInputElement>('[data-a="bourse"]')].map((x) => [x.dataset.k!, x.value])) : undefined,
+    montants: d.a === 'bourse' ? Object.fromEntries([...el.closest('.bloc')!.querySelectorAll<HTMLInputElement>('[data-a="bourse"]')].map((x) => [x.dataset.k!, x.value])) : undefined,
     i: Number(d.i), rang: Number(ligne?.rang), sorte: ligne?.sorte ?? d.sorte,
     k: d.k, champ: d.champ, cle: d.cle, ref: d.ref, id: d.id, carriere: d.carriere, rencontre: d.rencontre,
   };
@@ -70,7 +70,6 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     const terme = cible.closest<HTMLElement>('[data-renvoi]');
     if (terme) return consulter(terme);
     const el = cible.closest<HTMLElement>('button[data-a], [role="button"][data-a]');
-    for (const menu of racine.querySelectorAll('.autres-gestes[open]')) if (el || !menu.contains(cible)) menu.removeAttribute('open');
     if (el?.dataset.a === 'importerFichier' || el?.dataset.a === 'convertirFichier') {
       const action = el.dataset.a === 'importerFichier' ? 'importer' : 'convertir';
       return racine.querySelector<HTMLInputElement>(`[data-a="${action}"]`)!.click();
@@ -83,6 +82,8 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     if (el instanceof HTMLInputElement && (el.dataset.a === 'importer' || el.dataset.a === 'convertir')) {
       const lireLeFichier = el.dataset.a === 'importer' ? g.importer : g.convertir;
       const fichier = el.files?.[0];
+      // Le même fichier se choisit de nouveau.
+      el.value = '';
       if (fichier) void fichier.text().then(lireLeFichier, () => g.erreur('La lecture du fichier a échoué.'));
       return;
     }
@@ -91,11 +92,6 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
   racine.addEventListener('keydown', (ev) => {
     if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
-    const menu = cible.closest<HTMLElement>('.autres-gestes[open]');
-    if (ev.key === 'Escape' && menu) {
-      menu.removeAttribute('open');
-      return menu.querySelector('summary')!.focus();
-    }
     if (ev.key === 'Escape' && g.dialogueOuvert() && !cible.matches('[data-filtre][aria-expanded="true"]')) g.saisir('fermerDialogue', lire(cible));
   });
   cliquerAuClavier(racine);

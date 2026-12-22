@@ -166,7 +166,7 @@ describe('la composition d’une rencontre', () => {
     tete(vide).querySelector<HTMLButtonElement>('[data-a="fermer-panneau"]')!.click();
     expect(vide.querySelector('.editeur-de-la-rencontre')!.childElementCount).toBe(0);
     expect(vide.querySelector<HTMLElement>('.vue')!.hidden).toBe(false);
-    expect(vide.querySelector('.atelier-tete .ruban')!.textContent, 'l’éditeur revient à Rencontres').toContain('Rencontres');
+    expect(vide.querySelector('.barre-d-outils .ruban')!.textContent, 'l’éditeur revient à Rencontres').toContain('Rencontres');
   });
 
   it('chaque zone du placement à sa place : nom, plateau, Jouer et Mesurer en barre de tête ; PNJ à poser aux volets ; pion choisi à l’inspecteur ; refus au pied (#6787)', () => {

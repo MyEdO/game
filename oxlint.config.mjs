@@ -14,7 +14,7 @@ const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
 const PAGES_QUI_ECRIVENT_LEUR_HTML = ['avantApres', 'carteDEdition', 'colonie', 'ecranDeCombat', 'ecranDeLaCarte', 'editeurDuPlateau', 'galerie',
-  'galerieDesDecors', 'joueurDeCampagne', 'mainDuJoueur', 'page', 'pageDAtelier', 'pageDAventure', 'pageDeCampagne', 'pageDeGestion', 'pause',
+  'galerieDesDecors', 'joueurDeCampagne', 'mainDuJoueur', 'page', 'pageDAventure', 'pageDeCampagne', 'pageDeGestion', 'pause',
   'planDeScene', 'plateaux', 'sceneDEdition', 'surfaceDEdition'];
 
 const NOMS_DES_MARQUES = marquesDOrigine();

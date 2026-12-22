@@ -57,6 +57,21 @@ describe('la pose d’un écran', () => {
     expect(nomme('nom').value).toBe('Nora');
   });
 
+  it('Tab quitte un champ, dont la frappe redessine tout : le focus arrive au champ suivant, dessiné après lui', () => {
+    vi.useFakeTimers();
+    const gauche = (nom: string) => champ('Nom', 'data-a="nom"', { valeur: nom }) + champ('Notes', 'data-a="notes"', { valeur: '' });
+    poser({ gauche: gauche('Greta') });
+    racine.addEventListener('change', () => poser({ gauche: gauche('Nora') }));
+    const notes = nomme('notes');
+    nomme('nom').focus();
+    nomme('nom').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    nomme('nom').blur();
+    evenement(nomme('nom'), 'change');
+    notes.focus();
+    vi.runAllTimers();
+    expect([nomme('nom').value, notes.isConnected, document.activeElement]).toEqual(['Nora', true, notes]);
+  });
+
   it('la pose du clic remplace celle qu’il retenait, et reprend ses zones forcées', () => {
     vi.useFakeTimers();
     const gauche = champ('Force', 'data-a="force"', { valeur: '30' });
@@ -143,6 +158,16 @@ describe('la pose d’un écran', () => {
     expect(document.activeElement).toBe(zone('gauche/corps'));
   });
 
+  it('un geste qui vide sa zone rend le focus au cadre montré', () => {
+    poser({ menu: { nom: 'Autres gestes', gestes: [] } });
+    racine.querySelector('summary')!.focus();
+    // jsdom ne dessine pas : une zone vide y est cachée comme `atelier.css` la cache.
+    HTMLElement.prototype.checkVisibility = function () { return this.childNodes.length > 0; };
+    poser({ gauche: '<p>Réglages</p>' });
+    Reflect.deleteProperty(HTMLElement.prototype, 'checkVisibility');
+    expect(document.activeElement).toBe(zone('gauche/corps'));
+  });
+
   it('garde les `details` que l’utilisateur a ouverts, suit la page pour les autres', () => {
     const gauche = (n: number, ouvert = '') => `<details data-section="reserve"><summary>Réserve ${n}</summary></details><details data-section="options"${ouvert}><summary>Options</summary></details>`;
     poser({ gauche: gauche(1) });
@@ -194,6 +219,14 @@ describe('la pose d’un écran', () => {
     // @ts-expect-error — une page ne pose pas son propre HTML
     const libre = () => poserLEcran(racine, '<div></div>');
     expect(libre).toBeTypeOf('function');
+  });
+
+  it('reprend son échelle quand un autre écran de la page a posé la sienne', () => {
+    Object.assign(window, { innerWidth: 1600, innerHeight: 900 });
+    poser({});
+    document.documentElement.style.setProperty('--echelle', '1.25');
+    poser({ gauche: 'liste' });
+    expect(document.documentElement.style.getPropertyValue('--echelle')).toBe('1');
   });
 
   it('suit la taille de la vue', () => {
@@ -257,6 +290,16 @@ describe('les couches d’une page', () => {
     poserLEcran(vue, atelier({ gauche: plaque('Supprimer !', 'data-a="supprimer"') }));
     poserLeDialogue(dialogues, undefined, vue);
     expect([vue.inert, dialogues.childElementCount, document.activeElement]).toEqual([false, 0, nomme('supprimer')]);
+  });
+
+  it('fermé alors que ce qui l’a ouvert a disparu, le dialogue rend le focus à l’écran', () => {
+    const { vue, dialogues } = poserLesCouches(racine, { vue: { classes: 'vue' }, dialogues: { classes: 'dialogues' } });
+    poserLEcran(vue, atelier({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
+    nomme('supprimer').focus();
+    poserLeDialogue(dialogues, { titre: 'Supprimer ?', fermer: 'data-a="fermer"', corps: '' }, vue);
+    poserLEcran(vue, atelier());
+    poserLeDialogue(dialogues, undefined, vue);
+    expect(document.activeElement).toBe(vue);
   });
 
   it('l’impression porte une fiche par article', () => {

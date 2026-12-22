@@ -208,16 +208,29 @@ export function prixDeLaPossession(id: string): { gold?: number; silver?: number
 /** Le personnage d'identifiant `id` du profil `profil` du bestiaire. */
 export const personnageDuProfil = (profil: string, id = 'pnj'): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: profil } });
 
-/** Le corps d'un personnage : ce qu'il est (profil du bestiaire, parcours, fiche de héros et
+/** Le corps d'un personnage : ce qu'il est (profil du bestiaire, parcours et ses choix, fiche de héros et
  *  l'importance écrite avec elle, `selonSonImportance`) ; ses options n'en sont pas. */
-function sansCorps({ creature: _c, carrieres: _p, heros, statblock: _s, ...reste }: SceneEntity): SceneEntity {
+function sansCorps({ creature: _c, carrieres: _p, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, heros, statblock: _s, ...reste }: SceneEntity): SceneEntity {
   const { important: _i, ...sansImportance } = reste;
   return heros ? sansImportance : reste;
 }
 
-/** `ent` au profil `profil` du bestiaire, porté au parcours `carrieres` s'il en a un (PNJ de carrière, EDO 11 l.17-21). */
+/** Les choix de carrière de `ent` que le parcours `carrieres` tient encore : les Talents et les Compétences des carrières
+ *  qu'il nomme, la dotation si la carrière actuelle reste. EDO 11 l.17-21 */
+function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere'> {
+  const tenus = <T>(choix: Readonly<Record<string, T>> = {}) => Object.fromEntries(Object.entries(choix).filter(([id]) => id in carrieres));
+  const [talents, competences] = [tenus(ent.talentsDeCarriere), tenus(ent.competencesDeCarriere)];
+  return {
+    ...(Object.keys(talents).length ? { talentsDeCarriere: talents } : {}),
+    ...(Object.keys(competences).length ? { competencesDeCarriere: competences } : {}),
+    ...(ent.dotationsDeCarriere && carriereActuelle({ carrieres })?.id === carriereActuelle({ carrieres: ent.carrieres ?? {} })?.id ? { dotationsDeCarriere: ent.dotationsDeCarriere } : {}),
+  };
+}
+
+/** `ent` au profil `profil` du bestiaire, porté au parcours `carrieres` s'il en a un, avec les choix qu'il tient encore
+ *  (`choixTenus` ; PNJ de carrière, EDO 11 l.17-21). */
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
-  ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres } : {}) });
+  ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres, ...choixTenus(ent, carrieres) } : {}) });
 
 /** Le brouillon `depart` levé jusqu'à l'étape `jusqua`, chaque tirage par la porte des jets, dans une partie jetable de
  *  l'atelier à sa graine, fermée ensuite (`Partie.leverLeBrouillon`). #6118 */

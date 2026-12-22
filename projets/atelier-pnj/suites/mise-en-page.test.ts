@@ -4,13 +4,13 @@
  *  de la vue. MyEdO/game#5814 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { profilsDuBestiaire } from '../atelier';
-import { choisir, cles, ecrite, garder, gardes, page, POS, presser } from './page.testkit';
+import { choisir, cles, ecrite, garder, gardes, page, POS, presser, ongletOuvert } from './page.testkit';
 
 const profils = profilsDuBestiaire();
 beforeEach(() => localStorage.clear());
 
 /** Les intertitres des blocs de la saisie. */
-const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.saisie .bloc > .rub')].map((r) => r.textContent);
+const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.atelier-gauche .zone-corps .bloc > .rub')].map((r) => r.textContent);
 
 describe('la mise en page de l’atelier', () => {
   it('chaque onglet de la saisie ne montre que ses blocs, l’onglet ouvert en ruban', () => {
@@ -20,7 +20,7 @@ describe('la mise en page de l’atelier', () => {
     presser(racine, 'onglet', 'origine');
     expect(blocs(racine)).toEqual(['Profil', 'Variation', 'Aides de création', 'Gabarits de créature']);
     presser(racine, 'onglet', 'caracteristiques');
-    expect([racine.querySelector('.onglets-des-reglages .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Compétences']]);
+    expect([racine.querySelector('.zone-onglets .ruban')!.textContent, blocs(racine)]).toEqual(['Caractéristiques', ['Caractéristiques', 'Compétences']]);
     presser(racine, 'onglet', 'equipement');
     expect(blocs(racine)).toEqual(['Possessions', 'Bourse']);
     presser(racine, 'mode', 'statbloc');
@@ -38,10 +38,23 @@ describe('la mise en page de l’atelier', () => {
     const nom = racine.querySelector<HTMLInputElement>('[data-a="nom"]')!;
     nom.focus();
     nom.value = 'Nom de test';
+    terminer.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
     nom.dispatchEvent(new Event('change', { bubbles: true }));
     expect(racine.contains(terminer), 'le bouton pressé reste en place').toBe(true);
+    terminer.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }));
     terminer.click();
     expect([gardes().map((p) => p.entite.label), !!racine.querySelector('button[data-a="modifier"]')]).toEqual([['Nom de test'], true]);
+  });
+
+  it('une Augmentation refusée se relit au personnage', () => {
+    const racine = page();
+    presser(racine, 'mode', 'carriere');
+    presser(racine, 'onglet', 'caracteristiques');
+    const augm = () => racine.querySelector<HTMLInputElement>('[data-a="augmCar"]')!;
+    const avant = augm().value;
+    augm().value = '-5';
+    augm().dispatchEvent(new Event('change', { bubbles: true }));
+    expect([avant, augm().value]).toEqual(['0', '0']);
   });
 
   it('« Partir de rien » ouvre les réglages d’une fiche vierge, sous un id libre, sans rien du précédent', () => {
@@ -51,7 +64,7 @@ describe('la mise en page de l’atelier', () => {
     choisir(racine, 'ajouterPossession', cles(racine, 'ajouterPossession')[0]);
     garder(racine);
     presser(racine, 'partirDeRien');
-    expect(racine.querySelector('.atelier-corps')!.getAttribute('data-onglet')).toBe('identite');
+    expect(ongletOuvert(racine)).toBe('identite');
     expect(racine.querySelector<HTMLTextAreaElement>('[data-a="notes"]')!.value).toBe('');
     expect(gardes()).toHaveLength(1);
     expect(ecrite(racine)).toEqual({ id: 'pnj-1', kind: 'personnage', pos: POS, label: 'PNJ', statblock: { type: 'statblock', label: 'PNJ', char: {} } });
@@ -60,7 +73,7 @@ describe('la mise en page de l’atelier', () => {
   it('le focus reste sur la liste après un choix au clavier, qui porte le nom choisi', () => {
     const racine = page();
     presser(racine, 'onglet', 'origine');
-    const champ = () => racine.querySelector<HTMLInputElement>('.atelier-corps .liste-a-choisir [data-filtre]')!;
+    const champ = () => racine.querySelector<HTMLInputElement>('.atelier-gauche .zone-corps .liste-a-choisir [data-filtre]')!;
     champ().focus();
     champ().value = profils[1].label;
     champ().dispatchEvent(new Event('input', { bubbles: true }));
@@ -72,7 +85,7 @@ describe('la mise en page de l’atelier', () => {
 
   it('un dialogue garde le focus et le rend au menu qui l’a ouvert ; une erreur de lecture s’y signale', async () => {
     const racine = page();
-    const menu = racine.querySelector<HTMLElement>('.encadre .autres-gestes > summary')!;
+    const menu = racine.querySelector<HTMLElement>('.zone-gestes .menu-de-gestes > summary')!;
     const vue = racine.querySelector<HTMLElement>('.vue')!;
     menu.focus();
     racine.querySelector<HTMLElement>('[data-a="troupe"]')!.click();
