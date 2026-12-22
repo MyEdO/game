@@ -19315,7 +19315,38 @@
       "page": 106
     },
     "desc": "Onguent dérivé de la bave de gueule d'effroi, utilisé par les nains pour manipuler des matériaux brûlants. Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques) et immunise contre l'État En flammes, mais inflige -20 à l'Agilité et l'Initiative. Agit une heure (ou éliminé avant en frottant avec de l'alcool).",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "conditionWard",
+            "etats": [
+              "en-flammes"
+            ]
+          },
+          {
+            "op": "charMod",
+            "characteristic": "agilite",
+            "mod": -20
+          },
+          {
+            "op": "charMod",
+            "characteristic": "initiative",
+            "mod": -20
+          },
+          {
+            "op": "narrative",
+            "text": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    }
   },
   {
     "id": "camouflarbre",
@@ -19568,7 +19599,31 @@
       "page": 110
     },
     "desc": "Potion préparée à partir des organes (rein ou foie) d'un grand cerf. Bue AVANT toute exposition à un poison, elle immunise pendant une heure contre tous les États Empoisonné et tout autre effet d'un poison naturel ou surnaturel. Inutile contre un poison déjà ingéré. Sa préparation est punie de mort par les elfes sylvains.",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "conditionWard",
+            "etats": [
+              "empoisonne"
+            ]
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "immunite",
+              "arg": "poison"
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 1
+    }
   },
   {
     "id": "razorflamme",
@@ -22132,8 +22187,10 @@
             "bonus": 1
           },
           {
-            "op": "narrative",
-            "text": "et ne peut subir d’État *Exténué*"
+            "op": "conditionWard",
+            "etats": [
+              "extenue"
+            ]
           },
           {
             "op": "atExpiry",
@@ -28239,6 +28296,14 @@
     "damage": null,
     "qualities": [],
     "desc": "Quiconque possède ce crâne est immunisé contre l'État *En flammes*.",
+    "passive": [
+      {
+        "op": "conditionWard",
+        "etats": [
+          "en-flammes"
+        ]
+      }
+    ],
     "price": null,
     "source": {
       "book": "empire-en-ruine-compagnon",

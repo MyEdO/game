@@ -744,14 +744,26 @@ export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boo
   return [...faits.map((f) => entreeDeFait(c, { ...f, tous: true })), ...suites];
 }
 
+/** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses passifs (`passiveMods`), d'un de ses Traits, inhérent
+ *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non. EERC p.7 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
+export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
+  return [
+    ...passiveMods(c, cat).map((m) => m.op),
+    ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
+    ...(c.items ?? []).flatMap((it) => it.passive ?? []),
+  ]
+    .some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
+}
+
 /** La pose de `n` pions de `id` sur `c` : son fait, l'élan que la pose fait perdre, puis ses suites, à la `source` de
- *  `m`. Un État qui peut mettre hors de combat (`ETATS_A_AUTEUR`), ou lu d'une donnée, nomme son auteur. #5347 ;
- *  LDB 16 l.7 ; CRB 042 l.55 */
+ *  `m` ; sur un porteur immunisé (`immuniseALEtat`), rien que la raison du refus. Un État qui peut mettre hors de combat
+ *  (`ETATS_A_AUTEUR`), ou lu d'une donnée, nomme son auteur. #5347 ; LDB 16 l.7 ; CRB 042 l.55 */
 export function poserLEtat<N extends string>(
   c: Combatant, id: N, n: number, cat: Catalogue,
   ...[m]: [N] extends [EtatSansAuteur<N>] ? [m?: ModalitesDePose] : [m: ModalitesDePose & { auteur: string | null }]
 ): Applique;
 export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, m: ModalitesDePose & { auteur?: string | null } = {}): Applique {
+  if (n > 0 && immuniseALEtat(c, id, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id })];
   const suites: Applique = [];
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
@@ -902,6 +914,9 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * le sien). Un pion VERROUILLÉ (LDB 18) ne lui résiste PAS : le verrou arrête les retraits natifs, pas
  * la source qui l'a posé (#1695).
  *
+ * Un porteur immunisé (`immuniseALEtat`) garde ses pions dérivés et n'en gagne aucun : la source qui dure encore à la
+ * fin de l'immunité pose alors les siens.
+ *
  * IDEMPOTENTE : rejouée sans changement du fait source, elle n'écrit rien et rend un journal vide.
  * Mute `c`, renvoie le journal et ses faits. `maintenant` : l'heure de la pose, d'où le journal dit la durée d'horloge
  * d'un porteur.
@@ -961,6 +976,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
     const src = voulu?.src ?? porte?.src;
     const fait = { genre: 'etat', cible: c.id, camp: campOf(c), id, porte: src ? { src } : {} } as const;
     if (cibleN > porteN) {
+      if (immuniseALEtat(c, id, cat)) continue;
       inscriptible(c).conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
       const suites: Applique = [];
       const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat, suites);
@@ -1134,7 +1150,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
-import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
+import { campDuJet, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table

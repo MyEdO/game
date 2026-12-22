@@ -1119,6 +1119,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
   const psych = (id: string) => refLabel('psychologies', { id });
   const RAISONS = {
     removeCondition: [[{ op: 'removeCondition' }, t('op.sansEtatARetirer', { name: 'Cobaye' })], [{ op: 'removeCondition', etat: 'sonne' }, t('op.sansPionDEtatARetirer', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
+    condition: [[{ op: 'condition', etat: 'sonne' }, t('op.etatImmunise', { name: 'Cobaye', cond: refLabel('etats', { id: 'sonne' }) })]],
     removeTrait: [[{ op: 'removeTrait', trait: { id: 'amphibie' } }, t('op.sansTraitARetirer', { name: 'Cobaye', trait: refLabel('traits', { id: 'amphibie' }) })]],
     endPsych: [[{ op: 'endPsych', psych: 'peur' }, t('op.sansPsychologieAFinir', { name: 'Cobaye', psych: psych('peur') })], [{ op: 'endPsych' }, t('op.sansInstanceDePsychologie', { name: 'Cobaye' })]],
     beginPsych: [

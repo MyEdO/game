@@ -13651,8 +13651,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "En Terrain Dangereux : Tant que le Miracle est actif, vos alliés ne reçoivent pas d'État Brisé."
+                "op": "conditionWard",
+                "etats": [
+                  "brise"
+                ]
               }
             ]
           }
