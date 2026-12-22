@@ -2010,6 +2010,21 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  contacts: {
+    label: 'codex.fiche.contacts', genre: 'codex.genre.contacts', group: 'monde',
+    // Le Statut, le profil et l'évolution, puis ce qui nomme la sorte de Contact, en références inverses. DSLF 043-053
+    build: (bibliotheque, cat) => collectionDuCatalogue('contacts', cat).map((c) => depuisEnveloppe(c, {
+      sub: libelleDuStatut(c.statut),
+      sections: sections({
+        title: tr('codex.fiche.contacts'),
+        rows: [
+          { t: 'kv', k: tr('codex.fiche.contactStatut'), v: libelleDuStatut(c.statut) },
+          { t: 'kv', k: tr('codex.fiche.contactProfil'), v: refLabelAuCatalogue('creatures', c.profil, undefined, cat) },
+          { t: 'kv', k: tr('codex.fiche.contactEvolution'), v: refLabelAuCatalogue('effectTables', c.evenementDInterlude.table, undefined, cat) },
+        ],
+      }, ...reverseSections('contacts', c.id, bibliotheque, cat)),
+    }, cat)),
+  },
   croissances: {
     label: 'codex.fiche.croissances', genre: 'codex.genre.croissances', group: 'monde',
     // Les paliers, le commerce extérieur, puis les lieux et les Conditions qui nomment la croissance, en références

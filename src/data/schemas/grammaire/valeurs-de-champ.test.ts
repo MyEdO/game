@@ -143,6 +143,10 @@ const NOMMES = [
   'heroStart|personnage|prop',
   'hip|gable|shed|flat',
   'mineure|majeure|importante',
+  // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
+  'mineur|modere|grave|odieux',
+  'ignore|coupable|acquitte',
+  'poste|prison',
   'mineure|moderee|majeure',
   // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
   'minime|normal|impressionnant|stupefiant',
@@ -296,6 +300,7 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
+  'ailleurs|perdu',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',
@@ -303,7 +308,9 @@ const NOMMES = [
   // CRB 036 l.203.
   'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
+  'execrable|mediocre|correct|superieur|excellent',
   'fixed|perDR|perHit|perKill',
+  'froide|incertaine|moyenne|bonne|solide',
   'generalDown|intervention|noIntervention|combatWon|combatLost',
   'gold|silver|brass',
   'groupe|individu',
@@ -317,6 +324,8 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
+  // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
+  'presenceDuGuet',
   'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
@@ -354,7 +363,7 @@ const NOMMES = [
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
   // `lieu` d'une Blessure critique de la chute (`chute.ts`, #7368). CRB 037 l.45
-  'jambe|corps|aleatoire',
+  'jambe|membre|corps|aleatoire',
   // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
   // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
   'jusquALaFin',
@@ -481,7 +490,7 @@ const NOMMES = [
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
-  'conquerir|defendre|chasser|explorer|commercer|servir',
+  'conquerir|defendre|chasser|explorer|commercer|servir|sevir',
   'ambitionCourte|ambitionLongue',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',

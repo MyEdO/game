@@ -150,7 +150,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
-  | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
+  | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
   | 'transmettre' | 'utiliser' | 'verser';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
@@ -194,7 +194,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'anneau' | 'annoncer' | 'annulation' | 'apercu' | 'apport' | 'approche' | 'apres' | 'architecture' | 'arete' | 'argent' | 'arme' | 'armee' | 'armes' | 'armure' | 'arriere' | 'article'
   | 'aspersion' | 'asphyxie' | 'associe' | 'assures' | 'astrologie' | 'attaquant' | 'attaque' | 'attaques' | 'atteints' | 'attenuation' | 'attenue' | 'atout' | 'attitude' | 'attribut' | 'au' | 'auberge' | 'aura' | 'aucun' | 'aucune'
   | 'augmentee' | 'auto' | 'autour' | 'avance' | 'autre' | 'aux' | 'avant' | 'avantage' | 'aventure' | 'averti' | 'b' | 'baisser' | 'balayage' | 'bancaire' | 'bandage' | 'bande' | 'barrage' | 'bannissement' | 'barreur' | 'bas'
-  | 'classe' | 'composer' | 'compte' | 'demarquer' | 'severite' | 'quota' | 'base' | 'bataille' | 'batiment' | 'battement' | 'batterie' | 'benediction' | 'beneficiaire' | 'bete' | 'bien' | 'bilan' | 'blessure' | 'blessures' | 'bloquer' | 'bloque' | 'bois' | 'boisson'
+  | 'classe' | 'composer' | 'compte' | 'demarquer' | 'severite' | 'quota' | 'base' | 'bataille' | 'batiment' | 'battement' | 'batterie' | 'benediction' | 'beneficiaire' | 'bete' | 'bien' | 'bilan' | 'blessure' | 'blessures' | 'bloquer' | 'bloque' | 'bois' | 'boisson' | 'guet' | 'ignore' | 'terme' | 'rangee' | 'prison' | 'loi' | 'flagrant' | 'geste' | 'justice' | 'emprisonner' | 'delit' | 'coupable' | 'confisquer' | 'amende'
   | 'bonus' | 'bord' | 'bordee' | 'bornes' | 'bouclier' | 'bourse' | 'bras' | 'breche' | 'brisee' | 'briser' | 'brut' | 'butin' | 'cacher'
   | 'cadre' | 'camera' | 'camp' | 'campagne' | 'campement' | 'camps' | 'canons' | 'capacite' | 'car' | 'caracteristique' | 'cargaison'
   | 'carriere' | 'carte' | 'cascade' | 'cases' | 'casse' | 'categorie' | 'cauchemar' | 'caudale' | 'chacun' | 'chaine' | 'chance' | 'change' | 'chanson'
@@ -217,7 +217,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'espece' | 'esquive' | 'et' | 'etablissement' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evacuation' | 'evaluation' | 'evenement' | 'evenements'
   | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
   | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'feinte' | 'fer' | 'fermer' | 'feu' | 'file' | 'fin' | 'financee' | 'financement' | 'financer' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'fois' | 'force'
-  | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fourniture' | 'fourrage' | 'fracture' | 'frappe' | 'frenesie' | 'fuir'
+  | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fourniture' | 'fourrage' | 'fracture' | 'frappe' | 'frenesie' | 'fuir' | 'ailleurs' | 'etablir' | 'evolue' | 'evolution' | 'relation'
   | 'fuite' | 'fumee' | 'g' | 'gagne' | 'gain' | 'galop' | 'gatees' | 'gates' | 'gauche' | 'generique' | 'gomme' | 'gratuite'
   | 'greement' | 'groupe' | 'guerison' | 'gueule' | 'halle' | 'hasard' | 'haut' | 'hauteur' | 'hemorragie' | 'heros' | 'hors' | 'hostile' | 'hote'
   | 'hurlement' | 'hydrique' | 'ignoree' | 'ignorees' | 'ignorer' | 'illimite' | 'immobile' | 'immuniser' | 'imparfaite' | 'importe' | 'imposee'

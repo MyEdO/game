@@ -144,6 +144,8 @@ export interface MapPlace extends ChampsDAmarrage {
   croissance?: { id: Id<'croissance'> };
   /** Site à fouiller, connu ou à découvrir. Lustria 84 l.9-11, l.44 */
   site?: z.output<typeof mapPlaceSchema>['site'];
+  /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
+  presenceDuGuet?: number;
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
   rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }
@@ -898,6 +900,12 @@ export function distancesDepuis<N extends string, A>(
  *  `cout(route)` : les voisins d'un lieu pour `distancesDepuis`. PUR. */
 export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
   routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
+
+/** Les lieux de la carte `map` que ses routes relient à `depuis`, lui compris, du plus proche au plus lointain en
+ *  kilomètres (`distancesDepuis`), à égalité par id. PUR. */
+export const lieuxParDistance = (map: WorldMap, depuis: IdDeLieu): IdDeLieu[] =>
+  [...distancesDepuis(depuis, (l) => arcsDesRoutes(routesFrom(map, l), l, (r) => r.km)).distance]
+    .sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
 
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */

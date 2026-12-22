@@ -131,6 +131,10 @@ const CAT = catalogueDeTest({
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
   }],
+  'contacts.json': [{
+    id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },
+    profil: { id: PROFIL }, evenementDInterlude: { table: { id: 'table-de-l-atelier' } }, source,
+  }] as never,
   'cargoes.json': [{
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],

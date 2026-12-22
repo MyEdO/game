@@ -9016,5 +9016,30 @@
       "note": "CRB 076 l.73 ; CRB 017 l.13, l.23"
     },
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
+  },
+  {
+    "id": "justice",
+    "type": "regles",
+    "label": "Le Guet, le procès et la prison",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "085",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caught-by-the-watch",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "5359d06d167bad66"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 « Caught by the Watch »"
+    },
+    "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
   }
 ]

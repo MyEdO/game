@@ -192,7 +192,7 @@ export interface DeclarationDuReglage {
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
   qui?: 'monde';
-  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party' | 'compagnies' | 'possessions'>, valeur: unknown) => string | undefined;
+  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
 }
 

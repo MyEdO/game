@@ -229,7 +229,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions'>;
+export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus'>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -281,7 +281,7 @@ export function roundSansTest(s: Jeu & { readonly catalogue?: Catalogue }, ph: P
 }
 
 /** L'uid `fourniture` s'il est celui de Bandages que l'acte `mode` engage, sinon `null`. */
-export function bandagesRepris(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possessions'>, mode: HealMode, fourniture: string | null, cat: Catalogue): string | null {
+export function bandagesRepris(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, mode: HealMode, fourniture: string | null, cat: Catalogue): string | null {
   const porteur = fourniture && actePanse(mode, cat) ? actorIn(s as Jeu, porteurDeLObjet(s, fourniture) ?? '') : undefined;
   return porteur?.items?.some((i) => i.uid === fourniture && i.trappingId === BANDAGES) ? fourniture : null;
 }
@@ -307,7 +307,7 @@ const ID_DE_PLAIE_DU_MONDE = /^plaie-[1-9]\d*$/;
 
 /** Le patient `patient` réécrit en `suivant` : un membre à sa place (`ecrireActeur`), une bête dans sa possession
  *  (`ecrireLeCorpsDeLaBete`). #6145 */
-function ecrireLePatient(s: EtatDesPatients, patient: Combatant, suivant: Combatant): Partial<Pick<Jeu, 'party' | 'compagnies' | 'battle' | 'possessions'>> {
+function ecrireLePatient(s: EtatDesPatients, patient: Combatant, suivant: Combatant): Partial<Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'battle' | 'possessions'>> {
   if (placeDuHeros(s, patient.id)) return ecrireActeur(s, patient.id, () => suivant);
   return { possessions: s.possessions.map((p) => (p.uid === patient.id && p.nature === 'bete' ? ecrireLeCorpsDeLaBete(p, suivant) : p)) };
 }
@@ -315,7 +315,7 @@ function ecrireLePatient(s: EtatDesPatients, patient: Combatant, suivant: Combat
 export function stabiliserLesPlaiesDuPatient(
   s: EtatDesPatients & Pick<Jeu, 'medic' | 'pendingHeal'>,
   idNeuf: FabriqueDId,
-): Partial<Pick<Jeu, 'medic' | 'party' | 'compagnies' | 'battle' | 'pendingHeal' | 'possessions'>> {
+): Partial<Pick<Jeu, 'medic' | 'party' | 'compagnies' | 'detenus' | 'battle' | 'pendingHeal' | 'possessions'>> {
   if (plaiesDeLInfirmerieFermees(s)) return {};
   const medic = s.medic;
   const patient = medic && patientDe(s, medic.patientId);
