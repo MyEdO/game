@@ -789,7 +789,7 @@ export interface OpsCtx {
    *  user 2026-07-18 — « les GameOps sont rattachés à quelque chose »). `sourceSpellId` reste le canal
    *  SPÉCIFIQUE des sorts (anti-spam de buff côté IA) : les deux cohabitent, aucun n'est redondant. */
   source?: EffectSource;
-  /** L'uid de l'objet en jeu, parmi les objets de la cible, sur lequel `poserDesQualites` pose. ADE II 04 l.150-183 */
+  /** L'uid de l'objet en jeu, parmi les objets de la cible, que visent `poserDesQualites` et `taillerLObjet`. ADE II 04 l.150-183, l.322-337 */
   objet?: string;
   /** id STABLE de l'effet en cours (langue-indépendant) — marqué sur TOUT `ActiveEffect` posé par cet
    *  `applyOps` (`ActiveEffect.effectId`), même mécanisme que `sourceSpell`/`sourceSpellId` ci-dessus.
@@ -1598,6 +1598,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     if (!d) throw new Error(`op « ${ops[rang]?.op} » : dé « ${champ} » non DÉCLARÉ (DES_DUNE_OP) — la porte ne peut pas l'ouvrir, et il tomberait en silence.`);
     return ctx.des?.get(cleDeDe(rang, champ)) ?? rollDice(d.spec, rng);
   };
+  const objetEnJeu = (op: string): ItemInstance => garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? op, 'objet en jeu');
   for (const [iOp, o] of ops.entries()) {
     if (opSansObjet(target, o, ctx)) continue;
     switch (o.op) {
@@ -1978,7 +1979,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'poserDesQualites': {
-        const objet = garanti(target.items?.find((it) => it.uid === ctx.objet), ctx.objet ?? o.op, 'objet en jeu');
+        const objet = objetEnJeu(o.op);
         const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
         const posees = o.qualites.filter((q) => {
           const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
@@ -1991,6 +1992,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!posees.length) break;
         recomputeLoadout(target, cat);
         appliquer({ op: o.op, qualites: posees }, undefined, objetTenu(objet));
+        break;
+      }
+      case 'taillerLObjet': {
+        const objet = objetEnJeu(o.op);
+        if (objet.sizeFor === o.pour) break;
+        objet.sizeFor = o.pour;
+        recomputeLoadout(target, cat);
+        appliquer(o, undefined, objetTenu(objet));
         break;
       }
       case 'statusMod': {

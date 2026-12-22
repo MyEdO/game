@@ -122,6 +122,7 @@ import {
   profilDuCoup,
   apresDeviations,
   critiqueIgnore,
+  sansLesCritiquesIgnores,
   type CompteDuCoup,
   toucheAuJetPose,
   rangeBandName,
@@ -3450,6 +3451,12 @@ function breakBacleArmour(target: Combatant, loc: HitLocation, log: EntreeDuJour
   if (fait) log.push(entreeDeFait(target, fait));
 }
 
+/** L'armure de `loc` ignore la Blessure critique de `victime` (`critiqueIgnore`). LDB 60 l.50 */
+function ecarterLeCritique(victime: Combatant, loc: HitLocation, log: EntreeDuJournal[], cat: Catalogue): void {
+  log.push(entreeDeSansObjet(nomDe(victime), { motif: 'critiqueEcartee', cause: 'armure', localisation: loc, ...(victime.bodyShape ? { forme: victime.bodyShape } : {}) }));
+  breakBacleArmour(victime, loc, log, cat);
+}
+
 /** « Arme possédant une lame » (Piège-lame, LDB 62 l.278) — flag maison éditable (le RAW ne liste
  *  pas les armes), keyé par id (`Weapon.bladed`), jamais par le libellé. */
 export function weaponHasBlade(w: Weapon | undefined): boolean {
@@ -3486,8 +3493,7 @@ export function applyCoupCritiqueSec(
   const loc = sansLocalisation ? 'corps' : critWoundLocation(battleRng(), victim.bodyShape, undefined, cat);
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
   if (!sansLocalisation && critiqueIgnore({ ...entree, relance }, roll, victim, loc, cat)) {
-    log.push(entreeDeSansObjet(nomDe(victim), { motif: 'critiqueEcartee', cause: 'armure', localisation: loc, ...(victim.bodyShape ? { forme: victim.bodyShape } : {}) }));
-    breakBacleArmour(victim, loc, log, cat);
+    ecarterLeCritique(victim, loc, log, cat);
     return;
   }
   // LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
@@ -3867,13 +3873,23 @@ export function perdreDesBlessures(
   const coup = { coupCritique: null, prise: true, current: porteur.wounds.current };
   const cat = get().catalogue;
   const relance = relanceLaLocalisation(porteur, coup, undefined, cat);
-  const compte = critiquesDuCoup(porteur, { ...coup, touche: false, relance, blessures, critiqueAZero: perte.critiqueAZero }, undefined, cat);
+  const compte = sansLesCritiquesIgnores(
+    critiquesDuCoup(porteur, { ...coup, touche: false, relance, blessures, critiqueAZero: perte.critiqueAZero }, undefined, cat),
+    0, () => ({ cible: porteur, lieu }), cat, // `jet` : un `jetImpair` exige un Coup critique, `coupCritique` est nul
+  );
   const perdues = loseWounds(porteur, blessures, perte.auteur, log, perte.mitigation, cat, undefined, perte.source);
   appliquerLesCritiques({
     get, set, target: porteur, compte: { compte, lieu, coupCritique: false }, plan: compte.critiques.map(() => ({})), log, ctx: {},
     auteur: undefined, avantLeCoup, roll: 0, // `roll` : lu par la seule Déviation, qu'aucune décision ne porte
   });
   return perdues;
+}
+
+/** La Blessure critique imposée à `porteur` à `lieu`, sauf si l'armure l'ignore. ADE II 04 l.343 */
+function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLocation, log: EntreeDuJournal[]): void {
+  const cat = get().catalogue;
+  if (critiqueIgnore({ origine: 'imposee', relance: false }, 0, porteur, lieu, cat)) ecarterLeCritique(porteur, lieu, log, cat);
+  else applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
 }
 
 /** La Blessure critique qu'une règle impose à `porteur` hors d'un coup, sans Déviation : à une jambe tirée, ou à une
@@ -3883,7 +3899,7 @@ export function subirUneBlessureCritique(
 ): void {
   if (porteur.dead) return;
   if (lieu === 'jambe') {
-    applyCritAndFinalize(get, set, porteur, jambeAuHasard(), 0, 'imposee', log, {}, undefined, instantaneAvantLeCoup(porteur));
+    imposerLeCritique(get, set, porteur, jambeAuHasard(), log);
     return;
   }
   const cat = get().catalogue;
@@ -11933,7 +11949,7 @@ export const TABLES = {
       if (!porteur || porteur.dead) return {};
       const lieu = garanti(LOCALISATIONS_DE_COUP.find((l) => l === step.table?.result?.id), step.id, 'Localisation tirée');
       const applique: Applique = [];
-      applyCritAndFinalize(get, set, porteur, lieu, 0, 'imposee', applique, {}, undefined, instantaneAvantLeCoup(porteur));
+      imposerLeCritique(get, set, porteur, lieu, applique);
       return { applique };
     },
     issueDuDesarmer: (get, set, step) => {

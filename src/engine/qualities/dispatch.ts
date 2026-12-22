@@ -363,10 +363,10 @@ export const bouclierQuiAFrappe = (c: Pick<Combatant, 'bouclierAFrappe'>, w: Pic
   c.bouclierAFrappe !== undefined && w.uid === c.bouclierAFrappe;
 
 /** L'Encombrement de l'objet `i` : celui de sa fiche à sa Taille (`versionDeLInstance`), puis son artisanat. SEULE somme de
- *  l'Encombrement d'un objet. LDB 60 l.18, l.62 ; ADE II 02 l.751 ; CRB 087 l.56 */
+ *  l'Encombrement d'un objet, jamais sous 0. LDB 60 l.18, l.62 ; ADE II 02 l.751 ; ADE II 04 l.347, l.392 ; CRB 087 l.56 */
 export function encDeLObjet(i: QualityCarrier & { enc?: number; trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue = catalogueDuProcessus()): number {
   const enc = i.enc || 0;
-  return (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat);
+  return Math.max(0, (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat));
 }
 
 /** LDB 60 l.18, l.62 */
@@ -423,14 +423,14 @@ export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = cat
 }
 
 /** Le bonus de DR du Test qui oppose une attaque, en mode `mode` : le meilleur seul, de `bonusDOpposition` d'une arme tenue
- *  qui pare, et du bouclier qui compte (`bouclierQuiCompte`) en Parade ou en Esquive. LDB 62 l.240 ; CRB 086 l.218-220 ;
+ *  qui pare ou du bouclier sanglé, et du bouclier qui compte (`bouclierQuiCompte`) en Parade ou en Esquive. LDB 62 l.240 ; CRB 086 l.218-220 ;
  *  CRB 087 l.34 ; ADE II 04 l.396 */
 export function bonusDOpposition(
   defenseur: PorteurDeBouclier, mode: DefenseMode, bouclierDuBinome: Weapon | undefined, attaque: Weapon['type'], cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const parArme = mode === 'parade' ? defenseur.weapons.flatMap((w) => resolveQualities(w, cat).map((r) => r.caps?.bonusDOpposition ?? 0)) : [];
-  const parBouclier = (mode === 'parade' || mode === 'esquive') && bouclierQuiCompte(defenseur, bouclierDuBinome, attaque, cat) !== undefined;
-  return Math.max(0, parBouclier ? 1 : 0, ...parArme);
+  const bouclier = mode === 'parade' || mode === 'esquive' ? bouclierQuiCompte(defenseur, bouclierDuBinome, attaque, cat)?.arme : undefined;
+  const pareurs = mode === 'parade' ? [...defenseur.weapons, ...(bouclier && bouclier !== bouclierDuBinome ? [bouclier] : [])] : [];
+  return Math.max(0, bouclier ? 1 : 0, ...pareurs.flatMap((w) => resolveQualities(w, cat).map((r) => r.caps?.bonusDOpposition ?? 0)));
 }
 
 /** Protectrice ≥ 2 : `w` permet d'OPPOSER les projectiles tirés en Ligne de Vue (LDB 62 l.296). */
