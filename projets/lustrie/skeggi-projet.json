@@ -41080,7 +41080,13 @@
       }
      ],
      "graine": 7024176,
-     "densite": 70
+     "densite": 70,
+     "milieu": {
+      "id": "marais"
+     },
+     "provenanceDuMilieu": {
+      "maison": "Un marais de Lustrie n’est pas tempéré, MyEdO/game#7466."
+     }
     }
    ],
    "traces": []

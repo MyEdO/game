@@ -2834,7 +2834,7 @@ export const fr = {
   'refus.inventionSansRecette': 'Équipement inconnu : « {objet} ».',
   'refus.ouvrageHorsDuRegistre': 'Équipement inconnu : « {objet} ».',
   'refus.ingredientsSansEmplacement': 'L’emplacement des ingrédients de {objet} n’est pas un milieu de la carte.',
-  'refus.ingredientsLoin': 'Les ingrédients de {objet} ne se trouvent pas dans la région où se tient le groupe.',
+  'refus.ingredientsLoin': 'Les ingrédients de {objet} ne se trouvent pas là où se tient le groupe.',
   'refus.talentInconnu': 'Ce Talent n’existe pas.',
   'refus.talentNonApprenable': '{qui} ne peut pas apprendre {talent} par Apprentissage particulier (Talent de carrière, au Maxi, ou à spécialisation).',
   'refus.entrainementUnknown': '{qui} : rien à entraîner ici — Compétence/Caractéristique de carrière, ou inconnue.',
