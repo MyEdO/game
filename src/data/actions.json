@@ -406,8 +406,16 @@
     "source": {
       "book": "livre-de-base",
       "page": 165,
-      "note": "LDB 13 l.19 ; LDB 15 l.61"
+      "note": "LDB 15 l.61"
     },
+    "alsoIn": [
+      {
+        "book": "livre-de-base",
+        "page": 156,
+        "note": "LDB 13 l.19",
+        "quote": "jusqu'à ce que l'un des groupes fuit ou soit vaincu"
+      }
+    ],
     "rendu": null
   },
   {
