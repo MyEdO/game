@@ -876,7 +876,7 @@ hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont
                             depuis le cloud, une branche `transfert/<nom>` qui porte les fichiers et leur provenance
                             (`asset/transfert.ts`, `npm run godot:transfert`) les y verse au push
                             (`.github/workflows/transfert.yml`, `epingles.mjs`), puis s'efface.
-  projet/                   le projet Godot 4.7 (GDScript, scènes, manifestes et provenances des modèles 3D, leurs licences) : il dessine la
+  projet/                   le projet Godot 4.8 (GDScript, scènes, manifestes et provenances des modèles 3D, leurs licences) : il dessine la
                             vue et rend chaque geste en intention, sans règle, l'arithmétique de la mise en page dans
                             le seul `hotes/godot/projet/scripts/mise_en_page.gd` (gardes `src/hote/derive-du-noyau.hors-store.test.ts`,
                             `scripts/guards/lib/gdscriptSansRegle.mjs`) ;

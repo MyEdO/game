@@ -293,17 +293,20 @@ const entrepriseDeLEffetSchema = nommerChamps(z.strictObject({
 /** Monte d'un niveau l'établissement `cible`, sur le prérequis du niveau suivant de sa sorte, sans rien payer : l'offre qui
  *  le développe en a payé le coût (`placeServices`). L'Activité qui développe une Entreprise l'écrit sans `cible`, que sa
  *  prise remplit avec les apports de sa composition (`entreprise`, `flowDeLActivite`) et la Source que relève au choix le
- *  niveau atteint (`releve`) ; ailleurs, `cible` est exigée (`EFFECT_HANDLERS.developper.refs`).
- *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 ; ADE3 06 l.46 ; ADE3 08 l.5 */
+ *  niveau atteint (`releve`) ; celle qui développe l'établissement de la sorte `sorte` que tient son preneur l'écrit sans
+ *  `cible` non plus ; ailleurs, `cible` est exigée (`EFFECT_HANDLERS.developper.refs`).
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3, § 3.6 ; ADE3 06 l.46 ; ADE3 08 l.5 ; DSLF 059 l.13 */
 export const developperSchema = nommerChamps(z.strictObject({
   type: z.literal('developper'),
   cible: refDeLieuSchema.optional(),
+  sorte: ref('serviceDeLieu').optional(),
   entreprise: entrepriseDeLEffetSchema.optional(),
   releve: nommerChamps(z.strictObject({ source: z.string().min(1) }), { source: { label: "Source de revenu", texte: { regime: "technique" } } }).optional(),
 }).superRefine((v, ctx) => {
+  if (v.sorte && v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `cible` ou `sorte`, jamais les deux', path: ['sorte'] });
   if (v.entreprise && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `entreprise` ne se pose qu’avec la `cible` que la prise remplit', path: ['entreprise'] });
   if (v.releve && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `releve` ne se pose qu’avec la `cible` que la prise remplit', path: ['releve'] });
-}), { type: { label: "type"  }, cible: { label: "établissement" }, entreprise: { label: "Entreprise" }, releve: { label: "Source relevée" } });
+}), { type: { label: "type"  }, cible: { label: "établissement" }, sorte: { label: "sorte de l’établissement du héros" }, entreprise: { label: "Entreprise" }, releve: { label: "Source relevée" } });
 
 /** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, avec sa Bénédiction
  *  `benediction` et sa divinité `dieu`, sur le prérequis de ce niveau, sans rien payer : la composition de l'interlude en a payé le coût
@@ -342,7 +345,7 @@ export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('ope
 const acteDeSoinSchema = z.union([enumNomme({
   blessures: 'Soigner les Blessures',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
-  infection: 'Traiter une infection de plaie',
+  infection: 'Traiter une infection de plaie', maladie: 'Guérir une maladie', incision: 'Inciser',
 } satisfies Record<Exclude<ActeDuCorps, 'bandage'>, string>), idDe('etat')]);
 
 /** LDB 75 l.19 */

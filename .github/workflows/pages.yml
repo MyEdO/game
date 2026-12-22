@@ -27,8 +27,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: package.json
           check-latest: true
@@ -38,11 +38,15 @@ jobs:
       - run: node hotes/godot/asset/recuperer-modeles.mjs
       - name: Construire le site
         run: node scripts/web/construire-le-site.mjs
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/site
+          # Un nom par tentative : l'artefact d'une tentative ratée reste au run, et deux du même nom refusent le déploiement.
+          name: github-pages-${{ github.run_attempt }}
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       # Ce workflow n'a pas de porte : il se NOMME en rougissant — registre scripts/gates/workflowsDuDepot.mjs
       # (#1779). Le signaleur est posé par `actions/checkout` et n'importe que `node:*`.

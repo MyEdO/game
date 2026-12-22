@@ -104,6 +104,7 @@ import {
   mainSchema,
   messageDeTermeDeJet,
   maisonSchema,
+  moneySchema,
   meteoImposeeSchema,
   statutSchema,
   ouReserve,
@@ -200,12 +201,12 @@ export const fenetreDeDeterminationSchema = z.union([
 
 /** Champs de l'op `condition` qu'un État PORTÉ (#1695) ne peut PAS tenir — LISTE CLOSE, alignée sur ce
  *  que la branche `carried` d'`applyOps` transporte réellement (`id`/`value`/`resolveWindow`, et la
- *  durée en Rounds de l'op, que l'effet porteur prend) : la durée d'HORLOGE, que la réconciliation ne sait
- *  pas dire au journal, la récurrence (l'effet porteur la tient), les VERROUS
+ *  durée de l'op, en Rounds ou d'horloge, que l'effet porteur prend) : la fin de rencontre, la récurrence
+ *  (l'effet porteur la tient), les VERROUS
  *  (la source EST le verrou), et les champs de LUTTE, figés par `poserLEtat` à la pose — que la
  *  réconciliation appelle NU. */
 export const CHAMPS_EXCLUS_DE_CARRIED = [
-  'durationMinutes', 'durationHours', 'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
+  'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
   'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulte', 'argDifficulty', 'grapple',
 ] as const;
 
@@ -230,7 +231,7 @@ function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: s
         code: 'custom',
         path: [champ],
         message: `État « ${id} » : « carried » (porté par l'effet actif de la source, #1695) est EXCLUSIF de « ${champ} » `
-          + "— un État porté ne tient ni durée d'horloge, ni récurrence, ni verrou, ni champ de lutte en propre : sa durée devient celle de l'effet porteur "
+          + "— un État porté ne tient ni fin de rencontre, ni récurrence, ni verrou, ni champ de lutte en propre : sa durée est celle de l'effet porteur "
           + '(`durationFromOp`), sa source EST son verrou (un `unlockBy` y serait inerte, `releaseConditionLocks`), et le canal '
           + 'passif ne transporte que `id`/`value`/`resolveWindow` — le reste serait PERDU à la pose. Retirer l’un des deux champs.',
       });
@@ -345,7 +346,7 @@ export type TirageDeCible = z.infer<typeof tirageDeCibleSchema>;
  * la clé `<op>.<champ>` dans la famille qui construit le payload.
  */
 class ChampAChoixDeclare<T extends TypeEntite = TypeEntite> {
-  private declare readonly marqueNominale: true;
+  protected declare readonly marqueNominale: true;
   constructor(readonly cible: T) {}
 
   ouvrir(regime: RegimeDePorteur) {
@@ -367,7 +368,7 @@ export function aChoix<T extends TypeEntite>(cible: T): ChampAChoixDeclare<T> {
  * même clé `<op>.<champ>` calculée depuis la POSITION de la déclaration.
  */
 class ChampReserveDeclare<N extends z.ZodOptional = z.ZodOptional> {
-  private declare readonly marqueReserve: true;
+  protected declare readonly marqueReserve: true;
   constructor(readonly noeud: N) {}
 }
 
@@ -702,7 +703,7 @@ export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
  *  tout catalogue. #5753 */
 export const compagnieDeLaPartieSchema = ref(z.string());
 
-/** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `withArg` (`noyau/triggeredEffects`). */
+/** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
 /**
@@ -773,6 +774,11 @@ const DECLARATIONS_D_OPS = {
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
   }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" } }),
+  /** CRB 037 l.45 */
+  blessureCritique: nommerChamps(z.strictObject({
+    op: z.literal('blessureCritique'),
+    lieu: enumNomme({ jambe: 'à la jambe', aleatoire: 'à une Localisation aléatoire' }),
+  }), { op: { label: "opération" }, lieu: { label: "Localisation" } }),
   cureDisease: nommerChamps(z.strictObject({
     op: z.literal('cureDisease'),
     count: z.number().optional(),
@@ -1035,7 +1041,7 @@ const DECLARATIONS_D_OPS = {
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
    *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. `groupe` en fait une op du MONDE
    *  (`estOpDeLaBourseDuGroupe`) : champ réservé, admis par `REGIMES_DU_MONDE`. */
-  money: declarerPayload({ op: z.literal('money'), montant: montantSchema, groupe: reserve(z.union([z.literal(true), porteeDeCotisationSchema]).optional()) }, { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
+  money: declarerPayload({ op: z.literal('money'), montant: montantSchema, groupe: reserve(z.union([z.literal(true), porteeDeCotisationSchema]).optional()), pourLaProchaineAventure: enumNomme({ pendant: 'au début de la prochaine aventure' }).optional() }, { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** `px` — PX crédités aux héros visés, la moitié à leurs Hommes de main (op du monde, `crediterLesPx` du noyau).
    *  CRB 047 l.9 ; LDB 51 l.232-249 ; CRB 076 l.127-138 ; PDT 13 l.5 ; LDB 75 l.11 */
   px: nommerChamps(z.strictObject({ op: z.literal('px'), amount: formulaSchema }), { op: { label: "opération" }, amount: { label: "PX" , texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -1235,9 +1241,10 @@ const DECLARATIONS_D_OPS = {
   faveurAuCreancier: nommerChamps(z.strictObject({ op: z.literal('faveurAuCreancier'), level: favorLevelSchema }), { op: { label: "opération" }, level: { label: "niveau" } }),
   /** L'intérêt de sa dette multiplié par `facteur` tant qu'elle court (`DetteDEntreprise.facteur`). ADE3 09 l.23 */
   interetMultiplie: nommerChamps(z.strictObject({ op: z.literal('interetMultiplie'), facteur: z.number().int().min(2) }), { op: { label: "opération" }, facteur: { label: "facteur" } }),
-  /** Le dernier niveau atteint perdu ; `suspenduSousDette` : une dette courant, ses avantages seuls perdus jusqu'à ce
-   *  qu'elle soit soldée (`DetteDEntreprise.niveauSuspendu`). ADE3 09 l.11, l.79 */
-  niveauPerdu: nommerChamps(z.strictObject({ op: z.literal('niveauPerdu'), suspenduSousDette: z.literal(true).optional() }), { op: { label: "opération" }, suspenduSousDette: { label: "suspendu tant que la dette court" } }),
+  /** Le dernier niveau atteint perdu, par l'Entreprise du héros, ou par l'établissement de la sorte `sorte` qu'il tient dans la
+   *  ville du groupe (`etablissementDuHeros`) ; `suspenduSousDette` : une dette courant, ses avantages seuls perdus jusqu'à ce
+   *  qu'elle soit soldée (`DetteDEntreprise.niveauSuspendu`). ADE3 09 l.11, l.79 ; DSLF 059 l.25 */
+  niveauPerdu: nommerChamps(z.strictObject({ op: z.literal('niveauPerdu'), suspenduSousDette: z.literal(true).optional(), sorte: ref('serviceDeLieu').optional() }).refine((o) => !o.sorte || !o.suspenduSousDette, { path: ['suspenduSousDette'], message: 'niveauPerdu : seule une Entreprise a une dette, `sorte` désigne un autre établissement.' }), { op: { label: "opération" }, suspenduSousDette: { label: "suspendu tant que la dette court" }, sorte: { label: "sorte de l’établissement du héros" } }),
   /** La dette réduite de `pct` pour cent, soldée à zéro (`entrepriseDesendettee`). ADE3 09 l.79, l.95 */
   detteReduite: nommerChamps(z.strictObject({ op: z.literal('detteReduite'), pct: z.number().int().min(1).max(100) }), { op: { label: "opération" }, pct: { label: "part de la dette (%)" } }),
   /** L'Entreprise rachetée : retirée avec sa dette, le double de son coût de référence (`coutDeReference`) partagé
@@ -1703,7 +1710,7 @@ const DECLARATIONS_D_OPS = {
     daysPerSL: perSLSchema.optional(),
   }), { op: { label: "opération"  }, days: { label: "jours" }, dice: { label: "dés" }, disease: { label: "maladie", texte: { regime: "technique"} }, oncePerDisease: { label: "une fois par maladie" }, daysPerSL: { label: "jours par DR" } }),
   diseaseTestMod: nommerChamps(z.strictObject({ op: z.literal('diseaseTestMod'), diseases: refs('maladie').optional(), amount: z.number() }), { op: { label: "opération"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, amount: { label: "quantité" } }),
-  suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref('symptome') }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
+  suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref(ouReserve(idDe('symptome', undefined, { nue: true }), ARG_TEMPLATE)) }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
   giveTrapping: nommerChamps(avecApparenceDObjetDonne(z.strictObject({
     op: z.literal('giveTrapping'),
     apparence: ref('apparence').optional(),
@@ -1945,8 +1952,9 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
   atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
-  /** LRCC 23 l.245 */
-  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1) }), { op: { label: "opération" }, effects: { label: "effets déclenchés" } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
+  /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
+   *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
+  effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
@@ -2522,8 +2530,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Faction présente en un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presente'), lieu: refDeLieuSchema, faction: ref('faction') }), { kind: { label: "type" }, lieu: { label: "lieu" }, faction: { label: "faction" } }), 'conditionDe', 'condition.presente')),
     variante('Attitude d’une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attitude'), faction: ref('faction'), relation: relationSchema }), { kind: { label: "type" }, faction: { label: "faction" }, relation: { label: "relation" } }), 'conditionDe', 'condition.attitude')),
     variante('Position de la compagnie du groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('position'), lieu: refDeLieuSchema }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.position')),
-    // Lustria 86 l.30, l.64, l.74, l.98
-    variante('Établissements bâtis d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etablissements'), lieu: refDeLieuSchema.optional(), sortes: refs('serviceDeLieu', { min: 1 }), min: z.number().int().min(1), enFonction: z.literal(true).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, sortes: { label: "sortes", texte: { regime: "technique" } }, min: { label: "minimum" }, enFonction: { label: "en fonction seulement" } }), 'conditionDe', 'condition.etablissements')),
+    // Lustria 86 l.30, l.64, l.74, l.98 ; DSLF 059 l.5, l.29
+    variante('Établissements bâtis d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etablissements'), lieu: refDeLieuSchema.optional(), sortes: refs('serviceDeLieu', { min: 1 }), min: z.number().int().min(1), enFonction: z.literal(true).optional(), duHeros: z.literal(true).optional(), niveau: z.number().int().min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, sortes: { label: "sortes", texte: { regime: "technique" } }, min: { label: "minimum" }, enFonction: { label: "en fonction seulement" }, duHeros: { label: "tenus par le héros, dans toute la ville du lieu" }, niveau: { label: "de ce niveau au moins" } }), 'conditionDe', 'condition.etablissements')),
     // Lustria 86 l.5, l.64
     variante('Croissance d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('croissance'), lieu: refDeLieuSchema.optional(), croissance: ref('croissance'), palier: z.string().min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, croissance: { label: "croissance" }, palier: { label: "palier" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.croissance')),
     // Lustria 86 l.30, l.68, l.78, l.86, l.94
@@ -2637,6 +2645,19 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
   jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour,
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
 }), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
+
+/** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
+ *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
+ *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
+export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string(),
+  prix: moneySchema,
+  difficulte: difficultySchema,
+}), {
+  id: { label: 'Identifiant', texte: { regime: 'technique' } },
+  prix: { label: 'Prix d’un remède' },
+  difficulte: { label: 'Difficulté du remède' },
+}), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
@@ -2864,8 +2885,8 @@ function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
 }
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
- *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg`
- *  (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
+ *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `avecLArgument`
+ *  (`engine/flowCore.ts`) remplace AVANT elle. */
 const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(),
   /** Les DR que le jeteur ajoute à son Test, opposé ou non. LDB 62 l.280 ; CRB 086 l.272 */
@@ -3355,7 +3376,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   entrepriseSaisie: 'Entreprise saisie par son créancier',
   faveurAuCreancier: 'Faveur due au créancier de l’Entreprise',
   interetMultiplie: 'Intérêt de l’Entreprise multiplié jusqu’au solde',
-  niveauPerdu: 'Dernier niveau de l’Entreprise perdu',
+  niveauPerdu: 'Dernier niveau d’une Entreprise ou d’un établissement perdu',
   detteReduite: 'Dette de l’Entreprise réduite',
   entrepriseRachetee: 'Entreprise rachetée',
   creancierChange: 'Dette de l’Entreprise vendue à un autre créancier',
@@ -3399,6 +3420,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reduceDiseaseDays: 'Raccourcir une maladie',
   preventInfection: 'Empêcher l’infection',
   aideMedicale: 'Aide Médicale',
+  blessureCritique: 'Subir une Blessure critique',
   cureCriticalWound: 'Guérir une Blessure critique',
   amputer: 'Amputer (plaie + séquelles permanentes)',
   diseaseTestMod: 'Modif. aux Tests d’une maladie',
@@ -3738,7 +3760,7 @@ type ChampDuFlow<V, E, T, C, D> =
           : V extends typeof COUT_DU_FLOW ? C
             : V extends typeof CONDITION_DU_FLOW ? D
               : V;
-type FermerFlow<S, E, T, C, D> = { [K in keyof S]: ChampDuFlow<S[K], E, T, C, D> };
+type FermerFlow<S, out E, out T, out C, out D> = { [K in keyof S]: ChampDuFlow<S[K], E, T, C, D> };
 
 /** La sortie de la grammaire de Flow compose la feuille, le Test, le coût de choix et la Condition. */
 export type ArbreDeFlow<E, T, C, D = Condition> = FermerFlow<FormesDeFlow, E, T, C, D>;
@@ -3861,7 +3883,7 @@ function construire<R extends Regimes>(regimes: R) {
   const effectOp = effetDOperations(gameOp, regimes);
 
   // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/indiceDeLInstance::INDICE_TEMPLATE`) — accepté AU PARSE
-  // seulement : `withArg` (`noyau/triggeredEffects`) le remplace par l'Indice de l'instance porteuse.
+  // seulement : `avecLArgument` (`engine/flowCore`) le remplace par l'Indice de l'instance porteuse.
   // Le Test de flux de la famille, `chacun` seulement là où `runFlow` la joue : la sortie de l'arbre est la plus large.
   const testDeFlux: z.ZodType<z.output<typeof flowTestDeSceneSchema>> = joueParRunFlow(regimes) ? flowTestDeSceneSchema : flowTestSchema;
   const flow = arbreDeFlow(effectOp, condition, ouReserve(z.number(), INDICE_TEMPLATE), testDeFlux);

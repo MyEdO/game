@@ -1,12 +1,12 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { API, Program } from 'typescript/unstable/sync';
+import { API, Program } from 'typescript/sync';
 import { analyserCorpus, analyserTexte, ast, declarationQuiPorte, EXTENSION_GDSCRIPT, scriptKindDe, typescript } from './dialecte.mjs';
 import path from 'node:path';
+import { espionner } from './apiTypeScript.testkit.mjs';
 
 test('une analyse détachée garde son AST et ses diagnostics sans exposer le checker fermé', () => {
-  const close = API.prototype.close;
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this); });
+  const spy = espionner(API.prototype, 'close');
   try {
     const fichier = { rel: 'detache.ts', text: 'export const valeur = ;' };
     const analyse = analyserTexte(fichier);
@@ -21,9 +21,8 @@ test('une analyse détachée garde son AST et ses diagnostics sans exposer le ch
 for (const methode of ['getSourceFile', 'getSyntacticDiagnostics']) test(`erreur native ${methode} et erreur de fermeture conservées ensemble`, () => {
   const analyse = new Error(`analyse ${methode}`);
   const fermeture = new Error('fermeture cache');
-  const close = API.prototype.close;
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this); });
-  const lecteur = mock.method(Program.prototype, methode, () => { throw analyse; });
+  const spy = espionner(API.prototype, 'close');
+  const lecteur = espionner(Program.prototype, methode, () => { throw analyse; });
   const cache = mock.method(API.prototype, 'clearSourceFileCache', () => { throw fermeture; });
   try {
     assert.throws(() => analyserTexte({ rel: 'erreur.ts', text: 'const a=1;' }), e => {
@@ -85,8 +84,7 @@ test('la casse des noms originaux reste distincte dans le même corpus', () => {
 
 for (const [premier, second] of [['dossier/../identique.ts', 'identique.ts'], ['foo', 'foo.ts']]) {
   test(`collision de chemins refusée avant API : ${premier} et ${second}`, () => {
-    const update = API.prototype.updateSnapshot;
-    const spy = mock.method(API.prototype, 'updateSnapshot', function (...args) { return update.apply(this, args); });
+    const spy = espionner(API.prototype, 'createSnapshot');
     try {
       assert.throws(() => [...analyserCorpus([
         { rel: premier, text: 'export const premier = 1;' },
@@ -124,11 +122,9 @@ test('#2940 : un dialecte étranger (GDScript) n’est jamais lu en TypeScript, 
 });
 
 for (const mode of ['épuisement', 'break', 'exception']) test(`une API par corpus, libérée sur ${mode}`, () => {
-  const close = API.prototype.close;
-  const spy = mock.method(API.prototype, 'close', function () { return close.call(this); });
+  const spy = espionner(API.prototype, 'close');
   const instances = [];
-  const update = API.prototype.updateSnapshot;
-  const snapshot = mock.method(API.prototype, 'updateSnapshot', function (...args) { instances.push(this); return update.apply(this, args); });
+  const snapshot = espionner(API.prototype, 'createSnapshot', function (natif, ...args) { instances.push(this); return natif(...args) });
   const fichiers = Array.from({ length: 100 }, (_, i) => ({ rel: `${i}.ts`, text: `const n = ${i}` }));
   try {
     let emprunt;
@@ -148,7 +144,7 @@ for (const mode of ['épuisement', 'break', 'exception']) test(`une API par corp
     else assert.throws(() => { for (const analyse of analyserCorpus(fichiers)) { verifier(analyse); throw new Error('consommateur'); } }, /consommateur/);
     assert.equal(snapshot.mock.callCount(), 1);
     assert.equal(spy.mock.callCount(), 1);
-  } finally { snapshot.mock.restore(); spy.mock.restore(); for (const instance of instances) close.call(instance); }
+  } finally { snapshot.mock.restore(); spy.mock.restore(); for (const instance of instances) instance.close(); }
 });
 
 test('declarationQuiPorte : fonction, classe, interface, alias de type et variable nomment leur site ; hors déclaration, rien', () => {

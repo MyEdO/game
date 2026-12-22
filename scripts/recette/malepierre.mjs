@@ -1,11 +1,9 @@
-// Exécuter npm run malepierre:construire puis node scripts/recette/malepierre.mjs. MyEdO/game#5742
+// Exécuter npm run malepierre:construire puis npm run malepierre:recette. MyEdO/game#5742
 // Trois parties reproductibles sur la page construite, sans serveur. La façade publiée prépare seulement l'état initial.
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
-import { dirname, resolve, sep } from 'node:path'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { deposerLesSons } from '../web/construire-le-site.mjs'
-import { lancerLeNavigateurEpingle } from './navigateur.mjs'
+import { lancerSousLesPolices, pageServie, presserSilEst } from './navigateur.mjs'
 
 const dossier = new URL('../../dist/malepierre/', import.meta.url)
 const facade = new URL('noyau.js', dossier)
@@ -20,38 +18,23 @@ function sauvegarde(graine, preparer) {
     preparer(o)
     const stockage = { getItem: (k) => cles.get(k) ?? null, setItem: (k, v) => cles.set(k, v), removeItem: (k) => cles.delete(k) }
     assert.ok(garder(o, stockage, '2026-01-01T00:00:00.000Z'))
-    return { cookies: [], origins: [{ origin: origine, localStorage: Array.from(cles, ([name, value]) => ({ name, value })) }] }
+    return Object.fromEntries(cles)
   } finally {
     o.partie.fermer()
   }
 }
 
-// Comme sur le site publié, le lecteur charge les effets dans le dossier voisin de la page.
-const sons = fileURLToPath(new URL('../sons/', dossier))
-await deposerLesSons(sons)
-const navigateur = await lancerLeNavigateurEpingle()
+const navigateur = await lancerSousLesPolices()
 /** Quitte l'écran titre : « Continuer » sur la sauvegarde du stockage, sinon « Jouer ». */
 async function entrer(page) {
   await page.locator('[data-piece="entrees"]').waitFor()
   await page.locator('[data-piece="entrees"] :is([data-id="continuer"], [data-id="jouer"])').first().click()
 }
 async function partie(graine, preparer, jouer) {
-  const contexte = await navigateur.newContext({ viewport: { width: 1280, height: 720 }, storageState: sauvegarde(graine, preparer) })
+  const erreurs = []
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs }, [1280, 720], sauvegarde(graine, preparer), '[data-piece="entrees"]')
   try {
-    const page = await contexte.newPage()
     page.setDefaultTimeout(15000)
-    const erreurs = []
-    page.on('pageerror', (e) => erreurs.push(e.message))
-    page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.location().url + ' ' + m.text()) })
-    await page.route('**/*', (route) => {
-      const url = new URL(route.request().url())
-      const effet = url.pathname.startsWith('/sons/')
-      const base = effet ? resolve(sons) : racine
-      const path = resolve(base, '.' + (effet ? url.pathname.slice('/sons'.length) : url.pathname))
-      return url.origin === origine && path.startsWith(base + sep) && existsSync(path)
-        ? route.fulfill({ path }) : route.fulfill({ status: 404 })
-    })
-    await page.goto(origine + '/index.html')
     await entrer(page)
     const cliquer = async (selecteur) => {
       await page.locator(selecteur).first().click()
@@ -60,7 +43,7 @@ async function partie(graine, preparer, jouer) {
     await jouer(page, cliquer)
     assert.deepEqual(erreurs, [])
   } finally {
-    await contexte.close()
+    await page.context().close()
   }
 }
 
@@ -121,7 +104,7 @@ async function fondation(page, clic) {
   assert.equal(await effectif('ennemi'), adversaires)
   const fin = '.main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
   for (let n = 0; n < 20 && await page.locator('.combat').isVisible(); n++) {
-    await page.evaluate(() => document.querySelector('.combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]')?.click())
+    await presserSilEst(page, '.combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]')
     if (await page.locator('.combat').isVisible()) await clic(await page.locator(GESTE_ARME + ', ' + fin).count() ? GESTE_ARME + ', ' + fin : CARTE_A_CHOISIR)
   }
   assert.equal(await page.locator('.combat').isVisible(), false, 'la bataille reste ouverte')
@@ -225,7 +208,8 @@ async function defenseEnPaysage(page, clic) {
     const cadre = await rangs.first().boundingBox()
     assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width)
   }
-  await derriere.click()
+  await devant.click()
+  assert.equal(await devant.getAttribute('aria-pressed'), 'true')
   assert.equal(await derriere.getAttribute('aria-pressed'), 'false')
   await clic('.vue [data-geste="menu"]')
   await clic('.pause [data-id="reglages"]')

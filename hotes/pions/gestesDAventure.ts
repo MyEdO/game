@@ -36,7 +36,7 @@ export type Gestes<C extends Catalogue> = {
 } & Record<'arme' | 'armure' | 'provision' | 'sort' | 'utiliser' | 'prier', (id: string, cle: string) => void>
   & Record<'larmes' | 'client' | 'plan' | 'niveau' | 'relever' | 'congedier' | 'congedier-ok' | 'preparer' | 'choisir' | 'soigneur' | 'tenter', (id: string) => void>
   & Record<'chronique' | 'ouvrir-depart' | 'fermer-panneau' | 'congedier-non' | 'partir' | 'avancer' | 'revoir' | 'rentrer' | 'attendre' | 'fermer'
-    | 'relire' | 'reglages' | 'passer-tutoriel' | 'reset-ok', () => void>;
+    | 'relire' | 'passer-tutoriel' | 'reset-ok', () => void>;
 
 type Champs = Readonly<Record<string, string | undefined>>;
 export const appartient = <T extends object>(table: T, cle: string): cle is Cles<T> => Object.prototype.hasOwnProperty.call(table, cle);

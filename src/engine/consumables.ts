@@ -6,12 +6,14 @@
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
 import { Combatant, ItemInstance } from './types';
-import { type Flow, type EffectOp, walkFlow } from './flowCore';
+import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
 import { resolveFormula, type Formula, type GameOp } from './ops';
 import { RNG } from './dice';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { sujetDeLObjet } from './remedesDuCommerce';
+import { refKey } from './careerSlots';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Résolue AU BOIRE (`consumableUntilTime`), avec dés
@@ -32,23 +34,34 @@ function marqueDeDose(periode: Exclude<PeriodeDeDose, 'rencontre'>, c: PorteurDe
   return periode === 'jour' ? jour : (c.critEntriesSuffered ?? []).length;
 }
 
-/** `c` a-t-il déjà pris sa dose de l'objet `trappingId` dans la période en cours ? LDB 72 l.22-30 */
-export function doseDejaPrise(c: PorteurDeDoses, trappingId: string, periode: PeriodeDeDose, jour: number): boolean {
+/** La clé de Dose de l'objet `item` : son objet du catalogue et sa spécialisation (`refKey`), une Dose par remède de
+ *  symptôme. LDB 72 l.22-30 ; CRB 097 l.37 */
+export const cleDeDose = (item: Pick<ItemInstance, 'trappingId' | 'spec'> & { trappingId: string }): string => refKey(item.trappingId, item.spec);
+
+/** `c` a-t-il déjà pris sa dose de clé `cle` (`cleDeDose`) dans la période en cours ? LDB 72 l.22-30 */
+export function doseDejaPrise(c: PorteurDeDoses, cle: string, periode: PeriodeDeDose, jour: number): boolean {
   return periode === 'rencontre'
-    ? (c.dosesDeRencontre ?? []).includes(trappingId)
-    : c.marquesDeDose?.[trappingId] === marqueDeDose(periode, c, jour);
+    ? (c.dosesDeRencontre ?? []).includes(cle)
+    : c.marquesDeDose?.[cle] === marqueDeDose(periode, c, jour);
 }
 
-/** Consigne sur `c` la dose de l'objet `trappingId` prise dans la période en cours. LDB 72 l.22-30 */
-export function prendreLaDose(c: PorteurDeDoses, trappingId: string, periode: PeriodeDeDose, jour: number): void {
-  if (periode === 'rencontre') c.dosesDeRencontre = [...(c.dosesDeRencontre ?? []), trappingId];
-  else c.marquesDeDose = { ...c.marquesDeDose, [trappingId]: marqueDeDose(periode, c, jour) };
+/** Consigne sur `c` la dose de clé `cle` (`cleDeDose`) prise dans la période en cours. LDB 72 l.22-30 */
+export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDeDose, jour: number): void {
+  if (periode === 'rencontre') c.dosesDeRencontre = [...(c.dosesDeRencontre ?? []), cle];
+  else c.marquesDeDose = { ...c.marquesDeDose, [cle]: marqueDeDose(periode, c, jour) };
 }
 
-/** Flow de consommation jouable, issu de la fiche courante de l'objet. #2967 */
-export function consommableDe(item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): Flow | undefined {
-  const flow = ficheDObjetPorte(item, resolveTrapping)?.consumable;
-  return flow?.kind === 'sequence' && flow.etapes.length === 0 ? undefined : flow;
+/** Flow de consommation jouable, issu de la fiche courante de l'objet et paramétré par sa spécialisation
+ *  (`avecLArgument`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
+ *  CRB 039 l.207-215 */
+export function consommableDe(
+  item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(),
+): Flow | undefined {
+  const fiche = ficheDObjetPorte(item, resolveTrapping);
+  const flow = fiche?.consumable;
+  if (!flow || (flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
+  const difficulte = sujetDeLObjet(fiche, item.spec, cat)?.difficulte;
+  return avecLArgument(flow, { arg: item.spec, ...(difficulte ? { difficulte } : {}) });
 }
 
 /** L'usage de l'objet le consomme-t-il ? Un objet `reutilisable` reste à son porteur. LDB 67 l.13 ; MSR 08 l.70 */

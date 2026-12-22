@@ -16,9 +16,14 @@
 .lieu-ouvert .nouvelles .avis { display: flex; align-items: center; gap: 10px; }
 .lieu-ouvert .nouvelles .avis > * { flex: none; }
 .lieu-ouvert .nouvelles .avis > :nth-child(2) { flex: 1; min-width: 0; }
-/* le socle se serre sur les héros présents */
-.lieu-ouvert .socle-compagnie { flex: 0 1 auto; margin-inline: auto; }
-.lieu-ouvert .socle-compagnie .rang-heros { grid-auto-columns: 220px; }
+/* un rôle de marche se déplie sous le nom de celui qui le tient */
+.lieu-ouvert .sur-place summary { list-style: none; cursor: pointer; }
+.lieu-ouvert .sur-place summary::-webkit-details-marker { display: none; }
+.lieu-ouvert .sur-place summary .etiquette { margin-left: auto; }
+.lieu-ouvert .sur-place details[open] > .plaque { margin: 4px 4px 0 0; }
+/* le socle se serre sur les héros présents, au lieu et sur la carte du tour */
+:is(.lieu-ouvert, .carte-du-tour) .socle-compagnie { flex: 0 1 auto; margin-inline: auto; }
+:is(.lieu-ouvert, .carte-du-tour) .socle-compagnie .rang-heros { grid-auto-columns: 220px; }
 /* au téléphone, le plan se voit entre le cartouche et ce qu'on fait sur place */
 @media (max-width: 899px) {
   .lieu-ouvert .scene-fixe {
