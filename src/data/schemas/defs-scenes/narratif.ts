@@ -221,10 +221,10 @@ const formeNarratif = nommerChamps(z.strictObject({
   documents: listeCle(documentNarratifSchema, 'id'),
   etats: listeCle(etatNarratifSchema, 'id'),
   ambitions: listeCle(ambitionSchema, 'id'),
+  clotures: listeCle(clotureSchema, 'id'),
   ouverture: ouvertureSchema.optional(),
-  cloture: clotureSchema.optional(),
   ecartes: listeCle(ecartSchema, 'entree').optional(),
-}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, ouverture: { label: "ouverture" }, cloture: { label: "clôture" }, ecartes: { label: "écarts" } });
+}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, clotures: { label: "fins de la campagne" }, ouverture: { label: "ouverture" }, ecartes: { label: "écarts" } });
 
 export const metaNarratif = metaDesChamps(formeNarratif, { exigees: true });
 
@@ -246,6 +246,7 @@ nommerNoeud(etatNarratifSchema, { element: 'état' });
 nommerNoeud(valeurDEtatSchema, { element: 'valeur' });
 nommerNoeud(ambitionSchema, { element: 'Ambition' });
 nommerNoeud(etapeDAmbitionSchema, { element: 'étape' });
+nommerNoeud(clotureSchema, { element: 'fin' });
 
 export type IndiceStade = z.infer<typeof indiceStadeSchema>;
 export type DocumentNarratif = z.infer<typeof documentNarratifSchema>;

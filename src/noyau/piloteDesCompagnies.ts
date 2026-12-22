@@ -12,6 +12,7 @@ import type { Jeu } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie } from './designations';
+import type { TermeDeBareme } from '../engine/modeleDeProgression';
 import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
@@ -161,11 +162,11 @@ function jouerLePilote(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie,
   for (const { id } of vivantsDe(lire(), compagnie)) jouer(id, (actions) => actions.suivreLePlanDuHeros(id));
 }
 
-/** La récompense d'une période du profil `p` (l'op `px` de son terme de barème), un fait du monde joué sur les membres de
- *  la compagnie `compagnie`, le premier pour référent. LDB 51 l.232-249 ; CRB 076 l.127-138 */
-function recompenser(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
+/** La récompense `recompense` de la compagnie `compagnie` (l'op `px` de son terme de barème), un fait du monde joué sur
+ *  ses membres, le premier pour référent : celle d'une période de son profil, ou d'une victoire (`ReglageDuTour.victoire`). LDB 51 l.232-249 ; CRB 076 l.127-138 */
+export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, recompense: TermeDeBareme): void {
   const membres = effectifDeLaCompagnie(get(), compagnie).map((h) => h.id);
-  const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'px', amount: p.recompense }], {
+  const { lignes } = jouerLesOpsDuMonde(get, set, [{ op: 'px', amount: recompense }], {
     label: compagnieParId(get(), compagnie)?.label, rng: battleRng(),
     referent: () => (membres.length ? membreParId(get(), membres[0]) : undefined), heros: () => membres,
   });
@@ -188,7 +189,7 @@ export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
       if (!tourJouable(s)) return;
       const dernierTour = pilotage.dernierTour + profil.periode;
       set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
-      recompenser(get, set, id, profil);
+      recompenserLaCompagnie(get, set, id, profil.recompense);
       const avant = new Set(effectifDeLaCompagnie(get(), id).map((h) => h.id));
       jouerLePilote(get, (acteurId, geste) => jouerPourLIA(get, acteurId, geste), id, profil, dernierTour);
       logerLaCompagnieASonLieu(get, set, id, effectifDeLaCompagnie(get(), id).map((h) => h.id).filter((m) => !avant.has(m)));

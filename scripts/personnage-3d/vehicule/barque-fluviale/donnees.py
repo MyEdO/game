@@ -1,5 +1,5 @@
 """Données de la barque (#7142), en mètres : la coque `barque-fluviale` de `src/data/vehicles.json`, 5 m au fleuve
-(`fluvialLengthM`), « Un rameur est la norme » (LDB p.306). Aucune illustration directrice : proportions d'adaptation d'une barque à clins.
+(`fluvialLengthM`), « un rameur est la norme » (LDB 70 l.29). Aucune illustration directrice : proportions d'adaptation d'une barque à clins.
 Repère de `maille.py` : la proue vers -y ; z = 0 est la flottaison, l'origine le centre du plan de jeu.
 
 Ses parties : le fond plein, trois clins par bord, le tableau et son couronnement, l'étrave, les plats-bords et leurs

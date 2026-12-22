@@ -3,6 +3,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { ficheEnTexte } from '../../src/hote/ficheDePnj';
 import { dialogue } from '../kit/dialogues';
 import { cadre, esc, onglets, plaque } from '../kit/kit';
+import { creationDAtelier, type CreationAMener } from './creationDAtelier';
 import { brancherLesGestesDAtelier } from './gestesDAtelier';
 import { titre } from '../kit/textes';
 import { ficheSurPapier } from './ficheDePnj';
@@ -54,6 +55,9 @@ type ValeursCalculees = {
 const encadresDe = (fiches: readonly FicheDAtelier[]) =>
   fiches.map((f) => `<article class="fiche">${ficheSurPapier(f.fiche, f.habillage, f.complements)}</article>`).join('');
 
+/** Ce qu'une création pas à pas crée : un PNJ, un Personnage Joueur, ou le personnage affiché, repris. */
+type SorteDeCreation = 'pnj' | 'pj' | 'reprise';
+
 type Onglet = OngletDAtelier['onglet'];
 type Donnees = {
   pnj: number;
@@ -61,6 +65,8 @@ type Donnees = {
   message: string;
   mode: string;
   encadre: EncadreDAtelier;
+  /** Le personnage affiché se reprend pas à pas. */
+  aReprendre: boolean;
   options: Omit<OptionsDAtelier, 'ouvertes'>;
 };
 
@@ -80,6 +86,7 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche' | 'impor
   troupe: () => Extract<DialogueDAtelier, { sorte: 'troupe' }>['troupe'];
   rencontres: () => Extract<DialogueDAtelier, { sorte: 'rencontres' }>['rencontres'];
   rencontre: (nom: string) => Rencontre;
+  creation: (sorte: SorteDeCreation) => Pick<CreationAMener, 'partie' | 'brouillon'> & { garder: (rendu: CreationAMener['brouillon']) => void };
   exporter: () => { nom: string; contenu: string };
   fiches: (selection: boolean) => EncadreDAtelier[];
 }
@@ -101,11 +108,12 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   let optionsOuvertes = false;
   const reserves = new Set<string>();
   let dialogueOuvert: (() => DialogueDAtelier) | undefined;
-  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
-  installerLaPage();
+  racine.innerHTML = '<div class="vue atelier"></div><div class="composition atelier" hidden><div class="plateaux-a-choisir"></div><div class="editeur-de-la-rencontre"></div></div><div class="combat" hidden></div><div class="creation" hidden></div><div class="impression atelier parchemin"></div><div class="dialogues atelier"></div>';
+  const poserLaVue = installerLaPage();
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
   const composition = racine.querySelector<HTMLElement>('.composition')!;
+  const ouvrirLaCreation = creationDAtelier(racine.querySelector<HTMLElement>('.creation')!, poserLaVue);
   const dialogues = racine.querySelector<HTMLElement>('.dialogues')!;
   const editeur = composition.querySelector<HTMLElement>('.editeur-de-la-rencontre')!;
   const plateauxAChoisir = composition.querySelector<HTMLElement>('.plateaux-a-choisir')!;
@@ -192,11 +200,12 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     const saisie = projet.saisie(onglet, reserves);
     const focus = cleDeFocus(document.activeElement);
     vue.innerHTML = `<header class="atelier-tete">${titre({ texte: 'Atelier des PNJ', ecran: true })}<div class="gestes">${
-      plaque('Nouveau PNJ', 'data-a="nouveau"')}${plaque('PNJ au hasard', 'data-a="auHasard"')}${plaque(`Mes PNJ (${e.pnj})`, 'data-a="voirMesPnj"')}${plaque(`Rencontres (${e.rencontres})`, 'data-a="voirRencontres"')}</div></header>
+      plaque('Vider la saisie', 'data-a="nouveau"', { titre: 'Repart d’un PNJ vierge, les cadenas gardés' })}${plaque('PNJ au hasard', 'data-a="auHasard"')}${
+      plaque('Créer un PNJ', 'data-a="creer" data-k="pnj"', { titre: 'Pas à pas : espèce, carrière, caractéristiques… Remplace la saisie en cours' })}${plaque('Créer un PJ', 'data-a="creer" data-k="pj"', { titre: 'Pas à pas, avec Destin et Résilience. Remplace la saisie en cours' })}${plaque(`Mes PNJ (${e.pnj})`, 'data-a="voirMesPnj"')}${plaque(`Rencontres (${e.rencontres})`, 'data-a="voirRencontres"')}</div></header>
       ${avisEtCopie(true)}
       <div class="atelier-corps" data-onglet="${esc(saisie.onglet)}">${
         cadre(saisieDAtelier(saisie, projet.modes, e.mode), { fond: 'parchemin', classe: 'saisie', tete: onglets(projet.onglets, saisie.onglet) })
-      }<aside class="encadre"><div class="gestes">${plaque('Garder', 'data-a="garder"', { armee: true })}${autresGestes()}</div>${
+      }<aside class="encadre"><div class="gestes">${e.aReprendre ? plaque('Reprendre pas à pas', 'data-a="creer" data-k="reprise"') : ''}${plaque('Garder', 'data-a="garder"', { armee: true })}${autresGestes()}</div>${
         cadre(`<div class="fiche">${encadreDAtelier(e.encadre)}</div>`, { fond: 'parchemin', classe: 'encadre-du-pnj' })}${optionsDeLaFiche({ ...e.options, ouvertes: optionsOuvertes })}</aside></div>`;
     montrerLeDialogue();
     if (e.message) annoncer(e.message);
@@ -294,6 +303,25 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     if (typeof ClipboardItem !== 'function' || !navigator.clipboard?.write) return copier(texte, 'Copié en texte : ce navigateur ne copie pas la mise en forme.', dire);
     navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([texte], { type: 'text/plain' }) })])
       .then(() => dire('Copié pour Word / Docs'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.', dire));
+  }
+
+  /** La création pas à pas de `sorte` par-dessus l'atelier, caché sous elle ; en sortant, le focus revient à son bouton. */
+  function creer(sorte: SorteDeCreation): void {
+    const { garder, ...depart } = projet.creation(sorte);
+    const refus = ouvrirLaCreation({
+      ...depart,
+      sortir(rendu) {
+        if (rendu) {
+          garder(rendu);
+          onglet = 'base';
+        } else projet.message('Création abandonnée : rien n’a changé.');
+        vue.hidden = false;
+        afficher();
+        vue.querySelector<HTMLElement>(`[data-a="creer"][data-k="${sorte}"]`)?.focus({ preventScroll: true });
+      },
+    });
+    if (refus !== null) return dire(refus);
+    vue.hidden = true;
   }
 
   let placement: ReturnType<typeof monterLEditeurDuPlateau> | undefined;
@@ -416,6 +444,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
           telecharger(fichier.nom, fichier.contenu);
           return dire('Fichier téléchargé');
         }
+        case 'creer': return creer(saisie.k as SorteDeCreation);
         case 'imprimer': return sortie(false, 'imprimer');
         case 'imprimerLaSelection': return sortie(true, 'imprimer');
         case 'copierPourWordLaSelection': return sortie(true, 'word');

@@ -911,6 +911,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › indice « indice-1 » › affaire :: affaire inconnue « affaire-fantome » (narratif.affaires).',
@@ -926,6 +927,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › PNJ « gobelin » › identifiant :: l\'id de preset PNJ « gobelin » collisionne avec un id de la règle globale (créature, possession, véhicule ou structure).',
@@ -933,7 +935,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
   });
 
   it('(b ter) un preset sans base ni profil → rouge nommé (contrat de `presetPnjSchema`)', () => {
-    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [] };
+    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [], clotures: [] };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › PNJ « le-borgne » :: ni base ni profil (au moins l\'un des deux est requis).',
     ]);
@@ -956,6 +958,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      clotures: [],
     };
     expect(parserSousCatalogue(projetSchema, projet({ scenes, narratif }), catalogueDuProcessus()).success).toBe(true);
   });

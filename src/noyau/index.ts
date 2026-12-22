@@ -180,8 +180,8 @@ export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix } from '../data/schemas/grammaire/choixDeCreation';
+export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
-export type { ChoixDeCreation } from '../engine/character';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
@@ -1018,6 +1018,7 @@ export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeD
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
+export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';
 export type { TraitPose } from '../data/schemas/grammaire/reference';
 export { facultatifsOfferts } from '../engine/statEntry';
