@@ -3128,7 +3128,7 @@ Le **Trait Arme (Indice)** est l'attaque de mêlée par défaut (dents, griffes,
 **À Distance (Indice)(Portée)** — `LDB 85 l.9`
 > « La créature possède une arme à distance. L'arme cause _Indice_ Dégâts et la distance en mètres est ( _Portée)_ . »
 
-C'est un **descripteur d'arme**, pas une Attaque gratuite : la créature tire à la Capacité de Tir comme avec une arme normale, l'Indice donnant les Dégâts et la Portée la distance utile.
+C'est un **descripteur d'arme**, pas une Attaque gratuite : la créature tire à la Capacité de Tir comme avec une arme normale, l'Indice donnant les Dégâts et la Portée la distance utile. Tout PNJ tire de même avec l'arme de tir que sa fiche lui donne, même sans la Spécialisation de Projectiles (arbitrage du 2026-12-22, #7417) ; le Trait ne compte aucune munition, donc une fiche qui n'en note pas tire aussi.
 
 **Morsure (Indice)** — `LDB 85 l.235-237`
 > « Pendant son tour, la créature peut effectuer une Attaque gratuite en dépensant 1 Avantage. Les Dégâts de l'Attaque égalent _Indice_ et incluent déjà son bonus de Force. »

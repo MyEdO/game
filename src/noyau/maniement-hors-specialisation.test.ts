@@ -162,9 +162,10 @@ describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire
     // Une fiche de bestiaire, qui tire sans tenir le compte de ses munitions (`tireSesMunitions`).
     return combattantDeTest({ id: 'tireur', kind: 'ennemi', porteurDeFiche, pos: { x: 0, y: 0 }, skills, weapons: [w] });
   };
+  const personnage = (id: string, skills: SkillInstance[]) => combattantDeTest({ id: 'tireur', kind: 'heros', pos: { x: 0, y: 0 }, skills, weapons: [{ ...tenue(id, C4), uid: 'arme' }] });
 
-  it('arc sans Projectiles (Arc) : refusé', () => {
-    expect(refus(tireur('arc-court', [tir('arbalete')]), C4)).toBe('sans-specialisation');
+  it('Personnage à l’arc sans Projectiles (Arc) : refusé', () => {
+    expect(refus(personnage('arc-court', [tir('arbalete')]), C4)).toBe('sans-specialisation');
   });
 
   it('arc avec Projectiles (Arc), arbalète sans sa Spé : tirés', () => {
@@ -172,8 +173,11 @@ describe('une arme à distance sans sa Spé ni conséquence de Groupe ne se tire
     expect(refus(tireur('arbalete', []), C4)).toBeNull();
   });
 
-  it('créature du Bestiaire à ligne Compétences, sans Projectiles (Arc) : refusée', () => {
-    expect(refus(tireur('arc-court', [], { ref: A_COMPETENCES }), C4)).toBe('sans-specialisation');
+  it('PNJ à ligne Compétences, sans Projectiles (Arc) : tire sur sa Capacité de Tir, Atouts gardés (LDB 85 l.9 ; MyEdO/game#7417)', () => {
+    const c = tireur('arc-court', [tir('arbalete')], { ref: A_COMPETENCES });
+    expect(refus(c, C4)).toBeNull();
+    for (const cat of [C4, C5C]) expect(attaque(c, tenue('arbalete', cat), cat).qualites).toEqual(['empaleuse', 'imprecise']);
+    expect(combatBaseValue(c, 'distance', c.weapons[0], { cat: C4 })).toBe(30);
   });
 
   it('créature du Bestiaire sans Compétences imprimées : tire (CRB 103 l.19)', () => {

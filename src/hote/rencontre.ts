@@ -6,8 +6,8 @@
  * (`EcouteDeLaRencontre`), jusqu'à la sortie de l'écran de fin.
  */
 import {
-  cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
-  type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
+  catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
+  type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
@@ -139,15 +139,18 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
 
 /** Le témoin de l'enlisement d'une rencontre : nourri de chaque état qu'elle traverse, il dit si elle s'est jouée
  *  `ROUNDS_D_ENLISEMENT` rounds sans avancée. Une avancée est un combattant à un nouveau plus bas de Blessures, à un
- *  nouveau plus haut de Blessures Critiques, mort ou sorti de la rencontre : aucune ne se défait, donc aucune rencontre
- *  ne dure sans fin, pas même celle qui se soigne ou se déplace à chaque round. MyEdO/game#6676 */
-function temoinDeLEnlisement(): (e: Jeu) => boolean {
+ *  nouveau plus haut de Blessures Critiques, mort ou sorti de la rencontre : aucune ne se défait, donc une rencontre qui
+ *  se soigne ou se déplace à chaque round s'arrête aussi. Un round où un combattant en jeu est tenu par un État qui
+ *  verrouille son Action (`isActionLocked`) ne compte pas : il s'en remet par ses Tests. LDB 16 l.52 ; MyEdO/game#6676 */
+function temoinDeLEnlisement(): (e: Jeu & Partial<CatalogueDeLaPartie>) => boolean {
   const bornes = new Map<string, { blessures: number; critiques: number; hors: boolean }>();
   let depuis = 0;
   return (e) => {
     const b = e.battle;
     if (!b || b.over) return false;
+    const cat = catalogueDu(e);
     for (const c of b.combatants) {
+      if (!isOutOfAction(c, cat) && !c.outOfRencontre && isActionLocked(c, cat)) depuis = b.round;
       const lu = { blessures: c.wounds.current, critiques: c.criticalWounds ?? 0, hors: !!c.dead || !!c.outOfRencontre };
       const borne = bornes.get(c.id);
       if (borne && lu.blessures >= borne.blessures && lu.critiques <= borne.critiques && (borne.hors || !lu.hors)) continue;

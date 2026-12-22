@@ -1264,7 +1264,8 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   if (!weaponLoaded(active, w)) return { reason: 'unloaded', detail: tr('cf.refusARecharger', { name: nomDe(active), arme: w.label }) };
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
   const need = libelleMunitionRequise(resolveTrapping, w, catalogueDu(get()));
-  if (tireSesMunitions(active) && need !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
+  // Un PNJ tire sans munition notée à sa fiche. LDB 85 l.9 ; MyEdO/game#7417
+  if (estUnHeros(active) && need !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
     return { reason: 'noammo', detail: `Pas de munitions (${need}) pour ${w.label}.`, need };
   }
   return null;
