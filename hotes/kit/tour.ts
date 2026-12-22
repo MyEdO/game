@@ -503,7 +503,7 @@ function figure(c: Choix, d: DessinsDeLHote): string {
   const attrs: Partial<Record<Localisation, string>> = {};
   for (const [p, b] of l.parties) {
     if (b.presse) etats[p] = 'choisie';
-    attrs[p] = `${b.refus === null ? `${gesteDuBouton(b)} tabindex="0"` : 'aria-disabled="true"'} role="button" data-partie="${p}" aria-label="${esc(b.libelle)}" aria-pressed="${b.presse}" data-bulle="${esc(b.refus ?? b.detail ?? b.libelle)}"`;
+    attrs[p] = `${gesteDuBouton(b)}${b.refus === null ? ' tabindex="0"' : ''} role="button" data-partie="${p}" aria-label="${esc(b.libelle)}" aria-pressed="${b.presse}" data-bulle="${esc(b.refus ?? b.detail ?? b.libelle)}"`;
   }
   return silhouette(86, etats, attrs);
 }

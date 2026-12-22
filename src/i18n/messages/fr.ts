@@ -3981,7 +3981,7 @@ export const fr = {
   'distance.km': 'km',
   'distance.m': 'm',
   'distance.milles': 'milles',
-  'trm.route': 'Parti {de}{depart} pour {vers} · {distance}, {mode}',
+  'trm.route': 'Parti {de} pour {vers} · {distance}, {mode}',
   'trm.jour': 'Jour {n} — {distance} en {heures} h de route',
   'trm.auxPortes': 'aux portes de {lieu}',
   'trm.piedEmbuscade': 'Impossible de poursuivre : il faut faire face. Le voyage pourra reprendre ensuite depuis la carte.',
