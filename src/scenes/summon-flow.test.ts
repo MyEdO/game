@@ -116,6 +116,13 @@ describe('applySummon', () => {
     expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/invoque 6/);
   });
 
+  it('un nombre tombé à zéro n’amène personne, et le dit', () => {
+    const c = caster();
+    const h = harness(battle([c]));
+    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: -2, allyOfCaster: true }, { rng: desDuTest, rounds: 3, label: 'Renforts' });
+    expect([h.state().battle.combatants.length, lines.map((e) => texteDe(e))]).toEqual([1, [expect.stringContaining('Personne ne vient')]]);
+  });
+
   it('summon hostile : camp opposé au lanceur', () => {
     const c = caster();
     const h = harness(battle([c]));

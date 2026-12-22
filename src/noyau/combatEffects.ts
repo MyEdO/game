@@ -82,7 +82,7 @@ import {
   type TestDesigne,
 } from '../engine/skills';
 import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
-import { cibleDe, cibleMesuree, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
+import { cibleDe, cibleMesuree, estJete, probabiliteDeReussite, ISSUE_AVANT_LE_JET, auDRRequis } from '../engine/tests';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
@@ -138,7 +138,7 @@ import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
-import { surLeDRDuJeteur } from './combat/triggeredTest';
+import { opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -180,7 +180,7 @@ import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete
 import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import type { Pt } from './monde/path';
-import { placerLeCouple } from './monde/spawn';
+import { placerLeCouple, spawnEnemy } from './monde/spawn';
 import { refuserGeste } from './refusVisible';
 import { flowFromEffects } from './monde/flow';
 import {
@@ -219,6 +219,7 @@ import {
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
   ancreDeLaCascade,
+  oppositionDeLEtape,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
@@ -1328,6 +1329,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
+    ...(env.sl !== undefined ? { sl: env.sl } : {}),
   });
   for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
   return reste.length ? { ...e, ops: reste } : null;
@@ -1537,7 +1539,7 @@ function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
     surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
-    sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+    sense: spec.sense, modificateurs: spec.modificateurs, groupes: spec.vsGroups, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
   if (!groupe) return undefined;
   const proposeDecision = decisionDe(groupe.acteur);
@@ -1746,6 +1748,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. La `gate` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul.
       const cc = ccDuFlow();
+      if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, porteur), after, after);
       const porteurEnJeu = porteur !== undefined ? membreParId(get(), porteur.heroId) : undefined;
       const parmi = testeursAdmis(porteur === undefined ? get().party : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
       if (porteur !== undefined && parmi && !parmi.includes(porteur.heroId)) return after;
@@ -1835,6 +1838,50 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     title: label, purpose: 'test',
   });
   return true;
+}
+
+/**
+ * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) : le porteur du Flow, sinon le meneur du
+ * groupe, jette contre la fiche de l'adversaire, dont le jet est figé (`rollFrozenOpposedAttacker`) sous ses
+ * `modificateurs` ; les `bonus` dont la Condition est vraie s'ajoutent à son DR. L'applier `testOppose` joue la branche du
+ * verdict au DR net, porteuse de la suite (`differeLaSuite`). `false` : le Test ne se joue pas. LDB 12 l.160-166 ;
+ * DSLF 060 l.51, l.55
+ */
+function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, porteur?: PorteurDuFlow): boolean {
+  const cat = get().catalogue;
+  const opp = garanti(node.test.opposed, label, 'opposition du Test');
+  const adversaire = garanti(opp.adversaire, label, 'adversaire du Test hors combat');
+  const hero = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+  if (!hero || hero.dead) return false;
+  const siennes = ccDuTesteur(cc, hero, cat);
+  const decision = resoudreFlowTest(node.test, { cc: siennes, sujet: hero, catalogue: cat });
+  if (!decision.joue) return false;
+  const rival = spawnEnemy({ ref: adversaire.id }, get().forgerUnId('assaillant'), undefined, undefined, cat);
+  const vaut = ({ when }: { when?: Condition }) => !when || evalCondition(when, siennes, cat);
+  const ref = porteur?.source === undefined ? undefined : { category: 'effectTableRows', id: porteur.source } as const;
+  const surLaCible = (opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref }));
+  const bonusSL = (opp.bonus ?? []).filter(vaut).reduce((n, b) => n + b.dr, node.test.bonusSL ?? 0);
+  const aT = rollFrozenOpposedAttacker(rival, sujetDeLOpposition(opp), decision.declaree, opp.attackerBonusSL, cat, surLaCible.length ? { surLaCible } : {});
+  const skillLabel = testSkillLabel(node.test, cat) ?? label;
+  const etape = monoStep({
+    id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
+    actor: hero, ligne: { test: decision.sujet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: node.test.stake,
+    meta: {
+      differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label,
+      opposed: { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...(bonusSL ? { bonusSL } : {}), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
+      ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+    },
+  }, cat);
+  if (!etape) return false;
+  openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [etape] });
+  return true;
+}
+
+/** Joue la branche `branche` d'un Test de Flow de l'étape `step`, sous le libellé et le porteur du Flow qui l'a ouvert, au DR
+ *  `sl`. */
+function jouerLaBranche(get: Get, set: SetFn, step: CascadeStep, branche: Flow | undefined, sl: number | undefined): void {
+  const porteur = step.meta?.flowPorteur;
+  jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, step.meta?.flowLabel, sl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined));
 }
 
 /** Les héros vivants de `heros` qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
@@ -3573,7 +3620,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, RECOLTE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3682,9 +3729,15 @@ export const TABLES = {
      *  ouvert. La continuation est la suite confiée à l'étape. EDOC 08 l.227 */
     testDeChacun: (get, set, step) => {
       if (!step.result) return;
-      const branche = (auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
-      const porteur = step.meta?.flowPorteur;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined));
+      jouerLaBranche(get, set, step, auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail, step.meta?.flowSl);
+      return { applique: [] };
+    },
+    /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */
+    testOppose: (get, set, step) => {
+      const jet = step.result;
+      const opposition = jet && estJete(jet) ? oppositionDeLEtape(step, jet) : undefined;
+      if (!jet) return;
+      jouerLaBranche(get, set, step, jet.success ? step.meta?.onSuccess : step.meta?.onFail, opposition?.netSL);
       return { applique: [] };
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille

@@ -20,14 +20,14 @@ describe('l’issue d’un combat joué par la couture de la rencontre (#4847)',
   // Fixtures déclarées au seam des datasets : une brute qui, quand elle touche, tue sa victime (op `kill`, que le Destin
   // conjure) et tombe d'elle-même ; un héros qui ne peut ni l'esquiver ni la blesser.
   poserLeDataset('traits', (livre) => [...livre, {
-    id: 'coup-fatal-de-test', type: 'traits', label: 'Coup fatal de test', source: { book: 'LDB', page: 0 },
+    id: 'coup-fatal-de-test', type: 'traits', label: 'Coup fatal de test', desc: 'Fixture.', rendu: null, source: { book: 'livre-de-base', page: 1 },
     effects: [
       { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } } },
       { trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 99, ignoreTB: true, ignoreAP: true }] } } },
     ],
   } as never]);
   poserLeDataset('creatures', (livre) => [...livre, {
-    id: 'brute-de-test', type: 'creatures', label: 'Brute de test', title: null, folder: 'Test', source: { book: 'LDB', page: 0 },
+    id: 'brute-de-test', type: 'creatures', label: 'Brute de test', title: null, folder: 'Test', source: { book: 'livre-de-base', page: 1 },
     char: { M: 12, 'capacite-de-combat': 95, 'capacite-de-tir': 10, force: 60, endurance: 10, initiative: 99, agilite: 1, dexterite: 10, intelligence: 10, 'force-mentale': 10, sociabilite: 10, B: 1 },
     traits: [{ id: 'arme', value: 5 }, { id: 'coup-fatal-de-test' }], optionals: [], skills: [], talents: [], trappings: [], spells: [], desc: '',
   } as never]);

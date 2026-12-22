@@ -69,7 +69,7 @@ import {
   type TrajetEnLecture,
   etablissementsDesHeros,
 } from './factions';
-import { croissanceDuLieu, etablissementsBatis, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from './croissances';
+import { croissanceDuLieu, etablissementsBatis, marquesActives, niveauEnVue, niveauPour, ravitaillementDuLieu, structuresVacantes } from './croissances';
 import { faveursDuesDe } from './favor';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -447,7 +447,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
           && (!duHeros || duHeros.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
-          && (cond.niveau === undefined || (niveauEnVue(monde, l.id, s) ?? 0) >= cond.niveau));
+          && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
+          && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
       }).length >= cond.min;
     }
     case 'croissance': {

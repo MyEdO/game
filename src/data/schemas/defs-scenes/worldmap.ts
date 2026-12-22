@@ -17,6 +17,7 @@ import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuP
 import { decorSchema } from '../grammaire/decor';
 import { siteDuLieuSchema } from '../grammaire/sites';
 import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
+import { marquesPoseesSchema } from '../grammaire/etablissement';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
@@ -107,13 +108,18 @@ export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 's
 /** Le niveau atteint d'un établissement, quand il en a un. */
 export const niveauAtteintSchema = z.number().int().min(1);
 
+/** Le dernier coût payé pour un établissement (`PlaceService.dernierCout`), en sous de cuivre. DSLF 060 l.15, l.53 */
+export const dernierCoutSchema = z.number().int().min(0);
+
 /** `PlaceService` — établissement d'un lieu (`id` stable, unique dans le lieu ; `kind` = id de `lieux-services.json`),
  *  hors port/marché qui portent leur schéma riche. `rest` = qualité et couchages d'auberge d'un établissement
  *  d'hébergement ; `couchages` absent : ceux du livre ; `scene` : la scène de l'établissement, l'unique lien
  *  établissement → scène ; `offres` : ce qu'il offre en plus de son type, ou à sa place sous le même id (`placeServices`) ;
  *  `niveau` : le niveau atteint de sa sorte, absent au niveau 0, celui de sa sorte et de ce qu'il écrit
  *  (`docs/plans/2026-12-01-lieu-unique.md` § 3.3) ; `ravitaillementEnPlus` : le ravitaillement qu'il apporte en plus de
- *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
+ *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ; `marques` : celles de sa sorte que ses
+ *  Événements ont posées, leur compte, ce qui en `reste` (clôtures ou aventures), et `attente` tant qu'elles n'agissent
+ *  pas ; `dernierCout` : le dernier coût payé pour le bâtir ou le développer, en sous de cuivre (DSLF 060) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
@@ -123,6 +129,8 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   label: z.string().optional(),
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
+  marques: marquesPoseesSchema.optional(),
+  dernierCout: dernierCoutSchema.optional(),
   benediction: ref('spell').optional(),
   dieu: ref('god').optional(),
   rest: reposDAubergeSchema.optional(),
@@ -142,10 +150,12 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     if (faute) ctx.addIssue({ code: 'custom', path: ['niveau'], message: faute });
     const enPlus = fauteDuRavitaillementEnPlus(service, cat());
     if (enPlus) ctx.addIssue({ code: 'custom', path: ['ravitaillementEnPlus'], message: enPlus });
+    const marques = fauteDesMarques(service, cat());
+    if (marques) ctx.addIssue({ code: 'custom', path: ['marques'], message: marques });
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, marques: { label: "marques" }, dernierCout: { label: "dernier coût payé" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -159,6 +169,13 @@ export function fauteDuNiveau(service: { kind: { id: string }; niveau?: number }
 export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niveau?: number; ravitaillementEnPlus?: 1 }, cat: Catalogue): string | null {
   return service.ravitaillementEnPlus !== undefined && apportDuNiveau(service, cat) <= 0
     ? `ravitaillement en plus : la sorte « ${service.kind.id} » n’apporte aucun ravitaillement à ce niveau.` : null;
+}
+
+/** La faute des marques d'un établissement : une marque que sa sorte ne déclare pas ; `null` sans faute. DSLF 060 */
+export function fauteDesMarques(service: { kind: { id: string }; marques?: readonly { id: string }[] }, cat: Catalogue): string | null {
+  const declarees = entreeDe('lieuxServices', service.kind.id, cat)?.marques ?? [];
+  const inconnue = service.marques?.find(({ id }) => !declarees.some((m) => m.id === id));
+  return inconnue ? `marque « ${inconnue.id} » : la sorte « ${service.kind.id} » ne la déclare pas.` : null;
 }
 
 /** La faute de la Bénédiction d'un établissement ou de sa divinité, au champ qui la porte : l'une absente sur une sorte

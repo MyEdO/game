@@ -27,6 +27,8 @@ import {
   type EtatDesCompagnies,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { etablissementsDesHeros } from '../engine/factions';
 import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
 import { valeurLiee } from '../engine/formule';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -43,7 +45,7 @@ import type { MondeEnLecture } from '../engine/factions';
 import { lignee, regionDe } from './worldMap';
 import { villeDe } from '../data/schemas/grammaire/region';
 import { detenteursDuGrief } from './griefs';
-import { montantDeLEntreprise, niveauxEffectifs } from './entreprises';
+import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -137,15 +139,20 @@ export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; f
 /** Le prix `prix` payé, pour un payeur `heros`, par le héros `payeurId` : son montant, jamais négatif, évalué contre ce
  *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
  *  (`valeurLiee`) ; ses objets, regroupés par objet, et son fret. Sans héros qui le paie, son montant est nul et son refus le dit
- *  (`refusDuPrix`) ; un montant de l'Entreprise du héros qui paie se lit sur elle (`montantDeLEntreprise`).
- *  MyEdO/game#5468 ; ADE3 09 l.39 ; ADE3 10 l.31 */
+ *  (`refusDuPrix`) ; un montant de l'Entreprise du héros qui paie, ou de
+ *  l'établissement d'une `sorte` qu'il tient, se lit sur lui (`montantDeLEtablissement`).
+ *  MyEdO/game#5468 ; ADE3 09 l.39 ; ADE3 10 l.31 ; DSLF 060 l.15 */
 export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(s, prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation)[0]
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
+  const montantLu = (lu: Extract<PrixDuChoix['montant'], { deLEntreprise: unknown }>['deLEntreprise']): number => {
+    const ref = payeurId === undefined ? undefined : lu.sorte ? bienDuHeros(s, payeurId, lu.sorte.id) : entrepriseDuHeros(s, payeurId);
+    return ref ? montantDeLEtablissement(s, ref, lu) : 0;
+  };
   const brass = !referent ? 0
-    : 'deLEntreprise' in prix.montant ? (payeurId === undefined ? 0 : montantDeLEntreprise(s, payeurId, prix.montant.deLEntreprise))
+    : 'deLEntreprise' in prix.montant ? montantLu(prix.montant.deLEntreprise)
       : valeurLiee(prix.montant.brass, referent);
   const montant = referent ? fromBrass(Math.max(0, Math.round(brass))) : ZERO_MONEY;
   const objets = new Map<string, number>();
@@ -224,7 +231,8 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
  *  (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de lieu
- *  (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
+ *  (`MondeEnLecture.lieuEvalue`), sauf pendant l'Événement d'un établissement (`InterludeState.bienEnJeu`), dont le lieu
+ *  l'est, et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
  *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), et les héros que leur devoir retient (`elfDuty`), et l'Étape
@@ -243,9 +251,10 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const etape = compagnie === s.compagnieDuGroupe ? s.travelPlan?.stage : undefined;
   const cat = catalogueDu(s);
   const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
+  const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
   const monde: MondeEnLecture = {
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
-    positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
+    positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
     contenanceAFlot: position ? contenanceAFlot({ party: s.party, compagnies: s.compagnies, compagnieDuGroupe: s.compagnieDuGroupe, vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
     faveursDues: (s.favors ?? []).filter((f) => f.sens === 'due'),
@@ -259,6 +268,14 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     }),
   };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season } } } : {}) };
+}
+
+/** L'établissement bâti de la sorte `sorte` que tient le héros `heroId` dans la ville du lieu évalué
+ *  (`etablissementsDesHeros`) : celle du groupe, ou celle de l'établissement dont l'Événement se joue ; `undefined` : aucun,
+ *  ou le groupe n'est en aucun lieu. PUR. DSLF 059 l.5 ; DSLF 060 l.5 */
+export function bienDuHeros(s: EtatDesConditions, heroId: string, sorte: string): RefDeLieu | undefined {
+  const { monde } = conditionCtxDe(s);
+  return monde?.lieuEvalue === undefined ? undefined : etablissementsDesHeros(monde, [heroId], [sorte], monde.lieuEvalue)[0];
 }
 
 /** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs). */

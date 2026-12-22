@@ -595,6 +595,17 @@ describe('applyOps — opérations unitaires', () => {
     expect(c.activeEffects![1].testModHand).toBeUndefined();
   });
 
+  it('skillMod/testMod : `pourLaProchaineAventure` dure une aventure, `groupes` se copie sur l’effet', () => {
+    const c = hero();
+    const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds: 3 };
+    applyOps(c, [
+      { op: 'testMod', amount: 2, unite: 'dr', groupes: ['groupe-de-fixture' as never], pourLaProchaineAventure: 'jusquALaFin' },
+      { op: 'skillMod', skill: { id: 'charme' }, mod: 10, pourLaProchaineAventure: 'jusquALaFin' },
+    ], ctx);
+    expect(c.activeEffects!.map((e) => e.duration)).toEqual([{ scale: 'adventure' }, { scale: 'adventure' }]);
+    expect(c.activeEffects![0].testModGroupes).toEqual(['groupe-de-fixture']);
+  });
+
   // (Un Test imbriqué est un nœud Flow `{kind:'test'}` résolu cadence-aware (héros manuel = jet
   //  influençable, ennemi = inline). Sa résolution + branches + gates sont couvertes par
   //  `noyau/combat/run-combat-flow.hors-store.test.ts` et `engine/decisionDuTest.test.ts`.)

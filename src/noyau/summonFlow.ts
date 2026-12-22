@@ -104,7 +104,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const rng = opts.rng;
   const { battle, scene, catalogue: cat } = get();
   const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
-  const count = Math.max(1, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
+  const count = Math.max(0, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
+  if (count === 0) return [ligneDeTexte(t('summon.personne', { name: nomDe(caster), label: invoque }))];
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {
     return [ligneDeTexte(t('summon.horsCombat', { name: nomDe(caster), n: count, label: invoque, tag: hostile ? t('summon.fragHostileHorsCombat') : '' }))];
