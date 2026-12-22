@@ -2874,7 +2874,7 @@ const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants'
   places: carte().places.map((p) => ({
     ...p,
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
-    ...(sites.includes(p.id) ? { site: {} } : {}),
+    ...(sites.includes(p.id) ? { site: { table: { id: 'cite-temple' } } } : {}),
     ...(p.id === E ? { compagnies: [{ label: 'Ligue 1', profil, faction: { id: LIGUE as never }, ...(ambitionId ? { ambitionId } : {}) }] } : {}),
   })),
 });

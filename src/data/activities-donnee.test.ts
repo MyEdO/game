@@ -9,7 +9,9 @@
 import { describe, it, expect } from 'vitest';
 import { activitiesFor, STAGE_OUTCOME_AGG, type ActivityContext, type ActivityDef } from '../engine/activities';
 import { walkFlow } from '../engine/flowCore';
-import { ACTIVITIES, byId, rangeesDesSites } from './index';
+import { ACTIVITIES, byId } from './index';
+import { rangeesDesSites } from './schemas/catalogue/sites';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge'];
 
@@ -36,7 +38,7 @@ describe('catalogue d’Activités livré', () => {
   it('ids uniques ; une Activité sans contexte d’offre est une fouille que désigne une rangée de site', () => {
     const ids = ACTIVITIES.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
+    const fouilles = new Set(rangeesDesSites(catalogueDuProcessus()).flatMap(({ rangee }) => rangee.fouilles));
     expect(ACTIVITIES.filter((a) => !a.contexts.length).map((a) => a.id).sort()).toEqual([...fouilles].sort());
   });
 

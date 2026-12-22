@@ -11,7 +11,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { activityRolls } from '../engine/activities';
-import { ACTIVITIES, rangeesDesSites } from './index';
+import { ACTIVITIES } from './index';
+import { rangeesDesSites } from './schemas/catalogue/sites';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import {
   resolveStake, activityStakeRef, hasActivityStake,
   regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies,
@@ -77,7 +79,7 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(creuses, 'enjeu renvoyant à une fiche d’Activité SANS desc verbatim — le ⓘ n’ouvrirait sur aucune règle').toEqual([]);
     // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
     // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51).
-    const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
+    const fouilles = new Set(rangeesDesSites(catalogueDuProcessus()).flatMap(({ rangee }) => rangee.fouilles));
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
       .toEqual(['augure → regle:tableau-augure', ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`)].sort());
   });

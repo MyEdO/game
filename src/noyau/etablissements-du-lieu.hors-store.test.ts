@@ -132,9 +132,9 @@ describe('le lieu d’un port du catalogue naval', () => {
     source: { book: 'livre-de-base', page: 1 },
   }]);
 
-  /** Le groupe part du bourg et arrive au lieu-port, qui porte `prose` s'il en a une : la prose du récit d'arrivée,
+  /** Le groupe part du bourg et arrive au lieu-port, qui porte `champs` : la prose du récit d'arrivée,
    *  puis celle de l'écran du lieu. */
-  function arriverAuPort(prose?: string): { arrivee: string | null; lieu: string | null } {
+  function arriverAuPort(champs: Partial<Pick<WorldMap['places'][number], 'prose' | 'site'>> = {}): { arrivee: string | null; lieu: string | null } {
     resetSceneRegistry();
     banc = ouvrirLeBanc();
     const depart = emptyScene('depart', 6, 6);
@@ -145,7 +145,7 @@ describe('le lieu d’un port du catalogue naval', () => {
       id: 'carte', label: 'Carte',
       places: [
         { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'depart' } },
-        { id: lieuDeTest('quai'), label: 'Quai', pos: { x: 10, y: 0 }, scene: { id: 'quai' }, port: resolvePortRef({ ref: PORT }), ...(prose ? { prose } : {}) },
+        { id: lieuDeTest('quai'), label: 'Quai', pos: { x: 10, y: 0 }, scene: { id: 'quai' }, port: resolvePortRef({ ref: PORT }), ...champs },
       ],
       routes: [{ id: 'route', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('quai') }, km: 12, modes: ['pied'], perilDie: 0 }],
     };
@@ -165,7 +165,11 @@ describe('le lieu d’un port du catalogue naval', () => {
     expect(arriverAuPort()).toEqual({ arrivee: DIRIGEANT, lieu: DIRIGEANT });
   });
 
+  it('un lieu à site s’accueille comme un autre (MyEdO/game#5274)', () => {
+    expect(arriverAuPort({ site: { table: { id: 'cite-temple' } } }).arrivee).toBe(DIRIGEANT);
+  });
+
   it('un lieu qui porte sa prose garde la sienne', () => {
-    expect(arriverAuPort('Les docks sentent le goudron.')).toEqual({ arrivee: 'Les docks sentent le goudron.', lieu: 'Les docks sentent le goudron.' });
+    expect(arriverAuPort({ prose: 'Les docks sentent le goudron.' })).toEqual({ arrivee: 'Les docks sentent le goudron.', lieu: 'Les docks sentent le goudron.' });
   });
 });

@@ -194,7 +194,9 @@ export interface ReponseAuGrief { profil: IdDeProfil; label: string }
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
  *  MyEdO/game#7010. `oubli` : le délai, en jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne
- *  tient rien sort de l'état (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022 */
+ *  tient rien sort de l'état (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022. `fouille` :
+ *  `apresVictoire`, le site d'un lieu ne se fouille que par le vainqueur d'une bataille à ce lieu, chaque bataille y ouvrant
+ *  une fouille neuve (`ouvrirLaFouille`) ; absent, il se fouille en tout temps. MyEdO/game#5274 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
   rencontre: string;
@@ -202,6 +204,7 @@ export interface ReglageDuTour {
   reponses?: Partial<Record<Id<'activity'>, ReponseAuGrief>>;
   rencontres: 'jouees' | 'resumees';
   oubli?: DureeEnJours;
+  fouille?: 'apresVictoire';
 }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
@@ -423,13 +426,13 @@ const refusSansTour = (s: Jeu): RaisonDuRefus | null => (s.reglageDuTour && s.to
 export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =>
   !Number.isInteger(heures) || heures < 1 || heures > maxHoursPerDay(carte);
 
-/** Refus du verbe `ordonner` : aucun tour déclaré, en combat, sous une fenêtre autre que l'écran du lieu et la carte qui tient la main
- *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour révélé, compagnie inconnue,
- *  en route (son trajet la mène), sans membre vivant, hors carte, travail hors d'une agglomération
- *  (`estUneAgglomeration`, Lustria 83 l.100, valeur maison MyEdO/game#6083), tout autre ordre que travailler tant qu'elle
- *  est retenue au travail (`retenueAuTravail`), allure refusée (`allureRefusee`), marche refusée par une route connue de
- *  son lieu (`routesConnues`, `refusDeLaMarche`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
- *  `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
+/** Refus du verbe `ordonner` : aucun tour déclaré, en combat, sous une fenêtre autre que l'écran du lieu et la carte
+ *  qui tient la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour révélé,
+ *  compagnie inconnue, en route (son trajet la mène), sans membre vivant, hors carte, travail hors d'une agglomération
+ *  (`estUneAgglomeration`, Lustria 83 l.100, valeur maison MyEdO/game#6083), tout autre ordre que travailler tant
+ *  qu'elle est retenue au travail (`retenueAuTravail`), la compagnie du groupe tant que son site est ouvert, allure
+ *  refusée (`allureRefusee`), marche refusée par une route connue de son lieu (`routesConnues`, `refusDeLaMarche`,
+ *  passage compris), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
 function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
@@ -438,6 +441,7 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
   if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
   const c = compagnieParId(s, compagnie);
   if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  if (s.site?.lieu && compagnie === s.compagnieDuGroupe) return { motif: 'siteDejaOuvert' };
   if (s.tourDeCampagne!.trajets[compagnie]) return { motif: 'compagnieEnRoute', compagnie: dataLabel(c.label) };
   if (!aUnMembreVivant(s, compagnie)) return { motif: 'compagnieSansVivant', compagnie: dataLabel(c.label) };
   if (!c.position || !noeudDe(s.worldMap, c.position)) return { motif: 'compagnieHorsCarte', compagnie: dataLabel(c.label) };
@@ -489,8 +493,8 @@ export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie
   compagniesDuSiege(s, siege).map((c) => ({ compagnie: c.id, offre: offreDOrdres(s, c.id), ordre: s.tourDeCampagne?.ordres[c.id] }));
 
 /** Refus du verbe `resoudreLeTour` : aucun tour déclaré, en combat, sous une fenêtre autre que l'écran du lieu qui tient
- *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, la
- *  compagnie du groupe sur la carte avec un membre vivant hors de l'écran de son lieu (`lieuOuvert`, plan du lot B
+ *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, le site du
+ *  groupe ouvert, la compagnie du groupe sur la carte avec un membre vivant hors de l'écran de son lieu (`lieuOuvert`, plan du lot B
  *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont le
  *  marche ordonnée est refusée (`refusDeLaMarche`, passage compris : ses bourses ont pu se vider depuis l'ordre), nommée
  *  avec son refus ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
@@ -500,6 +504,7 @@ function refusDeResoudreLeTour(s: Jeu): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tourApresLeCombat' };
   if (surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
   if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
+  if (s.site?.lieu) return { motif: 'siteDejaOuvert' };
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   if (groupe?.position && aUnMembreVivant(s, s.compagnieDuGroupe) && !s.lieuOuvert) return { motif: 'groupeEnScene' };
   const enAttente = siegesEnAttente(s);
@@ -553,8 +558,8 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
  *  qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux qu'elle tient pour un objectif, et ceux qui portent une de ses
  *  places (`aSaPlaceAuLieu`) où se trouve, ou vers lesquels marche, une compagnie hostile, et, en dernier `recours`,
  *  toutes ses places ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
- *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
- *  étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`lieuxDesContrats`, `contratsOuverts`), ou une
+ *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`), aucun
+ *  quand la fouille suit la victoire (`ReglageDuTour.fouille`) ; `commercer`, ceux dont un étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`lieuxDesContrats`, `contratsOuverts`), ou une
  *  offre qui donne un objet qu'elle cherche (`objetsCherches`, `offresDesObjets`) ;
  *  `replier`, son foyer, le lieu de la levée d'une réponse (`Compagnie.pilotage.grief`), les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
@@ -565,7 +570,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux, forces, recours, tenus) => lieux.filter((l) => tenus.includes(l) || ((recours || forces.has(l)) && aSaPlaceAuLieu(s, c, l))),
   chasser: (_s, _c, lieux, forces) => lieux.filter((l) => forces.has(l)),
-  explorer: (s, _c, lieux) => lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
+  explorer: (s, _c, lieux) => (s.reglageDuTour?.fouille ? [] : lieux).filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
   commercer: (s, c, lieux) => lieux.filter((l) => acheteurDesPrises(s, c.id, l) !== undefined),
   servir: (s, c, lieux) => {
     const aContrats = lieuxDesContrats(s);
@@ -627,7 +632,7 @@ const tenuParUnHostile = (s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'fa
  *  grief poursuit (`ciblesDuGrief` : qui le détient, qui l'a pris, chacune dans sa portée), celui où elle se tient, ou le
  *  bout de son trajet (comme `forcesHostiles`), tant que le grief vit, détenu, et désigne lésée la faction de `c` ;
  *  `undefined` : aucun motif actif. PUR. Lustria 85 l.27, l.39, l.45, l.51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
-function lieuxDuGrief(s: Jeu, c: Compagnie): IdDeLieu[] | undefined {
+function lieuxDuGrief(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): IdDeLieu[] | undefined {
   const uid = c.pilotage?.grief?.objet;
   const g = uid === undefined ? undefined : griefsDuMonde(s).find((x) => x.objet.uid === uid);
   const cibles = g && g.grief.lese === c.faction ? ciblesDuGrief(s, g) : [];
@@ -1382,7 +1387,7 @@ function cloreApresLesBrasDeFer(get: Get, set: Set): void {
  *  (`memeCleDObjectif`) ou qu'elle pose (`Objective.poseur`) ; un grief qu'elle détient (`griefsDuMonde`) ou qui l'a levée
  *  (`Compagnie.pilotage.grief`), tant qu'il vit et poursuit une cible (`ciblesDuGrief`) ; un membre détaché qu'elle
  *  emploie (`detachesDeLaCompagnie`). PUR. MyEdO/game#7022 ; MyEdO/game#7129 */
-function tientAuMonde(s: Jeu): (c: Compagnie) => boolean {
+function tientAuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): (c: Compagnie) => boolean {
   const places = compagniesQuiTiennent(s, (s.worldMap?.places ?? []).flatMap(noeudsDuLieu));
   const griefs = griefsDuMonde(s);
   const detenteurs = new Set(griefs.map((g) => g.compagnie));
@@ -1524,7 +1529,7 @@ function leverLesReponses(get: Get, set: Set): void {
     const g = garanti(griefsDuMonde(s).find((x) => x.objet.uid === uid), uid, 'grief détenu');
     const { lese, site, poursuite, depuis, levees = 0 } = g.grief;
     const reponse = s.reglageDuTour!.reponses?.[poursuite];
-    const def = activityById(poursuite);
+    const def = activityById(poursuite, cat);
     const releves = def?.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
     if (!reponse || !def || lese === undefined || site === undefined || !ciblesDuGrief(s, g).length
       || s.gameTime < depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY || levees >= 1 + releves
@@ -1819,6 +1824,40 @@ function restituer(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unkn
   get().ecrireAuJournal(faits);
 }
 
+/** La visite de la compagnie `id` se joue-t-elle hors scène (`resumerLaRencontre`) : celle du groupe quand l'IA la mène
+ *  (`Compagnie.pilotage`), toute autre sans siège qui la tient (`rencontreAuxDesDuMonde`). PUR. MyEdO/game#5274 */
+const visiteAuxDesDuMonde = (s: Jeu, id: IdDeCompagnie): boolean =>
+  (id === s.compagnieDuGroupe ? !!compagnieParId(s, id)?.pilotage : rencontreAuxDesDuMonde(s, [id]));
+
+/** La fouille que la rencontre de lieu `r`, d'issue `issue` au rang `fait`, ouvre à son vainqueur sous le réglage
+ *  `fouille` (`ReglageDuTour`), sur un lieu à site : la visite passée du lieu effacée (`sitesVisites`), la première
+ *  compagnie victorieuse à membre debout l'a. Celle du groupe tenue par un siège y entre à son gré (`entrerAuSite`) ; toute
+ *  autre la joue avant les affaires suivantes (`resumerLaRencontre`). MyEdO/game#5274 */
+function ouvrirLaFouille(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { lieu: RefDeLieu }, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], fait: number): void {
+  const s = get();
+  const { lieu } = r.lieu;
+  const vainqueur = s.reglageDuTour!.fouille && placeById(garanti(s.worldMap, lieu, 'carte du tour'), lieu)?.site && vainqueurEtVaincu(r, issue)?.[0];
+  if (!vainqueur) return;
+  const { [lieu]: _passee, ...sitesVisites } = s.sitesVisites;
+  set({ sitesVisites });
+  const visite = vainqueur.find((id) => aUnMembreDebout(s, id));
+  if (visite === undefined || (visite === s.compagnieDuGroupe && !visiteAuxDesDuMonde(s, visite))) return;
+  avecLeTour(set, (tour) => ({ ...tour, rencontres: [{ visite, lieu: r.lieu, fait }, ...tour.rencontres] }));
+}
+
+/** La visite `r` est-elle celle du vainqueur d'une rencontre de lieu (`ouvrirLaFouille`) : son fait est une issue. PUR. */
+const suitUneVictoire = (s: Jeu, r: Extract<RencontreDuTour, { visite: unknown }>): boolean =>
+  s.faitsDuTour.some(({ rang, fait }) => rang === r.fait && fait.genre === 'issue');
+
+/** La suite d'une affaire de lieu, les arrivées du tour faites et ses rencontres déjà révélées : confiée à la séquence qui
+ *  attend (`confierLaSuite`), sinon l'affaire suivante (`resumerLaRencontre`), et sans elle les bras de fer puis la
+ *  clôture (`cloreApresLesBrasDeFer`). MyEdO/game#5274 */
+function reprendreApresLeLieu(get: Get, set: Set): void {
+  if (sequenceEnAttente(get())) confierLaSuite(set, [{ verbe: 'reprendreApresLeLieu' }]);
+  else if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
+  else cloreApresLesBrasDeFer(get, set);
+}
+
 /** La règle qui résume une rencontre aux dés du monde (`resumerLaRencontre`), cause de son issue au journal.
  *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
 const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const satisfies EffectSource;
@@ -1826,42 +1865,49 @@ const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } a
 /** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
 const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<IssueDeLaBataille, Extract<RapportDeRencontre, { issue: unknown }>['issue']>;
 
-/** La suite de l'issue `issue` de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou résumée
- *  (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `morts`
- *  (`journaliserLesMorts`), la restitution des objets réclamés (`restituer`), avant toute dissolution, la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la
- *  prise du lieu d'une rencontre de lieu et le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une
- *  route), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune n'attend plus, la reprise
- *  du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une rencontre de lieu
- *  (`cloreLeTour`). MyEdO/game#5221, MyEdO/game#7010 */
+/** La suite de l'issue `issue` de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou
+ *  résumée (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `morts`
+ *  (`journaliserLesMorts`), la restitution des objets réclamés (`restituer`), avant toute dissolution, la suite d'une
+ *  rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
+ *  le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une route), la fouille qu'elle ouvre au
+ *  vainqueur (`ouvrirLaFouille`), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune
+ *  n'attend plus, la reprise du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une
+ *  rencontre de lieu (`cloreLeTour`). MyEdO/game#5221, MyEdO/game#7010 */
 function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], morts: ReadonlySet<string>, cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
   const { numero } = get().tourDeCampagne!;
   const vainqueurs = issue === 'impasse' ? null : rencontre.camps[issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
-  journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(cause ? { cause: { entite: cause } } : {}) });
+  const fait = journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(cause ? { cause: { entite: cause } } : {}) });
   journaliserLesMorts(get, morts);
   restituer(get, set, rencontre, issue);
   if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, issue);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
-  if ('lieu' in rencontre) apresLaRencontreDeLieu(get, set, rencontre, issue);
+  if ('lieu' in rencontre) {
+    apresLaRencontreDeLieu(get, set, rencontre, issue);
+    ouvrirLaFouille(get, set, rencontre, issue, fait);
+  }
   if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
   else ('lieu' in rencontre ? cloreApresLesBrasDeFer : reprendreLeTour)(get, set);
 }
 
 /** La première affaire de la file de `get`, aux dés du monde (`rencontreAuxDesDuMonde`) : une visite se joue hors scène
- *  (`visiterLeSite`), retirée, puis la reprise du pas (`reprendreLeTour`), qui confie sa suite à la séquence qu'elle
- *  ouvre ou résume la suivante (MyEdO/game#7015, MyEdO/game#7201) ; une rencontre, sous un réglage qui les résume
- *  (`ReglageDuTour.rencontres`), se résout sans combat : la Puissance de départ de ses deux camps, de la vue de leurs
- *  membres debout (`puissancesDeDepart`), le camp 0 en allié ; l'issue déjà décidée, sans dé, à la plus haute
- *  (`suivreLIssue`) ; sinon un Round, le Test spectaculaire de Puissance de chaque camp à sa Puissance de départ, par la
- *  porte des jets (`openSequence`), que l'applier de l'escarmouche conclut à l'étape du camp 1. Rien sinon.
- *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
+ *  (`visiteAuxDesDuMonde`, `visiterLeSite`), retirée, puis la reprise du pas (`reprendreLeTour`), qui confie sa suite à
+ *  la séquence qu'elle ouvre ou résume la suivante (MyEdO/game#7015, MyEdO/game#7201), ou la suite d'une affaire de
+ *  lieu (`reprendreApresLeLieu`) pour la fouille du vainqueur (`suitUneVictoire`), qui attend la fin d'une séquence ;
+ *  une rencontre, sous un réglage qui les résume (`ReglageDuTour.rencontres`), se résout sans combat : la Puissance de
+ *  départ de ses deux camps, de la vue de leurs membres debout (`puissancesDeDepart`), le camp 0 en allié ; l'issue
+ *  déjà décidée, sans dé, à la plus haute (`suivreLIssue`) ; sinon un Round, le Test spectaculaire de Puissance de
+ *  chaque camp à sa Puissance de départ, par la porte des jets (`openSequence`), que l'applier de l'escarmouche conclut
+ *  à l'étape du camp 1. Rien sinon. ADE II 08 l.120-124 ; MyEdO/game#7010 */
 function resumerLaRencontre(get: Get, set: Set): void {
   const s = get();
   const rencontre = s.tourDeCampagne!.rencontres[0];
-  if (!rencontre || !rencontreAuxDesDuMonde(s)) return;
+  if (!rencontre || !('visite' in rencontre ? visiteAuxDesDuMonde(s, rencontre.visite) : rencontreAuxDesDuMonde(s))) return;
   if ('visite' in rencontre) {
+    const reprendre = suitUneVictoire(s, rencontre) ? reprendreApresLeLieu : reprendreLeTour;
+    if (reprendre === reprendreApresLeLieu && sequenceEnAttente(s)) return reprendre(get, set);
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
     visiterLeSite(get, set, rencontre.visite);
-    return reprendreLeTour(get, set);
+    return reprendre(get, set);
   }
   if (s.reglageDuTour!.rencontres !== 'resumees') return;
   const cat = catalogueDu(s);
@@ -1878,15 +1924,16 @@ function resumerLaRencontre(get: Get, set: Set): void {
 }
 
 /** Rend au monde de `get` le rapport `rapport` de sa première affaire en attente, jouée dans sa partie dérivée. D'une
- *  visite (MyEdO/game#7015) : chaque héros de la réserve de sa compagnie remplacé par celui du rapport, à son logement et à
- *  son rang, les possessions de ses membres vivants remplacées, le compteur d'ids avancé au-delà des ids portés
- *  (`marquerLesIdsPortes`), son journal ajouté, ses morts (`journaliserLesMorts`), la fin de la visite au site du rapport
- *  (`finirLaVisite`), la visite retirée, puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand
- *  aucune n'attend plus, la reprise du pas (`reprendreLeTour`). D'une rencontre : la réserve de ses compagnies (jamais
- *  leur position ni leur faction), le groupe engagé (`party`) quand la compagnie du groupe en est, et les possessions de
- *  leurs membres (`membresDe`) remplacés, le compteur d'ids avancé, son journal ajouté, puis la suite de son issue
- *  (`suivreLIssue`). Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu.
- *  MyEdO/game#5221 */
+ *  visite (MyEdO/game#7015) : chaque héros de la réserve de sa compagnie remplacé par celui du rapport, à son logement
+ *  et à son rang, les possessions de ses membres vivants remplacées, le compteur d'ids avancé au-delà des ids portés
+ *  (`marquerLesIdsPortes`), son journal ajouté, ses morts (`journaliserLesMorts`), la fin de la visite au site du
+ *  rapport (`finirLaVisite`), la visite retirée, puis la suivante résumée si elle peut l'être (`resumerLaRencontre`),
+ *  et quand aucune n'attend plus, la reprise du pas (`reprendreLeTour`), ou la suite d'une affaire de lieu
+ *  (`reprendreApresLeLieu`) pour la fouille du vainqueur (`suitUneVictoire`). D'une rencontre : la réserve de ses
+ *  compagnies (jamais leur position ni leur faction), le groupe engagé (`party`) quand la compagnie du groupe en est,
+ *  et les possessions de leurs membres (`membresDe`) remplacés, le compteur d'ids avancé, son journal ajouté, puis la
+ *  suite de son issue (`suivreLIssue`). Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le
+ *  rapport est rendu. MyEdO/game#5221 */
 export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontre): RaisonDuRefus | null {
   const refus = refusDeRendreLaRencontre(get(), rapport);
   if (refus) return refus;
@@ -1904,7 +1951,8 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
     journaliserLesMorts(get, morts);
     finirLaVisite(set, rencontre.visite, site);
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
-    if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
+    if (suitUneVictoire(get(), rencontre)) reprendreApresLeLieu(get, set);
+    else if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
     else reprendreLeTour(get, set);
     return null;
   }
@@ -2008,6 +2056,8 @@ export const TABLES = {
   clotures: {
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) — verbe de CLÔTURE (#1508). MyEdO/game#7191 */
     cloreLeTour: (get, set) => cloreLeTour(get, set),
+    /** La suite de la fouille du vainqueur, sa séquence jouée (`reprendreApresLeLieu`) — verbe de CLÔTURE (#1508). MyEdO/game#5274 */
+    reprendreApresLeLieu: (get, set) => reprendreApresLeLieu(get, set),
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
     /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence

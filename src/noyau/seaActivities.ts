@@ -124,7 +124,7 @@ function seaActivityTest(def: ActivityDef, cat: Catalogue): { skill: RefDesignee
 export function seaActivityRefus(hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   if (def.resolver === 'crewTraining' || def.resolver === 'shipMaintenance') return undefined;
   const test = seaActivityTest(def, cat);
-  const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def)!.refus;
+  const refus = test ? (peutTenter(hero, test, cat) ? undefined : refusNePeutTenter(hero, test)) : travelActivitySpec(hero, def, {}, cat)!.refus;
   return refus;
 }
 
@@ -166,7 +166,7 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
  *  ce résolveur au catalogue livré. Ses tests posent une Activité 'mer' dérivée d'une entrée réelle au
  *  catalogue par le seam `setDataset` (`activiteMer.testkit.ts`). */
 export function buildSeaGenericStep(get: Get, set: Set, hero: Combatant, def: ActivityDef): BuiltCascadeStep | undefined {
-  const spec = travelActivitySpec(hero, def)!;
+  const spec = travelActivitySpec(hero, def, {}, get().catalogue)!;
   if (spec.target == null) {
     const { applique } = appliquerIssueActivite(get, hero, def, spec, null);
     set({ party: [...get().party] });
@@ -381,7 +381,7 @@ function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
 }
 
 function refusDesTestsDEntretien(hero: Combatant, def: ActivityDef, cat: Catalogue): RaisonDuRefus | undefined {
-  const spec = travelActivitySpec(hero, def);
+  const spec = travelActivitySpec(hero, def, {}, cat);
   return spec?.refus ?? (spec?.target == null || !texteDeLEnjeu({ dataset: 'activite', kind: def.id }, cat) ? { motif: 'entretienIndisponible' } : undefined);
 }
 
@@ -732,7 +732,7 @@ export const TABLES = {
     'merActiviteGenerique': (get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
-      const spec = def ? travelActivitySpec(hero, def) : null;
+      const spec = def ? travelActivitySpec(hero, def, {}, get().catalogue) : null;
       if (!def || !spec) return;
       const { applique } = appliquerIssueActivite(get, hero, def, spec, step.result);
       set({ party: [...get().party] });

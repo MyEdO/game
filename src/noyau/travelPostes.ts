@@ -241,7 +241,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   for (const [hero, posting] of postes) {
     const def = activityById(posting.activityId, cat);
     if (!def) continue;
-    const spec = travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill });
+    const spec = travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill }, cat);
     if (!spec) continue; // poste non tenu (`postingTenu`, EDOC 8 l.172)
     // LDB 12 l.170-186
     const cumul = plan?.extendedProgress ?? 0;
@@ -399,7 +399,7 @@ function applyPoste(
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
 ): Applique {
   const plan = trajetDEtape(get(), voyageurs);
-  const spec = travelActivitySpec(hero, def, { freeSkill, stages: plan ? etapesDuPlan(plan) : undefined });
+  const spec = travelActivitySpec(hero, def, { freeSkill, stages: plan ? etapesDuPlan(plan) : undefined }, get().catalogue);
   if (!spec) return [];
   const { result, applique } = appliquerIssueActivite(get, hero, def, spec, roll);
   const stage = trajetDEtape(get(), voyageurs)?.stage;

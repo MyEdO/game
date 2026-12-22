@@ -17,6 +17,7 @@ import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCat
 import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
@@ -195,6 +196,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
+    case 'rangeesDeSite': return rangeeDeSite(id, cat);
   }
   const entree = entreeDeLaCategorie(category, id, cat);
   return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;

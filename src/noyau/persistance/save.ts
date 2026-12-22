@@ -59,6 +59,7 @@ import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { rangeeDeSite } from '../../data/schemas/catalogue/sites';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe } from '../../engine/tables';
@@ -344,7 +345,7 @@ function sitesRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     const lecture = siteEnPartieSchema.safeParse(site);
     if (!lecture.success) return false;
     const { lieu, rangee, surPiste, closes } = lecture.data;
-    const def = entreeDe('citesTemples', rangee, cat);
+    const def = rangeeDeSite(rangee, cat);
     if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return false;
     const { voieLibre, vague } = lecture.data;
     if (id !== undefined && (lieu !== id || voieLibre || vague)) return false;

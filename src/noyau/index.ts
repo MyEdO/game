@@ -958,6 +958,7 @@ export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient }
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
 export { tailleEcrite } from '../engine/croissances';
+export { rangeeDeSite } from '../data/schemas/catalogue/sites';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
 export { levelsForCareer } from '../data/schemas/catalogue/porteurs';

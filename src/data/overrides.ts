@@ -117,7 +117,7 @@ import {
   MERCHANT_ARCHETYPES,
   TAVERN_GAMES,
   ACTIVITIES,
-  rangeesDesSites,
+  tablesDeSites,
   doctrines,
   lieuxServices,
   croissances,
@@ -312,7 +312,7 @@ const ARRAYS = {
   imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
   imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
   colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
-  citesTemples: rangeesDesSites,
+  tablesDeSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
   stakes: STAKES,
