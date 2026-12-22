@@ -11,7 +11,6 @@ import { jetsEnVue } from './jetsEnVue';
 import { extendedTestStep, evaluateTest, cibleDuTest, estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant } from '../engine/types';
-import { humanizeRefus } from './codex/refus';
 import { nomDe } from '../engine/nom';
 import { buildAiInput } from './combatFlow';
 
@@ -134,7 +133,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     const profane = combattantDeTest({ id: 'profane', label: 'Profane', kind: 'heros', characteristics: { 'force-mentale': 40 } });
     banc.setState({ party: [profane], journal: [] });
     banc.getState().focaliserLeSort(profane.id, SORT);
-    expect([banc.getState().journal, banc.getState().refus?.texte]).toEqual([[], humanizeRefus({ motif: 'noFocusSkill', qui: nomDe(profane), sort: { id: SORT } })]);
+    expect([banc.getState().journal, banc.getState().refus?.raison]).toEqual([[], { motif: 'noFocusSkill', qui: nomDe(profane), sort: { id: SORT } }]);
     expect(banc.getState().pendingCascade ?? null).toBeNull();
   });
 

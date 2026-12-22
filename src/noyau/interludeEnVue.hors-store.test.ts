@@ -31,7 +31,7 @@ const activiteDe = (resolver: string): string => ACTIVITIES.find((a) => a.resolv
 function forge(carriere = 'artisan') {
   const { banc, id } = bancDeLInterlude(carriere);
   const vue = () => interludeEnVue(banc.getState())!.heros[0];
-  const dernier = () => banc.getState().refus?.texte;
+  const dernier = () => banc.getState().refus?.raison;
   return { banc, id, vue, dernier };
 }
 
@@ -51,10 +51,10 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     expect(ouvert, 'l’ouvrage nommé seul, ses matériaux en prix').toMatchObject({ libelle: catalogue.label, cout: { prix: fromBrass(catalogue.materialsBrass) } });
     const atout = choix('ajouterLaQualite')!.valeurs[0];
     expect(choix('ajouterLaQualite')!.valeurs.length, 'des Atouts et des Défauts à viser').toBeGreaterThan(1);
-    expect(vue().pratiquer, 'l’ouvrage laissé vide est refusé, dit').toMatchObject({ refus: 'Choisissez un équipement du catalogue.' });
+    expect(vue().pratiquer, 'l’ouvrage laissé vide est refusé, dit').toMatchObject({ refus: { motif: 'choixAFaire', choix: 'ouvrage' } });
 
     banc.actions.fenetreChoisir('interlude', 'pratiquer', true, id);
-    expect(dernier(), 'l’ouvrage laissé vide est refusé, dit').toBe('Choisissez un équipement du catalogue.');
+    expect(dernier(), 'l’ouvrage laissé vide est refusé, dit').toEqual({ motif: 'choixAFaire', choix: 'ouvrage' });
     expect(banc.getState().party[0].craft, 'rien d’engagé').toBeUndefined();
 
     banc.actions.fenetreChoisir(...(ouvert.geste.args as ['interlude', 'ouvrage', string, string]));
@@ -71,11 +71,11 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     const depot = vue().depot;
     expect(depot, 'la bourse de 10 CO, par pistole').toMatchObject({ refus: null, geste: { verbe: 'deposerALaBanque', args: [id] }, max: 2400, pas: 12 });
     expect(depot.genres.map((g) => [g.valeur, g.refus]), 'un artisan Bronze n’investit pas, le Mécénat ne se pratique pas ici').toEqual([
-      ['investir', 'Forgeron : investir en banque exige le Statut Argent ou Or.'], ['planque', null], ['mecenat', 'Le Mécénat ne se pratique pas ici.'],
+      ['investir', { motif: 'bankTierKo', qui: 'Forgeron' }], ['planque', null], ['mecenat', { motif: 'mecenatHorsLieu' }],
     ]);
 
     banc.actions.deposerALaBanque(id, null as unknown as 'planque', 120);
-    expect(dernier(), 'le genre laissé vide est refusé, dit').toBe('Choisissez le dépôt : investir, planquer ou Mécénat.');
+    expect(dernier(), 'le genre laissé vide est refusé, dit').toEqual({ motif: 'choixAFaire', choix: 'depot' });
     banc.actions.deposerALaBanque(id, 'planque', 120);
     const [planque] = banc.getState().bank;
     expect(interludeEnVue(banc.getState())!.depots, 'la planque rejoint les dépôts : son héros, son montant, rien à investir').toEqual([{

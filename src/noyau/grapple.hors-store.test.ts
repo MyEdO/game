@@ -1,4 +1,4 @@
-import { hitLocationByShape } from '../engine/localisations';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';

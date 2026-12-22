@@ -49,12 +49,11 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { t } from '../i18n';
-import { humanizeRefus } from './codex/refus';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
 import type { ContagionSpec } from './contagion';
+import type { RaisonDuRefus } from '../engine/journal';
 
 const SOURCE = { book: 'livre-de-base', page: 302 };
 const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence' as const }];
@@ -187,7 +186,7 @@ const membre = (banc: Banc, id: string) => reserveDuGroupe(banc.getState()).find
 const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = (banc: Banc) => banc.getState().refus?.texte;
+const dernier = (banc: Banc) => banc.getState().refus?.raison;
 const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap' | 'entreprises'>, id: string) => {
   const m = reserveDuHeros(s, id)!.membre;
   return serviceDuLieu(m.heros, m.lieu!.noeud, { ...s, catalogue: CATALOGUE }).nuit.quality;
@@ -490,15 +489,15 @@ describe('le logement de la réserve', () => {
 
   it('le verbe refuse un héros hors de la réserve et un nœud que la carte de l’état ne porte pas', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
-    const refus: [string, RefDeLieu, string][] = [
-      ['temoin', a('auberge-payante'), t('refus.horsDeLaReserve')],
-      ['membre', a('nulle-part'), humanizeRefus({ motif: 'lieuInconnu', id: 'nulle-part' })],
-      ['membre', { lieu: lieuDeTest('ailleurs') }, humanizeRefus({ motif: 'lieuInconnu', id: 'ailleurs' })],
+    const refus: [string, RefDeLieu, RaisonDuRefus][] = [
+      ['temoin', a('auberge-payante'), { motif: 'horsDeLaReserve' }],
+      ['membre', a('nulle-part'), { motif: 'lieuInconnu', id: 'nulle-part' }],
+      ['membre', { lieu: lieuDeTest('ailleurs') }, { motif: 'lieuInconnu', id: 'ailleurs' }],
     ];
-    for (const [id, logement, message] of refus) {
+    for (const [id, logement, raison] of refus) {
       const avant = banc.getState().compagnies;
       banc.getState().installerLeMembre(id, logement);
-      expect(dernier(banc)).toBe(message);
+      expect(dernier(banc)).toEqual(raison);
       expect(banc.getState().compagnies).toBe(avant);
     }
   });

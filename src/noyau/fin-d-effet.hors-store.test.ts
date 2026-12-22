@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { purgeAdventureEffects, purgeClockEffects } from './upkeep';
+import { reserveDuGroupe } from './compagnies';
 import { runFlow, jouerFlowEntier } from './combatEffects';
 import { emptyScene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -64,6 +65,14 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
     banc.setState({ party: [heros()], compagnies: [{ id: 'c1', label: 'C1', position: null, reserve: [{ heros: r }] }] } as never);
     expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(r, 'Présage (fixture)')]);
     expect(r.activeEffects).toEqual([]);
+  });
+
+  it('un héros en réserve du groupe la connaît aussi', () => {
+    const banc = ouvrirLeBanc();
+    const garde = combattantDeTest({ id: 'garde', label: 'Garde', kind: 'heros', activeEffects: [{ label: 'Réputation (fixture)', statusMod: 1, bonus: 0, duration: { scale: 'adventure' } }] });
+    banc.setState((s) => ({ party: [heros()], compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, reserve: [{ heros: garde, lieu: null }] } : c)) }));
+    expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(garde, 'Réputation (fixture)')]);
+    expect(reserveDuGroupe(banc.getState()).map(({ heros: h }) => h.activeEffects ?? [])).toEqual([[]]);
   });
 });
 

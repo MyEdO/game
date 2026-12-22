@@ -14,10 +14,10 @@ import { withBourseMoney } from '../engine/bourse';
 import { battleActivityById, peutTenterAction } from './massBattleFlow';
 import { pratiquer } from './interlude.testkit';
 
-/** Texte FIGÉ du refus « plus d'Activité » du héros de ce banc. */
-const PLUS_D_ACTIVITE = 'Vétéran n’a plus d’Activité d’interlude.';
-/** Texte FIGÉ du refus « tirage en attente » du héros de ce banc. */
-const TIRAGE_EN_ATTENTE = 'Vétéran ne peut rien entreprendre tant que les Événements de la période ne sont pas tirés.';
+/** Le refus « plus d'Activité » du héros de ce banc. */
+const PLUS_D_ACTIVITE = { motif: 'noActivityLeft', qui: 'Vétéran' };
+/** Le refus « tirage en attente » du héros de ce banc. */
+const TIRAGE_EN_ATTENTE = { motif: 'drawPending', qui: 'Vétéran' };
 
 /** Le héros du banc, riche et à Métier (l'Artisanat lui est ouvert). */
 function veteran() {
@@ -161,7 +161,7 @@ describe('menerLActionDeBataille — la préparation de bataille est MENÉE par 
     banc.actions.amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3 });
     expect(peutTenterAction(banc.getState().party[0], battleActivityById('planification')!), 'témoin : sans Savoir (Guerre)').toBe(false);
     expect(ditParLeGeste(banc, () => banc.actions.menerLActionDeBataille(heroId, 'planification')))
-      .toEqual({ journal: [], refus: 'Aucun Personnage désigné (Vétéran) ne peut tenter « Planification ».' });
+      .toEqual({ journal: [], refus: { motif: 'postedCannot', qui: ['Vétéran'], action: 'Planification' } });
     expect(banc.getState().pendingCascade).toBeNull();
   });
 });

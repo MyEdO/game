@@ -47,7 +47,7 @@ import { compagnieParId, compagnieTenante } from './compagnies';
 import { gestesAupresDesCompagnies } from './compagnieRejointe';
 import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
 import { libelleDuChoix } from './libelles';
-import { refusDit } from './codex/refus';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur
@@ -57,7 +57,7 @@ export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJou
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
  *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: string | null; engage?: EngagementDeLOffre }
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }
 
 /** Un service du lieu et ce qu'on y fait ; l'id de son icône (`serviceIcon`), celui de son fond d'ambiance et le
  *  boniment de son hôte, quand il en a. */
@@ -156,13 +156,13 @@ function premierBut(s: Jeu, c: Compagnie): Exclude<ButDeCampagne, 'replier'> | n
 }
 
 /** Les compagnies du lieu où le groupe joue un geste (`gestesAupresDesCompagnies`). */
-function compagniesAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>): CompagnieAuLieu[] {
+function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
   return gestesAupresDesCompagnies(s).map(({ compagnie, axe, refus }) => {
     const c = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie du lieu');
     const but = premierBut(s, c);
     return {
       id: c.id, nom: c.label, but: but && t(`lieu.but.${but}`),
-      geste: { id: axe, libelle: libelleDuChoix('ecranDuLieu', axe), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, c.id] }, refus: refusDit(refus, catalogueDu(s)) },
+      geste: { id: axe, libelle: libelleDuChoix('ecranDuLieu', axe), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, c.id] }, refus },
     };
   });
 }

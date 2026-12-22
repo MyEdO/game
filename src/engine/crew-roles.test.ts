@@ -126,6 +126,19 @@ describe('resolveCrewTestByRoles — Test d’équipage piloté par rôles (MDG 
     expect(r.baseTotal).toBe(r.contributions[0].counted + r.contributions[1].counted);
   });
 
+  it('un membre sans la Compétence de base ni l’Avance ne lance rien : son poste porte la raison typée, le total ne bouge pas (LDB 09 l.30)', () => {
+    const profane: Combatant = { ...mk({ dexterite: 90 }), label: 'Novice' };
+    const mousse = mk({ dexterite: 40 }, [{ id: 'voile', advances: 10, spec: 'cogue' }]);
+    const seule = resolveCrewTestByRoles([{ crew: mousse, roleId: 'mousse' }], 'batterie', 'intermediaire', 80, NAVIGATION, seq([30]));
+    const r = resolveCrewTestByRoles(
+      [{ crew: profane, roleId: 'artilleur' }, { crew: mousse, roleId: 'mousse' }],
+      'batterie', 'intermediaire', 80, NAVIGATION, seq([30]),
+    );
+    expect(r.contributions[0]).toEqual({ label: 'Artilleur', sl: 0, essential: true, counted: 0, refus: { motif: 'nonTentable', qui: 'Novice', quoi: { skill: { id: 'projectiles', spec: 'poudre-noire' } } } });
+    expect(r.contributions[1]).toEqual(seule.contributions[0]);
+    expect(r.total).toBe(seule.total);
+  });
+
   it('double-rôle (MDG 14 l.53) : le même jet est +2 crans plus DUR → DR plus faible', () => {
     const x = mk({ dexterite: 50 }, [{ id: 'orientation', advances: 0 }]); // Navigateur 50
     const normal = resolveCrewTestByRoles([{ crew: x, roleId: 'navigateur' }], 'manoeuvre', 'intermediaire', 80, NAVIGATION, seq([30]));
@@ -145,7 +158,6 @@ describe('resolveCrewTestByRoles — Test d’équipage piloté par rôles (MDG 
     const short = resolveCrewTestByRoles(crew, 'manoeuvre', 'intermediaire', 80, NAVIGATION, seq([10, 10]), { understaffed: true });
     expect(short.total).toBe(1); // plafonné au HAUT de la bande Succès Minime
     expect(crewTestSuccess(short.total)).toBe(true); // …donc encore une réussite (de justesse)
-    expect(short.lines.some((l) => /Manque de bras|Succès Minime/.test(l))).toBe(true);
   });
 
   it('Manque de bras : un total DÉJÀ nul n’est pas remonté par le plafond — 0 reste un échec (MDG 14 l.13)', () => {

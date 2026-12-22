@@ -59,7 +59,6 @@ import {
   tileFromKey,
   capEnCombat,
   fermeturesDeLaFenetre,
-  libelleDeLaFermeture,
   combattantEnVue,
   entiteConnue,
   nomEnVue,
@@ -169,6 +168,8 @@ import {
   apercuDuHeros,
   creationDuSiege,
   fabriqueLocale,
+  type RaisonDuRefus,
+  lanceurDeLaCorde,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -325,6 +326,8 @@ export interface CombattantProjete {
   creature: string | null;
   /** Monture, le combattant qui la chevauche (`riderId`) ; `null` : personne. */
   cavalier: string | null;
+  /** Ligne de grappin, le combattant qui la tient (`lanceurDeLaCorde`) ; `null` : personne. MyEdO/game#7418 */
+  lanceur: string | null;
 }
 
 /** Une entité de la scène en exploration : id, genre, nom, case et couche (`SceneEntity.z`, absent : 0). */
@@ -479,7 +482,7 @@ export interface OffreEnVue {
   n: number;
   cout: string | null;
   economie: Offre['def']['coutAction'];
-  refus: string | null;
+  refus: RaisonDuRefus | null;
   /** L'offre est armée (`offreArmee`) : son intention visée, ou son mode celui du combat. */
   armee: boolean;
   /** Le geste qui joue l'offre sans argument (`Offre.geste`) ; `null` : elle s'offre par candidat, ou sa case attend un
@@ -498,7 +501,7 @@ export interface CandidatEnVue {
   porteur?: string;
   ctx: Offre['args'];
   geste: GesteDuNoyau | null;
-  refus: string | null;
+  refus: RaisonDuRefus | null;
   armee: boolean;
 }
 
@@ -571,7 +574,7 @@ export interface Projection {
    *  ceux qui sont fermés maintenant avec leur raison, par l'identité du geste (`cleDuGeste`, `fermeturesDeLaFenetre`),
    *  et l'id que ses gestes désignent (`pid`, `argumentsPosesDuGeste`) ; pour la cascade, son étape courante
    *  (`EtapeProjetee`). */
-  fenetre: { cle: string; proprietaire: ProprietaireDeLaFenetre; gestes: GesteDuJeu[]; fermes: Record<string, string>; pid: string | null; etape?: EtapeProjetee } | null;
+  fenetre: { cle: string; proprietaire: ProprietaireDeLaFenetre; gestes: GesteDuJeu[]; fermes: Record<string, RaisonDuRefus>; pid: string | null; etape?: EtapeProjetee } | null;
   /** Les jets de la fenêtre qui tient la main (`jetsEnVue`), avec leur état, les valeurs visibles au siège et
    *  le DR net d'un Test opposé tranché et révélé. Les zones reprennent cette lecture. */
   jets: JetEnVue[];
@@ -588,7 +591,7 @@ export interface Projection {
     /** L'aperçu du premier clic du champ (`battle.preview`), que le second confirme. */
     apercu: Apercu | null;
     /** La barre de l'actif (`etatDeLaBarre`) : sa forme, et la raison d'une barre fermée (`null` : ouverte). */
-    barre: { forme: EtatDeLaBarre['forme']; raison: string | null };
+    barre: { forme: EtatDeLaBarre['forme']; raison: RaisonDuRefus | null };
     intention: string | null;
     finDeTourArmee: boolean;
     cibles: { liste: string[]; enPlus: number };
@@ -615,7 +618,7 @@ export interface Projection {
      *  des corps que le plateau montre lui-même (`TerrainEnVue.parLeMonde`). */
     entites: { liste: EntiteProjetee[]; enPlus: number };
   };
-  refus: { texte: string; nonce: number } | null;
+  refus: { raison: RaisonDuRefus; nonce: number } | null;
   journal: number;
 }
 
@@ -730,6 +733,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     empreinte: footprintN(c, cat),
     creature: c.creatureId ?? null,
     cavalier: c.riderId ?? null,
+    lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
   };
 }
 
@@ -1009,9 +1013,9 @@ export function tourEnVue(etat: Jeu): Pick<NonNullable<Projection['combat']>, 'r
 }
 
 /** Les gestes de la fenêtre que son jet ferme maintenant (`fermeturesDeLaFenetre`), par leur identité (`cleDuGeste`),
- *  chacun avec sa raison en mots du joueur. */
-const fermesDe = (etat: Jeu, f: NonNullable<ReturnType<typeof fenetreDuJeu>>): Record<string, string> =>
-  Object.fromEntries([...fermeturesDeLaFenetre(etat, f)].flatMap(([cle, fermeture]) => (fermeture ? [[cle, libelleDeLaFermeture(fermeture)]] : [])));
+ *  chacun avec sa raison. */
+const fermesDe = (etat: Jeu, f: NonNullable<ReturnType<typeof fenetreDuJeu>>): Record<string, RaisonDuRefus> =>
+  Object.fromEntries([...fermeturesDeLaFenetre(etat, f)].flatMap(([cle, fermeture]) => (fermeture ? [[cle, { motif: 'jetFerme' as const, fermeture }]] : [])));
 
 /** L'étape de cascade que la fenêtre rend (`fenetreDuJeu`) : son id, son genre, son interaction, les clés de son choix,
  *  ses conséquences quand elle ne porte aucune ligne de jet. */

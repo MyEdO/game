@@ -20,12 +20,15 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { hitLocationByShape, LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
+import { hitLocationByShape } from './localisationDuCoup';
+import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
   type PoseDEtat,
   lierMainAuSaignement,
   poserLEtat,
   retirerLEtat,
+  retirerLesPions,
+  isConditionLocked,
   sourceDeLEtat,
   loseWounds,
   hasCondition,
@@ -33,6 +36,7 @@ import {
   aUnVerrouLevePar,
   syncDerivedConditions,
   removeActiveEffects,
+  finDEffet,
   effetActif,
   pionsRetirables,
   reconcilierLesBlessures,
@@ -1261,6 +1265,9 @@ export type RaisonSansObjet =
   | { op: 'removePsychTrait' | 'sinMod' | 'cureDisease' | 'cureCriticalWound' | 'aideMedicale' | 'heal' | 'preventInfection' | 'suppressSymptom' }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
   | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true }
+  /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.519 */
+  | { op: 'leverLEffetDurable'; effet: Extract<GameOp, { op: 'leverLEffetDurable'; effet: unknown }>['effet'] }
+  | { op: 'leverLEffetDurable'; origine: string }
   | { op: 'augmentWeapon' | 'damageArmour' | 'suppressPsych' | 'deitySkillMod' }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
@@ -1315,6 +1322,8 @@ export type RaisonSansObjet =
   | { motif: 'zoneSansPlace' }
   /** Aucune case libre pour l'invocation. */
   | { motif: 'invocationSansCase' }
+  /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */
+  | { motif: 'invocationSansRenfort'; invoque: string }
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** La Cible retenue pour un Trait psychologique acquis n'est pas l'une de celles offertes. ADE II 09 l.9, l.15 */
@@ -1350,6 +1359,22 @@ function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }
  *  se dit par son fait de valeur 0, comme l'application qui la tente. */
 export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDureeDeMaladie): EntreeDuJournal =>
   'genre' in raison ? entreeDeFait(c, raison) : entreeDeSansObjet(nomDe(c), raison);
+
+/** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine a posé sur le
+ *  porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.519 */
+function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>): (e: ActiveEffect) => boolean {
+  if (o.effet) return (e) => e.effectId === o.effet;
+  const origine = effectRef({ source: { kind: 'objet', id: o.origine.id } });
+  return (e) => !e.enchantRef && memeSource(effectRef(e), origine);
+}
+
+/** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine a posés, hors les États `sauf` et l'État qu'un
+ *  verrou tient. CRB 040 l.5-7 ; CRB 042 l.95 */
+function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant, cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
+  if (o.effet) return () => false;
+  const origine = effectRef({ source: { kind: 'objet', id: o.origine.id } });
+  return (p, inst) => memeSource(effectRef(p), origine) && !o.sauf?.some((e) => e.id === inst.id) && !isConditionLocked(inst, c, cat);
+}
 
 /** La raison pour laquelle l'op de RETRAIT ou de SOIN `o` n'a rien à ôter ni à rendre à `c` sous `ctx` (État, Trait
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
@@ -1401,6 +1426,9 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
         ? { op: 'suppressSymptom' } : null;
     case 'preventInfection':
       return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
+    case 'leverLEffetDurable':
+      if ((c.activeEffects ?? []).some(effetVise(o)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, cat)(p, inst)))) return null;
+      return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': return armeAEnchanter(c, o, cat) ? null : { op: 'augmentWeapon' };
     case 'damageArmour': return cuirAUser(c, cat) ? null : { op: 'damageArmour' };
     case 'suppressPsych':
@@ -2221,7 +2249,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'testMod': {
-        const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         // `characteristic` présent = modificateur QUALIFIÉ (Mystracine « +10 aux Tests d'Endurance et de FM,
         // −10 Ag/I/Int », LDB 71 l.33) → `testModChar`, lu par `testValue` pour les seuls Tests de cette
         // Caractéristique ; absent = mod GLOBAL (lu par `effectGlobalTestMod`, qui EXCLUT les qualifiés).
@@ -2235,6 +2263,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.movementOnly ? { testModMovementOnly: true } : {}),
           ...(o.contexte ? { testModContexte: o.contexte } : {}),
           ...(o.psych ? { testModPsych: o.psych } : {}),
+          ...(o.groupes ? { testModGroupes: o.groupes } : {}),
         });
         const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         appliquer(charge, duree);
@@ -2675,6 +2704,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'suiteDEvenement':
       case 'suiteLevee':
       case 'faveurRabaissee':
+      case 'marquer':
+      case 'demarquer':
+      case 'adherer':
+      case 'quotaAcquitte':
       case 'incidentDeBete':
       case 'sequelleDeMonte':
       case 'modificateurDuMarche':
@@ -2740,7 +2773,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'skillMod': {
-        const duree = durationFromCtx(ctx);
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -2823,11 +2856,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
         break;
       }
-      // CRB 047 l.89
+      // CRB 047 l.89 ; ZI 13 l.519
       case 'leverLEffetDurable': {
         const portes: Applique = [];
-        const leves = removeActiveEffects(target, (e) => e.effectId === o.effet, portes, cat);
-        for (const e of leves) sortie.push(entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, { libelle: dataLabel(e.label) }));
+        const leves = removeActiveEffects(target, effetVise(o), portes, cat);
+        for (const e of leves) sortie.push(o.effet
+          ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, { libelle: dataLabel(e.label) })
+          : finDEffet(target, e));
+        retirerLesPions(target, pionVise(o, target, cat), portes, cat);
         absorber(portes);
         break;
       }

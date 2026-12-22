@@ -75,7 +75,7 @@ import {
 } from './types';
 import { weatherTestMods } from './weatherTestMod';
 import { precipitationTestMods } from './seaWeather';
-import { hitLocationByShape } from './localisations';
+import { hitLocationByShape } from './localisationDuCoup';
 import { findTableEntry } from './tables';
 import { maxBy } from './pick';
 import {

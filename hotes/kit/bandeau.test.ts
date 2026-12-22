@@ -40,3 +40,17 @@ it('au-delà de quatre héros, serre toutes les cases sur deux rangées, leurs p
   expect([...page.querySelectorAll('.cases-du-bandeau[data-defile] > .place > .case-du-heros > .buste')].map((b) => b.getAttribute('data-taille'))).toEqual(Array(5).fill('petit'));
   expect([...page.querySelectorAll<HTMLElement>('.case-du-heros .qui')].map((q) => q.dataset.bulle), 'un nom coupé se lit au survol').toEqual(['a', 'b', 'c', 'd', 'e']);
 });
+
+it('dit les États d’un héros sur une ligne : le premier, puis le compte des autres, nommés au survol ; aux cases serrées, à la place de sa carrière', () => {
+  const etat = (id: string, libelle: string, valeur: string) => ({ type: 'puce' as const, id: `etat/${id}`, ton: 'alerte' as const, libelle, valeur, detail: null, jeu: null });
+  const atteint = (id: string): Entite => {
+    const h = heros(id, id, false);
+    return { ...h, elements: [...h.elements, etat('inconscient', 'Inconscient', '1'), etat('hemorragique', 'Hémorragique', '2'), etat('a-terre', 'À terre', '1')] };
+  };
+  const lus = (page: HTMLElement) => {
+    const c = page.querySelector<HTMLElement>('.case-du-heros')!;
+    return [c.querySelectorAll('.puces-en-ligne').length, c.querySelectorAll('.puces-en-ligne [data-id]').length, c.querySelector('.autres')!.textContent, c.querySelector<HTMLElement>('.autres')!.dataset.bulle, c.textContent!.includes('Soldate')];
+  };
+  expect(lus(poser([atteint('a')]))).toEqual([1, 1, '+2', 'Hémorragique 2, À terre 1', true]);
+  expect(lus(poser(['a', 'b', 'c', 'd', 'e'].map(atteint)))).toEqual([1, 1, '+2', 'Hémorragique 2, À terre 1', false]);
+});

@@ -41,7 +41,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { entreeDePiste } from '../engine/journal';
 import type { IdDeCompagnie } from './designations';
 import type { Objective } from './etat';
@@ -138,7 +137,7 @@ const pile = (banc: Banc) => banc.getState().objectives.map((o) => [porteur(o), 
 const archive = (banc: Banc) => banc.getState().objectifsSoldes.map((o) => [porteur(o), o.id, o.issue ?? 'atteint']);
 const relire = (banc: Banc) => relireLesConditionsDEtat(banc.getState, banc.setState);
 const prendre = (banc: Banc, offre: string, compagnie?: IdDeCompagnie) => banc.getState().prendreLOffre(BUREAU, offre, compagnie);
-const refuse = (offre: string) => t('refus.offreAbsente', { action: offre });
+const refuse = (action: string) => ({ motif: 'offreAbsente', action });
 
 describe('la prise d’un contrat pose l’objectif chez son preneur', () => {
   it('la compagnie `bande` prend le contrat : son drapeau et son objectif sont les siens, la partie intacte', () => {
@@ -288,7 +287,7 @@ describe('le poseur, une faction résolue au lieu du porteur', () => {
     jouerLesOps(banc, { op: 'deplacerCompagnie', vers: { lieu: { id: HAMEAU } } } as GameOp);
     expect(compagnieParId(banc.getState(), bande)?.position, 'prémisse : la bande reste au Bourg').toEqual({ lieu: BOURG });
     prendre(banc, 'exclusif', bande);
-    expect(banc.getState().refus?.texte).toBe(t('refus.poseurAbsent', { faction: 'La guilde' }));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'poseurAbsent', faction: { id: 'guilde-de-fixture' } });
     prendre(banc, 'contrat', bande);
     expect(compagnieParId(banc.getState(), bande)?.flags, 'le drapeau du contrat posé').toEqual({ pris: true });
     expect(pile(banc), 'aucun objectif sans poseur résolu').toEqual([]);
@@ -311,7 +310,7 @@ describe('exclusif ou ouvert : un refus dérivé de la pile', () => {
     prendre(banc, 'exclusif', bande);
     for (const compagnie of [autre, bande, undefined]) {
       prendre(banc, 'exclusif', compagnie);
-      expect(banc.getState().refus?.texte).toBe(refuse('exclusif'));
+      expect(banc.getState().refus?.raison).toEqual(refuse('Le contrat exclusif'));
     }
     expect(pile(banc)).toEqual([[bande, 'escorte']]);
     banc.getState().avancerLeTemps(120);
@@ -324,7 +323,7 @@ describe('exclusif ou ouvert : un refus dérivé de la pile', () => {
     const { banc, bande, autre } = ouvrir();
     prendre(banc, 'contrat', bande);
     prendre(banc, 'contrat', bande);
-    expect(banc.getState().refus?.texte).toBe(refuse('contrat'));
+    expect(banc.getState().refus?.raison).toEqual(refuse('Le contrat'));
     prendre(banc, 'contrat', autre);
     prendre(banc, 'contrat');
     expect(pile(banc)).toEqual([[bande, 'livraison'], [autre, 'livraison'], ['partie', 'livraison']]);

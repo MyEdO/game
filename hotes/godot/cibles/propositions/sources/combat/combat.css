@@ -37,7 +37,7 @@
 .carac>span{display:block;font-size:12.5px;line-height:15px;color:#5a4530}
 .carac b{display:block;font-size:22px;line-height:27px;color:#2a1d12}
 #f-sections .fond{padding:36px 18px 0}
-.arme{display:flex;gap:18px;padding:12px;margin-bottom:12px;border:1px solid rgba(60,40,20,.45);background:rgba(255,245,215,.22);box-shadow:inset 0 0 14px rgba(120,90,40,.25)}
+.arme:has(>.vignette){display:flex;gap:18px;padding:12px;margin-bottom:12px;border:1px solid rgba(60,40,20,.45);background:rgba(255,245,215,.22);box-shadow:inset 0 0 14px rgba(120,90,40,.25)}
 .vignette{flex:none;width:112px;height:112px;padding:3px;box-shadow:0 2px 5px rgba(0,0,0,.5),0 0 0 1px #1a1005}
 .vignette>div{height:100%;background:radial-gradient(circle at 50% 40%,#4a3020,#1b100a 80%);box-shadow:inset 0 0 0 1px #000}
 .vignette svg{display:block;width:100%;height:100%}

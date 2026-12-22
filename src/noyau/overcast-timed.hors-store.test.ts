@@ -17,7 +17,6 @@ import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { desDuTest } from '../engine/dice.testkit';
-import { t } from '../i18n';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { faitsDe } from '../engine/faits';
@@ -140,7 +139,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.setState({ party: [wiz] as Combatant[], pendingCast: { casterId: wiz.id, targetId: wiz.id, spellId: 'armure-aethyrique', missile: false, result: null } });
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
-    expect(banc.getState().refus?.texte).toBe(t('refus.jetFerme.jetNonLance'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'jetNonLance' });
   });
 
   it('les pas de Surincantation respectent le budget (+2 DR par allocation, au-delà du NI)', () => {
@@ -149,7 +148,8 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.setState({ party: [wiz, priest, ally] as Combatant[] });
     // Armure Aethyrique : NI 2 ; DR 6 → surplus 4 → budget 2 allocations.
     banc.setState({ pendingCast: { casterId: wiz.id, targetId: wiz.id, spellId: 'armure-aethyrique', missile: false, result: { ...okRes(6), niRequired: 2 } } }); // NI figé au jet (`evaluateCasting`)
-    banc.getState().jetRegler('incantation', 'surincantationDuree', 3); // refusé : budget épuisé
+    banc.getState().jetRegler('incantation', 'surincantationDuree', 3);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'surincantationEpuisee' });
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
     banc.getState().jetRegler('incantation', 'surincantationDuree', 2);
     expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0 });
@@ -162,10 +162,12 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.setState({ party: [priest, ally] as Combatant[] });
     banc.setState({ pendingCast: { casterId: priest.id, targetId: ally.id, spellId: 'benediction-de-bataille', missile: false, result: okRes(4) } });
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1);
-    banc.getState().jetRegler('incantation', 'surincantationCibles', 2); // refusé : budget 2 épuisé
+    banc.getState().jetRegler('incantation', 'surincantationCibles', 2);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'surincantationEpuisee' });
     banc.getState().jetRegler('incantation', 'surincantationCibles', 1);
     expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 1, targets: 1, damage: 0 });
-    banc.getState().jetRegler('incantation', 'surincantationZone', 1); // refusé : la ZdE n'existe pas pour une Bénédiction
+    banc.getState().jetRegler('incantation', 'surincantationZone', 1);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'axeFerme' });
     expect(banc.getState().pendingCast!.overcast!.zone).toBe(0);
   });
 

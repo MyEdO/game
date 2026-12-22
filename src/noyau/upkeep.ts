@@ -303,7 +303,7 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
 /** Purge, sur chaque héros placé (`herosPlaces`), les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus des lieux, Lustria 86 l.37, Lustria 87 l.75) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
- *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations (journalisées par l'appelant). */
+ *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   const expiredLog: EntreeDuJournal[] = [];

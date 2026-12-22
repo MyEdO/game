@@ -17,14 +17,14 @@ const OUTILS = new Set([
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
   'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
   'halle', 'marchandage', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
-  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
+  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'offresDe', 'annoncesDuService', 'sauvegardes', 'salon', 'ecrireLeCode', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'suivreLaPrise', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',
   'esc', 'de', 'pluriel', 'calque', 'apercuDe', 'releve', 'poserLesTextures', 'installerLesSurvols', 'plierLesLignes', 'defilerAuBesoin', 'montrerLesCochees', 'defilerAuPied', 'gloserAvec', 'place', 'aLaPlace', 'auxPlaces', 'cartoucheAuTitre', 'ajusterLaScene', 'installerLesListesAChoisir', 'mouvementReduit', 'reconnaitreLesGestes', 'zoomDuChamp', 'reposerLesRondsDuZoom', 'tracerLaFrise',
   'refDesMotifs', 'lieuDesigne', 'pointsAuCadre', 'jeuDuClic', 'jeuDuCurseur', 'appelDuFormulaire', 'brancherLesElements',
   'dessinerLesElements', 'elementsDeLaPlace', 'bouton', 'gesteDuBouton', 'carteDeLEntite', 'cartesDesHeros', 'dansLaCarte', 'dansLesPages', 'rangDeLEntite', 'poseDuSymbole', 'symbolesDesMotifs', 'annoterLePlan', 'groupeDuDecor', 'monterLeGabarit', 'hameauDuKit', 'voyageDuKit', 'lieu', 'lieuOuvert', 'tourDeCombat', 'chromeDuCombat', 'campDuJet', 'seuilDuJet', 'sensDuJet', 'facesDuD100', 'bandeauDeJet', 'fenetreDeCombat', 'decisionEnScene', 'journalAuPied', 'fenetreEnBandeau',
-  'bandeauDesHeros', 'mesureDe', 'jetonsDesReserves', 'gesteDeLaPuce', 'genreDe', 'mentionDe', 'designe', 'joue', 'presse', 'saisie', 'saisieALaPlace', 'ficheDuHeros', 'compendium', 'compendiumDuKit', 'proseARenvois', 'parcoursParEtapes', 'friseDesEtapes', 'registreDesEtapes', 'gestesDePas', 'bandeDuGroupe',
+  'bandeauDesHeros', 'pucesEnLigne', 'mesureDe', 'jetonsDesReserves', 'gesteDeLaPuce', 'genreDe', 'mentionDe', 'designe', 'joue', 'presse', 'saisie', 'saisieALaPlace', 'ficheDuHeros', 'compendium', 'compendiumDuKit', 'proseARenvois', 'parcoursParEtapes', 'friseDesEtapes', 'registreDesEtapes', 'gestesDePas', 'bandeDuGroupe',
 ]);
 const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
 

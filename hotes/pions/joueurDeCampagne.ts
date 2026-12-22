@@ -3,7 +3,7 @@ import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { motifsDesPlans, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { quandDuMonde } from '../../src/hote/projection';
-import { jouerLeJeu, type CoupJoue } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, refusDesResultats, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { coeurARouvrir } from '../../src/hote/groupe';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte } from '../../src/hote/joueurDeCampagne';
@@ -143,7 +143,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       afficher({ type: 'panneau', zones, disposition, refus, monde, auLieu: { sortie: observer() + interlude, appel, avis: avertissement } });
     };
     const recevoir = (resultats: CoupJoue['resultats']) => {
-      for (const r of resultats) if (r.refus) throw new Error(r.refus);
+      const raison = refusDesResultats(table(), resultats);
+      if (raison) throw new Error(raison);
     };
     /** Rend au monde la visite en cours, dont le tour reprend. */
     const repartir = () => {

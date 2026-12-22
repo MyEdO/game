@@ -69,12 +69,12 @@ describe('#4105 lot 2 — un muret de l’enceinte', () => {
     poser(H, DEHORS);
     poser(E, aLEst(1));
     const loin = attackEnv(banc.getState, H, E, ARC);
-    expect(loin.blocked).toBe(false);
+    expect(loin.blocked).toBeNull();
     expect(couvertDe(loin.env)).toBeUndefined();
     poser(H, aLEst(3));
     poser(E, DEHORS);
     const colle = attackEnv(banc.getState, H, E, ARC);
-    expect(colle.blocked).toBe(false);
+    expect(colle.blocked).toBeNull();
     expect(couvertDe(colle.env)).toBe(-10);
   });
 
@@ -145,7 +145,7 @@ describe('#4105 lot 2 — les corps de part et d’autre d’un muret', () => {
     poser(E, ANCRE_GRANDE);
     poser(H, aLEstDeLaGrande(2, 1));
     const tir = attackEnv(banc.getState, H, E, ARC);
-    expect(tir.blocked).toBe(false);
+    expect(tir.blocked).toBeNull();
     expect(couvertDe(tir.env)).toBe(-10);
   });
 
@@ -238,7 +238,7 @@ describe('#4105 lot 2 — non-régression (verts avant et après le lot)', () =>
     poser(H, COUR.dansLaCabane);
     poser(E, DEVANT_LA_CROISEE);
     const tir = attackEnv(banc.getState, H, E, ARC);
-    expect(tir.blocked).toBe(false);
+    expect(tir.blocked).toBeNull();
     expect(couvertDe(tir.env)).toBeUndefined();
   });
 

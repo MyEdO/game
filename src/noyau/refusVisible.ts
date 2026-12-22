@@ -14,16 +14,17 @@
  *    de l'intent d'un invité revient à son siège par le résultat de cet intent ;
  *  - il NE PERSISTE PAS dans le journal de combat : ce tiroir garde les FAITS de jeu, un clic refusé
  *    n'en est pas un ;
- *  - chaque refus est un objet neuf : son IDENTITÉ le distingue du précédent, même de texte égal, pour qui
+ *  - chaque refus est un objet neuf : son IDENTITÉ le distingue du précédent, même de raison égale, pour qui
  *    l'éteint (`eteindreRefus`) ou le compare (hôtes) ; son `nonce`, dérivé du refus affiché, ne sert qu'à la clé
  *    d'affichage qui ré-anime la bannière.
  */
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import { refuserAuSiegeAgissant } from './netOwnership';
 
 /** Le refus AFFICHÉ (un seul à la fois : le dernier geste refusé). */
 export interface RefusIHM {
-  texte: string;
+  raison: RaisonDuRefus;
   /** Clé d'affichage : la bannière ré-anime un refus de nonce neuf. L'identité du refus est son objet. */
   nonce: number;
 }
@@ -31,12 +32,12 @@ export interface RefusIHM {
 /**
  * Refuse le geste courant EN LE DISANT. Renvoie `true` (le geste est refusé) pour que les sites
  * d'appel s'écrivent `return refuserGeste(...)`. N'a AUCUN autre effet de bord : l'aperçu, l'intention
- * armée et le tour appartiennent au site d'appel, qui les gère lui-même.
+ * armée et le tour appartiennent au site d'appel, qui les gère lui-même. L'état garde sa copie de la raison (#2097).
  */
-export function refuserGeste(get: Get, set: Set, texte: string): boolean {
+export function refuserGeste(get: Get, set: Set, raison: RaisonDuRefus): boolean {
   const etat = get();
-  if (refuserAuSiegeAgissant(etat, texte)) return true;
-  set({ refus: { texte, nonce: (etat.refus?.nonce ?? 0) + 1 } });
+  if (refuserAuSiegeAgissant(etat, raison)) return true;
+  set({ refus: { raison: structuredClone(raison), nonce: (etat.refus?.nonce ?? 0) + 1 } });
   return true;
 }
 

@@ -83,9 +83,9 @@ import {
   type IdDeSource,
   type RefusDeLaDette,
 } from './entreprises';
-import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
-import { apportAtteint, avecLaBenediction, etablissementsBatis, niveauEnVue, structuresVacantes } from '../engine/croissances';
+import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte, marquesActives, niveauEnVue, structuresVacantes } from '../engine/croissances';
 import {
   contexteDeNaissanceDObjet,
   itemFromTrappingRef,
@@ -100,7 +100,10 @@ import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
 import { dayIndex } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
-import { dechoir, tomberLesRuines } from './developpement';
+import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
+import { userLesMarques } from './marques';
+import { reglerLesQuotas } from './adhesions';
+import { etablissementDe } from '../engine/factions';
 import { effetActif } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { sansRabaisDIntermede } from './merchantFlow';
@@ -122,6 +125,8 @@ import {
   testDeGain,
   refusDeRetrait,
   benedictionDeLaComposition,
+  etablissementDeLaComposition,
+  sorteARejoindre,
   flowDeLActivite,
   prixDeLaComposition,
   etablissementADevelopper,
@@ -157,6 +162,8 @@ import {
   type CibleDeDressage,
   type CiblesChoisies,
   type CompositionDActivite,
+  activiteALaPeriode,
+  periodeDuFlow,
 } from './verdictsDInterlude';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
@@ -224,7 +231,6 @@ import {
   type SourceDuFait,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
-import { humanizeRefus } from './codex/refus';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -301,6 +307,11 @@ export interface InterludeState {
   /** L'événement régional (CRB 046 l.5) : la table tirée, les héros que ses effets visent (ceux dont le modèle la porte)
    *  et son jet, ABSENT tant que le dé n'est pas tombé ; absent sans héros dont le modèle porte une table régionale. */
   regional?: { tableId: string; heros: string[]; roll?: number };
+  /** L'établissement dont l'Événement se joue (`evenementDuBien`) : les ops et les Conditions du bien d'un héros le
+   *  visent, où que soit le groupe (`bienDuHeros`). DSLF 060 l.5 */
+  bienEnJeu?: RefDeLieu;
+  /** Les établissements dont l'Événement est tiré cet interlude, par clé de nœud (`cleDuNoeud`). DSLF 060 l.5 */
+  biensTires?: string[];
   /** Le héros qui a inversé son jet d'intermède cet interlude (`inversionOfferte`) ; un seul le peut. Lustria 86 l.100 */
   inversion?: string;
 }
@@ -377,6 +388,45 @@ function pousserLeHerosSuivant(get: Get, set: Set, hero: Combatant): void {
   const participants = get().party.filter((h) => !h.dead && perHero[h.id]);
   const suivant = participants.slice(participants.findIndex((h) => h.id === hero.id) + 1).find((h) => !perHero[h.id].evenement);
   if (suivant) pushStep(set, etapeDeLEvenement(suivant, get()), INTERLUDE_PURPOSE);
+}
+
+/** L'étape de l'Événement de l'établissement `bien` que tient `hero` : la rangée que rejoue une de ses marques
+ *  (`MarqueDeSorte.suite`), sinon le tirage sur la table de sa sorte (`evenementDInterlude`). DSLF 060 l.5, l.51 */
+function etapeDuBien(hero: Combatant, { ref, service }: ReturnType<typeof biensATirer>[number], cat: Catalogue): CascadeStep {
+  const { table } = garanti(entreeDe('lieuxServices', service.kind.id, cat)?.evenementDInterlude, service.kind.id, 'Événement de la sorte');
+  const suite = marquesActives(service).map((m) => marqueDeLaSorte(service.kind.id, m.id, cat)?.suite).find((x) => x !== undefined);
+  return {
+    id: `interlude-bien-${cleDuNoeud(ref)}`,
+    kind: 'evenementDuBien', actorId: hero.id, icon: 'navigation/des',
+    label: t('step.evenementDuBien', { sorte: refLabel('lieuxServices', service.kind, undefined, cat) }),
+    ...(suite === undefined ? { table: { tableId: table.id } } : {}),
+    stake: enjeuDuTirage(table.id, cat),
+    meta: { bien: ref, ...(suite === undefined ? {} : { rangeeDeSuite: suite }) },
+  };
+}
+
+/** Les établissements à Événement d'interlude que tient le héros `heroId` et dont l'Événement n'est pas tiré. DSLF 060 l.5 */
+const biensATirer = (s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string) => biensDesHeros(s).filter(({ ref, service, heroId: tenant }) =>
+  tenant === heroId && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.evenementDInterlude && !s.interlude?.biensTires?.includes(cleDuNoeud(ref)));
+
+/** Pousse, derrière ce qu'un Événement de `hero` a poussé, l'Événement du premier de ses établissements qui n'en a pas tiré
+ *  (`etapeDuBien`), sinon celui du héros suivant (`pousserLeHerosSuivant`). DSLF 060 l.5 */
+function pousserLEvenementSuivant(get: Get, set: Set, hero: Combatant): void {
+  const [bien] = biensATirer(get(), hero.id);
+  if (bien) pushStep(set, etapeDuBien(hero, bien, get().catalogue), INTERLUDE_PURPOSE);
+  else pousserLeHerosSuivant(get, set, hero);
+}
+
+/** Dénoue l'Événement de l'établissement `bien` de `hero` : la rangée `rangee` se joue pour lui, l'établissement mis en jeu
+ *  (`InterludeState.bienEnJeu`) jusqu'à l'Événement suivant. DSLF 060 l.5 */
+function denouerLEvenementDuBien(get: Get, set: Set, hero: Combatant, bien: RefDeLieu, rangee: ReturnType<typeof rangeesNommees>[number]['rangee']): Applique {
+  const itl = get().interlude;
+  const service = etablissementDe(get().worldMap, bien);
+  if (!itl) return [];
+  set({ interlude: { ...itl, bienEnJeu: bien, biensTires: [...(itl.biensTires ?? []), cleDuNoeud(bien)] } });
+  const lignes = service ? jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') : [];
+  pousserLEvenementSuivant(get, set, hero);
+  return service ? [entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'evenementDuHeros', nom: refLabel('lieuxServices', service.kind, undefined, get().catalogue) }), ...lignes] : [];
 }
 
 /** Étape à TABLE de l'événement RÉGIONAL, sans acteur (résolue d'office, comme `purseStep`), avant celles des héros.
@@ -487,6 +537,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   purgeAdventureEffects(get, set);
   // ADE3 09 l.15, l.115
   ecrireLesEntreprises(get, set, (es) => entreprisesPurgees(es, 'aventure'));
+  // DSLF 060
+  userLesMarques(get, set, 'aventure');
   // Lustria 87 l.15
   lines.push(...tomberLesRuines(get, set));
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
@@ -562,12 +614,13 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   if (!itl || !st) return [];
   const ev = evenementDuJet(evenement.tableId, evenement.roll, get().catalogue);
   itl.perHero[hero.id] = { ...st, evenement };
-  set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
+  const { bienEnJeu: _, ...sansBien } = itl;
+  set({ interlude: { ...sansBien, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
   const ref = entrepriseDuHeros(get(), hero.id);
   const suites = (ref ? entrepriseDe(get(), ref)?.suites ?? [] : []).filter((x) => 'apres' in x && x.apres === evenement.tableId);
   const rangee = jouerLaRangee(get, set, ev, [hero], 'chaqueHeros');
   for (const x of suites) pushStep(set, etapeDeLaSuite(hero, x.rangee), INTERLUDE_PURPOSE);
-  pousserLeHerosSuivant(get, set, hero);
+  pousserLEvenementSuivant(get, set, hero);
   return [
     entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom: nomDe(hero) }),
     ...rangee,
@@ -629,7 +682,7 @@ export interface EchoppeDInterlude {
   id: string;
   libelle: string;
   geste: GesteDuNoyau;
-  refus: string | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque
@@ -653,9 +706,11 @@ export function echoppesDInterlude(s: Jeu): EchoppeDInterlude[] {
 /** Applique le dénouement des Événements et ouvre les achats s'il y a une échoppe accessible sur place.
  *  LDB 23 l.15 ; CRB 044 l.21-24 */
 function finishInterludeDraw(get: Get, set: Set): Applique {
-  const itl = get().interlude;
+  const tire = get().interlude;
   const sortie: Applique = [];
-  if (!itl) return sortie;
+  if (!tire) return sortie;
+  const { bienEnJeu: _, ...itl } = tire;
+  set({ interlude: itl });
   const d = denouementDuTirage(get());
   const lines = sortie;
   lines.push(...entreesDesPertes(get(), d));
@@ -849,10 +904,10 @@ export function openRitualFocus(
   const cat = get().catalogue;
   const id = spellId ?? h.ritual?.spellId;
   const sp = entreeDe('spells', id, cat);
-  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? t('if.rituelUnknown', { id }) : t('if.rituelNoSelection', { name: nomDe(h) })); return undefined; }
-  if (sp.cn == null) { refuserGeste(get, set, t('if.rituelNoFormula', { label: sp.label, cnFrom: sp.ritual?.cnFrom ?? '?' })); return undefined; }
-  if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, t('if.rituelAlreadyStarted', { name: nomDe(h), label: entreeDe('spells', h.ritual.spellId, cat)?.label ?? h.ritual.spellId })); return undefined; }
-  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, t('if.rituelNoFocusSkill', { name: nomDe(h), label: sp.label })); return undefined; }
+  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
+  if (sp.cn == null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
+  if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
+  if (!focusSkillFor(h, sp)) { refuserGeste(get, set, { motif: 'noFocusSkill', qui: nomDe(h), sort: { id: sp.id } }); return undefined; }
   if (!h.ritual) {
     const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
     const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
@@ -1382,7 +1437,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   }, source);
   if (!accepte) return;
   if (r?.ok === false) {
-    refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: humanizeRefus(r.reason, cat) }));
+    refuserGeste(get, set, { motif: 'progressionRefusee', qui: nomDe(h), quoi: kind === 'caracteristique' ? { kind, char: id } : { kind, competence: { id, spec } }, raison: r.reason });
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
@@ -1497,10 +1552,10 @@ function appliquerLActivite(get: Get, set: Set): void {
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */
-export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): string | null {
+export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): RaisonDuRefus | null {
   if (indice === undefined) return null;
-  if (kind !== 'investir') return msg('if.bankIndiceHorsPlacement');
-  return Number.isInteger(indice) && indice >= 1 && indice <= 10 ? null : msg('if.bankIndiceHorsBornes', { indice });
+  if (kind !== 'investir') return { motif: 'bankIndiceHorsPlacement' };
+  return Number.isInteger(indice) && indice >= 1 && indice <= 10 ? null : { motif: 'bankIndiceHorsBornes', indice };
 }
 
 /** Opérations bancaires (LDB 23 l.164-170) — dépôt (1 Activité). Invest : Statut Or/Argent ; l'Indice non choisi se tire
@@ -1509,7 +1564,7 @@ export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): st
  *  la donnée), gate géographique de l'Activité ; le retrait se résout par un Test d'Évaluation. */
 export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDepot, amountBrass: number, indice?: number): void {
   const h = get().party.find((x) => x.id === heroId);
-  if (refuseSi(get, set, (s) => (kind ? devisDeDepot(s, heroId, kind, amountBrass).refus : msg('interlude.choisir.depot')))) return;
+  if (refuseSi(get, set, (s) => (kind ? devisDeDepot(s, heroId, kind, amountBrass).refus : { motif: 'choixAFaire', choix: 'depot' }))) return;
   if (refuseSi(get, set, () => refusDIndice(kind, indice))) return;
   if (!heroState(get(), heroId) || !h) return;
   if (kind === 'investir' && indice === undefined) {
@@ -1690,15 +1745,17 @@ function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeClotu
 }
 
 /** Chaque Entreprise garde les Sources que ses investisseurs ont prises cet interlude (`entreprisesALaCloture`), puis ce
- *  que ses Événements ont posé jusqu'à la clôture meurt (`entreprisesPurgees`). ADE3 09 l.15, l.35 ; ADE3 18 l.27 ;
- *  ADE3 19 l.25 */
+ *  que ses Événements ont posé jusqu'à la clôture meurt (`entreprisesPurgees`), et les marques des établissements s'usent
+ *  (`userLesMarques`). ADE3 09 l.15, l.35 ; ADE3 18 l.27 ; ADE3 19 l.25 ; DSLF 060 */
 function cloreLesEntreprises(get: Get, set: Set): void {
   const prises = Object.fromEntries(Object.entries(get().interlude?.perHero ?? {}).map(([id, st]) => [id, st.sourcesDeRevenus ?? []]));
   ecrireLesEntreprises(get, set, () => entreprisesPurgees(entreprisesALaCloture(get(), prises), 'cloture'));
+  userLesMarques(get, set, 'cloture');
 }
 
 /** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
- *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les intérêts de ses Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
+ *  (`ecrireActeur`), le niveau perdu des établissements sans entretien (`dechoir`), les intérêts de ses Entreprises et les quotas de ses
+ *  membres (`reglerLesInterets`, `reglerLesQuotas`) avant le gaspillage, le gaspillage, puis les
  *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
  *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 ; DSLF 058 l.7 */
 function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
@@ -1710,7 +1767,7 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
   }
   for (const ref of devis.entretiensManques) lines.push(...dechoir(get, set, ref));
   const interets = reglerLesInterets(get, set, devis.interets);
-  lines.push(...interets.lignes);
+  lines.push(...interets.lignes, ...reglerLesQuotas(get, set, devis.quotas));
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
@@ -1796,7 +1853,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
  *  engage l'ouvrage d'Artisanat qu'il n'a pas en cours, suit l'Entraînement, sinon ouvre l'Activité sur ses cibles.
  *  LDB 23 l.5 */
 function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
-  const def = garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée');
+  const def = activiteALaPeriode(get(), heroId, garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée'));
   const heros = garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   if (def.flow) {
     // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
@@ -1804,12 +1861,14 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const cat = get().catalogue;
     const ici = lieuDuGroupe(get());
     const taille = ici && tailleDuLieu(ici, conditionCtxDe(get()));
-    const benediction = benedictionDeLaComposition(get(), def, c);
+    const benediction = benedictionDeLaComposition(get(), heroId, def, c);
+    const rejoint = sorteARejoindre(def) === undefined ? undefined : etablissementDeLaComposition(get(), heroId, def, c)?.ref;
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
     const developpe = etablissementADevelopper(get(), heroId, def);
+    if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
     conclureLaPrise(get, set, {
-      offre: prix && !('debits' in prix) ? { ...def, prix } : def,
+      offre: { ...def, prix: prix && !('debits' in prix) ? prix : undefined },
       ...(prix && 'debits' in prix ? { debits: prix.debits } : {}),
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
@@ -1819,7 +1878,9 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(taille === undefined ? {} : { taille }),
         ...(finance ? { entreprise: { apports: apportsDeLaComposition(heroId, c), ...(c.creancier === undefined ? {} : { creancier: c.creancier }) } } : {}),
         ...(developpe ? { cible: developpe } : {}),
+        ...(rejoint ? { rejoint } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
+        periode: periodeDuFlow(get(), heroId, def.id),
       }),
       nom: undefined, libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
     }, 0);
@@ -1913,7 +1974,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
@@ -1962,6 +2023,15 @@ export const TABLES = {
       if (!hero || typeof id !== 'string') return;
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de la suite');
       return { applique: jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') };
+    },
+    /** La rangée tirée, ou rejouée par une marque, résout l'Événement de l'établissement (`denouerLEvenementDuBien`).
+     *  DSLF 060 l.5, l.51 */
+    evenementDuBien: (get, set, step, hero) => {
+      const { bien, rangeeDeSuite } = step.meta ?? {};
+      const id = step.table?.result?.id ?? rangeeDeSuite;
+      if (!hero || !bien || id === undefined) return;
+      const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’Événement');
+      return { applique: denouerLEvenementDuBien(get, set, hero, bien, rangee) };
     },
     /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix
      *  d'inverser la suit (`inversionDEvenement`). Lustria 86 l.100 */

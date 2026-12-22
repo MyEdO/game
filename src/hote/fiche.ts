@@ -39,7 +39,7 @@ import {
   rangeSpecLabel,
   refKey,
   refusDeSupprimerSet,
-  refusDit,
+  humanizeRefus,
   setADeuxMains,
   weaponStatParts,
   wornArmourPoints,
@@ -257,12 +257,12 @@ type Offre = GesteFermable & { cout: number | null };
 type OffreDApprendre = Offre & Partial<Pick<OffreDeTalent, 'possede' | 'auMaxi'>>;
 /** Le geste `id` qui achète l'offre `o` au bout de sa ligne : `libelle`, ce qu'elle coûte au détail, refusé avec sa
  *  raison. */
-const achatSurLaLigne = (libelle: string, o: Offre): Bouton =>
-  ({ ...boutonDeGeste('acheter', libelle, o.geste, o.refus), detail: o.cout === null ? null : t('ecran.px', { px: o.cout }) });
+const achatSurLaLigne = (libelle: string, o: Offre, cat: Catalogue): Bouton =>
+  ({ ...boutonDeGeste('acheter', libelle, o.geste, humanizeRefus(o.refus, cat)), detail: o.cout === null ? null : t('ecran.px', { px: o.cout }) });
 /** Le geste `id` qui achète l'offre `o` au volet : `libelle` dit avec ce qu'elle coûte (`avecCout`), refusé avec sa
  *  raison. */
-const achatAuVolet = (id: string, libelle: string, o: Offre): Bouton =>
-  boutonDeGeste(id, avecCout(libelle, o.cout === null ? null : { px: o.cout }), o.geste, o.refus);
+const achatAuVolet = (id: string, libelle: string, o: Offre, cat: Catalogue): Bouton =>
+  boutonDeGeste(id, avecCout(libelle, o.cout === null ? null : { px: o.cout }), o.geste, humanizeRefus(o.refus, cat));
 
 /** Des Augmentations `n` comme la feuille de l'édition de pas `pas` les écrit (leur nombre au pas de 1, ce qu'elles
  *  ajoutent sinon), `null` sans Augmentation. LDB 07 l.47 ; CRB 015 l.7 */
@@ -299,12 +299,12 @@ export function reservesDuPorteur(c: Pick<Combatant, 'progression' | ChampDeRese
 function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Catalogue): Entite {
   if (!achats) return voletDuTerme('carriere', r, ICONE_DE_REGLE, cat);
   const { vue, suivant, autres, classes } = achats;
-  const auChoix = (id: string, libelle: string, o: Offre) => ({ ...boutonDeGeste(id, libelle, o.geste, o.refus), detail: o.cout === null ? null : t('ecran.px', { px: o.cout }) });
+  const auChoix = (id: string, libelle: string, o: Offre) => ({ ...boutonDeGeste(id, libelle, o.geste, humanizeRefus(o.refus, cat)), detail: o.cout === null ? null : t('ecran.px', { px: o.cout }) });
   return voletDuTerme('carriere', r, ICONE_DE_REGLE, cat, {
     faits: [[t('ecran.progression.niveau'), vue.levelLabel], [t('ecran.progression.statut'), vue.status]],
     gestes: [
-      ...(suivant ? [achatAuVolet('niveau', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost })] : []),
-      ...(vue.mainSecondaire ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang }), vue.mainSecondaire)] : []),
+      ...(suivant ? [achatAuVolet('niveau', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
+      ...(vue.mainSecondaire ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang }), vue.mainSecondaire, cat)] : []),
     ],
     parts: [
       ...(autres.length ? [choix('autresNiveaux', t('ecran.progression.autresNiveaux'), autres.map((o) => auChoix(String(o.level), o.label, { ...o, cout: o.cost })), 'liste')] : []),
@@ -376,7 +376,7 @@ function profilOuvrable(f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Ca
       ...ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat, {
         faits: [[t('ecran.progression.initiale'), String(c.initiale)], [t('ecran.progression.augmentations'), augmentations ?? '0'],
           ...c.modificateurs.map((m): [string, string] => [m.libelle, avecSigne(m.valeur)]), [t('ecran.progression.actuelle'), String(c.valeur)]],
-        gestes: offre ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), offre)] : [],
+        gestes: offre ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), offre, cat)] : [],
       })),
       page: entite(c.cle, c.libelle, [puce('initiale', t('ecran.progression.initiale'), String(c.initiale)), puce('augmentations', t('ecran.progression.augmentations'), augmentations), ...c.modificateurs.map((m, k) => puce(`modificateur/${k}`, m.libelle, avecSigne(m.valeur)))]),
     };
@@ -422,11 +422,11 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
   const pas = achats?.pas ?? modeleDe(f.reserves).pas;
   const entrees = (id: string, liste: readonly EntreeDeLaFiche[], icone: string): Puce[] =>
     liste.map((x, i) => ouvrir(terme(puce(`${id}/${i}`, x.libelle, null), x, cat), () => voletDuTerme(`${id}/${i}`, x, icone, cat)));
-  const augmenter = (o: Offre | undefined) => (o ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), o)] : []);
+  const augmenter = (o: Offre | undefined) => (o ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), o, cat)] : []);
   /** Ce qu'achète l'offre `o` : le niveau suivant d'un Talent que le héros possède (`possede`) sous son Maxi (`auMaxi`),
    *  sinon la chose. LDB 10 l.9, l.18 */
   const libelleDApprendre = (o: OffreDApprendre) => (o.possede && !o.auMaxi ? t('ecran.progression.apprendreLeNiveau', { niveau: o.possede + 1 }) : t('ecran.progression.apprendre'));
-  const apprendre = (o: OffreDApprendre | undefined) => (o ? [achatAuVolet('apprendre', libelleDApprendre(o), o)] : []);
+  const apprendre = (o: OffreDApprendre | undefined) => (o ? [achatAuVolet('apprendre', libelleDApprendre(o), o, cat)] : []);
   const competence = (id: string, r: Renvoyable, k: CharKey, avances: number, valeur: number | null, offre: Offre | undefined): Puce => {
     const c = carac.get(k)!;
     const aug = augmentationsEcrites(avances, pas);
@@ -438,7 +438,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       page: entite(id, r.libelle, [
         puce('caracteristique', c.abrege, String(c.valeur)),
         puce('augmentations', t('ecran.progression.augmentations'), aug),
-        ...(offre ? [achatSurLaLigne(t('ecran.progression.pas', { pas }), offre)] : []),
+        ...(offre ? [achatSurLaLigne(t('ecran.progression.pas', { pas }), offre, cat)] : []),
       ]),
     };
   };
@@ -469,22 +469,22 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         const offre = achats?.talents.get(talents[i]);
         return {
           ...ouvrir(p, () => voletDuTerme(p.id, f.talents[i], ICONE_DE_REGLE, cat, { gestes: apprendre(offre) })),
-          ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre)]) } : {}),
+          ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
         };
       }),
       ...aApprendre([...achats?.talents ?? []].filter(([cle]) => !talents.includes(cle)).map(([, o]) => {
         const id = idDuTalent(o.ref);
         const r = renvoyable('talents', o.ref.id, o.label, cat);
-        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o)]) };
+        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
       })),
     ],
-    destinee: elementsDeLaDestinee(f.destinee),
+    destinee: elementsDeLaDestinee(f.destinee, cat),
     sorts: [
       ...entrees('sort', f.sorts, ICONE_DE_SORT),
       ...aApprendre((achats?.sorts ?? []).map((o) => {
         const id = `sort/offert/${o.id}`;
         const r = renvoyable('spells', o.id, o.label, cat);
-        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o)]) };
+        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
       })),
     ],
     prieres: entrees('priere', f.prieres, ICONE_DE_SORT),
@@ -599,7 +599,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
         main('main', lo.main),
         main('secondaire', lo.secondaire, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
         boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: NOM_DE_VERBE.prendreLaPanoplie, args: [f.id, lo.id] }, null, tenue),
-        boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: NOM_DE_VERBE.supprimerLaPanoplie, args: [f.id, lo.id] }, refusDit(refusDeSupprimerSet(etat, heros, lo.id), cat)),
+        boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: NOM_DE_VERBE.supprimerLaPanoplie, args: [f.id, lo.id] }, humanizeRefus(refusDeSupprimerSet(etat, heros, lo.id), cat)),
       ], tenue ? 'reussite' : 'neutre');
     }),
     boutonDeGeste('creer', t('ecran.fiche.nouvellePanoplie'), { verbe: NOM_DE_VERBE.creerLaPanoplie, args: [f.id] }, null),
@@ -615,7 +615,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     if (!it) {
       const candidats = e.candidats.flatMap((x) => {
         const porter = gestesDeLObjet(etat, f.id, x.uid)?.porter;
-        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, porter.refus), detail: x.pa ? `${t('ecran.fiche.pa')} ${x.pa}` : null }] : [];
+        return porter ? [{ ...boutonDeGeste(`porter/${x.uid}`, itemLabel(x, cat), porter.geste, humanizeRefus(porter.refus, cat)), detail: x.pa ? `${t('ecran.fiche.pa')} ${x.pa}` : null }] : [];
       });
       return ouvrir(puce(id, libelle, null), () => voletDuTerme(ou, { libelle: lieu.nom, renvoi: null }, ICONE_DE_LOCALISATION, cat, {
         sous: couche === null ? undefined : t('ecran.fiche.coucheVide', { couche }),
@@ -683,7 +683,7 @@ function faveurDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] 
   }];
 }
 
-function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
+function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
   if (!destinee) return [];
   const { prediction, proposer, decision } = destinee;
   return [
@@ -696,16 +696,16 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
         type: 'saisieMultiligne', id: 'destinee/saisie', nom: 'destinee', libelle: t('ecran.destinee.texte'),
         valeur: '', ton: 'neutre', optionnel: false,
       }],
-    }])] : []),
+    }], cat)] : []),
     ...(decision ? (['accepter', 'refuser'] as const).map((sens) => boutonDuNoyau(
-      `destinee/${sens}`, { ...decision[sens], libelle: t(`ecran.destinee.${sens}`) },
+      `destinee/${sens}`, { ...decision[sens], libelle: t(`ecran.destinee.${sens}`) }, cat,
     )) : []),
   ];
 }
 
 /** Un geste à choix sur un objet : une liste dont chaque choix joue son geste, refusé avec elle. */
 const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>, cat: Catalogue): Choix => {
-  const refus = refusDit(g.refus, cat);
+  const refus = humanizeRefus(g.refus, cat);
   return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus)) };
 };
 
@@ -804,11 +804,11 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   const gestes: Element[] = [];
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
-  }]));
-  for (const g of [b.lieuDuBien, b.selle]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, refusDit(g.refus, cat)));
+  }], cat));
+  for (const g of [b.lieuDuBien, b.selle]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
   if (b.embarquer) gestes.push({
-    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: refusDit(b.embarquer.refus, cat),
-    valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, refusDit(c.refus, cat)), page: pageDuPorteur('navire', c.nom, c) })),
+    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: humanizeRefus(b.embarquer.refus, cat),
+    valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur('navire', c.nom, c) })),
   });
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
@@ -817,11 +817,11 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       t('ecran.bien.transfert', { nom: x.nom }), x, [{
         type: 'saisieNombre', id: 'enc', nom: 'enc', libelle: t('ecran.bien.quantite'), ton: 'neutre', optionnel: false,
         min: x.maxEnc ? 1 : 0, max: x.maxEnc, pas: 1, valeur: x.maxEnc,
-      }]), page: pageDuPorteur('destination', x.nom, x) })) : [ligne('refus', t('cg.aucunPorteurColocalise'), 'alerte')]),
+      }], cat), page: pageDuPorteur('destination', x.nom, x) })) : [ligne('refus', t('refus.aucunPorteurColocalise'), 'alerte')]),
   ]));
   if (b.objets.length) chargement.push(entite('objets', t('ecran.statbloc.possessions'), b.objets.map((x, i) => ligne('objet/' + i, x))));
   if (b.embarques.length) chargement.push(entite('abord', t('ecran.bien.aBord'), b.embarques.map((x, i) => entite('bien/' + i, x.nom, [
-    puce('place', t('ecran.bien.place'), String(x.enc)), boutonDeGeste('debarquement/' + i, t(`ecran.bien.${NOM_DE_VERBE.debarquer}`), x.geste, refusDit(x.refus, cat)),
+    puce('place', t('ecran.bien.place'), String(x.enc)), boutonDeGeste('debarquement/' + i, t(`ecran.bien.${NOM_DE_VERBE.debarquer}`), x.geste, humanizeRefus(x.refus, cat)),
   ]))));
   const volets = [
     entite('etat', t('ecran.bien.etat'), etatDuBien),
@@ -834,7 +834,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     ...(n ? [entite('ameliorations', t('ecran.bien.ameliorations'), b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))])] : []),
   ];
   const actif = volet === 'abandon' && b.abandon ? entite('abandon', t('ecran.bien.abandonner'), [
-    ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, refusDit(b.abandon.refus, cat)),
+    ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, humanizeRefus(b.abandon.refus, cat)),
   ]) : volets.find((v) => v.id === volet) ?? volets[0];
   return [entite('dossier/' + uid, b.nom, [
     { ...entite('identite', b.nom, infos), compteurs }, entite('profil', mots.profil ? t(mots.profil) : b.modele, profil),
@@ -849,7 +849,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  équipée ; son nombre, son argent et le contenant où elle est rangée en puces ; le bouton qui ouvre le Compendium sur
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
  *  de sa fiche au Compendium (`codexLookupById`) ; puis chacun de ses gestes
- *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter, la tenir dans une main, l'utiliser, la ranger dans un
+ *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter, la tenir dans une main, l'utiliser, y verser une dose de poison, la ranger dans un
  *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, l'évaluer, la détecter. */
 function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, volets: ReadonlyMap<string, () => Entite>): Entite[] {
   if (ouverte.objet === undefined) return [];
@@ -863,7 +863,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   const cat = catalogueDu(etat);
   const simple = (id: 'porter' | 'utiliser' | 'sortir' | 'poser' | 'evaluer' | 'detecter', libelle = t(`ecran.objet.${id}`)): Bouton | null => {
     const x = g[id];
-    return x && boutonDeGeste(id, libelle, x.geste, x.refus);
+    return x && boutonDeGeste(id, libelle, x.geste, humanizeRefus(x.refus, cat));
   };
   const elements: (Element | null)[] = [
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
@@ -871,9 +871,10 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
     ...boutonDuRenvoi(p),
     simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
-    ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, g.mains![m].refus, g.mains![m].tenue)) : []),
+    ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
     simple('utiliser'),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
+    g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
     simple('sortir'),
     g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat),
     simple('poser'),

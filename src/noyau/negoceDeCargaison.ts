@@ -9,7 +9,7 @@ import { MARCHANDAGE, variationDuNegoce, type SensDuPrix } from '../engine/barga
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
-import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { formatMoney, type Money } from '../engine/money';
 import { estJete, type TestResult, type VainqueurOppose } from '../engine/tests';
@@ -41,6 +41,10 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
   const position = { region: regionDe(s.worldMap, placeId === undefined ? undefined : { lieu: placeId }) };
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
+
+/** Les termes du bradage d'un lot : son pourcentage du prix de base (`null` : le lieu n'en brade pas), le facteur du prix
+ *  local, et son refus. MSRC 13 l.160 ; MDG 15 l.399 */
+export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par le groupe,
  *  contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :

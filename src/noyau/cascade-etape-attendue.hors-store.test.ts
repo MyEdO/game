@@ -33,7 +33,7 @@ function etapeDeviation(): CascadeStep {
 }
 
 const courante = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
-const dernierRefus = () => get().refus!.texte;
+const dernierRefus = () => get().refus!.raison;
 
 describe('un verbe de cascade joué hors de son étape est refusé en nommant l’étape attendue', () => {
   beforeEach(() => {
@@ -49,13 +49,13 @@ describe('un verbe de cascade joué hors de son étape est refusé en nommant l�
   it('le choix avant le tirage de la table : refusé, rien n’est écrit, le refus nomme l’étape et ce qu’elle attend', () => {
     get().jetRegler('cascade', 'choix', 'devier', 'deviation');
     expect(courante().chosen).toBeUndefined();
-    expect(dernierRefus()).toBe('Geste refusé : l’étape « Blessure critique » (deviation) attend son tirage sur table, pas un choix.');
+    expect(dernierRefus()).toEqual({ motif: 'pasCetteInteraction', etape: 'Blessure critique', id: 'deviation', attendu: 'table', sert: 'choix' });
   });
 
   it('un verbe qui vise une autre étape que la courante : refusé, le refus nomme l’étape courante', () => {
     get().jetLancer('cascadeTirage', 'suite');
     expect(courante().table!.result).toBeFalsy();
-    expect(dernierRefus()).toBe('Geste refusé : il vise l’étape suite, mais l’étape courante est « Blessure critique » (deviation), qui attend son tirage sur table.');
+    expect(dernierRefus()).toEqual({ motif: 'autreEtape', vise: 'suite', etape: 'Blessure critique', id: 'deviation', attendu: 'table' });
   });
 
   it('dans l’ordre de l’étape, chaque verbe passe ; un tirage rejoué est fermé, la pose du dé re-pose', () => {
@@ -75,6 +75,6 @@ describe('un verbe de cascade joué hors de son étape est refusé en nommant l�
 
     get().jetRegler('cascade', 'choix', 'fuir', 'deviation');
     expect(courante().chosen).toBe('devier');
-    expect(dernierRefus().startsWith('Choix refusé : « fuir » n’est pas une voie de l’étape « Blessure critique » (devier, subir).')).toBe(true);
+    expect(dernierRefus()).toEqual({ motif: 'choixInconnu', cle: 'fuir', etape: 'Blessure critique', voies: ['devier', 'subir'] });
   });
 });

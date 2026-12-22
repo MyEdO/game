@@ -32,7 +32,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 let banc: Banc;
 const g = () => banc.getState();
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
-const dernier = () => g().refus?.texte;
+const dernier = () => g().refus?.raison;
 /** L'étape d'Évaluation ou de Détection que la cascade tient ouverte. */
 const etapeDEvaluation = () => etapeDuGenre(g, 'marchand-evaluation');
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -76,19 +76,19 @@ describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre'
   it('un uid qui ne désigne ni un objet porté ni une ligne en fenêtre', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L9');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('refus.objetSansPorteur'), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'objetSansPorteur' }, undefined]);
   });
 
   it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {
     banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
     g().evaluerLObjet('L0', 'detection');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.detectionDejaTentee', { label: 'Épée' }), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Épée' }, undefined]);
   });
 
   it('l’Évaluation d’une ligne manquée ce jour, tant que court le délai maison (`marche-evaluation-delai-jours`)', () => {
     banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { appraiseTriedDay: dayIndex(g().gameTime) })] } } as never);
     g().evaluerLObjet('L0');
-    expect([dernier(), etapeDEvaluation()]).toEqual([t('mf.evaluationARetenter', { label: 'Épée', jours: 1 }), undefined]);
+    expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'evaluationARetenter', objet: 'Épée', jours: 1 }, undefined]);
   });
 });
 
@@ -97,7 +97,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
   const label = 'Bague';
   const regle = 'marche-evaluation-delai-jours';
 
-  function ouvrirEvaluation(refus: string | null) {
+  function ouvrirEvaluation(refus: { motif: 'evaluationARetenter'; objet: string; jours: number } | null) {
     if (porteur === 'inventaire') {
       expect(gestesDeLObjet(g(), 'a', uid)?.evaluer).toEqual({
         geste: { verbe: 'evaluerLObjet', args: [uid] }, refus,
@@ -135,7 +135,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
     expect(g().pendingCascade).toBeNull();
   }
 
-  const attendre = (jours: number) => ouvrirEvaluation(t('mf.evaluationARetenter', { label, jours }));
+  const attendre = (jours: number) => ouvrirEvaluation({ motif: 'evaluationARetenter', objet: label, jours });
   afterEach(() => resetRule(regle));
 
   it('rouvre immédiatement après un échec à DR 0 (LDB 12 l.94)', () => {
@@ -186,14 +186,14 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
   it('une créature sans profil de récolte est hors de l’offre : refusée, et le refus se dit', () => {
     banc.setState({ party: [heros('a')], pendingVictory: ecran() } as never);
     g().fenetreChoisir('victoire', 'depecer', 'humain');
-    expect([dernier(), g().pendingVictory?.harvested]).toEqual([t('choix.refus.valeur'), []]);
+    expect([dernier(), g().pendingVictory?.harvested]).toEqual([{ motif: 'choixFerme' }, []]);
   });
 
   it('une créature déjà dépecée reste offerte, refusée avec sa raison, et le refus se dit', () => {
     banc.setState({ party: [heros('a')], pendingVictory: { ...ecran(), harvested: ['griffon'] } } as never);
-    expect(reglageDuChoixDeFenetre(g(), 'victoire', 'depecer').valeurs).toEqual([{ valeur: 'griffon', libelle: 'Griffon', refus: t('eff.dejaDepecee') }]);
+    expect(reglageDuChoixDeFenetre(g(), 'victoire', 'depecer').valeurs).toEqual([{ valeur: 'griffon', libelle: 'Griffon', refus: { motif: 'piecesDejaRecoltees' } }]);
     g().fenetreChoisir('victoire', 'depecer', 'griffon');
-    expect([dernier(), g().pendingVictory?.harvested]).toEqual([t('eff.dejaDepecee'), ['griffon']]);
+    expect([dernier(), g().pendingVictory?.harvested]).toEqual([{ motif: 'piecesDejaRecoltees' }, ['griffon']]);
   });
 });
 
@@ -298,6 +298,6 @@ describe('approvisionnerLArme : une munition que le porteur de l’arme ne porte
     const H = archer();
     g().approvisionnerLArme(uid);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
-    expect([g().refus?.texte, ranged(h).ammoUid]).toEqual([t('offre.sansCandidatDuContexte'), 'am1']);
+    expect([g().refus?.raison, ranged(h).ammoUid]).toEqual([{ motif: 'sansCandidatDuContexte' }, 'am1']);
   });
 });
