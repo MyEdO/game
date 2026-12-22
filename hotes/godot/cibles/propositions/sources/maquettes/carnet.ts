@@ -7,7 +7,9 @@
  * (`projets/lustrie/skeggi-projet.json`, MyEdO/game#7024, MyEdO/game#7025) : l'objectif `garde-du-stockade` ouvert, son
  * titre, son récit, son contrat (poseur, montant, échéance au jour impérial, jours restants, état) et son lieu
  * (`objectif/<id>`), l'objectif `chasse-au-butin`, l'Ambition `trouver-une-carte` et son étape à franchir (`ambition/<id>`,
- * `etape/<id>`), que l'état `ambition` ouvre, aux formes de `zonesDuCarnet`.
+ * `etape/<id>`), que l'état `ambition` ouvre, aux formes de `zonesDuCarnet` ; `choisir` et `choisir-groupe`, le choix
+ * d'une Ambition par un héros et par le groupe (`choix/<emplacement>`), `ambition-tenue`, celle qui avance et ne se
+ * change plus, `ambition-accomplie` (MyEdO/game#7315).
  */
 import type { Ecran } from './maquette.ts';
 import { bouton, entite, ligne, puce } from './elements.ts';
@@ -47,6 +49,32 @@ const engagements = [
   ]),
 ];
 
+/** Une étape d'Ambition, `franchie` ou non. */
+const etape = (id: string, nom: string, franchie = false) => entite(`etape/${id}`, nom, franchie ? [puce('franchie', 'Franchie', null)] : []);
+/** Une Ambition offerte au choix du porteur `porteur` : son origine et ses étapes. */
+const offerte = (id: string, nom: string, recit: string, etapes: ReturnType<typeof etape>[], porteur?: string) => entite(`ambition/${id}`, nom, [
+  ligne('recit', recit), bouton('choisir', 'Choisir', { type: 'fixerLAmbition', args: porteur ? [id, porteur] : [id] }), ...etapes,
+]);
+/** Le choix de Helwig, puis celui du groupe, au carnet d'une compagnie sans Ambition. MyEdO/game#7315 */
+const choix = [
+  entite('choix/helwig', 'Choisir l’Ambition de Helwig', [
+    puce('recompense', 'À la fin d’une quête où elle avance', '50 PX'), puce('accomplissement', 'Une fois accomplie', '250 PX'),
+    offerte('faire-fortune', 'Faire fortune en Lustrie', 'Repartir plus riche que l’on n’est venu.', [etape('bourse-ronde', 'Posséder 10 couronnes d’or.'), etape('fortune-faite', 'Posséder 40 couronnes d’or.')], 'helwig'),
+    offerte('tresor-de-pahuax', 'Rapporter un trésor de Pahuax', 'La cité-temple dort de l’autre côté du lac.', [etape('site-atteint', 'Atteindre Pahuax.'), etape('tresor-en-main', 'Détenir un objet pris à la cité-temple.')], 'helwig'),
+    offerte('se-faire-un-nom', 'Se faire un nom à Skeggi', 'Que l’on vous salue le premier dans la rue.', [etape('rang-argent', 'Atteindre le Statut Argent 1.'), etape('rang-argent-3', 'Atteindre le Statut Argent 3.')], 'helwig'),
+  ]),
+  entite('choix/groupe', 'Choisir l’Ambition du groupe', [
+    puce('accomplissement', 'Une fois accomplie', '1 Point de Destin par héros'),
+    offerte('trouver-une-carte', 'Trouver une carte de la cité perdue de Huatl', 'Rumeur entendue au Cast Away.', [etape('une-carte-en-main', 'Un membre de la compagnie porte une carte de Huatl.')]),
+  ]),
+];
+/** L'Ambition de Helwig : `fortune` franchie, elle est accomplie ; sinon elle avance, et ne se change qu'à la séance suivante. */
+const fortune = (accomplie: boolean) => entite('ambition/faire-fortune', 'Faire fortune en Lustrie', [
+  puce('porteur', 'Porteur', 'Helwig Earharts'), puce('accomplissement', accomplie ? 'Récompense reçue' : 'Une fois accomplie', '250 PX'),
+  ...(accomplie ? [puce('accomplie', 'Accomplie', null)] : [ligne('refus', 'Elle a avancé : elle ne se change plus avant la fin de la quête en cours ou le prochain interlude.')]),
+  etape('bourse-ronde', 'Posséder 10 couronnes d’or.', true), etape('fortune-faite', 'Posséder 40 couronnes d’or.', accomplie),
+]);
+
 export default {
   etats: [{
     nom: 'carnet', gabarit: 'gestion', kit: 'carnet', tenue: { fermer: true },
@@ -75,5 +103,17 @@ export default {
       'carnet.affaires': engagements,
       'carnet.documents': [],
     },
-  }],
+  }, ...([
+    ['choisir', 'choix/helwig', [engagements[0], ...choix]],
+    ['choisir-groupe', 'choix/groupe', [engagements[0], fortune(false), choix[1]]],
+    ['ambition-tenue', 'ambition/faire-fortune', [engagements[0], fortune(false), engagements[2]]],
+    ['ambition-accomplie', 'ambition/faire-fortune', [engagements[0], fortune(true), engagements[2], choix[0]]],
+  ] as const).map(([nom, pressee, affaires]) => ({
+    nom, gabarit: 'gestion' as const, kit: 'carnet' as const, tenue: { fermer: true as const, pressee },
+    zones: {
+      'carnet.titre': [entite('carnet', 'Carnet d’enquête', [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }])],
+      'carnet.affaires': affaires.map((a) => a!),
+      'carnet.documents': [],
+    },
+  }))],
 } satisfies Ecran;
