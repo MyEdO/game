@@ -46,8 +46,8 @@
 {"type":"terminerLeTour","args":[]}
 {"type":"jetLancer","args":["defense"]}
 {"type":"jetValider","args":["defense"]}
-{"type":"jetLancer","args":["maladresse"]}
-{"type":"jetValider","args":["maladresse"]}
+{"type":"jetLancer","args":["cascadeTirage","casse-protegee-tirage-3"]}
+{"type":"jetValider","args":["cascade"]}
 {"type":"fenetreValider","args":["debutDuRound"]}
 {"type":"terminerLeTour","args":[]}
 {"type":"terminerLeTour","args":[]}
@@ -75,8 +75,8 @@
 {"type":"terminerLeTour","args":[]}
 {"type":"jetLancer","args":["defense"]}
 {"type":"jetValider","args":["defense"]}
-{"type":"jetLancer","args":["maladresse"]}
-{"type":"jetValider","args":["maladresse"]}
+{"type":"jetLancer","args":["cascadeTirage","casse-sorciere-tirage-2"]}
+{"type":"jetValider","args":["cascade"]}
 {"type":"fenetreValider","args":["debutDuRound"]}
 {"type":"jetLancer","args":["defense"]}
 {"type":"jetValider","args":["defense"]}

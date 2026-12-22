@@ -12154,11 +12154,13 @@ export const TABLES = {
           entryCategory: 'artilleryMisfire',
         });
       }
-      const incident = tableDIncidentDeTir(cat);
-      for (const { id, label, die, rows } of [
-        { id: 'oups', label: documentDesOups(cat).label, die: oupsDie(cat), rows: oupsTable(cat) },
-        ...(incident ? [{ id: 'incidentDeTir', label: tr('step.incidentDeTir'), die: deDeLaTableTiree(incident), rows: incident.entries }] : []),
-      ]) tables.set(id, { label: dataLabel(label), die, rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups' });
+      if (cat['oups.json']) {
+        const incident = tableDIncidentDeTir(cat);
+        for (const { id, label, die, rows } of [
+          { id: 'oups', label: documentDesOups(cat).label, die: oupsDie(cat), rows: oupsTable(cat) },
+          ...(incident ? [{ id: 'incidentDeTir', label: tr('step.incidentDeTir'), die: deDeLaTableTiree(incident), rows: incident.entries }] : []),
+        ]) tables.set(id, { label: dataLabel(label), die, rows, lines: (jet) => [findTableEntry(rows, jet).label], entryCategory: 'oups' });
+      }
       return tables;
     }),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
