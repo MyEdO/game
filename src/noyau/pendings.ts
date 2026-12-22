@@ -787,8 +787,8 @@ export interface RebondDeChaine {
  *  uid) où il s'inscrit au lieu d'être lancé. VDM 12 l.79 */
 export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & { inscription?: string };
 
-/** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin (ADE II 04
- *  l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
+/** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin
+ *  (ADE II 04 l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
 export type SupportDuSort = { uid: string; grimoire: boolean; inscription?: true } | LectureDeSort;
 
 /**
