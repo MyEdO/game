@@ -222,9 +222,13 @@ export function formatWardSave(source: SourceDeSauvegarde, indice: number | stri
   return `${label} (${indice}+)`;
 }
 
-/** Sauvegardes « 1d10 ≥ Indice → coup ignoré » (Démoniaque 8+, Protection N). Liste des seuils. */
-export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number[] {
-  return (traits ?? []).filter((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSave && t.value != null).map((t) => t.value!);
+/** Les seuils des sauvegardes « 1d10 ≥ Indice → coup ignoré » de `traits` contre un coup, magique ou non.
+ *  LDB 85 l.98, l.278 ; CRB 115 l.88 */
+export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus(), coupMagique = false): number[] {
+  return (traits ?? []).filter((t) => {
+    const c = entreeDe('traits', t.id, cat)?.capabilities;
+    return c?.wardSave && t.value != null && !(coupMagique && c.wardSaveUnlessKeyword === 'magic');
+  }).map((t) => t.value!);
 }
 
 // Défense du champion (LDB 85) : capacité GÉNÉRIQUE `counterOnDefenseWin` (traits ET talents), lue par
@@ -244,9 +248,13 @@ export function traitAuras(traits: TraitList | undefined, cat: Catalogue = catal
   return out;
 }
 
-/** Immunité (Type) : ids des Types (`damage-types.json`) que nomment les Immunités portées. LDB 85 l.174 */
+/** Immunité (Type) : ids des Types (`damage-types.json`) que nomment les Immunités portées, par l'argument de l'instance ou
+ *  par la liste du Trait. LDB 85 l.174 ; CRB 040 l.23 */
 export function immunityTypes(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return (traits ?? []).filter((t) => entreeDe('traits', t.id, cat)?.capabilities?.damageImmunity && t.arg).map((t) => t.arg!);
+  return (traits ?? []).flatMap((t) => {
+    const { damageImmunityByArg, damageImmunity = [] } = entreeDe('traits', t.id, cat)?.capabilities ?? {};
+    return damageImmunityByArg && t.arg ? [...damageImmunity, t.arg] : damageImmunity;
+  });
 }
 
 /** Les Dégâts de l'État `etatId` (son `typeDeDegats`) sont-ils ignorés par une Immunité portée ? SOURCE

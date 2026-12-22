@@ -64,6 +64,10 @@ async function partie(graine, preparer, jouer) {
   }
 }
 
+/** Le geste mis en avant de la fenêtre qui tient la main au combat, et les cartes d'un choix qu'elle laisse à trancher. */
+const GESTE_ARME = '.main [data-zone="fenetre.gestes"] .plaque.armee[data-jeu]'
+const CARTE_A_CHOISIR = '.main #jet [data-place^="fenetre/carte-"] [data-jeu]'
+
 async function largeurDeLaVue(page, commande) {
   for (const [width, height] of [[320, 568], [390, 820], [568, 320], [1280, 720]]) {
     await page.setViewportSize({ width, height })
@@ -118,7 +122,7 @@ async function fondation(page, clic) {
   const fin = '.main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
   for (let n = 0; n < 20 && await page.locator('.combat').isVisible(); n++) {
     await page.evaluate(() => document.querySelector('.combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]')?.click())
-    if (await page.locator('.combat').isVisible()) await clic('.main [data-zone^="fenetre."] .plaque.armee[data-jeu], ' + fin)
+    if (await page.locator('.combat').isVisible()) await clic(await page.locator(GESTE_ARME + ', ' + fin).count() ? GESTE_ARME + ', ' + fin : CARTE_A_CHOISIR)
   }
   assert.equal(await page.locator('.combat').isVisible(), false, 'la bataille reste ouverte')
   await clic('[data-a="onglet"][data-k="bande"]')
@@ -228,9 +232,9 @@ async function defenseEnPaysage(page, clic) {
   await clic('.vue [data-id="preference/combat-cadence/manuel"]')
   await clic('.vue [data-piece="fermer"]')
   await clic('[data-geste="bataille"]')
-  const jet = page.locator('.main .fenetre-du-tour')
+  const jet = page.locator('.main #jet:has([data-element="jet"][data-id="defense/jet"])')
   // Un round commence par un choix collectif avant les tours individuels.
-  const suite = page.locator('.main [data-zone="fenetre.gestes"] .plaque.armee:enabled, .main [data-id="fin-de-tour"]:enabled').first()
+  const suite = page.locator(GESTE_ARME + ':enabled, .main [data-id="fin-de-tour"]:enabled').first()
   for (let n = 0; n < 60; n++) {
     await suite.waitFor()
     if (await jet.count()) break
