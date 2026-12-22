@@ -41,12 +41,11 @@
  * n'écrit rien : le no-op se décide sur les CARDINAUX des quatre volets, jamais sur une égalité à
  * l'octet du fichier entier.
  *
- * FORME D'AVANT SEULE : les quatre volets n'agissent que sur une entrée SANS `maison` ; une entrée
- * absente, ou déjà pourvue (révisée ou non depuis), est laissée telle quelle, sans porte.
+ * FORME D'AVANT SEULE : les quatre volets n'agissent que sur une entrée SANS `maison` ni `source` ; une
+ * entrée absente, ou déjà pourvue (révisée ou non depuis, ou chiffrée par un livre), est laissée telle quelle, sans porte.
  *
  * FAIL-FAST (porte de lecture, avant toute écriture), sur les seules entrées à migrer : racine
- * non-tableau, forme non canonique, entrée à règle portant DÉJÀ `source` (arbitrage : ce script
- * n'écrase aucune provenance), `maison` non-chaîne, rayon à recaler à une valeur inattendue, émetteur
+ * non-tableau, forme non canonique, `maison` non-chaîne, rayon à recaler à une valeur inattendue, émetteur
  * neuf déjà pourvu de `light`, primitive `emet` introuvable dans sa recette, entrée sans phrase de
  * provenance prévue → rien n'est écrit, sortie 1.
  * FORMATAGE PRÉSERVÉ : le fichier est EXACTEMENT `JSON.stringify(doc, null, 2)`, vérifié AVANT écriture.
@@ -196,8 +195,8 @@ const RAISONS = {
  */
 const rayonEnCases = (e) => (e?.light?.radiusM !== undefined ? e.light.radiusM / 2 : e?.light?.radiusTiles);
 
-/** La forme d'avant : une entrée à règle (ou un émetteur neuf) SANS `maison`, le marqueur des quatre volets. */
-const aMigrer = (e) => !!e && typeof e === 'object' && typeof e.maison !== 'string' && (aUneRegle(e) || EMETTEURS_NEUFS[e.id] !== undefined);
+/** La forme d'avant : une entrée à règle (ou un émetteur neuf) SANS `maison`, le marqueur des quatre volets, ni `source`, sa provenance au livre. */
+const aMigrer = (e) => !!e && typeof e === 'object' && typeof e.maison !== 'string' && e.source === undefined && (aUneRegle(e) || EMETTEURS_NEUFS[e.id] !== undefined);
 
 const echecs = [];
 const brut = fs.readFileSync(CIBLE, 'utf8');
@@ -219,7 +218,6 @@ const avant = JSON.parse(brut);
   // poser sa provenance, pas faire sortir 1. Ce qui mord, c'est une entrée à règle SANS `maison`.
   for (const e of parId.values()) {
     if (!aUneRegle(e)) continue;
-    if (e.source !== undefined) ecarts.push(`${e.id} : porte DÉJÀ \`source\` — ce script n’écrase aucune provenance`);
     if (e.maison !== undefined && typeof e.maison !== 'string') ecarts.push(`${e.id} : \`maison\` non-CHAÎNE (${typeof e.maison})`);
   }
   for (const [id, { de }] of Object.entries(RECALAGES)) {
