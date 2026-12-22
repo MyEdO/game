@@ -134,7 +134,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
-import { deElide, elision, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
@@ -1073,7 +1073,7 @@ const SUITE_DU_RECIT = { arrivee: null, interruption: 'trm.piedInterrompu', arre
 /** La route d'un récit : d'où, vers où, sa longueur et son mode, puis hors d'une arrivée ce qui reste, ou les portes
  *  de l'arrivée quand il en reste moins d'une unité. */
 function routeDuRecit(r: Recit): string {
-  const route = t('trm.route', { de: elision('de', r.de), depart: r.de, vers: r.vers, distance: libelleDeDistance(r.distance), mode: r.mode.nom.toLowerCase() });
+  const route = t('trm.route', { de: deElide(r.de), vers: r.vers, distance: libelleDeDistance(r.distance), mode: r.mode.nom.toLowerCase() });
   const reste = r.reste && (Math.round(r.reste.valeur) > 0 ? t('trm.restants', { distance: libelleDeDistance(r.reste) }) : t('trm.auxPortes', { lieu: r.vers }));
   return [route, ...(reste ? [reste] : [])].join(t('ecran.separateur'));
 }
