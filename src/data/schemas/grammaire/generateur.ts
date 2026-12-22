@@ -1,9 +1,9 @@
 /**
  * Le GÉNÉRATEUR COMPOSÉ (`generateurs.json`) : ses étapes, chacune tirée sur une table, la lecture d'une étape antérieure
- * et sa sortie ; et le TIRAGE DURABLE qu'une entité de scène en garde. MyEdO/game#7489
+ * et sa sortie ; et le TIRAGE DURABLE qu'une entité de scène ou un objectif en garde. MyEdO/game#7489
  *
  * Structures du domaine (`structureDuDomaine`) : l'étape, ses tirages et ses sorties, que seul le générateur compose ;
- * le tirage durable, que seule l'entité de scène porte.
+ * le tirage durable, que portent l'entité de scène et l'objectif (`Objective.tirage`).
  */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';

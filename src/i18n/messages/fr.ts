@@ -1046,6 +1046,10 @@ export const fr = {
   'ecran.editeur.etat.forme': 'Forme',
   'ecran.editeur.troupe': 'Poser une troupe',
   'ecran.editeur.troupe.nombre': 'Copies',
+  'ecran.editeur.tirage.tirer': 'Tirer : {generateur}',
+  'ecran.editeur.tirage.etape': '{etape} : {rangee}',
+  'ecran.editeur.tirage.relancer': 'Relancer : {etape}',
+  'ecran.editeur.tirage.figer': 'Figer le tirage',
   'ecran.editeur.zones': 'Zone à tracer',
   'ecran.editeur.zone.room': 'Pièce',
   'ecran.editeur.zone.trigger': 'Déclencheur',
@@ -3901,6 +3905,7 @@ export const fr = {
   'eff.etatDuLieu.blocus': 'Le port de {lieu} est bloqué jusqu’au prochain interlude.',
   'eff.etatDuLieu.blocusLeve': 'Le blocus de {lieu} est levé.',
   'eff.etatDuLieu.jungle': 'La jungle avance sur {lieu} : {n} Déforestation(s) avant toute Construction.',
+  'engendrer.affaire.etape': '{etape} : {resultat}.',
   'eff.etatDuLieu.defriche': 'La jungle recule à {lieu} : {n} Déforestation(s) encore avant toute Construction.',
   'carte.route': '{depart} – {arrivee}',
 

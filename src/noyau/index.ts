@@ -137,6 +137,7 @@ export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection 
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, roll, type RNG } from '../engine/dice';
+export { tirer } from './generateur';
 export {
   COND,
   hasCondition,
@@ -516,6 +517,7 @@ export {
   refusDeLaValeur,
   refusDeRetrait,
   refusDuRenommage,
+  refusDuTirage,
   idDeLaSceneEditee,
   projetEdite,
   sceneEditee,

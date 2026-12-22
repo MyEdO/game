@@ -2,13 +2,15 @@
  * LE TIRAGE D'UN GÉNÉRATEUR COMPOSÉ (`generateurs.json`) : ses étapes dans l'ordre, chacune lue sur sa table du catalogue
  * passé, et le PNJ de scène qu'elles composent. PUR, à RNG injecté, comme `rollTableStep`. MyEdO/game#7489
  */
-import { lireLaTable, roulerDe, tableStepDef } from './cascade';
+import { lireLaTable, roulerDe, type TableStepDef } from './cascade';
 import type { CascadeTableDecl } from './pendings';
 import type { SceneEntity } from './monde/scene';
 import { makeRNG, type RNG } from '../engine/dice';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
+import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
+import { deDeLaTableTiree } from '../engine/tables';
+import { carriereSousLEdition, tableDeCarrieres } from '../data/schemas/catalogue/carrieresAleatoires';
 import { CLES_DU_CORPS, PROFILS_D_AUTEUR, refusDeLEntite, type FauteDEntite } from '../data/schemas/defs-scenes/scene';
 import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 
@@ -26,7 +28,7 @@ const valeurLue = <V>(etape: string, parRangee: Readonly<Record<string, V>>, ran
 
 /** La table que tire l'étape `etape` après les rangées `rangees`, et son modificateur, ramené aux bornes de la table.
  *  LDB 05 l.214 */
-function tirageDeLEtape({ tirage, mod }: Etape, rangees: Rangees, cat: Catalogue): CascadeTableDecl {
+export function tirageDeLEtape({ tirage, mod }: Etape, rangees: Rangees, cat: Catalogue): CascadeTableDecl {
   const table = (): string => {
     switch (tirage.sur) {
       case 'table': return tirage.table.id;
@@ -37,13 +39,23 @@ function tirageDeLEtape({ tirage, mod }: Etape, rangees: Rangees, cat: Catalogue
   return { tableId: table(), clamp: 'plage', ...(mod ? { mod: valeurLue(mod.etape.id, mod.parRangee, rangees) } : {}) };
 }
 
+/** La table tirable `id` d'une étape, son dé et ses rangées lus à sa collection de `cat`, sans jeu branché.
+ *  LDB 04 l.93-101 ; LDB 05 l.214-299 */
+function tableDuCatalogue(id: string, cat: Catalogue): TableStepDef {
+  const lue = ({ die, entries }: { die: TableStepDef['die']; entries: TableStepDef['rows'] }): TableStepDef => ({ label: id, die, rows: entries, lines: () => [] });
+  const races = entreeDe('especesAleatoires', id, cat);
+  if (races) return lue({ die: deDeLaTableTiree(races), entries: races.entries });
+  if (entreeDe('carrieresAleatoires', id, cat)) return lue(tableDeCarrieres(id, false, cat));
+  return lue({ die: effectTableDie(id, cat), entries: garanti(issueDeTable(findEffectTableById(id, cat)), id, 'table tirable').entries });
+}
+
 /** Le tirage de `gen` : chaque étape à son dé de `des`, sinon jeté sur `rng` ; ses rangées, lues au catalogue `cat`. */
 export function tirer(gen: Generateur, rng: RNG, cat: Catalogue, des: Des = {}): { des: Des; rangees: Rangees } {
   const tires: Des = {};
   const rangees: Record<string, string> = {};
   for (const etape of gen.etapes) {
     const decl = { ...tirageDeLEtape(etape, rangees, cat), forcedRoll: des[etape.id] };
-    const def = garanti(tableStepDef(decl.tableId, cat), decl.tableId, `table de l’étape « ${etape.id} »`);
+    const def = tableDuCatalogue(decl.tableId, cat);
     const { roll, id } = lireLaTable(def, decl, roulerDe(decl, def.die, rng), undefined);
     tires[etape.id] = roll;
     rangees[etape.id] = id;

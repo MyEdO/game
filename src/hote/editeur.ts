@@ -11,11 +11,12 @@
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { villesParentesDe } from '../data/schemas/grammaire/region';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
@@ -128,6 +129,9 @@ import {
   formulaireDe,
   refusDeLaValeur,
   refusDuRenommage,
+  refusDuTirage,
+  makeRNG,
+  tirer,
   editer,
   memoByRef,
   allMusicDefs,
@@ -275,6 +279,12 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * son id ; son inventaire, son parcours de carrière, son apparence et son embuscade hérités, et chaque rencontre de
  * l'original au même titre, sans la monture qu'il chevauche ; moins de copies quand la couche manque de cases, la
  * session telle quelle sans aucune ; l'original reste sélectionné, la troupe entière sur un seul cran de l'historique.
+ *
+ * `{ geste: 'tirer', generateur }` fait du personnage sélectionné le PNJ que tire ce générateur du catalogue de la
+ * session (`avecLePnj`, `src/noyau/generateur.ts`), `{ geste: 'relancer', etape }` rejette le dé de cette seule étape de
+ * son tirage, et `{ geste: 'entite', patch: { tirage: null } }` le fige, chacun sur un cran de l'historique ; les dés se
+ * sèment de l'entité, du générateur et des dés en place. Un PNJ que la scène n'admet pas se refuse en `regle`, avec sa
+ * raison (`refusDuTirage`). MyEdO/game#7489
  *
  * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/sceneEditLecture.ts`, décrit par `inferFields`) se joue `{
  * type: 'valeur', args: [porteur, chemin, valeur?] }`, en `{ geste: 'valeur', porteur, chemin, valeur }`
@@ -510,6 +520,10 @@ export interface ZonesDeLEditeur {
    *
    * le formulaire qui en pose une troupe, `{ type: 'troupe', args: [nombre] }`, sa saisie `saisieNombre` de 2 à 30
    * copies (`BORNES_DE_LA_TROUPE`) ;
+   *
+   * d'un personnage encore, `tirage/tirer/<générateur>` pour chaque générateur du catalogue à sortie « PNJ » ; s'il porte
+   * un tirage, `tirage/figer`, et, si son générateur est au catalogue et que chaque étape a son dé, par étape sa rangée
+   * tirée sur la ligne `tirage/etape/<étape>`, suivie de `tirage/etape/<étape>/relancer` ;
    *
    * de toute entité, les entrées de fiche qu'elle couvre, comme celles d'une zone, sous `entite/couvre` ;
    *
@@ -963,6 +977,33 @@ const formulaireDeLaTroupe = (): Formulaire => ({
   champs: [{ type: 'saisieNombre', id: 'troupe/nombre', ton: 'neutre', nom: 'nombre', optionnel: false, libelle: t('ecran.editeur.troupe.nombre'), valeur: BORNES_DE_LA_TROUPE.min, ...BORNES_DE_LA_TROUPE, pas: 1 }],
 });
 
+/** Le libellé de la rangée que l'étape `etape` tire dans `rangees`, lu à la collection de sa table. */
+function libelleDeLaRangeeTiree({ id, tirage }: EntreeDuDataset<'generateurs'>['etapes'][number], rangees: Readonly<Record<string, string>>, cat: Catalogue): string {
+  const rangee = rangees[id];
+  if (tirage.sur === 'carrieres') return garanti(entreeDe('careers', rangee, cat), rangee, 'carrière tirée').label;
+  const table = tirage.sur === 'table' ? tirage.table : tirage.tables[rangees[tirage.etape.id]];
+  if (table.type === 'especesAleatoires') return garanti(entreeDe('species', rangee, cat), rangee, 'espèce tirée').label;
+  return rangeesNommees(cat).find((r) => r.table.id === table.id && r.rangee.id === rangee)?.rangee.label ?? rangee;
+}
+
+/** Le tirage du personnage `ent` de la session `s` : le tirer de chaque générateur du catalogue à sortie « PNJ » ; s'il
+ *  en porte un, chaque rangée tirée et la relancer, si son générateur et tous ses dés sont là, et le figer. */
+function tirageDuPersonnage(s: SessionDEdition, { tirage }: Scene['entities'][number]): (Ligne | Bouton)[] {
+  const dePnj = collectionDuCatalogue('generateurs', s.catalogue).filter((g) => g.sortie.genre === 'pnj');
+  const tirerDe = dePnj.map((g) => boutonDEdition(`tirage/tirer/${g.id}`, t('ecran.editeur.tirage.tirer', { generateur: g.label }), { geste: 'tirer', generateur: g.id }));
+  if (!tirage) return tirerDe;
+  const gen = dePnj.find((g) => g.id === tirage.generateur.id && g.etapes.every((e) => tirage.des[e.id] !== undefined));
+  const rangees = gen ? tirer(gen, makeRNG(0), s.catalogue, tirage.des).rangees : {};
+  return [
+    ...tirerDe,
+    ...(gen?.etapes ?? []).flatMap((e) => [
+      ligne(`tirage/etape/${e.id}`, t('ecran.editeur.tirage.etape', { etape: e.label, rangee: libelleDeLaRangeeTiree(e, rangees, s.catalogue) })),
+      boutonDEdition(`tirage/etape/${e.id}/relancer`, t('ecran.editeur.tirage.relancer', { etape: e.label }), { geste: 'relancer', etape: e.id }),
+    ]),
+    boutonDEdition('tirage/figer', t('ecran.editeur.tirage.figer'), { geste: 'entite', patch: { tirage: null } }),
+  ];
+}
+
 /** Le formulaire qui change l'identifiant `id` de la sélection, ou du porteur singulier du document ouvert sans elle. */
 const formulaireDeLIdentifiant = (id: string): Formulaire =>
   formulaireAUnChamp('identifier', t('ecran.editeur.identifier'), 'id', t('ecran.editeur.identifiant'), id, false);
@@ -1036,7 +1077,7 @@ const choixDeLaCouche = (s: SessionDEdition, id: string, z: number, jeu: (z: num
  *  bestiaire ; son cap parmi ceux que son type admet (`capsDeLaPose`) ; sa couche ; la lumière, les places et l'identifiant
  *  de chaque action d'un décor ;
  *  le poste d'un emplacement de siège et l'équipage exposé d'une coque ; l'inventaire d'un personnage, son parcours de carrière, son
- *  profil porté, ses sorts, ses rencontres, et le formulaire qui en pose une troupe ; les entrées de fiche qu'elle
+ *  profil porté, ses sorts, ses rencontres, le formulaire qui en pose une troupe, et son tirage ; les entrées de fiche qu'elle
  *  couvre ; le formulaire tiré du schéma de son type (`formulaireDe`) ; la supprimer. */
 function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const fiches = fichesDePersonnage(s.catalogue);
@@ -1057,7 +1098,7 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], b
     ...(ent.postes?.length || ent.vehicule
       ? equipe(s, ent, 'equipage', ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
       : []),
-    ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe()] : []),
+    ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe(), ...tirageDuPersonnage(s, ent)] : []),
     ...couverture(s, 'entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
     ...formulaireDuPorteur(s, { sorte: 'entite', id: ent.id }, ent, branches),
     retirerLEntite(),
@@ -2696,6 +2737,12 @@ function refusDeLaValeurDit(s: SessionDEdition, g: Extract<GesteDEdition, { gest
   return refus === null ? null : refusDeValeurDit(refus, g.chemin);
 }
 
+/** Pourquoi la session `s` ne tire pas le PNJ du geste `g` (`refusDuTirage`), dit à l'auteur ; `null` si elle le tire. */
+function refusDuTirageDit(s: SessionDEdition, g: Parameters<typeof refusDuTirage>[1]): string | null {
+  const refus = refusDuTirage(s, g);
+  return refus === null ? null : refusDeValeurDit(refus, ['tirage']);
+}
+
 /** Les verbes des formulaires de l'inspecteur. */
 export const VERBES_DE_FORMULAIRE = ['nommer', 'identifier', 'decrire', 'drapeau', 'valeur', 'troupe'] as const;
 
@@ -2736,7 +2783,8 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
  *  coller (`{ geste: 'coller', entite }`), refusée en `regle` sans case pointée sur la couche (`refusHorsCouche`) ou de sa
  *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
- *  (`refusDeLaValeurDit`) ou un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) se refuse en `regle`. Les
+ *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) ou un PNJ qu'elle ne tire pas
+ *  (`refusDuTirageDit`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
 export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
   let geste: GesteDEdition;
@@ -2768,7 +2816,7 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
     }
     geste = edition as GesteDEdition;
   }
-  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : null;
+  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : geste.geste === 'tirer' || geste.geste === 'relancer' ? refusDuTirageDit(s, geste) : null;
   if (refus) throw new ErreurDeGeste('regle', refus);
   return geste;
 }

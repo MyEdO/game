@@ -1299,6 +1299,27 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     expect((valeursDeLInspecteur(arme, `${V}/forme`).find((b) => b.presse)!.jeu as { args: unknown[] }).args[2], 'la valeur écrite est celle de « Arme (BF +4) »').toEqual(parseTraitInstance('Arme (BF +4)', catalogueDuProcessus()).value);
   });
 
+  it('le PNJ d’un générateur se tire sur le personnage posé, une étape se relance, le tirage se fige ; trois annulations les défont (#7489)', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const jouer = (edition: unknown) => editionDe(appel('editer', { edition }));
+    const presser = (e: Edition, id: string) => editionDe(appel('editer', boutonDe(e, id).jeu));
+    const etapes = (e: Edition) => e.vue.zones['editeur.inspecteur'].flatMap((el) => (el.type === 'ligne' && el.id.startsWith('tirage/etape/') ? [el.texte] : []));
+    presser(editionDe(appel('editer', { ouvrir: CAMPAGNE })), 'outil/personnage');
+    jouer({ geste: 'appui', point: point(1, 1) });
+    const pose = jouer({ geste: 'relache', point: point(1, 1) });
+    for (const edition of [{ geste: 'relancer', etape: 'niveau' }, { geste: 'tirer', generateur: 'absent' }]) expect(erreurDe(appel('editer', { edition })).categorie, JSON.stringify(edition)).toBe('validation');
+
+    const tire = presser(pose, 'tirage/tirer/pnj-de-l-empire');
+    expect(etapes(tire).map((l) => l.split(' : ')[0])).toEqual(['Espèce', 'Carrière', 'Niveau', 'Sexe']);
+    const relance = presser(tire, 'tirage/etape/niveau/relancer');
+    expect(etapes(relance).map((l, i) => l === etapes(tire)[i]), 'le Niveau seul change').toEqual([true, true, false, true]);
+    const fige = presser(relance, 'tirage/figer');
+    expect(etapes(fige)).toEqual([]);
+    expect(erreurDe(appel('editer', { edition: { geste: 'relancer', etape: 'niveau' } })).categorie).toBe('validation');
+    const annulee = [1, 2, 3].reduce((e) => presser(e, 'annuler'), fige);
+    expect(annulee.surcouche.reperes.map((r) => r.nom)).toEqual(pose.surcouche.reperes.map((r) => r.nom));
+  });
+
   it('une durée en formule d’une op de zone s’écrit de même : nombre, dés, somme (#3606 M1a)', () => {
     const { appel } = table(undefined, null, contenuDeLEditeur);
     const presser = (b: Bouton) => editionDe(appel('editer', b.jeu));

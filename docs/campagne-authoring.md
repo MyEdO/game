@@ -332,7 +332,7 @@ PLACE dans le document de scène, il ne le spawne pas. Patron de recette :
 `src/scenes/test-scenarios/99-revisit.ts` (fouiller un coffre + ouvrir une porte, aller-retour de
 scène, tout reste en l'état).
 
-## 10. Objectifs courants (`setObjective` / `clearObjective`)
+## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 
 Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Jeu.objectives`), chacun à sa clé (porteur,
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
@@ -352,6 +352,12 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
+- `engendrer { generateur, entityId? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
+  (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
+  un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
+  (`Objective.tirage`) ; un nouveau tirage la remplace, `clearObjective` la solde. Sortie « PNJ » : `entityId`, exigé par elle seule,
+  nomme le personnage de la scène réécrit au profil tiré (`avecLePnj`), dont la fiche gardée s’oublie ; l’Effet se refuse
+  s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée.
 
 La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
 La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie

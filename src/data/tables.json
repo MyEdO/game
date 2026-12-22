@@ -1229,7 +1229,7 @@
     "enjeu": {
       "key": {
         "dataset": "flux",
-        "kind": "tirage-de-pnj"
+        "kind": "tirage-de-generateur"
       }
     },
     "entries": [
@@ -1281,7 +1281,7 @@
     "enjeu": {
       "key": {
         "dataset": "flux",
-        "kind": "tirage-de-pnj"
+        "kind": "tirage-de-generateur"
       }
     },
     "entries": [

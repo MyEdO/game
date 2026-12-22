@@ -25,6 +25,8 @@ import type {
 import { apparencesDeLOuverture } from '../monde/facades';
 import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
 import { inventaireApres, type IntentionDObjet, type TrappingResolver } from '../../engine/items';
+import { fluxDerive, hashSeed, makeRNG } from '../../engine/dice';
+import { avecLePnj, relancer, tirer } from '../generateur';
 import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
@@ -80,6 +82,7 @@ import {
   ECRITURES_DES_PORTEURS,
   CENTRE_DE_CARTE,
   projetSansLePorteur,
+  sceneAvecLEntite,
   pasteEntity,
   sansVide,
   patchMember,
@@ -139,8 +142,8 @@ import { flottaisonDuNavire, poserLesNavires, poserUnNavire } from '../planDeNav
 import { sceneEnJeu } from '../lisiere';
 import { refusDePoseDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { jsonCanonique, memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
@@ -499,7 +502,8 @@ export type PatchDArete = { [K in Exclude<keyof WallSeg, 'x' | 'y' | 'side' | 'z
 
 /** Ce que l'inspecteur écrit sur l'entité sélectionnée : son type (décor ou fiche), son cap, sa couche ; la lumière
  *  d'un décor (`null` l'éteint), son assise ; un objet de l'inventaire d'un personnage (`inventaireApres`), son
- *  parcours de carrière ; l'équipage exposé à bord ; les entrées de fiche qu'elle couvre (`null` : aucune). */
+ *  parcours de carrière ; l'équipage exposé à bord ; les entrées de fiche qu'elle couvre (`null` : aucune) ; `tirage`
+ *  à `null` le fige : l'entité garde son PNJ, sans son tirage. */
 export interface PatchDEntite {
   ref?: string;
   facing?: Dir8;
@@ -511,6 +515,7 @@ export interface PatchDEntite {
   parcours?: ParcoursDeCarriere;
   crewIds?: string[];
   couvre?: string[] | null;
+  tirage?: null;
 }
 
 /** Le nombre de copies d'une troupe (`{ geste: 'troupe' }`), bornes comprises. */
@@ -633,7 +638,8 @@ export interface SessionDEdition {
  *  porteur singulier du document ouvert qui s'identifie (`gestesDuSingulier`, la scène) ; éditer une autre scène du projet, en ajouter une vide, dupliquer
  *  ou retirer l'éditée ; changer la couche de l'entrée sélectionnée ; copier l'entité sélectionnée, coller
  *  sur la case pointée la copie ou l'entité `entite` donnée (`pasteEntity`), la dupliquer ; poser une troupe de `nombre` copies du personnage sélectionné (`poserUneTroupe`,
- *  `nombre` entre `BORNES_DE_LA_TROUPE`) ; supprimer la sélection, par la table de sa sorte s'il y a lieu (`projetSansLePorteur`),
+ *  `nombre` entre `BORNES_DE_LA_TROUPE`) ; faire du personnage sélectionné le PNJ que tire le générateur `generateur`, ou relancer l'étape
+ *  `etape` de son tirage (`sceneAuPnjTire`) ; supprimer la sélection, par la table de sa sorte s'il y a lieu (`projetSansLePorteur`),
  *  ou l'élément `element` de la sous-collection à clé du porteur sélectionné (le stade d'un indice, la valeur d'un état,
  *  par la table, `retirerElement`),
  *  sans elle le porteur singulier du document ouvert qui se retire (la carte du monde), la scène redevenant ouverte ; annuler, rétablir ; enregistrer au dépôt, puis l'issue de cette écriture ;
@@ -685,6 +691,8 @@ export type GesteDEdition =
   | { geste: 'coller'; entite?: SceneEntity }
   | { geste: 'dupliquer' }
   | { geste: 'troupe'; nombre: number }
+  | { geste: 'tirer'; generateur: string }
+  | { geste: 'relancer'; etape: string }
   | { geste: 'supprimer'; element?: string }
   | { geste: 'effacerVolee' }
   | { geste: 'annuler' }
@@ -1150,9 +1158,9 @@ function ecrireSurLaSelection<T>(s: SessionDEdition, scene: Scene, lire: (sc: Sc
 /** Le patch `patch` de l'inspecteur en patch d'entité pour `ent`, chaque absence posée par `champs` (`editEntity`) : le
  *  type d'un décor avec ses défauts de pose (`propRefPatch`), la couche au sol (`coucheEcrite`), la lumière éteinte, l'assise
  *  sans action, un parcours sans carrière, et un inventaire, un équipage ou des entrées couvertes vides (`sansVide`) ;
- *  l'inventaire après l'intention sur un objet (`inventaireApres`). */
+ *  le tirage figé ; l'inventaire après l'intention sur un objet (`inventaireApres`). */
 function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: TrappingResolver, cat: Catalogue): Partial<SceneEntity> {
-  const { ref, z, light, assise, objet, parcours, crewIds, couvre, ...reste } = patch;
+  const { ref, z, light, assise, objet, parcours, crewIds, couvre, tirage, ...reste } = patch;
   const avecCarrieres = parcours && Object.keys(parcours.carrieres).length ? parcours : undefined;
   const usable = { ...ent.usable, assise: assise || undefined };
   return {
@@ -1170,6 +1178,7 @@ function enPatchDEntite(ent: SceneEntity, patch: PatchDEntite, resolveTrapping: 
     ...(objet === undefined ? {} : { inventaire: sansVide(inventaireApres(ent.inventaire ?? {}, objet, resolveTrapping, cat)) }),
     ...(crewIds === undefined ? {} : { crewIds: sansVide(crewIds) }),
     ...(couvre === undefined ? {} : { couvre: sansVide(couvre) }),
+    ...(tirage === undefined ? {} : { tirage: undefined }),
   };
 }
 
@@ -1258,6 +1267,57 @@ export function refusDeLaValeur(s: SessionDEdition, g: Extract<GesteDEdition, { 
   return ecrite.ok ? null : ecrite.refus;
 }
 
+/** Les gestes qui tirent le PNJ du personnage sélectionné. */
+type GesteDeTirage = Extract<GesteDEdition, { geste: 'tirer' | 'relancer' }>;
+
+/** Le nombre de tirages où « Tirer » et « Relancer » cherchent le leur. */
+const TIRAGES_CHERCHES = 100;
+
+/** Les tirages que le geste `g` propose à l'entité `ent`, dans l'ordre, semés de son id, du générateur `gen` et des dés
+ *  en place (`fluxDerive`) : « Tirer », tous les dés ; « Relancer », le dé de son étape seul, ses faces dans un ordre
+ *  que tirent les autres dés, à partir de celle qui suit la sienne. */
+function tiragesProposes(ent: SceneEntity, gen: Parameters<typeof avecLePnj>[1], g: GesteDeTirage, cat: Catalogue): ReturnType<typeof tirer>[] {
+  const des = ent.tirage?.des ?? {};
+  const essais = Array.from({ length: TIRAGES_CHERCHES });
+  if (g.geste === 'tirer') {
+    const flux = fluxDerive(hashSeed(ent.id), gen.id, jsonCanonique(des));
+    return essais.map(() => tirer(gen, flux, cat));
+  }
+  const { [g.etape]: pose, ...autres } = des;
+  const flux = fluxDerive(hashSeed(ent.id), gen.id, g.etape, jsonCanonique(autres));
+  const parFace = [...new Map(essais.map(() => relancer(gen, des, g.etape, flux, cat)).map((t) => [t.des[g.etape], t])).values()];
+  const suivante = parFace.findIndex((t) => t.des[g.etape] === pose) + 1;
+  return [...parFace.slice(suivante), ...parFace.slice(0, suivante)];
+}
+
+/** La scène éditée de la session `s` où le personnage sélectionné est le PNJ que tire le geste `g` (`avecLePnj`,
+ *  `sceneAvecLEntite`) : le premier tirage proposé (`tiragesProposes`) que la scène admet et dont une rangée change, à
+ *  défaut le premier qu'elle admet ; sinon le refus du premier. Hors d'un personnage, d'un générateur du catalogue à
+ *  sortie « PNJ » ou d'une de ses étapes, le geste n'est pas offert. MyEdO/game#7489 */
+function sceneAuPnjTire(s: SessionDEdition, g: GesteDeTirage): EcritureDeValeur<Scene> {
+  const cat = s.catalogue;
+  const scene = sceneEditee(s);
+  const ent = entiteDeLaSelection(scene, s.sel);
+  const gen = entreeDe('generateurs', g.geste === 'tirer' ? g.generateur : ent?.tirage?.generateur.id, cat);
+  if (ent?.kind !== 'personnage' || gen?.sortie.genre !== 'pnj' || (g.geste === 'relancer' && !gen.etapes.some((e) => e.id === g.etape))) return { ok: false, refus: 'nonOffert' };
+  const dePnj = { ...gen, sortie: gen.sortie };
+  const actuelles = ent.tirage && tirer(gen, makeRNG(0), cat, ent.tirage.des).rangees;
+  let repli: EcritureDeValeur<Scene> | undefined;
+  for (const { des, rangees } of tiragesProposes(ent, dePnj, g, cat)) {
+    const pnj = avecLePnj(ent, dePnj, { generateur: { id: gen.id }, des }, cat);
+    const ecrite = 'fautes' in pnj ? { ok: false as const, refus: { regle: pnj.fautes[0].message } } : sceneAvecLEntite(scene, ent, pnj.ent, cat);
+    if (ecrite.ok && !memeJsonCanonique(rangees, actuelles)) return ecrite;
+    if (!repli?.ok && (ecrite.ok || !repli)) repli = ecrite;
+  }
+  return repli!;
+}
+
+/** Pourquoi la session `s` ne tire pas le PNJ du geste `g` (`sceneAuPnjTire`) ; `null` si elle le tire. */
+export function refusDuTirage(s: SessionDEdition, g: GesteDeTirage): RefusDeValeur | null {
+  const ecrite = sceneAuPnjTire(s, g);
+  return ecrite.ok ? null : ecrite.refus;
+}
+
 /** Pourquoi la session `s` ne supprime pas sa sélection, ou l'élément `element` de son porteur : le refus du retrait par
  *  la table de sa sorte (`projetSansLePorteur`), dit à l'auteur ; `null` si elle le supprime. #3606 */
 export function refusDeRetrait(s: SessionDEdition, element?: string): string | null {
@@ -1293,7 +1353,7 @@ export function refusDuRenommage(s: SessionDEdition, g: Extract<GesteDEdition, {
  *  `refusDeLaValeur`, sélectionner un porteur absent du projet, ajouter un porteur d'une sorte qui ne se crée pas
  *  par la table, renommer une entrée, un déclencheur, un dialogue ou une rencontre, ou réidentifier une zone d'effet ou un
  *  élément d'un porteur, d'un nom vide ou déjà pris, supprimer un porteur dont le retrait est refusé (`refusDeRetrait`), copier sans entité sélectionnée, coller sans copie ou sans case pointée sur la couche éditée, ou une entité donnée fautive (`fautesDeLEntite`),
- *  dupliquer sans entité sélectionnée, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
+ *  dupliquer sans entité sélectionnée, tirer un PNJ que refuse `refusDuTirage`, poser une troupe sans personnage sélectionné, ou manquer d’une case pour une copie, supprimer sans sélection, enregistrer hors du dépôt, l'issue d'un enregistrement ou
  *  d'un chargement qui n'est pas en cours, d'un chapitre qui n'est pas celui qu'elle attend, demander une planche pendant un chargement ou sans plan à calque (`emplacementOuvert`), régler ou retirer un calque
  *  absent, ouvrir le plan d'un lieu absent de la carte ouverte ou celui déjà ouvert, changer la forme d'un état
  *  vers la sienne ou quand elle est refusée (`refusDeForme`), retirer un point d'intérêt sans point
@@ -1522,6 +1582,11 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const ent = entiteDeLaSelection(scene, s.sel);
       const out = ent?.kind === 'personnage' ? poserUneTroupe(scene, ent, g.nombre, contexteDesCopies(s)) : null;
       return out?.ids.length ? ecrire(s, out.scene, s.sel) : s;
+    }
+    case 'tirer':
+    case 'relancer': {
+      const ecrite = sceneAuPnjTire(s, g);
+      return ecrite.ok ? ecrireSurLaSelection(s, ecrite.valeur, (sc) => entiteDeLaSelection(sc, s.sel)) : s;
     }
     case 'supprimer': {
       const porteur = porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s));

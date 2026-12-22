@@ -4,7 +4,7 @@
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
 import { entreeDeSansObjet } from '../engine/journal';
-import type { BattleState } from './etat';
+import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import { Scene, isWalkable, sansLesEntites } from './monde/scene';
@@ -100,13 +100,19 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
   return p && (cz ? { ...p, z: cz } : p); // même étage que `c`
 }
 
+/** L'OUBLI des fiches gardées (`fichesDesPnj`) des entités `ids` de la scène `sceneId` : leur fiche se relit de l'entité
+ *  (`ficheDuPnjDeScene`). PUR. */
+export function sansLesFichesGardees({ fichesDesPnj }: Pick<Jeu, 'fichesDesPnj'>, sceneId: string, ids: readonly string[]): Pick<Jeu, 'fichesDesPnj'> {
+  return { fichesDesPnj: fichesDesPnj.filter((g) => g.sceneId !== sceneId || !ids.includes(g.fiche.id)) };
+}
+
 /** Retrait par lot d'entités de scène (un seul `set` + un seul SCENE_DIRTY). No-op si rien à retirer.
  *  FUNNEL PARTAGÉ de toute suppression d'entité, qui la retire de ses rencontres (`sansLesEntites`) ; un navire posé qui
  *  part emporte ses ponts (`sceneAuxNavires`, #6523). L'assise (`Scene.seatAssignments`) et les appuis
  *  (`normaliserLesAppuis`) y sont renormalisés DANS LA MÊME écriture de scène — un meuble ou un PNJ qui disparaît ne
  *  laisse pas sa place derrière lui, ce qui était posé dessus retombe au sol, et aucun appelant n'a à s'en souvenir.
- *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré (`fichesDesPnj`) partent
- *  dans la même écriture. */
+ *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré
+ *  (`sansLesFichesGardees`) partent dans la même écriture. */
 export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const { scene, catalogue } = get();
   if (!scene || !ids.length) return;
@@ -119,11 +125,10 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const elague: Scene = normaliserLesAppuis(sans, catalogue);
   const seatAssignments = pruneSeatAssignments(elague, get().party.length, catalogue);
   const objetsAuSol = Object.fromEntries(Object.entries(get().objetsAuSol).filter(([id]) => !drop.has(id)));
-  const fichesDesPnj = get().fichesDesPnj.filter((g) => g.sceneId !== scene.id || !drop.has(g.fiche.id));
   set({
     scene: scene.seatAssignments === undefined && !Object.keys(seatAssignments).length ? elague : { ...elague, seatAssignments },
     objetsAuSol,
-    fichesDesPnj,
+    ...sansLesFichesGardees(get(), scene.id, ids),
   });
   bus.emit(EVT.SCENE_DIRTY);
 }
@@ -161,7 +166,7 @@ function retirerDeLaSceneQuittee(get: Get, set: SetFn, sceneId: string, ids: rea
         ...(avant?.entitesChangees ? { entitesChangees: avant.entitesChangees.filter((e) => !ids.includes(e.id)) } : {}),
       },
     },
-    fichesDesPnj: get().fichesDesPnj.filter((g) => g.sceneId !== sceneId || !ids.includes(g.fiche.id)),
+    ...sansLesFichesGardees(get(), sceneId, ids),
   });
 }
 

@@ -37,7 +37,7 @@ const CHAR = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endur
 /** Une table de fixture d'id `id` : chaque rangée de `ids`, ou sans id, sur deux faces de son dé. */
 const table = (id: string, ids: readonly (string | undefined)[], enjeu = true): Table => ({
   id: idDeFixtureSousCatalogue('table', id, undefined, VIDE), type: 'tables', kind: 'tiree', label: `Table ${id}`, source, die: { n: 1, sides: ids.length * 2 },
-  ...(enjeu ? { enjeu: { key: { dataset: 'flux', kind: 'tirage-de-pnj' } } } : {}),
+  ...(enjeu ? { enjeu: { key: { dataset: 'flux', kind: 'tirage-de-generateur' } } } : {}),
   entries: ids.map((rangee, i) => ({ ...(rangee === undefined ? {} : { id: rangee }), label: `Rangée ${i}`, min: i * 2 + 1, max: i * 2 + 2, ops: [] })),
 });
 /** Un Tableau de races de fixture d'id `id` : chaque espèce de `especes` sur une face de son dé. */

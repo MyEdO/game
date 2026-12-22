@@ -261,12 +261,16 @@ export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?
     : n));
 }
 
-/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`) : une offre qui en pose est un
+/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`, ou `engendrer` à sortie « affaire ») : une offre qui en pose est un
  *  contrat. Lu par le refus d'une offre tenue (`refusDeLOffreDuService`) et par les contrats ouverts (`contratsOuverts`).
  *  PUR. MyEdO/game#7017 ; MyEdO/game#7018 */
 export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): ReadonlySet<string> {
   const ids = new Set<string>();
-  walkFlow(offre.flow, (n) => void (n.kind === 'effet' && n.effet.type === 'setObjective' && ids.add(n.effet.id)));
+  walkFlow(offre.flow, (n) => {
+    if (n.kind !== 'effet') return;
+    if (n.effet.type === 'setObjective') ids.add(n.effet.id);
+    if (n.effet.type === 'engendrer' && !n.effet.entityId) ids.add(n.effet.generateur.id);
+  });
   return ids;
 }
 

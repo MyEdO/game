@@ -3531,11 +3531,11 @@
     }
   },
   {
-    "id": "tirage-de-pnj",
+    "id": "tirage-de-generateur",
     "type": "stakes",
-    "label": "Tirage d’un PNJ",
+    "label": "Tirage d’un générateur",
     "cascade": "flux",
-    "template": "Un jet sur une table de PNJ : la rangée atteinte dit un trait du personnage tiré.",
+    "template": "Un jet sur la table d’une étape : la rangée atteinte dit ce que le tirage retient.",
     "form": "descripteur",
     "entryCategory": "effectTableRows",
     "source": {

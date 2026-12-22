@@ -50,7 +50,8 @@ import {
   PARTICIPANTS_HORS_DU_TEST,
 } from '../grammaire/mecanique';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
-import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
+import { idDActeur, idDe, raffinementDeCatalogue, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
+import { entreeDe } from '../catalogue/catalogue';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
@@ -565,6 +566,27 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
+/** Un Effet `engendrer` nomme son personnage quand son générateur rend un PNJ, et lui seul. MyEdO/game#7489 */
+const controleDuPersonnageEngendre = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: { id: string } }>((lire) => {
+  const cat = lire.catalogueLu('generateur');
+  return ({ generateur, entityId }, ctx) => {
+    const gen = entreeDe('generateurs', generateur.id, cat());
+    if (!gen || (gen.sortie.genre === 'pnj') === (entityId !== undefined)) return;
+    ctx.addIssue({ code: 'custom', path: ['entityId'], message: entityId
+      ? `engendrer : « ${gen.id} » ne rend pas un PNJ, « entityId » est refusé`
+      : `engendrer : « ${gen.id} » rend un PNJ, « entityId » nomme le personnage qui le devient` });
+  };
+});
+
+/** Tire les étapes du générateur `generateur` (`generateurs.json`), une à une à la porte des jets, et en écrit la sortie :
+ *  le personnage `entityId` de la scène devient le PNJ tiré ; une affaire se pose en objectif, d'id celui du générateur.
+ *  MyEdO/game#7489 */
+export const engendrerSchema = nommerChamps(z.strictObject({
+  type: z.literal('engendrer'),
+  generateur: ref('generateur'),
+  entityId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
+}).check(controleDuPersonnageEngendre), { type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } }, entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" } });
+
 /** LDB 23 l.139-153 */
 export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('grantFavor'),
@@ -757,6 +779,7 @@ export type Effect =
   | z.infer<typeof leverLaRuineSchema>
   | z.infer<typeof leverLeBlocusSchema>
   | z.infer<typeof franchirLaGardeSchema>
+  | z.infer<typeof engendrerSchema>
   | z.infer<typeof startPursuitSchema>
   | z.infer<typeof openTavernGamesSchema>
   | z.infer<typeof openWorldMapSchema>
@@ -834,6 +857,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     leverLaRuineSchema,
     leverLeBlocusSchema,
     franchirLaGardeSchema,
+    engendrerSchema,
     startPursuitSchema,
     openTavernGamesSchema,
     openWorldMapSchema,
@@ -912,6 +936,7 @@ nommerEffet(grantFavorSchema, "Accorder une Faveur");
 nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
 nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
 nommerEffet(franchirLaGardeSchema, "Franchir la garde d’un site");
+nommerEffet(engendrerSchema, "Tirer un générateur");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");

@@ -211,6 +211,7 @@ import {
 import { buildActorView } from '../engine/actorView';
 import { inRect, combatantsWithinRadius } from './monde/combatGeometry';
 import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
+import { engendrer, refusDEngendrer } from './engendrer';
 import { estEntiteDeNavire } from './planDeNavire';
 import { porterLeNavire } from './shipManeuver';
 import { bus, EVT } from './bus';
@@ -987,7 +988,7 @@ const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'st
 
 /** Les dés TOMBÉS de la grappe de `step`, par clé (`opsDeCle`), relus sur les étapes sœurs jusqu'à elle : rien n'est
  *  recopié dans le `meta`, donc rien ne peut diverger de ce que la fenêtre a montré. */
-function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: CascadeStep[]; index: number }): Map<string, number> {
+export function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: CascadeStep[]; index: number }): Map<string, number> {
   const groupe = groupeDe(step);
   const des = new Map<string, number>();
   for (const s of steps.slice(0, index + 1)) {
@@ -2615,6 +2616,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
   },
+  engendrer: {
+    group: 'Narration', label: libelleEffet('engendrer'), icon: 'navigation/des',
+    make: (cat) => {
+      const id = premierOffert(collectionDuCatalogue('generateurs', cat), 'Générateur semé par un effet neuf');
+      return { type: 'engendrer', generateur: { id }, ...(entreeDe('generateurs', id, cat)?.sortie.genre === 'pnj' ? { entityId: { id: '' } } : {}) };
+    },
+    refusDOuverture: (e, s) => refusDEngendrer(s, e),
+    apply: (e, env) => {
+      const refus = refusDEngendrer(env.get(), e);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      engendrer(env.get, env.set, e, env.porteurId);
+    },
+  },
   playSfx: {
     group: 'Narration', label: libelleEffet('playSfx'), icon: 'son/volume',
     make: () => ({ type: 'playSfx', id: '' }),
@@ -3540,9 +3554,9 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
 }
 
 /** ÉCRIVAIN UNIQUE de la pile des objectifs : pose `objectif` à sa clé (`memeCleDObjectif`), qu'il remplace et remonte en
- *  fin de pile, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective` et
- *  `poserAmbition`. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
-function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void {
+ *  fin de pile, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective`,
+ *  `poserAmbition` et `engendrer`. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
+export function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void {
   set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
   const s = get();
   s.ecrireAuJournal(entreeDePiste({
