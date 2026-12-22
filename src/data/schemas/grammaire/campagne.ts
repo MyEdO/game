@@ -97,15 +97,17 @@ export const etapeDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(
   raison: 'l’étape d’une Ambition, que seul le narratif du paquet compose', ticket: 7019,
 });
 
-/** Une Ambition du paquet : sa prose, la suite de ses étapes, que l'Effet `poserAmbition` pose toutes à son porteur, et,
+/** Une Ambition du paquet : son titre, sa prose, la suite de ses étapes, que l'Effet `poserAmbition` pose toutes à son porteur, et,
  *  pour une Ambition de groupe, son terme (`groupe`, la case du groupe qu'elle remplit sous la 4e) ; absent, elle est
- *  personnelle. Le jeu en constate le progrès et l'accomplissement à la fin de séance (`casesConstatees`).
- *  CRB 017 l.23, l.25, l.68 ; LDB 05 l.816 ; MyEdO/game#7019 ; MyEdO/game#7020 */
+ *  personnelle. Le jeu en constate le progrès à la fin de séance (`casesConstatees`), l'accomplissement au solde de sa
+ *  dernière étape (`franchirLEtape`). CRB 017 l.23, l.25, l.68 ; LDB 05 l.816 ; MyEdO/game#7019 ; MyEdO/game#7020 ;
+ *  MyEdO/game#7315 */
 export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
+  titre: z.string().min(1, 'titre vide.'),
   etapes: listeCle(etapeDAmbitionSchema, 'id'),
   groupe: enumNomme({ ambitionCourte: 'de groupe, à court terme', ambitionLongue: 'de groupe, à long terme' } satisfies Record<AxeDuGroupe, string>).optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, etapes: { label: "étapes" }, groupe: { label: 'Ambition de groupe' } }), 'narratif.ambitions[].desc'), {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, etapes: { label: "étapes" }, groupe: { label: 'Ambition de groupe' } }), 'narratif.ambitions[].desc'), {
   raison: 'l’Ambition en étapes, personnelle ou de groupe, que seul le narratif du paquet compose', ticket: 7019,
 });
 

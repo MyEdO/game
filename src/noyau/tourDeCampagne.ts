@@ -111,7 +111,7 @@ import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, nePeutPasDifferer } from './combatEffects';
 import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
-import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
+import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
 import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
@@ -553,12 +553,13 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
  *  places (`aSaPlaceAuLieu`) où se trouve, ou vers lesquels marche, une compagnie hostile, et, en dernier `recours`,
  *  toutes ses places ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
  *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
- *  étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`lieuxDesContrats`, `contratsOuverts`) ;
+ *  étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`lieuxDesContrats`, `contratsOuverts`), ou une
+ *  offre qui donne un objet qu'elle cherche (`objetsCherches`, `offresDesObjets`) ;
  *  `replier`, son foyer, le lieu de la levée d'une réponse (`Compagnie.pilotage.grief`), les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
  *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
  *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129,
- *  MyEdO/game#7216, MyEdO/game#7224 */
+ *  MyEdO/game#7216, MyEdO/game#7224, MyEdO/game#7312 */
 const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>, recours: boolean, tenus: readonly IdDeLieu[]) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux, forces, recours, tenus) => lieux.filter((l) => tenus.includes(l) || ((recours || forces.has(l)) && aSaPlaceAuLieu(s, c, l))),
@@ -567,7 +568,9 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   commercer: (s, c, lieux) => lieux.filter((l) => acheteurDesPrises(s, c.id, l) !== undefined),
   servir: (s, c, lieux) => {
     const aContrats = lieuxDesContrats(s);
-    return lieux.filter((l) => aContrats.includes(l) && contratsOuverts(s, l, c.id).length > 0);
+    const cherches = objetsCherches(s, c.id);
+    return lieux.filter((l) => (aContrats.includes(l) && contratsOuverts(s, l, c.id).length > 0)
+      || (cherches.some((o) => lieuxDeLObjet(s, o).includes(l)) && offresDesObjets(s, l, c.id, cherches).length > 0));
   },
   replier: (s, c, lieux) => {
     const aRefaire = membresARefaire(s, c.id).length > 0;
@@ -576,12 +579,19 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   },
 };
 
+/** Les ids des objets que cherche la compagnie `id` : ceux que ses objectifs en cours lui demandent de détenir (Condition
+ *  `hasItem`). PUR. MyEdO/game#7312 */
+const objetsCherches = (s: Jeu, id: IdDeCompagnie): string[] =>
+  objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif: { quand } }) => (quand?.kind === 'hasItem' ? [quand.objet.id] : []));
+
 /** La conduite que dérive la Condition `quand` d'un objectif sans conduite d'auteur : `grief` détenu, `explorer` les lieux
  *  de la carte dont la prise lèse sa faction (`leseDuSite`) ; `position`, `defendre` son lieu, où elle marche et reste ;
- *  `undefined` pour tout autre. PUR. MyEdO/game#7113 ; MyEdO/game#7216 */
+ *  `hasItem`, `servir` aux lieux dont une offre donne l'objet (`lieuxDeLObjet`) ; `undefined` pour tout autre. PUR.
+ *  MyEdO/game#7113 ; MyEdO/game#7216 ; MyEdO/game#7312 */
 function conduiteDuQuand(s: Jeu, quand: ConditionCondCtx | undefined): { but: ButDeCampagne; lieux: IdDeLieu[] } | undefined {
   if (quand?.kind === 'grief' && quand.detenu) return { but: 'explorer', lieux: s.worldMap!.places.map((p) => p.id).filter((l) => leseDuSite(s, l) === quand.lese.id) };
   if (quand?.kind === 'position') return { but: 'defendre', lieux: [refDeLieuDe(quand.lieu).lieu] };
+  if (quand?.kind === 'hasItem') return { but: 'servir', lieux: [...lieuxDeLObjet(s, quand.objet.id)] };
   return undefined;
 }
 
@@ -1140,18 +1150,22 @@ function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
   });
 }
 
-/** La compagnie `id` prend le premier contrat qui lui est ouvert à son lieu (`contratsOuverts`), sous un seul geste de
- *  l'IA (`jouerPourLIA`) et par le verbe du joueur (`prendreLOffre`) ; sans contrat ouvert, rien. MyEdO/game#7018 */
-function prendreUnContrat(get: Get, id: IdDeCompagnie): void {
-  const lieu = compagnieParId(get(), id)?.position?.lieu;
-  const [contrat] = lieu === undefined ? [] : contratsOuverts(get(), lieu, id);
-  if (contrat) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.prendreLOffre(contrat.etablissement.id, contrat.offre.id, id));
+/** La compagnie `id` prend à son lieu la première offre ouverte qui donne un objet qu'elle cherche (`objetsCherches`,
+ *  `offresDesObjets`), sinon le premier contrat qui lui est ouvert (`contratsOuverts`), sous un seul geste de l'IA
+ *  (`jouerPourLIA`) et par le verbe du joueur (`prendreLOffre`) ; sans l'un ni l'autre, rien. MyEdO/game#7018 ;
+ *  MyEdO/game#7312 */
+function prendreUneOffre(get: Get, id: IdDeCompagnie): void {
+  const s = get();
+  const lieu = compagnieParId(s, id)?.position?.lieu;
+  if (lieu === undefined) return;
+  const [prise] = [...offresDesObjets(s, lieu, id, objetsCherches(s, id)), ...contratsOuverts(s, lieu, id)];
+  if (prise) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.prendreLOffre(prise.etablissement.id, prise.offre.id, id));
 }
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
  *  chaque compagnie en lice (`enLice`) dont le profil pèse `commercer` (`ordres.buts`) vend ses prises à l'étal de son lieu
  *  (`vendreSesPrises`), avant tout départ et quel que soit son motif ; chaque compagnie qui tient ou travaille au lieu de
- *  son motif `servir` y prend un contrat (`prendreUnContrat`), au lieu de son motif `explorer` sans expédition en cours y
+ *  son motif `servir` y prend une offre (`prendreUneOffre`), au lieu de son motif `explorer` sans expédition en cours y
  *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
  *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
  *  (`seMettreAuTravail`), à tout autre, elle quitte le travail (`quitterLeTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
@@ -1175,7 +1189,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     if (pilotage && compagnie && enLice(s, compagnie) && (s.profilsDeCompagnie[pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0) vendreSesPrises(get, id);
     if (ordre.verbe !== 'deplacer') {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
-      if (auLieuDuMotif && motif?.but === 'servir') prendreUnContrat(get, id);
+      if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
       if (auLieuDuMotif && motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) {
         visiterOuAttendre(get, set, id, motif.cible, partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre));
       }
