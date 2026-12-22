@@ -129,6 +129,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/overcast.ts', 'Incantation en surtension (Overcast)'],
   ['src/engine/persistence.ts', 'Persistance (sauvegarde)'],
   ['src/engine/pick.ts', 'Sélection aléatoire pondérée'],
+  ['src/engine/pieceDArmure.ts', 'Pièces d’armure portées : PA, Qualités en vigueur, sauvegardes'],
   ['src/engine/polariteDesOps.ts', "Polarité des ops d'un sort (offensif, bénéfique, contrôle hostile)"],
   ['src/engine/policy.ts', 'Politique, règles optionnelles'],
   ['src/engine/polymorph.ts', 'Métamorphose, forme alternative'],
@@ -224,6 +225,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/weaponStats.ts', "Stats d'affichage d'arme"],
   ['src/engine/wearPenalty.ts', 'Pénalité de port (armure)'],
   ['src/engine/weatherTestMod.ts', 'Modificateur de test météo'],
+  ['src/engine/typesDeDegats.ts', 'Types de Dégâts d’un coup et leur atténuation'],
   ['src/engine/windsOfMagic.ts', 'Vents de Magie'],
   ['src/engine/woundsCalc.ts', 'Calcul des Blessures'],
 ])
