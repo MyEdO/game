@@ -2,7 +2,7 @@ import type { CampagneLancee } from './persistance/bibliotheque';
 import type { Get } from './flowTypes';
 import { lancementDuProjet, poserLeLancement } from './lancementDeScenario';
 import { refusDeLancer } from './partyFlow';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 /** POSE la campagne lancée `lancee` (`campagneDuJeu`) par le groupe en place, sur les primitives que joue le pont d'un
  *  hôte (`lancer`) : le refus du groupe (`refusDeLancer`), puis le lancement du projet (`lancementDuProjet`) posé sans

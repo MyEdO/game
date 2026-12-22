@@ -19,7 +19,7 @@ import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit'
 import { t } from '../i18n';
 import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 
 /** Le Talent appris : 100 PX à la première acquisition, tuteur de 2 à 20 pa. */
 const TALENT = 'chanceux';

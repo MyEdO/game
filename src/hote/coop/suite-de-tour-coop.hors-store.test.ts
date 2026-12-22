@@ -401,7 +401,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
     banc.setState({ net: { ...get().net, ownership: { [h.id]: 1 } } });
     expect(tiers.etat().net.ownership[h.id]).toBe(2);
     tiers.cliquer(loin.pos!, loin.id, { confirm: true });
-    const refusPossession = t('coop.intentRefused');
+    const refusPossession = t('refus.jetFerme.horsSiege');
     verifier(pourLAuteur, [refusPossession]);
     expect(get().pendingAttack).toBeNull();
 

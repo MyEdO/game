@@ -130,10 +130,10 @@ describe('le pont héberge un salon', () => {
     suiteDe(appel('nouvelles'));
     ws.receive(intentionDuSiege1('terminerLeTour', []));
     await vi.advanceTimersByTimeAsync(0);
-    expect(refusEnvoyes(ws)).toEqual([[1, t('coop.intentRefused')]]);
+    expect(refusEnvoyes(ws)).toEqual([[1, t('refus.jetFerme.horsSiege')]]);
     expect(appel('nouvelles')).toEqual(RIEN);
     await vi.advanceTimersByTimeAsync(200);
-    expect(instantanesAuSiege1(ws).join('')).not.toContain(t('coop.intentRefused'));
+    expect(instantanesAuSiege1(ws).join('')).not.toContain(t('refus.jetFerme.horsSiege'));
   });
 });
 
@@ -188,15 +188,15 @@ describe('S3 — aucune levée du réseau hors appel ne se perd', () => {
 
     ws.receive(intentionDuSiege1('marquerLesIndices', [[], false]));
     await vi.advanceTimersByTimeAsync(200);
-    expect(refusEnvoyes(ws)).toEqual([[1, t('coop.intentRefused')]]);
+    expect(refusEnvoyes(ws)).toEqual([[1, t('refus.jetFerme.horsSiege')]]);
     expect(appel('erreursGlobales')).toEqual({ ok: true, erreurs: [] });
     expect(appel('nouvelles')).toEqual(RIEN);
-    expect(instantanesAuSiege1(ws).join('')).not.toContain(t('coop.intentRefused'));
+    expect(instantanesAuSiege1(ws).join('')).not.toContain(t('refus.jetFerme.horsSiege'));
 
     ws.receive(intentionDuSiege1('recruterLeHeros', [{ pretire: 'harbull-piedvelu' }]));
     await vi.advanceTimersByTimeAsync(0);
     expect(textesDuJournal(suiteDe(appel('nouvelles')).journal)).toEqual([expect.stringContaining('Harbull')]);
-    expect(refusEnvoyes(ws)).toEqual([[1, t('coop.intentRefused')]]);
+    expect(refusEnvoyes(ws)).toEqual([[1, t('refus.jetFerme.horsSiege')]]);
   });
 });
 
@@ -236,7 +236,7 @@ describe('S4 — `nouvelles`', () => {
 
     const [heros] = vue.vue.zones['groupe.heros'];
     expect(erreurDe(appel('jouer', { type: 'recruterLeHeros', args: recrutement, siege: 1 }))).toEqual({
-      categorie: 'regle', message: t('pf.partyDuplicate', { name: heros.nom }),
+      categorie: 'regle', message: t('refus.partyDuplicate', { qui: heros.nom }),
     });
     expect(appel('nouvelles')).toEqual(RIEN);
   });

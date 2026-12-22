@@ -12,13 +12,13 @@
  * lecteur du domaine. Les vocabulaires fermés gardent leurs libellés déclarés (`CHAR_LABELS`,
  * `libelleDeValeur`).
  *
- * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) et celle d'un refus
- * (`humanizeRefus`) : une phrase nommée, sujet compris, et non un fragment de logique authorée.
+ * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) : une phrase nommée, sujet
+ * compris, et non un fragment de logique authorée.
  */
 import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
 import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
-import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import {
@@ -32,7 +32,6 @@ import {
   genreDArmeSchema,
   posteDeRecompenseSchema,
   symptomSeveritySchema,
-  acteDeDeverrouillageSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
@@ -54,7 +53,6 @@ import {
   type ResolveWindow,
 } from '../../engine/ops';
 import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';
-import type { QuoiRefuse, RaisonDuRefus, RaisonDuRefusDePose } from '../../engine/journal';
 import type { Camp, Relation } from '../../engine/relations';
 import {
   CATEGORY_BY_SOURCE_KIND,
@@ -79,16 +77,15 @@ import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
 import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { libelleDeLaFermeture } from '../libelles';
 import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../engine/croissances';
-import { careerLabelFor, qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../../data/schemas/rangees';
 import { facesDuDe, fourchette } from '../../engine/tables';
 import { deElide, enTete, pluriel, t, type MsgKey } from '../../i18n';
-import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
+import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDEtat } from './libellesNarratifs';
@@ -97,9 +94,6 @@ import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/s
 import { payeurSchema, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
-import { focusWindLabel } from '../../engine/magic';
-import { estActeDuCorps, type ActeDuCorps } from '../../engine/healing';
-import { dataLabel } from '../../data/schemas/dataLabel';
 
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
@@ -1184,433 +1178,6 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
   }
   return assertNever(r);
 }
-
-/** L'union `U` des clés d'une table de refus, refusée vide : un `Extract` qui ne garde plus aucun motif ferait de
- *  `satisfies Record<U, MsgKey>` un `{}` qui accepte toute table. #6853 */
-type NonVide<U> = [U] extends [never] ? 'extraction vide' : U;
-
-const CLE_DE_LA_POSE = {
-  horsDeLaZone: 'shipManv.refusHorsDeLaZone',
-  echouage: 'shipManv.refusEchouage',
-  occupee: 'shipManv.refusOccupee',
-  collision: 'shipManv.refusCollision',
-} as const satisfies Record<RaisonDuRefusDePose, MsgKey>;
-
-/** La clé de chaque motif de refus sans paramètre. */
-const CLE_DU_MOTIF = {
-  prixSansPayeur: 'bourse.prixSansPayeur',
-  calePleine: 'port.holdFull',
-  surcharge: 'tf.surcharge',
-  chantierInterrompu: 'fleuve.reparationInterrompue',
-  sansNavire: 'port.sansNavire',
-  pasAQuai: 'port.pasAQuai',
-  gesteMaritimeIndisponible: 'port.gesteMaritimeIndisponible',
-  sansConstructeur: 'fleuve.sansConstructeur',
-  sansReparateur: 'fleuve.sansReparateur',
-  sansMateriaux: 'fleuve.sansMateriaux',
-  aucuneBlessureARestaurer: 'sv.aucuneBlessureARestaurer',
-  entretienSansNavire: 'sact.entretienSansNavire',
-  entretienIndisponible: 'sact.entretienIndisponible',
-  aucuneCible: 'eff.aucuneCible',
-  sansHerosVivant: 'refus.sansHerosVivant',
-  aucunDialogue: 'eff.aucunDialogue',
-  aucuneSceneDOrigine: 'eff.aucuneSceneDOrigine',
-  atterrissageImpossible: 'eff.chuteAtterrissageRefuse',
-  etablissementNonDesigne: 'eff.etablissementAbsent',
-  interludeDejaOuvert: 'if.dejaOuvert',
-  nuitARegler: 'repos.refus.nuitARegler',
-  sansCarte: 'carte.refus.sansCarte',
-  niLieuNiRoute: 'carte.refus.horsDesLieux',
-  horsDesLieux: 'refus.horsDesLieux',
-  enRoute: 'carte.refus.enRoute',
-  horsDuTrajet: 'refus.horsDuTrajet',
-  horsDuTrajetParEtapes: 'refus.horsDuTrajetParEtapes',
-  horsDEtape: 'refus.horsDEtape',
-  horsDeLaJournee: 'refus.horsDeLaJournee',
-  etapeDejaOuverte: 'refus.etapeDejaOuverte',
-  sansBeteEnSelle: 'refus.sansBeteEnSelle',
-  sansBeteEnFuite: 'refus.sansBeteEnFuite',
-  tenantIndesigne: 'op.tenue.tenantIndesigne',
-  sansMarche: 'lieu.sansMarche',
-  sansPort: 'lieu.sansPort',
-  pasUnEtablissement: 'eff.developper.pasUnEtablissement',
-  prerequisNonRempli: 'refus.prerequisNonRempli',
-  sansRepos: 'repos.refus.aucunIci',
-  campSansCompagnie: 'combat.refus.campSansCompagnie',
-  groupeEngage: 'combat.refus.groupeEngage',
-  offreRetiree: 'lm.offreAbsente',
-  sansPriant: 'eff.petitePriereSansPriant',
-  poursuiteSansParticipant: 'pursuit.none',
-  soinsParLaBarre: 'medic.inCombat',
-  personneASoigner: 'medic.personneASoigner',
-  patientIntrouvable: 'medic.patientIntrouvable',
-  infirmerieFermee: 'medic.fermee',
-  jetDeSoinEnCours: 'medic.jetEnCours',
-  operationEnCours: 'medic.operationEnCours',
-  aideMedicaleRequise: 'medic.aidRequired',
-  aucunChirurgien: 'medic.aucunChirurgien',
-  aucunSoigneurDAnimal: 'medic.aucunSoigneurDAnimal',
-  sansFournitures: 'heal.sansFournitures',
-  poseSansTest: 'heal.poseSansTest',
-  bandageAEngager: 'heal.bandageAEngager',
-  exigeSoinAuxAnimaux: 'heal.exigeSoinAuxAnimaux',
-  sansGuerison: 'heal.raisonSansGuerison',
-  sansSoinAuxAnimaux: 'heal.raisonSansSoinAuxAnimaux',
-  pasUnAnimal: 'heal.raisonPasUnAnimal',
-  soinAuxAnimauxHorsActe: 'heal.raisonSoinAuxAnimauxHorsActe',
-  dexteriteSansFiche: 'heal.raisonDexteriteSansFiche',
-  bandageHorsEtatPanse: 'heal.bandageHorsEtatPanse',
-  dexteriteHorsEtatPanse: 'heal.raisonDexteriteHorsEtatPanse',
-  dexteriteSansBandages: 'heal.raisonDexteriteSansBandages',
-  soinIncidentUtilise: 'heal.soinIncidentUtilise',
-  soinDejaRecu: 'heal.raisonSoinDejaRecu',
-  soinHorsCombat: 'heal.raisonHorsCombat',
-  etatVerrouille: 'cond.locked',
-  sansDetermination: 'agate.noResolve',
-  etatNonPorte: 'agate.stateNotCarried',
-  caracteristiqueInexistante: 'adv.caracteristiqueInexistante',
-  tableEpuisee: 'adv.tableEpuisee',
-  pxInsuffisants: 'adv.notEnoughXp',
-  talentMax: 'adv.talentMax',
-  unknownSkill: 'adv.unknownSkill',
-  unknownLevel: 'adv.unknownLevel',
-  sameLevel: 'adv.sameLevel',
-  descenteFermee: 'adv.descenteFermee',
-  levelNotCompleted: 'adv.levelNotCompleted',
-  jumpNeedsGm: 'adv.jumpNeedsGm',
-  especeFermee: 'adv.especeFermee',
-  newCareerFirstLevel: 'adv.newCareerFirstLevel',
-  notCovered: 'slot.notCovered',
-  alreadyDesignated: 'slot.alreadyDesignated',
-  takenByOther: 'slot.takenByOther',
-  darkOnlyOne: 'slot.darkOnlyOne',
-  darkNeedsNormal: 'slot.darkNeedsNormal',
-  sortsImprimes: 'sortsDuPnj.refus.imprimes',
-  sortsDuGabarit: 'sortsDuPnj.refus.gabarit',
-  inventoryLocked: 'pf.inventoryLocked',
-  backgroundInCombat: 'pf.backgroundInCombat',
-  xpInCombat: 'pf.xpInCombat',
-  breakInCombat: 'favor.breakInCombat',
-  objetSansPorteur: 'pf.objetSansPorteur',
-  giveNotFound: 'pf.giveNotFound',
-  loadoutNotFound: 'pf.loadoutNotFound',
-  loadoutConjured: 'pf.loadoutConjured',
-  loadoutLast: 'pf.loadoutLast',
-  loadoutItemNotFound: 'pf.loadoutItemNotFound',
-  loadoutWorn: 'pf.loadoutWorn',
-  mainInutilisable: 'pf.mainInutilisable',
-  offHandIneligible: 'pf.offHandIneligible',
-  offHandTwoHanded: 'pf.offHandTwoHanded',
-  sangleIncompatible: 'pf.sangleIncompatible',
-  ramasserInconnu: 'pf.ramasserInconnu',
-  ramasserSansHeros: 'pf.ramasserSansHeros',
-  introuvable: 'pos.introuvable',
-  dejaAbandonnee: 'pos.dejaAbandonnee',
-  possessionHorsDuGroupe: 'pos.horsDuGroupe',
-  dejaAvecLeGroupe: 'pos.dejaAvecLeGroupe',
-  reprendreEmbarquee: 'pos.reprendreEmbarquee',
-  pasEmbarquee: 'pos.pasEmbarquee',
-  embarkNotFound: 'pos.embarkNotFound',
-  batailleEnCours: 'pos.batailleEnCours',
-  pasMontable: 'pos.pasMontable',
-  refuseLeCavalier: 'pos.refuseLeCavalier',
-  pasMontee: 'pos.pasMontee',
-  aucunNavire: 'pos.aucunNavire',
-  calesPleines: 'pos.calesPleines',
-  pasAvecLeGroupe: 'pos.pasAvecLeGroupe',
-  heroOfAnotherSeat: 'pf.heroOfAnotherSeat',
-  champFerme: 'pf.historique.champFerme',
-  personnage: 'pf.destinee.personnage',
-  attente: 'pf.destinee.attente',
-  proposee: 'pf.destinee.proposee',
-  figee: 'pf.destinee.figee',
-  hoteSeul: 'coop.hoteSeul',
-  siegeHoteSeul: 'coop.siegeHoteSeul',
-  rienAREpartir: 'crea.vue.rienAREpartir',
-  cotiersAvantLeJet: 'crea.vue.cotiersAvantLeJet',
-  empty: 'party.action.start.empty',
-  guestPending: 'party.action.start.guestPending',
-  waiting: 'party.guest.waiting',
-  niveauEtBudget: 'party.niveauEtBudget',
-  sansFormat: 'contenuDuProjet.sansFormat',
-  partyInCombat: 'pf.partyInCombat',
-  seatSlotsSpent: 'pf.seatSlotsSpent',
-  herosDecede: 'pf.herosDecede',
-  horsDeLaReserve: 'pf.horsDeLaReserve',
-  horsDUneReserve: 'pf.horsDUneReserve',
-  sansReserve: 'pf.sansReserve',
-  dejaDeLaCompagnie: 'pf.dejaDeLaCompagnie',
-  lie: 'pf.hommeDeMain.lie',
-  retourAGages: 'pf.retourAGages',
-  horsDesPlaces: 'pf.hommeDeMain.horsDesPlaces',
-  sansPatron: 'pf.hommeDeMain.sansPatron',
-  soiMeme: 'pf.hommeDeMain.soiMeme',
-  dejaCePatron: 'pf.hommeDeMain.dejaCePatron',
-  patronMort: 'pf.hommeDeMain.patronMort',
-  patronLie: 'pf.hommeDeMain.patronLie',
-  aDesHommesDeMain: 'pf.hommeDeMain.aDesHommesDeMain',
-  autreCompagnie: 'pf.hommeDeMain.autreCompagnie',
-  autreSiege: 'pf.hommeDeMain.autreSiege',
-  hommeDeMainMort: 'pf.hommeDeMain.mort',
-  siegeHorsDeLaTable: 'coop.assign.seatUnknown',
-  herosAbsentDuGroupe: 'coop.assign.heroAbsent',
-  hommeDeMainSuitSonPatron: 'coop.assign.hommeDeMain',
-  emplacementInconnu: 'coop.assign.slotUnknown',
-  emplacementOccupe: 'coop.assign.slotTaken',
-  compagnieHorsDeLaPartie: 'coop.assign.compagnieInconnue',
-  compagnieDuGroupe: 'coop.assign.compagnieDuGroupe',
-  siegeDuMonde: 'coop.assign.siegeDuMonde',
-  participantInconnu: 'coop.participant.inconnu',
-  siegeEnReconnexion: 'coop.participant.siegeAbsent',
-  adversairesPlusGrands: 'agate.adversairesPlusGrands',
-  alreadyAiming: 'agate.alreadyAiming',
-  aucuneArmeADesarmer: 'agate.aucuneArmeADesarmer',
-  frenzyOnly: 'agate.frenzyOnly',
-  localGame: 'agate.localGame',
-  noBattement: 'agate.noBattement',
-  noBattementTarget: 'agate.noBattementTarget',
-  noDesarmement: 'agate.noDesarmement',
-  noDistraireTarget: 'agate.noDistraireTarget',
-  noEntanglingWeapon: 'agate.noEntanglingWeapon',
-  noFreeWeaponAttack: 'agate.noFreeWeaponAttack',
-  noLoadedPostes: 'agate.noLoadedPostes',
-  noMeleeSet: 'agate.noMeleeSet',
-  noMoveToUndo: 'agate.noMoveToUndo',
-  noPushbackWeapon: 'agate.noPushbackWeapon',
-  noRangedWeapon: 'agate.noRangedWeapon',
-  noShantySinger: 'agate.noShantySinger',
-  nothingToReload: 'agate.nothingToReload',
-  noTrample: 'agate.noTrample',
-  pushUndercrew: 'agate.pushUndercrew',
-  shantyQuartSung: 'agate.shantyQuartSung',
-  singleLoadout: 'agate.singleLoadout',
-  sousLEtat: 'agate.sousLEtat',
-  spellNotFocusable: 'agate.spellNotFocusable',
-  stateNoRecoverTest: 'agate.stateNoRecoverTest',
-  unableToAct: 'agate.unableToAct',
-  actionSpent: 'agate.actionSpent',
-} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
-  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
-  | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
-  | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown } | { max: unknown }
-  | { compagnie: unknown } | { siege: unknown } | { signe: unknown } | { px: unknown }
-  | { edition: unknown } | { carriere: unknown } | { profil: unknown } | { talent: unknown } | { raison: unknown }
-  | { par: unknown } | { vent: unknown } | { action: unknown }>['motif'], MsgKey>;
-
-/** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
-const CLE_DU_NOMME = {
-  sansMise: 'sact.tradeNoStake',
-  priantBeni: 'eff.petitePriereBeni',
-  sansCompetenceDeSoin: 'eff.medecinSansCompetenceDeSoin',
-  sansActeDeSoin: 'eff.medecinSansActe',
-  indiceSansNouveau: 'eff.indiceSansNouveau',
-  testFerme: 'eff.testEtenduFerme',
-  compagnieAilleurs: 'pf.autreLieu',
-  meceneDejaPose: 'favor.mecene.deja',
-  etablissementVacant: 'lieu.serviceVacant',
-  echoppeFermee: 'lieu.echoppeFermee',
-  sansCommerce: 'lieu.sansCommerce',
-  etablissementAcheve: 'eff.developper.acheve',
-  compagnieEnDouble: 'combat.refus.compagnieEnDouble',
-  compagnieTenueParUnSiege: 'combat.refus.compagnieTenueParUnSiege',
-  compagnieSansMembre: 'combat.refus.compagnieSansMembre',
-  membreEnDouble: 'combat.refus.membreEnDouble',
-  membreMort: 'combat.refus.membreMort',
-  rienASoigner: 'medic.rienASoigner',
-  soigneurSansActe: 'medic.soigneurSansActe',
-  acteNonPropose: 'medic.acteNonPropose',
-  poserHorsDuTour: 'cs.poserHorsDuTour',
-  mainsGantelees: 'pf.mainsGantelees',
-  unknownSlot: 'pf.unknownSlot',
-  mainSansEntrainement: 'pf.mainSansEntrainement',
-  seuilDeCorruption: 'pf.seuilDeCorruption',
-  partyDuplicate: 'pf.partyDuplicate',
-  prosthesisNotTrainable: 'pf.prosthesisNotTrainable',
-  mouvementEpuise: 'geste.refus.mouvementEpuise',
-  mouvementEntrelace: 'geste.refus.mouvementEntrelace',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never
-  cout?: never; quoi?: never; competence?: never; raison?: never }>['motif']>, MsgKey>;
-
-/** La clé de chaque motif de refus qui nomme un objet porté (`objet`), hors `outOfTrade`, qui le dit `{label}`. */
-const CLE_DE_L_OBJET = {
-  apparenceNonAdmise: 'pf.apparenceNonAdmise',
-  apparenceSansCatalogue: 'pf.apparenceSansCatalogue',
-  poserConjure: 'pf.poserConjure',
-  poserSansScene: 'pf.poserSansScene',
-  ramasserHorsDePortee: 'pf.ramasserHorsDePortee',
-  componentNotAComponent: 'pf.componentNotAComponent',
-} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { objet: NomDeDonnee; qui?: never; porteur?: never; sort?: never }>, { motif: 'outOfTrade' }>['motif']>, MsgKey>;
-
-/** La clé de chaque motif de refus qui désigne une entrée par son id. */
-const CLE_DE_L_ID = {
-  herosInconnu: 'eff.herosInconnu',
-  lanceurAbsent: 'eff.lanceurAbsent',
-  cibleAbsente: 'eff.cibleAbsente',
-  sortAbsent: 'pf.spellNotFound',
-  medecinAbsent: 'eff.medecinSansPnj',
-  documentInconnu: 'eff.documentInconnu',
-  entiteAbsente: 'eff.entiteAbsente',
-  sceneInconnue: 'store.sceneMissing',
-  marchandAbsent: 'mf.marchandAbsent',
-  lieuInconnu: 'carte.refus.lieuInconnu',
-  compagnieInconnue: 'combat.refus.compagnieInconnue',
-  factionInconnue: 'op.tenue.factionInconnue',
-  etablissementInconnu: 'lieu.serviceInconnu',
-  rencontreInconnue: 'combat.refus.rencontreInconnue',
-  adversaireAttendu: 'combat.refus.adversaireAttendu',
-  adversaireSansEmplacement: 'combat.refus.adversaireSansEmplacement',
-  regleOptionnelleInconnue: 'houseRules.refus.inconnue',
-  ficheInconnue: 'party.ficheInconnue',
-  pretireInconnu: 'party.pretireInconnu',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { id: string; compagnie?: never; valeur?: never }>['motif']>, MsgKey>;
-
-/** Ce que dit l'acte du corps `acte` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
-const SANS_BESOIN = {
-  blessures: 'heal.raisonPleinesBlessures', traumatisme: 'heal.raisonSansDechirure',
-  chirurgie: 'heal.raisonSansChirurgie', reeducation: 'heal.raisonSansMembre',
-  infection: 'heal.raisonSansInfection',
-  bandage: 'heal.raisonSansPlaieOuverte',
-} as const satisfies Record<ActeDuCorps, MsgKey>;
-
-/** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
-const CLE_DU_SORT_DU_NOMME = {
-  sortDejaConnu: 'pf.spellAlreadyKnown',
-  sortInapprenable: 'pf.spellCannotLearn',
-  grimoireRefuse: 'cf.grimoireRefuse',
-  spellUnknown: 'pf.spellUnknown',
-} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort: { id: string } }>, { motif: 'noFocusSkill' }>['motif']>, MsgKey>;
-
-/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
-const CLE_DU_TALENT_DE_PRIERE = {
-  beni: 'cf.talentBeni',
-  invocation: 'cf.talentInvocation',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { talent: string }>['talent']>, MsgKey>;
-
-/** La clé de la réparation fluviale que personne ne peut tenter. */
-const CLE_DE_LA_REPARATION = {
-  greement: 'step.riverRepair',
-  breche: 'step.fleuveReparationDeBreche',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { reparation: unknown }>['reparation']>, MsgKey>;
-
-/** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
- *  action. */
-function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
-  return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
-}
-
-/** Ce qu'une progression refusée visait, sous le catalogue : une Caractéristique, une Compétence ou un Talent. */
-function cibleDeProgression(quoi: Extract<RaisonDuRefus, { motif: 'progressionRefusee' }>['quoi'], cat: Catalogue): string {
-  if ('talent' in quoi) return refLabel('talents', quoi.talent, undefined, cat);
-  return quoi.kind === 'caracteristique' ? CHAR_LABELS[quoi.char] : refLabel('skills', quoi.competence, undefined, cat);
-}
-
-/** La phrase joueur d'un refus (`RaisonDuRefus`) : la table UNIQUE que lisent le journal de l'hôte et les chaînes du
- *  canal IHM. */
-export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProcessus()): PlayerText {
-  switch (r.motif) {
-    case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
-    case 'reparationNonTentable': return t('refus.personneNePeutTenter', { quoi: t('refus.quoiAction', { action: t(CLE_DE_LA_REPARATION[r.reparation]) }) });
-    case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
-    case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
-    case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
-    case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
-    case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
-    case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
-    case 'poserHorsDuTour': case 'mainsGantelees': case 'unknownSlot': case 'mainSansEntrainement': case 'seuilDeCorruption':
-    case 'partyDuplicate': case 'prosthesisNotTrainable': case 'mouvementEpuise': case 'mouvementEntrelace':
-      return t(CLE_DU_NOMME[r.motif], { name: r.qui });
-    case 'apparenceNonAdmise': case 'apparenceSansCatalogue': case 'poserConjure': case 'poserSansScene': case 'ramasserHorsDePortee':
-    case 'componentNotAComponent':
-      return t(CLE_DE_L_OBJET[r.motif], { item: r.objet });
-    case 'texte': return t('pf.destinee.texte', { max: r.max });
-    case 'pxInsuffisantsDuHeros': return t('pf.notEnoughXp', { name: r.qui, cost: r.cout });
-    case 'charNeedsMentor': return t('pf.charNeedsMentor', { name: r.qui, what: cibleDeProgression(r.quoi, cat) });
-    case 'advancedSkillOutOfCareer': case 'skillNotAcquirable':
-      return t(r.motif === 'skillNotAcquirable' ? 'pf.skillNotAcquirable' : 'pf.advancedSkillOutOfCareer', { name: r.qui, what: refLabel('skills', r.competence, undefined, cat) });
-    case 'talentOutOfCareer': return t('pf.talentOutOfCareer', { name: r.qui, label: refLabel('talents', r.talent, undefined, cat) });
-    case 'progressionRefusee': return t('pf.refused', { name: r.qui, what: cibleDeProgression(r.quoi, cat), reason: humanizeRefus(r.raison, cat) });
-    case 'careerRefused': case 'designateRefused':
-      return t(r.motif === 'careerRefused' ? 'pf.careerRefused' : 'pf.designateRefused', { name: r.qui, reason: humanizeRefus(r.raison, cat) });
-    case 'componentArcaneOnly': return t('pf.componentArcaneOnly', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'componentAlreadyBound': return t('pf.componentAlreadyBound', { item: r.objet, spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'partyFull': return t('pf.partyFull', { max: r.max });
-    case 'prosthesisTrained': return t('pf.prosthesisTrained', { name: r.qui, item: r.objet });
-    case 'tenueParLIA': return t('compagnie.tenueParLIA', { compagnie: r.compagnie });
-    case 'siege': case 'creationDejaOuverte': return t(r.motif === 'siege' ? 'groupe.refus.siege' : 'creation.refus.ouverte', { siege: r.siege });
-    case 'varianteDUnAutreSigne': return t('crea.vue.variantesDUnAutreSigne', { signe: r.signe });
-    case 'budgetInvalide': return t('party.budgetInvalide', { px: r.px, or: r.argent.gold, argent: r.argent.silver, cuivre: r.argent.brass });
-    case 'editionHorsCoeur': return t('party.editionHorsCoeur', { edition: r.edition, coeur: r.coeur });
-    case 'niveauHorsCarriere': return t('parcours.refus.niveau', { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau });
-    case 'planHorsCarriere': return t('party.planHorsCarriere', { plan: r.plan.id, carriere: careerLabelFor({ career: r.carriere.id }, cat) });
-    case 'aucuneEspece': return t('profil.aucuneEspece', { carriere: r.carriere.id });
-    case 'profilInconnu': return t('compagnie.profilInconnu', { profil: r.profil.id });
-    case 'maxiAtteint': return t('crea.maxiAtteint', { talent: refLabel('talents', r.talent, undefined, cat) });
-    case 'repartitionDesPoints': return t('crea.repartitionDesPoints', { raison: humanizeRefus(r.raison, cat) });
-    case 'noFocusSkill': {
-      const sort = entreeDe('spells', r.sort.id, cat);
-      const wind = sort && focusWindLabel(sort, cat);
-      return wind ? t('agate.noFocusSkillWind', { name: r.qui, wind }) : t('agate.noFocusSkill', { name: r.qui });
-    }
-    case 'focusBlocked': return t('agate.focusBlocked', { reason: r.par });
-    case 'reserveDUnAutreVent': return t('agate.reserveDUnAutreVent', { wind: r.vent });
-    case 'offreAbsente': return t('jouerAction.refus.offreAbsente', { action: refLabel('actions', r.action, undefined, cat) });
-    case 'stowTooBig': return t('pf.stowTooBig', { name: r.qui, item: r.objet });
-    case 'giveSelf': case 'poserHorsDuGroupe': return t(r.motif === 'giveSelf' ? 'pf.giveSelf' : 'pf.poserHorsDuGroupe', { from: r.porteur, item: r.objet });
-    case 'giveNotColocated': return t('pf.giveNotColocated', { from: r.porteur, to: r.destinataire, item: r.objet });
-    case 'ailleurs': return t('pos.ailleurs', { chose: r.chose });
-    case 'pasAvecLeGroupe': return t(r.geste === 'embarquer' ? 'pos.embarquerPasAvecLeGroupe' : CLE_DU_MOTIF.pasAvecLeGroupe);
-    case 'embarquementNature': return t('pos.embarkNatureRefused', { childNature: r.enfant, hostNature: r.hote });
-    case 'embarquementCapacite': return t('pos.embarkCapacityRefused', { used: r.used, capacity: r.capacity });
-    case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
-    case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
-    case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
-    case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
-    case 'ficheInconnue': case 'pretireInconnu':
-      return t(CLE_DE_L_ID[r.motif], { id: r.id });
-    case 'valeurNonConforme': return t('houseRules.refus.valeur', { valeur: r.valeur, id: r.id });
-    case 'pointsManquants': return t('crea.points.manquant', { car: CHAR_LABELS[r.car] });
-    case 'pointsSousLeMinimum': return t('crea.points.minimum', { car: CHAR_LABELS[r.car], min: r.min });
-    case 'pointsAuDelaDuMaximum': return t('crea.points.maximum', { car: CHAR_LABELS[r.car], max: r.max });
-    case 'totalDesPoints': return t('crea.points.total', { pose: r.pose, total: r.total });
-    case 'stateLockFlee': return t('cs.stateLockFlee', { name: r.qui, etat: refLabel('etats', r.etat, undefined, cat) });
-    case 'outOfTrade': return t('trade.outOfTrade', { label: r.objet });
-    case 'horsListes': return t('sortsDuPnj.refus.horsListes', { sort: refLabel('spells', r.sort, undefined, cat) });
-    case 'quota': return t('sortsDuPnj.refus.quota', { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n });
-    case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
-    case 'enCombat': return t('refus.enCombat', { effet: libelleEffet(r.effet) });
-    case 'regleEteinte': return t('refus.regleEteinte', { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) });
-    case 'poseurAbsent': return t('eff.poseurAbsent', { faction: refLabel('factions', r.faction, undefined, cat) });
-    case 'roleSansTitulaire': return t('eff.roleSansTitulaire', { role: refLabel('crewRoles', r.role, undefined, cat) });
-    case 'maladieDejaPortee': return t('eff.maladieDejaPortee', { name: r.qui, disease: refLabel('maladies', r.maladie, undefined, cat) });
-    case 'sansNiveau': return t('eff.batir.sansNiveau', { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) });
-    case 'accesReserve': return r.texte;
-    case 'adversaireTropNombreux': return t('combat.refus.adversaireTropNombreux', { engages: r.engages, max: r.max });
-    case 'membreHorsReserve': return t('combat.refus.membreHorsReserve', { id: r.id, compagnie: r.compagnie });
-    case 'projectileSansCible': return t('cs.magicMissileNeedsTarget', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sansLigneDeVue': return t('cf.sansLigneDeVue', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sortHorsDePortee': return t('cf.sortHorsDePortee', { spell: refLabel('spells', r.sort, undefined, cat), range: r.portee });
-    case 'incantationBloquee': case 'priereBloquee': return t(r.motif === 'priereBloquee' ? 'cf.priereImpossible' : 'cf.incantationImpossible', { name: r.qui, reason: r.par });
-    case 'talentDePriereManquant': return t('cf.talentDePriereManquant', { name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) });
-    case 'talentRetireParLePeche':
-      return t('cf.talentRetireParLePeche', { cult: refLabel('gods', r.culte, undefined, cat), name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), sin: r.peche, threshold: r.seuil });
-    case 'priereImposee': return t('agate.prayerForAction', { name: r.qui, source: r.source });
-    case 'rienATraiter': return estActeDuCorps(r.acte) ? t(SANS_BESOIN[r.acte]) : t('heal.raisonSansEtat', { etat: entreeDe('etats', r.acte, cat)?.label ?? r.acte });
-    case 'verrouParActe': case 'verrouJusquALaFinDeLaRencontre':
-      return t(r.motif === 'verrouParActe' ? 'cond.lockedByAct' : 'cond.lockedJusquALaFinDeLaRencontre', { acte: libelleDeValeur(acteDeDeverrouillageSchema, r.acte) });
-    case 'verrouDeLEtat': { const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason; return raison != null ? dataLabel(raison) : t('cond.locked'); }
-    case 'determinationSansFenetre':
-      return t('cond.refusDeterminationVerrou', { cond: refLabel('etats', r.etat, undefined, cat), src: refLabel(r.source.category, { id: r.source.id }, undefined, cat) });
-    case 'jetFerme': return libelleDeLaFermeture(r.fermeture);
-    case 'domainCap': return t('slot.domainCap', { cap: r.cap });
-    case 'prevDomain': return t('slot.prevDomain', { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known });
-    default: return t(CLE_DU_MOTIF[r.motif]);
-  }
-}
-
-/** Le refus `r` rédigé (`humanizeRefus`) ; `null` sans refus. */
-export const refusDit = (r: RaisonDuRefus | null, cat: Catalogue = catalogueDuProcessus()): PlayerText | null => r && humanizeRefus(r, cat);
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
 export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {

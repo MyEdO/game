@@ -468,7 +468,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(signer, 'à portée, l’avis offre son geste d’exploration').toBeDefined();
     const groupe = o.partie.etat().party.map((h) => h.id);
     expect(groupe.length, 'témoin : le groupe est plein').toBe(o.partie.etat().tailleDuGroupe);
-    const refus = t('pf.partyFull', { max: o.partie.etat().tailleDuGroupe });
+    const refus = t('refus.partyFull', { max: o.partie.etat().tailleDuGroupe });
     const { panneau } = jouerLeJeu(o, signer!.jeu, null);
     expect([panneau, o.partie.etat().creation], 'aucune création ouverte ni montrée').toEqual([null, null]);
     expect(zonesDeLEtat(o.partie.etat())['groupe.gestes'].find((b) => b.id === 'creation')?.refus, 'le refus au bouton « Nouveau héros »').toBe(refus);

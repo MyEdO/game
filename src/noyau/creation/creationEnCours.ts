@@ -57,7 +57,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
-import { humanizeRefus } from '../codex/humanize';
+import { humanizeRefus } from '../codex/refus';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';

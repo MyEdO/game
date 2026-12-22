@@ -53,7 +53,7 @@ exemple.
   inéluctable » (indissipable, l.32) ; `apresLeDe` du socle, « Appliquer » commet la carte choisie.
 - Verbes : `jetRegler('incantation', 'effetCritique', 'critique' | 'puissance' | 'ineluctable')`, puis
   `jetValider('incantation')` ; `jetAjouterUnDR`, `jetPactiser` restent offerts. Le noyau ferme « Appliquer » tant
-  qu'aucun effet n'est choisi (`jet.ferme.choixCritiqueDu`) et la carte « Incantation Critique » d'un Sort sans Dégâts
+  qu'aucun effet n'est choisi (`refus.jetFerme.choixCritiqueDu`) et la carte « Incantation Critique » d'un Sort sans Dégâts
   (`src/noyau/fenetreDIncantation.ts:107-113`, `incantation.refus.sansDegats`).
 - À valider : sous-titres des cartes (le jeu n'a que `incantation.puissanceTotale` et
   `incantation.critique.ineluctable`, en phrases de journal) ; le jet sur le Tableau des Incantations Imparfaites
@@ -187,7 +187,7 @@ exemple.
   l'échec lui vaut, « +2 Points », et son total sur le seuil ; à droite la table de l'exposition modérée, la ligne
   tombée en cire ; `apresLeDe` du socle sur un échec (« Relancer », « Chance : +1 DR », « Pacte », « Résilience »
   ouvertes), puis la plaque « Résistance » du flux, fermée ici : la raison se lit au survol (« Aucune Résistance
-  disponible contre cette menace. », `jet.ferme.sansResistance`).
+  disponible contre cette menace. », `refus.jetFerme.sansResistance`).
 - Verbes : `jetResister('corruption')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
   réussit d'office, une fois par séance), `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`,
   `jetValider` sur `'corruption'` (`src/noyau/flowVerbs.ts:84`).

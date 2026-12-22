@@ -167,7 +167,7 @@ describe('le tour de campagne à l’hôte texte : l’IA ordonne (MyEdO/game#56
     const avant = tb.fichier();
     const sansSiege = tb.jouer(verbe('ordonner', tb.ia, { verbe: 'tenir' }));
     expect(sansSiege.erreur, sansSiege.texte).toBe('regle');
-    expect(sansSiege.texte.replace(/\s+/g, ' ')).toContain(t('compagnie.tenueParLIA', { compagnie: 'Conquérants' }));
+    expect(sansSiege.texte.replace(/\s+/g, ' ')).toContain(t('refus.tenueParLIA', { compagnie: 'Conquérants' }));
     const siege = etatDuFichier(tb.fichier()).mySeat;
     const auSiege = tb.jouer({ ...verbe('ordonner', tb.ia, { verbe: 'tenir' }), siege });
     expect(auSiege.erreur, auSiege.texte).toBe('permission');
