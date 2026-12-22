@@ -4788,6 +4788,7 @@ export const fr = {
   // le TAG est DÉRIVÉ du flux de la réponse — Compétence et Difficulté résolues au registre.
   'dlg.choiceNum': '{n}.',
   'dlg.testTag': '[{quoi} — {diff}]',
+  'dlg.testTagInterlocuteur': '[Jet de l’interlocuteur : {quoi} — {diff}]',
   'dlg.testTagCumul': '[{quoi} — {diff}, {dr} DR]',
   'raccourci.menuOuvrir': 'Ouvrir le menu système',
   'raccourci.explorationHaut': 'Exploration : pas vers le haut',

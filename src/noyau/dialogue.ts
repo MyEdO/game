@@ -84,6 +84,8 @@ export interface TestAnnonce {
   characteristic?: CharKey;
   difficulty: Difficulty;
   drCible?: number;
+  /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 04 l.498 */
+  interlocuteur?: true;
 }
 
 /** Une réponse VISIBLE du nœud courant. */
@@ -163,7 +165,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
       return testAnnonce(evalCondition(flow.condition, ctx.cc, catalogueDu(ctx)) ? flow.alors : flow.sinon, ctx);
     case 'test': {
       const decision = resoudreFlowTest(flow.test, ctx);
-      return decision.joue ? { ...decision.sujet, difficulty: decision.difficulty } : undefined;
+      return decision.joue ? { ...decision.sujet, difficulty: decision.difficulty, ...(flow.test.interlocuteur ? { interlocuteur: true } : {}) } : undefined;
     }
     case 'effet': {
       const e = flow.effet;
@@ -179,7 +181,8 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 }
 
 /**
- * Ce que la réponse ANNONCE, en clair : « Compétence — Difficulté », plus le DR CUMULÉ d'un Test ÉTENDU. Les ids
+ * Ce que la réponse ANNONCE, en clair : « Compétence — Difficulté », plus le DR CUMULÉ d'un Test ÉTENDU ou le jeteur
+ * d'un Test que fait l'interlocuteur. Les ids
  * STABLES viennent du FLUX (`testAnnonce`) ; ici, et ici seulement, ils se résolvent en libellés au registre
  * (`testSkillLabel`, `libelleDeDifficulte`), pour l'hôte qui l'affiche (`hote/ecran.ts`) — un auteur n'écrit JAMAIS la
  * Compétence dans le libellé de sa réponse (garde `scripts/guards/lib/dialogueLabelTest.mjs`).
@@ -187,7 +190,8 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 export function libelleDuTestAnnonce(test: TestAnnonce, cat: Catalogue = catalogueDuProcessus()): string {
   const quoi = testSkillLabel(test, cat) ?? '';
   const diff = libelleDeDifficulte(test.difficulty, coeurDeLaPartie(cat));
-  return test.drCible != null ? t('dlg.testTagCumul', { quoi, diff, dr: test.drCible }) : t('dlg.testTag', { quoi, diff });
+  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, dr: test.drCible });
+  return t(test.interlocuteur ? 'dlg.testTagInterlocuteur' : 'dlg.testTag', { quoi, diff });
 }
 
 /** Une réponse en vue : la réponse visible (son Test annoncé, `test`, son coût, son refus) et le geste qui la choisit. */
