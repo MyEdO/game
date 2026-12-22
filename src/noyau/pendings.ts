@@ -174,10 +174,18 @@ export type DialogueTransition = EtatDialogue | 'close';
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
  *  Tests jettent (`modulerLeJet`) ; `pourSaCompagnie` : le Flow est celui de toute la compagnie du héros, qui en est le
- *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres ; `objet` : l'uid de l'objet
- *  en jeu, parmi ceux du héros, que lisent ses ops (`OpsCtx.objet`). LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
+ *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres ; `objet` : l'objet
+ *  en jeu, parmi ceux du héros, que lisent ses ops. LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
  *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 ; ADE II 04 l.104-115 */
-export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; pourSaCompagnie?: true; objet?: string }
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; pourSaCompagnie?: true; objet?: ObjetEnJeu }
+
+/** L'objet en jeu d'un Flow, par son uid, et les termes de la commande qui l'a fait naître (op `commanderUnOuvrage`), s'il
+ *  en vient. ADE II 04 l.104-115 */
+export interface ObjetEnJeu { uid: string; commande?: CommandeDOuvrage }
+
+/** Les termes d'un artefact commandé : ses semaines de travail, et les artisans qui en jettent le produit fini.
+ *  ADE II 04 l.58, l.83 */
+export interface CommandeDOuvrage extends Pick<Extract<GameOp, { op: 'commanderUnOuvrage' }>, 'artisans'> { semaines: number }
 
 /** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
  *  qui l'a montée. #6561 */
@@ -645,7 +653,7 @@ export interface DeviationCtx {
   weaponObj?: Weapon;
   /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
    *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
-  critTwice?: 'auChoix' | 'auPlusBas';
+  critTwice?: 'auChoix' | 'auPlusBas' | 'inversible';
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
   coup?: CoupDeTouche;
 }
@@ -911,6 +919,9 @@ export interface SuiteDeCoup {
   reaction?: ReactionDeBouclier;
   /** Riposte du défenseur (LDB 10 l.1037) : `false` = refusée à sa fenêtre ; absente = déclarée. */
   riposte?: boolean;
+  /** Le nombre de projectiles d'une volée qui restent à résoudre après ce coup ; un projectile de la volée le porte à 0.
+   *  ADE II 04 l.287 */
+  volee?: { restantes: number };
 }
 
 /**
@@ -1005,7 +1016,7 @@ export interface PendingAbsorption {
 /** L'APRÈS-COUP d'un coup appliqué (#1508 T3b-4) — UNE liste ordonnée de temps, jouée par
  *  `combatFlow.jouerLApresCoup` depuis le temps porté par la queue (`QueueDuCoup.depuis`). L'ordre est
  *  un choix `maison` (le livre est muet sur l'ordre) : `LDB 14 l.9`, `l.19` ; CRB 036 l.214. */
-export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'suite', 'secondeArme'] as const;
+export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'volee', 'suite', 'secondeArme'] as const;
 export type TempsDApresCoup = typeof APRES_COUP[number];
 
 /** LA QUEUE d'un coup appliqué (#1508 T3b-4) : ce qu'il faut pour rejouer son après-coup, et le TEMPS
@@ -1658,6 +1669,9 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 
 type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
+/** ADE II 04 l.278 */
+export interface MunitionPerdue { objet: ItemInstance; pos: Pt }
+
 /** Ce qui tombe à la case d'arrivée d'une Dispersion (`combatFlow.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
  *  déjà lâché par son lanceur ; ou l'objet qu'un désarmement a fait lâcher. LDB 14 l.142-151 ; CRB 021 l.195 */
 export type ChuteDispersee =
@@ -1699,7 +1713,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | QueueDuCoup | MunitionPerdue | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1718,6 +1732,10 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
+  volee?: QueueDuCoup;
+  /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 04 l.278 */
+  munitionPerdue?: MunitionPerdue;
   /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
   jetDeCarriere?: number;
   /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 03 l.514 */
@@ -1736,6 +1754,9 @@ export interface CascadeStepMeta {
   lieu?: IdDeLieu;
   /** Le héros dont l'étape avance ou achève l'artefact (`Combatant.craft`). ADE II 04 l.94-104 */
   ouvrageDe?: string;
+  /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
+   *  héros fabrique. ADE II 04 l.102 */
+  objetCommande?: string;
   /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;

@@ -108,6 +108,7 @@ import {
   ligneSansJet,
   probabiliteDeReussite,
   refusSansJet,
+  reverseRoll,
   type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
@@ -1648,11 +1649,11 @@ export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: nu
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
  * MONTAGE par le résolveur unique (`rollTableStep` ou `roulerDe`, RNG des dés de la cascade `battleRng`, celui des pilotes de
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
- * `plusHaut`). `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
+ * `plusHaut`). `inverse` : le second jet d'une table est le premier, chiffres inversés. `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
  * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
- * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304
+ * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 04 l.248
  */
-export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, impose?: PolitiqueDeGarde): BuiltCascadeStep | undefined {
+export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, { impose, inverse = false }: { impose?: PolitiqueDeGarde; inverse?: boolean } = {}): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
     const pose = dieStep(etape);
     if (!pose?.de || etape.forcedRoll != null) return pose;
@@ -1663,7 +1664,8 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
   }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const rng = battleRng();
-  const jets: DeuxJets = [rollTableStep(etape.table, rng, { get }), rollTableStep(etape.table, rng, { get })];
+  const premier = rollTableStep(etape.table, rng, { get });
+  const jets: DeuxJets = [premier, rollTableStep(inverse ? { ...etape.table, forcedRoll: reverseRoll(premier.roll) } : etape.table, rng, { get })];
   const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
   const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
   const choix = etapeDeGarde(etape, choisit, options, garde, { etape, jets });

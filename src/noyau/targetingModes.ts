@@ -30,7 +30,6 @@ import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
-import { hasActiveFlag } from '../engine/activeFlags';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { healableTargets, modesDOuverture, soinDOuverture } from '../engine/healing';
 import { libelleDuSoin } from './jetsEnVue';
@@ -60,7 +59,7 @@ import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade
 import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
+import { difficulteDeLaGardeParFM } from '../engine/ops';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
@@ -678,10 +677,11 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).
-  if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
+  const garde = opts?.wardCleared ? undefined : difficulteDeLaGardeParFM(active, target, cat);
+  if (garde) {
     const etape = monoStep({
       id: idDansLaSequence(get, 'protection'), kind: 'protection', label: t('fenetre.protection'), actor: active,
-      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: DIFFICULTE_DE_LA_GARDE_PAR_FM,
+      ligne: { test: { characteristic: 'force-mentale' } }, difficulty: garde,
       stake: stakeRef('flux', 'protection-test', undefined, cat),
       meta: { source: entiteDAction('attaque'), adversaire: target.id, ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) },
       annulable: {},

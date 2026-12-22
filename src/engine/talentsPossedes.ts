@@ -7,7 +7,7 @@ import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { sourceSuspended } from './suspension';
-import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon } from './types';
+import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
 
 /**
  * Valeur « base + bonus permanents de talents » pour une CharKey, SANS les modificateurs
@@ -39,6 +39,7 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   traits?: readonly Pick<TraitInstance, 'id'>[];
   items?: readonly ItemInstance[];
   weapons?: readonly Pick<Weapon, 'uid'>[];
+  loadouts?: readonly WeaponLoadout[];
   activeEffects?: readonly ActiveEffect[];
   diseases?: readonly Disease[];
 }
@@ -51,7 +52,7 @@ function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | '
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
  *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
     ...passifsDesObjetsPortes(c, cat).map((p) => p.ops),

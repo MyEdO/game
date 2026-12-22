@@ -49,7 +49,8 @@ import { appliquerLeChoixDeBete, appliquerLeTestDeBete } from './incidentsDeBete
 import { jouerLaRangee } from './rangeesDeTable';
 import { depenserDesActivites, differerALaCloture, reporterALaProchaineAventure, type ModificateurDIntermede } from './opsDIntermede';
 import { type RollLineParts } from './ligneDeJet';
-import type { CascadeStep, Cloture } from './pendings';
+import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage } from './pendings';
+import { spawnEnemy } from './monde/spawn';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CascadeApplier, TableStepDef } from './cascade';
 import { fromBrass, fromBrassParCle, toBrass, formatMoney, PA_PER_SC, type Money, type Status } from '../engine/money';
@@ -167,6 +168,7 @@ import {
   type CiblesChoisies,
   type CompositionDActivite,
   type RolesDArtefact,
+  ouvrageACommander,
   activiteALaPeriode,
   activiteDeLAssocie,
   creeUnArtefact,
@@ -205,7 +207,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { testDeRegle } from '../engine/reglesChiffrees';
+import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { idDObjet, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { findTableEntry } from '../engine/tables';
@@ -218,11 +220,12 @@ import { t, t as msg } from '../i18n'; // `msg` : alias local — `t` est aussi 
 
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
+import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { bandRowOfStep, choiceStep, idDansLaSequence, monoStep, openSequence, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
-import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -557,15 +560,16 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   for (const h of blesses) applyHealWounds(h, h.wounds.max - h.wounds.current, lines, {}, cat); // CRB 044 l.19 ; CRB 101 l.17
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
+  const livraisons: CascadeStep[] = [];
   const expeditions: CascadeStep[] = [];
   const enAttente: Jeu['pendingOrders'] = [];
   for (const o of get().pendingOrders ?? []) {
     const hero = party.find((h) => h.id === o.heroId);
-    if (o.genre === 'ouvrage') { // ADE II 04 l.111
-      if (hero && o.pretLe <= dayIndex(etat.gameTime)) {
-        recevoirLObjet(hero, o.objet, cat);
-        lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(o.objet), unitesDeLObjet(o.objet)), { entite: { kind: 'activite', id: creationDArtefact(cat).produitFini.id } }));
-      } else enAttente.push(o);
+    if (o.genre === 'ouvrage') { // ADE II 04 l.102, l.111
+      const echu = hero && o.pretLe <= dayIndex(etat.gameTime);
+      if (echu && !o.commande) lines.push(recevoirLOuvrage(hero, o.objet, { kind: 'activite', id: creationDArtefact(cat).produitFini.id }, cat));
+      else enAttente.push(o);
+      if (echu && o.commande) livraisons.push(...etapesDeLaCommande(o.heroId, o.objet, o.commande, cat));
       continue;
     }
     if (o.genre === 'expedition') {
@@ -598,7 +602,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
   const [premier] = party;
   const suites = etapesDesSuites(get, set, party);
-  const steps: CascadeStep[] = [...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
+  const steps: CascadeStep[] = [...livraisons, ...expeditions, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   set({ party: [...get().party] });
 }
@@ -898,6 +902,23 @@ function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityD
   for (const e of journaliserLOuvrage(get, h2, garanti(metierOf(h2, def), heroId, 'Métier de l’artisan'), debits, source)) get().ecrireAuJournal(e);
 }
 
+/** Le héros `h` reçoit l'ouvrage `objet`, sous l'Activité `activite` ; rend la ligne qui le dit. */
+function recevoirLOuvrage(h: Combatant, objet: ItemInstance, activite: EffectSource | undefined, cat: Catalogue): EntreeDuJournal {
+  recevoirLObjet(h, objet, cat);
+  return entreeDeFait(h, faitDePossession(h, objetPossede(objet), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined);
+}
+
+/** L'artefact `uid` que `h` a commandé quitte l'attente (`pendingOrders`) et lui est remis, sous l'Activité `activite` ; rend
+ *  l'objet, ses termes, et la ligne qui le dit. ADE II 04 l.83, l.102 */
+function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite: EffectSource): { objet: ItemInstance; commande?: CommandeDOuvrage; ligne: EntreeDuJournal } {
+  const attendu = (o: Jeu['pendingOrders'][number]) => o.genre === 'ouvrage' && o.objet.uid === uid;
+  const { pendingOrders, catalogue } = get();
+  const o = pendingOrders.find(attendu);
+  if (o?.genre !== 'ouvrage') throw new Error(`Ouvrage commandé ${uid} de ${h.id} hors de l’attente`);
+  set({ pendingOrders: pendingOrders.filter((x) => !attendu(x)) });
+  return { objet: o.objet, commande: o.commande, ligne: recevoirLOuvrage(h, o.objet, activite, catalogue) };
+}
+
 /** L'objet de l'ouvrage achevé de `h` naît chez lui, à ses Atouts et Défauts, sous l'Activité `activite`, et l'Artisanat
  *  en cours s'éteint ; rend l'objet et la ligne qui le dit. LDB 23 l.78 ; ADE II 04 l.102 */
 function naitreLOuvrage(get: Get, h: Combatant, activite: EffectSource | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
@@ -907,8 +928,7 @@ function naitreLOuvrage(get: Get, h: Combatant, activite: EffectSource | undefin
   const objet = itemFromTrappingRef({ id: trappingId, spec, qualities }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
   h.craft = undefined;
   if (!objet) return undefined;
-  recevoirLObjet(h, objet, cat);
-  return { objet, ligne: entreeDeFait(h, faitDePossession(h, objetPossede(objet), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined) };
+  return { objet, ligne: recevoirLOuvrage(h, objet, activite, cat) };
 }
 
 /** L'ouvrage en cours de `h` au cumul `drDone` de son Test étendu, repris de zéro s'il `echoue` ; rend la ligne qui le dit.
@@ -940,19 +960,54 @@ function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, c: C
       meta: { source: { kind: 'activite', id }, ouvrageDe: h.id, ...(dr ? { modificateurDR: dr } : {}) },
     }, cat);
   };
-  const competence = ({ id, spec }: SkillInstance): TestDesigne => ({ skill: spec === undefined ? { id } : { id, spec } });
   const enchanter = testDeRegle('creation-d-artefact', 'enchanter', cat);
   const steps = [
-    etape('savant', enchanter.label, competence(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur')), enchanter.difficulty),
-    etape('artisan', def.label, competence(garanti(metierOf(roles.artisan, def), roles.artisan.id, 'Métier du créateur')), difficulty),
+    etape('savant', enchanter.label, competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur')), enchanter.difficulty),
+    etape('artisan', def.label, competenceTenue(garanti(metierOf(roles.artisan, def), roles.artisan.id, 'Métier du créateur')), difficulty),
   ].flatMap((x) => (x ? [x] : []));
   for (const x of c.associe === undefined || c.associe === h.id ? [h] : [h, roles.savant.id === h.id ? roles.artisan : roles.savant]) depenserDesActivites(get, set, x.id, activiteDe(x));
   openSequence(get, set, { title: titre(def.label), icon: def.icon, purpose: INTERLUDE_PURPOSE, steps });
 }
 
+/** Le Test du produit fini que tient chaque rôle, dans l'ordre où ils se jettent. ADE II 04 l.104 */
+const TESTS_DU_PRODUIT_FINI = [['savant', 'achever-la-magie'], ['artisan', 'achever-l-ouvrage']] as const;
+
+/** Les deux Tests du produit fini d'un artefact, chacun par l'auteur de son rôle : `ouvrage` les lie au héros qui le reçoit,
+ *  et à l'objet s'il l'a commandé. ADE II 04 l.102-104 */
+function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'objetCommande'>, icon: CascadeStep['icon'], auteur: (role: keyof RolesDArtefact, test: TestNomme) => { actor: Combatant; test: NonNullable<CascadeStep['teste']>; titre: PlayerText }, cat: Catalogue): BuiltCascadeStep[] {
+  const { produitFini } = creationDArtefact(cat);
+  return TESTS_DU_PRODUIT_FINI.flatMap(([role, cle]) => {
+    const regleDuTest = testDeRegle('creation-d-artefact', cle, cat);
+    const { actor, test, titre } = auteur(role, regleDuTest);
+    const etape = monoStep({
+      id: `${cle}-${ouvrage.objetCommande ?? ouvrage.ouvrageDe}`, kind: 'produitFini', label: titre, icon, actor, difficulty: regleDuTest.difficulty,
+      ligne: { test }, stake: stakeRef('activite', produitFini.id, undefined, cat), meta: { source: { kind: 'activite', id: produitFini.id }, ...ouvrage },
+    }, cat);
+    return etape ? [etape] : [];
+  });
+}
+
+/** Le produit fini de l'artefact `objet` que le héros `heroId` a commandé, jeté par les artisans de `commande`, chacun un
+ *  PNJ de carrière nommé par la sienne. ADE II 04 l.58, l.83, l.102 */
+function etapesDeLaCommande(heroId: string, objet: ItemInstance, { artisans }: CommandeDOuvrage, cat: Catalogue): CascadeStep[] {
+  const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
+  return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
+    const { profil, carriere, niveau } = artisans[role];
+    const actor: Combatant = {
+      ...spawnEnemy({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, `${objet.uid}-${role}`, undefined, undefined, cat),
+      kind: 'pnj', label: dataLabel(refLabel('careers', carriere, undefined, cat)),
+    };
+    const tenue = garanti(actor.skills.find((k) => (k.advances ?? 0) > 0 && !!skill && refCouvre(skill, k)), actor.id, 'Compétence de l’artisan');
+    return { actor, test: competenceTenue(tenue), titre: stepDetail(dataLabel(label), dataLabel(actor.label)) };
+  }, cat);
+}
+
+/** Le Test de la Compétence tenue `id`, à sa Spécialisation. */
+const competenceTenue = ({ id, spec }: SkillInstance): TestDesigne => ({ skill: spec === undefined ? { id } : { id, spec } });
+
 /** Le Savoir et le Métier d'un même artefact, dans cet ordre, quand `step` est le second à se jeter ; sinon `undefined`. */
 function paireDeLArtefact(step: CascadeStep, { steps, index }: { steps: readonly CascadeStep[]; index: number }): [CascadeStep, CascadeStep] | undefined {
-  const premier = steps.slice(0, index).reverse().find((s) => s.kind === step.kind && s.meta?.ouvrageDe === step.meta?.ouvrageDe);
+  const premier = steps.slice(0, index).reverse().find((s) => s.kind === step.kind && s.meta?.ouvrageDe === step.meta?.ouvrageDe && s.meta?.objetCommande === step.meta?.objetCommande);
   return premier && [premier, step];
 }
 
@@ -978,22 +1033,15 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const applique = [...suites, avancerLOuvrage(h, total, echoue, cat)];
   set({ party: [...get().party] });
   if (!done) return { applique };
-  const { produitFini } = creationDArtefact(cat);
-  const insert = (['achever-la-magie', 'achever-l-ouvrage'] as const).flatMap((cle, i) => {
-    const { label, difficulty } = testDeRegle('creation-d-artefact', cle, cat);
-    const actor = garanti(get().party.find((x) => x.id === paire[i].actorId), cle, 'créateur de l’artefact');
-    const etape = monoStep({
-      id: `${cle}-${h.id}`, kind: 'produitFini', label: dataLabel(label), icon: step.icon, actor, difficulty,
-      ligne: { test: garanti(paire[i].teste, cle, 'Test du créateur') }, stake: stakeRef('activite', produitFini.id, undefined, cat),
-      meta: { source: { kind: 'activite', id: produitFini.id }, ouvrageDe: h.id },
-    }, cat);
-    return etape ? [etape] : [];
-  });
+  const insert = etapesDuProduitFini({ ouvrageDe: h.id }, step.icon, (role, { label }) => {
+    const jete = garanti(paire[role === 'savant' ? 0 : 1], role, 'Test du créateur');
+    return { actor: garanti(get().party.find((x) => x.id === jete.actorId), role, 'créateur de l’artefact'), test: garanti(jete.teste, role, 'Test du créateur'), titre: dataLabel(label) };
+  }, cat);
   return { applique, insert };
 };
 
-/** Le total des deux Tests du produit fini dit ce que devient l'artefact, né chez le héros du projet : la conséquence de sa
- *  bande sur l'objet, puis ses ops sur chacun des créateurs. ADE II 04 l.102-115 */
+/** Le total des deux Tests du produit fini dit ce que devient l'artefact, né chez le héros du projet ou livré à qui l'a
+ *  commandé : la conséquence de sa bande sur l'objet, puis ses ops sur chacun des créateurs. ADE II 04 l.102-115 */
 const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => {
   const suites = suitesDuTestRate(get, set, step);
   const paire = paireDeLArtefact(step, sctx);
@@ -1003,7 +1051,9 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
   const h = garanti(get().party.find((x) => x.id === ouvrageDe), ouvrageDe, 'héros de l’artefact');
   const { produitFini } = creationDArtefact(cat);
   const def = garanti(activityById(produitFini.id, cat), produitFini.id, 'Activité du produit fini');
-  const ne = garanti(naitreLOuvrage(get, h, { kind: 'activite', id: def.id }), h.id, 'artefact achevé');
+  const activite = { kind: 'activite', id: def.id } as const;
+  const commandeDe = step.meta?.objetCommande;
+  const ne = commandeDe === undefined ? { commande: undefined, ...garanti(naitreLOuvrage(get, h, activite), h.id, 'artefact achevé') } : livrerLOuvrage(get, set, h, commandeDe, activite);
   set({ party: [...get().party] });
   const applique = [...suites, ne.ligne];
   get().ecrireAuJournal(applique);
@@ -1015,7 +1065,7 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
     ...(consequence ? [consequence] : []),
     ...(ops?.length ? createurs.map((heroId): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops } })) : []),
   ]);
-  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes }, def.label, sl, { heroId: h.id, objet: ne.objet.uid }));
+  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes }, def.label, sl, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }));
   return { applique, dejaDites: true };
 };
 
@@ -1996,6 +2046,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const taille = ici && tailleDuLieu(ici, conditionCtxDe(get()));
     const benediction = benedictionDeLaComposition(get(), heroId, def, c);
     const rejoint = sorteARejoindre(def) === undefined ? undefined : etablissementDeLaComposition(get(), heroId, def, c)?.ref;
+    const ouvrage = ouvrageACommander(def, c, cat);
     const prix = prixDeLaComposition(get(), heroId, def, c);
     const finance = niveauAFinancer(get(), heroId, def, c);
     const developpe = etablissementADevelopper(get(), heroId, def);
@@ -2006,6 +2057,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
         ...(c.vehicule === undefined ? {} : { vehicule: c.vehicule }),
+        ...(ouvrage ? { ouvrage } : {}),
         ...(c.montant === undefined ? {} : { montant: c.montant }),
         ...benediction,
         ...(taille === undefined ? {} : { taille }),

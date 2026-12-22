@@ -1135,6 +1135,9 @@
     "id": "necromancie",
     "type": "domains",
     "label": "Nécromancie",
+    "grantGroups": [
+      "necromancien"
+    ],
     "couleur": "#6fae6f",
     "rendu": {
       "id": "sort-de-mort"

@@ -3211,7 +3211,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 198,
-      "note": "CRB 048 l.121-123"
+      "note": "CRB 048 l.121-123 ; ADE II 04 l.79-85"
     },
     "icon": "navigation/compendium",
     "contexts": [
@@ -3219,15 +3219,170 @@
     ],
     "flow": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier-5e"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan-5e"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan-5e"
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     "temps": {
-      "activites": 1
+      "activites": 2
     },
-    "blocked": {
-      "ticket": "#5277",
-      "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
-    }
+    "expert": "requis",
+    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil)."
+  },
+  {
+    "id": "equipement-sur-mesure",
+    "type": "activities",
+    "label": "Équipement sur mesure",
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "equipement-sur-mesure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "425646464e5f13a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.100 ; ADE II 04 l.79-85"
+    },
+    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil).",
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 2
+    },
+    "expert": "requis"
   },
   {
     "id": "invention",
@@ -10177,7 +10332,7 @@
         }
       ]
     },
-    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure.",
+    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure. Une commande dont l’ouvrage est à recommencer l’est aux frais de l’artisan, dans le même délai, sur un échec Impressionnant (ADE II 04 l.114) ; sur un échec Stupéfiant, commande et prix sont perdus.",
     "outcomes": [
       {
         "minSL": 6,
@@ -10349,7 +10504,8 @@
             "on": "heros",
             "ops": [
               {
-                "op": "recommencerLOuvrage"
+                "op": "recommencerLOuvrage",
+                "auxFraisDeLArtisan": true
               }
             ]
           }

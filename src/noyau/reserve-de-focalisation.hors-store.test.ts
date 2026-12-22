@@ -2,6 +2,7 @@
  * Câblage noyau de la réserve de Focalisation : VDM 02 l.131-135, l.178 ; LDB 46 l.130-132, l.144 ; LDB 47 l.21.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
@@ -197,7 +198,7 @@ describe('Focalisation d’un Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21)',
     const w = sorciere();
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
     w.spells = (w.spells ?? []).filter((s) => s !== 'coeurs-ardents');
-    w.items = [...(w.items ?? []), { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', enc: 1, qualities: [] } as never];
+    w.items = [...(w.items ?? []), objetDeTest('grimoire', { uid: 'g1' })];
     return w;
   }
   function focaliserPuisLire(w: Combatant, spellId: string, dr: number): Combatant {

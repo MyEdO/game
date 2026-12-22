@@ -2493,7 +2493,7 @@ ADE II fournit, en plus de la taxonomie d'Atouts ordinaires, un **tableau d100 d
 | **De crocs et de griffes** (73–75) | « Les créatures avec le Trait de créature **Bestial** reconnaissent une part d'elles-mêmes dans cette arme. Elles doivent réussir un Test de **Force Mentale Complexe (–10)** avant d'attaquer l'utilisateur. » |
 | **Du bannissement le plus profond** (76–78) | « Cette arme dégage des énergies qui **repoussent les démons et les morts-vivants éthérés**. L'utilisateur compte toujours comme ayant **trois points d'Avantage supplémentaires** lors de la détermination des effets du **Trait Instable**. » |
 | **De mort languissante** (82–84) | « Toutes les Blessures infligées par cette arme sont des ***Blessures Purulentes*** (WFJDR, page 186). » |
-| **De féau** (88–90) | « Si elle inflige des Dégâts à un **type de créature précis**, le **nombre de Blessures est doublé**. Effectuez un lancer sur le *Tableau Créature aléatoire* (voir page 55) pour déterminer la créature affectée. » |
+| **De fléau** (88–90) | « Si elle inflige des Dégâts à un **type de créature précis**, le **nombre de Blessures est doublé**. Effectuez un lancer sur le *Tableau Créature aléatoire* (voir page 55) pour déterminer la créature affectée. » |
 | **De coupure infinie** (91–92) | « Si un coup de cette arme inflige des Dégâts, la victime reçoit **deux Blessures supplémentaires**. » |
 | **De blessure grave** (95–96) | « Lorsque l'utilisateur effectue un lancer sur le *Tableau des Blessures Critiques* (WFJDR, page 174), il peut **inverser les chiffres du résultat** et appliquer le plus dévastateur. » |
 | **Lame du givre** (99) | « Si un coup inflige des Dégâts, le nombre de points de Blessures est **doublé et quatre points de Blessures supplémentaires** sont appliqués. Il n'existe aucune méthode pour fabriquer des armes à distance qui confèrent un tel effet à leurs munitions. Si vous obtenez ce résultat pour une arme à distance, il représente **1d10 munitions** imprégnées de la capacité ci-dessus. Si vous avez déjà obtenu *Arme légendaire* pour une arme à distance, ignorez ce résultat. » |
@@ -2549,6 +2549,53 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 **Voir aussi** : Tests et Degrés de Réussite (DR) ; Combat (localisation, dé inversé, Critiques) ; Maladresses ; États (Brisé, Sonné, Empêtré, À Terre, Hémorragique, En flammes, Empoisonné, Surpris, Exténué) ; Psychologie (Peur, Terreur, Frénésie) ; Traits — défense, résilience, créatures (Éthéré, Instable, Bestial) ; Talents (Coup puissant, Frappe assommante, Frappe blessante, Tireur d'élite, Tireur embusqué, Tir rapide) ; Armes (stats : Allonge, Dégâts, Groupes) ; Armures (PA, Dégâts d'armure) ; Qualités et Défauts d'objet (Solide, Incassable, Pratique, Peu Fiable) ; Objets magiques / Enchantements (génération ADE II 4).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatatouts-des-munitions-magiques-ade-ii-4)
+
+---
+
+## Type et histoire d'une arme magique — ADE II 04
+
+**Source :** ADE II 04 l.187-203, l.253-273.
+
+> « Si vous avez besoin de générer une arme magique aléatoirement, effectuez un lancer sur le tableau ci-contre pour déterminer le type d'arme. » — `ADE II 04 l.191`
+
+Tableau des armes magiques (`ADE II 04 l.193-203`). La page source a perdu ses plages au découpage : elles se lisent au tableau de la VO (`Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md` l.204-212).
+
+| d100 | Résultat |
+|---|---|
+| 01–50 | Arme simple |
+| 51–60 | Dague |
+| 61–65 | Rapière |
+| 66–68 | Hallebarde |
+| 69–72 | Lance |
+| 73–75 | Épée bâtarde |
+| 76–78 | Grande hache |
+| 79–83 | Marteau de guerre |
+| 84–85 | Zweihänder |
+| 86–90 | Hache de lancer |
+| 91–98 | Arc |
+| 99–00 | Arbalète |
+
+> « Les armes magiques ont souvent une histoire riche, avec leurs propres nom et influence. Si les Personnages trouvent une arme magique, le MJ doit effectuer un lancer sur le tableau suivant pour voir si elle a une réputation. Le Personnage qui est en possession de la lame n'en saura rien à moins de réussir un Test de **Savoir (Histoire) Difficile (–20)** ou consacrer du temps à faire des recherches sur son histoire. Certains effets psychologiques peuvent découler de ce tableau. Ces effets ne s'appliquent qu'à ceux qui reconnaissent l'arme, mais ne connaissent pas le porteur, ou s'en méfient déjà. » — `ADE II 04 l.256`
+
+Tableau de l'histoire des armes magiques (`ADE II 04 l.260-273`) :
+
+| d100 | Historique de l'arme | Réf |
+|---|---|---|
+| 01–17 | « L'arme n'a aucune importance historique particulière. » | `ADE II 04 l.263` |
+| 18–29 | « Usée : l'arme a été émoussée et abîmée après de longues années d'utilisation et de mauvais traitements. Choisissez un Défaut dans la liste suivante et appliquez-le à l'arme : Bâclé, Laid ou Peu fiable. » | `ADE II 04 l.264` |
+| 30–37 | « Forgée de main de maître : cette arme a été fabriquée par un artisan mage de renom, comme Volans, l'homme qui a aidé Teclis à fonder les Collèges de Magie, ou le grand Hagmar Wyrmschlager. Choisissez un Atout dans la liste suivante et appliquez-le à l'arme : Léger, Pratique, Raffiné ou Solide. » | `ADE II 04 l.265` |
+| 38–44 | « Brandie par un tyran : cette arme était autrefois utilisée par un régent cruel et vil du Vieux Monde. Les Agitateurs, Vérénéens et autres champions du peuple peuvent se souvenir de cet objet comme d'un symbole d'horrible injustice. Si tel est le cas, ils ont un Préjugé envers le porteur (WFJDR, page 190). » | `ADE II 04 l.266` |
+| 45–51 | « Hérétique : cette arme est désormais associée à une faction précise de l'Ère des guerres et symbolise la séparation entre les Sigmarites et les Ulricains. Choisissez si l'arme représente un affront pour les Sigmarites ou les Ulricains. Ces individus ressentent de l'Animosité pour le porteur (WFJDR, page 190). » | `ADE II 04 l.267` |
+| 52–56 | « Ensorcelée : un nécromancien ou un sorcier impie a autrefois brandi cette arme. Même si celle-ci n'est pas véritablement corrompue, elle pourrait être perçue comme telle. Lancez 1d10 pour déterminer l'effet. 1 : cette arme compte comme une source de Corruption mineure. 2–5 : générez une Particularité ou une Malédiction supplémentaire en effectuant un lancer sur le Tableau Particularités et Malédictions (voir page 56) et en ajoutant +40 au résultat. 6–10 : ceux qui reconnaissent l'arme ressentent de l'Animosité à l'encontre du porteur. » | `ADE II 04 l.268` |
+| 57–73 | « Prête au combat : cette arme s'est distinguée au cours d'une illustre bataille contre l'un des nombreux ennemis de l'Empire. Peut-être a-t-elle fait tomber des têtes de skavens à la bataille des Collines hurlantes, fait voler des squelettes en mille morceaux pendant les Guerres des Vampires ou vaincu des nuées de gobelins à la suite de Grom la Panse. Ceux qui reconnaissent et respectent l'origine de l'arme traitent son porteur comme s'il avait un Échelon de Statut (WFJDR, page 49) supérieur au leur (Or au maximum) pour les Tests d'Intimidation, de Commandement et de Charme. » | `ADE II 04 l.269` |
+| 74–80 | « Tristement célèbre : cette arme a autrefois vaincu le puissant champion d'une espèce hostile connue pour sa rancune et qui se rappelle encore parfaitement cet événement. Certains membres de l'espèce qui reconnaissent l'arme deviennent sujets à la Haine envers le porteur (WFJDR, page 190). Lancez un d10 pour déterminer qui déteste l'arme : 1 : fimir, 2 : elfes noirs, 3 : dragons, 4 : démons, 5–6 : les fidèles mortels d'un dieu du Chaos à déterminer, 7-8 : vampires et nécromanciens, 9-10 : nains. Les autres membres de cette espèce n'y prêtent pas attention, ou gardent une rancœur envers leur champion vaincu. » | `ADE II 04 l.270` |
+| 81–89 | « Héritage : cette arme appartenait autrefois à une famille riche et puissante. Celle-ci se montrerait sûrement très généreuse pour la récupérer, mais pourrait tout aussi bien ne pas apprécier qu'on refuse de la lui vendre. » | `ADE II 04 l.271` |
+| 90–96 | « Recherchée : l'ancien propriétaire de cette arme fait partie d'un groupe d'aventuriers mercenaires. Tout juste revenus de leur dernière mission, ils sont désormais à la recherche de l'arme perdue. » | `ADE II 04 l.272` |
+| 97–00 | « Chargée d'histoire : faites deux jets sur ce tableau. » | `ADE II 04 l.273` |
+
+**Voir aussi** : [Trouver un artefact magique](activites.md#trouver-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](activites.md#particularités-et-malédictions--ade-ii-04), [Tableau de créature aléatoire](activites.md#tableau-de-créature-aléatoire--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattype-et-histoire-d-une-arme-magique-ade-ii-04)
 
 ---
 
