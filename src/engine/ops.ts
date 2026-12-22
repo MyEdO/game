@@ -33,7 +33,6 @@ import {
   loseWounds,
   hasCondition,
   releaseConditionLocks,
-  aUnVerrouLevePar,
   syncDerivedConditions,
   removeActiveEffects,
   finDEffet,
@@ -121,7 +120,7 @@ import {
   type SequelleNeuve,
 } from './trauma';
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
-import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
+import { aideOperante, applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
 import {
   causeDuDecesDe,
   fateSaveOrDie,
@@ -1246,12 +1245,6 @@ const typeDeFin = (o: Extract<GameOp, { op: 'endPsych' }>, ctx: ContexteDeRetrai
 /** Un compte `base` + échelle de DR est-il positif sous `ctx` ? */
 function comptePositif(base: number, perSL: PerSL | undefined, ctx: ContexteDeRetrait): boolean {
   return base + slBonus(ctx, perSL) > 0 || (!!ctx.avantLeJet && !!perSL && perSL.amount > 0 && !perSL.onFailure);
-}
-
-/** L'acte de soin `act` lèverait-il quelque chose chez `c` : une séquelle qui attend l'Aide Médicale, un effet qui dure
- *  tant que ses séquelles (`tantQue`), un État qu'il déverrouille ? LDB 18 l.308-311 ; AA 08 l.240 */
-function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
-  return (c.traumas ?? []).some((tr) => tr.awaitingMedicalAid) || (c.activeEffects ?? []).some((e) => e.tantQue && 'sequelles' in e.tantQue) || aUnVerrouLevePar(c, act);
 }
 
 /** Pourquoi l'op n'a rien à changer à sa cible : son id d'op, et ce qui manque ou ce qui l'en empêche. Rendue par

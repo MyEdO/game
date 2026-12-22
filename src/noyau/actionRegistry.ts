@@ -50,7 +50,7 @@ import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatF
 import { consommableDe, isConsumable, preparationsDe, usageDe } from '../engine/consumables';
 import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
 import { subitLIvresse } from '../engine/passifsDIvresse';
-import { refusDeConsommer } from './consumableFlow';
+import { refusDeConsommer } from './verdictDeConsommation';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import {
@@ -58,7 +58,7 @@ import {
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { possesses } from '../engine/skills';
-import { healableTargets, modesDOuverture } from '../engine/healing';
+import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
@@ -543,9 +543,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return sp ? [sp] : [];
   },
   'cibles-soin': (ctx) => {
-    const { active, battle, scene } = ctx;
-    const cat = catalogueDuSelecteur(ctx);
-    return healableTargets(campAuContact(scene, battle, active), cat).filter((c) => modesDOuverture(c, active, cat).length > 0);
+    const s = { ...ctx.state, battle: ctx.battle, catalogue: catalogueDuSelecteur(ctx) };
+    return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
   },
   'cibles-aspersion': (ctx) =>
     hasWaterContainer(ctx.active) ? waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx)) : [],

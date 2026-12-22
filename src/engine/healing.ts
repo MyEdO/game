@@ -4,6 +4,7 @@
  * Pur + testé ; ne dépend que de types/conditions (déjà purs).
  */
 import { Combatant, type Difficulty, type TestIds } from './types';
+import type { Flow, FlowTest, FlowTestNode } from './flowCore';
 import { infectionsDePlaie, panserLaPlaie, plaiesOuvertesActives } from './plaiesOuvertes';
 import { hasSurgery } from './combatFeatures/dispatch';
 import {
@@ -17,6 +18,7 @@ import {
   pionsRetirables,
   retirerLEtat,
   raisonVerrouDe,
+  aUnVerrouLevePar,
 } from './conditions';
 import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
@@ -26,7 +28,7 @@ import { t } from '../i18n';
 import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
-import { objetDuTrapping, retirerLesUnites, unitesDeLObjet } from './items';
+import { objetDuTrapping, unitesDeLObjet } from './items';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
@@ -55,32 +57,75 @@ export function estUnAnimal(patient: Combatant, cat: Catalogue = catalogueDuProc
 /** Id STABLE du trapping Bandages (LDB 74 l.41). */
 export const BANDAGES = 'bandages';
 
-/** Le Test d'un soin : Guérison (LDB 09 l.255-261), Soin aux animaux (LDB 09 l.521-528) ou Dextérité sous Bandages
- *  (LDB 74 l.41). */
-export type TestDeSoin = 'guerison' | 'soin-aux-animaux' | 'dexterite';
+/** Le Test d'un soin : Guérison (LDB 09 l.255-261), Soin aux animaux (LDB 09 l.521-528), Métier (Empoisonneur)
+ *  (CRB 040 l.5) ou Dextérité sous Bandages (LDB 74 l.41). */
+export type TestDeSoin = 'guerison' | 'soin-aux-animaux' | 'metier-empoisonneur' | 'dexterite';
 /** Les Tests de soin offerts au choix du soigneur, dans l'ordre de la fenêtre. */
-export const TESTS_DE_SOIN: readonly TestDeSoin[] = ['guerison', 'soin-aux-animaux', 'dexterite'];
+export const TESTS_DE_SOIN: readonly TestDeSoin[] = ['guerison', 'soin-aux-animaux', 'metier-empoisonneur', 'dexterite'];
 
 /** Les ids testés par chaque Test de soin. */
 export const IDS_DU_TEST_DE_SOIN: Record<TestDeSoin, TestIds> = {
-  guerison: { skill: { id: HEAL_SKILL } }, 'soin-aux-animaux': { skill: { id: SOIN_AUX_ANIMAUX } }, dexterite: { characteristic: 'dexterite' },
+  guerison: { skill: { id: HEAL_SKILL } }, 'soin-aux-animaux': { skill: { id: SOIN_AUX_ANIMAUX } },
+  'metier-empoisonneur': { skill: { id: 'metier', spec: 'empoisonneur' } }, dexterite: { characteristic: 'dexterite' },
 };
 
+/** Les voies du Test `test` d'un objet, chacune en Test de soin avec la Difficulté que l'objet lui écrit ; `null` dès qu'une
+ *  voie n'est pas un Test de soin. */
+function voiesDeSoin(test: FlowTest): { test: TestDeSoin; difficulty?: Difficulty }[] | null {
+  const voies = [test, ...(test.ou ?? [])].map((voie) => {
+    const connu = voie.skill && TESTS_DE_SOIN.find((x) => {
+      const visee = IDS_DU_TEST_DE_SOIN[x].skill;
+      return visee?.id === voie.skill!.id && visee.spec === voie.skill!.spec;
+    });
+    return connu ? { test: connu, ...(voie.difficulty ? { difficulty: voie.difficulty } : {}) } : null;
+  });
+  return voies.includes(null) ? null : voies.filter((v) => v !== null);
+}
+
+/** Le nœud du Test de soin qu'ouvre le Flow `usage` d'un objet, sous la Compétence de sa préparation (`si`) ; `null` : aucun,
+ *  ou un Test que passe celui qui prend l'objet. LDB 67 l.13 ; CRB 040 l.5 ; MSRC 04 l.79-81, l.159-161 */
+export function testDeSoinDe(usage: Flow): FlowTestNode | null {
+  const noeud = usage.kind === 'si' && !usage.sinon ? usage.alors : usage;
+  return noeud.kind === 'test' && voiesDeSoin(noeud.test) ? noeud : null;
+}
+
+/** Les voies offertes sur `patient` par le Test de soin de l'objet engagé `remede`, à la Difficulté que l'objet leur écrit,
+ *  sinon à celle de l'État qu'il retire ; vide sans Test de soin. Sur un animal, la Guérison devient Soin aux animaux.
+ *  CRB 038 l.27 ; CRB 040 l.5 ; LDB 16 l.70 ; CRB 042 l.105 */
+export function voiesDuRemede(remede: Flow, patient: Combatant, cat: Catalogue): { test: TestDeSoin; difficulty: Difficulty }[] {
+  const noeud = testDeSoinDe(remede);
+  const etat = etatDuRemede(remede, cat)?.id;
+  const animal = soinDesAnimauxParSoinAuxAnimaux(cat) && estUnAnimal(patient, cat);
+  return ((noeud && voiesDeSoin(noeud.test)) ?? []).map((v) => ({
+    test: animal && v.test === 'guerison' ? 'soin-aux-animaux' : v.test,
+    difficulty: v.difficulty ?? (etat ? healDifficulty(etat, cat, patient) : 'intermediaire'),
+  }));
+}
+
+/** L'État que retire la réussite du Test de soin de `remede` et qu'un Test de soin retire aussi sans l'objet
+ *  (`retireParSoins`), et si l'objet le retire en entier (`tout`) ; `undefined` : aucun. LDB 67 l.13 ; MSRC 04 l.159 */
+export function etatDuRemede(remede: Flow, cat: Catalogue): { id: ActeDEtat; tout: boolean } | undefined {
+  const reussite = testDeSoinDe(remede)?.reussite;
+  const ops = reussite?.kind === 'effet' ? reussite.effet.ops : [];
+  const etats = actesDeSoin(cat).filter((acte): acte is ActeDEtat => !estActeDuCorps(acte));
+  return ops.flatMap((o) => (o.op === 'removeCondition' ? etats.filter((id) => id === o.id?.id).map((id) => ({ id, tout: o.all === true })) : []))[0];
+}
+
+/** CRB 038 l.27, l.88 */
+const soinDesAnimauxParSoinAuxAnimaux = (cat: Catalogue): boolean => entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true;
+
 /** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur. */
-export interface ParametresDeSoin { test: TestDeSoin; bandages: boolean; roll?: number | null }
+export interface ParametresDeSoin {
+  test: TestDeSoin;
+  bandages: boolean;
+  roll?: number | null;
+  /** Le Flow de l'objet engagé dans l'acte `remede`. */
+  remede?: Flow;
+}
 
 /** `c` porte-t-il au moins une unité de Bandages ? */
 export function porteDesBandages(c: Combatant): boolean {
   return objetDuTrapping(c, BANDAGES) !== undefined;
-}
-
-/** Retire UNE unité de Bandages à `c` (`retirerLesUnites`), dite dans `a` sous `source`. Rend `false` s'il n'en porte
- *  aucune. Mute `c`. */
-export function retirerUnBandage(c: Combatant, a: Applique, source: SourceDuFait, cat: Catalogue): boolean {
-  const unite = objetDuTrapping(c, BANDAGES);
-  if (!unite) return false;
-  retirerLesUnites(c, { [unite.uid]: 1 }, a, source, cat);
-  return true;
 }
 
 /** Les actes où les Bandages agissent : LDB 09 l.260 (Blessures) ; l'État dont `retireParSoins.bandage` le déclare. */
@@ -104,6 +149,11 @@ export function refusDesFournitures(mode: HealMode, patient: Combatant, groupe: 
   return porteDesFournitures(patient) || groupe.some(porteDesFournitures) ? null : { motif: 'sansFournitures' };
 }
 
+/** Le refus d'un soigneur sans la Compétence de chaque Test de soin. */
+const SANS_LA_COMPETENCE = {
+  guerison: 'sansGuerison', 'soin-aux-animaux': 'sansSoinAuxAnimaux', 'metier-empoisonneur': 'sansMetierDEmpoisonneur', dexterite: 'dexteriteSansFiche',
+} as const satisfies Record<TestDeSoin, RaisonDuRefus['motif']>;
+
 /** Pourquoi le Test déclaré `p.test` est refusé au soigneur pour l'acte `mode` sur `patient`, `null` s'il s'offre. `soigneur` `null` :
  *  un PNJ soigneur, sans fiche, qui ne jette que sa Guérison imprimée. Soin aux animaux : LDB 09 l.527-528, l.535. Dextérité : LDB 74 l.41 ;
  *  décision de l'orchestrateur (2026-11-03, #3059) : ouverte à tout soigneur, Bandages exigés. VERDICT UNIQUE de
@@ -114,11 +164,18 @@ export function refusDuTestDeSoin(
 ): RaisonDuRefus | null {
   // CRB 038 l.31
   if (mode === 'bandage') {
-    if (!soigneur || p.test !== 'dexterite' || !plaiesOuvertesActives(cat)) return { motif: 'poseSansTest' };
+    if (!soigneur || p.test !== 'dexterite') return { motif: 'poseSansTest' };
     return p.bandages ? null : { motif: 'bandageAEngager' };
   }
-  // CRB 038 l.27, l.88
-  const parSoinAuxAnimaux = entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true;
+  if (mode === 'remede') {
+    if (!p.remede) return { motif: 'remedeAEngager' };
+    const voies = voiesDuRemede(p.remede, patient, cat);
+    if (!voies.length) return p.test !== 'dexterite' ? { motif: 'remedeSansTest' } : soigneur?.id === patient.id ? { motif: 'remedeASoi' } : null;
+    if (!voies.some((v) => v.test === p.test)) return { motif: 'testHorsDuRemede' };
+    const { skill } = IDS_DU_TEST_DE_SOIN[p.test];
+    return !soigneur || !skill || possesses(soigneur, skill, cat) ? null : { motif: SANS_LA_COMPETENCE[p.test] };
+  }
+  const parSoinAuxAnimaux = soinDesAnimauxParSoinAuxAnimaux(cat);
   if (parSoinAuxAnimaux && p.test === 'guerison' && estUnAnimal(patient, cat)) return { motif: 'exigeSoinAuxAnimaux' };
   if (p.test !== 'dexterite' && actePanse(mode, cat) && regimeDesBlessures(cat).regime === 'crb') {
     if (soigneur) {
@@ -132,9 +189,10 @@ export function refusDuTestDeSoin(
     if (!parSoinAuxAnimaux && mode !== 'blessures' && !retraitParSoins(mode, cat)?.soinAuxAnimaux) return { motif: 'soinAuxAnimauxHorsActe' };
     return soigneur && possesses(soigneur, { id: SOIN_AUX_ANIMAUX }, cat) ? null : { motif: 'sansSoinAuxAnimaux' };
   }
+  if (p.test === 'metier-empoisonneur') return { motif: 'testHorsDuRemede' };
   if (!soigneur) return { motif: 'dexteriteSansFiche' };
   const panse = retraitParSoins(mode, cat)?.bandage === true;
-  if (bandageSeul(p.test, cat, p.roll)) {
+  if (soinSansTest(p.test, cat, p.roll)) {
     if (!panse) return { motif: 'bandageHorsEtatPanse' };
     return p.bandages ? null : { motif: 'bandageAEngager' };
   }
@@ -142,22 +200,24 @@ export function refusDuTestDeSoin(
   return p.bandages ? null : { motif: 'dexteriteSansBandages' };
 }
 
-/** Le choix de la pose simple sous Bandages, historiquement nommé dexterite dans le geste soins.test,
- *  ne demande aucun Test en régime CRB. Un jet déjà posé dans une sauvegarde reste un Test de Dextérité.
- *  CRB 042 l.57 et 100 l.44, LDB 74 l.41 */
-export function bandageSeul(test: TestDeSoin, cat: Catalogue, roll: number | null = null, mode?: HealMode): boolean {
-  return roll == null && test === 'dexterite' && (mode === 'bandage' || regimeDesBlessures(cat).regime === 'crb');
+/** Le soin se fait-il sans Test, sous le Test déclaré `dexterite` : la pose seule d'un Bandage (acte `bandage`, et tout acte en
+ *  régime CRB), et l'administration d'un remède sans Test de soin. Un jet déjà posé reste un Test de Dextérité.
+ *  CRB 042 l.57 ; CRB 100 l.44 ; LDB 74 l.41 ; LDB 18 l.311 */
+export function soinSansTest(test: TestDeSoin, cat: Catalogue, roll: number | null = null, mode?: HealMode): boolean {
+  return roll == null && test === 'dexterite' && (mode === 'bandage' || mode === 'remede' || regimeDesBlessures(cat).regime === 'crb');
 }
 
 /** Le soin qu'un soigneur combattant ouvre pour l'acte `mode` sur `patient` : la Guérison s'il la possède, sinon Soin aux
- *  animaux (LDB 09 l.527-528), sinon la Dextérité sous SES Bandages ; `null` : aucun. */
+ *  animaux (LDB 09 l.527-528), sinon la Dextérité sous ses Bandages ou ceux du patient ; `null` : aucun. */
 export function soinDOuverture(soigneur: Combatant, mode: HealMode, patient: Combatant, cat: Catalogue = catalogueDuProcessus()): ParametresDeSoin | null {
-  const options: ParametresDeSoin[] = [{ test: 'guerison', bandages: false }, { test: 'soin-aux-animaux', bandages: false }, { test: 'dexterite', bandages: porteDesBandages(soigneur) }];
+  const options: ParametresDeSoin[] = [{ test: 'guerison', bandages: false }, { test: 'soin-aux-animaux', bandages: false }, { test: 'dexterite', bandages: porteDesBandages(soigneur) || porteDesBandages(patient) }];
   return options.find((p) => refusDuTestDeSoin(soigneur, mode, p, patient, cat) === null) ?? null;
 }
 
-/** MyEdO/game#4804 ; MyEdO/game#3059 */
-export function difficulteDuSoin(test: TestDeSoin, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant): Difficulty {
+/** La Difficulté d'un remède : celle que l'objet écrit à sa voie, sinon celle de l'État qu'il retire. MyEdO/game#4804 ;
+ *  MyEdO/game#3059 ; CRB 040 l.5 ; LDB 16 l.70 ; CRB 042 l.105 */
+export function difficulteDuSoin(test: TestDeSoin, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant, remede?: Flow): Difficulty {
+  if (remede && patient) return voiesDuRemede(remede, patient, cat).find((v) => v.test === test)?.difficulty ?? 'intermediaire';
   if (test !== 'dexterite' && mode === 'traumatisme' && patient) {
     const t = traumaATraiter(patient, cat);
     if (t?.crb && t.kind === 'fracture') return fractureEndDifficulty(t.severity ?? 'mineur');
@@ -174,9 +234,9 @@ export function hasSurgerySkill(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Cible soignable par la Guérison : un des actes de soin (`HEAL_MODES`) y trouve ce qu'il traite (`besoinDuMode`) ;
  *  ni morte ni éjectée, ni Structure (AA 10 l.134). Les cibles Inconscientes/À Terre sont valides (1 PB lève
  *  l'inconscience, LDB 18 l.15). */
-export function isHealable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function isHealable(c: Combatant, cat: Catalogue = catalogueDuProcessus(), remede = false): boolean {
   if (c.dead || c.outOfRencontre || isStructure(c)) return false;
-  return actesDeSoin(cat).some((mode) => besoinDuMode(c, mode, cat));
+  return actesDeSoin(cat).some((mode) => besoinDuMode(c, mode, cat, remede));
 }
 
 /** Un soin MAGIQUE (Sort, Miracle) rend-il des Blessures à `c` ? Toujours, hors Structure : règle maison
@@ -187,14 +247,14 @@ export function soinMagiqueOperant(c: Combatant, cat: Catalogue = catalogueDuPro
 
 /** `reeducation` = Test ÉTENDU de Guérison qui rend l'usage d'un membre désactivé (« Épaule luxée »/« Genou
  *  démis », LDB 18 l.120/179), après Aide Médicale — hors combat, cf. `medicFlow`. */
-export type ActeDuCorps = 'blessures' | 'traumatisme' | 'chirurgie' | 'reeducation' | 'infection' | 'maladie' | 'incision' | 'bandage';
+export type ActeDuCorps = 'blessures' | 'traumatisme' | 'chirurgie' | 'reeducation' | 'infection' | 'maladie' | 'incision' | 'bandage' | 'remede';
 /** L'acte qui retire l'État qu'il nomme, que la donnée de l'État déclare (`EtatData.retireParSoins`). */
 export type ActeDEtat = Id<'etat'>;
 /** Un acte de soin : un acte du corps, ou l'id de l'État que l'acte retire. */
 export type HealMode = ActeDuCorps | ActeDEtat;
 
 /** Les actes du corps, dans l'ordre où l'infirmerie les présente ; les actes d'État suivent les Blessures (`actesDeSoin`). */
-export const HEAL_MODES: readonly ActeDuCorps[] = ['blessures', 'traumatisme', 'chirurgie', 'reeducation', 'infection', 'maladie', 'incision', 'bandage'];
+export const HEAL_MODES: readonly ActeDuCorps[] = ['blessures', 'traumatisme', 'chirurgie', 'reeducation', 'infection', 'maladie', 'incision', 'bandage', 'remede'];
 
 /** `mode` est-il un acte du corps (`HEAL_MODES`), et non l'acte d'un État ? */
 export const estActeDuCorps = (mode: HealMode): mode is ActeDuCorps => (HEAL_MODES as readonly string[]).includes(mode);
@@ -219,19 +279,33 @@ export function libelleDeLActe(mode: HealMode, cat: Catalogue): string {
 
 export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
   const actes = actesDeSoin(cat);
-  return plaiesOuvertesActives(cat) ? actes : actes.filter((mode) => mode !== 'infection' && mode !== 'bandage');
+  return plaiesOuvertesActives(cat) ? actes : actes.filter((mode) => mode !== 'infection');
 }
 
-/** `target` porte-t-il ce que l'acte de soin `mode` traite ? */
-export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** L'acte de soin `act` lèverait-il quelque chose chez `c` : une séquelle qui attend l'Aide Médicale, un effet qui dure
+ *  tant que ses séquelles (`tantQue`), un État qu'il déverrouille ? LDB 18 l.308-311 ; AA 08 l.240 */
+export function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
+  return (c.traumas ?? []).some((tr) => tr.awaitingMedicalAid) || (c.activeEffects ?? []).some((e) => e.tantQue && 'sequelles' in e.tantQue) || aUnVerrouLevePar(c, act);
+}
+
+/** Un Bandage seul agirait-il sur `c` : sur sa plaie ouverte, ou comme Aide Médicale ? En régime CRB, l'État qui se panse a
+ *  sa propre pose. CRB 038 l.31, l.83 ; CRB 042 l.57 ; LDB 18 l.306-311 */
+function bandageOperant(c: Combatant, cat: Catalogue): boolean {
+  if (!(plaiesOuvertesActives(cat) && c.plaieOuverte) && !aideOperante(c, 'medicalAid')) return false;
+  return regimeDesBlessures(cat).regime !== 'crb' || !actesDeSoin(cat).some((acte) => retraitParSoins(acte, cat)?.bandage && besoinDuMode(c, acte, cat));
+}
+
+/** `target` porte-t-il ce que l'acte de soin `mode` traite ? `remede` : un objet à portée agirait sur lui (`remedesPour`,
+ *  noyau). */
+export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), remede = false): boolean {
   if (!estActeDuCorps(mode)) return !!retraitParSoins(mode, cat) && pionsRetirables(target, mode, false, cat) > 0;
   switch (mode) {
     case 'blessures': return target.wounds.current < target.wounds.max;
     case 'traumatisme': return hasTreatableTrauma(target, cat);
     case 'chirurgie': return hasSurgeryTrauma(target) || hasSurgeryLockedCondition(target); // LDB 10 l.184, LDB 18
     case 'reeducation': return hasRecoverableTrauma(target) || hasLimbAwaitingAid(target); // LDB 18 l.120/179
-    // CRB 038 l.31, CRB 042 l.57
-    case 'bandage': return plaiesOuvertesActives(cat) && !!target.plaieOuverte && !actesDeSoin(cat).some((acte) => retraitParSoins(acte, cat)?.bandage && besoinDuMode(target, acte, cat));
+    case 'bandage': return bandageOperant(target, cat);
+    case 'remede': return remede;
     case 'infection': return plaiesOuvertesActives(cat) && infectionsDePlaie(target) > 0; // CRB 038 l.31
     case 'maladie': return maladieATraiter(target, cat) !== undefined; // CRB 039 l.67
     case 'incision': return symptomeAInciser(target, cat) !== undefined; // CRB 039 l.153
@@ -241,8 +315,8 @@ export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue =
 /** Pourquoi `target` n'offre pas le mode de soin `mode`, ou `null` (le mode s'offre) : un patient qui ne porte rien que
  *  l'acte traite (`besoinDuMode`) n'a `rienATraiter`, sauf l'État que son verrou retient (`raisonVerrouDe`).
  *  Verdict du PATIENT seul — le soigneur, l'offre et la bourse relèvent de `refusDeLActeALInfirmerie` (noyau). */
-export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (!besoinDuMode(target, mode, cat)) return (retraitParSoins(mode, cat) && raisonVerrouDe(target, mode, cat)) || { motif: 'rienATraiter', acte: mode };
+export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), remede = false): RaisonDuRefus | null {
+  if (!besoinDuMode(target, mode, cat, remede)) return (retraitParSoins(mode, cat) && raisonVerrouDe(target, mode, cat)) || { motif: 'rienATraiter', acte: mode };
   if (mode !== 'blessures' || !target.soinRencontreUtilise) return null;
   return { motif: regimeDesBlessures(cat).regime === 'crb' ? 'soinIncidentUtilise' : 'soinDejaRecu' }; // CRB 038 l.17, LDB 09 l.260
 }
@@ -267,24 +341,13 @@ export function healDifficulty(mode: HealMode, cat: Catalogue = catalogueDuProce
 
 /** Actes IMMÉDIATS (un jet, une Action) : seuls offerts en combat et pendant une opération armée ; `traumatisme`,
  *  `chirurgie`, `reeducation`, `maladie` et `incision` sont des actes au long cours. SOURCE UNIQUE du partage. */
-const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'bandage'];
+const ACTES_IMMEDIATS: readonly ActeDuCorps[] = ['infection', 'blessures', 'bandage', 'remede'];
 export const estActeImmediat = (mode: HealMode): boolean => !estActeDuCorps(mode) || ACTES_IMMEDIATS.includes(mode);
 
 /** `raisonDeModeDeSoin` en combat : un mode hors-combat y est fermé. Verdict UNIQUE des gestes de soin en
  *  combat (`ouvrirLaGuerison`, réglage `soins.mode` et fenêtre du soin, `refusDuModeDuSoin`). */
-export function raisonDeModeDeSoinEnCombat(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return estActeImmediat(mode) ? raisonDeModeDeSoin(target, mode, cat) : { motif: 'soinHorsCombat' };
-}
-
-/** Modes de soin qu'un soigneur combattant OUVRE sur `target` en combat (`soinDOuverture`) : lus par le ciblage-carte
- *  (mode par défaut) et par l'offre de la barre d'actions. */
-export function modesDOuverture(target: Combatant, soigneur: Combatant, cat: Catalogue = catalogueDuProcessus()): HealMode[] {
-  return actesDeSoin(cat).filter((m) => raisonDeModeDeSoinEnCombat(target, m, cat) === null && soinDOuverture(soigneur, m, target, cat) !== null);
-}
-
-/** Les cibles soignables de `pool` (`isHealable`) ; l'appelant borne `pool` à ce que `healer` atteint. */
-export function healableTargets(pool: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return pool.filter((c) => isHealable(c, cat));
+export function raisonDeModeDeSoinEnCombat(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), remede = false): RaisonDuRefus | null {
+  return estActeImmediat(mode) ? raisonDeModeDeSoin(target, mode, cat, remede) : { motif: 'soinHorsCombat' };
 }
 
 /** Soin de Blessures du Test `test` (LDB 09 l.260, l.527) : succès ⇒ BI+DR (plancher 0) ; échec de Guérison (l.262) ⇒ si
@@ -299,7 +362,7 @@ export function healWoundsDelta(intBonus: number, dr: number, success: boolean, 
  *  `stacks` présents. LDB 09 l.261, l.528 ; LDB 16 l.76, l.107 ; LDB 62 l.250 ; LDB 74 l.41 ; CRB 042 l.57, l.105. Décision de
  *  l'orchestrateur (2026-11-03, #3059) : la Dextérité sous Bandages retire 1 État. */
 export function pionsRetiresParSoins(retrait: NonNullable<EtatData['retireParSoins']>, dr: number, stacks: number, success: boolean, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), intBonus = 0): number {
-  if (p.test === 'dexterite' && !bandageSeul(p.test, cat, p.roll)) return recoveredStacks(0, stacks, success);
+  if (p.test === 'dexterite' && !soinSansTest(p.test, cat, p.roll)) return recoveredStacks(0, stacks, success);
   const bandage = retrait.bandage && p.bandages ? 1 : 0;
   // CRB 038 l.23+27 et CRB 042 l.57. La pose simple ne jette pas de dé.
   if (retrait.intBonus) {
@@ -392,7 +455,7 @@ export function resolveSoinDEtat(target: Combatant, etat: HealMode, sl: number, 
 
 /** CRB 038 l.19+27. Le double se lit sur le d100 validé, après les influences. */
 export function exigeLeDeDeMaladresse(soin: { test?: TestDeSoin; roll: number | null; success: boolean }, acte: HealMode, cat: Catalogue): boolean {
-  return !soin.success && soin.test !== 'dexterite' && soin.roll != null && isDoubleRoll(soin.roll)
+  return !soin.success && soin.test !== 'dexterite' && soin.test !== 'metier-empoisonneur' && soin.roll != null && isDoubleRoll(soin.roll)
     && (acte === 'chirurgie' || acte === 'infection' || acte === 'maladie' || acte === 'incision'
       ? entreeDe('regles', 'guerison-des-blessures', cat)?.maladresseDuSoin === true
       : regimeDesBlessures(cat).regime === 'crb');

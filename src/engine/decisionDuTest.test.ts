@@ -21,8 +21,10 @@ const catalogue = catalogueDeTest({
   'traits.json': [{ id: 'immunite', type: 'traits', label: 'Immunité de test', desc: 'Trait de la fixture.', source, capabilities: { damageImmunityByArg: true } }],
   'talents.json': [{ id: 'beni', type: 'talents', label: 'Talent de test', source, max: 1, test: null }],
   'groups.json': [{ id: 'tous-de-test', type: 'groups', label: 'Tous de test', matchesAll: true }],
+  'trappings.json': [{ id: 'dose-de-test', type: 'trappings', label: 'Dose de test', accord: 'feminin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source }],
 });
 const TOUS = idDeFixtureSousCatalogue('groupe', 'tous-de-test', undefined, catalogue);
+const DOSE = idDeFixtureSousCatalogue('trapping', 'dose-de-test', undefined, catalogue);
 const PERCEPTION = { id: 'perception' };
 const artificier = combattantDeTest({ id: 'a', skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 5 }] });
 const profane = combattantDeTest({ id: 'p' });
@@ -159,5 +161,18 @@ describe('Immunité d’un Trait au poison (CRB 040 l.23 ; LDB 85 l.174)', () =>
     const contexte = { cc: { ...cc, target: buildActorView(mort, cat) }, catalogue: cat, sujet: mort };
     expect(resoudreFlowTest({ skill: { id: 'resistance' }, difficulty: 'complexe', gate: GATE }, contexte).joue).toBe(false);
     expect(resoudreFlowTest({ skill: { id: 'resistance' }, difficulty: 'complexe', onlyGroups: ['mort-vivant'] }, contexte).joue).toBe(true);
+  });
+});
+
+describe('un Test gardé par l’effet d’un objet (`has what:\'objet\'`)', () => {
+  const effet = (id: string, source: 'objet' | 'talent'): NonNullable<Combatant['activeEffects']>[number] => ({ label: id, bonus: 0, duration: { scale: 'permanent' }, source: { kind: source, id } });
+  it.each<[string, Combatant, boolean]>([
+    ['l’effet de cet objet agit', combattantDeTest({ activeEffects: [effet(DOSE, 'objet')] }), true],
+    ['celui d’un autre objet', combattantDeTest({ activeEffects: [effet('autre', 'objet')] }), false],
+    ['un effet du même id, d’une autre famille', combattantDeTest({ activeEffects: [effet(DOSE, 'talent')] }), false],
+    ['aucun effet', combattantDeTest(), false],
+  ])('%s', (_cas, sujet, joue) => {
+    const gate: Condition = { kind: 'has', who: 'target', what: 'objet', ref: { id: DOSE } };
+    expect(resoudreFlowTest({ skill: PERCEPTION, gate }, { cc: { ...cc, target: buildActorView(sujet, catalogue) }, catalogue, sujet }).joue).toBe(joue);
   });
 });

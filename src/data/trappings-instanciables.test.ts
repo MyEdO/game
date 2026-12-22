@@ -21,7 +21,7 @@ import {
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items';
 import { isMagicWeapon } from '../engine/qualities/dispatch';
-import { isConsumable } from '../engine/consumables';
+import { isConsumable, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
 import { weaponFromItem } from '../engine/items';
 import type { RNG } from '../engine/dice';
@@ -254,10 +254,10 @@ describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16
 });
 
 describe('consommables du catalogue livré', () => {
-  it('chaque objet à `consumable` offre un usage (Flow non vide)', () => {
+  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre', () => {
     const vides = trappings
       .filter((t) => t.consumable)
-      .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById))
+      .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById) && !usagesCuratifs(t).length)
       .map((t) => t.id);
     expect(vides).toEqual([]);
   });

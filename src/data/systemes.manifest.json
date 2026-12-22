@@ -289,11 +289,12 @@
     "type": "systemes.manifest",
     "label": "Consommables (drogues, herbes, potions, nécessaires)",
     "modules": [
-      "src/noyau/consumableFlow.ts"
+      "src/noyau/consumableFlow.ts",
+      "src/noyau/remede.ts"
     ],
     "etat": "partiel",
-    "ticket": "#3549 (consommables à Test de Guérison)",
-    "notes": "—"
+    "ticket": "#1816 (herbes de MSRC 04 sans mécanique)",
+    "notes": "Un objet curatif donné à un autre passe par l'acte de soin `remede`."
   },
   {
     "id": "poursuite",

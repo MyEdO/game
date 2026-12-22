@@ -346,7 +346,7 @@ const acteDeSoinSchema = z.union([enumNomme({
   blessures: 'Soigner les Blessures',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
   infection: 'Traiter une infection de plaie', maladie: 'Guérir une maladie', incision: 'Inciser',
-} satisfies Record<Exclude<ActeDuCorps, 'bandage'>, string>), idDe('etat')]);
+} satisfies Record<Exclude<ActeDuCorps, 'bandage' | 'remede'>, string>), idDe('etat')]);
 
 /** LDB 75 l.19 */
 export const medicalAidSchema = nommerChamps(z.strictObject({
