@@ -124,6 +124,7 @@ import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { KINDS_HORS_ORDRES, noterAuProcesVerbal } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
+import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
 
 /**
  * Conséquence d'une étape, appliquée à la VALIDATION. Mute le héros (via get/set), renvoie ce qu'il a
@@ -1746,12 +1747,13 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
- *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
+ *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`), celle que l'infirmerie
+ *  d'un Round a mise de côté, à sa fermeture (`infirmerieDuRound`). Lue par la clôture de
  *  cascade (`dispatchCascadeDone`), par la sortie d'hôte (`sortirDeLHote`) et par le pilote immédiat qui vient de
  *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
   if (enSortieDHote.has(get)) return;
-  if (!get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
+  if (!get().battle && !get().pendingCascade && !infirmerieDuRound(get())) resumeSuspendedCascade(get, set);
   libererLesPnjsHeberges(get, set);
 }
 
@@ -1852,17 +1854,28 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
 }
 
 /**
- * L'ANNULATION DE L'ÉTAPE COURANTE avant son dé (`CascadeStep.annulable`, l'`onCancel` du flux `cascade`) : comme la
- * sortie d'hôte au curseur (`sortirDeLHote`), l'étape se marque validée sans jet (`rendreLHoteAuCurseur`), ses
- * étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son commit (`avancerDepuis`), puis la
- * séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend (`reprendreLaPile`).
+ * L'ÉTAPE COURANTE SE PASSE SANS JET : comme la sortie d'hôte au curseur (`sortirDeLHote`), elle se marque validée
+ * (`rendreLHoteAuCurseur`), ses étapes de `remplacement` se posent derrière elle dans la fenêtre d'insertion de son
+ * commit (`avancerDepuis`), puis la séquence continue ou se dénoue (`clotureDeCascade`) et la pile reprend
+ * (`reprendreLaPile`).
  */
+export function passerLEtapeCourante(get: Get, set: Set, remplacement: readonly CascadeStep[] = []): void {
+  const { purpose } = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape passée');
+  rendreLHoteAuCurseur(set, {});
+  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, purpose)) : undefined));
+  reprendreLaPile(get, set);
+}
+
+/** L'État quitté, son Test de sortie est sans objet : il se passe sans jet, sa suite se joue. MyEdO/game#7415 */
+export function passerLeTestSansObjet(get: Get, set: Set): void {
+  if (testDeSortie(get())?.porte === false) passerLEtapeCourante(get, set);
+}
+
+/** L'annulation de l'étape courante avant son dé (`CascadeStep.annulable`, l'`onCancel` du flux `cascade`) :
+ *  `passerLEtapeCourante`, ses étapes de remplacement derrière elle. */
 export function annulerLEtapeCourante(get: Get, set: Set): void {
   const p = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape annulée');
-  const { remplacement = [] } = garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable');
-  rendreLHoteAuCurseur(set, {});
-  clotureDeCascade(avancerDepuis(get, set, remplacement.length ? () => remplacement.forEach((st) => pushStep(set, st, p.purpose)) : undefined));
-  reprendreLaPile(get, set);
+  passerLEtapeCourante(get, set, garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable').remplacement);
 }
 
 /**

@@ -672,7 +672,7 @@ export {
 } from './ficheDuPorteur';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
-export { gesteDeSoins, refusDeSoins } from './medicFlow';
+export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins } from './medicFlow';
 export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
 export { gesteDeDetermination, gesteDIncantation } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, offresDeSort, type TalentDesigne } from './monde/advancement';
