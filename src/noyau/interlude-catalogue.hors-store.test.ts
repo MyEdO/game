@@ -90,7 +90,7 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
   it.each(INTERLUDE.map((d) => [d.id, d] as const))('%s : composée et pratiquée comme ses verdicts le disent, ou refusée par sa raison, sans Activité consommée', (_id, def) => {
     const { banc, heroId } = auLieu();
     const offerte = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'activite', heroId).valeurs?.find((v) => v.valeur === def.id);
-    const verdict = offerte ? offerte.refus ?? refusDeLaComposition(banc.getState(), heroId, { activite: def.id, cibles: {}, atouts: [], defauts: [] }) : t('choix.refus.valeur');
+    const verdict = offerte ? offerte.refus ?? refusDeLaComposition(banc.getState(), heroId, { activite: def.id, cibles: {}, atouts: [], defauts: [] }) : { motif: 'choixFerme' };
     const left = banc.getState().interlude!.perHero[heroId].left;
     const journal = banc.getState().journal.length;
     pratiquer(banc.getState, heroId, def.id);
@@ -122,7 +122,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
 
   it('Tester des objets magiques sur un objet hors de la liste : refusé et dit', () => {
     const { banc, heroId } = auLieu({ items: [AMULETTE, COUTEAU_DE_HARALD] });
-    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'tester-objets-magiques', { itemUid: 'arme-1' }))).toEqual({ journal: [], refus: t('choix.refus.valeur') });
+    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'tester-objets-magiques', { itemUid: 'arme-1' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'tester-objets-magiques'))).toEqual({ journal: [], refus: 'Vétéran : choisir un objet non identifié du sac.' });
   });
 
@@ -134,7 +134,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
 
   it('maîtrise visant l’armure quand une arme est à maîtriser : refusé et dit', () => {
     const { banc, heroId } = auLieu({ items: [COUTEAU_DE_HARALD, ARMURE_INHABITUELLE] });
-    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'entrainement-arme-inhabituelle', { itemUid: 'armure-1' }))).toEqual({ journal: [], refus: t('choix.refus.valeur') });
+    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'entrainement-arme-inhabituelle', { itemUid: 'armure-1' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'entrainement-arme-inhabituelle'))).toEqual({ journal: [], refus: 'Vétéran : choisir une arme inhabituelle non maîtrisée du sac.' });
   });
 
@@ -148,7 +148,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
     const feu = spells.filter((sp) => sp.family === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id);
     const { banc, heroId } = auLieu({ magie: { talent: 'magie-des-arcanes', spec: 'feu', sorts: feu.slice(0, 4) } });
     expect(learnableSpells(heros(banc, heroId)).some((x) => x.cost > 0), 'témoin : un sort payant est à mémoriser').toBe(true);
-    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire', { spellId: 'sort-inexistant' }))).toEqual({ journal: [], refus: t('choix.refus.valeur') });
+    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire', { spellId: 'sort-inexistant' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire'))).toEqual({ journal: [], refus: 'Vétéran : choisir un sort payant à mémoriser.' });
   });
 });
@@ -171,7 +171,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
 
   it('Trait non porté : refusée et dite', () => {
     const { banc, heroId } = auLieu({ psychTraits: TRAITS });
-    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: 'haine' }))).toEqual({ journal: [], refus: t('choix.refus.valeur') });
+    expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: 'haine' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'convalescence'))).toEqual({ journal: [], refus: 'Vétéran : choisir un Trait psychologique porté.' });
   });
 
@@ -235,7 +235,7 @@ describe('Préparation de bataille', () => {
     banc.actions.jetLancer('cascade', etape!.id);
     banc.actions.jetValider('cascade');
     expect(banc.getState().massBattle?.activitiesDone, 'témoin : le Discours est fait').toContain('inspire');
-    expect(refuse(banc, () => banc.actions.menerLActionDeBataille(heroId, 'inspire'))).toEqual({ journal: [], refus: 'Déjà réalisée cette bataille (Activité non répétable).' });
+    expect(refuse(banc, () => banc.actions.menerLActionDeBataille(heroId, 'inspire'))).toEqual({ journal: [], refus: { motif: 'prepDone' } });
   });
 });
 

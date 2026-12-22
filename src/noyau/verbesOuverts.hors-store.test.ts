@@ -16,7 +16,6 @@ import {
   type EntreesDeLaPartie,
   type Jeu,
 } from './index';
-import { t } from '../i18n';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { rollOups } from '../engine/oups';
 import { makeRNG } from '../engine/dice';
@@ -146,7 +145,7 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const avant = verbes(enEtape('test', { pendingTest: test(false) }));
     expect(avant.ouverts).toEqual(['jetAnnuler@test', 'jetForcerLaReussite@test', 'jetLancer@test']);
     expect(avant.fermes).toMatchObject({ 'jetValider@test': 'jetNonLance', 'jetImposerLeResultat@test': 'jetNonLance' });
-    expect(immunite(enEtape('test', { pendingTest: test(false) })), 'sans malus psychologique, la Détermination offerte se ferme').toEqual([{ valeur: H.id, libelle: H.label, refus: t('cs.determinationSansMalusPsy') }]);
+    expect(immunite(enEtape('test', { pendingTest: test(false) })), 'sans malus psychologique, la Détermination offerte se ferme').toEqual([{ valeur: H.id, libelle: H.label, refus: { motif: 'determinationSansMalusPsy' } }]);
     const apres = verbes(enEtape('test', { pendingTest: test(true) }));
     expect(apres.ouverts).toEqual(['jetAjouterUnDR@test', 'jetImposerLeResultat@test', 'jetPactiser@test', 'jetValider@test']);
     expect(apres.fermes).toMatchObject({ 'jetLancer@test': 'jetLance', 'jetAnnuler@test': 'jetLance', 'jetRelancer@test': 'jetReussi', 'jetForcerLaReussite@test': 'jetReussi' });

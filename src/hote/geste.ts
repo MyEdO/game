@@ -14,6 +14,7 @@ import { estObjet } from '../lib/objet.mjs';
 import { lireALaForme, signature, type Designes, type Forme, type ParametreDeVerbe } from './formes';
 import { ErreurDeGeste, valider } from './partie';
 import { offresDeLaBarreOuverte } from './projection';
+import { t } from '../i18n';
 import { CHOIX, FORMES, REGLAGES, VERBES } from './verbes.generated';
 
 /** Un geste écrit : un verbe de la partie et ses arguments, joué au nom d'un siège s'il est posé. Une offre de l'actif se
@@ -120,7 +121,7 @@ export function gesteDuVerbe(etat: Jeu, v: { type: unknown; args?: unknown; sieg
  *  (`etatDeLaBarre`, le verdict que lit aussi la console). */
 export function offresDeLaBarre(etat: Jeu & { readonly catalogue?: Catalogue }, pistes: PistesDeLecture): Offre[] {
   const barre = etatDeLaBarre(etat);
-  if (barre.forme !== 'ouverte') throw new ErreurDeGeste('regle', `aucune offre : ${refusDit(barre.raison, catalogueDu(etat))}${pistes.vue}`);
+  if (barre.forme !== 'ouverte') throw new ErreurDeGeste('regle', t('hote.refus.aucuneOffre', { raison: refusDit(barre.raison, catalogueDu(etat)), pistes: pistes.vue }));
   return offresDeLaBarreOuverte(etat, barre);
 }
 

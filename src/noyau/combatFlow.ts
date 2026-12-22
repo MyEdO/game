@@ -1032,7 +1032,6 @@ import {
   type EntreeDuJournal,
   entreeDeJalon,
   type RaisonDuRefus,
-  type RefusDuCanal,
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
@@ -6718,7 +6717,7 @@ function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Co
 /** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
  *  même Domaine non hostiles (`soutenuPartners`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042.
  *  LDB 12 l.187-198 ; LDB 46 l.162 */
-function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RefusDuCanal } {
+function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RaisonDuRefus } {
   const porte = candidatsDuTest({
     membres,
     eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
@@ -6738,7 +6737,7 @@ export function counterspellActors(s: Jeu, candidats: readonly { id: string }[])
  *  partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les candidats déjà unis et lui ne
  *  composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par l'étape de déclaration du Contre-sort
  *  (`pousserLaSuiteDuContreSort`), dont l'option `soutenu` porte ce refus. */
-export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): RefusDuCanal | null {
+export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const actors = counterspellActors(s, candidats);
   const me = actors.find((c) => c.id === id);

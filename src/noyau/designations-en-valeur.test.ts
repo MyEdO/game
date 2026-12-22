@@ -226,16 +226,16 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
     expect(nomDePoste('scene-absente')).toBeNull();
 
     const scene = reglageDuChoixDeFenetre(partie, 'batailleDeMasse', 'scene');
-    const sansPoste = postesAttendus.length ? t('mbf.aucunPoste', { action: libelle }) : null;
+    const sansPoste = postesAttendus.length ? { motif: 'aucunPoste', action: libelle } : null;
     expect(scene.valeurs).toEqual([{ valeur: id, libelle, refus: sansPoste }]);
-    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toBe(sansPoste);
+    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toEqual(sansPoste);
 
     banc.setState({ massBattle });
     const get = () => ({ ...banc.getState(), catalogue: partie.catalogue });
     const poste = reglageDuChoixDeFenetre(get(), 'batailleDeMasse', 'ajouterAuPoste', heros.id);
     expect(poste.valeurs).toEqual(postesAttendus.map((valeur) => ({ valeur, libelle, refus: null })));
     const refus = refusDuChoixNomme(get(), 'batailleDeMasse', 'ajouterAuPoste', id, heros.id);
-    expect(refus).toBe(postesAttendus.length ? null : t('choix.refus.valeur'));
+    expect(refus).toEqual(postesAttendus.length ? null : { motif: 'choixFerme' });
     if (refus === null) choixDeLaBataille(get, banc.setState).batailleDeMasse.ajouterAuPoste(id, heros.id);
     expect(get().massBattle?.assignment[id]).toEqual(postesAttendus.length ? [heros.id] : undefined);
   }

@@ -16,7 +16,6 @@ import { fromBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { conditionCtx, evalCondition } from '../engine/flowCore';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
-import { t } from '../i18n';
 import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { RefusDuCanal, RaisonDuRefus } from '../engine/journal';
@@ -151,7 +150,7 @@ describe('Apprentissage particulier — seul un Talent de la liste du volet s’
     expect(learnableTalents(banc.getState().party[0]).some((o) => o.id === TALENT_AU_MAXI), 'témoin : hors de la liste').toBe(false);
     const avant = empreinte(banc);
     const r = jouer(banc, () => pratiquer(banc.getState, heroId, 'learn', { talentId: TALENT_AU_MAXI }));
-    expect([r.journal, r.refus]).toEqual([[], t('choix.refus.valeur')]);
+    expect([r.journal, r.refus]).toEqual([[], { motif: 'choixFerme' }]);
     expect(r.deOuvert, 'le dé du tuteur s’est ouvert').toBe(false);
     expect(empreinte(banc)).toBe(avant);
   });

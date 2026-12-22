@@ -86,7 +86,7 @@ describe('Rassemblement — `refusDeRassemblement` (ADE II 08 l.122 : « tous le
   it('tous l’ont tenté ce Round : le refus le dit', () => {
     const [a] = heros(1);
     const mb = { phase: 'round', awaitingNext: true, ralliedHeroes: [a.id] } as never;
-    expect(refusDeRassemblement({ massBattle: mb, party: [a] })).toBe('Tous les Personnages ont déjà tenté le Rassemblement ce Round.');
+    expect(refusDeRassemblement({ massBattle: mb, party: [a] })).toEqual({ motif: 'rallyNobody' });
   });
 });
 

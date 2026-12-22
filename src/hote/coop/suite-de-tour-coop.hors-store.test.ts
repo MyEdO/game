@@ -377,7 +377,7 @@ describe('#3235 — le verdict de l’hôte revient au siège qui a joué', () =
     };
 
     const course = { x: 4, y: 10 };
-    const refusCourse = t('cs.refusCourseNonArmee');
+    const refusCourse = t('refus.courseNonArmee');
     auteur.cliquer(course, undefined, { confirm: true });
     verifier([refusCourse], []);
     auteur.cliquer(course, undefined, { confirm: true });

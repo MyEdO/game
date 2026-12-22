@@ -262,6 +262,19 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   actionInconnue: [{ id: 'absent' }],
   valeurNonConforme: [{ id: 'absent', valeur: '« 7 »' }],
   membreHorsReserve: [{ id: 'absent', compagnie: 'autre' }],
+  autreEtape: [{ vise: 'suite', etape: HILDA, id: 'deviation', attendu: 'table' }],
+  pasCetteInteraction: [{ etape: HILDA, id: 'deviation', attendu: 'jet', sert: 'choix' }],
+  choixInconnu: [{ cle: 'fuir', etape: HILDA, voies: ['devier', 'subir'] }],
+  sortIndisponible: [{ qui: HILDA, sort: { id: 'drain' } }],
+  plafondDElan: [{ n: 3 }],
+  reglesVerrouilleesEnCombat: [{}],
+  doseDejaPrise: [
+    { qui: HILDA, objet: DAGUE, periode: 'rencontre' }, { qui: HILDA, objet: DAGUE, periode: 'jour' }, { qui: HILDA, objet: DAGUE, periode: 'blessureCritique' },
+  ],
+  consommableSansObjet: [{ qui: HILDA, objet: DAGUE, sansObjet: { op: 'augmentWeapon' } }],
+  preparationRequise: [{ prerequis: 'planned' }, { prerequis: 'scouted' }],
+  postedCannot: [{ qui: [HILDA, MULE], action: CALFATAGE }],
+  bourseDuHerosInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
 };
 const RAISONS = Object.entries(ECHANTILLON).flatMap(([motif, cas]) => cas.map((champs) => ({ motif, ...champs }) as RaisonDuRefus));
 const NOMS: ReadonlySet<string> = new Set([HILDA, DAGUE, MULE, CHARRETTE, CALFATAGE]);

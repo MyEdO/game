@@ -2127,7 +2127,7 @@ describe('Utiliser un consommable en combat (store) — Action gratuite, LDB 13 
     banc.setState({ mode: 'battle', battle: mkBattle(h), refus: null });
     banc.getState().utiliserLObjet('p4');
     const b = banc.getState().battle!;
-    expect(banc.getState().refus?.raison).toBe(`${h.label} n’a aucun pion Exténué qui puisse être retiré. Potion de vitalité ne lui apporterait rien : l’objet est gardé.`);
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'consommableSansObjet', qui: h.label, objet: 'Potion de vitalité', sansObjet: { op: 'removeCondition', etat: 'extenue' } });
     expect(b.combatants[0].items!.find((i) => i.uid === 'p4'), 'pas consommée').toBeTruthy();
     expect(b.acted, 'l’Action reste').toBe(false);
   });

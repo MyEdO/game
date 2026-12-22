@@ -56,7 +56,6 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
-import type { ActionGate } from './actionRegistry';
 import type { Jeu, PendingInteract } from './etat';
 import type { Combatant } from '../engine/types';
 import type { RefusGeste } from './gesteDArete';
@@ -91,11 +90,14 @@ function placesLibres(scene: Scene, entityId: string, cat: Catalogue) {
   return placesDe(scene, entityId, cat).filter((p) => !scene.seatAssignments?.[entityId]?.[p.slotId]);
 }
 
+/** Le verdict d'une offre d'exploration, et ce qui la refuse. */
+interface VerdictDOffre { ok: boolean; reason?: RefusDuCanal }
+
 /** Verdict d'assise d'une offre d'exploration : le clic s'en sert pour choisir l'offre qu'il joue sans rien demander,
  *  dont le verbe dit ensuite le refus (`refusDeJouerAction`) ; la pastille le peint après ce refus. Ouverte par défaut
  *  (`actionsDe` a déjà retiré l'injouable) ; seule l'assise sans place libre se refuse, avec sa raison (arbitrage
  *  2026-08-24 : la raison au survol). */
-export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOfferte['origine'], cat: Catalogue = catalogueDuProcessus()): ActionGate {
+export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOfferte['origine'], cat: Catalogue = catalogueDuProcessus()): VerdictDOffre {
   if (origine !== 'assise' || placesLibres(scene, ent.id, cat).length) return { ok: true };
   return { ok: false, reason: t('seating.occupied') };
 }
@@ -245,7 +247,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
 /** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon
  *  celui de son assise (`porteDOffre`). */
 interface OffreDExploration extends OffreAPrix {
-  gate: ActionGate;
+  gate: VerdictDOffre;
 }
 
 /** Les offres d'exploration d'un porteur, et son nom à l'écran. */

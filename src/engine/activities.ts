@@ -67,6 +67,8 @@ export type BattleOutcomeTarget = 'might' | 'startMight' | 'allyTestMod' | 'firs
 /** Cibles d'issue qui sont des RÉSERVOIRS de modificateur de Test, donc CONSOMMABLES par le Test d'une
  *  Activité qui les déclare en `testModFrom` (les deltas de Puissance, eux, ne se dépensent pas). */
 export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'firstRoundBonus' | 'planningBonus'>;
+/** Une préparation qu'une Activité de bataille exige réussie. ADE II 8 l.73, l.104 */
+export type PrerequisDeBataille = NonNullable<ActivityDef['requires']>[number];
 /** MESURE d'armée dont l'ÉCART (allié − ennemi) peut porter une difficulté dérivée (`difficultyFrom`).
  *  `armyMight` = Puissance courante des deux armées (ADE II 8 l.71). Une mesure de plus s'ajoute ici et
  *  dans son résolveur, jamais un mot-clef par Activité. */

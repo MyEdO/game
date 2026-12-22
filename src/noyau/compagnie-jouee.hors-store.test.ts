@@ -117,7 +117,7 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
     ]);
     g().fenetreChoisir('ecranDuLieu', 'jouer', B);
     expect([g().compagnieDuGroupe, dernier()]).toEqual([A, t('pf.compagnieHorsDesLieux', { nom: 'Bande du bourg' })]);
-    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', A)).toBe(t('choix.refus.valeur'));
+    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', A)).toEqual({ motif: 'choixFerme' });
   });
 
   it.each([
@@ -126,7 +126,7 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
     ['dans la scène, l’écran du lieu fermé', () => g().fenetreFermer('ecranDuLieu')],
   ] as const)('refuse %s : l’écran du lieu ne tient pas la main', (_cas, poserLeCas) => {
     poserLeCas();
-    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', C)).toBe(t('choix.refus.fermee'));
+    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', C)).toEqual({ motif: 'fenetreFermee' });
   });
 
   it('refuse tant que l’entretien quotidien attend, l’écran du lieu tenant la main', () => {

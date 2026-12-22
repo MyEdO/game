@@ -97,6 +97,6 @@ describe('chambres de la nuit (LDB 66 l.28)', () => {
 
   it('un id qui n’est pas un couchage offert est refusé par le verbe de choix', () => {
     nuitALAuberge(['a', 'b']);
-    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'chambre-x', 'a')).toBe(t('choix.refus.valeur'));
+    expect(refusDuChoix(banc.getState(), 'repos', 'couchage', 'chambre-x', 'a')).toEqual({ motif: 'choixFerme' });
   });
 });

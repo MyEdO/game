@@ -119,9 +119,9 @@ describe('le repos en vue', () => {
     expect(vue().note, 'un repas seul, que la bourse couvre').toEqual({ cout: { gold: 0, silver: 1, brass: 0 }, bourse: { gold: 0, silver: 2, brass: 0 }, couverte: true });
 
     banc.actions.fenetreChoisir('repos', 'couchage', 'bord', a.id);
-    expect(dernier(), 'le hamac n’est pas offert au relais').toBe(t('choix.refus.valeur'));
+    expect(dernier(), 'le hamac n’est pas offert au relais').toEqual({ motif: 'choixFerme' });
     banc.actions.fenetreChoisir('repos', 'pitance', 'ration', a.id);
-    expect(dernier(), 'sans ration, pas de ration').toBe(t('choix.refus.valeur'));
+    expect(dernier(), 'sans ration, pas de ration').toEqual({ motif: 'choixFerme' });
     expect(vue().dormeurs.find((d) => d.id === a.id)!.couchage.valeurs.find((v) => v.choisie)?.valeur, 'rien ne change').toBe('dehors');
   });
 });

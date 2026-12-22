@@ -36,7 +36,7 @@ import { heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { createHero } from '../engine/character';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { chaosSpellsOf, findSpellById, spells } from '../data';
+import { chaosSpellsOf, spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
 import type { Combatant } from '../engine/types';
 import { blessuresReconciliees } from '../engine/characteristics';
@@ -45,7 +45,6 @@ import type { WorldMap } from './worldMap';
 import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
@@ -377,9 +376,8 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
 
   it('sans le Talent Béni, ou sur une cible hors du groupe : le refus de l’offre est celui du verbe', () => {
     avecGroupe(groupe(false), (partie) => {
-      const spell = findSpellById(SORT)!;
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'c'));
-      expect(gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu')!.refus).toBe(t('cs.cibleHorsDuGroupe', { spell: spell.label, id: 'inconnu' }));
+      expect(gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu')!.refus).toEqual({ motif: 'cibleAbsente', id: 'inconnu' });
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu'));
       expect(partie.etat().pendingCast).toBeFalsy();
     });

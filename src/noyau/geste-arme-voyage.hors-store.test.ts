@@ -32,7 +32,6 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { t } from '../i18n';
 import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
@@ -177,7 +176,7 @@ describe('(B) COOP — l’intention part de l’ÉMETTEUR dans les args, l’h�
       const refus = vi.fn();
       appliquerLIntentionDUnSiege(banc.getState, 1, 'cliquerLaCase', [{ x: 10 + 6, y: 10 }, undefined, { confirm: true }], refus);
       banc.reprendreLesEnAttente();
-      expect(refus.mock.calls).toEqual([[t('cs.refusCourseNonArmee')]]);
+      expect(refus.mock.calls).toEqual([[{ motif: 'courseNonArmee' }]]);
       expect(get().refus).toBeNull();
       expect(get().localIntent, 'le clic d’un autre siège a dissous l’intention de l’hôte').toEqual({ actionId: 'course' });
       expect(get().pendingCascade, 'le siège a couru sur la case de l’hôte').toBeNull();
