@@ -1460,7 +1460,7 @@ export type RaisonDuRetrait =
   | 'firstBlood'
   /** MDG 15 l.143 ; #215 */
   | 'repousse'
-  /** MSRC 14 l.163-165 ; LDB 13 l.19 */
+  /** MSRC 14 l.163-165 ; LDB 13 l.19 ; CRB 033 l.19 */
   | 'fuite'
   /** LDB 46 l.93 ; LDB 47 l.29 */
   | 'finDInvocation';

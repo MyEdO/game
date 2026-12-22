@@ -28,7 +28,7 @@ export interface ZonesDuRecit {
 }
 
 /** Les fenêtres de fin de combat que le récit projette. */
-const FENETRES_DE_FIN = ['victoire', 'defaite', 'repli', 'aneantissement'] as const;
+const FENETRES_DE_FIN = ['victoire', 'defaite', 'fuite', 'repli', 'aneantissement'] as const;
 type FenetreDeFin = (typeof FENETRES_DE_FIN)[number];
 const estUneFin = (cle: string | undefined): cle is FenetreDeFin => FENETRES_DE_FIN.some((f) => f === cle);
 
@@ -36,7 +36,7 @@ type Victoire = NonNullable<Jeu['pendingVictory']>;
 type Perte = Victoire['pertes'][number]['pertes'][number];
 
 /** La suite d'une fin autre que la victoire, sous sa bannière. */
-const SUITES = { defaite: 'fenetre.defaite.suite', repli: 'fenetre.repli.suite', aneantissement: 'fenetre.aneantissement.suite' } as const;
+const SUITES = { defaite: 'fenetre.defaite.suite', fuite: 'fenetre.fuite.suite', repli: 'fenetre.repli.suite', aneantissement: 'fenetre.aneantissement.suite' } as const;
 
 /** Le titre du récit : l'issue `nom` au ton `ton`, une ligne par morceau de sa `suite`. */
 export const titre = (nom: string, ton: Entite['ton'], suite: readonly string[]): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite.map((s, i) => ligne(`suite/${i}`, s)) }];
@@ -117,7 +117,7 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
   const ouvert = (g: GesteDuJeu) => gestes.find((x) => x.cle === cleDuGeste(g) && x.ouvert);
   const fermer = ouvert({ verbe: VERBE_DE_SORTIE, fenetre: cle });
   const geste = fermer ? elementsDesGestes([fermer]).filter((e): e is Bouton => e.type === 'bouton') : [];
-  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', [t(SUITES[cle])]), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
+  if (cle !== 'victoire') return { 'recit.titre': titre(t(`fenetre.${cle}`), 'echec', [t(cle === 'repli' && etat.battle?.over === 'fuite' ? 'fenetre.repli.fuite.suite' : SUITES[cle])]), 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste };
   const v = garanti(etat.pendingVictory, cle, 'victoire de la fenêtre');
   const depecer = ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'depecer' });
   return {

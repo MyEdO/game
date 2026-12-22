@@ -120,6 +120,8 @@
 #etat .en-reserve{color:var(--ivoire-doux)}
 #barre #gestes>.defile{position:relative;height:100%}
 #barre .place>.plaque{width:100%}
+#barre #gestes .place>.plaque>div{line-height:16px;white-space:normal;text-align:center}
+#barre #gestes .place>.plaque svg{flex:none}
 #barre .outil{width:100%;flex-direction:column;gap:3px}
 #barre .outil .bouton-rond{width:34px;height:34px}
 /* avec les emplacements rapides (#6296) : l'Action, l'Avantage et la Détermination, puis le Mouvement et les États, sur

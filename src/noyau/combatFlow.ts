@@ -8857,10 +8857,10 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
     }
   }
   // Rangée qui rejoint la cascade influençable : porteur SURFACÉ (#1262 — le héros d'un autre siège en
-  // est, c'est SON joueur qui roule) et pas hors d'action. `isOutOfAction` est le critère MÉTIER du
+  // est, c'est SON joueur qui roule) et pas hors d'action, sinon par sa fuite. `isOutOfAction` est le critère MÉTIER du
   // site : ici il fait tomber le Test dans la voie RÉSOLUE D'OFFICE (il est jeté), là où la fin de Round
   // le SAUTE tout court (`openRoundEndCascade`) — divergence MESURÉE (#1265).
-  const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && !isOutOfAction(c, get().catalogue); };
+  const manual = (id: string) => { const c = actorIn(get(), id); return !!c && surfaceOf(get, c.id) && (aFui(c) || !isOutOfAction(c, get().catalogue)); };
   if (inlineLines.length) get().ecrireAuJournal(inlineLines);
   for (const band of combatEndBands(monos)) routeBandByPilot(get, set, band, steps, manual);
   // Tests d'entretien du FRANCHISSEMENT DE JOUR mis en file pendant le combat (#253) : consommés ICI, à la
@@ -9225,7 +9225,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     }
   }
   // LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128
-  const heroesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
+  const rompu = campEnFuite(get(), battle, get().catalogue);
+  const heroesAlive = !rompu && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
   const enemiesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'hostile', get().catalogue));
   // Objectif de victoire authorable (#197) : par défaut `allEnemiesDead` (`!enemiesAlive`) ; chaque autre type dit sa
   // propre fin (`victoryConditionMet`).
@@ -9251,12 +9252,33 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     return true;
   }
   if (!heroesAlive) {
-    openCombatEndCascade(get, set);
-    finalizeBattle(get, set);
-    poserLIssueDuCombat(get, set, 'defaite');
+    if (!rompu || !get().pendingCascade) openCombatEndCascade(get, set);
+    if (rompu && get().pendingCascade) return true; // l'écran de fuite suit la cascade, comme celui de la victoire
+    cloreSansHeros(get, set);
     return true;
   }
   return false;
+}
+
+/** Les héros engagés au camp du groupe, compagnies alliées comprises (`herosPlaces`). */
+const herosDuCamp = (s: Pick<Jeu, 'party' | 'compagnies'>, battle: BattleState): Combatant[] =>
+  herosPlaces(s).flatMap((h) => inBattleId(battle, h.id) ?? []).filter((c) => campOf(c) === 'groupe');
+
+const aFui = (c: Combatant): boolean => c.exitReason === 'fuite';
+
+/** Le camp du groupe a-t-il rompu : un de ses héros sorti en fuyant, plus aucun qui tienne devant un adversaire debout ?
+ *  Les alliés qui les suivaient gardent leur place dans la scène. MyEdO/game#7448 */
+function campEnFuite(s: Jeu, battle: BattleState, cat: Catalogue): boolean {
+  const heros = herosDuCamp(s, battle);
+  return heros.some(aFui) && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat)) && battle.combatants.some((c) => tientSonCamp(s, c, 'hostile', cat));
+}
+
+/** Clôt le combat que plus aucun héros ne tient : la fuite si l'un d'eux en est sorti en fuyant, sinon la défaite.
+ *  LDB 13 l.19 ; CRB 033 l.19 */
+function cloreSansHeros(get: Get, set: SetFn): void {
+  const issue = herosDuCamp(get(), get().battle!).some(aFui) ? 'fuite' : 'defaite';
+  finalizeBattle(get, set);
+  poserLIssueDuCombat(get, set, issue);
 }
 
 /** Pose l'issue `issue` du combat, son jalon au journal (`journaliser`), et l'annonce au bus. */
@@ -9323,16 +9345,14 @@ export function finishVictory(get: Get, set: SetFn): void {
 }
 
 /** Continuation à la FERMETURE de la cascade de fin de combat (`combatEndBoundary`) : re-dérive l'issue depuis l'état
- *  COURANT — un héros encore en action → victoire ; sinon → défaite. Les fenêtres de fin encore ouvertes (seuil de Corruption,
+ *  COURANT — un héros encore en action → victoire ; sinon → fuite ou défaite (`cloreSansHeros`). Les fenêtres de fin encore ouvertes (seuil de Corruption,
  *  renoncement, mutation) se résolvent après ce report, sur `party` (#4860). */
 export function finishCombatEnd(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
-  const heroesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
+  const heroesAlive = !campEnFuite(get(), battle, get().catalogue) && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
   if (heroesAlive) { finishVictory(get, set); return; }
-  // Aucun héros en action à la fermeture de la cascade → défaite.
-  finalizeBattle(get, set);
-  poserLIssueDuCombat(get, set, 'defaite');
+  cloreSansHeros(get, set);
 }
 
 /** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
@@ -11053,6 +11073,7 @@ function describeAiAction(a: EnemyAction): string {
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
     case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
     case 'manoeuvreSurSoi': return `manoeuvreSurSoi ${a.maneuverId}`;
+    case 'sortieDuCombat': return 'sortieDuCombat';
     case 'fin': return 'fin';
   }
 }
@@ -11448,6 +11469,10 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       bus.emit(EVT.SCENE_DIRTY);
       armerLaSuite(get, set, enemy, { kind: 'sort', spellId: action.spell, cibleId: ctgt.id }, TEMPO.aimTelegraph);
       return;
+    }
+    case 'sortieDuCombat': {
+      jouerSousLePiloteIA(get, enemy, (a) => a.quitterLeCombat());
+      return get().battle && inBattleId(get().battle!, enemy.id)?.exitReason === 'fuite' ? undefined : advanceTurn(get, set);
     }
     case 'manoeuvreSurSoi': {
       // La manœuvre sur soi par le geste du joueur (#5042) ; refusée, son tour finit.

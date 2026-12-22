@@ -82,6 +82,9 @@ export interface VerbesDeLaBarre {
   gagnerLAvantage: (skillId: IdDeCompetence) => void;
   /** Se libérer (Empêtré, Test opposé de Force) / se rouler au sol (En flammes, Athlétisme) : OUVRE la modale (LDB 16 l.66/84). */
   seRemettreDeLEtat: (etat: IdDeCondition) => void;
+  /** L'actif, libre de tout Engagement, sort de la rencontre par une issue du plateau (`refusDeQuitterLeCombat`), sa
+   *  monture ou son cavalier avec lui. MyEdO/game#7448 */
+  quitterLeCombat: () => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
