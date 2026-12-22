@@ -9,7 +9,7 @@ import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import type { EtablissementCompte, LieuQuiCroit, VueDuRavitaillement } from './croissances';
+import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
 import type { VueDesFaveurs } from './favor';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
@@ -40,7 +40,7 @@ interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | n
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
  *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), le trajet du groupe en route,
  *  les investisseurs des Entreprises par clé de nœud (`entreprises`), et les compagnies qui détiennent un objet grevé au
- *  profit d'une faction (`detenteursDuGrief`). MyEdO/game#5480 ; MyEdO/game#5481 ; MyEdO/game#7115 */
+ *  profit d'une faction (`detenteursDuGrief`), et la ville d'un lieu (`villeDuLieu`). MyEdO/game#5480 ; MyEdO/game#5481 ; MyEdO/game#7115 */
 export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -56,6 +56,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly contenanceAFlot: number;
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
+  /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
+  readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
 }
@@ -65,6 +67,20 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
 export function entrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entreprises'>, heroIds: readonly string[]): RefDeLieu | undefined {
   return (monde.worldMap?.places ?? []).flatMap(noeudsDuLieu)
     .find((ref) => ref.etablissement !== undefined && heroIds.some((id) => monde.entreprises[cleDuNoeud(ref)]?.investi[id] !== undefined));
+}
+
+/** Les lieux `a` et `b` sont-ils un même lieu, ou deux lieux d'une même ville (`villeDuLieu`) ? DSLF 059 l.5, l.29 */
+export function memeVille(monde: Pick<MondeEnLecture, 'villeDuLieu'>, a: IdDeLieu, b: IdDeLieu): boolean {
+  const ville = monde.villeDuLieu(a);
+  return a === b || (ville !== undefined && ville === monde.villeDuLieu(b));
+}
+
+/** Les établissements bâtis de l'une des `sortes` que tient l'un des héros `heroIds` dans la ville du lieu `lieu`
+ *  (`memeVille`). DSLF 059 l.5, l.29 */
+export function etablissementsDesHeros(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'cat' | 'villeDuLieu'>, heroIds: readonly string[], sortes: readonly string[], lieu: IdDeLieu): RefDeLieu[] {
+  return (monde.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, lieu)).flatMap((p) => etablissementsBatis(p, sortes, monde.cat)
+    .map((sv): RefDeLieu => ({ lieu: p.id, etablissement: sv.id }))
+    .filter((ref) => { const tenant = tenantDe(monde, ref); return tenant !== null && 'heros' in tenant && heroIds.includes(tenant.heros.id); }));
 }
 
 /** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
