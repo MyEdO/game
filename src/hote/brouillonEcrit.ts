@@ -4,35 +4,46 @@
  */
 import { z } from 'zod';
 import {
-  apercuDuHeros, champsDeChoix, pagesDeCreation, parserSousCatalogue, refusDeLEdition, refusDit, refusDuBrouillon, rubriquesDeLaPage,
+  apercuDuHeros, champsDeChoix, pagesDeCreation, parserSousCatalogue, parseRefKey, refusDeLEdition, refusDit, refusDuBrouillon, rubriquesDeLaPage,
   type CreatorDraft,
 } from '../noyau/index';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { idDe, refOuSpec } from '../data/schemas/grammaire/ref';
 import { lireALaForme } from './formes';
 import { FORMES, VERBES } from './verbes.generated';
 
 /** Le brouillon écrit `brut` lu sous le catalogue `cat`, ou son écart, sans jamais lever : à la forme du paramètre
  *  `brouillon` d'`ouvrirLaCreation` (`lireALaForme`) ; ses choix à celle de la donnée (`champsDeChoix`), ses Compétences
- *  d'espèce à celle de `speciesSkillAdvances` ; puis le héros qu'il bâtit (`apercuDuHeros`) et chacune de ses pages
- *  (`rubriquesDeLaPage`), dont une levée se dit par le refus du brouillon (`refusDeLEdition`, `refusDuBrouillon`), à
- *  défaut par son message. Un brouillon refusé dont chaque page se rend est rendu : l'appelant juge. */
-export function brouillonALaForme(brut: unknown, cat: Catalogue): { brouillon: CreatorDraft } | { ecart: string } {
+ *  d'espèce à celle de `speciesSkillAdvances` ; les clés de ses Augmentations (`parseRefKey`), sa Classe ouverte, ses jets
+ *  de carrière et ses astres au catalogue ; puis le héros qu'il bâtit (`apercuDuHeros`) et chacune de ses pages (`rubriquesDeLaPage`).
+ *  `ecart` : le fait technique ; `refus` : la phrase de jeu du brouillon à la forme (`refusDeLEdition`,
+ *  `refusDuBrouillon`), `null` sans elle. Un brouillon refusé dont chaque page se rend est rendu : l'appelant juge. */
+export function brouillonALaForme(brut: unknown, cat: Catalogue): { brouillon: CreatorDraft } | { ecart: string; refus: string | null } {
   const lu = lireALaForme(brut, VERBES.ouvrirLaCreation[1].forme, 'brouillon', () => undefined, FORMES);
-  if ('ecart' in lu) return { ecart: lu.ecart };
+  if ('ecart' in lu) return { ecart: lu.ecart, refus: null };
   const brouillon = lu.valeur as CreatorDraft;
   let refus: string | null = null;
   try {
+    refus = refusDit(refusDeLEdition(brouillon.procedure, cat) ?? refusDuBrouillon(brouillon, cat), cat);
+  } catch {
+    // sans phrase de jeu : l'écart se lit ci-dessous
+  }
+  try {
     const { speciesPlus5: plus5, speciesPlus3: plus3 } = brouillon;
-    const choix = parserSousCatalogue(z.object(champsDeChoix), { ...brouillon, speciesSkillAdvances: { plus5, plus3 } }, cat);
+    const signe = z.string().refine((id) => entreeDe('stars', id, cat), 'id absent du catalogue des signes astraux').optional();
+    const demeure = z.object({ house: z.string().refine((id) => entreeDe('celestialHouses', id, cat), 'id absent du catalogue des demeures célestes'), sign: signe });
+    const choix = parserSousCatalogue(z.object({
+      ...champsDeChoix, star: signe, starRoll: signe, ascendant: signe, dwellings: z.array(demeure).optional(),
+      classeOuverte: idDe('classe').optional(), careerRolls: z.array(z.object({ id: idDe('career'), second: z.object({ id: idDe('career') }).optional() })), clesDesAugmentations: z.array(refOuSpec('skill')),
+    }), { ...brouillon, speciesSkillAdvances: { plus5, plus3 }, clesDesAugmentations: Object.keys(brouillon.skillAdvances).map(parseRefKey) }, cat);
     if (!choix.success) {
       const [faute] = choix.error.issues;
-      return { ecart: `${['brouillon', ...faute.path].join('.')} : ${faute.message}` };
+      return { ecart: `${['brouillon', ...faute.path].join('.')} : ${faute.message}`, refus };
     }
-    refus = refusDit(refusDeLEdition(brouillon.procedure, cat) ?? refusDuBrouillon(brouillon, cat), cat);
     apercuDuHeros(brouillon, cat);
     for (const page of pagesDeCreation(brouillon, cat)) rubriquesDeLaPage(brouillon, page, undefined, cat);
     return { brouillon };
   } catch (err) {
-    return { ecart: refus ?? (err as Error).message };
+    return { ecart: (err as Error).message, refus };
   }
 }

@@ -40,7 +40,6 @@ import {
   emplacementsRapides,
   etatDeLaBarre,
   batailleEnVue,
-  creationDuSiege,
   intentionDeRenvoi,
   partieEnCours,
   refusDeRenvoyer,
@@ -334,8 +333,7 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    * elle ouvre la chronique entière ; hors combat, aucune.
    */
   'journal.titre': Entite[];
-  /** hors combat, chaque héros du groupe en carte (`herosDuGroupe`) ; en combat, aucune : l'ordre du tour les porte ; la
-   *  zone absente quand l'écran montre une création hors du groupe (`EntreeDeLEngagement`).
+  /** hors combat, chaque héros du groupe en carte (`herosDuGroupe`) ; en combat, aucune : l'ordre du tour les porte.
    *  Chaque carte : sa carrière, ses Blessures, le bouton qui ouvre sa fiche,
    *  pressé quand elle est ouverte, qui la ferme alors, ses États, chacun pressé qui ouvre le Compendium sur lui (la
    *  puce d'un terme de la fiche, `fiche.porteur`), puis ce que la fenêtre dit de lui : le jet qu'il jette
@@ -2078,8 +2076,6 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
 function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const cat = catalogueDu(etat);
   const fiche = panneau && 'fiche' in panneau ? panneau.fiche : null;
-  const creation = panneau && 'creation' in panneau ? panneau.creation : null;
-  const entree = creation && creationDuSiege(etat)?.entree;
   const c = p.combat;
   const rapides = c ? rapidesDuCombat(etat) : [];
   const clesDesGestes = new Set(p.fenetre?.gestes.map(cleDuGeste));
@@ -2117,9 +2113,9 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     })),
     ...zonesDuDialogue(p, fenetre !== null, cat),
     ...zonesDuCarnet(etat),
-    ...(entree && 'horsGroupe' in entree ? {} : { 'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes) }) as Pick<ZonesDeLEcran, 'groupe.heros'>,
+    'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
-    ...zonesDeLaCreation(etat, creation),
+    ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
     ...(panneau && 'compendium' in panneau ? {
       ...zonesDeConsultation(panneau.compendium.session),
       'compendium.gestes': fermetureDuCompendium('fermer'),

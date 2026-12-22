@@ -65,6 +65,7 @@ import {
   type Jet,
   type Ligne,
   type Puce,
+  type ZoneDuKit,
 } from './elements';
 
 /** Les options au plus d'un choix montré en rangée ; au-delà, en liste. */
@@ -137,7 +138,7 @@ const pageDuGesteAGain = (r: Rubrique<'geste'>, d: Extract<Rubrique<'geste'>['do
 };
 
 /** Le libellé d'un geste : ce qu'il tire, au dé de sa table, et son gain s'il en a, le geste qui retire et son gain (« sans PX »
- *  quand il ne vaut rien), la relance de carrière (sans gain, « Relancer »), la carrière de son second lancer, les
+ *  quand il ne vaut rien), la relance de carrière (ses deux jets de plus et leur gain, sinon « Relancer »), la carrière de son second lancer, les
  *  Talents et leurs dés, le Talent relancé, l'origine du nom ; sinon son verbe (`LIBELLE_DU_GESTE`). */
 function libelleDuGeste(r: Rubrique<'geste'>): string {
   const d = r.donnees;
@@ -148,8 +149,10 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
       return gain ? t('crea.vue.etSonGain', { nom, gain }) : nom;
     }
     case 'relance': {
+      if (!d.gain) return t('crea.vue.relancerCarriere');
+      const nom = t('crea.vue.deuxJetsDePlus');
       const gain = libelleDuGain(d.gain);
-      return gain ? t('crea.vue.deuxJetsDePlus', { gain }) : t('crea.vue.relancerCarriere');
+      return gain ? t('crea.vue.etSonGain', { nom, gain }) : nom;
     }
     case 'variante': return t('crea.vue.secondLancer', { carriere: d.carriere.nom });
     case 'talents': return t('crea.vue.tirerTalents', { n: d.n, die: listeEt([...new Set(d.des.map(formatDice))]) });
@@ -161,8 +164,8 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
 
 /** Un jet tombé : son libellé au dé de sa table, son résultat (les jets de carrière et leur second lancer, la bourse),
  *  son détail (les espèces, le signe, les faces de la bourse) ; la page du signe (`pageDuSigneTire`), de la bourse
- *  (`pageDeLaBourse`). */
-function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
+ *  (`pageDeLaBourse`). `signeAGain` : le signe tiré vaut un gain. */
+function jetTombe(r: Rubrique<'jet'>, signeAGain: boolean, cat: Catalogue): Jet {
   const j = r.jet;
   const [libelle, resultat, detail] = ((): [string, string, string | null] => {
     switch (j.tirage) {
@@ -176,7 +179,7 @@ function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
       case 'bourse': return [t('crea.vue.bourse'), formatMoney(j.montant), j.faces.join(t('crea.vue.separateur'))];
     }
   })();
-  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle, cat) : j.tirage === 'bourse' ? pageDeLaBourse(j, libelle) : undefined;
+  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle, signeAGain, cat) : j.tirage === 'bourse' ? pageDeLaBourse(j, libelle) : undefined;
   return { type: 'jet', id: r.id, ton: 'neutre', qui: null, combattant: null, libelle, cible: null, resultat, dr: null, verdict: null, modificateurs: [], detail, ...(page ? { page } : {}) };
 }
 
@@ -193,12 +196,12 @@ function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>
 /** La plage `v` au dé `de` de sa table, telle que le tableau imprimé l'écrit (`fourchette`). */
 const plage = (de: DeDeTable, v: { min: number; max: number }): string => fourchette(v.min, v.max, facesDuDe(de));
 
-/** La page du jet du signe `j`, nommée `libelle` : ce que vaut le signe gardé tel que le dé l'a tiré (ADE II 03 l.36) ;
+/** La page du jet du signe `j`, nommée `libelle` : ce que vaut le signe gardé tel que le dé l'a tiré (ADE II 03 l.36), s'il vaut un gain (`aGain`) ;
  *  la table du d10 de chaque signe qui en porte une, chaque variante à sa plage, la tirée pressée, refusée tant que le
  *  jet n'a pas tiré ce signe, la note du signe qui la porte. */
-function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>, libelle: string, cat: Catalogue): Entite {
+function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>, libelle: string, aGain: boolean, cat: Catalogue): Entite {
   return entite('tirage', libelle, [
-    ligne('note', t('crea.vue.signeGardeTelQueTire')),
+    ...(aGain ? [ligne('note', t('crea.vue.signeGardeTelQueTire'))] : []),
     ...j.tables.map((tb): Choix => ({
       type: 'choix', id: `variantes/${tb.signe.id}`, ton: 'neutre', libelle: t('crea.vue.varianteAuDe', { die: formatDice(tb.de) }), focus: false, refus: null,
       valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, refusDit(v.refus, cat), v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(tb.de, v))]) })),
@@ -607,8 +610,8 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
 
 /** Une rubrique de la page en élément : un geste en bouton, un jet tombé, un choix en rangée ou en liste (chaque option
  *  un bouton, la choisie pressée, l'aperçu de l'entrée qu'elle nomme ; l'aperçu de la Compétence qu'il règle), une valeur en puce, sous le catalogue `cat` ; la
- *  page d'une colonne du profil porte les faits du profil `faits`. */
-function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): Element {
+ *  page d'une colonne du profil porte les faits du profil `faits`, celle du signe tiré ce qu'il vaut (`signeAGain`). */
+function element(r: RubriqueDeCreation, faits: () => Puce[], signeAGain: boolean, cat: Catalogue): Element {
   switch (r.genre) {
     case 'nomDuHeros': {
       const { verbe, fenetre, axe } = GESTES_DE_LA_CREATION.renommer;
@@ -626,7 +629,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
       const page = d?.genre === 'tirage' || d?.genre === 'gain' ? pageDuGesteAGain(r, d) : undefined;
       return { ...bouton(r.id, libelleDuGeste(r), r.geste, refusDit(r.refus, cat), r.presse), ...(page ? { page } : {}) };
     }
-    case 'jet': return jetTombe(r, cat);
+    case 'jet': return jetTombe(r, signeAGain, cat);
     case 'choix': {
       const libelle = libelleDuChoixDeCreation(r, cat);
       const page = pageDuChoix(r, libelle, faits, cat);
@@ -649,9 +652,9 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
  */
 export interface ZonesDeLaCreation {
   /**
-   * « Nouveau héros », « Nouveau PNJ » quand le brouillon en cours en crée un, qui ouvre la création, ou reprend celle que le siège a en cours, refusé quand une autre est en
-   * cours ou que le groupe n'accueille aucun héros nouveau (`refusDOuvrirLaCreation`), pressé quand elle est montrée,
-   * qu'il abandonne.
+   * « Nouveau héros », « Nouveau PNJ » quand le brouillon en cours en crée un, qui ouvre la création, ou reprend celle
+   * que le siège a en cours, refusé quand une autre est en cours ou que le groupe n'accueille aucun héros nouveau
+   * (`refusDOuvrirLaCreation`), pressé quand elle est montrée, qu'il abandonne.
    */
   'groupe.gestes': Bouton[];
   /** la page et son rang parmi les pages. */
@@ -667,6 +670,8 @@ export interface ZonesDeLaCreation {
    * dernière page l'engagement, « Garder » hors du groupe, refusé avec la raison de l'engagement.
    */
   'creation.gestes': Bouton[];
+  /** La création montrée est hors du groupe (`EntreeDeLEngagement`) : zone vide, présente dans ce seul cas. */
+  'creation.horsGroupe'?: ZoneDuKit<Ligne[]>;
 }
 
 /** Les zones de la page ouverte `c` de la création en cours du siège dans la partie `etat` (`creationDuSiege`) : le bouton
@@ -694,17 +699,20 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const bloquante = atteignables[atteignables.length - 1];
   let profil: Puce[] | undefined;
   const faits = () => (profil ??= pucesDuProfil(faitsDuProfil(brouillon, cat), cat));
+  const rubriques = rubriquesDeLaPage(brouillon, page, undefined, cat);
+  const signeAGain = rubriques.some((r) => r.genre === 'choix' && r.id === 'signe' && r.options.some((o) => o.genre === 'nom' && !!o.gain?.px));
   const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, refusDit(atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), cat), p === page));
   return {
     'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, creer.libelle, cat) }],
     'creation.titre': [{ ...ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length })), etapes }],
-    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map((r) => element(r, faits, cat)),
+    'creation.corps': rubriques.map((r) => element(r, faits, signeAGain, cat)),
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante
         ? bouton('suivante', t('ecran.creation.suivant'), { geste: 'page', args: [suivante] }, refusDit(refus, cat), false, refus === null)
         : bouton('engager', t('horsGroupe' in entree ? 'ecran.creation.garder' : 'ecran.creation.engager'), { geste: 'engager', args: [] }, refusDit(refus, cat), false, refus === null),
     ],
+    ...('horsGroupe' in entree ? { 'creation.horsGroupe': [] } : {}),
   };
 }
 

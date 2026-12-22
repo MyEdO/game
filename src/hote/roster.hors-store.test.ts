@@ -149,13 +149,18 @@ describe('ré-importer un export (#2907)', () => {
 
 describe('importer un fichier malformé (#7426)', () => {
   const fichier = (champs: object) => JSON.stringify({ ...JSON.parse(rosterExport(entry('h1'))), ...champs });
-  it.each<[string, object]>([
-    ['un brouillon sans ses champs', { draft: { procedure: '4e' } }],
-    ['un brouillon en tableau', { draft: [] }],
-    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }],
-  ])('%s : un refus, sans lever ni rien écrire', (_, champs) => {
+  const invalide = t('picker.import.error');
+  it.each<[string, object, string]>([
+    ['un brouillon sans ses champs', { draft: { procedure: '4e' } }, invalide],
+    ['un brouillon en tableau', { draft: [] }, invalide],
+    ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }, 'Choisissez 3 Compétences d\'espèce à +5 et 3 à +3.'],
+    ['un Talent disparu', { draft: { ...brouillonComplet(), careerTalent: { id: 'inconnu' } } }, '« inconnu » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre.'],
+    ['une réassignation à trou', { draft: { ...brouillonComplet(), assignment: {} } }, invalide],
+    ['un ascendant inconnu', { draft: { ...brouillonComplet(), ascendant: 'inconnu' } }, invalide],
+    ['une clé en trop', { draft: { ...brouillonComplet(), inconnue: 1 } }, invalide],
+  ])('%s : un refus en mots de jeu, sans lever ni rien écrire', (_, champs, refus) => {
     const s = stockageEnMemoire();
-    expect(importerAuRoster(r(s), CAT, fichier(champs))).toEqual({ refus: expect.any(String) });
+    expect(importerAuRoster(r(s), CAT, fichier(champs))).toEqual({ refus });
     expect(chargerLeRoster(r(s), CAT)).toEqual([]);
   });
 

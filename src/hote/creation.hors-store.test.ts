@@ -8,6 +8,9 @@ import { catalogueAVariantes, ESPECE, ORDINAIRE } from './varianteDEspece.testki
 import { CARRIERE_DE_LA_RECRUE } from './catalogue.testkit';
 import { cleDuTrait } from '../engine/statEntry';
 import { zonesDeLaCreation } from './creation';
+import { zonesDeLEcran } from './ecran';
+import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { PROJECTION_SANS_BORNE, projeter } from './projection';
 import {
   acquisDuBrouillon,
   etatInitialDuJeu,
@@ -30,6 +33,7 @@ import {
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeJetDuSigne,
+  rerollDraftChars,
   rollDraftDetails,
   rollDraftWealth,
   speciesSkillRefs,
@@ -70,7 +74,8 @@ import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
 import { skillBaseValue, skillCharKeyById } from '../engine/skills';
 import { talentMaxLabel } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecSigne } from '../lib/avecSigne';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { displayLabelForSex } from '../data/schemas/catalogue/libelles';
@@ -536,5 +541,55 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(valeur('skills.talents')).toBe(`${enTete(compteEnLettres(acquis('skills.talents').n))} acquis`);
     expect(valeur('trappings')).toBe(`${enTete(compteEnLettres(de<Puce>(d, 'trappings', 'bagage').page!.elements.length, 'f'))}, et ${formatMoney(draftWealth(d).montant)} en bourse`);
     expect(valeur('details')).toBe(d.label);
+  });
+});
+
+describe('un PNJ, qui ne gagne jamais de PX (#7426 ; CRB 025 l.19)', () => {
+  const livre = livreDe(catalogueDuProcessus());
+  const EDITIONS = {
+    '4e': catalogueDeTest({ ...livre, regles: { 'creation-signes-astraux': true } }),
+    '5e': catalogueDeTest({ ...livre, regles: { 'creation-5e': true } }),
+  };
+  /** Le brouillon `d` à chaque étape de ses tirages : vierge, l'espèce tirée, un puis trois jets de carrière, la
+   *  relance libre, les Caractéristiques tirées, réassignées et relancées, présenté au signe gardé, au signe changé. */
+  const etapes = (d: CreatorDraft, cat: Catalogue): Record<string, CreatorDraft> => {
+    const espece = avecLeJetDEspece(d, 1, cat);
+    const unJet = avecLeJetDeCarriere(espece, 1, cat);
+    const troisJets = avecLeJetDeCarriere(avecLeJetDeCarriere(unJet, 2, cat), 3, cat);
+    const chars = avecLesFaces(unJet);
+    const reassigne = withCharMode(chars, 'reassigne');
+    const presente = brouillonAuxJets(d, 'presentation', cat);
+    return {
+      vierge: d, espece, unJet, troisJets, relanceLibre: avecLeJetDeCarriere(troisJets, 4, cat), chars, reassigne,
+      relance: avecLesFaces(rerollDraftChars(chars)), relanceReassignee: avecLesFaces(rerollDraftChars(reassigne)), points: withCharMode(chars, 'repartition'), presente,
+      ...(cat === EDITIONS['4e'] ? { signeChange: { ...presente, star: collectionDuCatalogue('stars', cat).find((x) => x.id !== presente.starRoll)!.id } } : {}),
+    };
+  };
+  /** Les textes de l'écran entier de l'hôte qui disent « PX », par étape et page, hors la description imprimée d'un Talent
+   *  (la Destinée), citée telle quelle. */
+  const quiDisentPx = (d: CreatorDraft, cat: Catalogue): string[] => Object.entries(etapes(d, cat)).flatMap(([etape, x]) => {
+    const { creation, net } = creant(structuredClone(x));
+    const imprimes = JSON.stringify(collectionDuCatalogue('talents', cat));
+    const etat = ouvrirLeBanc({ catalogue: cat, etat: { creation, net } }).getState();
+    return pagesAtteignables(x, cat).flatMap((page) => {
+      const z = zonesDeLEcran(etat, projeter(etat, 0, 0, PROJECTION_SANS_BORNE), null, { creation: { page } }, null, []);
+      return [...new Set(JSON.stringify(z).match(/"[^"]*\bPX\b[^"]*"/g) ?? [])].filter((texte) => !imprimes.includes(texte)).map((texte) => `${etape} ${page} ${texte}`);
+    });
+  });
+
+  it.each((['4e', '5e'] as const).flatMap((e) => [[e, 'sans importance', {}], [e, 'important', { important: true }]] as const))('%s, %s : aucun texte de l’écran ne dit « PX », à aucune page atteignable d’aucune étape', (edition, _, pnj) => {
+    expect(quiDisentPx({ ...newDraft(7, EDITIONS[edition]), pnj }, EDITIONS[edition])).toEqual([]);
+  }, 60_000);
+
+  it('4e, le Personnage Joueur témoin en lit à la relance, au signe tiré et à la présentation', () => {
+    const lus = quiDisentPx(newDraft(7, EDITIONS['4e']), EDITIONS['4e']);
+    for (const texte of [`unJet career "Deux jets de plus (+${XP_CAREER_TOP3} PX)"`, 'chars chars "Relancer les dix 2d10 (sans PX)"', `presente star "${t('crea.vue.signeGardeTelQueTire')}"`, 'presente presentation "PX de création"']) expect(lus).toContain(texte);
+  }, 60_000);
+
+  it('4e : après son premier jet, « Deux jets de plus » sans parenthèse ; après trois, « Relancer »', () => {
+    const cat = EDITIONS['4e'];
+    const { unJet, troisJets } = etapes({ ...newDraft(7, cat), pnj: {} }, cat);
+    const relance = (x: CreatorDraft) => (zonesDeLaCreation({ ...creant(x), catalogue: cat }, { page: 'career' })['creation.corps'].find((e) => e.id === 'relance') as Bouton).libelle;
+    expect([relance(unJet), relance(troisJets)]).toEqual(['Deux jets de plus', 'Relancer']);
   });
 });

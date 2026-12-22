@@ -141,7 +141,7 @@ export function fichierDuHeros(r: RosterDuJeu | null, cat: Catalogue, heroId: st
 }
 
 /** Importe au roster `r` le héros du fichier d'export `texte`, jugé sous le catalogue `cat` de son jeu : le brouillon
- *  d'un fichier au format du jour (`FORMAT_EXPORT_HEROS`) passe sa porte (`brouillonALaForme`), puis le fichier
+ *  d'un fichier au format du jour (`FORMAT_EXPORT_HEROS`) passe sa porte (`brouillonALaForme`), qui refuse par sa phrase de jeu, à défaut comme un fichier invalide, puis le fichier
  *  (`rosterImport`), en remplaçant l'entrée du même héros : `{ refus }`, l'erreur d'un fichier refusé, rien n'étant
  *  écrit ; sinon `{ avis }`, ce que l'élagage a retiré du héros importé, `null` s'il entre entier. */
 export function importerAuRoster(r: RosterDuJeu | null, cat: Catalogue, texte: string): { refus: string } | { avis: string | null } {
@@ -153,7 +153,7 @@ export function importerAuRoster(r: RosterDuJeu | null, cat: Catalogue, texte: s
   }
   if (estObjet(doc) && doc.version === FORMAT_EXPORT_HEROS && doc.draft) {
     const porte = brouillonALaForme(doc.draft, cat);
-    if ('ecart' in porte) return { refus: porte.ecart };
+    if ('ecart' in porte) return { refus: porte.refus ?? t('picker.import.error') };
   }
   const lu = rosterImport(texte, cat);
   if (!lu.entry) return { refus: refusDit(lu.error, cat) };

@@ -442,9 +442,8 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(page0().querySelector('#groupe-en-bande .glose')!.textContent).toBe('Ce héros en sera le premier.');
   });
 
-  it('hors du groupe, la zone de la compagnie absente : aucune bande', () => {
-    const { 'groupe.heros': _, ...horsDuGroupe } = zones('chars', [METHODE]);
-    const page = poser(horsDuGroupe);
+  it('hors du groupe (`creation.horsGroupe`) : aucune bande', () => {
+    const page = poser({ ...zones('chars', [METHODE]), 'creation.horsGroupe': [] });
     expect([page.querySelector('#groupe-en-bande'), page.querySelector('#pas') !== null]).toEqual([null, true]);
   });
 
