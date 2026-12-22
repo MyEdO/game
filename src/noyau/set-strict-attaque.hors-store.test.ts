@@ -107,10 +107,10 @@ describe('tir en étant Engagé — Atout Pistolet (LDB 14 l.41)', () => {
     expect(pendingWeaponLabel()).toMatch(/Pistolet/);
   });
 
-  it('Arbalète : le tir est refusé (raison `engaged`)', () => {
+  it('Arbalète : le tir est refusé (motif `refusEngagePistolet`)', () => {
     const h = shooter('arbalete');
     const e = battleWith(h, true);
-    expect(firedAttackBlock(banc.getState, live(h.id), live(e.id))).toMatchObject({ reason: 'engaged' });
+    expect(firedAttackBlock(banc.getState, live(h.id), live(e.id))).toMatchObject({ motif: 'engageSansPistolet' });
   });
 
   it('NON Engagé : la même arbalète tire sur la cible adjacente (bout portant reste légal)', () => {

@@ -3,6 +3,7 @@
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus, RefusDuCanal } from '../../engine/journal';
 import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
+import { uniteDElan } from '../../engine/elan';
 import { formatMoney } from '../../engine/money';
 import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -75,6 +76,9 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'jetFerme': return `refus.jetFerme.${r.fermeture}`;
     case 'rienATraiter': return estActeDuCorps(r.acte) ? `refus.rienATraiter.${r.acte}` : 'refus.rienATraiter';
     case 'pasAvecLeGroupe': return r.geste ? `refus.pasAvecLeGroupe.${r.geste}` : 'refus.pasAvecLeGroupe';
+    case 'binomeAuBouclier': return r.tientLeBouclier ? 'refus.binomeAuBouclier.tientLeBouclier' : 'refus.binomeAuBouclier.couvert';
+    case 'defenseNonGagnee': return `refus.defenseNonGagnee.${r.geste}`;
+    case 'elanInsuffisant': return `refus.elanInsuffisant.${uniteDElan(cat)}`;
     case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
     default: return `refus.${r.motif}`;
   }
@@ -86,7 +90,11 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat) };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
-    case 'jetFerme': case 'pasAvecLeGroupe': return {};
+    case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': return {};
+    case 'binomeAuBouclier': return { bouclier: r.bouclier };
+    case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
+    case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
+    case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
     case 'bourseInsuffisante': return { cout: formatMoney(r.cout) };
     case 'charNeedsMentor': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat) };
     case 'progressionRefusee': return { qui: r.qui, quoi: cibleDeProgression(r.quoi, cat), raison: humanizeRefus(r.raison, cat) };
@@ -114,7 +122,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
-    case 'sortHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
+    case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
@@ -137,7 +145,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
-    case 'ficheInconnue': case 'pretireInconnu':
+    case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
       return { id: r.id };
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };

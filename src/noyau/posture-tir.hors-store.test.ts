@@ -13,7 +13,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { t } from '../i18n';
 
 const DOSSIER = dirname(fileURLToPath(import.meta.url));
 const lire = (rel: string) => readFileSync(join(DOSSIER, rel), 'utf8');
@@ -175,8 +174,8 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
     const b = () => banc.getState().battle!;
     const par = (id: string) => b().combatants.find((c) => c.id === id)!;
     expect(STANCE_BLOCK.tirImmobile(banc.getState().scene, b(), par(H.id)), 'héros : armable').toBeNull();
-    expect(STANCE_BLOCK.tirImmobile(banc.getState().scene, b(), par(E.id))).toBe('seul un héros décide de tenir sa position');
-    expect(STANCE_BLOCK.dansLeTas(banc.getState().scene, b(), par(E.id))).toBe('seul un héros renonce à choisir sa cible');
+    expect(STANCE_BLOCK.tirImmobile(banc.getState().scene, b(), par(E.id))).toEqual({ motif: 'stanceHeroOnlyHold' });
+    expect(STANCE_BLOCK.dansLeTas(banc.getState().scene, b(), par(E.id))).toEqual({ motif: 'stanceHeroOnlyCrowd' });
   });
 
   it('GAIN : le tireur piloté ne brûle PAS son Mouvement, même `tirImmobile` posé sur le pending', () => {
@@ -281,7 +280,7 @@ describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {
     const { H } = setup(false);
     banc.jouerLaCase('posture-tas');
     expect(banc.getState().battle!.stances?.[H.id]?.dansLeTas).toBeFalsy();
-    expect(banc.getState().refus?.raison).toBe(t('agate.stanceNoCrowd'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'stanceNoCrowd' });
   });
 });
 

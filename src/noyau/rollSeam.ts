@@ -740,7 +740,7 @@ export function composerLeJet(
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
-  if (!jeteur) return { refus: t('jet.refus.participants.sansJeteur') };
+  if (!jeteur) return { refus: { motif: 'sansJeteur' } };
   const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));
   if (autre !== undefined) return { refus: t('jet.refus.participants.pasAidant', { name: nom(autre), jeteur: nom(jeteur.id) }) };
   const aidants = jeteur.eligibles.filter((a) => retenus.has(a.id));

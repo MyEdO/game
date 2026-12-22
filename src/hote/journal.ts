@@ -969,7 +969,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'reperes': return detail.phare
       ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
       : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
-    case 'changementDeCap': return t('sv.courseChange', { side: t(detail.cote === 'tribord' ? 'sv.sideTribord' : 'sv.sideBabord'), desc: detail.rangee });
+    case 'changementDeCap': return t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee });
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });
     case 'aleaDeBataille': return t('mbf.hazard', { label: libelle() });
     case 'modDeLaPeriode': {

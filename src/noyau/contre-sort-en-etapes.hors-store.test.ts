@@ -123,7 +123,7 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
     expect(decl).toMatchObject({ kind: 'declaration-de-contre-sort', actorId: 'ilyanwe', defaultChoice: 'solo', annulable: {}, meta: { contreSort: [{ id: 'ilyanwe' }] } });
     expect(decl.options!.map((o) => [o.key, o.label, o.refus ?? null])).toEqual([
       ['solo', t('valeur.declaration.solo'), null],
-      ['soutenu', t('valeur.declaration.soutenu'), t('cs.refus.sansPartenaire')],
+      ['soutenu', t('valeur.declaration.soutenu'), { motif: 'sansPartenaire' }],
       ['passer', t('valeur.declaration.passer'), null],
     ]);
     expect(libelleDuGeste({ verbe: 'jetValider', flux: 'cascade' }, g().catalogue, g()), 'le geste de validation dit « Déclarer »').toBe('Déclarer');
@@ -177,7 +177,7 @@ describe('#6586 — Contre-sort en étapes : s’unir', () => {
   it('sans lanceur du même Domaine, « S’unir » naît refusé', () => {
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w3']);
-    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toBe(t('cs.refus.sansPartenaire'));
+    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'sansPartenaire' });
   });
 });
 
@@ -645,7 +645,7 @@ describe('#6586 — une option refusée ne se choisit pas', () => {
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('w3', 'heros', 40, 10, 'mort')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'w3']);
     const refus = courante().options!.find((o) => o.key === 'soutenu')!.refus;
-    expect(refus, 'prémisse : « S’unir » naît refusé').toBe(t('cs.refus.sansPartenaire'));
+    expect(refus, 'prémisse : « S’unir » naît refusé').toEqual({ motif: 'sansPartenaire' });
     g().jetRegler('cascade', 'choix', 'soutenu', courante().id);
     expect(courante().chosen, 'le choix refusé n’est pas posé').toBeUndefined();
     expect(g().refus?.raison).toBe(refus);
@@ -818,7 +818,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
   it('un candidat du même Domaine qui lui est hostile n’est pas un partenaire : « S’unir » naît refusé', () => {
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10, 'mort'), lanceur('w1', 'heros', 50, 20, 'feu'), lanceur('e1', 'ennemi', 40, 10, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     contrer(['w1', 'e1']);
-    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toBe(t('cs.refus.sansPartenaire'));
+    expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'sansPartenaire' });
   });
 
   it('au-delà du Bonus de Caractéristique du meneur, l’uni de trop est refusé avec le motif du Test de groupe (LDB 12 l.198)', () => {

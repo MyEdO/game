@@ -62,7 +62,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor].actorId).toBe('h2');
     expect(selection()?.choisies).toEqual(['h2']);
-    expect(options()).toEqual([['h1', ['h2', 'h1'], null], ['h2', [], t('jet.refus.participants.sansJeteur')]]);
+    expect(options()).toEqual([['h1', ['h2', 'h1'], null], ['h2', [], { motif: 'sansJeteur' }]]);
   });
 
   it('la ligne du jet composé remplace TOUTE celle du porteur : rien du précédent ne survit', () => {
@@ -80,7 +80,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     const journal = capterLeJournal(banc);
     banc.getState().jetRegler('test', 'participants', ['h3']);
     expect(banc.getState().pendingTest!.actorId).toBe('h1');
-    expect([journal, banc.getState().refus?.raison]).toEqual([[], t('jet.refus.participants.sansJeteur')]);
+    expect([journal, banc.getState().refus?.raison]).toEqual([[], { motif: 'sansJeteur' }]);
   });
 
   it('un seul héros, sans aidant : rien à régler', () => {
@@ -103,7 +103,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 })] });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
     expect(selection()?.choisies).toEqual(['h1']);
-    expect(options()).toEqual([['h1', [], t('jet.refus.participants.sansJeteur')], ['h2', ['h2'], null]]);
+    expect(options()).toEqual([['h1', [], { motif: 'sansJeteur' }], ['h2', ['h2'], null]]);
     banc.getState().jetRegler('test', 'participants', ['h2']);
     expect(banc.getState().pendingTest).toMatchObject({ actorId: 'h2', skillValue: 35 });
   });

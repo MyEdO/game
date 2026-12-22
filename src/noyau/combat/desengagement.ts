@@ -4,7 +4,6 @@
  * et le flux (`startDisengage`, `noyau/combatFlow.ts`). Purs, ils ne lisent que l'acteur, son combat, le catalogue et sa scène,
  * jamais le store ; ils importent du noyau `combat/advantagePool`, `combat/surnombre`, `mount` et `refusDuTour`.
  */
-import type { RefusDuCanal } from '../../engine/journal';
 import { elanDe, regleDElanJoue } from '../../engine/elan';
 import { campOf } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
@@ -23,8 +22,8 @@ import { spendableAdvantage } from './advantagePool';
 import { refusDuMouvement } from '../mount';
 import { combatValue, defenseTestOf, defenseValue } from '../../engine/combat';
 import { refusActionDepensee, refusDeLaMontureEmportee, refusDuBinome, refusHorsDEtatDAgir, refusPriereImposee } from '../refusDuTour';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { adversairesEngages, estEncerclee } from './surnombre';
-import { t } from '../../i18n';
 
 /** Le porteur et son combat. */
 export interface CtxDeDesengagement {
@@ -110,8 +109,8 @@ export const acrobatiesMeilleures = (mover: Combatant, cat: Catalogue): boolean 
 
 /** Option « Utiliser l'Esquive » (ou Représentation (Acrobaties)) : LDB 15 l.49 ; LDB 16 l.125 ; LDB 40 l.74 ; l'Encerclé
  *  (`estEncerclee`), CRB 035 l.49. `null` = ouverte, sinon la raison. */
-export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RefusDuCanal | null {
-  return (estEncerclee(scene, battle.combatants, active, cat) ? t('agate.encercle') : null)
+export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RaisonDuRefus | null {
+  return (estEncerclee(scene, battle.combatants, active, cat) ? { motif: 'encercle' } : null)
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
