@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { libelleOuAbsence } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
-import type { PlayerText } from '../../i18n/playerText';
+import type { NomDeDonnee } from '../../i18n/playerText';
 import { estIdDEtiquetteDObjet, idDEtiquetteDObjet } from '../../lib/entityId';
 import { ficheDObjetPorte, isWearable, itemLabel, type TrappingResolver } from '../../engine/items';
 import { isWeaponActive } from '../../engine/weaponLoad';
@@ -61,7 +61,7 @@ export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: T
 interface SourcePsyAuCombat {
   id: string;
   genre: 'combattant' | 'objet';
-  nom: PlayerText;
+  nom: NomDeDonnee;
   ancre?: Combatant;
 }
 

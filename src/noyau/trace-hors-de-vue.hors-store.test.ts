@@ -131,12 +131,12 @@ describe('Approche — le geste refusé après une Approche ratée nomme sa sour
 
   it('hors de vue : « Inconnu »', () => {
     const { refus, heros } = refusApresLApproche('cache');
-    expect(refus).toBe(t('cs.fearNoApproach', { name: nomDe(heros), feared: INCONNU }));
+    expect(refus).toEqual({ motif: 'fearNoApproach', qui: nomDe(heros), source: INCONNU });
   });
 
   it('en vue : son nom', () => {
     const { refus, heros, nom } = refusApresLApproche('vu');
-    expect(refus).toBe(t('cs.fearNoApproach', { name: nomDe(heros), feared: nom }));
+    expect(refus).toEqual({ motif: 'fearNoApproach', qui: nomDe(heros), source: nom });
   });
 });
 

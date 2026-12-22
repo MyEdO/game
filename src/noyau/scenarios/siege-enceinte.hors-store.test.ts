@@ -212,7 +212,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
       tireur.weapons = [arc];
       expect(attackPlan(banc.getState, tireur, cible, { weaponUid: arc.uid }).kind).toBe('attaque');
       const tir = attackEnv(banc.getState, tireur, cible, arc);
-      expect(tir.blocked).toBe(false);
+      expect(tir.blocked).toBeNull();
       expect(ligneDe(tir.env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
       tireur.weapons = armes;
     }

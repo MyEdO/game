@@ -38,7 +38,6 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 import { isArcaneSpell } from '../engine/magic';
 import { spells } from '../data/index';
-import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus, RefusDuCanal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -176,11 +175,11 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
     const { banc, H } = duelSurLeBanc();
     H.movement = 0;
     expect(mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene)), 'témoin : Mouvement nul').toBe(0);
-    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: t('agate.cannotMove') });
+    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: { motif: 'cannotMove' } });
     expect(computeRunReach(lire(banc)).size).toBe(0);
     banc.jouerLaCase('course');
     expect(banc.getState().localIntent?.actionId, 'la Course refusée a armé sa portée').not.toBe('course');
-    expect(banc.getState().refus?.raison).toBe(t('agate.cannotMove'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'cannotMove' });
   });
 
   it('cavalier Sprinter : le Mouvement de la monture (LDB 14 l.179) + le Sprinter du cavalier (LDB 11 l.41-47)', () => {
@@ -218,11 +217,11 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
     const zone = computeRunReach(lire(banc));
     expect(zone.size, 'témoin : la Course est offerte debout').toBeGreaterThan(0);
     poserLEtat(H, 'a-terre', 1, catalogueDuProcessus());
-    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: t('agate.prone') });
+    expect(actionGate('course', contexte(banc))).toEqual({ ok: false, reason: { motif: 'prone' } });
     expect(computeRunReach(lire(banc)).size).toBe(0);
     banc.jouerLaCase('course');
     expect(banc.getState().localIntent?.actionId, 'la Course refusée a armé sa portée').not.toBe('course');
-    expect(banc.getState().refus?.raison).toBe(t('agate.prone'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'prone' });
   });
 
   it('la moitié de Mouvement ne change pas : À Terre (crawl), Sonné (half), les deux (LDB 16 l.35, l.125)', () => {

@@ -10,7 +10,11 @@ import { describe, it, expect } from 'vitest';
 import { corpsDe, drainer, erreurDe, fautesDeLaFenetre, gesteDe, gestesDessines, table, type Reponse } from './pont.testkit';
 import { type Suite } from './pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
-import { ACTIONS, CLIC_DU_CHAMP, refusDit } from '../../../src/noyau/index';
+import {
+  ACTIONS,
+  CLIC_DU_CHAMP,
+  refusDit,
+} from '../../../src/noyau/index';
 import type { Bouton, Choix, Entite, Jet, Ligne, Puce } from '../../../src/hote/elements';
 import { t } from '../../../src/i18n';
 
@@ -136,8 +140,8 @@ describe('un tour complet par le pont', () => {
     ({ suite } = jouer(clicDuCombattant(suite.vue, cible)!));
     expect(suite.vue.projection.fenetre, 'la charge ouvre la fenêtre d’attaque').toMatchObject({ cle: 'cascade', etape: { genre: 'jetDAttaque' } });
     expect(suite.vue.disposition, 'la fenêtre d’attaque se dispose par sa clé et son jet').toBe('cascade/attaque');
-    expect(suite.vue.projection.combat!.barre, 'pendant le jet, la fenêtre tient la main').toEqual({ forme: 'tenue', raison: t('barre.mainTenue') });
-    expect(offresDe(suite), 'pendant le jet, la barre ne sert que la fin du tour, fermée de sa raison').toEqual(finDuTourFermee(t('barre.mainTenue')));
+    expect(suite.vue.projection.combat!.barre, 'pendant le jet, la fenêtre tient la main').toEqual({ forme: 'tenue', raison: { motif: 'mainTenue' } });
+    expect(offresDe(suite), 'pendant le jet, la barre ne sert que la fin du tour, fermée de sa raison').toEqual(finDuTourFermee(t('refus.mainTenue')));
     expect(suite.vue.zones['fenetre.reglages'].map((g) => g.id), 'la Localisation est une option du coup').toContain('jetRegler@attaque#localisation');
     expect([corpsDe(suite.vue, 'jet'), corpsDe(suite.vue, 'defense')].map((j) => j && 'combattant' in j && j.combattant), 'chaque camp du jet porte l’id de son combattant en vue')
       .toEqual([heros.id, cible]);
@@ -212,9 +216,9 @@ describe('un tour complet par le pont', () => {
     expect(adversaire.camp, 'les jetons repris, le noyau joue l’adversaire').toBe('ennemi');
     const defense = suite.vue.projection.fenetre!;
     expect(defense, 'la fenêtre de la Défense : l’étape du jet de Défense de la cascade').toMatchObject({ cle: 'cascade', etape: { genre: 'jetDeDefense' } });
-    const raison = t('barre.nonPilote', { name: adversaire.nom });
+    const raison = { motif: 'nonPilote', qui: adversaire.nom };
     expect(suite.vue.projection.combat!.barre, 'au tour de l’adversaire, la barre est spectatrice').toEqual({ forme: 'spectatrice', raison });
-    expect(offresDe(suite), 'au tour de l’adversaire, la fin du tour reste servie, fermée de sa raison').toEqual(finDuTourFermee(raison));
+    expect(offresDe(suite), 'au tour de l’adversaire, la fin du tour reste servie, fermée de sa raison').toEqual(finDuTourFermee(t('refus.nonPilote', { qui: adversaire.nom })));
     expect(corpsDe(suite.vue, 'defense/qui'), 'la Défense dit qui attaque').toMatchObject({ type: 'ligne', texte: expect.stringContaining(adversaire.nom) });
     const etape = suite.vue.zones['fenetre.etape'];
     expect(suite.vue.disposition, 'la Défense se dispose par sa clé et son jet').toBe('cascade/defense');
