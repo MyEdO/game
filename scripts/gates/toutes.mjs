@@ -100,6 +100,8 @@ const RACINE = fileURLToPath(new URL('../..', import.meta.url))
  */
 const RETRAIT_WORKTREE_FERME = "protectionWorktree.mjs : retirerResiduelVide (rmdirSync) et relierFichierGit (writeFileSync exclusif) ne s'appellent que depuis retirerWorktree ; cette gate ne retire aucun worktree du dépôt réel, les bancs de retrait utilisent leurs dépôts jetables ; etatDuDemiRetire n'écrit que sous mkdtempSync d'os.tmpdir(), effacé par rmSync en finally. "
 
+const ERE_HORS_ARBRE = 'porteDEre.mjs (#5544) : la porte d’une ère installe par npm, sous ~/.cache/wfrp-eres/ (hors de l’arbre), le paquet que nomme le verrou de cette ère quand sa version n’est pas celle du node_modules, posé d’un renommage. '
+
 /** Le code des zones que l'arbre porte (`RACINES_PRESENTES`, #2928) : une gate qui lit `src/` lit chaque racine des
  *  zones présente, et la première racine posée y entre sans geste. */
 const DOSSIERS_DES_ZONES = RACINES_PRESENTES.map((r) => `${r}/`)
@@ -165,7 +167,7 @@ export const ECRIT_LU = {
       'CLAUDE.md', 'AGENTS.md', 'oxlint.config.mjs', 'oxlint.noms-par-ligne.config.mjs', 'knip.json', 'package.json', 'package-lock.json', 'tsconfig.json',
       'knip-exports-baseline.json', 'vitest.config.ts', '.mcp.json',
     ],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison: RETRAIT_WORKTREE_FERME + ERE_HORS_ARBRE +
       'session-start.mjs importe compat-cli.mjs : chargerRegistres ne fait que charger les registres de hooks ; runCompat et atomicWrite ne sont pas appelés, et la porte import.meta.main reste fermée ; ' +
       'essai.test.mjs (#5573) joue essai.mjs dans des dépôts instanceDeDepot sous os.tmpdir(), retirés en finally : essai.mjs y écrit des objets git libres (stagerDuTravail, ecrireArbre, commitSansRef sur un index emprunté), ' +
       'les mémos d’analyse de produireLesMiroirs sous <git-common-dir>/hooks-git/memos-analyse/ du dépôt forgé, et, sous un mkdtempSync d’os.tmpdir() retiré en finally, la copie de l’index, COMMIT_EDITMSG et les sorties de ses lancements de fond ; ' +
@@ -287,7 +289,7 @@ export const ECRIT_LU = {
   'test:corpus': {
     ecrit: [],
     lit: LIT_DES_AUDITS,
-    raison: 'Les audits et rendus du dépôt réel lisent leurs corpus. `scripts/corpus/docs/manual-docs-ratchet.test.mjs` ' +
+    raison: ERE_HORS_ARBRE + 'Les audits et rendus du dépôt réel lisent leurs corpus. `scripts/corpus/docs/manual-docs-ratchet.test.mjs` ' +
       'lit la table de routage d’AGENTS.md pour vérifier que les docs à plat sont atteignables. Les copies, mutations et rapports des bancs ' +
       'restent sous os.tmpdir(), retirés en finally. Les générateurs importés gardent leurs écritures derrière leur porte CLI ; ' +
       'les rendus sont lus sans publication dans l’arbre. Les bancs des workflows (scripts/test/lib/bancWorkflows.mjs) atteignent ' +
@@ -296,7 +298,7 @@ export const ECRIT_LU = {
   'test:corpus-isole': {
     ecrit: [],
     lit: LIT_DES_AUDITS,
-    raison: 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; leurs mémos et copies restent sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
+    raison: ERE_HORS_ARBRE + 'Les audits du dépôt réel joués sans concurrence lisent leurs corpus ; leurs mémos et copies restent sous un `mkdtempSync` d’os.tmpdir(), retiré en finally, et leurs stocks se lisent sans réécriture.',
   },
   'test:ops': {
     ecrit: [],
@@ -361,7 +363,7 @@ export const ECRIT_LU = {
   'test:runner': {
     ecrit: [],
     lit: ['scripts/', 'package.json', '.npmrc', '.claude/settings.json', '.codex/hooks.json', 'vitest.config.ts'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison: RETRAIT_WORKTREE_FERME + ERE_HORS_ARBRE +
       'gitDeBanc.test.mjs importe installer du collecteur et ses dépendances sous scripts/ : aucune SORTIE fournie, aucun flush appelé ; ' +
       'ses captures Git restent en mémoire sur des dépôts instanceDeDepot sous os.tmpdir(), restaurés puis supprimés en finally ; ' +
       'chaque cas fabrique son arbre sous os.tmpdir() (`mkdtempSync`), y compris son node_modules/.cache ; ' +

@@ -411,7 +411,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     if (!mini && !fond.contains(e.target as Node)) return;
     e.preventDefault();
     if (!mini) return fond.focus({ preventScroll: true });
-    mini.setPointerCapture?.(e.pointerId);
+    mini.setPointerCapture(e.pointerId);
     surLaMiniCarte = true;
     montrer({ ...vue, centre: sousLaMiniCarte(e.clientX, e.clientY) });
   });
