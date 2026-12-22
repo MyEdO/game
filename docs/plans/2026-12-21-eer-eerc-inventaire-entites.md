@@ -12,16 +12,18 @@ Même frontière qu'au tome 4 (`docs/plans/2026-12-04-lrc-lrcc-pdtc-inventaire-e
 | Livre | Contenu | Couche | Disposition |
 |---|---|---|---|
 | EERC, EER | sorts Pas fantomatiques et Rayon de haine (remplacent la version du guide), Couteau dans le dos, Gork va t'avoir, Linceul de nuit | système | au catalogue ; Mots agiles hors catalogue, aucune op ne porte son effet |
+| EER, EERC | 7 profils sans nom propre (EER p.71, 180, 187 ; EERC p.22, 42, 118), enseignes et statues animées, visions de l'amanite mauve | système | au catalogue |
 | EERC | 15 créatures, et la VF officielle du Plongeur de la Mort, de l'Incendiaire de Tzeentch et du Colosse nécrofex | système | au catalogue |
 | EER | 19 créatures et profils génériques (010, 015, 049, 079, 084, 090) | système | au catalogue |
-| EER, EERC | 7 Traits, Souffle Maleflamme, État Paniqué, Déclencheur de Frénésie, tableau Magie sauvage | système | au catalogue ; clauses sans vocabulaire au ticket |
-| EER, EERC | 37 objets à effet propre, uniques compris, et 5 runes | système | au catalogue ; clauses sans vocabulaire au ticket |
+| EER, EERC | 7 Traits, Souffle Maleflamme, État Paniqué, Déclencheur de Frénésie, tableau Magie sauvage | système | au catalogue ; clauses sans vocabulaire : #7422 |
+| EER, EERC | 37 objets à effet propre, uniques compris, et 5 runes | système | au catalogue ; clauses sans vocabulaire : #7422 |
 | EER | *Le Carroburg*, son canon et son pierrier | système | au catalogue |
 | EER | canon Feu d'enfer | système | même arme que `batterie-tonnerre-de-feu` (AA) : une citation de plus |
-| EER | dirigeable *Loup du Ciel* et ses règles | système | ticket propre : aucun milieu aérien au moteur |
+| EER | dirigeable *Loup du Ciel* et ses règles | système | #7421 : aucun milieu aérien au moteur |
 | EER, EERC | profils déjà au catalogue avec d'autres valeurs (fantôme, gobelin de la nuit, snotling, mutant, `boulet`, `beate-moser`, zombie, harpies, gor, ungor, cultiste) | système | variantes, #5934 |
 | EER, EERC | objets nommés sans aucune valeur imprimée (crocs runiques du Nordland et du Middenland, Cracheur de plomb) | système | non créés : rien à saisir |
-| EER, EERC | PNJ nommés, Impératrice écarlate, allégeance, conseil, siège, batailles, rumeurs, tables locales | scénario | #5004, à l'adaptation de l'aventure |
+| EER, EERC | PNJ nommés, Impératrice écarlate, allégeance, conseil, siège, batailles, rumeurs, tables et règles locales, cartes et aides de jeu en image | scénario | #7461 |
+| EER | poudre hilarante, nécessaire d'ingénieur | récit | non créés : aucune règle ni valeur imprimée |
 
 ## L'Empire en Ruine, fichiers 005 à 059
 
