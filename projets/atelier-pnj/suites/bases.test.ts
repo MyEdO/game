@@ -78,7 +78,7 @@ describe('les bases du PNJ', () => {
   it('l’onglet Identité porte les champs de l’identité, qu’Origine n’a pas ; ce que la fiche imprime se règle sous elle', () => {
     const racine = page();
     presser(racine, 'onglet', 'origine');
-    const champs = ['nom', 'tirerNom', 'sexe', 'sousTitre', 'apparence', 'tirerApparence', 'description', 'notes', 'rencontre'];
+    const champs = ['nom', 'tirerNom', 'sexe', 'sousTitre', 'apparence', 'tirerApparence', 'description', 'notes'];
     const presents = () => champs.filter((a) => racine.querySelector(`.saisie [data-a="${a}"]`));
     const peuple = () => [...racine.querySelectorAll<HTMLElement>('.saisie .liste-a-choisir')].some((l) => l.dataset.attrs!.includes('data-a="peuple"'));
     expect([presents(), peuple()]).toEqual([[], false]);

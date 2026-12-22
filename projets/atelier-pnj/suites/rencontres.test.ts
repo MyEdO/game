@@ -1,12 +1,22 @@
 /** Les gestes d'une rencontre : ses camps lus en lignes, un nombre réglé, un camp et un terrain changés, une bande tirée
- *  puis retirée sans toucher aux pions du MJ, la mesure dite, et la rencontre composée jouée. MyEdO/game#7507 */
+ *  puis retirée sans toucher aux pions du MJ, la mesure dite et prise combat par combat, la rencontre composée jouée, renommée, exportée seule. MyEdO/game#7507 */
 import { describe, expect, it } from 'vitest';
 import { lireLesPaquets } from '../../../scripts/source/projetLivre.mjs';
 import { plateauxDesProjets } from '../../../src/hote/plateauxDesProjets';
 import { chebyshev, editer, type GesteDEdition } from '../../../src/noyau';
-import { editionDeLaRencontre, mesurerLaRencontre, nomme, personnageDuProfil, sceneEditee, valeurDuPersonnage, varie, type Scene } from '../atelier';
-import { rencontreNeuve, type RencontreGardee } from '../mesPnj';
-import { ajouter, changerDeCamp, changerDeTerrain, DANGERS, lireLaMesure, lireLaRencontre, numerote, reglerLeNombre, tirer } from '../rencontres';
+import {
+  editionDeLaRencontre,
+  mesurerLaRencontre,
+  nomme,
+  personnageDuProfil,
+  sceneEditee,
+  valeurDuPersonnage,
+  varie,
+  type MesureDeLaRencontre,
+  type Scene,
+} from '../atelier';
+import { ecrireLeDocument, lireLeDocument, rencontreNeuve, type RencontreGardee } from '../mesPnj';
+import { ajouter, changerDeCamp, changerDeTerrain, DANGERS, lireLaMesure, lireLaRencontre, numerote, reglerLeNombre, renommer, tirer } from '../rencontres';
 import { candidatsDuMilieu, valeurDUnGroupeNeuf } from '../tirage';
 
 const GOBELIN = personnageDuProfil('gobelin');
@@ -131,7 +141,7 @@ describe('changer de terrain', () => {
     expect(lireLaRencontre(rencontre).ennemi.valeur).toBe(lireLaRencontre(peuplee).ennemi.valeur);
     expect(rencontre.scene.entities).toEqual(expect.arrayContaining(scene.entities));
     expect(rencontre.scene.encounters.find((e) => e.id === rencontre.combat)!.members!.filter((m) => m.ai).length).toBe(1);
-    expect(mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2).impasses).toBe(0);
+    expect([...mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2)].map((m) => m.impasses)).toEqual([0, 0]);
   });
 
   it('ce qui ne tient pas va au refus', () => {
@@ -148,13 +158,13 @@ describe('tirer une bande', () => {
   const ordre = { lieu: LIEU, danger: 'equilibree', graine: 1 } as const;
   const allies = ajouter(surLePlateau(plateaux[0]), 'allie', OTTO, 4).rencontre;
   const enFace = lireLaRencontre(allies).allie.valeur;
-  const tirage = tirer(allies, 'ennemi', ordre);
+  const tirage = tirer(allies, ordre);
 
-  it('vise le camp d’en face à la part du danger, sinon un groupe neuf, et dit ce qu’elle vise et tire', () => {
+  it('vise les alliés à la part du danger, sinon un groupe neuf, et dit ce qu’elle vise et tire', () => {
     for (const { id, part } of DANGERS) {
-      expect(tirer(allies, 'ennemi', { ...ordre, danger: id }).visee).toEqual({ valeur: enFace * part, source: 'campDEnFace' });
+      expect(tirer(allies, { ...ordre, danger: id }).visee).toEqual({ valeur: enFace * part, source: 'campDEnFace' });
     }
-    expect(tirer(surLePlateau(plateaux[0]), 'ennemi', { ...ordre, danger: 'difficile' }).visee)
+    expect(tirer(surLePlateau(plateaux[0]), { ...ordre, danger: 'difficile' }).visee)
       .toEqual({ valeur: valeurDUnGroupeNeuf(1) * DANGERS.find((d) => d.id === 'difficile')!.part, source: 'groupeNeuf' });
     expect(tirage.refus).toEqual([]);
     expect(lireLaRencontre(tirage.rencontre).ennemi.lignes.map((l) => l.nombre)).toEqual(tirage.bande.map((b) => b.effectif));
@@ -163,14 +173,14 @@ describe('tirer une bande', () => {
   });
 
   it('à nouveau : les intacts partent, le pion déplacé, passé en face ou ajouté par le MJ reste', () => {
-    const large = tirer(allies, 'ennemi', { ...ordre, danger: 'mortelle', graine: 4 });
+    const large = tirer(allies, { ...ordre, danger: 'mortelle', graine: 4 });
     const [deplace, passe, ...intacts] = large.memoire.map((m) => m.entite.id);
     expect(intacts.length).toBeGreaterThan(0);
     let r = glisse(large.rencontre, deplace, caseLibre(large.rencontre));
     r = aLEditeur(r, viser(passe), { geste: 'membre', patch: { rencontre: r.combat, camp: 'allie' } });
     r = ajouter(r, 'ennemi', OTTO, 1).rencontre;
     const gardes = r.scene.entities.filter((e) => !intacts.includes(e.id));
-    const neuf = tirer(r, 'ennemi', { ...ordre, graine: 2 }, large.memoire);
+    const neuf = tirer(r, { ...ordre, graine: 2 }, large.memoire);
     expect(neuf.rencontre.scene.entities).toEqual([...gardes, ...neuf.memoire.map((m) => m.entite)]);
     expect(lireLaRencontre(neuf.rencontre).ennemi.lignes.map((l) => l.nom)).toContain('Otto le Borgne 5');
   });
@@ -184,24 +194,24 @@ describe('tirer une bande', () => {
     };
     const repris = coller(coller(sans, caseLibre(sans)), cible.pos);
     expect(pion(repris, cible.id)).toEqual(cible);
-    expect(pion(tirer(repris, 'ennemi', { ...ordre, graine: 2 }, tirage.memoire).rencontre, cible.id)).toEqual(cible);
+    expect(pion(tirer(repris, { ...ordre, graine: 2 }, tirage.memoire).rencontre, cible.id)).toEqual(cible);
   });
 
   it('sans candidat ou sans place, le dit et ne retire rien', () => {
     const faible = candidatsDuMilieu(LIEU).reduce((a, b) => (b.valeur < a.valeur ? b : a));
-    const pauvre = tirer(ajouter(surLePlateau(plateaux[0]), 'allie', personnageDuProfil(faible.profil), 1).rencontre, 'ennemi', ordre);
-    const rien = tirer(pauvre.rencontre, 'ennemi', { ...ordre, danger: 'facile' }, pauvre.memoire);
+    const pauvre = tirer(ajouter(surLePlateau(plateaux[0]), 'allie', personnageDuProfil(faible.profil), 1).rencontre, ordre);
+    const rien = tirer(pauvre.rencontre, { ...ordre, danger: 'facile' }, pauvre.memoire);
     expect([rien.rencontre === pauvre.rencontre, rien.memoire === pauvre.memoire, rien.bande]).toEqual([true, true, []]);
     expect(rien.refus).toEqual([`Aucun profil de ce lieu ne vaut ${Math.floor(rien.visee.valeur)} ou moins.`]);
     const pleine = ajouter(vide(), 'allie', GOBELIN, 200).rencontre;
-    const serree = tirer(pleine, 'ennemi', ordre);
+    const serree = tirer(pleine, ordre);
     expect([serree.rencontre === pleine, serree.memoire, serree.refus.length]).toEqual([true, [], serree.bande.length]);
   });
 
   it('une bande tirée se joue sans impasse sur trois plateaux', () => {
     for (const scene of plateaux) {
-      const { rencontre } = tirer(ajouter(surLePlateau(scene), 'allie', OTTO, 4).rencontre, 'ennemi', ordre);
-      expect(mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2).impasses).toBe(0);
+      const { rencontre } = tirer(ajouter(surLePlateau(scene), 'allie', OTTO, 4).rencontre, ordre);
+      expect([...mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2)].map((m) => m.impasses)).toEqual([0, 0]);
     }
   });
 });
@@ -220,5 +230,46 @@ describe('les dangers', () => {
     expect(mesure(20).phrase).toBe('Facile. Sur 20 combats, vos alliés en gagnent 20.');
     expect(mesure(0).phrase).toBe('Mortelle. Sur 20 combats, vos alliés n’en gagnent aucun.');
     expect(mesure(0, 20).danger).toBe('mortelle');
+    expect(lireLaMesure({ combats: 1, victoires: 1, defaites: 0, impasses: 0, parCamp: { allie: pertes, ennemi: pertes } }).phrase).toBe('Facile. Sur 1 combat, vos alliés en gagnent 1.');
   });
+});
+
+describe('mesurer pas à pas', () => {
+  const duel = ajouter(ajouter(vide(), 'allie', OTTO, 2).rencontre, 'ennemi', GOBELIN, 2).rencontre;
+  const mesurer = (graine: number, combats: number) => mesurerLaRencontre(duel.scene, duel.combat!, graine, combats);
+
+  it('chaque combat rend la mesure de ceux déjà joués, et l’hôte s’arrête quand il veut', () => {
+    const pas = [...mesurer(1, 4)];
+    expect(pas.map((m) => [m.combats, m.victoires + m.defaites + m.impasses, m.parCamp.allie.engages])).toEqual([1, 2, 3, 4].map((n) => [n, n, 2 * n]));
+    const arretee = mesurer(1, 4);
+    expect([arretee.next().value, arretee.next().value]).toEqual(pas.slice(0, 2));
+    for (const m of pas) expect(lireLaMesure(m).phrase).toContain(`Sur ${m.combats} combat`);
+  });
+
+  it('chaque combat est celui de sa graine, joué seul', () => {
+    const chiffres = (m: MesureDeLaRencontre) => [m.victoires, m.defaites, ...(['allie', 'ennemi'] as const).flatMap((c) => [m.parCamp[c].horsDeCombat, m.parCamp[c].morts])];
+    const seuls = [5, 6, 7, 8].map((graine) => chiffres([...mesurer(graine, 1)][0]));
+    expect(new Set(seuls.map(String)).size, 'des combats distincts').toBeGreaterThan(1);
+    expect([...mesurer(5, 4)].map(chiffres)).toEqual(seuls.map((_, n) => seuls[0].map((_x, k) => seuls.slice(0, n + 1).reduce((a, s) => a + s[k], 0))));
+  });
+});
+
+describe('renommer', () => {
+  const liste = [rencontreNeuve('Pont'), rencontreNeuve('Gué')];
+  const bilans = new Map([['Pont', 'gagné'], ['Gué', 'perdu']]);
+
+  it('la rencontre garde sa scène et sa place, son bilan la suit', () => {
+    expect(renommer(liste, bilans, 'Pont', ' Vieux pont ')).toEqual({ rencontres: [{ ...liste[0], nom: 'Vieux pont' }, liste[1]], bilans: new Map([['Vieux pont', 'gagné'], ['Gué', 'perdu']]) });
+    expect(renommer(liste, bilans, 'Pont', 'Pont')).toEqual({ rencontres: liste, bilans });
+  });
+
+  it('un nom vide ou déjà pris se refuse et le dit', () => {
+    expect(renommer(liste, bilans, 'Pont', '  ')).toEqual({ refus: 'Une rencontre porte un nom.' });
+    expect(renommer(liste, bilans, 'Pont', 'Gué')).toEqual({ refus: '« Gué » est déjà le nom d’une autre rencontre.' });
+  });
+});
+
+it('une rencontre exportée seule n’emporte qu’elle, et revient telle quelle', () => {
+  const r = ajouter(vide(), 'ennemi', GOBELIN, 2).rencontre;
+  expect(lireLeDocument(ecrireLeDocument([], [r]))).toEqual({ pnj: [], rencontres: [r], refus: [] });
 });

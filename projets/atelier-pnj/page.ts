@@ -167,7 +167,6 @@ import {
 } from './listes';
 import {
   aLIdentiteDe,
-  avecLesRencontresDe,
   CADENAS,
   chargerLePnjEnCours,
   chargerMesPnj,
@@ -179,8 +178,10 @@ import {
   rencontreNeuve,
   type Cadenas,
   type PnjGarde,
+  type Lecture,
   type RencontreGardee,
 } from './mesPnj';
+import { campDe, membresDe, numerote } from './rencontres';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
 type Mode = 'profil' | 'carriere' | 'heros' | 'statbloc';
@@ -244,7 +245,6 @@ interface Etat {
   /** Le tirage du PNJ courant : son id `pnj-<tirage>`, la graine de sa fiche façon PJ. */
   tirage: number;
   notes: string;
-  rencontre: string;
   /** L'apparence et la description d'accroche du PNJ, et ce que sa fiche en imprime (MyEdO/game#5815). */
   sousTitre: string;
   apparence: string;
@@ -265,7 +265,7 @@ interface Etat {
   /** L'ordre de Mes personnages (MyEdO/game#5817). */
   tri: Tri;
   /** Ce que « Garder en troupe » garde (MyEdO/game#5817). */
-  troupe: { nombre: number; rencontre: string; nomsDifferents: boolean; varies: boolean };
+  troupe: { nombre: number; nomsDifferents: boolean; varies: boolean };
   /** Ce que dit le dernier combat ou la dernière mesure de chaque rencontre, par son nom (MyEdO/game#5817,
    *  MyEdO/game#6541, MyEdO/game#6546). */
   bilans: Map<string, string>;
@@ -297,15 +297,6 @@ const SEUIL_DU_FILTRE = 8;
 
 /** Les camps d'une rencontre et leur titre. */
 const CAMPS: [Equipe, string][] = [['allie', 'Alliés'], ['ennemi', 'Ennemis']];
-/** L'attente d'un champ qui nomme la rencontre d'un PNJ. MyEdO/game#6549 */
-const ATTENTE_DE_LA_RENCONTRE = 'Rencontre (un nom neuf la crée)';
-/** Le premier `<base> <n>` que `noms` ne porte pas, `n` compté depuis 1 : le nom d'un homonyme gardé.
- *  MyEdO/game#5817 */
-function numerote(base: string, noms: ReadonlySet<string>): string {
-  let n = 1;
-  while (noms.has(`${base} ${n}`)) n += 1;
-  return `${base} ${n}`;
-}
 
 /** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
  *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
@@ -372,8 +363,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   const lu = chargerMesPnj();
   const e: Etat = {
     ouvert: false, ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
-    notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false,
-    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', tri: 'ajout', troupe: { nombre: 5, rencontre: '', nomsDifferents: true, varies: true }, bilans: new Map(), ennemisALaMain: false,
+    notes: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false,
+    descriptions: DESCRIPTIONS_D_OFFICE, mes: lu.pnj, rencontres: lu.rencontres, recherche: '', tri: 'ajout', troupe: { nombre: 5, nomsDifferents: true, varies: true }, bilans: new Map(), ennemisALaMain: false,
     message: '', aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1,
   };
 
@@ -415,7 +406,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** Le rang du personnage ouvert dans Mes personnages, -1 s'il est neuf ou si rien n'est ouvert. */
   const rangOuvert = (): number => (e.ouvert ? e.mes.findIndex((m) => m.entite.id === e.ent.id) : -1);
 
-  /** Le PNJ ouvert : son entité, son mode, ses notes, sa rencontre et, créé façon PJ, le brouillon que sa fiche suit. */
+  /** Le PNJ ouvert : son entité, son mode, ses notes et, créé façon PJ, le brouillon que sa fiche suit. */
   function ouvrir(p: PnjGarde): void {
     e.ouvert = true;
     e.ent = p.entite;
@@ -425,7 +416,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     e.aides = undefined;
     e.aSpecialiser = undefined;
     e.notes = p.notes ?? '';
-    e.rencontre = p.rencontre ?? '';
     e.sousTitre = p.sousTitre ?? '';
     e.apparence = p.apparence ?? '';
     e.description = p.description ?? '';
@@ -458,10 +448,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return dieu !== undefined && carriere !== undefined && divinitesOffertes(carriere).some((d) => d.id === dieu) ? dieu : undefined;
   };
 
-  /** Garde le document : Mes personnages, et les rencontres, une neuve pour chaque rencontre qu'un PNJ nomme sans elle
-   *  (`avecLesRencontresDe`) ; faux, dit, si le stockage est indisponible. MyEdO/game#6549 */
+  /** Garde le document : Mes personnages, et les rencontres ; faux, dit, si le stockage est indisponible.
+   *  MyEdO/game#6549 */
   function enregistrer(): boolean {
-    e.rencontres = avecLesRencontresDe(e.mes, e.rencontres);
     if (garderMesPnj(e.mes, e.rencontres)) return true;
     e.message = 'Le stockage du navigateur est indisponible : exportez vos PNJ pour les garder.';
     return false;
@@ -485,7 +474,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** L'enveloppe du PNJ courant. */
   const courant = (): PnjGarde => ({
-    entite: e.ent, ...(e.notes ? { notes: e.notes } : {}), ...(e.rencontre ? { rencontre: e.rencontre } : {}),
+    entite: e.ent, ...(e.notes ? { notes: e.notes } : {}),
     ...(e.sousTitre ? { sousTitre: e.sousTitre } : {}), ...(e.apparence ? { apparence: e.apparence } : {}), ...(e.description ? { description: e.description } : {}),
     ...(e.apparenceDansLEncadre ? { apparenceDansLEncadre: true } : {}), ...(e.notesDansLEncadre ? { notesDansLEncadre: true } : {}),
     ...(e.bourseDansLEncadre ? { bourseDansLEncadre: true } : {}),
@@ -573,7 +562,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'identite': return { onglet, identite: {
         nom: ent.label ?? '', nomParDefaut: nomDe(ent), genre: ent.appearance?.sex ?? '', peuple: peuple(),
         nomFige: verrou('nom'), genreFige: verrou('genre'), sousTitre: e.sousTitre, sousTitreParDefaut: sousTitreDOffice(ent),
-        apparence: e.apparence, description: e.description, notes: e.notes, rencontre: e.rencontre, attente: ATTENTE_DE_LA_RENCONTRE,
+        apparence: e.apparence, description: e.description, notes: e.notes,
       } };
       case 'caracteristiques': return {
         onglet, grille: grille(),
@@ -751,14 +740,14 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   });
 
   /** Mes personnages, chacun à son rang du document ; à partir de `SEUIL_DU_FILTRE`, filtrés par la recherche (nom,
-   *  sous-titre, rencontre, notes) et dans l'ordre choisi. MyEdO/game#5817 */
+   *  sous-titre, notes) et dans l'ordre choisi. MyEdO/game#5817 */
   function personnagesMontres() {
     const ouvert = rangOuvert();
-    const lignes = e.mes.map((p, rang) => ({ ...presenter(p), rang, rencontre: p.rencontre, notes: p.notes, ouvert: rang === ouvert, choisi: !!e.choisis?.has(rang) }));
+    const lignes = e.mes.map((p, rang) => ({ ...presenter(p), rang, notes: p.notes, ouvert: rang === ouvert, choisi: !!e.choisis?.has(rang) }));
     if (e.mes.length < SEUIL_DU_FILTRE) return lignes;
     const mots = replier(e.recherche).split(/\s+/).filter(Boolean);
     const montres = lignes.filter((l) => {
-      const texte = replier([l.nom, l.sousTitre, l.rencontre ?? '', l.notes ?? ''].join(' '));
+      const texte = replier([l.nom, l.sousTitre, l.notes ?? ''].join(' '));
       return mots.every((m) => texte.includes(m));
     });
     if (e.tri === 'ajout') return montres;
@@ -766,18 +755,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return montres.sort((x, y) => x[cle].localeCompare(y[cle]));
   }
 
-  const choixDeRencontre = () => ({
-    rencontres: arbre(rencontres().map((r) => ({ id: r, label: r }))),
-    attente: ATTENTE_DE_LA_RENCONTRE,
-  });
-
-  /** Les membres de la rencontre qu'on lance dans la scène de `r`, aucun tant qu'elle n'en a pas. MyEdO/game#6549 */
-  const membresDe = (r: RencontreGardee) => (r.combat === null ? [] : r.scene.encounters.find((enc) => enc.id === r.combat)?.members ?? []);
   /** Pourquoi la rencontre `r` ne se lance pas, `undefined` si elle se lance : chaque camp de la rencontre qu'on lance a
    *  au moins un membre. MyEdO/game#6549 */
   const refusDeLancer = (r: RencontreGardee): string | undefined => {
     const membres = membresDe(r);
-    const vides = CAMPS.filter(([camp]) => !membres.some((m) => (m.side === 'allie' ? 'allie' : 'ennemi') === camp)).map(([, titre]) => titre.toLowerCase());
+    const vides = CAMPS.filter(([camp]) => !membres.some((m) => campDe(m) === camp)).map(([, titre]) => titre.toLowerCase());
     return vides.length ? `Ajoutez au moins un PNJ ${vides.length === 2 ? 'à chaque camp' : `aux ${vides[0]}`} pour lancer la rencontre.` : undefined;
   };
 
@@ -794,7 +776,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     return {
       donnees: () => ({
         ...resumeDeLaRencontre(r), combat: r.combat, refus: refusDeLancer(r), message: e.message, ennemisALaMain: e.ennemisALaMain, combats: COMBATS_MESURES,
-        aPoser: e.mes.flatMap((p, rang) => (p.rencontre === r.nom ? [{ nom: nomDe(p.entite), rang, choisi: aPoser === rang }] : [])),
+        aPoser: e.mes.map((p, rang) => ({ nom: presenter(p).nom, rang, choisi: aPoser === rang })),
       }),
       edition() {
         sceneRendue = r.scene;
@@ -822,10 +804,12 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         // Seul le personnage neuf arrive enrôlé. MyEdO/game#6549
         const sel = s.sel?.type === 'entity' ? s.sel.id : undefined;
         const neuve = scene.entities.find((x) => x.id === sel && x.kind === 'personnage' && !avant.entities.some((a) => a.id === x.id));
-        if (neuve && !membresDe(r).some((m) => m.entityId.id === neuve.id)) return { rencontre: r.combat, enrole: true };
+        if (neuve && !membresDe(r).some((m) => m.entite.id === neuve.id)) return { rencontre: r.combat, enrole: true };
       },
       ennemisALaMain() { e.ennemisALaMain = !e.ennemisALaMain; },
-      mesurer() { e.bilans.set(r.nom, suiteDeLaMesure(mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES))); },
+      mesurer() {
+        for (const m of mesurerLaRencontre(r.scene, r.combat!, tirerUneGraine(), COMBATS_MESURES)) e.bilans.set(r.nom, suiteDeLaMesure(m));
+      },
       jouer() {
         const { partie, recus } = ouvrirLaRencontre(r.scene, r.combat!, tirerUneGraine(), e.ennemisALaMain);
         return {
@@ -839,13 +823,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     };
   }
 
-  /** Le document à télécharger : les personnages choisis et leurs rencontres, ou, `tout`, le document entier. */
+  /** Le document à télécharger : les seuls personnages choisis, ou, `tout`, le document entier. */
   function exporter(tout: boolean) {
     if (tout) return { nom: 'Atelier des PNJ', contenu: ecrireLeDocument(e.mes, e.rencontres) };
     const pnj = selection();
-    const rencontres = [...new Set(pnj.map((p) => p.rencontre ?? ''))];
-    const nom = pnj.length === 1 ? nomDe(pnj[0].entite) : rencontres.length === 1 && rencontres[0] ? rencontres[0] : `Mes personnages (${pnj.length})`;
-    return { nom, contenu: ecrireLeDocument(pnj, e.rencontres.filter((r) => rencontres.includes(r.nom))) };
+    return { nom: pnj.length === 1 ? nomDe(pnj[0].entite) : `Mes personnages (${pnj.length})`, contenu: ecrireLeDocument(pnj, []) };
   }
 
   /** Le PNJ courant, neuf, tiré par le noyau (`tirageDuHasard`) hors des champs figés par leur cadenas `c`, son profil
@@ -865,7 +847,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const parcours = { [tire.carriere]: Math.min(c.has('niveau') && niveau ? niveau : tire.niveau, niveaux) };
     const { label: nom, appearance } = e.ent;
     aUnIdLibre();
-    Object.assign(e, { aides: undefined, aSpecialiser: undefined, notes: '', rencontre: '', sousTitre: '', description: '' });
+    Object.assign(e, { aides: undefined, aSpecialiser: undefined, notes: '', sousTitre: '', description: '' });
     if (e.mode === 'heros') auParcours(parcours, { espece: tire.espece, divinite: tire.divinite, graine });
     else {
       const tenu = c.has('profil') ? { profil: e.ent.creature?.id ?? e.profil, espece: tire.espece } : auBestiaire(tire.espece, tire.carriere);
@@ -912,7 +894,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Un PNJ neuf, d'id libre : la saisie vidée, ses descriptions gardées, au premier profil du bestiaire. */
   function nouveau(): void {
-    Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', rencontre: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, ouvert: true, cadenas: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1 });
+    Object.assign(e, { mode: 'profil', profil: premier, ignorer: false, notes: '', sousTitre: '', apparence: '', description: '', apparenceDansLEncadre: false, notesDansLEncadre: false, bourseDansLEncadre: false, ouvert: true, cadenas: undefined, aides: undefined, aSpecialiser: undefined, aide: cleDAide(aidesDeCreation()[0]), niveauDAide: 1 });
     e.ent = personnageDuProfil(premier, e.ent.id);
     aUnIdLibre();
   }
@@ -1047,7 +1029,6 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'toutChoisir': e.choisis = new Set(personnagesMontres().map((l) => l.rang)); return;
       case 'aucunChoisir': e.choisis = new Set(); return;
       case 'troupeNombre': e.troupe.nombre = Math.min(30, Math.max(2, Math.trunc(Number(valeur)) || 2)); return;
-      case 'troupeRencontre': e.troupe.rencontre = valeur.trim(); return;
       case 'troupeNoms': e.troupe.nomsDifferents = saisie.cochee; return;
       case 'troupeVaries': e.troupe.varies = saisie.cochee; return;
       case 'mode': {
@@ -1213,9 +1194,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'toutAjouter': e.ent = avecLesSorts(e.ent, sortsDuPersonnage(e.ent).listes.find((l) => l.cle === saisie.k)?.reserve ?? []); break;
       case 'retirerSort': e.ent = sansLeSort(e.ent, saisie.k!); break;
       case 'notes': e.notes = valeur; break;
-      case 'rencontre': e.rencontre = valeur.trim(); break;
       case 'garder': garderLeCourant(); break;
-      case 'troupe': e.troupe.rencontre = courant().rencontre ?? ''; return;
       case 'garderLaTroupe': return garderLaTroupe();
       case 'choisir':
         if (saisie.cochee) e.choisis!.add(i);
@@ -1236,19 +1215,19 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     if (e.ent.statblock !== statblocAvant) e.aides = undefined;
   }
 
-  /** Garde la troupe du PNJ courant (`e.troupe`) : son Nombre de PNJ d'ids libres, rangés dans sa Rencontre, chacun son
+  /** Garde la troupe du PNJ courant (`e.troupe`) : son Nombre de PNJ d'ids libres, chacun son
    *  nom tiré par le noyau (`nomTire`) si « Noms différents », sinon, ou si chaque tirage est déjà gardé, le
    *  nom du PNJ numéroté (`numerote`), varié si « Profils variés » : son profil (`varie`), ou, créé façon PJ, sa fiche
    *  tirée d'un brouillon neuf sur sa graine (`suiviNeuf`) et portée à son parcours (`faconPJ`) ; elle est choisie dans Mes personnages.
    *  MyEdO/game#5817, MyEdO/game#6606 */
   function garderLaTroupe(): void {
-    const { nombre, rencontre, nomsDifferents, varies } = e.troupe;
+    const { nombre, nomsDifferents, varies } = e.troupe;
     const base = auNomFixe(e.ent);
     const ids: string[] = [];
     const deja = pris();
     for (let k = 1; ids.length < nombre; k++) if (!deja.has(`${e.ent.id}-${k}`)) ids.push(`${e.ent.id}-${k}`);
     const noms = new Set(e.mes.map((p) => nomDe(p.entite)));
-    const { rencontre: _r, brouillon: _b, divinite: _d, cadenas: _c, ...enveloppe } = courant();
+    const { brouillon: _b, divinite: _d, cadenas: _c, ...enveloppe } = courant();
     const troupe = ids.map((id): PnjGarde => {
       const graine = tirerUneGraine();
       const premiere = base.heros && Object.keys(base.heros.carrieres)[0];
@@ -1259,47 +1238,39 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       for (let essai = 1; nom !== undefined && essai < 10 && noms.has(nom); essai++) nom = nomTire(ent, graine + essai);
       if (nom === undefined || noms.has(nom)) nom = numerote(nomDe(base), noms);
       noms.add(nom);
-      return { ...enveloppe, entite: nomme(ent, nom), ...(rencontre ? { rencontre } : {}), ...(suivi ?? brouillonSuivi()) };
+      return { ...enveloppe, entite: nomme(ent, nom), ...(suivi ?? brouillonSuivi()) };
     });
     if (!garder(troupe)) return;
     e.choisis = new Set(troupe.map((p) => e.mes.findIndex((m) => m.entite.id === p.entite.id)));
     e.message ||= `Troupe de ${nombre} gardée.`;
   }
 
-  /** Garde les personnages importés `pnj` : celui qui est ouvert, remplacé, se rouvre ; neuf, il cède son id. */
-  function garderLesImportes(pnj: readonly PnjGarde[]): void {
+  /** Garde les personnages et les rencontres lus, une rencontre d'un nom déjà pris laissée, et dit `compte`, ce que la
+   *  lecture dit, puis chaque rencontre laissée. Le personnage ouvert, remplacé, se rouvre ; neuf, il cède son id. */
+  function garderLaLecture(lu: Lecture, compte: string): void {
+    const prises = lu.rencontres.filter((r) => rencontres().includes(r.nom));
+    e.rencontres.push(...lu.rencontres.filter((r) => !prises.includes(r)));
     const neuf = rangOuvert() < 0;
-    garder(pnj);
+    garder(lu.pnj);
+    e.message = [compte, ...lu.refus, ...prises.map((r) => `Rencontre « ${r.nom} » : déjà dans le document, laissée telle quelle.`)].join('\n');
     const garde = e.mes[rangOuvert()];
     if (!garde) return;
     if (neuf) aUnIdLibre();
     else ouvrir(garde);
   }
 
-  /** Importe le document `texte` dans Mes personnages et ses rencontres, une rencontre d'un nom déjà pris laissée, et dit ce
-   *  qu'il écarte. */
+  /** Importe le document `texte` (`garderLaLecture`). */
   function importer(texte: string): void {
     const lu = lireLeDocument(texte);
-    if ('erreur' in lu) {
-      e.message = lu.erreur;
-    } else {
-      const [neuves, prises] = [lu.rencontres.filter((r) => !rencontres().includes(r.nom)), lu.rencontres.filter((r) => rencontres().includes(r.nom))];
-      e.rencontres.push(...neuves);
-      garderLesImportes(lu.pnj);
-      e.message = [`${lu.pnj.length} personnage(s) importé(s).`, ...lu.refus, ...prises.map((r) => `Rencontre « ${r.nom} » : déjà dans le document, laissée telle quelle.`)].join('\n');
-    }
+    if ('erreur' in lu) e.message = lu.erreur;
+    else garderLaLecture(lu, `${lu.pnj.length} personnage(s) importé(s).`);
   }
 
-  /** Convertit l'export v1 `texte` (`convertirLExportV1`), garde ses PNJ admis, et affiche le rapport de
-   *  conversion. */
+  /** Convertit l'export v1 `texte` (`convertirLExportV1`, `garderLaLecture`). */
   function convertir(texte: string): void {
     const lu = convertirLExportV1(texte, pris());
-    if ('erreur' in lu) {
-      e.message = lu.erreur;
-    } else {
-      garderLesImportes(lu.pnj);
-      e.message = [`${lu.pnj.length} personnage(s) converti(s).`, ...lu.rapport].join('\n');
-    }
+    if ('erreur' in lu) e.message = lu.erreur;
+    else garderLaLecture(lu, `${lu.pnj.length} personnage(s) converti(s).`);
   }
 
   return {
@@ -1333,9 +1304,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     }),
     aSupprimer: (choisies) => aSupprimer(choisies).map((p) => nomDe(p.entite)),
     rencontres: () => rencontres().map((nom) => ({
-      ...resumeDeLaRencontre(e.rencontres.find((r) => r.nom === nom)!), ranges: e.mes.filter((p) => p.rencontre === nom).length,
+      ...resumeDeLaRencontre(e.rencontres.find((r) => r.nom === nom)!), ranges: 0,
     })),
-    troupe: () => ({ ...choixDeRencontre(), ...e.troupe }),
+    troupe: () => e.troupe,
     creation(sorte) {
       const graine = tirerUneGraine();
       const suivi = sorte === 'reprise' ? brouillonSuivi() : undefined;

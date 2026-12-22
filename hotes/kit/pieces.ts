@@ -200,7 +200,7 @@ export const PIECES = {
     const reparti = pages.map((x) => parId(x?.elements, 'jauge', 'reste')).find((j) => j);
     const bornes = pages.map((x) => parId(x?.elements, 'ligne', 'bornes')).find((l) => l);
     if (tirer) {
-      return `<div class="tirage-c">${desDe(null)}<div class="l">${rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') })}</div>${plaque(esc(tirer.page?.nom ?? tirer.libelle), gesteDuBouton(tirer), { prix: pucesDe(tirer.page?.elements, 'gain/').map((g) => esc(texteDe(g))).join(' '), taille: 'petite', fermee: tirer.refus !== null, titre: esc(tirer.refus ?? '') })}</div>`;
+      return `<div class="tirage-c">${desDe(null)}<div class="l">${rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') })}</div>${plaque(esc(tirer.page?.nom ?? tirer.libelle), gesteDuBouton(tirer), { prix: pucesDe(tirer.page?.elements, 'gain/').map((g) => esc(texteDe(g))).join(' '), taille: 'petite', aLaLigne: true, fermee: tirer.refus !== null, titre: esc(tirer.refus ?? '') })}</div>`;
     }
     return reparti ? `<div class="tirage-c">${reste(reparti, reparti.courant ? 'cire' : 'or')}${bornes ? glose({ texte: esc(bornes.texte) }) : ''}</div>` : '';
   },
@@ -306,7 +306,7 @@ export const PIECES = {
     if (!jet) return PIECES.tirage(els, p, d);
     const [relance, ...suites] = els.filter((e): e is Bouton => e.type === 'bouton');
     return `<div class="tirage-c">${desDe(jet.resultat)}<div class="l">${rubrique({ texte: esc(jet.libelle) })}</div></div>
-      <div class="tirees"><div class="pills">${[...els.flatMap(valeursDe), ...suites].map((b) => pastilleDe(b, 'pastille')).join('')}</div>${relance ? plaque(esc(relance.libelle), gesteDuBouton(relance), { taille: 'petite', fermee: relance.refus !== null, titre: esc(relance.refus ?? '') }) : ''}</div>`;
+      <div class="tirees"><div class="pills">${[...els.flatMap(valeursDe), ...suites].map((b) => pastilleDe(b, 'pastille')).join('')}</div>${relance ? plaque(esc(relance.libelle), gesteDuBouton(relance), { taille: 'petite', aLaLigne: true, fermee: relance.refus !== null, titre: esc(relance.refus ?? '') }) : ''}</div>`;
   },
   /** Chaque geste qui s'allume ou s'éteint, en bascule. */
   bascules: (els: readonly Element[]) =>

@@ -1,6 +1,6 @@
 /**
- * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir et la case
- * à cocher (MyEdO/game#5805). Chaînes HTML que dessine `saisies.css`.
+ * Les saisies du kit (#5220) : le choix parmi quelques valeurs nommées, le champ de texte, la liste à choisir, la case
+ * à cocher (MyEdO/game#5805), le tableau de saisie et le cadenas (MyEdO/game#7507). Chaînes HTML que dessine `saisies.css`.
  */
 import { esc, picto, type DessinDIcone } from './kit';
 import { ligneDeListe, puce } from './listes';
@@ -325,3 +325,20 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
  *  (`interface/fait`) ; `gain` : ce qu'elle octroie, au bout ; `refus` : fermée, sa raison en bulle. */
 export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche, gain = '', refus = '' }: { cochee?: boolean; coche: DessinDIcone; gain?: string; refus?: string }) =>
   `<label class="case-a-cocher" data-primitive="caseACocher"${refus ? ` data-bulle="${refus}"` : ''}><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}${refus ? ' disabled' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span>${gain ? `<b class="chiffres">${gain}</b>` : ''}</label>`;
+
+/** Un tableau où l'on saisit : ses `tetes` (HTML, leur `titre` au survol), ses rangs, chacun de ses cellules (HTML : un
+ *  texte, un `champ`, une plaque), nommé par sa `tete` s'il en a une ; `centre` : des colonnes égales, leurs valeurs
+ *  centrées. */
+export interface TableauDeSaisie {
+  tetes: readonly { texte: string; titre?: string }[]; rangs: readonly { cellules: readonly string[]; tete?: string; attrs?: string }[];
+  centre?: boolean; classe?: string; attrs?: string;
+}
+export const tableauDeSaisie = ({ tetes, rangs, centre = false, classe = '', attrs = '' }: TableauDeSaisie) =>
+  `<table class="tableau-de-saisie${centre ? ' centre' : ''}${classe ? ` ${classe}` : ''}"${attrs ? ` ${attrs}` : ''} data-primitive="tableauDeSaisie"><tr>${
+    tetes.map(({ texte, titre }) => `<th${titre ? ` title="${esc(titre)}"` : ''}>${texte}</th>`).join('')}</tr>${
+    rangs.map((r) => `<tr${r.attrs ? ` ${r.attrs}` : ''}>${r.tete ? `<th scope="row">${r.tete}</th>` : ''}${r.cellules.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+/** Le cadenas d'une valeur que le hasard peut changer : `fige`, il la garde ; `nom`, ce qu'il garde ; `bulle`, son effet
+ *  au survol ; `dessin` : `interface/verrou`. */
+export const cadenas = ({ dessin, nom, fige, bulle, attrs }: { dessin: DessinDIcone; nom: string; fige: boolean; bulle: string; attrs: string }) =>
+  `<button type="button" class="cadenas${fige ? ' fige' : ''}" ${attrs} aria-pressed="${fige}" aria-label="Figer ${esc(nom)}" data-bulle="${esc(bulle)}" data-primitive="cadenas">${picto(dessin, 16)}</button>`;

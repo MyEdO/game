@@ -231,7 +231,6 @@ describe('Mes personnages', () => {
   it('garde, recharge du stockage, ouvre et supprime', () => {
     let racine = page();
     choisir(racine, 'profil', profils[1].id);
-    choisir(racine, 'rencontre', 'Rencontre de test');
     choisir(racine, 'notes', 'Note de test');
     garder(racine);
     const garde = gardes();
@@ -259,15 +258,13 @@ describe('Mes personnages', () => {
     expect(racine.querySelector('.message[role="status"]')!.textContent).toBe(`PNJ 2 : ${fauteLisible(faute)}`);
   });
 
-  it('garde une troupe de N entités aux ids distincts, variées, rangées dans sa rencontre', () => {
+  it('garde une troupe de N entités aux ids distincts, variées', () => {
     const racine = page();
     choisir(racine, 'profil', profils[0].id);
-    choisir(racine, 'rencontre', 'Embuscade de test');
     garderEnTroupe(racine, 4);
     const troupe = gardes();
     expect(new Set(troupe.map((p) => p.entite.id)).size).toBe(4);
     for (const p of troupe) {
-      expect(p.rencontre).toBe('Embuscade de test');
       expect(p.entite.combat?.randomChars).toBe(true);
     }
     expect(racine.querySelectorAll('.mes-personnages [data-a="choisir"]:checked'), 'la troupe est choisie dans la liste').toHaveLength(4);
@@ -279,7 +276,6 @@ describe('Mes personnages', () => {
     URL.createObjectURL = (b: Blob | MediaSource) => { void (b as Blob).text().then((t) => { exporte = t; }); return 'blob:'; };
     let racine = page();
     choisir(racine, 'profil', profils[2].id);
-    choisir(racine, 'rencontre', 'Rencontre de test');
     garderEnTroupe(racine, 5);
     const avant = gardes();
     presser(racine, 'exporterLaSelection');

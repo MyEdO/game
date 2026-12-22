@@ -1,5 +1,5 @@
 // Exécuter node scripts/recette/impression-atelier.mjs.
-// Deux chartes, aperçu Alegreya et impression Georgia. MyEdO/game#5236, #5817
+// L'encadré à l'écran en Alegreya, imprimé en Georgia, sur le même papier. MyEdO/game#5236, #5817
 import assert from 'node:assert/strict'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { construireUnePage } from '../web/construire-une-page.mjs'
@@ -11,7 +11,7 @@ const sortie = new URL('../../dist/impression-atelier/', import.meta.url)
 const navigateur = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'] })
 /** Les réglages de chaque base, la liste, sa sélection, les menus et les dialogues, sur le document de la recette
  *  d’impression. MyEdO/game#7507 */
-async function parcourir(page, theme) {
+async function parcourir(page) {
   const clic = (a, k) => page.locator(`[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`).click()
   const menu = (zone) => page.locator(`${zone} .autres-gestes > summary`).click()
   const vue = () => page.locator('.vue.atelier').getAttribute('data-vue')
@@ -27,7 +27,7 @@ async function parcourir(page, theme) {
       const excedent = (el) => el ? el.scrollWidth - el.clientWidth : 0
       return { page: excedent(document.documentElement), dialogue: excedent(document.querySelector('[role="dialog"] > .corps')) }
     })
-    assert.deepEqual(ecarts, { page: 0, dialogue: 0 }, `${theme} ${nom} ${JSON.stringify(ecarts)}`)
+    assert.deepEqual(ecarts, { page: 0, dialogue: 0 }, `${nom} ${JSON.stringify(ecarts)}`)
   }
   await clic('terminer')
   await clic('garder')
@@ -54,11 +54,6 @@ async function parcourir(page, theme) {
     await clic('troupe')
     assert.ok(await page.locator('.vue.atelier').evaluate((el) => el.inert))
     await verifier(`${width} troupe`)
-    const rencontre = dialogue.locator('[role="combobox"]')
-    await rencontre.click()
-    assert.equal(await rencontre.getAttribute('aria-expanded'), 'true')
-    await page.keyboard.press('Escape')
-    assert.equal(await rencontre.getAttribute('aria-expanded'), 'false')
     await page.keyboard.press('Escape')
     assert.equal(await dialogue.count(), 0)
     if (uneColonne) await clic('liste')
@@ -78,33 +73,31 @@ async function parcourir(page, theme) {
     await page.locator('.mes-personnages [data-a="ouvrir"]').click()
     assert.equal(await vue(), 'fiche')
   }
-  console.log(`${theme} — 4 bases, 6 onglets, liste, dialogues et impression vérifiés`)
+  console.log(`4 bases, 6 onglets, liste, dialogues et impression vérifiés`)
 }
 
-async function controler(theme) {
-  const dossier = new URL(theme + '/', sortie)
+async function controler() {
   await construireUnePage({
     racine: fileURLToPath(new URL('../../projets/atelier-pnj', import.meta.url)),
-    sortie: fileURLToPath(dossier),
+    sortie: fileURLToPath(sortie),
     facade: 'atelier.ts',
     entree: 'page.ts',
     titre: 'Atelier des PNJ',
-    theme,
+    theme: 'atelier',
   })
-  const empreintes = []
   const page = await navigateur.newPage({ viewport: { width: 1440, height: 980 } })
   const erreurs = []
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('requestfailed', (r) => erreurs.push(r.url()))
   await page.addInitScript(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')) })
-  await page.goto(new URL('index.html', dossier).href)
+  await page.goto(new URL('index.html', sortie).href)
   await page.locator('[data-a="partirDeRien"]').click()
   await page.locator('[data-a="onglet"][data-k="origine"]').click()
   await page.locator('[data-a="mode"][data-k="profil"]').click()
   await page.locator('[data-a="onglet"][data-k="identite"]').click()
   await page.locator('[data-a="nom"]').fill('Greta Holzmann')
   await page.locator('[data-a="description"]').fill('Une ratière qui connaît les égouts du quartier des docks.')
-  const fiche = page.locator('.vue.atelier .fiche')
+  const fiche = page.locator('.vue.atelier .fiche-de-pnj')
   await fiche.waitFor()
   await page.evaluate(() => document.fonts.ready)
   const charte = (element) => element.evaluate((el) => {
@@ -133,8 +126,7 @@ async function controler(theme) {
     assert.equal(await imprime.locator('h3').textContent(), 'Greta Holzmann')
     assert.deepEqual(await imprime.locator('td').allTextContents(), await fiche.locator('td').allTextContents())
     assert.equal(await imprime.locator('[data-apercu], button, input').count(), 0)
-    empreintes.push(await imprime.evaluate((el) => el.outerHTML))
-    await page.pdf({ path: fileURLToPath(new URL(nom, dossier)), format: 'A4', preferCSSPageSize: true })
+    await page.pdf({ path: fileURLToPath(new URL(nom, sortie)), format: 'A4', preferCSSPageSize: true })
     await page.emulateMedia({ media: 'screen' })
   }
   await page.locator('[data-a="terminer"]').click()
@@ -147,14 +139,13 @@ async function controler(theme) {
   await page.locator('label:has([data-a="notesDansLEncadre"])').click()
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
   await verifier(true)
-  await parcourir(page, theme)
+  await parcourir(page)
   assert.deepEqual(erreurs, [])
   await page.close()
-  return empreintes
 }
 
 try {
-  assert.deepEqual(await controler('atelier'), await controler('atelier-classique'))
+  await controler()
 } finally {
   await navigateur.close()
 }
