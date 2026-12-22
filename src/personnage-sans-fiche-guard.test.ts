@@ -1,6 +1,6 @@
 import { ast, analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
 import { describe, expect, it } from 'vitest';
-import * as ts from 'typescript/unstable/ast';
+import * as ts from 'typescript/ast';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { estSuiteVitest } from '../scripts/guards/lib/fichierVitest.mjs';
 import { PORTEURS_DU_TYPE, typeNonNomme } from './data/schemas/defs-scenes/scene';

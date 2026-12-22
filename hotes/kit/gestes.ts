@@ -40,7 +40,7 @@ export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer, boutons
     if (!appui || appui.id !== e.pointerId) return;
     if (!appui.glisse && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) < SEUIL_DU_GLISSER) return;
     if (!appui.glisse) {
-      el.setPointerCapture?.(e.pointerId);
+      el.setPointerCapture(e.pointerId);
       el.classList.add('glisse');
       appui.glisse = true;
     }

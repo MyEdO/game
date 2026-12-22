@@ -11,8 +11,8 @@
 // `ChoixDesFenetres` (src/noyau/choixDesFenetres.ts) : la même lecture donne la forme de chacune (`REGLAGES`, `CHOIX`),
 // que l'hôte contrôle.
 import path from 'node:path'
-import * as ts from 'typescript/unstable/ast'
-import { SignatureKind, SymbolFlags, TypeFlags } from 'typescript/unstable/sync'
+import * as ts from 'typescript/ast'
+import { SignatureKind, SymbolFlags, TypeFlags } from 'typescript/sync'
 import { repoProgram, libererSessions } from '../../guards/lib/tsProgram.mjs'
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs'
 

@@ -244,13 +244,13 @@ test('une course INVERSÉE sur un job de file, une condition absente, ou une cou
     [`${JOB_DE_BRANCHE} : \`if: (absent)\``])
   assert.deepEqual(variante('\n  suite:\n', `\n  suite:\n    if: ${SI_DE_COURSE.file}\n`),
     [`suite : \`if: ${SI_DE_COURSE.file}\``, 'suite : job matrice à `if:` de niveau job'])
-  assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {6}- uses: actions\/checkout@v4\n/, `$1      - if: ${SI_DE_COURSE.file}\n        uses: actions/checkout@v4\n`),
+  assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {6}- uses: actions\/checkout@v7\n/, `$1      - if: ${SI_DE_COURSE.file}\n        uses: actions/checkout@v7\n`),
     [`suite / checkout : \`if: ${SI_DE_COURSE.file}\``])
 })
 
 test('un job matrice de la course de FILE à `if:` de niveau job est un écart nommé', () => {
   const texte = `on:\n  merge_group:\njobs:\n  lot:\n    runs-on: x\n    if: ${SI_DE_COURSE.file}\n${MATRICE}    steps:\n` +
-    '      - uses: actions/checkout@v4\n      - id: prologue\n        uses: ./.github/actions/prologue\n'
+    '      - uses: actions/checkout@v7\n      - id: prologue\n        uses: ./.github/actions/prologue\n'
   assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte })), ['lot : job matrice à `if:` de niveau job'])
 })
 

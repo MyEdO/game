@@ -46,8 +46,8 @@
 //     ce détecteur, mais un tel site peut légitimement consommer tous les champs en aval ;
 //   - un accès par clé DYNAMIQUE (`ref[k]`, `Object.entries(ref)`) n'a pas de symbole de propriété
 //     et ne crédite rien.
-import * as ts from 'typescript/unstable/ast'
-import { SymbolFlags } from 'typescript/unstable/sync'
+import * as ts from 'typescript/ast'
+import { SymbolFlags } from 'typescript/sync'
 import { join, relative, resolve, sep } from 'node:path'
 import { estModule } from './importGraph.mjs'
 import { englobanteDe } from './canonUnique.mjs'

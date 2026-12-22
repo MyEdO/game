@@ -115,9 +115,9 @@ test('une compaction de la session efface son état, pour tous ses `agent_id` : 
   for (const agent of [undefined, 'agent-b']) assert.match(contexte(racine, { input, session, agent }), /DONNEES/, `agent ${agent}`)
 }))
 
-test('`ctx_multi_read` injecte l’union des règles de ses `paths`', dansUnArbre((racine, session) => {
+test('`ctx_read` injecte l’union des règles de ses `paths`', dansUnArbre((racine, session) => {
   const rendu = contexte(racine, {
-    outil: 'mcp__lean-ctx__ctx_multi_read',
+    outil: 'mcp__lean-ctx__ctx_read',
     input: { paths: [join(racine, 'src', 'data', 'careers.json'), join(racine, 'docs', 'x.md'), join(racine, 'README.md')] },
     session,
   })

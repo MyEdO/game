@@ -29,7 +29,7 @@
  * cherche le script lancé ou balaie des drapeaux ; `import.meta.main` placé dans une propriété d'objet
  * ou rendu par `export default` : la décision se prend chez le lecteur de l'objet ou de l'export.
  */
-import * as ts from 'typescript/unstable/ast'
+import * as ts from 'typescript/ast'
 import { methodeAppelee, sitesDeGlobalesNode } from './globalesNode.mjs'
 
 /**

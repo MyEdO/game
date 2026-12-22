@@ -156,28 +156,28 @@
     "test:map": "node scripts/lancer-local.mjs vitest -- vitest run scripts/map"
   },
   "dependencies": {
-    "three": "^0.185.1",
+    "three": "^0.188.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.3",
-    "@types/three": "^0.185.4",
-    "eslint": "^10.4.1",
-    "fflate": "0.8.3",
-    "globals": "^17.6.0",
-    "jsdom": "^31.0.1",
-    "knip": "^6.26.0",
-    "oxlint": "1.86.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "eslint": "^10.17.0",
+    "fflate": "0.8.4",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "knip": "^6.57.0",
+    "oxlint": "1.99.0",
     "picomatch": "^4.0.7",
     "playwright": "1.63.0",
-    "rolldown": "^1.2.12",
-    "semver": "^7.8.5",
-    "tsx": "^4.19.2",
-    "typescript": "7.0.2",
-    "vite": "^8.3.2",
-    "vitest": "^5.0.3"
+    "rolldown": "^1.5.1",
+    "semver": "^7.8.6",
+    "tsx": "^4.23.16",
+    "typescript": "7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

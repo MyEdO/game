@@ -1,6 +1,7 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
 import {
   employeurDuGroupe,
+  fenetreDuJeu,
   flowFromEffects,
   gesteDeResoudreLeTour,
   lieuDuGroupe,
@@ -10,10 +11,11 @@ import {
   rencontreAuxDesDuMonde,
   type Coeur,
   refusDit,
+  surfaceDesEtapes,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PanneauDeLHote } from './elements';
-import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, type RencontreClose } from './rencontre';
 import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, rendreLeRapport } from './tour';
@@ -64,6 +66,18 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(refus);
       return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
+    },
+    /** Joue les fenêtres de cascade qu'aucun siège humain ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
+     *  l'étape au curseur, au bilan toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide
+     *  quand aucune n'attend. MyEdO/game#7392 */
+    sansJoueur(panneau: PanneauDeLHote, t = o): CoupJoue {
+      const resultats: CoupJoue['resultats'] = [];
+      jouerLesGestesAttendus(t, [], { ecouter: (r) => { resultats.push(r); } }, (s) => {
+        const f = s.battle ? null : fenetreDuJeu(s);
+        if (f?.cle !== 'cascade') return true;
+        return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
+      });
+      return { panneau, journal: lignesSuivantes(t, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
      *  (`rencontreAuxDesDuMonde`), jouée sans joueur, le coup que rend le monde ; sinon ouverte dans sa partie dérivée, que
