@@ -441,14 +441,16 @@ function environnementDe(depot) {
 /** `git <args>` dans le dépôt, en union à trois issues. `options` : `OPTIONS_DE_L_HOTE` pour une
  *  lecture, `[]` pour un écrivain, qui garde la configuration de l'utilisateur. `index` : le
  *  `GIT_INDEX_FILE` de CETTE commande seule (`git help git`, « ENVIRONMENT VARIABLES »), `INDEX_DU_DEPOT`
- *  le retire de son environnement ; `encodage` : `'buffer'` rend `stdout` en octets. */
+ *  le retire de son environnement ; `encodage` : `'buffer'` rend `stdout` en octets. `LC_ALL=C` : les
+ *  motifs qui classent le stderr de git (`MOTIFS_ABSENT`, `HORS_ARBRE`) sont ses messages non traduits. */
 function interroger(depot, args, { entree, timeout, options = OPTIONS_DE_L_HOTE, index, encodage, environnement = environnementDe(depot) } = {}) {
   const { cwd, spawn, attendre } = lanceurDe(depot)
   const argv = [...options, ...args]
   const site = `git ${args[0]}`
-  const envDeLaCommande = index === undefined ? environnement
-    : index === INDEX_DU_DEPOT ? sansIndexEmprunte(environnement ?? process.env)
-    : { ...(environnement ?? process.env), GIT_INDEX_FILE: index }
+  const envDeBase = { ...(environnement ?? process.env), LC_ALL: 'C' }
+  const envDeLaCommande = index === undefined ? envDeBase
+    : index === INDEX_DU_DEPOT ? sansIndexEmprunte(envDeBase)
+    : { ...envDeBase, GIT_INDEX_FILE: index }
   const vu = feinteDeGit(environnement ?? process.env, argv, site) ?? lancer('git', argv, { cwd, env: envDeLaCommande, spawn, attendre, entree, timeout, site, encodage })
   return classer(vu, { cwd })
 }

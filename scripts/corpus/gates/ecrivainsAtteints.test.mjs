@@ -838,6 +838,27 @@ const ATTENDU = {
     // que ses fonctions PURES (`reparerLivre`, `apparierBandes`, `infidelite`, `lireReleve`) sur un livre forgé
     // en mémoire, sans lancer le relevé : l'arbre n'est jamais écrit.
     'scripts/raw/reparer-schemas-de-progression.mjs',
+    // +1 le 2026-12-22 (#7482) : la réparation des profils à plat, ACQUISE par l'import de son banc — son unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `reparer`,
+    // PURE, sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-profils.mjs',
+    // +1 le 2026-12-22 (#7482) : les corrections à la main d'un livre, ACQUISES par l'import de leur banc — leur unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `corriger`,
+    // PURE, sur un livre en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/corriger-livre.mjs',
+    // +1 le 2026-12-22 (#7482) : le banc de la sonde des titres pose un livre hors registre FORGÉ sous un `mkdtempSync`
+    // d'os.tmpdir(), retiré par `rmSync` en finally : l'arbre n'est jamais écrit.
+    'scripts/raw/sonde-titres.test.mjs',
+    // +2 le 2026-12-22 (#7482) : la proposition de liste de découpe, ACQUISE par l'import de son banc — son unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--sortie`, et le banc n'appelle que ses
+    // fonctions PURES ; et le banc de `reextract-all.sh`, qui pose son livre et ses doublures sous un `mkdtempSync`
+    // d'os.tmpdir() retiré par `rmSync` : l'arbre n'est jamais écrit.
+    'scripts/raw/liste-des-signets.mjs',
+    'scripts/raw/reextract-all.test.mjs',
+    // +1 le 2026-12-22 (#7482) : le banc de la liste de découpe lance la CLI sur une description FORGÉE posée sous un
+    // `mkdtempSync` d'os.tmpdir() retiré par `rmSync` en finally ; sa `--sortie` sous le dépôt est refusée, c'est
+    // l'objet du test : l'arbre n'est jamais écrit.
+    'scripts/raw/liste-des-signets.test.mjs',
     // +2 le 2026-12-02 (#5526) : la réparation typographique, ACQUISE par l'import de son banc — ses
     // `writeFileSync` vivent dans `main()`, derrière `import.meta.main` (`--apply` pour le Source, `--sortie` pour
     // le rapport), et `lireEcarts` n'écrit que sous un `mkdtempSync` d'os.tmpdir() retiré par `rmSync` ; le banc
