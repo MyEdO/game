@@ -26,12 +26,13 @@ import { EFFECT_HANDLERS } from './combatEffects';
 import {
   admetUneListe,
   ariteDuNoeud,
-  bornesDuNoeud,
   champsDeclares,
   choixDuNoeud,
   elementDuNoeud,
   kindDuNoeud,
+  neuveDuChamp,
   noeudDuChampAuPoint,
+  nombreNeufDuNoeud,
   recordDuNoeud,
   unionDuNoeud,
   varianteCourante,
@@ -330,15 +331,16 @@ export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProc
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,
- *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à sa valeur neuve, au point de ceux qui le précèdent (`noeudDuChampAuPoint`) ; d'une union, celle
+ *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à la valeur de départ que sa méta déclare
+ *  (`neuveDuChamp`), sinon à sa valeur neuve, au point de ceux qui le précèdent (`noeudDuChampAuPoint`) ; d'une union, celle
  *  de sa première variante (`neuveDeLaVariante`) ; d'un record, {} ; d'un tuple, la valeur neuve de chacune de ses positions
- *  (`ariteDuNoeud`) ; d'un nombre, 0, ou sa borne basse si elle est au-dessus ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
+ *  (`ariteDuNoeud`) ; d'un nombre, `nombreNeufDuNoeud` ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
 export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
   const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix[0]?.valeur;
   const champs = champsDeclares(noeud);
   if (champs) return champs.reduce<Record<string, unknown>>((objet, [cle, n]) => {
-    const neuve = videDuNoeud(n) === undefined ? undefined : valeurNeuveDe(noeudDuChampAuPoint(noeud, objet, cle, n, cat), cat);
+    const neuve = videDuNoeud(n) === undefined ? undefined : neuveDuChamp(noeud, cle) ?? valeurNeuveDe(noeudDuChampAuPoint(noeud, objet, cle, n, cat), cat);
     return neuve === undefined ? objet : { ...objet, [cle]: neuve };
   }, {});
   const u = unionDuNoeud(noeud, cat);
@@ -346,8 +348,8 @@ export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProces
   if (recordDuNoeud(noeud)) return {};
   const arite = ariteDuNoeud(noeud);
   if (arite !== undefined) return Array.from({ length: arite }, (_, rang) => valeurNeuveDe(elementDuNoeud(noeud, rang), cat));
-  const bornes = bornesDuNoeud(noeud);
-  if (bornes) return bornes.min !== null && bornes.min > 0 ? bornes.min : 0;
+  const nombre = nombreNeufDuNoeud(noeud);
+  if (nombre !== undefined) return nombre;
   const kind = kindDuNoeud('', noeud);
   if (kind === 'text' || kind === 'textarea') return '';
   return admetUneListe(noeud) ? [] : undefined;

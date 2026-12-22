@@ -866,7 +866,9 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     ...terrain.decors.map((e): [number, string] => {
       const [ax, ay] = e.dessin?.ancre ?? e.pos;
       const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
-      return [depth(ax, ay, dims), aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`)];
+      const [x, y] = e.pos;
+      const rang = e.piedM > 0 ? depth(2 * ax - x, 2 * ay - y, dims) : depth(ax, ay, dims);
+      return [rang, aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(!e.dessin && e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, x, y)}>${dessin}</g>`)];
     }),
     ...toitsDuPlateau(terrain.toits, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins).map(([d, , dessin]): [number, string] => [d, dessin]),
   ];

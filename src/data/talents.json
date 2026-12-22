@@ -46,7 +46,35 @@
       "reglesIgnorees": [
         "esquive-montee"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trick-rider",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d1489548651e3433"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.700"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "affable",
@@ -65,6 +93,32 @@
         "op": "charMod",
         "characteristic": "sociabilite",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "suave",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f18dfa13d64cf5b8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.664"
+        }
       }
     ]
   },
@@ -90,7 +144,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 132
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "animal-affinity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd22b045de0d5ef8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.29"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "ambidextre",
@@ -139,7 +221,8 @@
             "perLevel": 0,
             "zeroAt": 1
           }
-        }
+        },
+        "max": 1
       }
     ]
   },
@@ -405,7 +488,9 @@
               }
             }
           }
-        ]
+        ],
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -456,7 +541,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 132
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "attractive",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7f20a77160322940"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.55"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "charme"
+              },
+              "manual": true,
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "baratiner",
@@ -481,7 +604,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blather",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b385a20c3ac0c06d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.75"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "battement",
@@ -566,7 +717,9 @@
               }
             }
           }
-        ]
+        ],
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -602,7 +755,33 @@
     },
     "combat": {
       "castingKind": "beni"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bless-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "13cdc486b3b37eed"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.79-81"
+        }
+      }
+    ]
   },
   {
     "id": "bon-marcheur",
@@ -706,7 +885,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 133
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strong-legs",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "96691f31f071ccf0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.648"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "contexte": "course",
+              "donne": "unites"
+            },
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "contexte": "saut",
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "bricoleur",
@@ -791,7 +1015,8 @@
           {
             "op": "nourriParLeFourrage"
           }
-        ]
+        ],
+        "max": 1
       }
     ]
   },
@@ -887,7 +1112,34 @@
     ],
     "combat": {
       "exclutMortSubite": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "luck",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ce0ff3a1bdc6305a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.390"
+        },
+        "max": 3
+      }
+    ]
   },
   {
     "id": "charge-berserk",
@@ -943,7 +1195,46 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "alley-cat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "465aabb8248c2aa1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.21"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "discretion",
+                "spec": "urbaine"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "chirurgie",
@@ -1002,10 +1293,24 @@
           "note": "CRB 021 l.680"
         },
         "max": 1,
-        "test": null,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "guerison"
+              },
+              "when": {
+                "kind": "not",
+                "of": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "donne": "unites"
+            }
+          ]
+        },
         "combat": {
-          "surgery": true,
-          "soinAuxUnites": true
+          "surgery": true
         }
       }
     ]
@@ -1091,7 +1396,8 @@
           "premierGainReduit": [
             "brise"
           ]
-        }
+        },
+        "max": 1
       }
     ]
   },
@@ -1168,7 +1474,8 @@
           "deuxJets": [
             "initiative"
           ]
-        }
+        },
+        "max": 1
       }
     ]
   },
@@ -1251,7 +1558,35 @@
       "reglesIgnorees": [
         "espace-clos"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "enclosed-fighter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f6238ae7f46fae5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.242"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "concocter",
@@ -1334,7 +1669,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 135
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "contortionist",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "206d9a2919cba2f6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.153"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "controle-de-la-frenesie",
@@ -1439,7 +1812,8 @@
         "combat": {
           "frenesieMaitrisee": true
         },
-        "effects": []
+        "effects": [],
+        "max": 1
       }
     ]
   },
@@ -1579,7 +1953,9 @@
         "combat": {
           "couvreLeDesengagement": true,
           "transmetLElanAuRang": true
-        }
+        },
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -1760,7 +2136,9 @@
               ]
             }
           }
-        ]
+        ],
+        "max": 1,
+        "test": null
       }
     ],
     "rendu": null
@@ -1830,7 +2208,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "detect-artefact",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4b1f15ed037823e4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.183"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "determine",
@@ -1926,7 +2332,8 @@
               }
             }
           }
-        ]
+        ],
+        "max": 1
       }
     ]
   },
@@ -1974,7 +2381,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shadow",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5506f8c0ce4f69d9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.580"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "distraire",
@@ -2087,7 +2522,9 @@
               }
             }
           }
-        ]
+        ],
+        "max": 1,
+        "test": null
       }
     ],
     "effects": [
@@ -2147,6 +2584,32 @@
         "characteristic": "dexterite",
         "mod": 5
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nimble-fingered",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c7c4be4472650ec9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.436"
+        }
+      }
     ]
   },
   {
@@ -2190,7 +2653,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "super-numerate",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e22a4ed6b832d911"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.668"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "evaluation"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "dur-a-cuire",
@@ -2213,6 +2713,33 @@
         "mod": {
           "bonusOf": "endurance"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hardy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b5b332a2bfe3e7f5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.306"
+        },
+        "max": 1
       }
     ]
   },
@@ -2239,7 +2766,49 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "break-and-enter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e7a5847c7f5426b7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.89"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "crochetage"
+              },
+              "donne": "avantage"
+            },
+            {
+              "characteristic": "force",
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "effrayant",
@@ -2562,7 +3131,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "argumentative",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "937a5aec1d7caf89"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.47"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "escroquer",
@@ -2610,7 +3207,47 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "inspiring",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c0239618bc6a782b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.340"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "commandement"
+              },
+              "when": {
+                "kind": "roundDeCombat"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "faire-la-manche",
@@ -2690,7 +3327,9 @@
           "feinte": {
             "id": "intuition"
           }
-        }
+        },
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -2717,7 +3356,47 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "impassioned-zeal-cause",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "795c2e4d91abd72a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.328"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "charme"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "flagellant",
@@ -2838,7 +3517,8 @@
               }
             }
           }
-        ]
+        ],
+        "max": 1
       }
     ]
   },
@@ -2858,7 +3538,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nose-for-trouble",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "551b5b441cde2b3f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.444"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "intuition"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "frappe-assommante",
@@ -2920,6 +3637,36 @@
         },
         "combat": {
           "critExtraWounds": false,
+          "deuxJets": [
+            "critique"
+          ]
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strike-to-injure",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7c7ae6c4e1b181a3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.636"
+        },
+        "max": 1,
+        "combat": {
           "deuxJets": [
             "critique"
           ]
@@ -3006,7 +3753,76 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reaction-strike",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "67b394af23cd72e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.502"
+        },
+        "max": 1,
+        "test": null,
+        "effects": [
+          {
+            "trigger": "onCharged",
+            "on": "soi",
+            "flow": {
+              "kind": "choix",
+              "invite": "Frappe réactive",
+              "icon": "action/attaque-gratuite",
+              "oui": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "initiative",
+                  "difficulty": "intermediaire",
+                  "label": "Frappe réactive"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantFreeAttack",
+                        "weapon": "mainHand",
+                        "when": "immediate"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              "non": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "frenesie",
@@ -3022,7 +3838,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "frenzy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d2451154224a2faf"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.286"
+        }
+      }
+    ]
   },
   {
     "id": "fuite",
@@ -3102,7 +3944,46 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "master-orator",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b672c7ff38a82f2e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.414"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "loi"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "grimpeur",
@@ -3126,7 +4007,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "scale-sheer-surface",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7e8a73fd384632c4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.554"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "escalade"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "guerrier-ne",
@@ -3145,6 +4063,32 @@
         "op": "charMod",
         "characteristic": "capacite-de-combat",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "warrior-born",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e114f8b352e12e74"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.724"
+        }
       }
     ]
   },
@@ -3171,7 +4115,54 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "river-guide",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "15457207e5637f10"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.530"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ramer"
+              },
+              "contexte": "perilDesEaux",
+              "jusqua": "intermediaire",
+              "donne": "dispense"
+            },
+            {
+              "skill": {
+                "id": "voile"
+              },
+              "contexte": "perilDesEaux",
+              "jusqua": "intermediaire",
+              "donne": "dispense"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "haine",
@@ -3197,7 +4188,37 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hatred-group",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "9037201235812b07"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.310-312"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": null
+      }
+    ]
   },
   {
     "id": "haine-sacree",
@@ -3291,7 +4312,59 @@
     "source": {
       "book": "livre-de-base",
       "page": 139
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mimic",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "08dfa4642f068317"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.426-428"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "divertissement",
+                "spec": "interpretation"
+              },
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "divertissement",
+                "spec": "comedie"
+              },
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "representation",
+                "spec": "pitreries"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "imperturbable",
@@ -3310,6 +4383,32 @@
         "op": "charMod",
         "characteristic": "force-mentale",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "coolheaded",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e47c26dd4e7a7ce0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.157"
+        }
       }
     ]
   },
@@ -3423,7 +4522,8 @@
           "page": 128,
           "note": "CRB 021 l.708"
         },
-        "test": null
+        "test": null,
+        "max": 1
       }
     ]
   },
@@ -3479,7 +4579,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 139
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "beneath-notice",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "81fcc473fd6dc7e2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.67"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "intrigant",
@@ -3502,7 +4630,51 @@
     "source": {
       "book": "livre-de-base",
       "page": 139
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "schemer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0efbee5699ebb447"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.558"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ragot"
+              },
+              "donne": "unites"
+            },
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "politique"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "invocation",
@@ -3584,7 +4756,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 140
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "read-write",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "14a1e933b2557b88"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.506"
+        }
+      }
+    ]
   },
   {
     "id": "lire-sur-les-levres",
@@ -3609,7 +4807,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 140
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lip-reading",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0eb5ef40ff89a303"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.386"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "loup-de-mer",
@@ -3704,7 +4930,41 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "iron-jaw",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "36a79d2ed97bc963"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.362"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "premierGainReduit": [
+            "sonne"
+          ]
+        },
+        "effects": []
+      }
+    ]
   },
   {
     "id": "mage-de-guerre",
@@ -3817,7 +5077,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 141
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magnum-opus",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9cacd765fc0797d6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.402"
+        }
+      }
+    ]
   },
   {
     "id": "mains-agiles",
@@ -3848,7 +5134,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 141
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fast-hands",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "963bf2de4ce9b4b7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.250"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "escamotage"
+              },
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "corps-a-corps",
+                "spec": "bagarre"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "maitre-artisan",
@@ -4099,7 +5430,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 141
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "master-of-disguise",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f7eefbd06f388435"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.410"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "divertissement",
+                "spec": "interpretation"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "maitrise-des-des",
@@ -4130,7 +5499,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 141
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dicer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e990a2c873b084e1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 118,
+          "note": "CRB 021 l.187"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "pari"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "maitrise-du-combat",
@@ -4252,7 +5658,9 @@
             "couteau",
             "dague_ballock"
           ]
-        }
+        },
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -4303,7 +5711,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 141
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "menacing",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "db396049d7e4670e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.422"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "intimidation"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "menteur",
@@ -4328,7 +5773,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cat-tongued",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7d2d64305666501b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.113"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "charme"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "nageur-endurant",
@@ -4392,7 +5875,45 @@
     },
     "combat": {
       "bargainBonus": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dealmaker",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "420f5c6dc15f3168"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.179"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "marchandage"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "noblesse",
@@ -4435,7 +5956,52 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "carouser",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5df9af38c36ac4c3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.105"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "resistance-a-l-alcool"
+              },
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "resistance"
+              },
+              "menace": "poison",
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "nomade",
@@ -4460,7 +6026,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "rover",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7590fc1da68cc5bc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.542"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "discretion",
+                "spec": "rurale"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "numismate",
@@ -4485,7 +6089,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "numismatics",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0e313643e561e9e6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.448"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "heraldique"
+              },
+              "manual": true,
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "evaluation"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "obstine",
@@ -4540,7 +6189,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "public-speaker",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2d336a356e0828d2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.490"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "charme"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "oreille-absolue",
@@ -4580,6 +6267,51 @@
           "spec": "chant"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "perfect-pitch",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "16738d479b1c3b06"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.464"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "divertissement",
+                "spec": "chant"
+              },
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "musicien"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "passive": []
+      }
     ]
   },
   {
@@ -4618,7 +6350,45 @@
         "capDR": 1,
         "contexte": "bandages"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "field-dressing",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0a1b9a80a6e7c8c5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.266"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "guerison"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "pas-de-cote",
@@ -4686,7 +6456,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 143
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magical-sense",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2702e5bedaab05c3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.398"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "intuition"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "perseverant",
@@ -4711,7 +6519,40 @@
     "source": {
       "book": "livre-de-base",
       "page": 143
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tenacious",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7b11663e4e217ad9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.684"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "premierGainReduit": [
+            "extenue"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "perspicace",
@@ -4730,6 +6571,32 @@
         "op": "charMod",
         "characteristic": "intelligence",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "savvy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "92cf1c492884b6f2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.550"
+        }
       }
     ]
   },
@@ -4791,7 +6658,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sea-legs",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0c48b46788c98d88"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.562"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "resistance"
+              },
+              "contexte": "premierJourEnMer",
+              "donne": "dispense"
+            },
+            {
+              "skill": {
+                "id": "resistance"
+              },
+              "contexte": "tempeteEnMer",
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "pilote",
@@ -4836,7 +6748,51 @@
         "capDR": 1,
         "contexte": "perilDesEaux"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pilot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd3a3efff4630d30"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.486"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ramer"
+              },
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "voile"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "porte-bouclier",
@@ -4924,7 +6880,9 @@
               }
             }
           }
-        ]
+        ],
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -4950,7 +6908,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "commanding-presence",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "03d2bc89749ac728"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.145"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "commandement"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "prevoyant",
@@ -4990,7 +6985,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tunnel-fighter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5e37fc6af65732c7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.704"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "rechargement-rapide",
@@ -5049,7 +7082,8 @@
         },
         "combat": {
           "reduitLaRecharge": true
-        }
+        },
+        "max": 1
       }
     ]
   },
@@ -5070,6 +7104,32 @@
         "op": "charMod",
         "characteristic": "agilite",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lightning-reflexes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4cac088b13f63052"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.378"
+        }
       }
     ]
   },
@@ -5163,7 +7223,9 @@
               }
             }
           }
-        ]
+        ],
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -5290,7 +7352,9 @@
         },
         "combat": {
           "counterOnDefenseWin": true
-        }
+        },
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -5368,6 +7432,9 @@
           "immunitePsyEnvers": [
             "peur"
           ]
+        },
+        "max": {
+          "parSpecialisation": 1
         }
       }
     ]
@@ -5383,7 +7450,124 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "jump-up",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "df339240d5b4052f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.370"
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "representation",
+                "spec": "acrobaties"
+              },
+              "when": {
+                "kind": "not",
+                "of": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "trigger": "onGainCondition",
+            "condition": "a-terre",
+            "on": "soi",
+            "flow": {
+              "kind": "choix",
+              "invite": "Se relever d’un bond (Athlétisme)",
+              "oui": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "difficulty": "intermediaire",
+                  "label": "Saut carpé"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              "non": {
+                "kind": "choix",
+                "invite": "Se relever d’un bond (Acrobaties)",
+                "oui": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "representation",
+                      "spec": "acrobaties"
+                    },
+                    "difficulty": "intermediaire",
+                    "label": "Saut carpé"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "removeCondition",
+                          "id": {
+                            "id": "a-terre"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "savant",
@@ -5640,7 +7824,47 @@
       "book": "livre-de-base",
       "page": 145
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "savant-lore-specialisation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9cca7bb739b585e2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.546"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "savoir"
+              },
+              "specFromInstance": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "savoir-vivre",
@@ -5871,7 +8095,37 @@
       "book": "livre-de-base",
       "page": 145
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "etiquette-social-group",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d353685db021507c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.246"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": null
+      }
+    ]
   },
   {
     "id": "seconde-vue",
@@ -5889,7 +8143,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "second-sight",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d77a0146321e6e65"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.570"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "seigneur-de-guerre",
@@ -5987,7 +8269,8 @@
               ]
             }
           }
-        }
+        },
+        "max": 1
       }
     ]
   },
@@ -6035,7 +8318,37 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "acute-sense-sense",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4fc35429aebdbe6e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.13"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": null
+      }
+    ]
   },
   {
     "id": "sens-de-l-orientation",
@@ -6059,7 +8372,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 146
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "orientation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dc1e1f3f61cf6efa"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.456"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "orientation"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "sixieme-sens",
@@ -6084,7 +8434,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 146
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sixth-sense",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b7f7a88521bdd184"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.596"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "sociable",
@@ -6111,7 +8489,45 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gregarious",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "96e97835c0bef76c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.298"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ragot"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "sorcier",
@@ -6191,7 +8607,53 @@
     },
     "combat": {
       "runBonus": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sprinter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5b49d796da8e906d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.612"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "contexte": "course",
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "contexte": "saut",
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "studieux",
@@ -6218,7 +8680,45 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bookish",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dec85a64c6102869"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.85"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "recherche"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {}
+      }
+    ]
   },
   {
     "id": "suborneur",
@@ -6242,7 +8742,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 146
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "briber",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3393edf0baae90f9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.93"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "subornation"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "tireur-d-elite",
@@ -6280,6 +8817,32 @@
         "characteristic": "capacite-de-tir",
         "mod": 5
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "marksman",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e2e03df6fdf1ff8b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.406"
+        }
+      }
     ]
   },
   {
@@ -6299,7 +8862,35 @@
     },
     "combat": {
       "sniper": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sniper",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "142ca4e43569973b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.604"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "tir-mortel",
@@ -6394,7 +8985,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 146
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tower-of-memories",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "30592786c0c08949"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.692"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "savoir"
+              },
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "trappeur",
@@ -6424,7 +9052,44 @@
     "source": {
       "book": "livre-de-base",
       "page": 147
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trapper",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2cd4aa99fc213cf8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.696"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "piegeage"
+              },
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "travailleur-qualifie",
@@ -6631,7 +9296,47 @@
       "book": "livre-de-base",
       "page": 147
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "master-tradesman-trade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9d0a6cf5942f9f28"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.418"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "metier"
+              },
+              "specFromInstance": true,
+              "donne": "unites"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "tres-fort",
@@ -6650,6 +9355,32 @@
         "op": "charMod",
         "characteristic": "force",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "very-strong",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fbff4e630c12a980"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.716"
+        }
       }
     ]
   },
@@ -6670,6 +9401,32 @@
         "op": "charMod",
         "characteristic": "endurance",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "very-resilient",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5915571c00265805"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.712"
+        }
       }
     ]
   },
@@ -6792,6 +9549,32 @@
         "op": "moveMod",
         "mod": 1
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fleet-footed",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "37f3fe5edee40971"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.282"
+        }
+      }
     ]
   },
   {
@@ -6820,9 +9603,34 @@
       "book": "livre-de-base",
       "page": 147
     },
-    "combat": {
-      "surpriseSave": true
-    }
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "combat-aware",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b05c5a2a278e9edf"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.133"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "vision-nocturne",
@@ -6879,7 +9687,8 @@
           "page": 123,
           "note": "CRB 021 l.432"
         },
-        "max": 1
+        "max": 1,
+        "test": null
       }
     ]
   },
@@ -6906,7 +9715,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 147
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "holy-visions",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d9f1b4969c262207"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.320"
+        },
+        "max": 1,
+        "test": null
+      }
+    ]
   },
   {
     "id": "vivacite",
@@ -6925,6 +9762,32 @@
         "op": "charMod",
         "characteristic": "initiative",
         "mod": 5
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sharp",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c98b22943cdb31f7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.584"
+        }
       }
     ]
   },
@@ -6951,7 +9814,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 147
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "iron-will",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "688e1fca720b65fd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.366"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "calme"
+              },
+              "menace": "magie",
+              "donne": "avantage"
+            },
+            {
+              "skill": {
+                "id": "calme"
+              },
+              "manual": true,
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "voyageur-aguerri",

@@ -1039,12 +1039,23 @@
     }
   },
   {
+    "id": "animal-doue",
+    "type": "groups",
+    "label": "Animal doué",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 79,
+      "note": "ADE3 69 l.5"
+    }
+  },
+  {
     "id": "kastor-et-ses-amis",
     "type": "groups",
     "label": "Kastor et ses amis",
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.17"
     }
   },
   {
@@ -1053,7 +1064,8 @@
     "label": "Ennemis de sa foi",
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.35"
     }
   },
   {
@@ -1062,7 +1074,8 @@
     "label": "Ceux qui ne partagent pas sa foi",
     "source": {
       "book": "empire-en-ruine",
-      "page": 18
+      "page": 18,
+      "note": "EER 010 l.35"
     }
   }
 ]

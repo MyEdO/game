@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
@@ -484,7 +484,7 @@ describe('document du naufrage (#4574) : les faits du naufrage, les mêmes par c
     set({ party: [a, knockedOut(b), chemin === 'mixte' ? { ...c, aiControlled: true } : c] } as never);
     set({ travelPlan: { routeId: 'r1', fromPlaceId: 'A', toPlaceId: 'B', mode: 'mer', km: 550, kmDone: 500, hoursPerDay: 24, interrupted: false } as never });
     if (chemin === 'direct') setCadence('auto');
-    if (avant) get().ecrireAuJournal(Array.from({ length: avant }, (_, i) => ligneDeTexte(`ligne antérieure ${i}`)));
+    if (avant) get().ecrireAuJournal(Array.from({ length: avant }, (_, i) => entreeDeNarration(fixtureText(`ligne antérieure ${i}`))));
     seedBattleRng(1);
     beginShipwreck(get, set);
     expect(!!get().pendingCascade, `chemin ${chemin}`).toBe(chemin !== 'direct');

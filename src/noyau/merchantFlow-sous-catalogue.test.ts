@@ -7,7 +7,8 @@ import { fromBrass } from '../engine/money';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { AVAILABILITIES } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
-import { barterQuote, catalogEntryOf, prixDAchat } from './merchantFlow';
+import { catalogEntryOf } from '../engine/articles';
+import { barterQuote, prixDAchat } from './merchantFlow';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 

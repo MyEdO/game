@@ -98,7 +98,7 @@ export function dominationTransfer(
   combatants: Combatant[],
   active: (c: Combatant) => boolean,
   weightOf: (c: Combatant) => number,
-): { dominant: AdvantageCamp | null } {
+): { dominant: AdvantageCamp; pris: boolean } | null {
   let allies = 0;
   let adversaires = 0;
   for (const c of combatants) {
@@ -106,14 +106,11 @@ export function dominationTransfer(
     if (advantageCampOf(c) === 'allies') allies += weightOf(c);
     else adversaires += weightOf(c);
   }
-  if (allies === adversaires) return { dominant: null }; // AA 11 l.44
+  if (allies === adversaires) return null; // AA 11 l.44
   const dominant: AdvantageCamp = allies > adversaires ? 'allies' : 'adversaires';
   const weak: AdvantageCamp = dominant === 'allies' ? 'adversaires' : 'allies';
-  if (pools[weak] > 0) {
-    pools[weak] -= 1;
-    pools[dominant] += 1;
-  } else {
-    pools[dominant] += 1;
-  }
-  return { dominant };
+  const pris = pools[weak] > 0;
+  if (pris) pools[weak] -= 1;
+  pools[dominant] += 1;
+  return { dominant, pris };
 }

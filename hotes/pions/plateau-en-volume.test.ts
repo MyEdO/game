@@ -70,6 +70,31 @@ describe('le plateau des pions en volume (MyEdO/game#6082)', () => {
   });
 });
 
+describe('un décor dessiné sur une case haute (MyEdO/game#7460)', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path d="M0,0L0,-80"/></svg>';
+  /** Quatre cases à 2 m, un décor d'une case sur la première, un de deux cases sur deux sur les quatre. */
+  const haut = terrainDeTest({
+    ...TERRAIN, w: 2, h: 2, zoneJouable: { x: 0, y: 0, w: 2, h: 2 },
+    cases: Array.from({ length: 4 }, () => ({ terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM: 2, vue: 2 as const })),
+    decors: [[0, 'petit'], [0.5, 'grand']].map(([a, id]) => ({ id, genre: 'prop', pos: [0, 0, 0], faces, piedM: 2, dessin: { svg, miroir: false, ancre: [a, a] } }) as unknown as TerrainEnVue['decors'][number]),
+  });
+  const vue = document.createElement('div');
+  vue.innerHTML = dessinerLePlateau(haut).svg;
+  const decor = (id: string) => vue.querySelector(`.decor[data-cle="${id}"]`)!;
+
+  it('se lève à la hauteur de sa case, qu’il ait un volume ou non', () => {
+    const leve = vue.querySelector('.case[data-cle="0,0"]')!.closest('.levee')!.getAttribute('transform');
+    expect(decor('petit').getAttribute('transform')).toBe(leve);
+    expect(decor('grand').getAttribute('transform')).toBe(leve);
+  });
+
+  it('à plusieurs cases, se dessine par-dessus toutes celles qu’il occupe', () => {
+    const blocs = [...vue.querySelectorAll('.case')];
+    expect(blocs).toHaveLength(4);
+    expect(blocs.every((c) => c.compareDocumentPosition(decor('grand')) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
+});
+
 describe('la projection du terrain en volume (MyEdO/game#6082)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');
   afterAll(() => o.partie.fermer());

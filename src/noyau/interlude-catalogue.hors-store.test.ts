@@ -25,12 +25,12 @@ import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -66,7 +66,7 @@ const empreinte = (banc: Banc) => {
 };
 
 /** Joue `geste`, vérifie que rien n'a changé ni n'attend : ce qu'il a dit, au journal et à l'écran (`ditParLeGeste`). */
-function refuse(banc: Banc, geste: () => void): { journal: string[]; refus: RaisonDuRefus | null } {
+function refuse(banc: Banc, geste: () => void): { journal: EntreeDuJournal[]; refus: RaisonDuRefus | null } {
   const avant = empreinte(banc);
   const dit = ditParLeGeste(banc, geste);
   expect(empreinte(banc), 'Activité consommée, jet en attente ou fiche changée').toBe(avant);
@@ -103,7 +103,7 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     } else {
       expect(s.interlude!.perHero[heroId].left, 'un refus ne consomme rien').toBe(left);
       expect(s.pendingActivity, 'un verdict refuse, le geste refuse').toBeNull();
-      expect([s.journal.map((e) => texteDe(e)).slice(journal), s.refus?.raison]).toEqual([[], verdict]);
+      expect([s.journal.map((e) => texteRedige(e)).slice(journal), s.refus?.raison]).toEqual([[], verdict]);
     }
   });
 });

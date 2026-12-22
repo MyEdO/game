@@ -71,9 +71,10 @@ const rail = (titre, services, pied, piece = 'colonne-gauche', suite = '') => Ki
   ${colonneAuxPlaces(piece, { corps: services.map(([i, n, a, compte = null]) => Kit.plaque(n, '', { icone: dessin(i), armee: !!a, prix: compte })).join(''), note: Kit.glose({ texte: pied }) })}${suite}
 `, { fond: 'bois', tete: Kit.ruban(titre), attrs: pose('rail', { piece }) });
 /* un poste dans la scène : cx = centre, y = haut ; `heros` : son titulaire, ou ses titulaires ; `plus` : il offre une place de plus ;
-   `piece` : son nom au relevé du rendu ; `pointe` : le décalage de sa pointe depuis le centre */
-const poste = (cx, y, { nom: nomme, sous, icone, heros = [], ferme = false, vise = false, plus = false, piece = '', pointe = 0 }) => { const tenants = [heros].flat(); return `<div class="poste ${tenants.length ? 'occupe' : 'vide'} ${ferme ? 'ferme' : ''} ${vise ? 'vise' : ''}" data-primitive="poste"${piece ? ` data-piece="${piece}"${mobile('scene')}` : ''} style="left:${cx}px;top:${y}px${pointe ? `;--pointe:${pointe}px` : ''}">
-  ${tenants.length ? `<div class="tenants">${tenants.map((h) => portraitDuBuste(h, { choisi: vise })).join('')}${plus ? Kit.medaillon(dessin('plus'), { taille: 'petit', vise }) : ''}</div>` : Kit.medaillon(dessin(icone), { taille: 'moyen', ferme, vise })}
-  <div class="et bois">${Kit.nom({ texte: nomme, taille: 'petit' })}${sous ? `<span class="rubrique">${sous}</span>` : ''}</div></div>`; };
+   `piece` : son nom au relevé du rendu (`Kit.poste`) */
+const poste = (cx, y, { nom, sous, icone, heros = [], ferme = false, vise = false, plus = false, piece = '' }) => Kit.poste({
+  nom, sous, icone: dessin(icone), tenants: [heros].flat().map((h) => portraitDuBuste(h, { choisi: vise })), plus: plus ? dessin('plus') : undefined, ferme, vise,
+  attrs: `${piece ? `data-piece="${piece}"${mobile('scene')} ` : ''}style="left:${cx}px;top:${y}px"`,
+});
 // Partagé avec les scripts de page chargés après celui-ci.
 Object.assign(globalThis, { radial, rims, sapin, perso, flammes, toile, fermer, bandeau, hote, rail, poste });

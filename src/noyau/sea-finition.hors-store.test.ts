@@ -17,6 +17,8 @@ import { devisDAchatEnPort } from './portFlow';
 import { activityById } from '../engine/activities';
 import { activityStakeRef } from '../data';
 import { toBrass, PA_PER_CO } from '../engine/money';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
+import { campOf } from '../engine/relations';
 import { partyMoneyTotal, creditBourse, debitBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import type { WorldMap } from './worldMap';
@@ -25,7 +27,7 @@ import { avanceEtapeCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.test
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { CascadeStep } from './pendings';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -152,10 +154,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     get().partirEnVoyage('r1', 'mer', { seaPace: 1, cadence: 'jourParJour' });
     const vues: CascadeStep[] = [];
     const kinds = await runOneSeaDay(vues);
-    // Le recap du jour (halte de nuit) porte la journée ENTIÈRE — le journal, capé à 40 lignes,
-    // évince les lignes précoces comme « Forcer le rythme ».
-    const day = get().travelPlan!.log!.slice(-1)[0]!.lines.map((l) => texteDe(l.entree)).join('\n');
-    expect(day).toMatch(/Forcer le rythme/);
+    expect(vues.filter((st) => st.kind === 'mer-forcer-le-rythme')).toHaveLength(1);
     expect(kinds.indexOf('mer-epuisement')).toBeGreaterThan(kinds.indexOf('mer-forcer-le-rythme'));
     const bande = vues.find((st) => st.kind === 'mer-epuisement')!;
     expect(bande.participants!.find((r) => r.id === marin.id)?.difficulty, 'qui a forcé teste en Complexe').toBe('complexe');
@@ -283,7 +282,10 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(dep!.brass).toBe(50 * PA_PER_CO);
     expect(dep!.rate).toBe(50); // seuil de découverte MDG (au lieu de 10, ch.23 l.170)
     expect(toBrass(bourseOf(get().party[0]))).toBe(before - 50 * PA_PER_CO);
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Planque : 50 CO cachés sur la carte/);
+    const h = get().party[0];
+    const source = { entite: { kind: 'activite', id: 'cartographie' } } as const;
+    const planque = { genre: 'depot', cible: h.id, camp: campOf(h), depot: 'planque', montant: 50 * PA_PER_CO, valeur: 1, decouverte: 50 } as const;
+    expect(get().journal.slice(-2)).toEqual([entreeDeFait(h, faitDArgent(h, -50 * PA_PER_CO), source), entreeDeFait(h, planque, source)]);
   });
 
   it('Cartographie sans mise de Planque (stashGold absent) → aucun dépôt créé', async () => {
@@ -319,7 +321,28 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     expect(get().pendingExtendedTest).toBeNull();
     expect(get().pendingRest).toBeTruthy();
     expect(get().pendingSeaActivities).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Commerce d'opportunité.*mise.*retour/);
+  });
+
+  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 15 l.284)', () => {
+    const [a, b] = get().party;
+    set({ party: [a, b], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } }, journal: [] });
+    fund(a.id, { gold: 6, silver: 0, brass: 0 });
+    fund(b.id, { gold: 6, silver: 0, brass: 0 });
+    jouerLaSemaine(get, { [a.id]: { activityId: 'commerce-opportunite', investGold: 10 } });
+    const source = { entite: { kind: 'activite', id: 'commerce-opportunite' } } as const;
+    const argent = (h: Combatant, valeur: number) => entreeDeFait(h, faitDArgent(h, valeur), source);
+    const mises = get().party.map((h) => 6 * PA_PER_CO - toBrass(bourseOf(h)));
+    expect(mises.reduce((n, m) => n + m, 0)).toBe(10 * PA_PER_CO);
+    expect(mises.every((m) => m > 0)).toBe(true);
+    for (const dr of [2, 2, 1]) {
+      const p = get().pendingExtendedTest!;
+      const courant = p.rounds[p.rounds.length - 1];
+      set({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...courant, result: { target: 50, roll: 10, sl: drFixe(dr), success: verdictFixe(true) } }] } });
+      get().jetValider('testEtendu');
+    }
+    const rendus = mises.map((m) => Math.floor(m / 2));
+    expect(get().journal.filter((e) => e.sorte === 'fait')).toEqual([argent(a, -mises[0]), argent(b, -mises[1]), argent(a, rendus[0]), argent(b, rendus[1])]);
+    expect(get().party.map((h) => toBrass(bourseOf(h)))).toEqual(mises.map((m, i) => 6 * PA_PER_CO - m + rendus[i]));
   });
 });
 
@@ -365,7 +388,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     // jamais cassé.
     expect(get().pendingCascade).toBeNull();
     expect((get().vessel!.cargo ?? []).length).toBeLessThanOrEqual(cargoLen);
-    expect(get().journal.some((e) => (e.sorte === 'fait' && e.fait.genre === 'chargement' && e.fait.valeur < 0) || /intéressé|Ragot/.test(texteDe(e)))).toBe(true);
+    expect(get().journal.some((e) => (e.sorte === 'fait' && e.fait.genre === 'chargement' && e.fait.valeur < 0) || /intéressé|Ragot/.test(texteRedige(e)))).toBe(true);
   });
 
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450 ; 3 héros Moyens en surnombre, 18 Enc)', () => {
@@ -436,7 +459,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     const charge = (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0) + 18;
     expect(charge).toBeLessThanOrEqual(450); // jamais au-delà du maximum absolu (150 %)
     expect(charge).toBeGreaterThan(300); // a bien SURchargé (au-delà de la Contenance nominale)
-    expect(get().journal.map((e) => texteDe(e)).some((l) => /SURCHARG/i.test(l))).toBe(true); // achat en zone de surcharge → avertissement
+    expect(get().journal, 'achat en zone de surcharge : avertissement').toContainEqual(expect.objectContaining({ sorte: 'donnee', detail: expect.objectContaining({ nature: 'caleSurchargee' }) }));
   });
 
   it('le bradage de cargaison brade à ¼ du prix de base dans un port « commerce »', () => {

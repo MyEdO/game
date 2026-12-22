@@ -184,6 +184,32 @@ export function bornesDuNoeud(noeud: unknown): BornesDuNombre | undefined {
   return { entier: nombre.isInt, min: borne(nombre.minValue), max: borne(nombre.maxValue) };
 }
 
+/** La valeur de départ que déclare la méta (`MetaChamp.neuve`) du champ `cle` du nœud objet `noeud` ; `undefined` sans elle. */
+export const neuveDuChamp = (noeud: unknown, cle: string): unknown => metaDesChamps(seuleForme(noeud))?.[cle]?.neuve;
+
+/** Le nombre NEUF du nœud dont la seule forme est un nombre : 0 si ses bornes l'admettent ; sinon sa borne la plus
+ *  proche de 0 ; d'une borne exclue, le nombre à un pas d'elle, ou le milieu de ses bornes si ce pas les dépasse ;
+ *  `undefined` hors d'un nombre. */
+export function nombreNeufDuNoeud(noeud: unknown): number | undefined {
+  const n = seuleForme(noeud);
+  const bornes = bornesDuNoeud(noeud);
+  if (!bornes) return undefined;
+  const exclue = (sens: string) => (defDe(n)?.checks ?? []).some((c) => defDe(c)?.check === sens && defDe(c)?.inclusive === false);
+  const { entier, min, max } = bornes;
+  const minExclu = exclue('greater_than'), maxExclu = exclue('less_than');
+  if (min !== null && (min > 0 || (min === 0 && minExclu))) {
+    if (!minExclu) return entier ? Math.ceil(min) : min;
+    const pas = entier ? Math.floor(min) + 1 : min + 1;
+    return max === null || pas < max || (pas === max && !maxExclu) ? pas : (min + max) / 2;
+  }
+  if (max !== null && (max < 0 || (max === 0 && maxExclu))) {
+    if (!maxExclu) return entier ? Math.floor(max) : max;
+    const pas = entier ? Math.ceil(max) - 1 : max - 1;
+    return min === null || pas > min || (pas === min && !minExclu) ? pas : (min + max) / 2;
+  }
+  return 0;
+}
+
 /** Les bornes du nombre que le nœud admet parmi les formes de sa fermeture, quand la valeur `valeur` est ce nombre ou
  *  absente : l'Indice chiffré d'une formule (`formuleSansTirageSchema`) ; `undefined` sinon. */
 export function bornesAuPoint(noeud: unknown, valeur: unknown): BornesDuNombre | undefined {

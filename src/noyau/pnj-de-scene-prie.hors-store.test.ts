@@ -25,7 +25,6 @@ import type { Scene, SceneEntity } from './monde/scene';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { texteRedige } from '../hote/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
@@ -183,7 +182,7 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
     banc.setState({ party: [soldat, chasseur], scene: { ...scene(), entities: [...scene().entities, PRETRESSE] }, battle: null, pendingCast: null, pendingCascade: null, journal: [], net: initialNet() });
     imposerLesD100(5);
     applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: PRETRESSE.id, sort: { id: BENEDICTION.id }, targetId: soldat.id }]);
-    expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => texteDe(l)).join(' | ')).toEqual([2, 2]);
+    expect(s().party.map((h) => h.wounds.current), s().journal.map((l) => texteRedige(l)).join(' | ')).toEqual([2, 2]);
     expect(s().pnjsHeberges).toEqual([]);
   });
 });

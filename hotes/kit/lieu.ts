@@ -118,7 +118,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
   const nouvelles = elements(z[note.zones[0]] ?? []) + aSonSceau('marchand/pieces', ligne('cloture'), 'perte') + aSonSceau('expedition/rumeurs', ligne('regional'), 'regional');
   const avisDuLieu = nouvelles ? `<div class="place-cadre nouvelles" ${place(CADRES[note.role])}>${nouvelles}</div>` : '';
   const fin = (z[LIEU.geste] ?? []).map((b) => b.type === 'bouton'
-    ? retour(esc(b.libelle), d.icone('interface/attendre'), `${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ' disabled title="' + esc(b.refus) + '"' : ''}`)
+    ? retour(esc(b.libelle), d.icone('interface/attendre'), `${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ' disabled data-bulle="' + esc(b.refus) + '"' : ''}`)
     : elements([b])).join('');
   const cadres = titreDuLieu + suite + ville + panneau + avisDuLieu + coin + `<div data-zone="${LIEU.geste}">${fin}</div>`;
   return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres, socle: membres.length ? { cartes } : undefined })}</div>`;

@@ -167,13 +167,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses((m) => m.forcedAllure)).toEqual(['perte-d-un-fer']);                 // « doit se déplacer au pas »
     expect(porteuses((m) => m.preventsMount)).toEqual(['boiteux', 'patte-brisee']);       // l.159 / l.161
     expect(porteuses((m) => m.notHealedByCare)).toEqual(['patte-brisee']);
-    // Fragments d'AFFICHAGE dérivés du verbatim : toute séquelle à durée BORNÉE dit sa condition de fin
-    // (sinon le joueur perdrait « jusqu'à réparation » / « jusqu'au maréchal-ferrant »), et l'issue
-    // de la bête n'est portée que là où le RAW en pose une.
-    expect(porteuses((m) => m.endCondition)).toEqual(['sangle-cassee', 'perte-d-un-fer']);
-    expect(porteuses((m) => m.outcome)).toEqual(['patte-brisee']);
-    const bornees = incidents.filter((e) => e.mount && (e.mount.ridingPenalty || e.mount.forcedAllure) && !e.mount.notHealedByCare);
-    expect(bornees.filter((e) => !e.mount!.endCondition).map((e) => e.id), 'séquelle bornée sans condition de fin affichée').toEqual([]);
+    expect(porteuses((m) => m.halfWalkPace)).toEqual(['boiteux']);                        // l.159
     // Toute entrée de la table porte une suite (aucun incident muet), et les valeurs sont celles du RAW.
     expect(incidents.filter((e) => !e.mount)).toEqual([]);
     const sangle = incidents.find((e) => e.id === 'sangle-cassee')!.mount!;

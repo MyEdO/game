@@ -1,0 +1,207 @@
+/**
+ * La planche de l'immersion (`immersion/index.html`, construite par `immersion/construire.mjs`) : le scénario de test
+ * `?scenario=<id>` ouvert sur le contenu du commun, sa scène montée en 3D (`hotes/immersion`), l'œil posé à la vue
+ * `?vue=<nom>` de `vues/<id>.json` (`VueDeLOeil` : format des cadrages, regard `immersion`, et champs propres à la zone), sinon à la première. `?courbe=` choisit
+ * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sans scénario, la liste des scénarios
+ * qui ont des vues.
+ */
+import { catalogueDeLaPartie } from '../../src/hote/contenu';
+import { ouvrirLaPartieDuCommun, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
+import { nouvelEntete } from '../../src/hote/partieDeTest';
+import type {
+  AdresseDeVille, COURBES, ModeleServi, Panorama, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
+} from '../immersion/immersion';
+import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
+import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
+import { densiteDeLEcran } from '../kit/effets';
+import { esc, plaque } from '../kit/kit';
+
+/** Les scénarios dont la planche a des vues (`vues/<id>.json`). */
+const SCENARIOS = ['rue-ornee', 'fenetre-ecuries'];
+
+export async function lire<T>(chemin: string, signal?: AbortSignal): Promise<T> {
+  const reponse = await fetch(chemin, { signal, cache: 'no-cache' });
+  if (!reponse.ok) throw new Error(chemin);
+  return reponse.json();
+}
+
+interface Manifeste {
+  categorie: string;
+  glb: { sha256: string };
+  cle: { kit?: string; prop?: string; definition?: string };
+  liaison?: { mode: string };
+  selon?: unknown;
+  surfaces: ModeleServi['surfaces'];
+  clips?: ModeleServi['clips'];
+}
+
+/** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. */
+async function servis(signal?: AbortSignal): Promise<Servis> {
+  const [provenance, listage] = await Promise.all([
+    lire<Record<string, unknown>>('textures/provenance.json', signal),
+    lire<{ manifestes: Record<string, Manifeste> }>('modeles/listage.json', signal),
+  ]);
+  const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
+  const vehicules = new Map<string, ModeleServi>();
+  for (const [modele, m] of Object.entries(listage.manifestes)) {
+    const servi = { modele, fichier: `modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces, clips: m.clips };
+    if (m.categorie === 'arete' && m.cle.kit) kits.set(m.cle.kit, servi);
+    if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
+    if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
+  }
+  return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules };
+}
+
+export interface Visite {
+  scenario: string;
+  vue: string;
+  ville?: string;
+  releve?: boolean;
+  adresse?: string;
+  panorama?: string;
+  climat?: ClimatDePartie;
+  service?: ServiceDeVisite;
+}
+
+/** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises et ses bâtiments en mémoire, son repère et
+ *  l'emprise que vise l'œil. */
+export interface ApercuDuTrace {
+  ville: ReturnType<typeof preparerVilleDuCommun>;
+  emprises: Emprise[];
+  batiments: Batiment[];
+  repere: RepereTrace;
+  cible: Emprise;
+}
+
+/** Les villes servies (`vues/villes.json`), par scénario : leur dossier, leur nom, si leur relevé est servi, et l'id de
+ *  leur document. */
+export type VillesServies = Record<string, { base: string; label: string; releve: boolean; document: string }>;
+
+export const dossierDuReleve = (ville: string) => `${ville}/releve`;
+
+async function lireLaVisite(base: string, signal: AbortSignal) {
+  const releve = dossierDuReleve(base);
+  const [panoramas, adresses, { visiterLaVille }, initial, { climatDeVisite }] = await Promise.all([
+    lire<Panorama[]>(`${base}/panoramas.json`, signal), lire<AdresseDeVille[]>(`${base}/adresses.json`, signal), import('./visiteDeVille'),
+    lire<ClimatInitial>(`${releve}/climat.json`, signal), import('./climatDeVisite'),
+  ]);
+  return { base: releve, panoramas, adresses, visiterLaVille, initial, climatDeVisite };
+}
+
+function partieDeLaVisite(id: string) {
+  return ouvrirLaPartieDuCommun(nouvelEntete(catalogueDeLaPartie([]), id, { graine: 1 }), () => {}).partie;
+}
+
+export async function lireLaVille(base: string, signal: AbortSignal) {
+  return preparerVilleDuCommun(await lire<unknown>(base + '/ville.json', signal));
+}
+
+/** La scène commune à la planche, aux visites de la carte et à l'aperçu d'un tracé de l'Atelier (`trace`). */
+export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe: keyof typeof COURBES, controle: boolean, signal: AbortSignal, planche: boolean, trace?: ApercuDuTrace, avancer?: (part: number) => void) {
+  const { scenario: id, vue: nom } = visite;
+  const apercu = trace !== undefined;
+  const autonome = !!visite.ville && visite.releve === false;
+  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees] = await Promise.all([
+    autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
+    visite.ville && !autonome && !apercu ? lireLaVisite(visite.ville, signal) : undefined,
+    visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
+  ]);
+  signal.throwIfAborted();
+  const respirer = respiration(signal);
+  await respirer();
+  const rue = ville ? document.createElement('div') : racine;
+  if (ville) {
+    rue.className = 'rue-de-la-ville';
+    racine.append(rue);
+  }
+  const partie = donnees ? donnees.ouvrir() : partieDeLaVisite(id);
+  try {
+    const etat = partie.etat();
+    await respirer();
+    const aspect = racine.clientWidth / Math.max(1, racine.clientHeight);
+    const vues = trace ? vuesDuTrace(trace.cible, trace.repere, aspect)
+      : cadrages ?? vuesDuPlan(etat.scene!, donnees!.depart, aspect);
+    const vue = vues.find((v) => v.nom === nom) ?? vues[0];
+    const reglages: Reglages = {
+      courbe, controle, apercu, finesse: (l, h) => densiteDeLEcran(devicePixelRatio, l * h),
+    };
+    const projection = trace ? { ...etat, scene: { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments } } : etat;
+    const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
+    if (apercu && visite.ville && !autonome) ressources.releve = dossierDuReleve(visite.ville);
+    const immersion = await monterLImmersion(rue, projection, ressources, reglages,
+      ville && ciel && { base: ville.base, adresses: ville.adresses, signal, climat: ciel.climat, service: visite.service }, avancer);
+    try {
+      await respirer();
+      signal.throwIfAborted();
+      immersion.poser(vue);
+      signal.addEventListener('abort', () => immersion.demonter(), { once: true });
+      if (ville && ciel) ville.visiterLaVille({ racine, immersion, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
+      return { immersion, vues, repere: trace?.repere, selection: trace?.cible.id };
+    } catch (e) {
+      immersion.demonter();
+      throw e;
+    }
+  } finally {
+    partie.fermer();
+  }
+}
+
+export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {
+  await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
+}
+
+export function proposerLesVues(liens: HTMLElement, { vues, immersion, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {
+  liens.insertAdjacentHTML('beforeend', vues.map((v) => plaque(esc(v.nom), `data-vue="${esc(v.nom)}"`, { taille: 'petite' })).join(''));
+  liens.addEventListener('click', (e) => {
+    const nom = (e.target as HTMLElement).closest<HTMLElement>('[data-vue]')?.dataset.vue;
+    const choisie = vues.find((v) => v.nom === nom);
+    if (!choisie) return;
+    if (repere && selection && choisie.oeilM === undefined) {
+      const { origineDuReleve: o, metresPerTile: m } = repere;
+      immersion.poserAdresse({ x: o.x + choisie.case.x * m, z: o.z + choisie.case.y * m, lacet: choisie.lacet, tangage: choisie.tangage }, selection);
+    } else immersion.poser(choisie);
+  }, { signal });
+}
+
+/** Monte dans `racine` la planche demandée par `parametres`. */
+async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise<void> {
+  const id = parametres.get('scenario');
+  const vie = new AbortController();
+  const villes = await lire<VillesServies>('vues/villes.json', vie.signal);
+  const idsDeVille = Object.keys(villes);
+  const conflit = idsDeVille.find((scenario) => SCENARIOS.includes(scenario));
+  if (conflit) throw new Error('Scénario déjà présent dans la planche d’immersion : ' + conflit);
+  if (!id) {
+    const scenarios = [...SCENARIOS, ...idsDeVille];
+    racine.innerHTML = `<nav class="scenarios-de-l-immersion">${scenarios.map((s) => `<a href="?scenario=${encodeURIComponent(s)}">${esc(villes[s]?.label ?? s)}</a>`).join('')}</nav>`;
+    return;
+  }
+  const ville = idsDeVille.includes(id) ? villes[id] : undefined;
+  const base = ville?.base, releve = ville?.releve;
+  const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
+  const controle = parametres.has('controle');
+  const visite = { scenario: id, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true);
+  Object.assign(globalThis, { immersion: scene.immersion });
+  document.body.dataset.pret = 'oui';
+  if (releve) return;
+  const liens = document.createElement('nav');
+  liens.className = 'vues-de-l-immersion';
+  proposerLesVues(liens, scene, vie.signal);
+  racine.append(liens);
+}
+
+if (import.meta.main) {
+  const racine = document.getElementById('immersion')!;
+  monter(racine, new URLSearchParams(location.search)).catch((erreur: unknown) => {
+    const alerte = document.createElement('section');
+    alerte.className = 'erreur-de-planche';
+    alerte.setAttribute('role', 'alert');
+    alerte.textContent = erreur instanceof Error ? erreur.message : String(erreur);
+    const retour = document.createElement('a');
+    retour.href = '?scenario=' + encodeURIComponent(new URLSearchParams(location.search).get('scenario') ?? '');
+    retour.textContent = 'Retour à la visite originale';
+    alerte.append(retour);
+    racine.replaceChildren(alerte);
+  });
+}

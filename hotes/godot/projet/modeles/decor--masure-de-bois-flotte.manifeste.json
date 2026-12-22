@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "masure-de-bois-flotte"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "vieux",
+      "palette": "bois",
+      "matiere": "prop--bois-mort"
+    },
+    {
+      "nom": "chaume",
+      "palette": "corps",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "ombre",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "6d3fd854bc2bf35a8e4b01c09ef8ebc71b57dacdd769f737d8b9e5ea5c46d4f3",
+    "octets": 67692
+  }
+}

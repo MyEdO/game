@@ -103,7 +103,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     flux: ['defense'],
     oppose: true,
   },
-  maladresse: { patch: { pendingCascade: cascade(etapeHote('maladresse', { maladresse: { weapon: H.weapons[0], tableau: 'oups', result: { roll: 42, kind: 'selfWound', label: 'Coup à soi' } } })) }, flux: ['maladresse'] },
+  maladresse: { patch: { pendingCascade: cascade(etapeHote('maladresse', { maladresse: { weapon: H.weapons[0], tableau: 'oups', result: { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 42, kind: 'selfWound', label: 'Coup à soi' } } })) }, flux: ['maladresse'] },
   incantation: {
     patch: {
       pendingCascade: cascade(etapeHote('incantation')),

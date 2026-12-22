@@ -2605,6 +2605,136 @@
       "catalogue": "creatures"
     },
     {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 8,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 26,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 27,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 28,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 29,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 30,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 34,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 35,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 36,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 52,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 53,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 54,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 72,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 75,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 77,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 78,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 79,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 80,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 90,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 117,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 119,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 122,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 123,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 124,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 125,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine-compagnon",
+      "ch": 126,
+      "catalogue": "creatures"
+    },
+    {
       "book": "aventures-a-ubersreik-2",
       "ch": 5,
       "catalogue": "sorts",
@@ -2643,6 +2773,61 @@
     {
       "book": "pouvoir-derriere-le-trone",
       "ch": 11,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 15,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 39,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 42,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 49,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 68,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 79,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 83,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 90,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 98,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 102,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "empire-en-ruine",
+      "ch": 103,
       "catalogue": "creatures"
     }
   ],

@@ -8,7 +8,7 @@ import {
   entreeDeGeste,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
+  entreeDeCompte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
@@ -96,7 +96,16 @@ import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { entreeDeFait, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type FaitDeJauge, type RaisonDEquipage } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDEquipage,
+  faitDeGages,
+  faitDeJauge,
+  type Applique,
+  type FaitDeJauge,
+  type RaisonDEquipage,
+  entreeEnPresence,
+} from '../engine/faits';
 import { nomDe } from '../engine/nom';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
@@ -554,7 +563,11 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     for (const c of montes) inscrireEnBataille(battle, c, hull.id);
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
-    lines.push(ligneDeTexte(t('crew.vagueDAbordage', { ship: nomDe(hull), n: montes.length, restant: r.restant - montes.length })));
+    const navire = nomDe(hull);
+    lines.push(
+      ...montes.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire })),
+      entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: hull.id, nom: navire }, restant: r.restant - montes.length }),
+    );
   }
   return lines;
 }

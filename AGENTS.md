@@ -38,6 +38,7 @@ script au nom différent du doc est entre parenthèses.
 | Authoring de map | `docs/map-authoring.md` |
 | Créer/modifier une campagne | `docs/campagne-authoring.md`, skill `creer-une-campagne` |
 | Créer un projet, travailler dans un projet | `.claude/rules/projets.md`, `npm run ops:projet` |
+| Bâti, décor ou habitant d’une ville | `.claude/rules/references-des-villes.md` |
 | Flux de jet différé (1 situation = 1 modale) | `docs/ajouter-un-flux-de-jet.md` (`docs:flux-de-jet`) |
 | Intégrer un livre source (VF, ou VO autorisé) | `docs/ajouter-un-livre-source.md` |
 | Sort, Prière, Bénédiction, Miracle, Rituel | `docs/ajouter-un-sort.md` (`docs:sort`) |

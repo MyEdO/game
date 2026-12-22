@@ -1,0 +1,13 @@
+{
+  "model": "decor--fougeres.glb",
+  "model_sha256": "bb26e8a5cbdd2d7962d4e940a2ea4eb018ff4399fe19273b7dada3f21633e12b",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

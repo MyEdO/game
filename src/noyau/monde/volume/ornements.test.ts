@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { heightAt, wallEnds, type FacadeFeature, type Scene } from '../scene';
 import { posesDesDecors, toitsDuMonde, toitsLeves, toutesLesNappes, volumeDuMonde, type PoseDeDecor } from './volume';
-import { fieldHeightAt, formeDeLaNappe, gableEnds, resolveNappes } from './toits';
+import { fieldHeightAt, formeDeLaNappe, gableEnds, nappeDeCorps, resolveNappes } from './toits';
 import { FACADE_APPEARANCE_IDS, facadeFeatureViz } from '../facades';
 import { buildingFeatures } from '../buildings';
 import { WALL_H_M } from '../iso';
@@ -73,7 +73,7 @@ describe('les ornements de faîte', () => {
   };
   const cleDuFaite = (section: 0 | 1, faite: FacadeFeature) =>
     `architecture/chapelle:${section === 0 ? 'rue' : 'pignon-ouest'}:${faite.id}`;
-  const { cells, field } = resolveNappes(laRue()).get(NAPPE_DE_LA_CHAPELLE)!;
+  const { cells, field } = nappeDeCorps(resolveNappes(laRue()), NAPPE_DE_LA_CHAPELLE);
   const sommet = gableEnds(cells, formeDeLaNappe(field), undefined, field)
     .find((g) => g.edges.some((e) => edgeKey(e) === edgeKey(EPI.edge)))!
     .poly.reduce((haut, p) => (p.h > haut.h ? p : haut));
@@ -108,7 +108,7 @@ describe('les souches des foyers', () => {
   const scene = laRue();
 
   it('un foyer sous une nappe monte sa souche à l’aplomb du mur auquel il s’adosse, assise sur la couverture', () => {
-    const { field } = resolveNappes(scene).get(NAPPE_DE_LA_CHAPELLE)!;
+    const { field } = nappeDeCorps(resolveNappes(scene), NAPPE_DE_LA_CHAPELLE);
     const pose = poseDe(scene, `souche/${FOYER_DE_LA_CHAPELLE.id}`);
     const { x, y } = FOYER_DE_LA_CHAPELLE.pos;
     expect(pose.prop).toBe(SOUCHE.prop);
@@ -129,7 +129,7 @@ describe('les ornements d’identité', () => {
   const scene = laRue();
 
   it('l’ornement de faîte s’ancre au milieu de l’empreinte, sur sa nappe, au cap du faîtage', () => {
-    const { field } = resolveNappes(scene).get(NAPPE_DE_LA_CHAPELLE)!;
+    const { field } = nappeDeCorps(resolveNappes(scene), NAPPE_DE_LA_CHAPELLE);
     const pose = poseDe(scene, 'ornement/chapelle:corps:0');
     expect(pose.prop).toBe(buildingFeatures({ id: 'chapelle' })[0].id);
     expect(pose.ancre).toEqual({ x: 2 + 3 / 2, y: 1 + 3 / 2 });
