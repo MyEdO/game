@@ -43425,7 +43425,72 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
-      }
+      },
+      "offres": [
+       {
+        "id": "verre-a-brunner",
+        "label": "Offrir un verre à Brunner",
+        "prendLeTour": true,
+        "when": {
+         "kind": "presente",
+         "lieu": {
+          "lieu": {
+           "id": "altdorf"
+          }
+         },
+         "faction": {
+          "id": "brunner"
+         }
+        },
+        "refus": {
+         "texte": "Brunner n’est pas en ville."
+        },
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "savoir",
+           "spec": "region"
+          },
+          "difficulty": "intermediaire",
+          "label": "Reconnaître Brunner",
+          "stake": {
+           "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
+          }
+         },
+         "reussite": {
+          "kind": "choix",
+          "invite": "Lui offrir un verre de schnaps",
+          "prix": {
+           "montant": {
+            "brass": 4
+           },
+           "payeur": "groupe"
+          },
+          "oui": {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+             {
+              "op": "leverDesCompagnies",
+              "faction": {
+               "id": "recherches"
+              },
+              "count": 1
+             }
+            ]
+           }
+          }
+         },
+         "echec": {
+          "kind": "sequence",
+          "etapes": []
+         }
+        }
+       }
+      ]
      },
      {
       "id": "forgeron",
@@ -43439,6 +43504,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      },
      {
       "id": "donjon-mundsen",
@@ -43455,7 +43527,8 @@
      "service-imperial-des-patrouilleurs-routiers",
      "patrouille-fluviale-imperiale",
      "repurgateurs",
-     "main-pourpre"
+     "main-pourpre",
+     "chasseurs-de-primes"
     ],
     "compagnies": [
      {
@@ -43506,6 +43579,20 @@
       "faction": {
        "id": "main-pourpre"
       }
+     },
+     {
+      "label": "Chasseurs de primes d'Altdorf",
+      "profil": "chasseurs-de-primes",
+      "faction": {
+       "id": "chasseurs-de-primes"
+      }
+     },
+     {
+      "label": "Brunner",
+      "profil": "brunner",
+      "faction": {
+       "id": "brunner"
+      }
      }
     ],
     "presenceDuGuet": 1
@@ -43546,6 +43633,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43586,6 +43680,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43626,6 +43727,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43702,6 +43810,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43742,6 +43857,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43794,6 +43916,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43846,6 +43975,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43898,6 +44034,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -43950,6 +44093,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -43990,6 +44140,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -44030,6 +44187,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -44070,6 +44234,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44122,6 +44293,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44174,6 +44352,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44226,6 +44411,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presences": [
@@ -44280,7 +44472,72 @@
       "id": "taverne",
       "kind": {
        "id": "taverne"
-      }
+      },
+      "offres": [
+       {
+        "id": "verre-a-brunner",
+        "label": "Offrir un verre à Brunner",
+        "prendLeTour": true,
+        "when": {
+         "kind": "presente",
+         "lieu": {
+          "lieu": {
+           "id": "nuln"
+          }
+         },
+         "faction": {
+          "id": "brunner"
+         }
+        },
+        "refus": {
+         "texte": "Brunner n’est pas en ville."
+        },
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "savoir",
+           "spec": "region"
+          },
+          "difficulty": "intermediaire",
+          "label": "Reconnaître Brunner",
+          "stake": {
+           "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
+          }
+         },
+         "reussite": {
+          "kind": "choix",
+          "invite": "Lui offrir un verre de schnaps",
+          "prix": {
+           "montant": {
+            "brass": 4
+           },
+           "payeur": "groupe"
+          },
+          "oui": {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+             {
+              "op": "leverDesCompagnies",
+              "faction": {
+               "id": "recherches"
+              },
+              "count": 1
+             }
+            ]
+           }
+          }
+         },
+         "echec": {
+          "kind": "sequence",
+          "etapes": []
+         }
+        }
+       }
+      ]
      },
      {
       "id": "forgeron",
@@ -44294,10 +44551,31 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
+     },
+     {
+      "id": "guilde-des-chasseurs",
+      "kind": {
+       "id": "guilde-de-chasseurs-de-primes"
+      },
+      "label": "Guilde tiléenne des chasseurs de primes",
+      "niveau": 1,
+      "tenant": {
+       "faction": {
+        "id": "chasseurs-de-primes"
+       }
+      }
      }
     ],
     "presences": [
-     "patrouille-fluviale-imperiale"
+     "patrouille-fluviale-imperiale",
+     "chasseurs-de-primes"
     ],
     "compagnies": [
      {
@@ -44346,6 +44624,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -45543,6 +45828,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -45703,6 +45995,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -45743,6 +46042,13 @@
        "id": "poste-du-guet"
       },
       "label": "Poste du Guet"
+     },
+     {
+      "id": "tableau-d-annonces",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Tableau d’annonces"
      }
     ],
     "presenceDuGuet": 0
@@ -46408,7 +46714,22 @@
     "motif": "lieu/auberge",
     "scene": {
      "id": "plateau-auberge"
-    }
+    },
+    "services": [
+     {
+      "id": "bande",
+      "kind": {
+       "id": "bande-de-hors-la-loi"
+      },
+      "label": "La bande du Swollen Corpse",
+      "niveau": 1,
+      "tenant": {
+       "faction": {
+        "id": "bandits"
+       }
+      }
+     }
+    ]
    },
    {
     "id": "reikwald-circle",

@@ -10,7 +10,7 @@
 import { avecSigne } from '../../lib/avecSigne';
 import { type GameOp, type Formula, type PerSL } from '../../engine/ops';
 import type { OpAppliquee } from '../../engine/faits';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './registry';
 import {
@@ -56,7 +56,7 @@ export type OpRowCtx = DrsDuCtx;
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || (perSL.de === 'incantation' ? ctx?.drDIncantation : ctx?.sl) == null) return undefined;
+  if (perSL == null || ctx?.[perSL.de ? CHAMP_DU_DR[perSL.de] : 'sl'] == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
   return Math.max(1, base + slBonus(ctx!, perSL));

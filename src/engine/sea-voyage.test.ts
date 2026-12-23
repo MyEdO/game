@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  manannBase, applyManannFactor, addManann, rollPortEvent, rollDaysToNextEvent,
+  scoreDHumeur, rollPortEvent, rollDaysToNextEvent,
   rollRandomCargo, rollCargoAvailability, rollMerchantSkill, buySellerDR,
   sellRelation, sellChance, offerPricePct, dumpingPricePct, opportunityTradePct,
   cargoOverload, overloadNominalMaxEnc, resolveFastVoyage, profilDuMarche, alterationsDuPort, type PortProfile, type AlterationDuMarche,
@@ -26,13 +26,7 @@ const tableDeSaison = (saison: 'printemps' | 'ete', entries: { id: string; min: 
 const cat = catalogueDeTest({
   'sea-events.json': {
     id: 'sea-events', type: 'sea-events', label: 'Événements du témoin', source,
-    manann: {
-      base: 0, portEventMod: 1, source,
-      factors: [
-        { id: 'grand-sacrifice', label: 'Sacrifice du témoin', effect: { sign: 1, dice: { n: 2, sides: 10, plus: 5 } }, source },
-        { id: 'invoquer-ruine-ou-stromfels', label: 'Invocation du témoin', effect: { sign: -1, dice: { n: 5, sides: 10 } }, source },
-      ],
-    },
+    humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: 1, source },
     boardEvents: { die: { n: 1, sides: 100 }, entries: [rangee('bord', null, null)] },
     fastVoyage: {
       die: { n: 1, sides: 10 }, source,
@@ -94,9 +88,10 @@ const salzenmund: PortProfile = {
 it('le voyage rapide, les événements d’escale et l’Humeur suivent le catalogue reçu', () => {
   const rang = { id: 'temoin', min: null, max: null, desc: 'Une étape du témoin.', source };
   const catalogueDesEvenements = (label: string, base: number, modPort: number, facesRapide: number, facesPort: number) => catalogueDeTest({
+    'jauges.json': [{ id: 'humeur-de-manann', type: 'jauges', label: 'Humeur du témoin', porteur: 'navire', base, facteurs: [], source }],
     'sea-events.json': {
       id: 'sea-events', type: 'sea-events', label: 'Événements de test', source,
-      manann: { base, portEventMod: modPort, source, factors: [] },
+      humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: modPort, source },
       boardEvents: { die: { n: 1, sides: 10 }, entries: [{ ...rang, label: 'Événement de bord' }] },
       fastVoyage: { die: { n: 1, sides: facesRapide }, source, entries: [{ ...rang, label: 'Voyage rapide' }] },
       portEvents: { die: { n: 2, sides: facesPort }, entries: [{ ...rang, label: `Escale ${label}` }] },
@@ -105,7 +100,8 @@ it('le voyage rapide, les événements d’escale et l’Humeur suivent le catal
   const a = catalogueDesEvenements('A', 0, 1, 10, 10);
   const b = catalogueDesEvenements('B', 7, 3, 8, 6);
   for (const [cat, label, base, rapide, port] of [[a, 'A', 0, 10, 21], [b, 'B', 7, 8, 15], [a, 'A', 0, 10, 21]] as const) {
-    expect(manannBase(cat).score).toBe(base);
+    expect(scoreDHumeur(undefined, cat)).toBe(base);
+    expect(scoreDHumeur({ 'humeur-de-manann': { score: -4 } }, cat)).toBe(-4);
     expect(resolveFastVoyage(0, 0, 0, deMax, cat).roll).toBe(rapide);
     const escale = rollPortEvent(4, deMax, cat);
     expect(escale).toMatchObject({ roll: port, hours: 20 });
@@ -146,24 +142,6 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
     expect(buySellerDR(false, true, cat)).toBe(dr);
     expect(cargoOverload(140, 100, cat).canSail).toBe(appareil);
   }
-});
-
-describe('Humeur de Manann (MDG 15 l.83-125)', () => {
-  it('chaque facteur ne s’applique qu’UNE fois par navire (l.85)', () => {
-    // Grand sacrifice : +5+2d10 → dés 3 et 4 → +12.
-    const a = applyManannFactor(manannBase(cat), 'grand-sacrifice', seq(3, 4), cat);
-    expect(a.delta).toBe(12);
-    expect(a.mood.score).toBe(12);
-    const b = applyManannFactor(a.mood, 'grand-sacrifice', seq(10, 10), cat);
-    expect(b.delta).toBe(0); // déjà appliqué — « les sacrifices ne sont pas cumulatifs »
-    expect(b.mood.score).toBe(12);
-  });
-
-  it('facteurs négatifs : Invoquer les Puissances de la Ruine ou Stromfels = −5d10', () => {
-    const a = applyManannFactor(manannBase(cat), 'invoquer-ruine-ou-stromfels', seq(2, 2, 2, 2, 2), cat);
-    expect(a.delta).toBe(-10);
-    expect(addManann(a.mood, 7).score).toBe(-3); // delta libre d'événement
-  });
 });
 
 describe('événements de bord & de port (MDG 15 l.89 + l.127-129)', () => {
@@ -255,7 +233,7 @@ describe('commerce maritime (MDG 15 l.309-436)', () => {
     expect(cargoBasePrice(vin, 'ete', seq(4, 5, 6), cat)).toBe(15);
   });
 
-  it('disponibilité (l.323-331) : (Taille + Richesse + Surplus) × 1d10 × 10 ; d10 = 1 → rien — exemple Salzenmund l.329-331', () => {
+  it('disponibilité (l.323-331) : (Taille + Richesse + Surplus) × 1d10 × 10 ; d10 = 1 → rien — exemple de Salzenmund (l.329-331)', () => {
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(4), cat).enc).toBe(320); // (4+4) × 40
     expect(rollCargoAvailability(salzenmund, 'luxe-temoin', seq(4), cat).enc).toBe(360); // (4+4+1) × 40
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(1), cat).enc).toBe(0);

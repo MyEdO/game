@@ -83,12 +83,10 @@ it('guide vers le relais puis propose une autre activité', () => {
 
 it('garde le choix de Déforestation au premier plan tant que le double quart reste à décider', () => {
   const o = ouvrir(86);
-  const { passer, agir } = pilote(o);
+  const { passer, pratiquer } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');
-    const id = o.partie.etat().party[0].id;
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'deforestation', id] });
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, id] });
+    pratiquer(o.partie.etat().party[0].id, 'deforestation');
     expect(fenetreDuJeu(o.partie.etat())?.cle).toBe('cascade');
     expect(cycle(o).objectif).toBe('Terminer l’activité en cours');
     expect(cycle(o).commandes).toEqual([]);
@@ -201,11 +199,9 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
 it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
   const o = ouvrir(235, '4e');
   try {
-    const { choisir, agir, passer } = pilote(o);
+    const { choisir, agir, passer, pratiquer } = pilote(o);
     passer(() => o.partie.etat().interlude?.phase === 'activities');
-    const id = o.partie.etat().party[0].id;
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'rationnement', id] });
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, id] });
+    pratiquer(o.partie.etat().party[0].id, 'rationnement');
     choisir('bassins-de-jade');
     choisir('entrerAuSite');
     choisir('fouille/eviter-la-patrouille');

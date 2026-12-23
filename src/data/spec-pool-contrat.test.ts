@@ -12,6 +12,7 @@ import tavernGamesJson from './tavernGames.json';
 import crewRolesJson from './crew-roles.json';
 import { schema as activitiesSchema } from './schemas/defs/activities';
 import { schema as talentsSchema } from './schemas/defs/talents';
+import { versDisque } from './schemas/grammaire/prose';
 import { refOuSpec } from './schemas/grammaire/ref';
 import { estSpecialisable, specAuCatalogue } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -131,7 +132,7 @@ describe('#1600 — spécialisations de Compétence au parse des Talents et des 
   });
 
   it('Établir des cartes désigne Art (Dessin) par son id de catalogue', () => {
-    const [cartes] = jugerSousCatalogue(catalogueDuProcessus(), () => activitiesSchema.parse([activitiesJson.find((a) => a.id === 'etablir-cartes')]));
+    const [cartes] = jugerSousCatalogue(catalogueDuProcessus(), () => activitiesSchema.parse([versDisque(activitiesJson.find((a) => a.id === 'etablir-cartes'))]));
     const index = cartes.tests!.findIndex((t) => t.skill?.id === 'art');
     expect(cartes.tests![index]?.skill).toEqual({ id: 'art', spec: 'dessin' });
 

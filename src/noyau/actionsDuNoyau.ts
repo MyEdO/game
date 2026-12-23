@@ -197,8 +197,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
   desarmerLeMode: () => void;
   /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
-   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. */
-  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, fromGrimoire?: boolean) => void;
+   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. Un sort qu'il n'a pas
+   *  mémorisé se lit au grimoire qu'il porte (LDB 47 l.21). */
+  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */

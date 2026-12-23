@@ -1,40 +1,99 @@
 /**
- * Hooks d'HORLOGE (`onDayStart`, `onWake`) — module BUS-OWNED, jumeau hors-combat de
- * `combat/roundHooks.ts` / `combat/turnHooks.ts` : sa boucle `fireTriggers` par PORTEUR EST la
- * machinerie du bus pour les événements de cycle CALENDAIRE, comme celles du Round et du tour le
- * sont pour le cycle de combat. Aucun dispatch par KIND : le porteur peut être un Trait, un Talent,
- * un État, un symptôme, une Mutation — `effectSourcesOf` (source unique) les réunit déjà.
+ * Hooks d'HORLOGE (`onHorloge`, `onWake`) — module BUS-OWNED, jumeau hors-combat de
+ * `combat/roundHooks.ts` / `combat/turnHooks.ts` pour les événements de cycle CALENDAIRE. Aucun dispatch
+ * par KIND : le porteur peut être un Trait, un Talent, un État, un symptôme, une Mutation, un effet
+ * actif — `effectSourcesOf` (source unique) les réunit déjà.
  *
- * Périmètre : le GROUPE (`state.party`), seuls porteurs d'une continuité entre deux journées ; les
- * combattants d'une bataille sont des copies de spawn, sans horloge propre.
- *
- * Cadence : appelé par `runDailyUpkeep` (source unique anti-double-comptage des franchissements de
- * jour) — jamais depuis un flux, jamais deux fois pour la même journée.
+ * `onHorloge` : `avancerLHorloge` (`horloge.ts`) relève les échéances de son pas (`echeancesDuPas`) et
+ * les joue une à une (`jouerLEcheance`). `onWake` : `runDailyUpkeep` l'émet au réveil des dormeurs.
  */
-import { fireTriggers, effectSourcesOf } from './triggeredEffects';
+import { applyTriggeredEffects, effectSourcesOf, fireTriggers, type TriggerSource } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import type { DECLENCHEURS_DE_L_HORLOGE } from '../engine/flowCore';
+import { porteurParId } from './monde/combatants';
+import { reserveSoumiseALEntretien } from './compagnies';
+import { battleRng } from './battleRng';
+import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import type { RNG } from '../engine/dice';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 
-/** Déclencheurs portés par l'HORLOGE de campagne (≠ cycle de combat). */
-export type ClockTrigger = (typeof DECLENCHEURS_DE_L_HORLOGE)[number];
+/** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du héros `porteur`, due à `minute`. */
+export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number }
+
+/** Les sources d'effets `onHorloge` de `h`, par clé propre à chaque instance : un effet actif se reconnaît à son id, à sa
+ *  provenance, à son échéance et à son repère, deux instances d'une même clé à leur ordre. */
+function sourcesACadence(get: Get, h: Combatant): Map<string, TriggerSource> {
+  const { campaignNarratif, catalogue } = get();
+  const parCle = new Map<string, TriggerSource>();
+  for (const s of effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue)) {
+    if (!s.effects.some((e) => e.trigger === 'onHorloge')) continue;
+    let base = s.key;
+    if (s.actif) {
+      const { effectId, duration, cadenceDepuis } = s.actif;
+      const { source } = s.effects[0];
+      base = JSON.stringify(['actif', effectId, source?.kind, source?.id, duration.scale === 'clock' ? duration.until : duration.scale, cadenceDepuis]);
+    }
+    let cle = base;
+    for (let n = 2; parCle.has(cle); n++) cle = `${base}#${n}`;
+    parCle.set(cle, s);
+  }
+  return parCle;
+}
+
+/** Les héros du groupe et de la réserve soumise à l'entretien, chacun sur sa copie en jeu. */
+const porteursDeLHorloge = (get: Get): Combatant[] =>
+  [...get().party, ...reserveSoumiseALEntretien(get()).map((m) => m.heros)].map((h) => porteurParId(get(), h.id) ?? h);
+
+/** Pose à l'heure courante le repère de chaque source en minutes jamais vue : un effet actif le porte
+ *  (`ActiveEffect.cadenceDepuis`), une source du corps le tient dans `Combatant.cadences`, d'où sort celle qui a disparu. */
+export function releverLesCadences(get: Get): void {
+  const { gameTime } = get();
+  for (const h of porteursDeLHorloge(get)) {
+    const cadences: Record<string, number> = {};
+    for (const [cle, { actif, effects }] of sourcesACadence(get, h)) {
+      if (!effects.some(({ tousLes }) => estPeriodeDHorloge(tousLes) && 'minutes' in tousLes)) continue;
+      if (actif) actif.cadenceDepuis ??= gameTime;
+      else cadences[cle] = h.cadences?.[cle] ?? gameTime;
+    }
+    if (Object.keys(cadences).length) h.cadences = cadences;
+    else delete h.cadences;
+  }
+}
+
+/** Les échéances que franchit un pas de `minutes` depuis l'heure courante, par date, puis dans l'ordre des porteurs et de
+ *  leurs sources. Se lit avant que l'horloge avance. */
+export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
+  releverLesCadences(get);
+  const { gameTime, catalogue } = get();
+  return porteursDeLHorloge(get).filter((h) => !h.dead).flatMap((h) =>
+    [...sourcesACadence(get, h)].flatMap(([cle, { actif, effects }]) => effects.flatMap(({ trigger, tousLes }, rang) =>
+      (trigger === 'onHorloge' && estPeriodeDHorloge(tousLes)
+        ? echeancesFranchies(gameTime, gameTime + minutes, tousLes, actif ? actif.cadenceDepuis : h.cadences?.[cle], catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
+        : [])))).sort((a, b) => a.minute - b.minute);
+}
+
+/** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. */
+export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { cle, rang }: EcheanceDHorloge): EntreeDuJournal[] {
+  const source = sourcesACadence(get, h).get(cle);
+  if (!source) return [];
+  const { stacks, affliction } = source;
+  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, rng: battleRng(), stacks, affliction });
+}
 
 /**
- * Déclenche `trigger` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
+ * Déclenche `onWake` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
  * déroulé RNG déterministe). EARLY-OUT par porteur quand aucune de ses sources ne porte ce
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `fireOwnTestFailed`).
  * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
  */
-export function fireClockTriggers(get: Get, trigger: ClockTrigger, ctx: { rng: RNG; set?: SetFn }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, ctx: { rng: RNG }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead) continue;
-    if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === trigger))) continue;
-    lines.push(...fireTriggers(get, h, trigger, ctx).map((entree) => ({ entree, actorId: h.id })));
+    if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
+    lines.push(...fireTriggers(get, h, 'onWake', ctx).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }

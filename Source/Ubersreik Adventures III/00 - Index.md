@@ -1,10 +1,35 @@
 # Ubersreik Adventures III - Index
 
-- [Ubersreik Adventures III](<01 - Ubersreik Adventures III.md>) — p. 1
-- [Credits](<02 - Credits.md>) — p. 2
-- [Contents](<03 - Contents.md>) — p. 3
-- [A Tragic Tale of Upheaval](<04 - A Tragic Tale of Upheaval.md>) — p. 4-16
-- [An Eye for an Eye](<05 - An Eye for an Eye.md>) — p. 17-37
-- [Mutiny and the Beast](<06 - Mutiny and the Beast.md>) — p. 38-68
-- [Horror of Hugeldal](<07 - Horror of Hugeldal.md>) — p. 69-102
-- [Mirror of Desire](<08 - Mirror of Desire.md>) — p. 103-128
+- [01 - Cover](<01 - Cover.md>) (p.1-2)
+- [02 - Credits](<02 - Credits.md>) (p.2)
+- [03 - Contents](<03 - Contents.md>) (p.3)
+- [04 - A Tragic Tale of Upheaval](<04 - A Tragic Tale of Upheaval.md>) (p.4)
+- [05 - Before the Emperor's Edict (2509-2511 IC)](<05 - Before the Emperor's Edict (2509-2511 IC).md>) (p.5-6)
+- [06 - The Occupation (2512-2513 IC)](<06 - The Occupation (2512-2513 IC).md>) (p.7)
+- [07 - The Noble Claimants](<07 - The Noble Claimants.md>) (p.8-10)
+- [08 - The Turmoil (2512-2513 IC)](<08 - The Turmoil (2512-2513 IC).md>) (p.10-14)
+- [09 - The Aftermath (2513 and beyond)](<09 - The Aftermath (2513 and beyond).md>) (p.14-16)
+- [10 - An Eye for an Eye](<10 - An Eye for an Eye.md>) (p.17-18)
+- [11 - Getting Started](<11 - Getting Started.md>) (p.18-25)
+- [12 - Part Two- An Investigation Into Matters Most Foul](<12 - Part Two- An Investigation Into Matters Most Foul.md>) (p.25-34)
+- [13 - Part Three- A Feast of Frenzy](<13 - Part Three- A Feast of Frenzy.md>) (p.34-36)
+- [14 - Aftermath](<14 - Aftermath.md>) (p.37)
+- [15 - Mutiny and the Beast](<15 - Mutiny and the Beast.md>) (p.38-39)
+- [16 - Getting Started](<16 - Getting Started.md>) (p.39)
+- [17 - Part One- On the road again](<17 - Part One- On the road again.md>) (p.39-43)
+- [18 - Part Two- A New Village Order](<18 - Part Two- A New Village Order.md>) (p.44-59)
+- [19 - Part Three- The Thing In The Woods](<19 - Part Three- The Thing In The Woods.md>) (p.60-67)
+- [20 - Aftermath](<20 - Aftermath.md>) (p.67-68)
+- [21 - Horror of Hugeldal](<21 - Horror of Hugeldal.md>) (p.69)
+- [22 - Getting Started](<22 - Getting Started.md>) (p.70-72)
+- [23 - Part One- The Bandit Attack](<23 - Part One- The Bandit Attack.md>) (p.72-76)
+- [24 - Part Two- A Town Called Malaise](<24 - Part Two- A Town Called Malaise.md>) (p.76-93)
+- [25 - Part Three- The Cavalcade Comes To Town](<25 - Part Three- The Cavalcade Comes To Town.md>) (p.94-100)
+- [26 - Aftermath](<26 - Aftermath.md>) (p.100-102)
+- [27 - Mirror of Desire](<27 - Mirror of Desire.md>) (p.103)
+- [28 - Adventure Summary](<28 - Adventure Summary.md>) (p.103-104)
+- [29 - Getting Started](<29 - Getting Started.md>) (p.104)
+- [30 - Part One- To Have Loved & Lost](<30 - Part One- To Have Loved & Lost.md>) (p.104-110)
+- [31 - Part Two- The trials of the Heart](<31 - Part Two- The trials of the Heart.md>) (p.111-116)
+- [32 - Part Three- Fragments of Desire](<32 - Part Three- Fragments of Desire.md>) (p.117)
+- [33 - Aftermath](<33 - Aftermath.md>) (p.118-128)

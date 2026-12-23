@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest';
 import { schema as spellsSchema } from './schemas/defs/spells';
 import { spells } from './index';
 import { castInfo, isDispellableSpell, type SpellLike } from '../engine/magic';
+import { versDisque } from './schemas/grammaire/prose';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -69,7 +70,7 @@ describe('câblage — le moteur lit la FAMILLE, jamais un champ-drapeau', () =>
 
 describe('schéma — le doublon ne peut PAS ressusciter', () => {
   const entree = () => {
-    const e = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'benediction-de-guerison')));
+    const e = versDisque(spells.find((s) => s.id === 'benediction-de-guerison')!);
     delete e.variants;
     return e;
   };

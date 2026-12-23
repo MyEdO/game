@@ -23,7 +23,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
-import { castInfo, incantationArcane, isMagicMissile, missileDamage } from '../engine/magic';
+import { castInfo, incantationArcane, isMagicMissile, missileDamage, toucheParLIncantation } from '../engine/magic';
 import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
 import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
@@ -320,12 +320,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   // 2ᵉ écriture ferait diverger ce que le survol montre de ce que le geste fait.
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
-  const pv = previewCast(active, spell, {
-    missile,
-    // L'affordance de survol vise une CIBLE désignée : elle annonce la cible réelle (protection de
-    // la victime + Domaine/environnement), la même que la modale et que le jet.
-    ctx: { s, target },
-  }, cat);
+  const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, false, cat);
   const dmg = missile ? missileDamage(spell) : null;
   return {
     kind: 'ok',

@@ -2036,6 +2036,17 @@ describe('les levées (MyEdO/game#5959)', () => {
     }
   });
 
+  it('chaque compagnie levée porte un nom à elle, le premier nu, les suivants numérotés à partir de 2 (MyEdO/game#7576)', () => {
+    const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 3));
+    try {
+      for (let numero = 1; numero <= 3; numero++) auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().compagnies.filter((c) => c.faction === LIGUE && c.label.startsWith('Levée')).map((c) => c.label))
+        .toEqual(['Levée de la ligue', 'Levée de la ligue 2', 'Levée de la ligue 3']);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('un rythme d’une semaine compte la semaine du calendrier : sur `joursParSemaine` tours d’un jour, la levée tombe au seul tour qui franchit un multiple de `minutesParSemaine` (MyEdO/game#7091)', () => {
     const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, { semaines: 1 }, 100));
     try {
@@ -2065,7 +2076,7 @@ describe('les levées (MyEdO/game#5959)', () => {
         return leveesDuTour(o, n).length;
       });
       expect(parTour, 'une compagnie posée, plafond 3 : deux levées, puis rien').toEqual([1, 1, 0]);
-      const levees = o.partie.etat().compagnies.filter((c) => c.label === 'Levée de la ligue');
+      const levees = o.partie.etat().compagnies.filter((c) => c.label.startsWith('Levée de la ligue'));
       expect(new Set(levees.map((c) => c.id)).size).toBe(2);
       expect(o.partie.etat().compagnies.filter((c) => c.faction === LIGUE)).toHaveLength(3);
     } finally {
@@ -2421,7 +2432,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
       expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
       const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
-      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : null))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : x.verbe))]).toEqual([anna, marche(1, B), ['tenir', 'embusquer', 'embusquer', B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
       expect(ou(o, anna)).toBe(B);

@@ -2,13 +2,21 @@
  * LES ZONES DU COMPENDIUM (#7066) : l'historique en gestes, les familles et les catégories comptées, le filtre de
  * l'Index, la recherche dans tout le Compendium et son filtre de livre, les facettes et la liste à valeur et compte
  * séparés, la fiche à son genre et ses renvois à part, chacun son livre quand il n'est pas celui de l'entrée ; l'ouverture
- * sur une entrée hors de l'édition, dite.
+ * sur une entrée hors de l'édition, dite ; la période d'un effet déclenché, écrite par les offres de l'atelier.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesCompetences } from '../data/schemas/defs/skills';
-import { codexGroupLabel, compendium, ouvrirLeCompendium, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/index';
-import { compendiumOuvert, zonesDuCompendium } from './compendium';
+import {
+  codexGroupLabel,
+  compendium,
+  ouvrirLeCompendium,
+  type GesteDuCompendium,
+  type SessionDuCompendium,
+  valeurNeuveDe,
+} from '../noyau/index';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { compendiumOuvert, gesteDuCompendium, zonesDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
 
 const livre = (id: string, abbr: string) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, language: null, folder: null }) as const;
@@ -80,5 +88,43 @@ describe('les zones du Compendium', () => {
     expect(familles.valeurs.find((b) => b.id === 'competences')!.detail).toBe(String(z['compendium.categories'].flatMap((c) => c.valeurs).length));
     expect(z['compendium.categories'].flatMap((c) => c.valeurs).find((b) => b.id === 'skills')!.detail).toBe('3');
     expect(z['compendium.familles'].find((e) => e.type === 'puce')).toMatchObject({ id: 'entrees' });
+  });
+});
+
+describe('la période d’un effet déclenché, à l’atelier', () => {
+  /** L'atelier `s` où la valeur `libelle` du choix `id` est jouée, telle que ses zones l'offrent. */
+  const choisir = (s: SessionDuCompendium, id: string, libelle: string): SessionDuCompendium => {
+    const z = zonesDuCompendium(s);
+    const choix = z['compendium.atelier'].find((e) => e.id === id);
+    const offre = choix && 'valeurs' in choix ? choix.valeurs.find((v) => v.libelle === libelle) : undefined;
+    expect(offre, `${id} : ${libelle}`).toBeDefined();
+    const suite = compendium(s, gesteDuCompendium(z, s, offre!.jeu)!);
+    expect(suite.refus).toBeNull();
+    return suite;
+  };
+  const ecrire = (s: SessionDuCompendium, chemin: (string | number)[], valeur: unknown): SessionDuCompendium => {
+    const suite = compendium(s, { geste: 'valeur', chemin, valeur });
+    expect(suite.refus).toBeNull();
+    return suite;
+  };
+  const effet = (s: SessionDuCompendium) => (s.atelier!.entree.effects as Record<string, unknown>[])[0];
+  const TRIGGER = 'valeur/effects/0/trigger';
+  const PERIODE = 'valeur/effects/0/tousLes/forme';
+
+  it('d’un effet de fin de Round, l’auteur fait un effet d’horloge tous les deux jours, puis toutes les semaines', () => {
+    const neuf = ecrire(jouer({ geste: 'categorie', categorie: 'etats' }, { geste: 'creer' }), ['effects', 0], valeurNeuveDe(triggeredEffectSchema, CAT));
+    const enRounds = ecrire(choisir(ecrire(neuf, ['effects', 0, 'trigger'], 'onRoundEnd'), PERIODE, 'Rounds'), ['effects', 0, 'tousLes'], 3);
+    expect(effet(enRounds)).toMatchObject({ trigger: 'onRoundEnd', tousLes: 3 });
+    expect(triggeredEffectSchema.safeParse(effet(enRounds)).error?.issues ?? []).toEqual([]);
+
+    const declencheur = zonesDuCompendium(enRounds)['compendium.atelier'].find((e): e is Choix => e.id === TRIGGER)!;
+    const horloge = declencheur.valeurs.find((v) => 'args' in v.jeu && v.jeu.args.includes('onHorloge'))!;
+    const enJours = ecrire(choisir(choisir(enRounds, TRIGGER, horloge.libelle), PERIODE, 'Jours'), ['effects', 0, 'tousLes', 'jours'], 2);
+    expect(effet(enJours)).toMatchObject({ trigger: 'onHorloge', tousLes: { jours: 2 } });
+    expect(triggeredEffectSchema.safeParse(effet(enJours)).error?.issues ?? []).toEqual([]);
+
+    const enSemaines = choisir(enJours, PERIODE, 'Semaines');
+    expect(effet(enSemaines)).toMatchObject({ trigger: 'onHorloge', tousLes: { semaines: 1 } });
+    expect(triggeredEffectSchema.safeParse(effet(enSemaines)).error?.issues ?? []).toEqual([]);
   });
 });

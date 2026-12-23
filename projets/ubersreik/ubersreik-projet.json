@@ -41817,7 +41817,52 @@
       "kind": {
        "id": "administration"
       },
-      "label": "L’Hôtel de Ville"
+      "label": "L’Hôtel de Ville",
+      "offres": [
+       {
+        "id": "trainer-au-tribunal",
+        "label": "Traîner au tribunal en quête de mandats",
+        "prendLeTour": true,
+        "flow": {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "ragot"
+          },
+          "difficulty": "intermediaire",
+          "label": "Traîner au tribunal",
+          "stake": {
+           "authored": "Apprendre d’un clerc ou d’un huissier qui la justice recherche ; raté, la journée est perdue."
+          }
+         },
+         "reussite": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "heros",
+           "ops": [
+            {
+             "op": "leverDesCompagnies",
+             "faction": {
+              "id": "recherches"
+             },
+             "count": 1,
+             "countPerSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+             }
+            }
+           ]
+          }
+         },
+         "echec": {
+          "kind": "sequence",
+          "etapes": []
+         }
+        }
+       }
+      ]
      },
      {
       "id": "sprichstumpf",
@@ -41825,6 +41870,13 @@
        "id": "place"
       },
       "label": "Le Sprichstumpf"
+     },
+     {
+      "id": "tableau-de-la-marktplatz",
+      "kind": {
+       "id": "tableau-d-annonces"
+      },
+      "label": "Le tableau de la Marktplatz"
      },
      {
       "id": "theatre-des-varietes",
@@ -41841,12 +41893,22 @@
       "label": "Le Poste du Guet"
      }
     ],
+    "presences": [
+     "chasseurs-de-primes"
+    ],
     "compagnies": [
      {
       "label": "La patrouille du poste de la Marktplatz",
       "profil": "patrouille-du-guet",
       "faction": {
        "id": "guet-d-ubersreik"
+      }
+     },
+     {
+      "label": "Les chasseurs de primes de la Marktplatz",
+      "profil": "chasseurs-de-primes",
+      "faction": {
+       "id": "chasseurs-de-primes"
       }
      }
     ],

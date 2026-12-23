@@ -122,7 +122,7 @@ export const EXEMPTIONS = [
   },
   {
     fichier: "src/data/field-consumers.test.ts",
-    ancre: "BookData: ['dir', 'language', 'niveauDeSection', '\u0070df', 'teneur'],",
+    ancre: "BookData: ['dir', 'language', 'niveauDeSection', '\u0070df', 'teneur', 'titresCites'],",
     raison: "stock des zéros du registre des livres : le NOM du champ `pdf`, aucun chemin",
     date: "2026-11-13",
   },

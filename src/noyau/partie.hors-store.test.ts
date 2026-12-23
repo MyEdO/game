@@ -3,7 +3,7 @@
  * jusqu'à la clôture du combat, puis une intention de siège sans armement. Les dés viennent des entrées
  * (graine, dés fixés). Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import {
   creerPartie,
   etatInitialDuJeu,
@@ -27,6 +27,9 @@ import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
 import { ditParLAppel, entreesDeLAppel } from './banc.testkit';
+import { avecLesTables, cleDeFixture } from './noyau.testkit';
+import { coutureStep, displayStep, openSequence } from './rollSeam';
+import type { CascadeStep, PendingCascade } from './pendings';
 import { composerLeJeu } from '../hote/catalogue';
 import { entiteDeLaLigne } from './combatLog';
 import { fixtureText } from '../i18n/fixtureText';
@@ -620,5 +623,47 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
       const vide = partie.relever();
       expect([...vide.journal, ...vide.evenements]).toEqual([]);
     });
+  });
+});
+
+describe('aucun appel ne rend la main sur une étape de couture (MyEdO/game#7557)', () => {
+  const KIND = 'etape-de-fixture';
+  const lue = (id: string) => displayStep({ id, kind: cleDeFixture(KIND), label: fixtureText(id), worldOwner: true });
+  const couture = (id: string) => coutureStep({ id, kind: cleDeFixture(KIND), label: fixtureText(id) });
+  const sequence = (participants: CascadeStep[], reste: Partial<PendingCascade> = {}): PendingCascade => ({ title: 'Séquence', purpose: 'test', participants, cursor: 0, seq: participants.length, ...reste });
+  /** La partie à l'état `garde`, son étape `a` ouvrant à sa validation une séquence d'un autre but. */
+  function ouvrir(garde: Partial<EtatDeJeu>) {
+    const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', ...garde }, ENTREES);
+    onTestFinished(() => partie.fermer());
+    const jouees: string[] = [];
+    avecLesTables({ appliers: { [KIND]: (get, set, etape) => {
+      jouees.push(etape.id);
+      if (etape.id === 'a') openSequence(get, set, { title: 'Ouverte', purpose: 'upkeep', steps: [couture('ouverte'), lue('b')] });
+      return undefined;
+    } } });
+    const auCurseur = () => { const p = partie.etat().pendingCascade; return p?.participants[p.cursor]?.id ?? null; };
+    return { partie, jouees, auCurseur };
+  }
+  const valider = { type: 'jetValider', args: ['cascade'] } satisfies Intention;
+
+  it('ouverte par la conséquence d’une autre étape', () => {
+    const { partie, jouees, auCurseur } = ouvrir({ pendingCascade: sequence([lue('a')]) });
+    partie.envoyer(valider);
+    expect([jouees, auCurseur()]).toEqual([['a', 'ouverte'], 'b']);
+  });
+
+  it.each<[string, Partial<PendingCascade>]>([
+    ['à une séquence suspendue', {}],
+    ['à une séquence que le pilote immédiat a parquée', { piloteImmediat: { arret: 'tenues' } }],
+  ])('à la reprise, %s', (_nom, reste) => {
+    const { partie, jouees, auCurseur } = ouvrir({ pendingCascade: sequence([lue('fin')], { purpose: 'upkeep' }), suspendedCascades: [sequence([couture('c'), couture('d'), lue('b')], reste)] });
+    partie.envoyer(valider);
+    expect([jouees, auCurseur()]).toEqual([['fin', 'c', 'd'], 'b']);
+  });
+
+  it('chez l’invité, l’étape attend l’hôte', () => {
+    const { partie, jouees, auCurseur } = ouvrir(chezLInvite({ ...etatInitialDuJeu(), pendingCascade: sequence([couture('c'), lue('b')]) }));
+    partie.reprendreLaCadence();
+    expect([jouees, auCurseur()]).toEqual([[], 'c']);
   });
 });

@@ -106,7 +106,8 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'tourbillon': return j.tourbillon.nom;
         case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
         case 'corruption': return j.porteur.nom;
-        case 'combat': case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
+        case 'combat': return j.moment === 'bilan' ? [...j.adversaires, ...j.morts, ...j.horsDeCombat].map((d) => d.nom).join(' ') : '';
+        case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
         default: { const jamais: never = j; return jamais; }
       }
     }

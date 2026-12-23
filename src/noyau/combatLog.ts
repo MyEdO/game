@@ -118,7 +118,7 @@ export function journaliser(
   if (!evenements.length) return;
   const b = get().battle;
   if (!b) {
-    get().ecrireAuJournal(evenements.map((e) => e.entree));
+    for (const { entree, actorId } of evenements) get().ecrireAuJournal(entree, actorId);
     return;
   }
   set({ battle: { ...b, log: prolonger(get(), b.log, evenements) } });
