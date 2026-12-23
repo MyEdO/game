@@ -12,6 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { applyCast, applyFocusInterruption, applyMiscast, useSpellComponent } from './combatFlow';
 import { refusDeDesignation } from './partyFlow';
+import { gestesDeLObjet } from './gestesDeLObjet';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -186,6 +187,16 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     const uid = composants(h)[0].uid;
     banc.getState().designerLObjet(uid, 'envol');
     expect(composants(banc.getState().party[0]).find((it) => it.uid === uid)?.sortLie).toBe('envol');
+  });
+
+  it('la fiche offre chacun de ses Sorts qui prennent un composant, et plus rien une fois lié (LDB 46 l.113)', () => {
+    const h = { ...erina(), spells: ['envol', 'lumiere', 'chute'] };
+    banc.setState({ party: [h] });
+    const uid = composants(h)[0].uid;
+    const lier = () => gestesDeLObjet(banc.getState(), h.id, uid)!.lier;
+    expect(lier()?.choix.map((c) => [c.libelle, c.geste])).toEqual(['envol', 'chute'].map((id) => [findSpellById(id)!.label, { verbe: 'designerLObjet', args: [uid, id] }]));
+    banc.getState().designerLObjet(uid, 'chute');
+    expect([composants(banc.getState().party[0]).find((it) => it.uid === uid)?.sortLie, lier()]).toEqual(['chute', null]);
   });
 
   it('refus : Sort introuvable, Sort inconnu, Sort sans composant, objet déjà lié', () => {

@@ -1,7 +1,7 @@
 /**
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
- * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), lier une robe de sorcier à un Domaine (`designerLObjet`), le donner à un porteur à ses côtés
+ * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), lier un objet de sorcier à un Domaine ou un composant à un Sort (`designerLObjet`), le donner à un porteur à ses côtés
  * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), l'évaluer ou le détecter (`evaluerLObjet`). Chaque refus est le verdict
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
  * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
@@ -60,8 +60,8 @@ export interface GestesDeLObjet {
   ranger: GesteAChoix<ItemInstance> | null;
   /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.548 */
   verser: GesteAChoix<ItemInstance> | null;
-  /** Une robe de sorcier d'un héros qui pratique un autre Domaine que celui auquel elle est liée : chacun d'eux
-   *  (`refusDeDesignation`). VDM 12 l.23 */
+  /** Un objet de sorcier d'un héros qui pratique un autre Domaine que celui auquel il est lié : chacun d'eux ; un composant à
+   *  lier : chacun des Sorts connus du héros qui en prennent un (`refusDeDesignation`). VDM 12 l.23, l.48 ; CRB 099 l.9 ; LDB 46 l.113 */
   lier: GesteAChoix<string> | null;
   /** Un objet rangé dans un contenant. */
   sortir: GesteFermable | null;
@@ -119,14 +119,17 @@ export function gestesDeLObjet(
       return { cible: id, libelle: libelleDeValeur(preparationSchema, id), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, usage), id, 'usage de la préparation'), usage)) };
     }) };
   };
-  const domaines = hero && seLieAUnDomaine(it, cat) ? domainesPratiques(hero, cat).filter((d) => d !== it.spec && !refusDeDesignation(hero, uid, d, cat)) : [];
+  const liens = !hero ? null : seLieAUnDomaine(it, cat)
+    ? { collection: 'domains' as const, ids: domainesPratiques(hero, cat).filter((d) => d !== it.spec) }
+    : { collection: 'spells' as const, ids: hero.spells ?? [] };
+  const aLier = liens?.ids.filter((id) => !refusDeDesignation(hero!, uid, id, cat)) ?? [];
   const inconnu = hero && it.identified === false;
   return {
     porter: isWearable(it, cat) && !consommable ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDePorter(hero, uid, cat) : null), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
-    lier: domaines.length ? { refus: verrou, choix: domaines.map((d) => ({ cible: d, libelle: refLabel('domains', { id: d }, undefined, cat), geste: { verbe: 'designerLObjet', args: [uid, d] } })) } : null,
+    lier: liens && aLier.length ? { refus: verrou, choix: aLier.map((id) => ({ cible: id, libelle: refLabel(liens.collection, { id }, undefined, cat), geste: { verbe: 'designerLObjet', args: [uid, id] } })) } : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },

@@ -770,14 +770,7 @@
                   "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
                 },
                 {
-                  "op": "castPenalty",
-                  "skill": {
-                    "id": "langue"
-                  },
-                  "blocked": true,
-                  "minutes": {
-                    "bonusOf": "force-mentale"
-                  }
+                  "op": "muet"
                 }
               ]
             }
@@ -843,14 +836,7 @@
                       "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
                     },
                     {
-                      "op": "castPenalty",
-                      "skill": {
-                        "id": "langue"
-                      },
-                      "blocked": true,
-                      "minutes": {
-                        "charOf": "force-mentale"
-                      }
+                      "op": "muet"
                     }
                   ]
                 }
@@ -954,14 +940,7 @@
                   }
                 },
                 {
-                  "op": "castPenalty",
-                  "skill": {
-                    "id": "langue"
-                  },
-                  "blocked": true,
-                  "rounds": {
-                    "bonusOf": "force-mentale"
-                  }
+                  "op": "muet"
                 },
                 {
                   "op": "narrative",
@@ -1032,14 +1011,7 @@
                   "mod": 20
                 },
                 {
-                  "op": "castPenalty",
-                  "skill": {
-                    "id": "langue"
-                  },
-                  "blocked": true,
-                  "minutes": {
-                    "charOf": "force-mentale"
-                  }
+                  "op": "muet"
                 },
                 {
                   "op": "narrative",
@@ -3260,13 +3232,6 @@
                 },
                 {
                   "op": "suffocate"
-                },
-                {
-                  "op": "castPenalty",
-                  "blocked": true,
-                  "rounds": {
-                    "bonusOf": "force-mentale"
-                  }
                 }
               ]
             }
@@ -13196,6 +13161,9 @@
                       {
                         "op": "narrative",
                         "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
+                      },
+                      {
+                        "op": "muet"
                       },
                       {
                         "op": "rollTable",

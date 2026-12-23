@@ -36,7 +36,7 @@ import {
   setCompatibleAvecSangle,
   objetTenu,
   unitesDeLObjet,
-  domaineDeLaRobe,
+  domaineDeLObjet,
   seLieAUnDomaine,
 } from '../engine/items';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
@@ -800,14 +800,14 @@ export function refusAchatDeComposant(hero: Combatant, spellId: string, cat: Cat
   return refusDeBourse(hero, coutDuComposant(hero, sp, cat), (_, cout) => ({ motif: 'composantTropCher', sort: { id: sp.id }, cout }));
 }
 
-/** Refus de lier le composant `uid` du héros au Sort `designe`, ou sa robe de sorcier au Domaine `designe`, ou `null` : le
- *  Domaine visé et celui dont la robe porte déjà les couleurs sont de ceux qu'il pratique. Verdict UNIQUE du geste
- *  `designerLObjet` et de la fiche. LDB 46 l.113 ; VDM 12 l.23 */
+/** Refus de lier le composant `uid` du héros au Sort `designe`, ou son objet de sorcier au Domaine `designe`, ou `null` : le
+ *  Domaine visé et celui auquel l'objet est déjà lié sont de ceux qu'il pratique. Verdict UNIQUE du geste
+ *  `designerLObjet` et de la fiche. LDB 46 l.113 ; VDM 12 l.23, l.48 ; CRB 099 l.9 */
 export function refusDeDesignation(hero: Combatant, uid: string, designe: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const it = garanti(hero.items?.find((i) => i.uid === uid), uid, 'objet du héros');
   if (seLieAUnDomaine(it, cat)) {
     const pratiques = domainesPratiques(hero, cat);
-    const etranger = [domaineDeLaRobe(it, cat), designe].find((d) => d !== undefined && !pratiques.includes(d));
+    const etranger = [domaineDeLObjet(it, cat), designe].find((d) => d !== undefined && !pratiques.includes(d));
     return etranger === undefined ? null : { motif: 'domaineNonPratique', qui: nomDe(hero), domaine: { id: etranger } };
   }
   if (!itemCapability(it, 'isSpellComponent')) return { motif: 'componentNotAComponent', objet: dataLabel(it.label) };
@@ -815,8 +815,8 @@ export function refusDeDesignation(hero: Combatant, uid: string, designe: string
   return refusDuSortDuComposant(hero, designe, cat);
 }
 
-/** Lie un composant d'incantation à LIER du héros à un de ses Sorts, ou sa robe de sorcier à un de ses Domaines.
- *  LDB 46 l.113 ; VDM 12 l.23 */
+/** Lie un composant d'incantation à LIER du héros à un de ses Sorts, ou son objet de sorcier à un de ses Domaines.
+ *  LDB 46 l.113 ; VDM 12 l.23, l.48 ; CRB 099 l.9 */
 export function designerLObjet(get: Get, set: Set, uid: string, designe: string): void {
   const heroId = herosPorteur(get, set, uid);
   if (!heroId) return;
@@ -826,11 +826,11 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
   const refus = refusDeDesignation(hero, uid, designe, cat);
   if (refus) return void refuserGeste(get, set, refus);
   const it = hero.items!.find((i) => i.uid === uid)!;
-  const robe = seLieAUnDomaine(it, cat);
+  const auDomaine = seLieAUnDomaine(it, cat);
   mutLoadout(set, heroId, (c) => {
-    c.items!.find((i) => i.uid === uid)![robe ? 'spec' : 'sortLie'] = designe;
+    c.items!.find((i) => i.uid === uid)![auDomaine ? 'spec' : 'sortLie'] = designe;
   });
-  get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: robe ? { quoi: 'robe', objet: objetTenu(it), domaine: { id: designe } } : { quoi: 'composant', objet: objetTenu(it), sort: { id: designe } } }));
+  get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: hero.id, camp: campOf(hero), valeur: 0, designe: auDomaine ? { quoi: 'domaine', objet: objetTenu(it), domaine: { id: designe } } : { quoi: 'composant', objet: objetTenu(it), sort: { id: designe } } }));
 }
 
 /** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.548 */

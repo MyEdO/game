@@ -626,9 +626,9 @@ export function flowMuet(f: Flow | undefined): boolean {
 
 /** L'effet d'une pénalité d'incantation, phrase du Codex : SOURCE UNIQUE de l'op `castPenalty` et de la
  *  rangée du dialecte miscast (`registry.ts`). */
-export function effetDeContrecoup(o: { blocked?: boolean; maxZeroDR?: boolean; mod?: number; skill?: { id: string } }, cat: Catalogue = catalogueDuProcessus()): string {
+export function effetDeContrecoup(o: { blocked?: boolean; dissipation?: boolean; maxZeroDR?: boolean; mod?: number; skill?: { id: string } }, cat: Catalogue = catalogueDuProcessus()): string {
   const quoi = o.skill ? deElide(refLabel('skills', o.skill, undefined, cat)) : t('codex.op.malusDIncantation.magie');
-  if (o.blocked) return t('codex.op.malusDIncantation.bloque', { quoi });
+  if (o.blocked) return t('codex.op.malusDIncantation.bloque', { quoi }) + (o.dissipation ? t('codex.op.malusDIncantation.dissipation') : '');
   if (o.maxZeroDR) return t('codex.op.malusDIncantation.priere');
   return t('codex.op.malusDIncantation', { mod: avecSigne(o.mod ?? 0), quoi });
 }

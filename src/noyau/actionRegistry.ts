@@ -540,11 +540,11 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`) et parler (`muetPar`).
- *  LDB 46 l.158-162 */
+/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`) parler (`muetPar`), et que nul effet ne
+ *  l'interdit (`castBlockedBy`). LDB 46 l.158-162 ; ADE3 56 l.137 */
 function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
   const cat = catalogueDuSelecteur(ctx);
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !muetPar(ctx.active, cat) ? dispellableSpellsOn(ctx.battle.combatants) : [];
+  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !muetPar(ctx.active, cat) && !castBlockedBy(ctx.active, 'dissipation', cat) ? dispellableSpellsOn(ctx.battle.combatants) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */

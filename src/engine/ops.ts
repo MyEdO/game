@@ -171,7 +171,7 @@ import {
   prisesEntieres,
   retirerLesUnites,
   unitesDeLObjet,
-  domaineDeLaRobe,
+  domaineDeLObjet,
   type ContexteDeNaissanceDObjet,
   type TrappingResolver,
 } from './items';
@@ -514,11 +514,11 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
     && (milieux === undefined || trouveDans(contexte.milieux ?? [], milieux, cat));
   // Objets POSSÉDÉS (Boussole, MDG 14 l.275), hors du port comme `lockpicks`/`isRations` ; un objet qui se porte
   // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte ;
-  // une robe de sorcier, pour son Domaine (VDM 12 l.9-11).
+  // un objet lié à un Domaine, pour ce Domaine (VDM 12 l.9-11 ; CRB 099 l.9-11).
   const comptes = new Set<string>();
   const objets = (c.items ?? []).filter((it) => {
     if (!it.passive?.length || (isWearable(it, cat) && !isHeld(c, it))) return false;
-    const domaine = domaineDeLaRobe(it, cat);
+    const domaine = domaineDeLObjet(it, cat);
     if (domaine !== undefined && domaine !== (contexte.domaine ?? skill.spec)) return false;
     if (it.trappingId !== undefined && comptes.has(it.trappingId)) return false;
     if (it.trappingId !== undefined) comptes.add(it.trappingId);
@@ -2005,6 +2005,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.mod != null ? { mod: o.mod } : {}),
           ...(o.blocked ? { blocked: true } : {}),
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
+          ...(o.dissipation ? { dissipation: true } : {}),
           ...(o.sort ? { sort: o.sort } : {}),
           ...(o.pourLaProchaineAventure ? { aventure: true as const } : {}),
         };

@@ -1296,7 +1296,7 @@ function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['
   switch (d.quoi) {
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
     case 'composant': return t('journal.designation.composant', { name, objet: d.objet.nom, spell: refLabel('spells', d.sort) });
-    case 'robe': return t('journal.designation.robe', { name, objet: d.objet.nom, domaine: refLabel('domains', d.domaine) });
+    case 'domaine': return t('journal.designation.domaine', { name, objet: d.objet.nom, domaine: refLabel('domains', d.domaine) });
     case 'personne': return t('journal.designation.personne', { name, personne: d.personne.nom, src: nomDeSource({ label: source }) });
     case 'nom': return t('journal.designation.nom', { name, nom: d.nom });
   }

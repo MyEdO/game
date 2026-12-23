@@ -38,7 +38,7 @@ import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDuCoeurDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   bandesDe, estDotationDObjet, groupeDeLArme, groupeDeSiege, matiereDuGroupe, stratesDeLaBande,
   qualitesDesPiecesDuLivre, qualityInstance,
@@ -145,8 +145,8 @@ export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingR
   return !!objet && itemCapability(objet, 'disarmImmune');
 }
 
-/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, le Domaine de la
- *  robe de sorcier qui naît pour lui (`domaineDeLaRobe`), et le trajet où il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
+/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, le Domaine de
+ *  l'objet de sorcier qui naît pour lui (`domaineDeLObjet`), et le trajet où il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
  *  source de lieux (`SourceDeLieux`). VDM 12 l.23 ; EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 02 l.751 ; MyEdO/game#7023 ; #4091 */
 export interface ContexteDeNaissanceDObjet {
   espece?: string;
@@ -167,12 +167,12 @@ export function contexteDeNaissanceDObjet(
   return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(domaine === undefined ? {} : { domaine }) };
 }
 
-/** La robe de sorcier `it` se lie-t-elle à un Domaine de Magie ? VDM 12 l.9-11, l.23 */
+/** L'objet de sorcier `it`, robe ou bâton enchanté, se lie-t-il à un Domaine de Magie ? VDM 12 l.9-11, l.23, l.48 ; CRB 099 l.9 */
 export const seLieAUnDomaine = (it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): boolean =>
-  coeurDeLaPartie(cat) !== '5e' && it.trappingId !== undefined && entreeDe('trappings', it.trappingId, cat)?.specsSource === 'arcaneDomains';
+  it.trappingId !== undefined && entreeDe('trappings', it.trappingId, cat)?.specsSource === 'arcaneDomains';
 
-/** Le Domaine de Magie auquel la robe de sorcier `it` est liée (`ItemInstance.spec`), `undefined` sans lien. VDM 12 l.23 */
-export const domaineDeLaRobe = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): string | undefined =>
+/** Le Domaine de Magie auquel l'objet de sorcier `it` est lié (`ItemInstance.spec`), `undefined` sans lien. VDM 12 l.23, l.48 ; CRB 099 l.9 */
+export const domaineDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): string | undefined =>
   (seLieAUnDomaine(it, cat) ? it.spec : undefined);
 
 /** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
@@ -201,8 +201,8 @@ function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory 
 }
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
- *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; la robe de sorcier
- *  prend le Domaine de son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.23 ; MyEdO/game#7023 */
+ *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; l'objet de sorcier
+ *  prend le Domaine de son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.23, l.48 ; CRB 099 l.9 ; MyEdO/game#7023 */
 function sujetALaNaissance<T extends GabaritDObjet>(objet: T, { trajet, domaine }: ContexteDeNaissanceDObjet, resoudre: TrappingResolver, cat: Catalogue): T {
   if (objet.spec !== undefined || !objet.trappingId) return objet;
   if (domaine !== undefined && seLieAUnDomaine(objet, cat)) return { ...objet, spec: domaine };

@@ -76,7 +76,7 @@ import { issueDeMarge } from './issueDeTest';
 import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
-import { domaineDeLaRobe, itemLabel, paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
+import { domaineDeLObjet, isWearable, itemLabel, paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
 import { isHeld } from './weaponLoad';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -237,7 +237,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   for (const { label, ops } of sources) {
     for (const op of ops) {
       if (op.op !== 'castPenalty') continue;
-      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}) });
+      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.dissipation ? { dissipation: true } : {}) });
     }
   }
   return out;
@@ -261,11 +261,12 @@ export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focal
   return m;
 }
 
-/** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ou null si rien ne bloque.
+/** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ou, à `dissipation`, le Contre-sort et la
+ *  dissipation (`CastPenalty.dissipation`), ou null si rien ne bloque. ADE3 56 l.137 ; MDG 07 l.250
  *  (Les pénalités TEMPORISÉES expirées sont purgées par l'entretien — fin de Round / horloge ; les
  *  PASSIVES durent tant que leur porteur l'est.) */
-export function castBlockedBy(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): string | null {
-  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? null;
+export function castBlockedBy(c: Combatant, skill: 'priere' | 'langue' | 'focalisation' | 'dissipation', cat: Catalogue = catalogueDuProcessus()): string | null {
+  return allCastPenalties(c, cat).find((p) => p.blocked && (skill === 'dissipation' ? p.dissipation : penaltyMatches(p, skill)))?.label ?? null;
 }
 
 /** Libellé de ce qui prive `c` de parole (op `muet`, ou le manque d'air `manqueDAir`), sinon null : ni Incantation, ni
@@ -844,16 +845,17 @@ export interface CastTestModsContext {
 }
 
 /** La robe que porte `c`, Sorcier de Collège, de village ou dissident (un Domaine arcanique qui n'est ni sombre ni celui
- *  d'un peuple), liée à un Domaine qu'il ne pratique pas ; `undefined` sans elle. VDM 12 l.23 */
+ *  d'un peuple), liée à un Domaine qu'il ne pratique pas ; `undefined` sans elle, et en 5e. VDM 12 l.23 ; CRB 099 l.11 */
 function robeDUnAutreDomaine(c: Combatant, cat: Catalogue): ItemInstance | undefined {
+  if (coeurDeLaPartie(cat) === '5e') return undefined;
   const pratiques = domainesPratiques(c, cat);
   const vise = pratiques.some((id) => {
     const d = entreeDe('domains', id, cat);
     return !!d?.arcane && !d.dark && !d.onlyGroups;
   });
   return vise ? c.items?.find((it) => {
-    const domaine = domaineDeLaRobe(it, cat);
-    return domaine !== undefined && !pratiques.includes(domaine) && isHeld(c, it);
+    const domaine = domaineDeLObjet(it, cat);
+    return domaine !== undefined && !pratiques.includes(domaine) && isWearable(it, cat) && isHeld(c, it);
   }) : undefined;
 }
 

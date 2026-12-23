@@ -31178,6 +31178,9 @@
                       "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
                     },
                     {
+                      "op": "muet"
+                    },
+                    {
                       "op": "rollTable",
                       "die": {
                         "n": 1,
@@ -48250,6 +48253,7 @@
               {
                 "op": "castPenalty",
                 "blocked": true,
+                "dissipation": true,
                 "minutes": {
                   "bonusOf": "force-mentale"
                 }

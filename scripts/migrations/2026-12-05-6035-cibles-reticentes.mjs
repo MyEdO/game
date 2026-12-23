@@ -61,7 +61,7 @@ const APRES = {
       { op: 'ap', amount: 4 },
       { op: 'moveScale', num: 1, den: 2 },
       { op: 'noBreath' },
-      narratif('Chair de pierre : La cible affectée peut se déplacer et combattre, mais ne peut pas parler'),
+      { op: 'muet' },
     ])] },
   },
   'charme-changeant': {
@@ -72,7 +72,7 @@ const APRES = {
       oui: { kind: 'choix', invite: 'Augmenter le charme (+10 de Sociabilité) ; sinon le réduire (−10)', oui: charmeDe(10), non: charmeDe(-10) },
       non: {
         kind: 'choix', invite: 'La cible semble être morte ; sinon elle devient méconnaissable',
-        oui: opsSur('target', [narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.')]),
+        oui: opsSur('target', [narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.'), { op: 'muet' }]),
         non: opsSur('target', [narratif('Charme changeant : La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu\'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.')]),
       },
     }] },
