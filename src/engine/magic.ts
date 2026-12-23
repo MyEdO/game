@@ -49,7 +49,16 @@ import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines } from './ops'
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
-import { type OvercastSource, effectiveRangeMetres, missileOvercastDamageBonus, multiplicateurDeZone, overcastSourceOf, overcastBudget } from './overcast';
+import {
+  type AuxValeursInitiales,
+  type OvercastSource,
+  effectiveRangeMetres,
+  missileOvercastDamageBonus,
+  multiplicateurDeZone,
+  overcastSourceOf,
+  overcastBudget,
+  valeurSurincantee,
+} from './overcast';
 import { arcaneDomainIdOf, featuresOf, chaosDomainOf, estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import {
@@ -571,26 +580,33 @@ export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; la
 export const formeDeLigne = (largeurM: number, longueurM: number, metresPerTile: number): FormeDeZdE =>
   ({ kind: 'ligne', largeur: 2 * casesDansLaPorteeSansPlancher(largeurM / 2, metresPerTile) + 1, longueur: casesDansLaPortee(longueurM, metresPerTile) });
 
+/** Une Portée chiffrée en mètres, `undefined` sinon. */
+const metresDeLaPortee = (range: SpellRange | null | undefined, caster: Combatant, cat: Catalogue): number | undefined =>
+  range?.kind === 'distance' ? valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1) : undefined;
+
 /** La forme de la ZdE de `spell` lancé par `caster`, après `paliers` pas de Surincantation des axes Zone et Portée, à
  *  l'échelle `metresPerTile` : SEUL lecteur de la géométrie d'une ZdE. L'axe Zone multiplie toujours `meters`, la
  *  dimension que nomme la Cible (LDB 47 l.15) ; la longueur d'une `ligne-largeur` est la portée effective du sort.
  *  Null si la Cible n'est pas une ZdE chiffrable. */
 export function formeDeLaZdE(
-  spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string }, caster: Combatant, paliers: { zone: number; range: number }, metresPerTile: number,
+  spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, paliers: { zone: number; range: number }, metresPerTile: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): FormeDeZdE | null {
   const target = spell.target;
   if (target?.kind !== 'area') return null;
-  const m = valeurSansTirage(target.meters, caster, cat) * multiplicateurDeZone('arcane', paliers.zone, cat);
+  const initiale = spell.initiales?.target;
+  const m = valeurSurincantee(
+    'arcane', valeurSansTirage(target.meters, caster, cat), multiplicateurDeZone('arcane', paliers.zone, cat), cat,
+    initiale?.kind === 'area' ? valeurSansTirage(initiale.meters, caster, cat) : undefined,
+  );
   switch (target.span) {
     case 'radius':
     case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, metresPerTile) };
     case 'ligne-longueur': return formeDeLigne(valeurSansTirage(garanti(target.largeur, target.span, 'largeur de la ligne'), caster, cat), m, metresPerTile);
     case 'ligne-largeur': {
-      const range = spell.range;
-      if (range?.kind !== 'distance') return null;
-      const baseM = valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1);
-      return formeDeLigne(m, effectiveRangeMetres(overcastSourceOf(spell), baseM, paliers.range, cat), metresPerTile);
+      const baseM = metresDeLaPortee(spell.range, caster, cat);
+      if (baseM === undefined) return null;
+      return formeDeLigne(m, effectiveRangeMetres(overcastSourceOf(spell), baseM, paliers.range, cat, metresDeLaPortee(spell.initiales?.range, caster, cat)), metresPerTile);
     }
   }
 }
@@ -599,10 +615,10 @@ export function formeDeLaZdE(
  *  Portée : la longueur d'une ligne, dont la visée ne donne que la direction, Portée « Vous » comprise ; sinon la Portée
  *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
 export function porteeDeLaVisee(
-  forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string }, caster: Combatant, pasDePortee: number, metresPerTile: number,
+  forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, pasDePortee: number, metresPerTile: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
-  return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), pasDePortee, metresPerTile, cat);
+  return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell.range, caster, overcastSourceOf(spell), pasDePortee, metresPerTile, cat, spell.initiales?.range);
 }
 
 /**
@@ -610,31 +626,31 @@ export function porteeDeLaVisee(
  * `distance` → `casesDansLaPortee` (km ×1000). Null = non chiffrable (`special`/absente). Zéro parsing.
  */
 export function spellRangeTiles(range: SpellRange | null | undefined, caster: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (!range) return null;
-  switch (range.kind) {
-    case 'self': return 0;
-    case 'touch': return 1;
-    case 'distance': return casesDansLaPortee(valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1), metresPerTile);
-    case 'special': return null;
-  }
+  if (range?.kind === 'self') return 0;
+  if (range?.kind === 'touch') return 1;
+  const metres = metresDeLaPortee(range, caster, cat);
+  return metres === undefined ? null : casesDansLaPortee(metres, metresPerTile);
 }
 
 /** Portée EFFECTIVE en cases après `steps` pas de Surincantation de Portée. Étend une portée chiffrée
  *  (×initial arcane/miracle, +6 m fixe bénédiction) et — RAW Bénédiction (LDB 41 l.27 : Guérison touchée
  *  → 6 m / 12 m) — une portée Contact (0 m → +6 m/pas). « Vous »/« Spécial », et le Contact d'un Sort/
- *  Miracle, ne s'étendent pas (LDB 47 « Contact ne peut pas être étendu » ; LDB 42 « Vous » non augmentable). */
-export function effectiveSpellRangeTiles(range: SpellRange | null | undefined, caster: Combatant, source: OvercastSource, steps: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (!range || steps <= 0 || range.kind === 'self' || range.kind === 'special') return spellRangeTiles(range, caster, metresPerTile, cat);
-  if (range.kind === 'touch')
-    return source === 'blessing' ? casesDansLaPortee(effectiveRangeMetres('blessing', 0, steps, cat), metresPerTile) : 1;
-  const baseM = valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1);
-  return casesDansLaPortee(effectiveRangeMetres(source, baseM, steps, cat), metresPerTile);
+ *  Miracle, ne s'étendent pas (LDB 47 « Contact ne peut pas être étendu » ; LDB 42 « Vous » non augmentable).
+ *  `initiale` : la Portée imprimée quand une option la change (`valeurSurincantee`). */
+export function effectiveSpellRangeTiles(
+  range: SpellRange | null | undefined, caster: Combatant, source: OvercastSource, steps: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus(), initiale?: SpellRange | null,
+): number | null {
+  const baseM = range?.kind === 'touch' && source === 'blessing' ? 0 : metresDeLaPortee(range, caster, cat);
+  if (steps <= 0 || baseM === undefined) return spellRangeTiles(range, caster, metresPerTile, cat);
+  return casesDansLaPortee(effectiveRangeMetres(source, baseM, steps, cat, metresDeLaPortee(initiale, caster, cat)), metresPerTile);
 }
 
 /** Nombre de cibles INITIAL d'un sort (la valeur « Cible » résolue), 1 par défaut. Base de la capacité
- *  de cibles supplémentaires en Surincantation (cf. `extraTargetCapacity`). */
-export function spellTargetCount(spell: { target?: SpellTarget | null }, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return spell.target?.kind === 'count' ? Math.max(1, valeurSansTirage(spell.target.n, caster, cat)) : 1;
+ *  de cibles supplémentaires en Surincantation (cf. `extraTargetCapacity`) : la valeur imprimée, qu'une option la change
+ *  ou non. LDB 47 l.15 */
+export function spellTargetCount(spell: { target?: SpellTarget | null } & AuxValeursInitiales, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const { target } = spell.initiales ?? spell;
+  return target?.kind === 'count' ? Math.max(1, valeurSansTirage(target.n, caster, cat)) : 1;
 }
 
 /** Le dé des unités du Test de Prière `roll` qui appelle la Colère des dieux sous `sinPoints` Péchés, `null` sans Colère ;

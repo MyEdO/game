@@ -51,7 +51,6 @@ import { rubriquesDeLaPage, type GesteDuBrouillon } from './vueDeLaCreation';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
@@ -84,14 +83,13 @@ function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRempl
   return { brouillon: d, tirage: garanti(tirageOffert(d, 'species', 'tirerLEspece', cat), d.seed, 'tirage de l’espèce offert') };
 }
 
-/** La carrière : le tirage accepté (LDB 05 l.210), sinon la première offerte qui a un niveau 1. */
+/** La carrière : le tirage accepté (LDB 05 l.210), sinon la première offerte. */
 function fillCareer(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   const sp = draftSpecies(d, cat);
   if (!sp || draftLevel(d, 1, cat)) return d;
   if (!d.careerRolls.length) return { brouillon: d, tirage: garanti(tirageOffert(d, 'career', 'tirerLaCarriere', cat), d.seed, 'tirage de la carrière offert') };
-  const pool = carrieresOffertes(d, cat);
-  const withLevel = pool.find((c) => levelsForCareer(c.id, cat).some((l) => l.level === 1)) ?? pool[0];
-  return withLevel ? withCareer(d, withLevel.id) : d;
+  const [premiere] = carrieresOffertes(d, cat);
+  return premiere ? withCareer(d, premiere.id) : d;
 }
 
 /** Les Caractéristiques : les dix 2d10 tirés (LDB 05 l.337), les Augmentations de carrière réparties, le Destin. */

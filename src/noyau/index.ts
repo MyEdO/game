@@ -257,9 +257,11 @@ export {
   designationsDeCarriere,
   parcoursDe,
   parcoursRetouche,
+  refusDuParcours,
   talentsDuParcours,
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
+export { texteDeLaFaute } from '../engine/fauteDeDonnee';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
@@ -873,7 +875,7 @@ export { cleDuGeste, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
-export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
+export { declarationDuReglageNomme, reglagesDuFlux, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
@@ -925,6 +927,7 @@ export {
   refusDuBrouillon,
   ID_D_APERCU,
   buildHero,
+  carrieresOffertes,
   especesOffertes,
   newDraft,
   rangeesDuTirageDEspece,
@@ -1045,7 +1048,7 @@ export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
-export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { entreesDeNiveau, levelsForCareer, ligneDuHeros, niveauxDeCompetence, niveauxProlonges, premierNiveau } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';

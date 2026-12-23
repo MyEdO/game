@@ -10,18 +10,15 @@ import {
   coutDeLAugmentation,
   coutDuTalent,
   competencesDeCompletionValidees,
-  niveauValide,
+  niveauAcheve,
+  contexteDeCarriere,
   coutDuChangement,
   inCareerChar,
-  talentSlotsAchetables,
   tientUnTalentDuNiveau,
   validateCareerChange,
   type CibleDAugmentation,
 } from '../../engine/advancement';
 import {
-  skillSlots,
-  availableChars,
-  designationsFor,
   prisParLesAutres,
   refKey,
   parseRefKey,
@@ -35,12 +32,12 @@ import { skillCharacteristicById } from '../../engine/character';
 import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
-  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation,
+  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, niveauFerme, refusDAugmentation,
   regleDeProgression,
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
@@ -149,6 +146,8 @@ export interface TalentAChoisir extends RangeeDeTalent {
 export type TalentSlotRow = TalentDesigne | TalentAChoisir;
 export interface CareerTarget extends GesteFermable {
   geste: GesteDAchatDeProgression<'changerDeCarriere'>;
+  /** L'id de l'entrée de Niveau visée. */
+  id: string;
   career: string;
   level: number;
   label: string;
@@ -187,6 +186,9 @@ export interface AdvancementView {
  *  qui porte un changement de carrière (`refusDuChangementDeCarriere`). */
 export type EtatDAvancement = Pick<Jeu, 'flags'> & EtatDeChangement;
 
+/** Le rang auquel un héros entre dans la carrière `careerId`. LDB 07 l.144 ; #7492 */
+const rangDEntree = (careerId: string, cat: Catalogue): number => premierNiveau(careerId, cat)?.level ?? 1;
+
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
   const cat = catalogueDu(s);
   const xp = hero.xp ?? 0;
@@ -204,12 +206,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     refus ?? refusDAcquerirLeTalent(hero, id, spec, cat) ?? refusPx(cost);
   const career = hero.career ?? '';
   const careerLevel = hero.careerLevel ?? 1;
-  const levels = levelsForCareer(career, cat);
-  const cur = levels.find((l) => l.level === careerLevel);
-  const sSlots = skillSlots(levels, careerLevel, cat); // cumul niveaux ≤ courant (LDB 07 l.76)
-  const tSlots = talentSlotsAchetables(hero, levels, careerLevel, cat);
-  const careerChars = availableChars(levels, careerLevel); // cumul (l.43)
-  const designations = designationsFor(hero, career, cat);
+  const { levels, niveau: cur, skillSlots: sSlots, talentSlots: tSlots, careerChars, designations } = contexteDeCarriere(hero, career, careerLevel, cat);
   const sex = sexeDuPorteur(hero, cat);
 
   const chars: CharAdvanceRow[] = CHAR_KEYS.map((key) => {
@@ -323,22 +320,23 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
   }
 
-  const completed = cur
-    ? niveauValide(hero, careerLevel, { skillSlots: sSlots, talentSlots: tSlots, careerChars, designations }, cat)
-    : false;
+  const completed = niveauAcheve(hero, career, careerLevel, cat);
   const changeCost = coutDuChangement(hero, completed);
 
-  // Cibles de progression : Niveau suivant, Niveaux inférieurs, sauts sur règle optionnelle. LDB 07 l.137, l.140
+  // Cibles de progression : Niveau suivant, autre entrée du Niveau courant, Niveaux inférieurs, sauts sur règle optionnelle, à
+  // chaque rang l'entrée que le héros tient (`ligneDuHeros`), puis les autres ouvertes à son peuple, dans l'ordre d'`entreesDeNiveau`. LDB 07 l.137, l.140 ; #7492
   const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
   const targets: CareerTarget[] = [];
-  for (const l of levels) {
-    if (l.level === careerLevel) continue;
+  const tenue = (l: NiveauDeCarriere) => levels.find((x) => x.level === l.level)?.id === l.id;
+  for (const l of [...entreesDeNiveau(career, cat)].sort((a, b) => a.level - b.level || Number(tenue(b)) - Number(tenue(a)))) {
+    if (l.id === cur?.id || niveauFerme(hero, l, cat)) continue;
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
-    const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed, cat));
+    const alternatif = l.alternatifA ? l.id : undefined;
+    const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed, cat, alternatif));
     targets.push({
-      career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.ok ? undefined : v.reason,
-      geste: { verbe: 'changerDeCarriere', args: [hero.id, career, l.level] },
-      refus: refusDuChangementDeCarriere(s, hero, career, l.level, completed),
+      id: l.id, career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.ok ? undefined : v.reason,
+      geste: { verbe: 'changerDeCarriere', args: alternatif ? [hero.id, career, l.level, alternatif] : [hero.id, career, l.level] },
+      refus: refusDuChangementDeCarriere(s, hero, career, l.level, completed, alternatif),
     });
   }
 
@@ -369,30 +367,31 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   };
 }
 
-/** Les niveaux de la carrière `career`, dits au sexe du héros : l'entrée de chacun, son rang, son nom, son Statut. */
+/** Les niveaux de la carrière `career`, alternatifs ouverts à son peuple compris, dits au sexe du héros : l'entrée de chacun, son
+ *  rang, son nom, son Statut, et si c'est un `alternatif`. #7492 */
 export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalogue) {
   const sex = sexeDuPorteur(hero, cat);
-  return levelsForCareer(career, cat).map((l) => ({ id: l.id, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
+  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
 }
 
-/** Le changement du héros vers le niveau `level` de la carrière `career` : son coût (`validateCareerChange`), son geste
+/** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste
  *  et le refus que rend `changerDeCarriere`. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 */
-export function changementVers(s: EtatDAvancement, hero: Combatant, vue: AdvancementView, career: string, level: number) {
+export function changementVers(s: EtatDAvancement, hero: Combatant, vue: AdvancementView, career: string, level: number, alternatif?: string): Pick<CareerTarget, 'geste' | 'refus'> & { cout: number } {
   return {
-    cout: validateCareerChange(hero, career, level, contexteDeChangement(hero, career, level, vue.completed, catalogueDu(s))).cost,
-    geste: { verbe: 'changerDeCarriere', args: [hero.id, career, level] } satisfies GesteDAchatDeProgression<'changerDeCarriere'>,
-    refus: refusDuChangementDeCarriere(s, hero, career, level, vue.completed),
+    cout: validateCareerChange(hero, career, level, contexteDeChangement(hero, career, level, vue.completed, catalogueDu(s), alternatif)).cost,
+    geste: { verbe: 'changerDeCarriere', args: alternatif ? [hero.id, career, level, alternatif] : [hero.id, career, level] },
+    refus: refusDuChangementDeCarriere(s, hero, career, level, vue.completed, alternatif),
   };
 }
 
-/** Les autres carrières offertes (`careersForSpecies`), rangées par Classe, au coût de leur premier niveau. */
+/** Les autres carrières offertes (`careersForSpecies`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
 export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
   const cat = catalogueDu(s);
   const carrieres = careersForSpecies(undefined, true, cat);
   if (!vue.career) return [];
   return collectionDuCatalogue('classes', cat).flatMap((classe) => {
     const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({
-      id: c.id, label: careerLabelFor({ career: c.id, appearance: hero.appearance }, cat), cout: vue.changeCostFor(c.id),
+      id: c.id, label: careerLabelFor({ career: c.id, appearance: hero.appearance }, cat), niveau: rangDEntree(c.id, cat), cout: vue.changeCostFor(c.id),
     }));
     return offres.length ? [{ id: classe.id, label: classe.label, offres }] : [];
   });

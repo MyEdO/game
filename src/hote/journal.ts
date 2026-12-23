@@ -874,6 +874,7 @@ function texteDeLEtapeDuSort(e: EtapeDuSort): string {
     case 'resistanceALaMagie': return t('journal.etapeDuSort.resistanceALaMagie', { name: e.cible.nom, reduction: e.reduction });
     case 'rebond': return t('journal.etapeDuSort.rebond', { sort: refLabel('spells', e.sort), name: e.cible.nom });
     case 'colere': return t('journal.etapeDuSort.colere', { name: e.lanceur.nom, unites: e.unites, peche: e.peche });
+    case 'prixDeSurincantation': return t('journal.etapeDuSort.prixDeSurincantation', { name: e.lanceur.nom, source: libelleDeLEntite(e.source) });
   }
 }
 

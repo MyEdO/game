@@ -27,7 +27,7 @@ import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { competencesLuesSous, poolDeSpecs, refLueSous, specCatalogOf } from '../../data/schemas/catalogue/ids';
 import { groupeDeRemedeDe, libelleDuGroupeDeRemedes, sujetDeLObjet } from '../../engine/remedesDuCommerce';
 import {
-  advancementLabel, bookAbr, careerLabelFor, charAbr, entryKey, libelleDAuteur, libelleOuAbsence, qualityRefLabel,
+  advancementLabel, bookAbr, careerLabelFor, charAbr, entryKey, libelleDAuteur, libelleOuAbsence, ouListe, qualityRefLabel,
   refLabel as refLabelAuCatalogue, skillInstanceLabel, skillRefLabel, specLabel, talentRefLabel,
   testSkillLabel as testSkillLabelAuCatalogue, trappingRefLabel, weaponGroupLabel, type AdvancementRef,
 } from '../../data/schemas/catalogue/libelles';
@@ -99,7 +99,7 @@ import * as incidentsDeMonte from '../../data/schemas/defs/incidents-monture';
 import * as problemesDeVehicule from '../../data/schemas/defs/problemes-vehicule';
 import type { ProblemeDeVehicule, RangeeDeVoyage } from '../../engine/travelTables';
 import { obsessionsDie } from '../../data/schemas/catalogue/obsessions';
-import { isNamed, levelsForCareer, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, isNamed, levelsForCareer, projectionsDuNiveau, tailleDuProfil, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette, tableOuverte, type DeDeTable, type PorteurDeDe } from '../../engine/tables';
 import { artilleryMisfireDie } from '../../data/schemas/catalogue/artilleryMisfire';
@@ -171,7 +171,7 @@ import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { libelleDePeriode } from './triggerLabels';
-import { passiveSection, effectsSection, careerGrantSection, spellFlowSection } from './describe';
+import { passiveSection, effectsSection, careerGrantSection, spellFlowSection, surincantationSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
 import {
   humanizeCastBonus,
@@ -576,7 +576,7 @@ const reverseSections = (category: string, id: string | readonly string[] | unde
 
 /** Fourchette de Statut social d'une carrière (LDB 05) : `status` du 1er échelon → celui du dernier
  *  (« Bronze 1 → Or 1 »). Un seul échelon ⇒ statut simple ; aucune donnée ⇒ null (fait omis). */
-const careerStatusRange = (levels: readonly EntreeDuDataset<'careerLevels'>[]): string | null => {
+const careerStatusRange = (levels: readonly NiveauDeCarriere[]): string | null => {
   if (!levels.length) return null;
   const first = levels[0].status;
   const last = levels[levels.length - 1].status;
@@ -1642,9 +1642,8 @@ const CODEX_SPECS = {
     build: (bibliotheque, cat) => collectionDuCatalogue('careers', cat).map((c) => {
       const levels = levelsForCareer(c.id, cat);
       const className = libelleOuAbsence(entreeDe('classes', c.class.id, cat), 'classe', c.class.id);
-      // Les 4 échelons réunis en UN onglet « Progression » (au lieu d'un onglet par niveau) → la
-      // montée en Carrière se lit d'un trait ; la description flavor gagne en proéminence relative.
-      const levelSections: CodexSection[] = levels.map((lv) => ({
+      // Les échelons réunis en UN onglet « Progression », chacun suivi de ses alternatifs.
+      const levelSections: CodexSection[] = entreesDeNiveau(c.id, cat).map((lv) => ({
         title: tr('codex.fiche.niveau', { level: lv.level, label: lv.label, status: libelleDuStatut(lv.status) }),
         layout: 'chips' as const,
         rows: [
@@ -1720,6 +1719,7 @@ const CODEX_SPECS = {
         // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.
         passiveSection(e.passive, e.max !== 1 && e.passive?.some((o) => Object.keys(o).length > 1) ? tr('codex.describe.modificateursPassifsParNiveau') : undefined, cat),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
+        surincantationSection(e.surincantation?.groupes, ETATS_DU_CODEX, cat),
         ...reverseSections('talents', e.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -1988,6 +1988,7 @@ const CODEX_SPECS = {
         // VDM 02 l.377-393
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
+        surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -2180,16 +2181,20 @@ const CODEX_SPECS = {
     // Le `label` reste composé par `entryKey` (même composition côté éditeur `CodexEdit`) : un même
     // libellé de niveau sert plusieurs carrières, il n'identifie rien à lui seul. L'`id`, lui, est
     // celui de la DONNÉE (#1467 L1b V-P1) — le registre ne recompose plus d'identité.
-    build: (_bibliotheque, cat) => collectionDuCatalogue('careerLevels', cat).map((lv) => depuisEnveloppe(lv, {
-      label: entryKey(lv, cat),
-      sub: libelleDuStatut(lv.status), group: entreeDe('careers', lv.career.id, cat)?.label ?? lv.career.id,
-      sections: sections(
-        lv.characteristics.length ? { title: tr('codex.fiche.caracteristiquesAvancees'), layout: 'chips', rows: charRefRows(lv.characteristics) } : null,
-        chips(tr('codex.fiche.competences'), lv.skills.map((a) => advancementRow('skills', a, cat))),
-        chips(tr('codex.fiche.talents'), lv.talents.map((a) => advancementRow('talents', a, cat))),
-        trappingChips(tr('codex.fiche.possessions'), lv.trappings, cat),
-      ),
-    }, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('careerLevels', cat).map((lv) => {
+      const places = projectionsDuNiveau(lv, cat);
+      const caracteristiques = [...new Set(places.flatMap(({ characteristics }) => characteristics))];
+      return depuisEnveloppe(lv, {
+        label: entryKey(lv, cat),
+        sub: libelleDuStatut(lv.status), group: ouListe([...new Set(places.map(({ career }) => entreeDe('careers', career.id, cat)?.label ?? career.id))]),
+        sections: sections(
+          caracteristiques.length ? { title: tr('codex.fiche.caracteristiquesAvancees'), layout: 'chips', rows: charRefRows(caracteristiques) } : null,
+          chips(tr('codex.fiche.competences'), lv.skills.map((a) => advancementRow('skills', a, cat))),
+          chips(tr('codex.fiche.talents'), lv.talents.map((a) => advancementRow('talents', a, cat))),
+          trappingChips(tr('codex.fiche.possessions'), lv.trappings, cat),
+        ),
+      }, cat);
+    }),
   },
   eyes: {
     label: 'codex.fiche.couleurDesYeux', group: 'tables', cluster: 'codex.fiche.creationDePersonnage',

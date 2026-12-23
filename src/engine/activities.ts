@@ -38,11 +38,19 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, slotCovers, availableChars, refKey } from './careerSlots';
-import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
+import {
+  talentSlotsUpTo,
+  designationsFor,
+  talentMaxReached,
+  talentAcquisitions,
+  refKey,
+  slotCovers,
+  skillSlots,
+} from './careerSlots';
+import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
@@ -735,12 +743,7 @@ export const libelleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>,
  *  Spécialisations liste UNE option par spec ; une Augmentation au-delà de la table du modèle n'est pas offerte.
  *  LDB 09 l.42 ; LDB 23 l.132-136 ; CRB 048 l.216 */
 export function entrainementOptions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): EntrainementOption[] {
-  const career = hero.career ?? '';
-  const levels = levelsForCareer(career, cat);
-  const level = hero.careerLevel ?? 1;
-  const sSlots = skillSlots(levels, level, cat);
-  const careerChars = availableChars(levels, level);
-  const designations = designationsFor(hero, career, cat);
+  const { skillSlots: sSlots, careerChars, designations } = contexteDeCarriere(hero, hero.career ?? '', hero.careerLevel ?? 1, cat);
   /** Le chiffrage et le tuteur de l'option hors carrière `cible` déjà acquise `advances` points, ou rien au-delà de la
    *  table. */
   const chiffree = (cible: CibleDAugmentation, advanced: boolean, advances: number) => {
@@ -898,7 +901,7 @@ export function enseignementDeLaGeole(cat: Catalogue = catalogueDuProcessus()): 
 }
 
 function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'talents'>) => LearnOption | undefined {
-  const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
+  const slots = talentSlotsUpTo(ligneDuHeros(hero, hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
   return (t) => {

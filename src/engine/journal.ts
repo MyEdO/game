@@ -9,6 +9,7 @@ import type { Availability, CauseDuDeces, CharKey, ConditionUnlock, Difficulty, 
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
+import type { Condition } from './flowCore';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -251,7 +252,9 @@ export type EtapeDuSort =
   /** LDB 47 l.340 */
   | { etape: 'rebond'; sort: { id: string }; cible: Designe }
   /** LDB 40 l.36, l.46 */
-  | { etape: 'colere'; lanceur: Designe; unites: number; peche: number };
+  | { etape: 'colere'; lanceur: Designe; unites: number; peche: number }
+  /** LDB 47 l.17 */
+  | { etape: 'prixDeSurincantation'; lanceur: Designe; source: EffectSource };
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
@@ -399,7 +402,8 @@ export type RaisonDuRefus =
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
   | { motif: 'jetFerme'; fermeture: FermetureDuJet }
   | { motif: 'caracteristiqueInexistante' | 'tableEpuisee' | 'pxInsuffisants' | 'talentMax' | 'unknownSkill' | 'unknownLevel'
-      | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'newCareerFirstLevel' }
+      | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'niveauFerme' | 'newCareerFirstLevel' }
+  | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
   | { motif: 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number }
@@ -633,6 +637,8 @@ export type RaisonDuRefus =
   | { motif: 'plafondDElan'; n: number }
   | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
+  | { motif: 'conditionDOptionNonTenue'; condition: Condition }
+  | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
   | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }

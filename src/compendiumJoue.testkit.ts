@@ -525,7 +525,7 @@ const creditesPar = (noeud: unknown, ecritures: EcritureJouee[]): string[] =>
  *  ni saisi en JSON, une de plus par champ ; d'un dataset-objet, l'atelier de sa racine.
  *  Chaque atelier joué à toute profondeur (`jouerLInspecteur`), chacun de ses objets retiré puis posé de nouveau
  *  (`reposerLesObjets`), chacune de ses adresses de prose composée (`composerLesAdresses`), l'identité d'un élément
- *  neuf de chacune de ses listes à clé (`identifierLesElements`), puis l'identité d'une
+ *  neuf de chacune de ses listes à clé et de celles que l'inspecteur y pose (`identifierLesElements`), puis l'identité d'une
  *  entrée que rien ne désigne (`identite`) si aucune n'est renommée ; et le dé d'en-tête (`enTete`). L'identité d'un
  *  atelier qu'`identifier` refuse (`atelierIdentifiable`) sort du périmètre. */
 function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
@@ -555,9 +555,10 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
   /** L'atelier `s`, d'entrée de nœud `noeud`, joué. */
   const jouerLAtelier = (s: SessionDuCompendium, noeud: unknown): void => {
     const debut = out.length;
-    reposerLesObjets(s, jouerLInspecteur(s, out), noeud, reposes, out);
+    const rempli = jouerLInspecteur(s, out);
+    reposerLesObjets(s, rempli, noeud, reposes, out);
     composerLesAdresses(s, noeud, composees, out);
-    identifierLesElements(s, noeud, identifiees, out);
+    for (const x of [s, rempli]) identifierLesElements(x, noeud, identifiees, out);
     const renommee = identifiee ? null : identite(s);
     if (renommee) { out.push(renommee); identifiee = true; }
     consigner(noeud, out.slice(debut));

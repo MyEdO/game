@@ -4,6 +4,7 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import type { IdDIntimidation } from './designations';
+import { ancreDeLaZdE } from '../engine/spellRange';
 import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -91,13 +92,14 @@ import {
   spellSightOf,
   castZoneSpell,
   castCommitZone,
-  ancreDeLaZdE,
   resoudreLeSortDeZone,
   contreSortAttendu,
   hoteDIncantation,
   pousserLeContreSort,
   openCastOppositionStep,
+  capaciteDeCibles,
   castExtraTargets,
+  surincantationRejugee,
   applySurprise,
   sortirDeLOrdre,
   resolveMovement,
@@ -202,12 +204,11 @@ import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
 import {
   reserveAEvacuer,
   isMagicMissile,
-  spellTargetCount,
   castAfterCrit,
   incantationArcane,
   knowsCastingSkill,
 } from '../engine/magic';
-import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
+import { type OvercastAxis, overcastSourceOf, overcastDurationParts } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
@@ -363,9 +364,10 @@ import {
   refusDuCapDePoussee,
   refusDuChoixCritique,
   refusDuChoixDeCibles,
-  refusDuPasDeSurincantation,
+  refusDesOptionsDeSurincantation, refusDuPasDeSurincantation,
 } from './fenetreDIncantation';
-import { estCapDePoussee } from './reglagesDIncantation';
+import { estCapDePoussee, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import { optionsPrises } from '../engine/optionsDuLancement';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { moveReachFor, tileKey, Pt } from './monde/path';
@@ -2609,21 +2611,8 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
   const surincantation = (axis: OvercastAxis) => (pas: number) => {
     if (refuseSi(get, set, (s) => refusDuPasDeSurincantation(s, axis, pas))) return;
     const pc = garanti(get().pendingCast, 'pendingCast', 'Surincantation');
-    const spell = garanti(entreeDe('spells', pc.spellId, get().catalogue), pc.spellId, 'Surincantation');
-    const source = overcastSourceOf(spell);
     const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
-    const next = { ...oc, [axis]: pas };
-    // Cible RÉDUITE : on élague les désignations au-delà de la nouvelle capacité (alloc ⊥ désignation).
-    const caster = actorIn(get(), pc.casterId);
-    const cap = caster ? extraTargetCapacity(source, next.targets, spellTargetCount(spell, caster, get().catalogue), get().catalogue) : 0;
-    const extraTargetIds = (pc.extraTargetIds ?? []).length > cap ? (pc.extraTargetIds ?? []).slice(0, cap) : pc.extraTargetIds;
-    // Le choix de jets sur le Tableau (EDOC 13 l.276) reste borné aux pas Durée alloués : si l'axe
-    // Durée redescend, re-clamp (jamais un choix > allocation) ; aucun choix explicite encore posé →
-    // rien à clamper (défaut = tous les pas, résolu à l'application).
-    const chosenTableRolls = axis === 'duration' && pc.chosenTableRolls != null
-      ? Math.min(pc.chosenTableRolls, next.duration)
-      : pc.chosenTableRolls;
-    set({ pendingCast: { ...pc, overcast: next, ...(extraTargetIds !== pc.extraTargetIds ? { extraTargetIds } : {}), ...(chosenTableRolls !== pc.chosenTableRolls ? { chosenTableRolls } : {}) } });
+    set({ pendingCast: surincantationRejugee(get(), { ...pc, overcast: { ...oc, [axis]: pas } }) });
   };
   return {
     attaque: {
@@ -2786,17 +2775,25 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       surincantationCibles: surincantation('targets'),
       surincantationDegats: surincantation('damage'),
       surincantationOption: surincantation('option'),
-      /** Les cibles ÉLIGIBLES (portée surincantée comprise, éveillées, LDB 47), dans la capacité SOURCE-AWARE : pas ×
-       *  cible initiale (×initial arcane/miracle) ; pas × 1 (bénédiction). Une liste hors de ces bornes est refusée. */
+      /** Refusé par `refusDesOptionsDeSurincantation`, que la fenêtre lit aussi ; les axes et les cibles déjà pris se
+       *  rejugent (`surincantationRejugee`). */
+      optionsDeSurincantation: (cles) => {
+        if (refuseSi(get, set, (s) => refusDesOptionsDeSurincantation(s, cles))) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'options de Surincantation');
+        const prises = optionsPrises(optionsDeSurincantationEnAttente(get()), cles).map((o) => o.cle);
+        set({ pendingCast: surincantationRejugee(get(), { ...pc, optionsDeSurincantation: prises.length ? prises : undefined }) });
+      },
+      /** Les cibles ÉLIGIBLES (portée surincantée comprise, éveillées, LDB 47), dans la capacité (`capaciteDeCibles`). Une
+       *  liste hors de ces bornes est refusée. */
       ciblesSupplementaires: (ids) => {
         const pc = get().pendingCast;
         if (!pc || !pc.result?.cast) return;
         const pool = acteursEnJeu(get());
         const caster = actorIn(get(), pc.casterId);
-        const spell = entreeDe('spells', pc.spellId, get().catalogue);
+        const spell = effectiveSpellOf(pc, caster, get().catalogue);
         if (!caster || !spell) return;
         const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
-        const cap = extraTargetCapacity(overcastSourceOf(spell), pc.overcast?.targets ?? 0, spellTargetCount(spell, caster, get().catalogue), get().catalogue);
+        const cap = capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, get().catalogue);
         const refus: RaisonDuRefus | null = ids.length > cap ? { motif: 'ciblesAuDela', cap }
           : new Set(ids).size < ids.length ? { motif: 'cibleRepetee' }
             : ids.some((id) => id === pc.targetId || !eligibles.has(id)) ? { motif: 'cibleIneligible' } : null;
@@ -3186,7 +3183,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // déjà ses jets.
       if (zoneNonPosee(pc)) {
         const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-        const spell = garanti(effectiveSpellOf(pc, get().catalogue), pc.spellId, 'sort');
+        const spell = garanti(effectiveSpellOf(pc, caster, get().catalogue), pc.spellId, 'sort');
         const castable = castAfterCrit(lance, pc.critChoice);
         // Sort qui n'aboutit PAS (raté / DISSIPÉ par Contre-sort, LDB 46 l.156) : aucune zone à poser, aucune
         // cible (LDB 47 l.28) — la tentative se résout sans cible.
@@ -3201,7 +3198,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       }
       const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
       const target = garanti(actorIn(get(), pc.targetId), pc.targetId, 'cible du sort');
-      const spell = garanti(effectiveSpellOf(pc, get().catalogue), pc.spellId, 'sort'); // NI ×2 si lecture au grimoire (LDB 47 l.21)
+      const spell = garanti(effectiveSpellOf(pc, caster, get().catalogue), pc.spellId, 'sort'); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       // Surincantation : cibles supplémentaires + multiplicateur de durée (LDB 47 l.28-31).
       // ZdE : TOUTES les cibles de la zone sont visées (pas de budget de Surincantation).
       const extras = castExtraTargets(get, pc);
@@ -3220,6 +3217,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           drDOption: pc.overcast?.option ?? 0,
           overcastDamageSteps: pc.overcast?.damage ?? 0,
           overcastZoneSteps: pc.overcast?.zone ?? 0,
+          optionsDeSurincantation: pc.optionsDeSurincantation,
           chosenTableRolls: pc.chosenTableRolls,
           conjureForm: pc.conjureForm,
           opposedOutcome: pc.opposedOutcome,

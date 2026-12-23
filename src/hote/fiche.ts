@@ -53,6 +53,7 @@ import {
   refKey,
   refusDeSupprimerSet,
   humanizeRefus,
+  ligneDuHeros,
   setADeuxMains,
   weaponStatParts,
   wornArmourPoints,
@@ -321,9 +322,14 @@ const passageDuNiveau = ({ vue, conditions }: AchatsDuHeros, cat: Catalogue): En
   entite('passage', t(vue.completed ? 'ecran.progression.acheve' : 'ecran.progression.pourAchever', { niveau: vue.levelLabel }),
     conditions.map((c) => puce(`condition/${c.genre}`, libelleDeLaCondition(c, cat), t('ecran.jauge', { courant: c.n, max: c.sur }), null, c.n >= c.sur ? 'reussite' : 'neutre')), vue.completed ? 'reussite' : 'neutre');
 
-/** L'id au volet du niveau `level` de la carrière `career`. */
+/** Une entrée de Niveau de carrière (`niveauxDeLaCarriere`). */
+type NiveauOffert = ReturnType<typeof niveauxDeLaCarriere>[number];
+/** L'id au volet du niveau `n` de la carrière `career` : son rang, et l'entrée d'un alternatif. */
 const NIVEAU = 'niveau/';
-const objetDuNiveau = (career: string, level: number) => `${NIVEAU}${career}/${level}`;
+const objetDuNiveau = (career: string, n: NiveauOffert) => `${NIVEAU}${career}/${n.level}${n.alternatif ? `/${n.id}` : ''}`;
+/** Le héros tient-il le niveau `n` de la carrière `career` ? */
+const tientLeNiveau = ({ heros, vue }: AchatsDuHeros, career: string, n: NiveauOffert, cat: Catalogue) =>
+  career === vue.career && n.level === vue.careerLevel && ligneDuHeros(heros, career, cat).find((l) => l.level === n.level)?.id === n.id;
 
 /** Le genre des choses d'une catégorie du Compendium que donne un niveau de carrière, en tête de l'id de leur puce. */
 const GENRE_DE_L_APPORT: Readonly<Record<string, string>> = { characteristics: 'attribut', skills: 'competence', talents: 'talent' };
@@ -345,14 +351,15 @@ function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
 
 /** Les niveaux de la carrière `career` en liste : chacun s'ouvre au volet (`voletDuNiveau`), son Statut au détail, ce
  *  qu'il donne au survol ; celui que le héros tient, pressé. */
-function parcoursDe({ heros, vue }: AchatsDuHeros, career: string, cat: Catalogue): Choix {
+function parcoursDe(achats: AchatsDuHeros, career: string, cat: Catalogue): Choix {
+  const { heros } = achats;
   return choix('parcours', t('ecran.progression.parcours'), niveauxDeLaCarriere(heros, career, cat).map((n) =>
-    niveauAOuvrir(heros.id, career, n, n.label, n.statut, cat, career === vue.career && n.level === vue.careerLevel)), 'liste');
+    niveauAOuvrir(heros.id, career, n, n.label, n.statut, cat, tientLeNiveau(achats, career, n, cat))), 'liste');
 }
 
 /** Le bouton qui ouvre au volet le niveau `n` de la carrière `career`, sous `libelle`, `detail` au bout de sa ligne. */
-const niveauAOuvrir = (porteur: string, career: string, n: { id: string; level: number; label: string; statut: string }, libelle: string, detail: string, cat: Catalogue, tenu = false): Bouton => ({
-  ...boutonDeFiche(objetDuNiveau(career, n.level), libelle, { porteur, objet: objetDuNiveau(career, n.level) }, tenu), detail,
+const niveauAOuvrir = (porteur: string, career: string, n: NiveauOffert, libelle: string, detail: string, cat: Catalogue, tenu = false): Bouton => ({
+  ...boutonDeFiche(objetDuNiveau(career, n), libelle, { porteur, objet: objetDuNiveau(career, n) }, tenu), detail,
   apercu: { nom: n.label, nature: n.statut, lignes: apportsDuNiveau(n.id, cat).map((a) => ({ nom: a.nom, valeur: a.elements.map((e) => (e.type === 'puce' ? e.libelle : '')).join(', ') })) },
 });
 
@@ -362,14 +369,14 @@ const niveauAOuvrir = (porteur: string, career: string, n: { id: string; level: 
  *  CRB 048 l.45, l.72 */
 function voletDuNiveau(etat: Jeu & Partial<CatalogueDeLaPartie>, achats: AchatsDuHeros, objet: string, cat: Catalogue): Entite | undefined {
   const { heros, vue } = achats;
-  const [career, rang] = objet.slice(NIVEAU.length).split('/');
-  const niveau = niveauxDeLaCarriere(heros, career, cat).find((n) => String(n.level) === rang);
+  const [career] = objet.slice(NIVEAU.length).split('/');
+  const niveau = niveauxDeLaCarriere(heros, career, cat).find((n) => objetDuNiveau(career, n) === objet);
   if (!niveau) return undefined;
-  const tenu = career === vue.career && niveau.level === vue.careerLevel;
+  const tenu = tientLeNiveau(achats, career, niveau, cat);
   return voletDuTerme(objet, renvoyable('careerLevels', niveau.id, niveau.label, cat), ICONE_DE_REGLE, cat, {
     sous: t('ecran.progression.niveauDe', { carriere: careerLabelFor({ career, appearance: heros.appearance }, cat), niveau: niveau.level, statut: niveau.statut }),
     gestes: [
-      ...(tenu ? [] : [achatAuVolet('devenir', t('ecran.progression.devenir', { niveau: niveau.label }), changementVers(etat, heros, vue, career, niveau.level), cat)]),
+      ...(tenu ? [] : [achatAuVolet('devenir', t('ecran.progression.devenir', { niveau: niveau.label }), changementVers(etat, heros, vue, career, niveau.level, niveau.alternatif ? niveau.id : undefined), cat)]),
       boutonDeFiche('carriere', t('ecran.progression.saCarriere'), { porteur: heros.id, objet: 'carriere' }, false),
     ],
     parts: [...apportsDuNiveau(niveau.id, cat), parcoursDe(achats, career, cat)],
@@ -394,7 +401,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
       ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),
       parcoursDe(achats, vue.career, cat),
       ...classes.map((c) => choix(`classe/${c.id}`, t('ecran.progression.changer', { classe: c.label }), c.offres.flatMap((o) => {
-        const premier = niveauxDeLaCarriere(heros, o.id, cat).find((n) => n.level === 1);
+        const premier = niveauxDeLaCarriere(heros, o.id, cat).find((n) => n.level === o.niveau);
         return premier ? [niveauAOuvrir(heros.id, o.id, premier, o.label, t('ecran.px', { px: o.cout }), cat)] : [];
       }), 'liste')),
     ],

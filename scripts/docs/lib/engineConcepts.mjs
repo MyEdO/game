@@ -132,6 +132,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/navalTraits.ts', 'Traits navals'],
   ['src/engine/ops.ts', "GameOp : vocabulaire d'effet unifié"],
   ['src/engine/opsDuCycleCertain.ts', 'Ops de conséquence certaine d’un cycle de symptôme'],
+  ['src/engine/optionsDuLancement.ts', 'Options de Surincantation offertes à un lancement'],
   ['src/engine/oups.ts', 'Maladresses, Colère des Dieux'],
   ['src/engine/overcast.ts', 'Incantation en surtension (Overcast)'],
   ['src/engine/persistence.ts', 'Persistance (sauvegarde)'],

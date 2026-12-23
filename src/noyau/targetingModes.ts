@@ -93,6 +93,7 @@ import {
   difficultyOf,
   activeCombatant,
   castTargetBlock,
+  effectiveSpellOf,
   armerLaSuite,
   declarerLaCharge,
   emettreLApproche,
@@ -557,7 +558,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const pool = acteursEnJeu(s);
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
-  const spell = entreeDe('spells', pc.spellId, cat);
+  const spell = effectiveSpellOf(pc, caster, cat);
   if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
@@ -887,7 +888,7 @@ const OVERCAST_MODE = {
     const pool = acteursEnJeu(s);
     const caster = pc && actorIn(s, pc.casterId);
     const cat = catalogueDu(s);
-    const spell = pc && entreeDe('spells', pc.spellId, cat);
+    const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
     return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat);
   },

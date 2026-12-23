@@ -18,7 +18,8 @@ import {
   type AdvanceResult,
 } from './advancement';
 import { skillSlots, talentSlots, type EmplacementsDuNiveau } from './careerSlots';
-import { CareerLevelData, type AdvancementRef } from '../data';
+import type { AdvancementRef } from '../data';
+import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -184,7 +185,7 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
 describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', () => {
   // Carrière factice à 2 niveaux : 9 compétences au Niveau 1, 2 talents.
   // Les fixtures utilisent les MÊMES ids ('s1'…, 't1'…) que `completedHero` : la comparaison est par id.
-  const LEVELS: (EmplacementsDuNiveau & Pick<CareerLevelData, 'characteristics'>)[] = [
+  const LEVELS: (EmplacementsDuNiveau & Pick<NiveauDeCarriere, 'characteristics'>)[] = [
     {
       level: 1,
       skills: A(['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9']),

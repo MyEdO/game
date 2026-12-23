@@ -200,8 +200,8 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
 
   it('effectiveSpellOf double le NI quand pendingCast.grimoire', () => {
     const cat = banc.getState().catalogue;
-    const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, cat);
-    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', grimoire: true }, cat);
+    const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, undefined, cat);
+    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', grimoire: true }, undefined, cat);
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
@@ -211,7 +211,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.items = [...(w.items ?? []), GRIMOIRE];
-    const lu = effectiveSpellOf({ spellId: rituel.id, grimoire: true }, cat)!;
+    const lu = effectiveSpellOf({ spellId: rituel.id, grimoire: true }, w, cat)!;
     expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
     expect(niSansFocalisation(rituel, w, {}, cat)).toBe(100);
   });
