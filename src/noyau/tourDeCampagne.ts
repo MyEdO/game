@@ -956,12 +956,13 @@ function ravitaillement(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depart:
   return etape !== undefined && chemins.quittes.includes(etape) ? undefined : etape;
 }
 
-/** Le lieu où la compagnie `id`, que son motif tient à son lieu `depart`, va refaire ses vivres : le plus proche
+/** Le lieu où la compagnie `id`, que son motif tient à son lieu `depart` et dont le profil se procure des vivres (`ordres.preparation`), va les refaire : le plus proche
  *  (`relais`), quand le sien ne la nourrit ni ne la ravitaille (`nourrieAuLieu`, `ravitaille`) et que ses sacs ne couvrent pas un tour
  *  de plus sur place et le chemin (`cheminVers`, `aCourtDeVivres`) ; `undefined` sinon, et quand ce lieu est de ceux
  *  qu'elle a `quittes` ce tour-ci. PUR. MyEdO/game#7616 */
 function releveDesVivres(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depart: IdDeLieu, chemins: CheminsDuRelais): IdDeLieu | undefined {
-  if (ravitaille(s, id, depart) || nourrieAuLieu(s, id, garanti(placeById(s.worldMap!, depart), depart, 'lieu de la compagnie'))) return undefined;
+  const preparation = s.profilsDeCompagnie[compagnieParId(s, id)!.pilotage!.profil]?.ordres?.preparation;
+  if (!preparation?.includes('vivres') || ravitaille(s, id, depart) || nourrieAuLieu(s, id, garanti(placeById(s.worldMap!, depart), depart, 'lieu de la compagnie'))) return undefined;
   const etape = relais(s, id, depart, chemins);
   if (etape === undefined || chemins.quittes.includes(etape)) return undefined;
   const jours = cheminVers(s, id, depart, etape, undefined).reduce((n, t) => n + t.jours, joursDuTour(s));

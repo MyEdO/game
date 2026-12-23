@@ -575,16 +575,16 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
     }
   }, 60_000);
 
-  it('tenue à un lieu qui ne la nourrit pas, elle va refaire ses vivres quand ses sacs ne couvrent plus un tour, son motif gardé (MyEdO/game#7616)', () => {
-    for (const [rations, vers] of [[0, X], [60, null]] as const) {
+  it('tenue à un lieu qui ne la nourrit pas, elle va refaire ses vivres quand ses sacs ne couvrent plus un tour, son motif gardé ; un profil qui ne s’en procure pas tient sa place (MyEdO/game#7616)', () => {
+    for (const [profil, rations, vers] of [['prevoyants', 0, X], ['prevoyants', 60, null], ['gardiens', 0, null]] as const) {
       const o = lancer();
       try {
-        const tenante = poser(o, Y, 'gardiens');
+        const tenante = poser(o, Y, profil);
         const effet = (e: object) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: e } } as never);
         effet({ type: 'poserAmbition', ambitionId: GARDER_LE_HAMEAU.id, heroId: 'v1' });
         if (rations) effet({ type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'giveTrapping', objet: { id: VIVRES }, count: rations }] });
         const { ordre, motif } = ordreDeLIA(o.partie.etat() as never, tenante);
-        expect({ vers: ordre.verbe === 'deplacer' ? ordre.vers.lieu : null, motif }, `${rations} rations`).toEqual({ vers, motif: { but: 'defendre', cible: { lieu: Y } } });
+        expect({ vers: ordre.verbe === 'deplacer' ? ordre.vers.lieu : null, motif }, `${profil}, ${rations} rations`).toEqual({ vers, motif: { but: 'defendre', cible: { lieu: Y } } });
       } finally { o.partie.fermer(); }
     }
   }, 60_000);
