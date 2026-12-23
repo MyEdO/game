@@ -816,7 +816,7 @@ export { accueilDeLArrivee, lieuEnVue, type GesteDuService } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
-export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe, type ObjetDuNegoce } from './marcheEnVue';
+export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
 export { escaleEnVue, type CompositionAQuai } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
 export { seanceEnVue } from './seanceEnVue';

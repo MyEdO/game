@@ -133,7 +133,7 @@ export function marcheEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): Ma
 }
 
 /** Ce que traite une étape de négoce : l'offre qu'elle achète ou le lot qu'elle vend. */
-export type ObjetDuNegoce = { offre: string } | { lot: string };
+type ObjetDuNegoce = { offre: string } | { lot: string };
 
 /** Le marché resté ouvert sous la séquence qui tient la main (le Marchandage, la recherche d'un acheteur, une rumeur), et ce
  *  que traite son étape courante, l'achat qu'elle engage recomposé ; `null` sans marché ouvert dessous. PUR. */
