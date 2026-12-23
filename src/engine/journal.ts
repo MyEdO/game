@@ -4,8 +4,19 @@ import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import { palierDuJet, seuilDeReussite, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { Availability, CauseDuDeces, Characteristics, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
+import { palierDuJet, seuilDeReussite, type CeQueTeste, type TestResult, type VainqueurOppose, type VerdictDuJet } from './tests';
+import type {
+  Availability,
+  CauseDuDeces,
+  Characteristics,
+  CharKey,
+  ConditionUnlock,
+  Difficulty,
+  EffectSource,
+  FireArc,
+  HitLocation,
+  Combatant,
+} from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -855,6 +866,9 @@ export type EntreeDuJournal = HabitCommun & (
   /** La piste `piste` que le groupe suit. */
   | { sorte: 'piste'; piste: Piste }
 );
+
+/** Joue l'issue du Test `teste` que `porteur` a résolu sans fenêtre par `jet`, et rend ses entrées. */
+export type IssueSansFenetre = (porteur: Combatant, teste: CeQueTeste, jet: Pick<TestResult, 'success' | 'sl'>) => EntreeDuJournal[];
 
 /** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, ou dans `jours` jours. */
 export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number };

@@ -33,6 +33,7 @@ import {
   jaugeDuMoral,
   scoreDuMoral,
   maladieFaitRage,
+  type ConstatDuBord,
   type CrewAssignment,
   type CrewHireATerme,
   type UndercrewPenalty,
@@ -59,7 +60,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import {
   echeancesDeLaJauge,
   etatDeLaJauge,
-  jaugesDuPorteur,
+  facteurDeLaJauge,
+  noterLeFacteur,
   passifsDesJauges,
   passifsDesRoles,
   recalculer,
@@ -67,6 +69,7 @@ import {
   varier,
   type Jauge,
   type RecalculDeJauge,
+  jaugesDuPorteur,
 } from '../engine/jauges';
 import { desDuRecalcul, ouvrirLeRecalculDuNavire, type DeDuRecalcul } from './jaugesALaPorte';
 import { faitDuDeplacement, faitsDuRecalcul } from '../engine/faitsDeJauge';
@@ -749,6 +752,16 @@ function facteursDeSituation(get: Get, set: SetFn, coque: Combatant): string[] {
     ...(malade ? facteursDuConstat((fait) => fait === 'maladie', catalogue) : []),
     ...(presents < minimum ? facteursDuConstat((fait) => fait === 'manqueDeBras', catalogue) : []),
   ];
+}
+
+/** Le constat du bord que fait la relâche à terre, accordée ou refusée. MDG 14 l.159, l.167 */
+export const constatDeLaRelache = (accordee: boolean): ConstatDuBord => (accordee ? 'relacheAccordee' : 'relacheRefusee');
+
+/** `vessel`, les facteurs que suscite `constat` notés à son prochain recalcul du Moral. MDG 14 l.143 */
+export function noterLeConstat(vessel: CampaignVessel, constat: ConstatDuBord, cat: Catalogue): CampaignVessel {
+  const jauge = jaugeDuMoral(cat);
+  const moral = facteursDuConstat((fait) => fait === constat, cat).reduce((e, id) => noterLeFacteur(e, jauge, facteurDeLaJauge(jauge, id)), etatDeLaJauge(vessel.jauges, jauge));
+  return { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: moral } };
 }
 
 /** Règle chaque semaine due au jour `today` (`semainesDues` ; MDG 14 l.143, l.293-302) : une solde et un

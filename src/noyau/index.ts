@@ -52,7 +52,7 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
-export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { rationCount } from '../engine/provisions';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
@@ -422,7 +422,7 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from 
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
-export { fenetreDesParticipants, stepInteraction } from './cascade';
+export { fenetreDesParticipants, stepInteraction, tableStepDef } from './cascade';
 export { lanceurDeLaCorde } from './grappins';
 export type {
   ArmourPoints,
@@ -736,6 +736,7 @@ export {
   coquesEnVue,
   entiteConnue,
   nomEnVue,
+  pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
   type VisionDuMonde,
@@ -870,6 +871,7 @@ export { libreAuTerme } from './justiceFlow';
 export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
+export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';

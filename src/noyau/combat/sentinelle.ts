@@ -18,7 +18,8 @@ import type { Combatant, Difficulty } from '../../engine/types';
 import { battleRng } from '../battleRng';
 import { resoudreOppositionDeCascade } from '../cascade';
 import type { Get } from '../flowTypes';
-import { entreeDOppositionFigee, rollSansPilote } from '../rollSeam';
+import { entreeDOppositionFigee } from '../rollSeam';
+import { jetSansPorteur } from '../testSansFenetre';
 
 /** Les `gardes` qui voient un des `rodeurs` : il porte une Qualité que leur Talent voit (`vuParLeTalent`). Chacun, et l'entrée
  *  qui le dit. ADE II 04 l.171 */
@@ -42,7 +43,7 @@ export function sentinelleQuiAlerte(
     const { op } = m;
     if (op.op !== 'sentinelle' || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
-    const jet = rollSansPilote(get, undefined, teste, op.valeur, difficulty, battleRng());
+    const jet = jetSansPorteur(get, teste, op.valeur, difficulty, battleRng());
     const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.valeur);
     const objet = dataLabel(passivePartLine(m, op.valeur, cat).label);
     entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet), o.winner, cat));

@@ -46985,7 +46985,8 @@
                 "skill": {
                   "id": "marchandage"
                 },
-                "bonus": 2
+                "bonus": 2,
+                "surReussite": true
               },
               {
                 "op": "narrative",

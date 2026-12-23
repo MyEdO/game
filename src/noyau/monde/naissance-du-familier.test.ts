@@ -2,6 +2,7 @@
  * Un animal lié naît en Personnage (`naitreEnPersonnage`) et le reste d'une projection à l'autre (`projeterLaBete`,
  * `ecrireLeCorpsDeLaBete`), sauvegarde comprise. Joué sur tout animal à espèce de naissance. ADE3 68 l.5-41, l.89-94 ; #7465
  */
+import { ciblesAuxDes } from '../../engine/mutationsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { careersForSpecies, carriereOuverteA } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -14,7 +15,6 @@ import { deMax, deMin, desDuTest } from '../../engine/dice.testkit';
 import { choixParDefaut, naitreEnPersonnage, type ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
 import { grantPsychTrait } from '../../engine/grantedTraits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { ciblesAuxDes } from '../../engine/mutationsDeTest.testkit';
 import { attacherLaMutation } from '../../engine/items';
 import { appliquerLesOps } from '../../engine/ops';
 import { ciblePsy } from '../../engine/psych/ciblage';

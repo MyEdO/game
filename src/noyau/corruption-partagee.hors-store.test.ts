@@ -3,6 +3,7 @@
  * Test, une seule fois par source ; la bête la subit comme un humain et la garde. Joué par la porte d'une feuille
  * (`applyLeafOps`) et par la fin de rencontre (`openCombatEndCascade`). ADE3 70 l.47
  */
+import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { mutationById, mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
@@ -10,7 +11,6 @@ import { createHero } from '../engine/character';
 import { corruptionThreshold, recoitLaCorruption, tablesDeCiblesDe } from '../engine/corruption';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { attacherLaMutation } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
