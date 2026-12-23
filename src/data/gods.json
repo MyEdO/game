@@ -2261,7 +2261,15 @@
       "book": "guide-des-hauts-elfes",
       "page": 96,
       "note": "HEPG 44 l.115"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 46,
+        "note": "TOS 15 l.137-141",
+        "quote": "Anath Raema is the sister of Khaine"
+      }
+    ]
   },
   {
     "id": "hekarti",
@@ -2288,7 +2296,15 @@
       "book": "guide-des-hauts-elfes",
       "page": 96,
       "note": "HEPG 44 l.123"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 55,
+        "note": "TOS 17 l.301-305",
+        "quote": "Hekarti is the goddess of Conjurations"
+      }
+    ]
   },
   {
     "id": "ladrielle",
@@ -2315,7 +2331,15 @@
       "book": "guide-des-hauts-elfes",
       "page": 96,
       "note": "HEPG 44 l.133"
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 94,
+        "note": "TOS 34 l.85-87",
+        "quote": "Ladrielle is the protectress"
+      }
+    ]
   },
   {
     "id": "drakira",

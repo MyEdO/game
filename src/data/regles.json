@@ -9950,5 +9950,155 @@
         }
       }
     ]
+  },
+  {
+    "id": "calendrier-elfique",
+    "type": "regles",
+    "label": "Calendrier elfique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "calendar",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "the-seasons",
+          "finSecOcc": 1,
+          "b1": 3,
+          "sum": "e08ee7e0bcef618f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 8,
+      "note": "HEPG 03 l.51-63"
+    }
+  },
+  {
+    "id": "mandala-pantheonique",
+    "type": "regles",
+    "label": "Mandala panthéonique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-pantheonic-mandala",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "cd55beb5e3c44fde"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 92,
+      "note": "HEPG 44 l.15-40"
+    }
+  },
+  {
+    "id": "invocation-de-khaine",
+    "type": "regles",
+    "label": "Invoquer Khaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09b14eaf69cceda6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
+  },
+  {
+    "id": "invocation-d-atharti",
+    "type": "regles",
+    "label": "Invoquer Atharti",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-atharti",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e3e446efaac18836"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "aeskhaine",
+    "type": "regles",
+    "label": "Aeskhaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aeskhaine",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "madness-of-khaine",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9c3752c827fc9b4b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 113,
+      "note": "HEPG 49 l.19-23"
+    }
+  },
+  {
+    "id": "calendrier-druchii",
+    "type": "regles",
+    "label": "Calendrier druchii",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-year-at-sea",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "season-of-savagery",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "ad52dc58fd48abb7"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 34,
+      "note": "TOS 10 l.128-150"
+    }
   }
 ]
