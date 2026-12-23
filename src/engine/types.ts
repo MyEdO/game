@@ -1266,6 +1266,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */
   qty?: number;
+  /** Possession de départ d'un familier, née avec lui (`naitreEnPersonnage`). VDM 13 l.497-501 */
+  possessionDeDepart?: true;
   /** Dégâts subis par l'arme (LDB 62 l.135), persistés sur le trapping ; propagé au Weapon actif. */
   damageTaken?: number;
   /** PA perdus par une pièce d'ARMURE, par Emplacement endommagé. LDB 63 l.19, l.21 */

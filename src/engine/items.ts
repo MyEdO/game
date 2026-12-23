@@ -2339,6 +2339,7 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
     equipped: fondues.some((p) => p.equipped),
     ...(reprise.inside ? { inside: reprise.inside } : {}),
     ...(reprise.source ? { source: reprise.source } : {}),
+    ...(fondues.every((p) => p.possessionDeDepart) ? { possessionDeDepart: true } : {}),
     ...(reprise.teinte ? { teinte: reprise.teinte } : {}),
     ...(sizeFor ? { sizeFor } : {}),
     ...(usure ? { usure } : {}),

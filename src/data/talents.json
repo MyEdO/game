@@ -2378,7 +2378,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, le Talent Frénésie, et Focalisation (Aqshy) à la place de la Force Mentale pour y entrer, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, le Talent Frénésie, et Focalisation (Aqshy) à la place de la Force Mentale pour y entrer, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-d-azyr",
@@ -2419,7 +2419,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, Focalisation (Azyr) à la place de Perception, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, Focalisation (Azyr) à la place de Perception, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-d-ulgu",
@@ -2467,7 +2467,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, Focalisation (Ulgu) à la place de Discrétion, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, Focalisation (Ulgu) à la place de Discrétion, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-de-chamon",
@@ -2508,7 +2508,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, Focalisation (Chamon) à la place d'Évaluation, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, Focalisation (Chamon) à la place d'Évaluation, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-de-ghur",
@@ -2555,7 +2555,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, Focalisation (Ghur) à la place d'Emprise sur les animaux et de Savoir (Bêtes), ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, Focalisation (Ghur) à la place d'Emprise sur les animaux et de Savoir (Bêtes), ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-de-ghyran",
@@ -2614,7 +2614,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, Focalisation (Ghyran) à la place de Savoir (Animaux, Herbes, Plantes) et de Soin aux animaux, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, Focalisation (Ghyran) à la place de Savoir (Animaux, Herbes, Plantes) et de Soin aux animaux, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-de-hysh",
@@ -2655,7 +2655,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, Focalisation (Hysh) à la place de Recherche, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, Focalisation (Hysh) à la place de Recherche, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-de-shyish",
@@ -2696,7 +2696,7 @@
         }
       ]
     },
-    "maison": "DETTE de vocabulaire (#874) : l'effet propre au Vent, Focalisation (Shyish) à la place d'Intimidation, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
+    "maison": "DETTE de vocabulaire (#3001) : l'effet propre au Vent, Focalisation (Shyish) à la place d'Intimidation, ne se joue pas ; aucune op ne fait tester une Compétence à la place d'une autre."
   },
   {
     "id": "empreint-de-la-magie",
@@ -2711,7 +2711,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#874) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `chacun`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `chacun`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",

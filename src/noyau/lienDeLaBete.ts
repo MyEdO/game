@@ -8,11 +8,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { parseRefKey } from '../engine/careerSlots';
 import { entreeDeConsequencePerdue, entreeDeDonnee, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import {
+  AUCUNE_ARME,
   choixDesEmplacements,
   choixProposes,
   emplacementDeNaissance,
@@ -20,6 +21,7 @@ import {
   RESERVES_CEDEES,
   type ChoixDeNaissance,
 } from '../engine/naissanceDuFamilier';
+import { damageString } from '../engine/items';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
 import { idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
@@ -81,19 +83,32 @@ function poserLeChoix(set: Set, bete: Bete, naissance: NaissanceEnCours, spec: P
 const nommer = (categorie: 'skills' | 'talents', refs: readonly RefDesignee[], cat: Catalogue): string =>
   refs.map((r) => refLabel(categorie, r, undefined, cat)).join(', ');
 
-/** Le premier choix : garder ce que propose `choixProposes`, ou choisir. ADE3 68 l.41 ; VDM 13 l.424 */
+/** Le premier choix : garder ce que propose `choixProposes`, ou choisir. ADE3 68 l.41 ; VDM 13 l.424, l.497 */
 function proposerLaNaissance(set: Set, bete: Bete, naissance: NaissanceEnCours, cat: Catalogue): void {
-  const { plus5, plus3, talents } = choixProposes(bete, cat, naissance.creation);
+  const { plus5, plus3, talents, armes } = choixProposes(bete, cat, naissance.creation);
   poserLeChoix(set, bete, naissance, {
     kind: 'naissanceDuFamilier', label: t('step.naissanceDuFamilier', { animal: dataLabel(possessionLabel(bete, cat)) }), defaultChoice: 'garder',
     options: [
       {
         key: 'garder', label: t('opt.naissance.garder'),
-        detail: t('opt.naissance.garder.detail', { plus5: nommer('skills', plus5, cat), plus3: nommer('skills', plus3, cat), talents: nommer('talents', talents, cat) }),
+        detail: t('opt.naissance.garder.detail', {
+          plus5: nommer('skills', plus5, cat), plus3: nommer('skills', plus3, cat), talents: nommer('talents', talents, cat),
+          armes: armes?.length ? t('opt.naissance.garder.armes', { armes: armes.map((id) => refLabel('trappings', { id }, undefined, cat)).join(', ') }) : '',
+        }),
       },
       { key: 'choisir', label: t('opt.naissance.choisir') },
     ],
   });
+}
+
+/** L'option d'arme `cle` : son nom, puis son Groupe et ses Dégâts. VDM 13 l.497 */
+function optionDArme(cle: string, cat: Catalogue): ChoiceSpec['options'][number] {
+  if (cle === AUCUNE_ARME) return { key: cle, label: t('opt.naissance.aucuneArme') };
+  const arme = garanti(entreeDe('trappings', cle, cat), cle, 'arme offerte');
+  return {
+    key: cle, label: dataLabel(arme.label),
+    detail: t('opt.naissance.arme.detail', { groupe: refLabel('weaponGroups', garanti(arme.subType, cle, 'Groupe de l’arme'), undefined, cat), degats: damageString(garanti(arme.damage, cle, 'Dégâts de l’arme')) }),
+  };
 }
 
 /** Le choix du prochain emplacement de `naissance`, ou, tous pris, la naissance. ADE3 68 l.33-41 */
@@ -107,7 +122,7 @@ function choisirOuNaitre(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
     : refLabel(emplacement === 'talents' ? 'talents' : 'skills', parseRefKey(cle), undefined, cat));
   poserLeChoix(set, bete, naissance, {
     kind: 'choixDeNaissance', label: t(`step.choixDeNaissance.${emplacement}`, { animal: dataLabel(possessionLabel(bete, cat)) }),
-    options: options.map((key) => ({ key, label: dataLabel(libelle(key)) })), defaultChoice: defaut,
+    options: options.map((key) => (emplacement === 'armes' ? optionDArme(key, cat) : { key, label: dataLabel(libelle(key)) })), defaultChoice: defaut,
   });
   return [];
 }

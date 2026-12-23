@@ -347,7 +347,7 @@ import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import { autresDuLien, capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
-import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, placeDuHeros, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
@@ -448,7 +448,7 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
 /** Refus d'incanter `spell` de `lanceur`. En combat : le tour (`refusDuTourDe`), l'Action dépensée, le sort de
  *  Domaine indisponible ; la cible s'y désigne au clic. Hors combat : un Projectile magique, un Rituel
  *  (`refusDuRituel`, qui ne se joue pas en combat), le sort de Domaine indisponible hors grimoire, la cible `cibleId` qui
- *  n'est pas un héros du groupe (absente : le lanceur), puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
+ *  n'est ni un héros du groupe ni le lanceur (absente : le lanceur), puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort` et de son offre (`gesteDIncantation`). LDB 46 */
 function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined, fromGrimoire = false): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   if (s.battle) {
@@ -465,10 +465,10 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   return refusDuLancer(s, lanceur, cible, spell, fromGrimoire);
 }
 
-/** La cible hors combat de `spell` : le héros `cibleId`, le lanceur par défaut ; pour un Sort qui vise une bête du lanceur,
+/** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
  *  la bête `cibleId`, la première admise par défaut (`viseSaBete`). VDM 02 l.336 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
-  const vivants = spell.target?.kind === 'bete' ? [...autresDuLien(s, lanceur).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party] : s.party;
+  const vivants = spell.target?.kind === 'bete' ? [...autresDuLien(s, lanceur).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party, lanceur] : [...s.party, lanceur];
   if (cibleId !== undefined) return vivants.find((c) => c.id === cibleId);
   return spell.target?.kind === 'bete' ? vivants.find((c) => viseSaBete(s, lanceur, spell, c)) ?? lanceur : lanceur;
 }
@@ -2377,7 +2377,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!porteurId) return void refuserGesteDuSiege(get, set, { motif: 'objetSansPorteur' });
       const s = get();
       const battle = s.battle;
-      const porteur = membreParId(s, porteurId);
+      const porteur = battle || placeDuHeros(s, porteurId) ? membreParId(s, porteurId) : undefined;
       if (!porteur) return void refuserGesteDuSiege(get, set, { motif: 'objetHorsDesHeros' });
       if (refuseSi(get, set, (s) => refusHorsDuJeu(s, porteur))) return;
       if (battle) {
@@ -2469,8 +2469,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // LDB 46 l.160 ; LDB 09 l.30
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
-      const population = battle ? battle.combatants : s.party;
-      const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
+      const target = dispellableSpellsOn([...acteursEnJeu(s)]).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const step = etapeDeDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });

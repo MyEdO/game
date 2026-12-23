@@ -101,8 +101,8 @@ export function isNeutralized(h: Combatant): boolean {
 
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
-/** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff. */
-/** `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
+/** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ;
+ *  `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
 export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; sourceSpellId?: string }
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }

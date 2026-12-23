@@ -40,6 +40,8 @@ const doc = document(
     horsDeLaCreation: z.literal(true).optional(),
     /** ADE3 68 l.41 ; VDM 13 l.424 */
     naissance: naissanceDEspeceSchema.optional(),
+    /** VDM 13 l.497 */
+    armesDeNaissance: z.array(refs('weaponGroup', { sousListe: 'weapon', min: 1 })).min(1).optional(),
     /** VDM 13 l.440, l.532 ; VDM 02 l.788 */
     interdits: interditsDEspeceSchema.optional(),
     /** VDM 13 l.284, l.290 */
@@ -85,6 +87,7 @@ const doc = document(
     refCareer: { label: 'Colonne du Tableau des Carrières' },
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offerte à la création ni aux tirages d’espèce : un familier y naît en Personnage' },
     naissance: { label: 'Naissance', hint: 'Compétences à +5 et à +3 et Talents d’un familier à sa naissance en Personnage' },
+    armesDeNaissance: { label: 'Armes de naissance', hint: 'Une entrée par arme qu’un familier peut choisir à sa naissance, à la place de celles de sa fiche : les Groupes où il la prend' },
     interdits: { label: 'Interdits', hint: 'Compétences et Talents que l’espèce n’apprend jamais' },
     sortsDuMaitre: { label: 'Sorts tenus du maître', hint: 'L’espèce n’apprend que les sorts connus de son maître, un par Niveau de Carrière de celui-ci, et ce nombre au plus ; à zéro, aucun sort' },
     mutationsDeLaRace: { label: 'Mutations de la race', hint: 'Race dont une espèce sans race suit le tableau « corps ou esprit »' },

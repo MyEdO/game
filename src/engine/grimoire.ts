@@ -101,11 +101,11 @@ function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
   return spell.family === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 
-/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 */
+/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; VDM 02 l.381, l.499 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   const fam = familyOf(spell);
   if (t.kind === 'chaos') {
-    if (fam === 'arcane') return spell.commun === true;
+    if (fam === 'arcane') return arcaneDomainsOf(spell, cat) === null;
     return fam === 'chaos' && (t.spec == null || estArcaneDuChaos(spell, cat) || entreeDe('gods', t.spec, cat)?.chaosSpells?.includes(spell.id) === true);
   }
   if (fam !== t.kind) return false;

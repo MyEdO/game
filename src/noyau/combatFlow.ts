@@ -481,7 +481,7 @@ import {
   betesSuivies,
   corpsDuCouple,
 } from './monde/combatants';
-import { ecrireLeCorpsDeLaBete, estLieeAuMaitre, partageLaVie } from '../engine/possession';
+import { ecrireLeCorpsDeLaBete, estLieeAuMaitre, partageLaVie, tientSonSac } from '../engine/possession';
 import { detruireLaPossession } from './possessionsFlow';
 import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
@@ -9204,16 +9204,16 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
   // voyage, `travelFlow.ts`) ; une bête vivante garde son état de corps tel qu'il sort de la rencontre pour un héros
-  // (`carryOverState`, `ecrireLeCorpsDeLaBete`) ; une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
+  // (`carryOverState`, `ecrireLeCorpsDeLaBete`), et sa Focalisation et sa Dissipation d'avant la rencontre ; une autre possession qui porte `wounds` l'écrit, clampé à SON max. #6143
   const possessions = get().possessions;
   if (possessions.length) {
     let changed = false;
     const nextPossessions = possessions.map((p) => {
       const c = inBattleId(battle, p.uid);
       if (!c) return p;
-      if (c.dead) { changed = true; return { ...p, destroyed: true }; }
+      if (c.dead) { changed = true; return { ...p, ...(tientSonSac(p, cat) ? { items: structuredClone(c.items ?? []) } : {}), destroyed: true }; }
       if (p.nature === 'bete') {
-        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat) }, cat);
+        const suivante = ecrireLeCorpsDeLaBete(p, { ...c, ...carryOverState(c, sortieDuReport, cat), focus: p.corps?.focus, dispel: p.corps?.dispel }, cat);
         if (suivante !== p) changed = true;
         return suivante;
       }
@@ -10620,7 +10620,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
   const s = get();
   const cat = s.catalogue;
   const battle = s.battle;
-  const partenaires = soutenuPartners(lanceur, battle ? battle.combatants : s.party, cat).filter((c) => !battle || aUneActionADonner(battle, c));
+  const partenaires = soutenuPartners(lanceur, acteursEnJeu(s), cat).filter((c) => !battle || aUneActionADonner(battle, c));
   const membres = [lanceur, ...partenaires];
   const voie = voieDuContreSort(cat);
   const etape = monoStep({
@@ -10658,8 +10658,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   const lignes: Applique = [];
   for (const c of participants) c.dispel = echoue ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
   if (done) {
-    const b = get().battle;
-    const tous = b ? b.combatants : get().party;
+    const tous = [...acteursEnJeu(get())];
     for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
     const portes: Applique = [];
     const retraits = dissipateSpell(tous, sort.spellId, sort.spellCasterId, portes);
@@ -12179,6 +12178,7 @@ export const TABLES = {
         // Le JET de cette étape compte pour la Corruption de Sorcellerie même s'il ne fait que relancer
         // (LDB 49 l.5, verbatim au site de `finishMiscast`) : par JET, pas par Imparfaite résolue.
         const corruption = sorceryCorruption(get, set, caster, ctx);
+        set(touchActors(get()));
         // La suite de l'étape passe au dernier lancer de sa relance.
         // Les lancers d'une relance ne portent PAS le +10 de Péché (la Colère ne relance jamais).
         const relance = (over: Partial<PendingMiscastStep>, suffixe: string, meta = step.meta) =>
@@ -12192,6 +12192,7 @@ export const TABLES = {
         return sortie([relance({ severity: 'majeure', rerollHigh: false }, 'majeure')]);
       }
       const fin = finishMiscast(get, set, caster, ctx, table.tableId, m, catalogue);
+      set(touchActors(get()));
       // Le dénouement est au journal (`finishMiscast`) ; l'étape de révélation le montre quand elle est poussée.
       return fin.affichee ? undefined : { applique: fin.applique, dejaDites: true };
     },

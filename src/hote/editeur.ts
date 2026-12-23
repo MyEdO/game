@@ -16,6 +16,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { villesParentesDe } from '../data/schemas/grammaire/region';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
+import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
@@ -1187,7 +1188,8 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
 /** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du catalogue de la session `s`
  *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
- *  choix ; une carrière à ajouter, qui devient l'actuelle ; chaque emplacement de dotation de l'actuelle, l'emplacement
+ *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
+ *  en a une (`carriereOuverteA`, ADE3 68 l.5) ; chaque emplacement de dotation de l'actuelle, l'emplacement
  *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
  *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`). */
 function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
@@ -1196,6 +1198,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   if (ent.statblock || ent.presetId || !fiche) return [];
   const p: ParcoursDeCarriere = parcoursDe(ent) ?? { carrieres: {} };
   const porteur = porteurDuProfil(fiche, cat);
+  const espece = entreeDe('species', fiche.especeDeNaissance?.id, cat);
   const ecrire = (q: ParcoursDeCarriere): GesteDEdition => ({ geste: 'entite', patch: { parcours: parcoursRetouche(q, porteur, cat) } });
   const actuelle = carriereActuelle(p);
   const refusDeTenue = ent.appearance?.tenue ? t('ecran.editeur.carriere.tenue') : null;
@@ -1249,7 +1252,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   };
   return [
     ...etapes,
-    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres))
+    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres) && (!espece || carriereOuverteA(c, espece, cat)))
       .map((c) => boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres: { ...p.carrieres, [c.id]: 1 }, dotationsDeCarriere: undefined }), false, refusDeTenue)), 'liste'),
     ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).filter(estEmplacementRacine).flatMap(dotation) : []),
   ];

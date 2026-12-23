@@ -8,7 +8,7 @@ import { editer, emptyNarratif, emptyScene, entiteDeLaSelection, ouvrirLEdition,
 import { t } from '../i18n';
 import type { ProjetDEdition } from '../noyau/sceneEditLecture';
 import { ErreurDeGeste } from './partie';
-import { gesteDuJeuDeLEdition, jouerDansLEdition, terrainDeLEdition } from './editeur';
+import { gesteDuJeuDeLEdition, jouerDansLEdition, terrainDeLEdition, zonesDeLEditeur } from './editeur';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { decorBoiteDeTest } from '../noyau/monde/sceneCatalogue.testkit';
@@ -38,6 +38,12 @@ describe('le geste d’édition du jeu d’un hôte (`gesteDuJeuDeLEdition`, #65
 
   it('identifier la scène d’un identifiant que porte une autre scène se refuse en règle, avec sa raison', () => {
     expect(refus(() => gesteDuJeuDeLEdition(ouverte(), { type: 'identifier', args: ['autre'] }))).toEqual({ categorie: 'regle', message: expect.stringContaining('autre') });
+  });
+
+  it('un familier posé en scène n’offre que les carrières de son espèce de naissance (ADE3 68 l.5)', () => {
+    const s = jouerDansLEdition(editer(ouverte(), { geste: 'appui', point: { case: { x: 2, y: 1 }, f: { x: 2, y: 1 } } }), { edition: { geste: 'coller', entite: { id: 'f', kind: 'personnage', creature: { id: 'familier-de-sorts' }, pos: { x: 0, y: 0 } } } });
+    const offertes = JSON.stringify(zonesDeLEditeur(s)).match(/"carriere\/ajouter\/[^"]+"/g);
+    expect(offertes).toEqual(['"carriere/ajouter/familier-de-sorts"']);
   });
 
   describe('une entité venue d’ailleurs à coller (#6549)', () => {

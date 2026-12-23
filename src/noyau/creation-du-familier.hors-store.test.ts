@@ -29,6 +29,10 @@ type Domaine = Creation['domaine']['id'];
 const COMBAT = 'familier-de-combat';
 const POUVOIR = 'familier-de-pouvoir';
 const SORTS = 'familier-de-sorts';
+/** Les Possessions de départ aux choix proposés. VDM 13 l.246, l.497-499 */
+const DEPART: Partial<Record<Fiche, string[]>> = {
+  [COMBAT]: ['brassards', 'jambieres-d-acier', 'heaume', 'plastron', 'zweihander', 'dague'], [POUVOIR]: ['dague'], [SORTS]: ['grimoire', 'dague'],
+};
 
 /** Un maître à 2 Points de Destin et 1 de Résilience. */
 function ouvrir(): Banc {
@@ -69,9 +73,10 @@ describe('l’op crée la Possession de son lanceur, puis la fait naître (VDM 1
   it.each<[Fiche, Domaine, string[]]>([
     [COMBAT, 'feu', ['empreint-d-aqshy']], [POUVOIR, 'feu', ['empreint-d-aqshy']], [SORTS, 'feu', ['empreint-d-aqshy']],
     [COMBAT, 'necromancie', []], [POUVOIR, 'necromancie', []], [SORTS, 'demonologie', []], [POUVOIR, 'sorcellerie', []], [POUVOIR, 'magie-naturelle', []],
-  ])('%s, Domaine %s : avec son maître, sans objet, empreint de %j', (creature, domaine, attendus) => {
+  ])('%s, Domaine %s : avec son maître, ses Possessions de départ dans son sac, empreint de %j', (creature, domaine, attendus) => {
     const banc = naitre(creature, domaine);
-    expect(familier(banc)).toMatchObject({ ownerId: mage(banc).id, ref: { id: creature }, items: [], location: { kind: 'avec-son-proprietaire' } });
+    expect(familier(banc)).toMatchObject({ ownerId: mage(banc).id, ref: { id: creature }, location: { kind: 'avec-son-proprietaire' } });
+    expect(familier(banc).items.map((i) => i.trappingId)).toEqual(DEPART[creature]);
     expect(familier(banc).learnedTraits).toBeUndefined();
     expect(empreints(banc)).toEqual(attendus);
     expect([mage(banc).fate, mage(banc).resilience]).toEqual([2, 1]);

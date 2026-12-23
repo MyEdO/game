@@ -105,7 +105,7 @@ it('l’État refusé se dit, une fois, sans autre changement (VDM 13 l.514)', (
   const c = bete(FICHES[0]);
   const dit = jouer(c, [poser('empoisonne')], REMEDE);
   expect(dit).toMatchObject([{ sorte: 'sansObjet', raison: { op: 'condition', etat: 'empoisonne' } }]);
-  expect(humanizeSansObjet({ op: 'condition', etat: 'empoisonne' }, dataLabel('Plume'), CAT)).toBe('Plume ne subit pas Empoisonné : seule la magie peut le lui infliger.');
+  expect(humanizeSansObjet({ op: 'condition', etat: 'empoisonne' }, dataLabel(c.label), CAT)).toBe(`${c.label} ne subit pas Empoisonné : seule la magie peut le lui infliger.`);
 });
 
 describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)', () => {

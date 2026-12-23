@@ -4843,6 +4843,22 @@
       "plus3": 3,
       "talents": "tous"
     },
+    "armesDeNaissance": [
+      [
+        "base",
+        "deux-mains",
+        "fleau",
+        "escrime",
+        "parade"
+      ],
+      [
+        "base",
+        "deux-mains",
+        "fleau",
+        "escrime",
+        "parade"
+      ]
+    ],
     "interdits": {
       "skills": [
         {
@@ -5036,7 +5052,7 @@
       "page": 185,
       "note": "VDM 13 l.401-430, l.532, l.538 ; VDM 02 l.788"
     },
-    "maison": "« Sans peur (Taille Grande ou plus petite) » (VDM 13 l.430) sans spécialisation : aucun Groupe d’appartenance ne dit une Taille ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "maison": "« Sans peur (Taille Grande ou plus petite) » (VDM 13 l.430) sans spécialisation : aucun Groupe d’appartenance ne dit une Taille ; valeur d’adaptation du ticket MyEdO/game#7465. Armes de naissance (VDM 13 l.497) sans mention de Disponibilité : celles qu’un marché peut avoir en stock (LDB 59 l.25-30), Exotique exclue.",
     "grantGroups": []
   },
   {
