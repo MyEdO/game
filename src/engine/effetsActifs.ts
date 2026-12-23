@@ -4,7 +4,7 @@ import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
 import { reconcilierLesBlessures } from './conditions';
 import { objetAgissant } from './passifsDObjet';
-import { effetAgit, effetsAgissants } from './suspension';
+import { effetAgissant, effetAgit } from './suspension';
 
 /** CRB 047 l.41 */
 export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
@@ -24,7 +24,7 @@ const EFFET_VENTS_IGNORES = 'vents-defavorables-ignores';
 /** `c` ignore-t-il les modificateurs négatifs des Vents : l'effet, tant que l'objet qui le lui donne agit (`objetAgissant`).
  *  ADE II 04 l.442, l.451 */
 export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 'items' | 'weapons'>): boolean {
-  const effet = effetsAgissants(c).find((e) => e.effectId === EFFET_VENTS_IGNORES);
+  const effet = effetAgissant(c, EFFET_VENTS_IGNORES);
   const src = effet?.source;
   return !!effet && (src?.kind !== 'objet' || (c.items ?? []).some((it) => it.trappingId === src.id && objetAgissant(c, it)));
 }
