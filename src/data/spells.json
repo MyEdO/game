@@ -8218,75 +8218,6 @@
                 "damageBonus": {
                   "bonusOf": "force-mentale"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Arme enchantée : Pour chaque +3 DR, vous pouvez aussi ajouter +1 Atout ou retirer 1 Défaut de l'arme, tant que le Sort est actif."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 3,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "choix",
-            "invite": "Ajouter un Atout ou retirer un Défaut ?",
-            "options": [
-              {
-                "id": "atout",
-                "label": "Ajouter l’Atout",
-                "parmi": {
-                  "de": "atouts",
-                  "subType": "arme"
-                },
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "augmentWeapon",
-                        "addQualities": [
-                          "$arg"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "defaut",
-                "label": "Retirer le Défaut",
-                "parmi": {
-                  "de": "defauts",
-                  "subType": "arme"
-                },
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "augmentWeapon",
-                        "removeQualities": [
-                          "$arg"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "aucun",
-                "label": "Ne rien changer"
               }
             ]
           }
@@ -8307,7 +8238,71 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "qualite",
+            "label": "Ajouter 1 Atout ou retirer 1 Défaut",
+            "dr": 3,
+            "chaque": true,
+            "effects": {
+              "kind": "choix",
+              "invite": "Ajouter un Atout ou retirer un Défaut ?",
+              "options": [
+                {
+                  "id": "defaut",
+                  "label": "Retirer le Défaut",
+                  "parmi": {
+                    "de": "defauts",
+                    "subType": "arme"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "removeQualities": [
+                            "$arg"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "atout",
+                  "label": "Ajouter l’Atout",
+                  "parmi": {
+                    "de": "atouts",
+                    "subType": "arme"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "addQualities": [
+                            "$arg"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "creuset-de-chamon",
@@ -8520,10 +8515,6 @@
                   "removeQualities": [
                     "$arg"
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Forge de Chamon : Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut."
                 }
               ]
             }
@@ -8547,10 +8538,6 @@
                   "addQualities": [
                     "$arg"
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Forge de Chamon : Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut."
                 }
               ]
             }
@@ -8572,7 +8559,71 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "qualite",
+            "label": "Ajouter un autre Atout ou retirer un autre Défaut",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "choix",
+              "invite": "Ajouter un Atout ou retirer un Défaut ?",
+              "options": [
+                {
+                  "id": "defaut",
+                  "label": "Retirer le Défaut",
+                  "parmi": {
+                    "de": "defauts",
+                    "subType": "objet"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "removeQualities": [
+                            "$arg"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "atout",
+                  "label": "Ajouter l’Atout",
+                  "parmi": {
+                    "de": "atouts",
+                    "subType": "objet"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "augmentWeapon",
+                          "addQualities": [
+                            "$arg"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "l-or-des-fous",
@@ -24702,7 +24753,11 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Malédiction de la rouille : Vous transformez un objet en métal non magique en rouille, le rendant définitivement inutilisable. Si vous obtenez +4 DR, le Sort peut également altérer un objet non métallique et le rendre aussi fragile que du verre pendant un nombre de minutes égal à votre Bonus de Force Mentale."
+                "text": "Malédiction de la rouille : Vous transformez un objet en métal non magique en rouille, le rendant définitivement inutilisable."
+              },
+              {
+                "op": "narrative",
+                "text": "Malédiction de la rouille : Vous pouvez ainsi dégrader un objet dont l'Encombrement est au maximum de 1"
               }
             ]
           }
@@ -24716,7 +24771,50 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "encombrement",
+            "label": "+1 Point d’Encombrement",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Malédiction de la rouille : plus 1 Point d'Encombrement pour chaque +2 DR supplémentaire."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "non-metallique",
+            "label": "Altérer également un objet non métallique",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Malédiction de la rouille : le Sort peut également altérer un objet non métallique et le rendre aussi fragile que du verre pendant un nombre de minutes égal à votre Bonus de Force Mentale."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "methode-essai-erreur",
@@ -25749,10 +25847,6 @@
               {
                 "op": "narrative",
                 "text": "Croissance vitale : La cible grandit au maximum de sa hauteur naturelle."
-              },
-              {
-                "op": "narrative",
-                "text": "Croissance vitale : Vous pouvez la doubler en passant un Round supplémentaire à vous concentrer sur l'incantation de ce Sort et en obtenant +2 DR, la tripler avec deux Rounds de concentration et +4 DR, ou la quadrupler en passant trois Rounds à vous concentrer et en obtenant +6 DR."
               }
             ]
           }
@@ -25766,7 +25860,67 @@
     "domainId": {
       "id": "vie"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "doubler",
+            "label": "Doubler sa hauteur naturelle",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Croissance vitale : la doubler en passant un Round supplémentaire à vous concentrer sur l'incantation de ce Sort et en obtenant +2 DR"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "tripler",
+            "label": "Tripler sa hauteur naturelle",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Croissance vitale : la tripler avec deux Rounds de concentration et +4 DR"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "quadrupler",
+            "label": "Quadrupler sa hauteur naturelle",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Croissance vitale : la quadrupler en passant trois Rounds à vous concentrer et en obtenant +6 DR"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "escalier-en-colimacon",
@@ -26399,26 +26553,239 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "bon-marcheur",
+              "spec": "regions-boisees"
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "grantTalent",
-                "talent": {
-                  "id": "bon-marcheur",
-                  "spec": "regions-boisees"
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "bon-marcheur",
+                        "spec": "regions-boisees"
+                      },
+                      "enPlus": 1
+                    }
+                  ]
                 }
               },
               {
-                "op": "narrative",
-                "text": "La Voie de Paranoth : S'ils possèdent déjà ce Talent, ils peuvent ajouter +1 niveau temporaire, et un autre niveau temporaire pour chaque +2 DR."
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 2,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "spec": "regions-boisees"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
+                  }
+                }
               },
               {
-                "op": "narrative",
-                "text": "La Voie de Paranoth : De plus, si vous obtenez +4 DR, votre groupe peut progresser sans laisser de trace, rendant impossible le suivi de vos déplacements."
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 4,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "spec": "regions-boisees"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
+                  }
+                }
               },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 6,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "spec": "regions-boisees"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 8,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "spec": "regions-boisees"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 10,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "spec": "regions-boisees"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 12,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "spec": "regions-boisees"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "bon-marcheur",
+                    "spec": "regions-boisees"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 4,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "La Voie de Paranoth : votre groupe peut progresser sans laisser de trace, rendant impossible le suivi de vos déplacements."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
                 "op": "narrative",
                 "text": "La Voie de Paranoth : Le Sort prend fin si votre groupe traverse un autre chemin ou blesse un arbre vivant."
@@ -27196,6 +27563,69 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 2,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "skillMod",
+                  "skill": {
+                    "id": "savoir",
+                    "spec": "astronomie"
+                  },
+                  "mod": 20
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 4,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "caster",
+              "what": "talent",
+              "ref": {
+                "id": "seconde-vue"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "skillMod",
+                    "skill": {
+                      "id": "perception"
+                    },
+                    "mod": 20,
+                    "sense": "vue"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -27203,7 +27633,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Nettoyage impeccable : Si l'objet est une lentille optique ou une fenêtre, il peut recevoir un bonus d'enchantement temporaire : avec +2 DR, le verre accorde un bonus de +20 aux Tests de Savoir (Astronomie) ; avec +4 DR, il améliore de +20 les Tests de Perception basés sur la vue effectués avec le Talent *Seconde vue*."
+                "text": "Nettoyage impeccable : Vous nettoyez un objet en verre jusqu'à le rendre immaculé."
               }
             ]
           }
@@ -27217,7 +27647,8 @@
     "domainId": {
       "id": "cieux"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Le lanceur regarde dans le verre qu’il vient de nettoyer, lentille ou fenêtre : les bonus vont à ses Tests. Valeur révisable, #7548."
   },
   {
     "id": "prediction-prodigieuse",
@@ -28600,11 +29031,31 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "beginPsych",
+                "type": {
+                  "id": "peur"
+                },
+                "indice": 1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
             "on": "caster",
             "ops": [
               {
                 "op": "narrative",
-                "text": "Horreurs noires : Vous invoquez une ombre fantomatique pour hanter une zone dans l'obscurité. Elle provoque la Peur (1), mais n'attaque pas. Lors de votre Test d'Incantation, pour chaque +2 DR que vous obtenez, vous pouvez augmenter l'indice de Peur de 1, jusqu'à un maximum de 4. Une fois que le Sort est lancé, la zone affectée devient magique et reste dans l'obscurité même si elle est éclairée."
+                "text": "Horreurs noires : Vous invoquez une ombre fantomatique pour hanter une zone dans l'obscurité."
+              },
+              {
+                "op": "narrative",
+                "text": "Horreurs noires : Une fois que le Sort est lancé, la zone affectée devient magique et reste dans l'obscurité même si elle est éclairée."
               }
             ]
           }
@@ -28618,7 +29069,76 @@
     "domainId": {
       "id": "ombres"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "peur-2",
+            "label": "Porter l’indice de Peur à 2",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "type": {
+                      "id": "peur"
+                    },
+                    "indice": 2
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "peur-3",
+            "label": "Porter l’indice de Peur à 3",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "type": {
+                      "id": "peur"
+                    },
+                    "indice": 3
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "peur-4",
+            "label": "Porter l’indice de Peur à 4",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "type": {
+                      "id": "peur"
+                    },
+                    "indice": 4
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "illusion-grandiose",
@@ -29317,10 +29837,6 @@
               {
                 "op": "narrative",
                 "text": "Amarante : Le résultat obtenu sur l'un des Tableaux de Critique est diminué de 10 lorsque vous subissez un Coup Critique"
-              },
-              {
-                "op": "narrative",
-                "text": "Amarante : Si vous en possédez déjà un, ajoutez +1 niveau par +2 DR obtenu."
               }
             ]
           }
@@ -29334,7 +29850,111 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "niveau",
+            "label": "+1 niveau aux Talents Résistance déjà possédés",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "resistance",
+                      "spec": "poison"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "resistance",
+                            "spec": "poison"
+                          },
+                          "enPlus": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "resistance",
+                      "spec": "maladie"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "resistance",
+                            "spec": "maladie"
+                          },
+                          "enPlus": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "resistance",
+                      "spec": "chaos"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "resistance",
+                            "spec": "chaos"
+                          },
+                          "enPlus": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "ame-emprisonnee",
@@ -30183,10 +30803,6 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Étreinte d'Iyrtu : Votre Force augmente de +10 pour chaque +1 DR."
-              },
-              {
-                "op": "narrative",
                 "text": "Étreinte d'Iyrtu : Vous réussissez automatiquement les attaques pour Empoigner (si vous échouez, considérez le résultat comme égal à +0 DR)."
               }
             ]
@@ -30201,7 +30817,34 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "force",
+            "label": "+10 en Force",
+            "dr": 1,
+            "chaque": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "force",
+                    "mod": 10
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "« +10 pour chaque +1 DR » se paie sur les DR au-dessus du Niveau d’Incantation, comme toute option de Surincantation : au NI exact, la Force ne change pas. Lecture révisable, #7548."
   },
   {
     "id": "le-labyrinthe-de-cristal",
@@ -31818,7 +32461,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Épées sanguines : Vous invoquez une épée magique rouge qui flotte devant vous. Chaque +2 DR obtenu lors de votre Test d'Incantation vous permet d'en invoquer une supplémentaire (au maximum 6 épées)."
+                "text": "Épées sanguines : Vous invoquez une épée magique rouge qui flotte devant vous."
               },
               {
                 "op": "narrative",
@@ -31836,7 +32479,33 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "epee",
+            "label": "Invoquer une épée supplémentaire",
+            "dr": 2,
+            "chaque": true,
+            "max": 5,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Épées sanguines : vous permet d'en invoquer une supplémentaire (au maximum 6 épées)."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "flamme-fascinante",
@@ -31927,10 +32596,6 @@
               {
                 "op": "narrative",
                 "text": "Flamme fascinante : Les personnages hypnotisés oublient tout ce qui se passe autour d'eux jusqu'à ce qu'ils retirent tous les États *Sonné* attribués par ce Sort. Attaquer une cible Sonnée les retire tous instantanément."
-              },
-              {
-                "op": "narrative",
-                "text": "Flamme fascinante : Si vous obtenez +2 DR lors de votre Test d'Incantation, vous pouvez ensorceler un foyer plus grand, comme un brasier ou un feu de camp, qui affecte 2 observateurs au hasard. Avec +4 DR vous pouvez faire de même avec un énorme feu comme un bûcher ou un bâtiment en flammes, ce qui affecte tous ceux qui l'observent."
               }
             ]
           }
@@ -31944,7 +32609,36 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "foyer",
+            "label": "Un brasier ou un feu de camp : 2 observateurs",
+            "dr": 2,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 2
+              }
+            }
+          },
+          {
+            "id": "grand-feu",
+            "label": "Un bûcher ou un bâtiment en flammes : tous ceux qui l’observent",
+            "dr": 4,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 100
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Le lanceur désigne les observateurs que le livre tire au hasard. « Tous ceux qui l’observent » s’écrit 100 cibles, plus que n’en tient une scène. Valeurs révisables, #7548."
   },
   {
     "id": "flamme-inextinguible",
@@ -31970,8 +32664,11 @@
       "text": "1 feu"
     },
     "duration": {
-      "kind": "special",
-      "text": "(Bonus de Force Mentale) heures, jours, semaines ou mois"
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
     },
     "descRef": {
       "book": "vents-de-la-magie",
@@ -31998,7 +32695,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Flamme inextinguible : La cible peut avoir au maximum la taille d'un feu de camp et continuer à brûler pendant (Bonus de Force Mentale) heures. Lors de votre Test d'Incantation, la durée peut être prolongée en jours avec +2 DR, en semaines avec +4 DR et en mois avec +6 DR."
+                "text": "Flamme inextinguible : La cible peut avoir au maximum la taille d'un feu de camp"
               },
               {
                 "op": "narrative",
@@ -32016,7 +32713,66 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "jours",
+            "label": "Prolonger la durée en jours",
+            "dr": 2,
+            "sort": {
+              "duration": {
+                "kind": "clock",
+                "value": {
+                  "bonusOf": "force-mentale"
+                },
+                "unit": "days"
+              }
+            }
+          },
+          {
+            "id": "semaines",
+            "label": "Prolonger la durée en semaines",
+            "dr": 4,
+            "sort": {
+              "duration": {
+                "kind": "clock",
+                "value": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "factor": 8
+                  }
+                },
+                "unit": "days"
+              }
+            }
+          },
+          {
+            "id": "mois",
+            "label": "Prolonger la durée en mois",
+            "dr": 6,
+            "sort": {
+              "duration": {
+                "kind": "clock",
+                "value": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "factor": 33
+                  }
+                },
+                "unit": "days"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Un mois compte 33 jours, la longueur de dix des douze mois du calendrier impérial. Valeur maison révisable, #7548."
   },
   {
     "id": "la-forge-de-tarnus",
@@ -32426,8 +33182,9 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "diameter",
+      "meters": 2
     },
     "duration": {
       "kind": "special",
@@ -32470,10 +33227,19 @@
                 "id": {
                   "id": "a-terre"
                 }
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
                 "op": "narrative",
-                "text": "Tempête de flammes : La tempête fait 2 mètres de diamètre et 2 mètres de hauteur. Pour chaque +2 DR lors de votre Test d'Incantation, vous pouvez en augmenter le diamètre d'1 mètre et sa hauteur de 2 mètres."
+                "text": "Tempête de flammes : La tempête fait 2 mètres de diamètre et 2 mètres de hauteur."
               },
               {
                 "op": "narrative",
@@ -32495,7 +33261,35 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "taille",
+            "label": "+1 mètre de diamètre et +2 mètres de hauteur",
+            "dr": 2,
+            "chaque": true,
+            "ajoute": {
+              "zone": 1
+            },
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Tempête de flammes : vous pouvez en augmenter le diamètre d'1 mètre et sa hauteur de 2 mètres."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "tempete-de-magma",
@@ -33767,181 +34561,219 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "choix",
-          "invite": "En quelle bête monstrueuse ?",
-          "options": [
-            {
-              "id": "demigriffon",
-              "label": "Demigriffon",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "demigriffon"
-                      }
-                    }
-                  ]
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "homme-bete"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "sorciers-dissidents"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "caster",
+                "what": "group",
+                "ref": {
+                  "id": "chaos"
                 }
               }
-            },
-            {
-              "id": "dragon",
-              "label": "Dragon",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "dragon"
+            ]
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "En quelle bête monstrueuse ?",
+            "options": [
+              {
+                "id": "manticore",
+                "label": "Manticore",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "manticore"
+                        }
                       }
-                    }
-                  ]
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "hydre",
+                "label": "Hydre",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "hydre"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "jabberslythe",
+                "label": "Jabberslythe",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "jabberslythe"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "vouivre",
+                "label": "Vouivre",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "vouivre"
+                        }
+                      }
+                    ]
+                  }
                 }
               }
-            },
-            {
-              "id": "hyppogriffe",
-              "label": "Hippogriffe",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "hyppogriffe"
+            ]
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "En quelle bête monstrueuse ?",
+            "options": [
+              {
+                "id": "demigriffon",
+                "label": "Demigriffon",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "demigriffon"
+                        }
                       }
-                    }
-                  ]
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "dragon",
+                "label": "Dragon",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "dragon"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "hyppogriffe",
+                "label": "Hippogriffe",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "hyppogriffe"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "grand-aigle",
+                "label": "Grand aigle",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "grand-aigle"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "griffon",
+                "label": "Griffon",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "polymorph",
+                        "creature": {
+                          "id": "griffon"
+                        }
+                      }
+                    ]
+                  }
                 }
               }
-            },
-            {
-              "id": "grand-aigle",
-              "label": "Grand aigle",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "grand-aigle"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "griffon",
-              "label": "Griffon",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "griffon"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "manticore",
-              "label": "Manticore",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "manticore"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "hydre",
-              "label": "Hydre",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "hydre"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "jabberslythe",
-              "label": "Jabberslythe",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "jabberslythe"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "vouivre",
-              "label": "Vouivre",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "polymorph",
-                      "creature": {
-                        "id": "vouivre"
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          ]
+            ]
+          }
         },
         {
           "kind": "effet",
@@ -33958,11 +34790,11 @@
               },
               {
                 "op": "narrative",
-                "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :"
+                "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre."
               },
               {
                 "op": "narrative",
-                "text": "Transformation de Kadon : Choisir 1 Trait de créature optionnel ;"
+                "text": "Transformation de Kadon : tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre."
               }
             ]
           }
@@ -33977,7 +34809,7 @@
       "id": "bete"
     },
     "family": "arcane",
-    "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Type de la bête déterminé par le MJ : le lanceur choisit parmi les neuf que le livre cite.",
+    "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Type de la bête déterminé par le MJ : le lanceur choisit parmi celles que le livre cite pour lui, homme-bête, sorcier dissident et Chaos d’un côté, tout autre lanceur de l’autre.",
     "opposed": {
       "kind": "resist",
       "characteristic": "force-mentale",
@@ -33986,7 +34818,32 @@
         "who": "target",
         "is": "adversaire"
       }
-    }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "trait",
+            "label": "Choisir 1 Trait de créature optionnel",
+            "dr": 4,
+            "chaque": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Transformation de Kadon : Choisir 1 Trait de créature optionnel ;"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "traversee-rapide",
@@ -34036,34 +34893,79 @@
             }
           },
           "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "moveMod",
-                  "mod": 1
-                },
-                {
-                  "op": "grantTalent",
-                  "talent": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "caster",
+                  "what": "talent",
+                  "ref": {
                     "id": "grimpeur"
                   }
                 },
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "bon-marcheur",
-                    "choix": true
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "grimpeur"
+                        },
+                        "enPlus": 1
+                      }
+                    ]
                   }
                 },
-                {
-                  "op": "narrative",
-                  "text": "Traversée rapide : Si vous possédez déjà ces Talents, vous pouvez ajouter +1 niveau temporaire, plus 1 niveau temporaire par tranche de +2 DR obtenus lors de votre Test d'Incantation. Vous bénéficiez également de +10 aux Tests pour éviter l'État *Empêtré*."
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "grimpeur"
+                        }
+                      }
+                    ]
+                  }
                 }
-              ]
-            }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "moveMod",
+                      "mod": 1
+                    },
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "bon-marcheur",
+                        "choix": true
+                      }
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Traversée rapide : Si vous possédez déjà ces Talents, vous pouvez ajouter +1 niveau temporaire"
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "Traversée rapide : Vous bénéficiez également de +10 aux Tests pour éviter l'État *Empêtré*."
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]
@@ -34075,7 +34977,75 @@
     "domainId": {
       "id": "bete"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "niveau",
+            "label": "+1 niveau temporaire aux Talents déjà possédés",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "grimpeur"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "grimpeur"
+                          },
+                          "enPlus": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "bon-marcheur"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "Traversée rapide : 1 niveau temporaire par tranche de +2 DR obtenus lors de votre Test d'Incantation."
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "vaporisation-de-musc",
@@ -37773,19 +38743,6 @@
               ]
             }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Pour chaque +2 DR supplémentaires, vous pouvez étendre la largeur de la ligne d'un mètre."
-              }
-            ]
-          }
         }
       ]
     },
@@ -37798,6 +38755,21 @@
       {
         "book": "guide-frenchy",
         "page": 311
+      }
+    ],
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "largeur",
+            "label": "Élargir la ligne d’un mètre",
+            "dr": 2,
+            "chaque": true,
+            "ajoute": {
+              "zone": 1
+            }
+          }
+        ]
       }
     ]
   },
@@ -38135,19 +39107,6 @@
               }
             }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Appel fissurant : Si vous obtenez +4 DR ou plus, vous pouvez augmenter la largeur de la fissure à 2 mètres. Les créatures de Taille Grande peuvent alors tomber dans la crevasse"
-              }
-            ]
-          }
         }
       ]
     },
@@ -38160,6 +39119,101 @@
       {
         "book": "guide-frenchy",
         "page": 368
+      }
+    ],
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "largeur",
+            "label": "Élargir la fissure à 2 mètres : les créatures de Taille Grande y tombent",
+            "dr": 4,
+            "sort": {
+              "target": {
+                "kind": "area",
+                "span": "ligne-longueur",
+                "meters": {
+                  "charOf": "force-mentale"
+                },
+                "largeur": 2
+              }
+            },
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "size"
+                    },
+                    "op": "==",
+                    "value": 4
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "esquive"
+                      },
+                      "difficulty": "accessible",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "fall",
+                            "hauteur": {
+                              "metres": {
+                                "sum": [
+                                  {
+                                    "bonusOf": "force-mentale"
+                                  },
+                                  {
+                                    "sl": "incantation"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Appel fissurant : les murs les plus solides s'effondrent, les bâtiments simples s'écroulent et les structures fortifiées sont gravement endommagées."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   },
@@ -43145,233 +44199,231 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "choix",
-          "invite": "Quel Trait de créature accorder ?",
-          "options": [
-            {
-              "id": "arboricole",
-              "label": "Arboricole",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "arboricole"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "arme",
-              "label": "Arme (Bonus de Force +2)",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantNaturalWeapon",
-                      "label": "Arme",
-                      "damage": 2,
-                      "plusBF": true,
-                      "attackKind": "arme"
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "armure",
-              "label": "Armure 2",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "armure",
-                        "value": 2
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "belliqueux",
-              "label": "Belliqueux",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "belliqueux"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "grand",
-              "label": "Grand",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "grand"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "intelligent",
-              "label": "Intelligent",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "intelligent"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "magique",
-              "label": "Magique",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "magique"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "morsure",
-              "label": "Morsure (Bonus de Force +1)",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantNaturalWeapon",
-                      "label": "Morsure",
-                      "damage": 1,
-                      "plusBF": true,
-                      "attackKind": "morsure"
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "peur",
-              "label": "Peur 1",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "peur",
-                        "value": 1
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "rage",
-              "label": "Rage",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "rage"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": "rapide",
-              "label": "Rapide",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "rapide"
-                      }
-                    }
-                  ]
-                }
-              }
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "bestial"
             }
-          ]
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Quel Trait de créature accorder ?",
+            "options": [
               {
-                "op": "narrative",
-                "text": "Allié de Wyssan : Pour chaque DR supplémentaire, vous pouvez choisir un autre Trait."
+                "id": "arboricole",
+                "label": "Arboricole",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "arboricole"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "arme",
+                "label": "Arme (Bonus de Force +2)",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantNaturalWeapon",
+                        "label": "Arme",
+                        "damage": 2,
+                        "plusBF": true,
+                        "attackKind": "arme"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "armure",
+                "label": "Armure 2",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "armure",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "belliqueux",
+                "label": "Belliqueux",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "belliqueux"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "grand",
+                "label": "Grand",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "grand"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "intelligent",
+                "label": "Intelligent",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "intelligent"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "magique",
+                "label": "Magique",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "magique"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "morsure",
+                "label": "Morsure (Bonus de Force +1)",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantNaturalWeapon",
+                        "label": "Morsure",
+                        "damage": 1,
+                        "plusBF": true,
+                        "attackKind": "morsure"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "peur",
+                "label": "Peur 1",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "peur",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "rage",
+                "label": "Rage",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "rage"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "rapide",
+                "label": "Rapide",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "rapide"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -43392,7 +44444,249 @@
     "domainId": {
       "id": "bete"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "trait",
+            "label": "Choisir un autre Trait",
+            "dr": 1,
+            "chaque": true,
+            "effects": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "bestial"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Quel Trait de créature accorder ?",
+                "options": [
+                  {
+                    "id": "arboricole",
+                    "label": "Arboricole",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "arboricole"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "arme",
+                    "label": "Arme (Bonus de Force +2)",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantNaturalWeapon",
+                            "label": "Arme",
+                            "damage": 2,
+                            "plusBF": true,
+                            "attackKind": "arme"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "armure",
+                    "label": "Armure 2",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "armure",
+                              "value": 2
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "belliqueux",
+                    "label": "Belliqueux",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "belliqueux"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "grand",
+                    "label": "Grand",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "grand"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "intelligent",
+                    "label": "Intelligent",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "intelligent"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "magique",
+                    "label": "Magique",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "magique"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "morsure",
+                    "label": "Morsure (Bonus de Force +1)",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantNaturalWeapon",
+                            "label": "Morsure",
+                            "damage": 1,
+                            "plusBF": true,
+                            "attackKind": "morsure"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "peur",
+                    "label": "Peur 1",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "peur",
+                              "value": 1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "rage",
+                    "label": "Rage",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "rage"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "rapide",
+                    "label": "Rapide",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "rapide"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "appel-sauvage",

@@ -4,7 +4,6 @@
  * LDB 42 l.13 ; LDB 43 l.9-178 ; LDB 47 l.17, l.340 ; LDB 48 l.23, l.196 ; LDB 50 l.81-106 ; VDM 04 l.316 ; EDOC 13 l.317
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
@@ -15,80 +14,35 @@ import { liveMorphRef } from '../engine/polymorph';
 import { cleDuTrait } from '../engine/statEntry';
 import { tailleCourante } from '../engine/size';
 import { effectiveTalents } from '../engine/talentsPossedes';
-import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import type { Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 import { aiOvercastPlan, castCommitZone } from './combatFlow';
-import { cliquerSurLeCombattant } from './combatOrParty';
-import type { BattleState } from './etat';
-import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
+import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
+import {
+  auCombat,
+  capacite,
+  CAT,
+  compte,
+  cote,
+  dits,
+  IA,
+  jeter,
+  MORT_VIVANT,
+  plan,
+  pose,
+  prendre,
+  repondre,
+  sort,
+  tomber,
+  valider,
+  verifierLOffre,
+} from './optionsDeSurincantation.testkit';
 
-const CAT = catalogueDuProcessus();
-const sort = (id: string) => entreeDe('spells', id, CAT)!;
-const cles = (id: string, ...options: string[]) => options.map((o) => `spells:${id}:${o}`);
 /** Une maladie contractée et déclarée, neuve à chaque appel. */
 const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', makeRNG(1), { incubation: 0 })!] });
-const MORT_VIVANT = { traits: [{ id: 'mort-vivant' }] } as Partial<Combatant>;
-
-/** Un lanceur aux Bonus de 4 (3 en Force Mentale) en (2, 4) et les combattants `autres`, cases de 2 m. */
-function auCombat(...autres: { id: string; x: number; kind?: Combatant['kind']; plus?: Partial<Combatant> }[]) {
-  const lanceur = combattantDeTest({
-    id: 'l', label: 'L', kind: 'heros', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(40),
-    characteristics: { intelligence: 40, 'force-mentale': 30, sociabilite: 40, initiative: 40 },
-    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }, { id: 'priere', characteristic: 'sociabilite', advances: 45 }],
-    talents: ['morr', 'sigmar', 'rhya', 'taal', 'ranald', 'shallya', 'handrich', 'solkan'].map((spec) => ({ talentId: 'invocation', spec, times: 1 })),
-    spells: CAT['spells.json'].map((s) => s.id),
-  } as Partial<Combatant>);
-  const combatants = [lanceur, ...autres.map(({ id, x, kind = 'ennemi', plus }) =>
-    combattantDeTest({ id, label: id, kind, pos: { x, y: 4 }, wounds: blessuresDeBase(60), ...plus }))];
-  const order = combatants.map((c) => c.id);
-  const battle: BattleState = {
-    combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
-    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-  };
-  const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('options'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
-  const qui = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-  return { banc, qui };
-}
-
-/** Incante `id`, Focalisé, sur `cible`, l'effet racine `effet` retenu : le jet tombe à `de` sous 85. Rend le surplus à dépenser. */
-function tomber({ banc, qui }: ReturnType<typeof auCombat>, id: string, cible: string, de: number, effet?: string): number {
-  const jeu = banc.getState;
-  const cn = sort(id).cn;
-  if (cn) qui('l').focus = { spell: id, dr: cn } as Combatant['focus'];
-  jeu().incanterLeSort('l', id);
-  if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, cible, { confirm: true });
-  if (effet) jeu().jetRegler('incantation', 'effetAuChoix', effet);
-  jeu().jetLancer('incantation');
-  jeu().jetImposerLeResultat('incantation', de);
-  return fenetreDIncantation(jeu())?.surincantation?.option?.surplus ?? 0;
-}
-
-/** `tomber` à 13, 7 DR. */
-function jeter(combat: ReturnType<typeof auCombat>, id: string, cible = 'l', effet?: string): number {
-  const surplus = tomber(combat, id, cible, 13, effet);
-  expect(surplus, `${id} : prémisse, des DR à dépenser`).toBeGreaterThanOrEqual(6);
-  return surplus;
-}
-const prendre = (banc: Banc, id: string, ...options: string[]) => {
-  banc.getState().jetRegler('incantation', 'optionsDeSurincantation', cles(id, ...options));
-  expect(banc.getState().pendingCast?.optionsDeSurincantation ?? []).toHaveLength(options.length);
-};
-const cote = (banc: Banc) => (fenetreDIncantation(banc.getState())!.zone!.forme as { cote: number }).cote;
-const capacite = (banc: Banc) => fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite ?? 0;
-const valider = (banc: Banc) => banc.getState().jetValider('incantation');
-/** Les étapes de choix qui s'ouvrent l'une après l'autre, répondues par `reponses`. */
-function repondre(banc: Banc, ...reponses: string[]): void {
-  for (const r of reponses) {
-    const c = banc.getState().pendingCascade;
-    expect(c?.participants[c.cursor]?.options?.map((o) => o.key)).toContain(r);
-    avanceEtapeCascade(banc.getState, undefined, () => r);
-  }
-}
-const dits = (banc: Banc) => JSON.stringify([banc.getState().battle?.log, banc.getState().pendingLogQueue]);
 
 describe('La fenêtre offre les options du texte, et leur prix', () => {
   it.each<[string, [string, number, number?][]]>([
@@ -108,16 +62,7 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['relever-les-morts', [['squelettes', 2]]],
     ['dechirer-l-aethyr', [['rythme', 5]]],
   ])('%s', (id, options) => {
-    const combat = auCombat({ id: 'c', x: 3 });
-    const surplus = jeter(combat, id, sort(id).range?.kind === 'self' ? 'l' : 'c');
-    const { options: offre } = fenetreDIncantation(combat.banc.getState())!;
-    expect(offre?.options.map((o) => [o.valeur, o.refus?.motif ?? null])).toEqual(options.map(([o]) => [cles(id, o), null]));
-    for (const [o, dr, max = Infinity] of options) {
-      const auPlus = Math.min(Math.floor(surplus / dr), max);
-      const refus = (n: number) => refusDesOptionsDeSurincantation(combat.banc.getState(), cles(id, ...Array.from({ length: n }, () => o)))?.motif ?? null;
-      expect([refus(auPlus), refus(auPlus + 1)], o).toEqual([null, auPlus === max ? 'choixHorsBornes' : 'surincantationEpuisee']);
-    }
-    expect(fenetreDIncantation(combat.banc.getState())!.surincantation!.axes.map((a) => a.axe), 'plus aucune échelle à côté des options').not.toContain('option');
+    verifierLOffre(id, options);
   });
 });
 
@@ -340,14 +285,6 @@ describe('Chaque prise joue la clause', () => {
 });
 
 describe('Le moteur prend l’option sans se tromper de cible', () => {
-  const jet: CastResult = { cast: true, sl: drFixe(4), niRequired: 0, roll: 10, target: 85, isCritical: false, isFumble: false };
-  const pose = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind, pos: { x, y: 0 }, wounds: blessuresDeBase(20), ...plus });
-  const IA = () => pose('ia', 'ennemi', 0, { characteristics: { sociabilite: 20, 'force-mentale': 40, intelligence: 40 } } as Partial<Combatant>);
-  const plan = (id: string, cibleId: string, pool: Combatant[], enZone?: { x: number; y: number }) => {
-    const ia = IA();
-    return aiOvercastPlan(null, ia, { targetId: cibleId, ...(enZone ? { zone: { center: null, autoCenter: enZone } } : {}) }, sort(id), jet, [ia, ...pool]);
-  };
-  const compte = (p: ReturnType<typeof plan>) => Object.fromEntries([...new Set(p.optionsDeSurincantation ?? [])].map((k) => [k.split(':')[2], p.optionsDeSurincantation!.filter((x) => x === k).length]));
 
   it('Feu de l’âme : la zone pour un héros de plus, les Dégâts pour un mort-vivant seul, rien pour ses alliés', () => {
     expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'heros', 2), pose('h2', 'heros', 4)], { x: 0, y: 0 }))).toEqual({ zone: 1 });
