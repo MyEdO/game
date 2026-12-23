@@ -249,7 +249,7 @@ async function habiller(p, zone, t) {
   if (t.tour) {
     const [coiffe, fut, fleche, ...coins] = t.tour;
     await outil('tourelle');
-    await p.locator('[data-coiffe]').selectOption(coiffe === 'c' ? 'coupole' : 'poivriere');
+    await p.locator('[data-coiffe]').selectOption({ c: 'coupole', f: 'cheminee' }[coiffe] ?? 'poivriere');
     await p.locator('[data-fut]').fill(fut);
     await p.locator('[data-fleche]').fill(fleche);
     for (const c of points(coins.join(' '))) await point(c);

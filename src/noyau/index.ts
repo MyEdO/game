@@ -478,7 +478,8 @@ export {
   type Regard,
 } from './monde/aretes';
 export type { LotDeBati, PointDeBati } from './monde/bati/atelier';
-export { atelierDuMonde, decorsDuBati, sceneDuVolume } from './monde/bati/atelierDuMonde';
+export { atelierDuMorceau, decorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {
