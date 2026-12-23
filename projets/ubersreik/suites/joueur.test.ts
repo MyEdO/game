@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
@@ -11,9 +11,16 @@ import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
 import { demarrer } from '../page';
 import { partie } from '../partie';
+import { guerreOuverte } from './guerreOuverte.testkit';
 
 verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz');
-verifierLeVoyage(demarrer, 'Roche Noire', 'Le Bastion');
+
+describe('La ville en guerre ouverte', () => {
+  let paix: () => void;
+  beforeAll(() => { paix = guerreOuverte(); });
+  afterAll(() => paix());
+  verifierLeVoyage(demarrer, 'Roche Noire', 'Le Bastion');
+});
 
 describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
   poserLEcranDeJsdom();

@@ -3,13 +3,15 @@
  *  module et lui demande d'ouvrir la partie, puis le tour suivant ; l'appel « Tour suivant » reste fermé tant que le
  *  tour se joue, et un clic de plus n'en demande pas un second ; chaque rendu passe d'un fil à l'autre cloné
  *  (`structuredClone`, comme `postMessage`), et la rencontre jouée se revoit depuis son combat cloné. Le fil de test sert
- *  les demandes par `servirLaPartie`, quand le test le dit. */
+ *  les demandes par `servirLaPartie`, quand le test le dit. La ville y est en guerre ouverte (`guerreOuverte`), pour des
+ *  rencontres dès le premier tour. */
 import { passer, GESTE_DU_RECIT } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { servirLaPartie } from '../../../hotes/pions/pageDeCampagne';
 import { demarrer } from '../page';
 import { partie } from '../partie';
+import { guerreOuverte } from './guerreOuverte.testkit';
 
 type Demande = Parameters<ReturnType<typeof servirLaPartie>>[0];
 
@@ -38,7 +40,11 @@ class FilDeTest {
   }
 }
 vi.stubGlobal('Worker', FilDeTest);
-afterAll(() => vi.unstubAllGlobals());
+const paix = guerreOuverte();
+afterAll(() => {
+  vi.unstubAllGlobals();
+  paix();
+});
 
 const page = document.createElement('main');
 const $ = (sel: string) => page.querySelector<HTMLElement>(sel);

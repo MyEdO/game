@@ -37,6 +37,7 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { effetsAgissants } from './suspension';
 
 export {
   baseWithTalents,
@@ -82,7 +83,7 @@ export function appliquerAcquisitions(porteur: Combatant, cat: Catalogue = catal
 /** Σ des `attrMods{attr}` d'effets ACTIFS (op `attrMod` exécutée — buff temporaire, ext. consommables) —
  *  s'ajoute aux `attrMod` passifs dans les maxima dérivés, expire avec l'effet porteur. */
 function activeAttrSum(hero: Combatant, attr: 'fortune' | 'resolve'): number {
-  return (hero.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.[attr] ?? 0), 0);
+  return effetsAgissants(hero).reduce((s, e) => s + (e.attrMods?.[attr] ?? 0), 0);
 }
 
 type Reserve = 'fortune' | 'resolve';

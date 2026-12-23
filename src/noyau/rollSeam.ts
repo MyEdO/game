@@ -622,7 +622,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
 
 /** Le groupe qui jette un Test : ses `membres`, qui l'aide (`OptionsDuGroupe`), et les lignes que la valeur de chaque
  *  membre fond (`dansLaValeur`). #6561 */
-export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'> {
+export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense' | 'contexte' | 'menace' | 'whenHolds' | 'sources'> {
   membres: readonly Combatant[];
   dansLaValeur?: (actor: Combatant) => ModLine[];
   /** Test étendu : au `5e`, les aidants jettent chacun leur Test au lieu de soutenir (`soutienDuMeneurEtendu`). */
@@ -685,7 +685,7 @@ export function candidatsDuTest(
   const { membres, dansLaValeur, etendu, sansAidantPropose, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
   const resultat = candidatsDuGroupe(membres, voies, {
-    ...options, sense: ligne.sense, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
+    ...options, sense: ligne.sense, contexte: ligne.contexte, menace: ligne.menace, whenHolds: ligne.whenHolds, sources: ligne.sources, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
   }, cat);
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
@@ -732,7 +732,10 @@ export function candidatsDuTest(
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
-      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}) }, cat)) };
+      return { id, ...cibleMesuree(rollStep({
+        actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+      }, cat)) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),

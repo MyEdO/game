@@ -50,10 +50,11 @@ function mk(talents: { name: string; times: number }[] = [], over: Partial<Comba
 describe('dégâts (LDB 10) — Coup puissant / Tir précis / Combat déloyal / Charge berserk / Tueur / Robuste', () => {
   it('talentDamageBonus par contexte d’arme', () => {
     const c = mk([{ name: 'Coup puissant', times: 2 }, { name: 'Tir précis', times: 1 }, { name: 'Combat déloyal', times: 1 }, { name: 'Charge berserk', times: 3 }]);
-    expect(talentDamageBonus(c, w(), false)).toBe(2); // mêlée
-    expect(talentDamageBonus(c, w({ type: 'distance' }), false)).toBe(1); // distance
-    expect(talentDamageBonus(c, w({ subType: 'bagarre' }), false)).toBe(3); // mêlée + Bagarre (id de Groupe)
-    expect(talentDamageBonus(c, w(), true)).toBe(5); // mêlée + Charge berserk 3
+    const du = { charge: false, visee: false, avantage: false };
+    expect(talentDamageBonus(c, w(), du)).toBe(2); // mêlée
+    expect(talentDamageBonus(c, w({ type: 'distance' }), du)).toBe(1); // distance
+    expect(talentDamageBonus(c, w({ subType: 'bagarre' }), du)).toBe(3); // mêlée + Bagarre (id de Groupe)
+    expect(talentDamageBonus(c, w(), { ...du, charge: true })).toBe(5); // mêlée + Charge berserk 3
   });
   it('Tueur / Robuste / Frappe blessante / Tir sûr', () => {
     expect(isSlayer(mk([{ name: 'Tueur', times: 1 }]))).toBe(true);

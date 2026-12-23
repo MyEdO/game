@@ -40,7 +40,7 @@ export function trajetDEtape(s: Pick<Jeu, 'travelPlan' | 'tourDeCampagne' | 'wor
 
 /** Les voyageurs dont est le héros `heroId` : hors tour, le groupe ; au tour de campagne, la compagnie de sa place
  *  (`compagnieDeLaPlace`). MyEdO/game#7127 */
-export function voyageursDuHeros(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>, heroId: string): VoyageursDuTrajet {
+export function voyageursDuHeros(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>, heroId: string): VoyageursDuTrajet {
   const place = s.tourDeCampagne ? placeDuHeros(s, heroId) : undefined;
   return place ? { compagnie: compagnieDeLaPlace(s, place) } : 'groupe';
 }

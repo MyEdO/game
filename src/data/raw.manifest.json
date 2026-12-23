@@ -282,6 +282,84 @@
     "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
   },
   {
+    "id": "4e/chasse#chasse-noble-a-noble-pursuit",
+    "type": "raw.manifest",
+    "label": "Chasse noble (A Noble Pursuit)",
+    "bloque": "passage de lore (DSLF 128 l.3-35), aucune règle mécanique — vérifié au Source le 2026-12-22"
+  },
+  {
+    "id": "4e/chasse#pavillons-de-chasse-hunting-lodges",
+    "type": "raw.manifest",
+    "label": "Pavillons de chasse (Hunting Lodges)",
+    "bloque": "passage de lore (DSLF 129 l.3-25, DSLF 130 l.3-27), aucune règle mécanique — vérifié au Source le 2026-12-22"
+  },
+  {
+    "id": "4e/chasse#chasser-comme-activite-hunting-as-endeavour",
+    "type": "raw.manifest",
+    "label": "Chasser comme Activité (Hunting as Endeavour)",
+    "ticket": "#7466",
+    "bloque": "Les Talents Œil du chasseur et Pêcheur ne donnent rien au Test de chasse (DSLF 118 l.17). Le rendement suit LDB 09 l.563 par EDOC 08 l.145, pas le rendement de DSLF 118 l.15."
+  },
+  {
+    "id": "4e/chasse#tenue-de-chasseur-et-prix-des-betes-animals-and-equipment",
+    "type": "raw.manifest",
+    "label": "Tenue de chasseur et prix des bêtes (Animals and Equipment)",
+    "ticket": "#7466",
+    "bloque": "`tenue-de-chasseur` ne porte pas son +2 DR de Discrétion en terrain approprié (DSLF 125 l.16)."
+  },
+  {
+    "id": "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
+    "type": "raw.manifest",
+    "label": "Chiens de chasse et leurs dressages (Hounds)",
+    "ticket": "#7466",
+    "bloque": "Profils et Traits au catalogue : l'apprentissage (DSLF 126 l.45), l'effet des six dressages (l.49-59) et l'aide au Test de chasse (l.61) ne se jouent pas."
+  },
+  {
+    "id": "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
+    "type": "raw.manifest",
+    "label": "Faucons de chasse et leurs dressages (Hawks)",
+    "ticket": "#7466",
+    "bloque": "Profils et Traits au catalogue : l'apprentissage (DSLF 127 l.33), l'effet des trois dressages (l.37-41) et l'aide au Test de chasse (l.43) ne se jouent pas."
+  },
+  {
+    "id": "4e/chasse#braconnage-tolerance-gangs-et-peines",
+    "type": "raw.manifest",
+    "label": "Braconnage : tolérance, gangs et peines",
+    "ticket": "#7466",
+    "bloque": "La peine du braconnier (DSLF 132 l.87) n'est lue nulle part ; elle attend les crimes et l'arrestation de #7420."
+  },
+  {
+    "id": "4e/contacts#contacts-en-exemple-example-contacts",
+    "type": "raw.manifest",
+    "label": "Contacts en exemple (Example Contacts)",
+    "bloque": "topic documentaire (quatre Contacts racontés, sans qualité ni profil), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#august-sternwachter-comme-contact",
+    "type": "raw.manifest",
+    "label": "August Sternwachter comme Contact",
+    "bloque": "contenu de scénario (un receleur nommé d’Altdorf, son profil au bestiaire) : il entre avec l’adaptation de sa ville, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#contacts-en-aventure-contacts-and-the-gm",
+    "type": "raw.manifest",
+    "label": "Contacts en aventure (Contacts and the GM)",
+    "bloque": "topic documentaire (conseils au MJ, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
+    "type": "raw.manifest",
+    "label": "Avantages de gang et autres emplois des Contacts",
+    "ticket": "#5966",
+    "bloque": "Le Marché noir n’a pas d’issue en jeu (DSLF 040 l.11), et le Contact charlatan du Contrefacteur n’est pas donné par sa carrière (DSLF 041 l.51-57)."
+  },
+  {
+    "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
+    "type": "raw.manifest",
+    "label": "Qui fait la loi (Who Makes the Law)",
+    "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
     "id": "4e/familiers#naissance-d-un-familier-cree",
     "type": "raw.manifest",
     "label": "Naissance d'un familier créé",

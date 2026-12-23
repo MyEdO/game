@@ -74,7 +74,7 @@ import {
   surfaceDesEtapes,
   surfaceOf,
 } from './rollSeam';
-import { rangeesDuRound, roundsOuverts } from './progresEtendu';
+import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
@@ -2097,7 +2097,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     ...(etape.jet === 'testEtendu' && pet ? {
       pendingExtendedTest: {
         ...avecLaCibleDe(pet, jet), actorId: id,
-        rounds: rangeesDuRound(jet, roundsOuverts(pet)),
+        rounds: [...pet.rounds.slice(0, -rangeesDuRoundCourant(pet).length), ...rangeesDuRound(jet, roundsOuverts(pet))],
       },
     } : {}),
   });

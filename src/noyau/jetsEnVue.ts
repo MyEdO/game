@@ -9,9 +9,10 @@
  */
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { Jeu } from './etat';
+import { roundSansTest, soinAEngager } from './acteDeSoin';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
 import { activityById, type GenreDeDepot } from '../engine/activities';
-import { bandageSeul, type HealMode, type TestDeSoin } from '../engine/healing';
+import { soinSansTest, type HealMode, type TestDeSoin } from '../engine/healing';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
@@ -729,6 +730,7 @@ const TESTS_FIXES = {
   chant: testFixeDeCompetence({ id: 'divertissement', spec: 'chant' }),
   guerison: testFixeDeCompetence({ id: 'guerison' }),
   'soin-aux-animaux': testFixeDeCompetence({ id: 'soin-aux-animaux' }),
+  'metier-empoisonneur': testFixeDeCompetence({ id: 'metier', spec: 'empoisonneur' }),
   projectiles: testFixeDeCompetence({ id: 'projectiles' }),
   bagarre: testFixeDeCompetence({ id: 'corps-a-corps', spec: 'bagarre' }, () => 'Bagarre'),
   force: testFixeDeCaracteristique('force'),
@@ -743,8 +745,9 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 /** Le libellé de ligne d'un Test fixé par la situation. */
 export const libelleDeTest = (cle: TestFixe, cat: Catalogue = catalogueDuProcessus()): string => TESTS_FIXES[cle].libelle(cat);
 
-/** CRB 042 l.57 */
-export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, roll: number | null = null, mode?: HealMode): string => bandageSeul(test, cat, roll, mode) ? t('heal.bandageSeul') : libelleDeTest(test, cat);
+/** CRB 042 l.57 ; MSRC 04 l.23 */
+export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, roll: number | null = null, mode?: HealMode): string =>
+  (soinSansTest(test, cat, roll, mode) ? t(mode === 'remede' ? 'heal.remedeSansTest' : 'heal.bandageSeul') : libelleDeTest(test, cat));
 
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
 const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): string => refLabel('skills', test.skill, undefined, cat);
@@ -1098,7 +1101,9 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
   },
   soins: (s, cat) => {
     const p = s.pendingHeal;
-    if (p && bandageSeul(p.test, cat, p.roll, p.mode)) return vue('soins', [ligne(p.healerId, libelleDuSoin(p.test, cat, p.roll, p.mode), null, null, {}, cat)]);
+    const attente = p && (soinSansTest(p.test, cat, p.roll, p.mode) || soinAEngager(p) ? libelleDuSoin(p.test, cat, p.roll, p.mode)
+      : roundSansTest(s, p) ? t('heal.traitementSansTest') : null);
+    if (p && attente) return vue('soins', [ligne(p.healerId, attente, null, null, {}, cat)]);
     return p && vue('soins', [ligneFixe(p.healerId, p.test, p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p, undefined, cat)]);
   },
   chirurgie: (s, cat) => {
@@ -1178,12 +1183,19 @@ function posteDeLEtape(ref: CascadeStep['stake'], cat: Catalogue) {
   })) };
 }
 
-function posteDeLActivite(id: string, cat: Catalogue) {
+/** Le poste de l'Activité `id` et ses enjeux ; au `gibier` visé, il le nomme, et sa réussite est une prise. DSLF 121 l.15 */
+function posteDeLActivite(id: string, cat: Catalogue, gibier?: string) {
   const activite = activityById(id, cat);
   if (!activite) return undefined;
   const enjeu = activite.stake;
   const enjeux = typeof enjeu === 'string' ? [{ genre: 'regle' as const, titre: '', effet: enjeu }] : enjeu;
-  return { nom: activite.label, enjeux };
+  const vise = gibier === undefined ? undefined : entreeDe('trappings', gibier, cat);
+  if (!vise?.gibier) return { nom: activite.label, enjeux };
+  const { jours } = vise.gibier;
+  return {
+    nom: t('tp.postePrecise', { activite: activite.label, precision: vise.label }),
+    enjeux: enjeux?.map((e) => (e.genre === 'reussite' ? { ...e, effet: t('tp.enjeuDePrise', { gibier: vise.label, jours }) } : e)),
+  };
 }
 
 /** Les lignes d'une rangée de bande (`BatchParticipant`), avec les faits que son étape publie : appliqués, sinon, tant
@@ -1195,7 +1207,7 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant, cat: Ca
   const faits = part.faits ?? (step.committed ? undefined : faitsPrevusDeLaRangee(s, step, part));
   // L'activité qui motive le test est celle de cette rangée, y compris en activité supplémentaire.
   const visible = porteurEnVue(s, part.id);
-  const activite = visible && typeof part.meta?.activityId === 'string' ? posteDeLActivite(part.meta.activityId, cat) : undefined;
+  const activite = visible && typeof part.meta?.activityId === 'string' ? posteDeLActivite(part.meta.activityId, cat, typeof part.meta.gibier === 'string' ? part.meta.gibier : undefined) : undefined;
   const role = visible && part.roleId ? libelleDeRole({ roleId: part.roleId, essential: part.essential }, cat) : '';
   const poste = activite ?? (role ? { nom: role } : undefined);
   return [{ ...(poste ? { poste } : {}),

@@ -30,17 +30,19 @@ export const META_DE_PLACE = {
   id: { label: 'identifiant', texte: { regime: 'technique' } }, pos: { label: 'position' }, z: { label: 'étage' }, facing: { label: 'orientation' },
 } satisfies MetaDesChamps<typeof PLACE_D_ENTITE>;
 
-/** Les champs de POSE d'un décor : son type au catalogue (`decor`) ; `calage`, où son corps se tient dans le jeu libre de
+/** Les champs de POSE d'un décor : son type au catalogue (`decor`) ; `biaisDeg`, les degrés horaires dont il tourne au-delà
+ *  de son cap, pour suivre un mur de biais ; `calage`, où son corps se tient dans le jeu libre de
  *  son empreinte, de -1 (ouest, nord) à +1 (est, sud) par axe du monde, absent = centré (`decalageDuCalage`) ; `sur`, l'id
  *  du décor qui le porte, son pied sur le dessus de celui-ci (`noyau/monde/poseDuDecor.ts`). L'empreinte, donc
  *  l'occupation de la grille, n'en dépend pas. */
 export const POSE_DU_DECOR = {
   decor: ref('prop').optional(),
+  biaisDeg: z.number().gt(-45).lt(45).optional(),
   calage: pointDuPlanSchema.optional(),
   sur: z.string().optional(),
 };
 export const META_DE_POSE = {
-  decor: { label: 'décor', texte: { regime: 'technique' } }, calage: { label: 'calage dans la case' }, sur: { label: 'posé sur', texte: { regime: 'technique' } },
+  decor: { label: 'décor', texte: { regime: 'technique' } }, biaisDeg: { label: 'biais en degrés au-delà du cap' }, calage: { label: 'calage dans la case' }, sur: { label: 'posé sur', texte: { regime: 'technique' } },
 } satisfies MetaDesChamps<typeof POSE_DU_DECOR>;
 
 /** Des décors posés hors d'une scène, sous leur id ; `sur` nomme un décor de la même liste. Un décor y porte sa PLACE et sa

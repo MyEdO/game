@@ -14,8 +14,7 @@
  * vérité unique de l'empreinte d'un prop — ce module n'est donc pas sans dépendance de données.
  */
 import { tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
-import { decalageDuCalage, empreinteDuProp, offsetAncre } from '../../data/schemas/props.types';
-import type { Dir8 } from '../../geometry/dir8';
+import { decalageDuCalage, empreinteDuProp, offsetAncre, type OrientationDeDecor } from '../../data/schemas/props.types';
 import { effectiveSize, type SizeCategory } from '../../engine/size';
 import type { Combatant } from '../../engine/types';
 import type { CustomStatblock } from '../../engine/statblock';
@@ -67,15 +66,15 @@ export function occupiesTile(pos: Pt, n: number, x: number, y: number): boolean 
  * parce qu'une lampe calée sur un autre point que sa propre géométrie s'en détacherait dès la première empreinte
  * non 1×1 — mesuré à 1,414 m sur une empreinte 2×2 (#1680 ligne 5). PURE.
  */
-export function ancreDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' | 'calage'>, mpt: number, cat: Catalogue = catalogueDuProcessus()): { x: number; y: number } {
+export function ancreDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' | 'biaisDeg' | 'calage'>, mpt: number, cat: Catalogue = catalogueDuProcessus()): { x: number; y: number } {
   const prop = entreeDe('props', ent.decor?.id, cat);
-  const { offX, offY } = decorFootGeometry(empreinteDuProp(prop, ent.facing, mpt));
-  const decalage = decalageDuCalage(prop, ent.facing, mpt, ent.calage);
+  const { offX, offY } = decorFootGeometry(empreinteDuProp(prop, ent, mpt));
+  const decalage = decalageDuCalage(prop, ent, mpt, ent.calage);
   return { x: ent.pos.x + offX + decalage.x, y: ent.pos.y + offY + decalage.y };
 }
 
 /**
- * Cases couvertes par un décor de ref `ref` ancré en `pos`, au cap `facing` et à l'échelle `mpt` —
+ * Cases couvertes par un décor de ref `ref` ancré en `pos`, tourné à `orientation` et à l'échelle `mpt` —
  * la COUTURE UNIQUE de l'empreinte effective d'un décor pour tous ses consommateurs de cases
  * (walkability `sceneRules`, Ligne de Vue `lineOfSight`, opacité de lumière `vision`, outillage).
  *
@@ -83,8 +82,8 @@ export function ancreDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' |
  * (#1509 — une table 2×1 au cap E couvre 1×2). Ce que cette fonction rend, c'est une ÉTENDUE ; elle ne
  * dit RIEN de la porte de blocage (`sceneRules` `entityBlockedAt`).
  */
-export function propFootTiles(ref: string | undefined, pos: Pt, facing: Dir8 | undefined, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
-  const { w, h } = empreinteDuProp(entreeDe('props', ref, cat), facing, mpt);
+export function propFootTiles(ref: string | undefined, pos: Pt, orientation: OrientationDeDecor, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  const { w, h } = empreinteDuProp(entreeDe('props', ref, cat), orientation, mpt);
   const out: Pt[] = [];
   for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ x: pos.x + dx, y: pos.y + dy });
   return out;
@@ -116,7 +115,7 @@ export const coteDeLEmpreinte = (ent: SceneEntity, cat: Catalogue = catalogueDuP
 /** Les cases d'une entité de scène : l'empreinte dérivée au cap pour un DÉCOR (`propFootTiles`, la
  *  couture unique de la marchabilité et de la ligne de vue), sinon le carré de `coteDeLEmpreinte`. */
 export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
-  if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent.facing, mpt, cat);
+  if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent, mpt, cat);
   return footprintTiles(ent.pos, coteDeLEmpreinte(ent, cat));
 }
 

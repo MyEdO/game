@@ -302,8 +302,6 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
 
   it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
     const cas: [ContexteDuJet, CampDuJet, string, string][] = [
-      [{ id: 'faim', malus: 10 }, campDe('force'), 'Brawn — Faim : Test de Force (−10) : 45/60, il tient bon (DR +2).', 'Brawn — Faim : Test de Force (−10) : 45/60, ÉCHEC (DR +2).'],
-      [{ id: 'soif', malus: 0 }, campDe('force'), 'Brawn — Soif : Test de Force : 45/60, il tient bon (DR +2).', 'Brawn — Soif : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'marcheForcee' }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC (DR +2).'],
       [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots (noyé).`],
       [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],

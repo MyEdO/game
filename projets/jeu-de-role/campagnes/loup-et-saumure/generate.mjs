@@ -679,10 +679,11 @@ scenes.push(scene({
 const worldMap = {
   id: 'carte-loup-et-saumure',
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
-  // MDG 15 l.452, l.461 ; EDOC 08 l.27
+  // MDG 15 l.452, l.461 ; EDOC 08 l.27 ; ADE I 01 l.87
   regions: [
-    { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } } },
-    { id: 'kislev', label: 'Kislev' },
+    { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } },
+      milieux: ['foret', 'regions-cotieres', 'marais-tempere'], provenanceDesMilieux: { source: { book: 'archives-de-l-empire-1', page: 8 } } },
+    { id: 'kislev', label: 'Kislev', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'le littoral d’Erengrad, port de la mer des Griffes, valeur d’adaptation' } },
   ],
   places: [
     {

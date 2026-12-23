@@ -57,7 +57,7 @@ const LEGACY_AUTHORED_FOOT_SITES: [string, string][] = [
  *  de sa scène (`empreinteDuProp`, #1509) ; le contrat du type : `src/scenes/opera/empreinte-du-type.test.ts`. */
 function authoredPropFoot(scene: string, id: string): [string, number, number] {
   const ent = entitiesOf(scene).find((e) => e.id === id)!;
-  const { w, h } = empreinteDuProp(findPropById(ent.decor?.id), ent.facing, mptDe(scene));
+  const { w, h } = empreinteDuProp(findPropById(ent.decor?.id), ent, mptDe(scene));
   return [ent.decor!.id, w, h];
 }
 
