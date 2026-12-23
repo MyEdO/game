@@ -621,8 +621,8 @@ const idDeSortie = (lieu: string, sea: boolean | undefined) => (sea ? `${lieu}/m
  *  `MapPlace.pos`, bouts compris) : sur un plan décoré, une route de mer par la mer (`traceDansLaMer`), sinon ses deux
  *  bouts ; le nœud qui montre un lieu de la carte (`auPlan`), le sien ou lui-même posé au bord, par la route `route`
  *  quand elle est dite, sinon à la sortie de sa piste avant celle de sa route de mer, `undefined` hors du plan ; la carte du cadre (`carte`) : son
- *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan, la ville montrée par son seul `contour` écrit, et ses
- *  nœuds, symboles de ville compris ; ce décor composé au catalogue `cat` (`decorDuPlan`) ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
+ *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan et ses nœuds, symboles de ville
+ *  compris ; ce décor composé au catalogue `cat` (`decorDuPlan`), sans zone pour la ville montrée quand elle n'écrit pas son `contour` ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
  *  MyEdO/game#4277 PUR. */
 export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pick<WorldMap, 'places' | 'routes'>, taille: (p: MapPlace) => number | undefined, cat: Catalogue) {
   const ville = cadre === null ? undefined : garanti(map.regions?.find((r) => r.id === cadre), cadre, 'ville du cadre');
@@ -698,7 +698,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
   };
   const carte = {
     ...(decor && { decor }),
-    regions: (map.regions ?? []).filter((r) => (r === ville ? r.contour : villeDe(map.regions ?? [], r)?.id === ville?.id)),
+    regions: (map.regions ?? []).filter((r) => villeDe(map.regions ?? [], r)?.id === ville?.id),
     places: [...new Set(duCadre.values())],
   };
   const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: cadreEntier(map) === ville.id ? null : { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
@@ -719,7 +719,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     auPlan: (id: string, route?: IdDeRoute) =>
       auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : [idDeSortie(id, map.routes.find((x) => x.id === route)?.sea)]).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,
-    decor: decorDuPlan(carte, cat),
+    decor: decorDuPlan({ ...carte, regions: carte.regions.filter((r) => r !== ville || r.contour) }, cat),
     ville: montree,
   };
 }
