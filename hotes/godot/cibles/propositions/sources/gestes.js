@@ -141,18 +141,9 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const aLaPlace = (cadre, nom) => `data-primitive="places" data-emplacement="place" data-place="${cadre}/${nom}"`;
   /* le contenu de chaque place d'un cadre ; une place sans contenu n'est pas posée */
   const places = (cadre, contenus) => Object.entries(contenus).filter(([, html]) => html).map(([nom, html]) => `<div class="place" ${aLaPlace(cadre, nom)}>${html}</div>`).join('');
-  /* la colonne du kit (`Kit.colonne`) au rôle `cadre` : chaque part au rect de sa place (`cadre/tete`, `cadre/corps`,
-     `cadre/pied`, `cadre/geste`, `cadre/note`) ; sans tête, le corps prend aussi sa bande (`cadre/plein`, qu'aucun état
-     ne porte avec la tête) */
-  const colonneAuxPlaces = (cadre, parts) => Kit.colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom === 'corps' && !parts.tete ? 'plein' : nom) });
-  /* les onglets du kit (`Kit.onglets`) d'un panneau, l'actif par son nom : chaque onglet à sa place `cadre/onglet-k`, de
-     même largeur, une section absente (`null`) laissant la sienne vide */
-  const ongletsAuxPlaces = (noms, active, cadre) => Kit.onglets(noms.flatMap((s, k) => (s ? [[`onglet-${k + 1}`, s]] : [])), `onglet-${noms.indexOf(active) + 1}`, { place: (id) => aLaPlace(cadre, id) });
   /* ce qui suit ce qu'il désigne, hors de la table des cadres (`../rendu.js`) : `ancre` survol (aperçu, bulle de refus),
      scene (marque, pastille, poste) ou ancre (liste déroulée, fiche d'un combattant) */
   const mobile = (ancre) => ` data-mobile data-ancre="${ancre}"`;
-  /* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde */
-  const tableDApercu = (lignes) => Kit.defile(`<table>${lignes}</table>`, { classe: 'table' });
   /* l'aperçu du kit (`Kit.apercu`) de ce que le curseur survole, ouvert : il suit son ancre ; `vers` : le bord dont la
      pointe montre l'élément survolé ; `style` le place ; le reste, ce que l'aperçu montre */
   const apercuSurvole = ({ vers = 'gauche', style = '', ...a }) => Kit.apercu(a, { vers, attrs: `data-piece="apercu"${mobile('survol')}${style ? ` style="${style}"` : ''}` });
@@ -190,7 +181,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
 
   Object.assign(globalThis, {
     W, H, alea, melange, pose, AU_TITRE,
-    dessin, portraitDuBuste, places, colonneAuxPlaces, ongletsAuxPlaces, apercuSurvole, tableDApercu,
+    dessin, portraitDuBuste, places, apercuSurvole,
     ouiNon, monter, coinsHorsCombat, REGLAGE, raison, mobile,
   });
 }

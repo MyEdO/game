@@ -90,7 +90,7 @@ describe('se faire aider au 5e (CRB 024 l.144-148)', () => {
   it('un Désavantage annule l’Avantage d’aide : 61 reste 61, échec −1 (l.50)', () => {
     const brokk = heros('brokk', 53);
     applyOps(brokk, [{ op: 'grantReverseToken', characteristic: 'force', sens: 'desavantage', illimite: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Désavantage' });
-    expect(issue(jetDuMeneur([brokk, heros('salundra', 40)], 61).tr)).toEqual({ roll: 61, success: false, sl: -1 });
+    expect(issue(jetDuMeneur([brokk, heros('salundra', 20)], 61).tr)).toEqual({ roll: 61, success: false, sl: -1 });
   });
 
   it('un Test de Compétence avancée refuse l’aidant sans Advance (l.146)', () => {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
@@ -11,9 +11,16 @@ import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
 import { demarrer } from '../page';
 import { partie } from '../partie';
+import { guerreOuverte } from './guerreOuverte.testkit';
 
-verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire');
-verifierLeVoyage(demarrer, 'Roche Noire', 'Le Bastion');
+verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz');
+
+describe('La ville en guerre ouverte', () => {
+  let paix: () => void;
+  beforeAll(() => { paix = guerreOuverte(); });
+  afterAll(() => paix());
+  verifierLeVoyage(demarrer, 'Le Bastion', 'Wurfel');
+});
 
 describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
   poserLEcranDeJsdom();
@@ -25,7 +32,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     const clic = (sel: string) => section.querySelector<HTMLElement>(sel)!.click();
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
-    joueurDeCampagne(campagne, contenu, null, () => {})(section, depart.id, depart.label, () => {});
+    joueurDeCampagne(campagne, contenu, null, () => {}).depuisLaCarte(section, depart.id, depart.label, () => {});
     clic('[data-jeu*="recruterLeHeros"]:enabled');
     clic('[data-geste=commencer]:enabled');
     const etat = () => ouverte.partie.etat();
@@ -66,7 +73,7 @@ describe('Le groupe anéanti hors combat, à la partie joueur', () => {
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
     let retours = 0;
-    joueurDeCampagne(campagne, contenu, stockage, () => {})(section, depart.id, depart.label, () => { retours++; });
+    joueurDeCampagne(campagne, contenu, stockage, () => {}).depuisLaCarte(section, depart.id, depart.label, () => { retours++; });
     $('[data-jeu*="recruterLeHeros"]:enabled')!.click();
     $('[data-geste=commencer]:enabled')!.click();
     const avant = stockage.getItem(cle);

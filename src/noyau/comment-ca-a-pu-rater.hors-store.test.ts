@@ -9,14 +9,18 @@ import { poserLElan } from '../engine/elan';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, frapper, horsBataille } from './coupHorsBataille.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  poseSurDeNonTombe,
+  tirerLesLocalisations,
+} from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { battleRng } from './battleRng';
 import { fireTriggers } from './triggeredEffects';
-import { resolveMelee } from '../engine/combat';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { empoigner, membreDeLaPrise } from '../engine/grapple';
@@ -51,7 +55,8 @@ function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => 
   const avant = { ...etatDuPorteur(H), fate: H.fate ?? 0 };
   expect(avant.fate).toBeGreaterThan(0);
   frapper(banc, E, H, des, MELEE);
-  // Les deux fenêtres de Blessure critique, chaque sévérité posée, puis « Subir ».
+  // La Localisation, puis les deux fenêtres de Blessure critique, chaque sévérité posée, puis « Subir ».
+  tirerLesLocalisations(banc.getState);
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
   expect(H.critEntriesSuffered, 'chemin : les deux Critiques subis').toHaveLength(2);
@@ -74,6 +79,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
   it('mort-auto d’un Inconscient qui portait déjà un Critique (LDB 16 l.113) : son Critique et ses séquelles d’avant restent', () => {
     const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
     frapper(banc, E, H, [22, 12, 1, 53]);
+    draineCascade(banc.getState);
     expect(banc.getState().pendingFateSave).toBeNull();
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
     expect(H.traumas?.length, 'chemin : sa séquelle portée').toBeGreaterThan(0);
@@ -176,6 +182,7 @@ const blinde = (c: Combatant) => { c.armour = { tete: 6, brasG: 6, brasD: 6, cor
 function subirJusquAuDestin(banc: ReturnType<typeof ouvrirLeBanc>): number {
   let self = 0;
   for (let i = 0; i < 8 && banc.getState().pendingCascade && !banc.getState().pendingFateSave; i++) {
+    tirerLesLocalisations(banc.getState);
     const p = banc.getState().pendingCascade!;
     if (p.participants[p.cursor]?.deviation?.mode === 'self') self++;
     avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
@@ -250,6 +257,7 @@ describe('« Comment ça a pu rater ? » : un lien vers un combattant tombé dan
     setEngaged(H, T!);
     H.wounds.current = 1;
     frapper(banc, E, H, [11, 90, 1], MELEE);
+    tirerLesLocalisations(banc.getState);
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
@@ -287,7 +295,8 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     it.each([69, 73, 81, 85, 89])(`sévérité %i, puis Décapitation${relue ? ', partie relue avant `eviter`' : ''} : l’état d’avant le coup`, (severite) => {
       const { banc, H, E } = casque(1);
       const avant = { ...etatDuPorteur(H), fate: H.fate };
-      frapper(banc, E, H, [22, 90, 1], MELEE);
+      frapper(banc, E, H, [22, 90], MELEE);
+      tirerLesLocalisations(banc.getState, 1);
       expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(severite))).toBe('deviation');
       expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100))).toBe('deviation');
       expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
@@ -334,17 +343,21 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
       ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
       { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: combatStakeRef('piege-lame-force', undefined, catalogueDuProcessus()) }, reussite: { kind: 'sequence', etapes: [] }, echec: sonne },
     ] } } as never;
-    imposerLesD100(1, 100);
     applyCast(banc.getState, banc.setState, E, [H], sort, INCANTATION_CRITIQUE, false, 'critique');
+    expect(avanceEtapeCascade(banc.getState, () => 100)).toBe('testDeclenche');
+    expect(H.conditions, 'chemin : le Test du Sort joué et raté').toEqual([expect.objectContaining({ id: COND.sonne })]);
+    imposerLesD100(100);
+    tirerLesLocalisations(banc.getState, 1);
+    if (!banc.getState().pendingFateSave) expect(avanceEtapeCascade(banc.getState, () => 100, () => 'subir')).toBe('deviation');
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
-    expect(enAttente(banc, H.id), 'chemin : le Test du Sort en attente').toHaveLength(1);
     eviterPuisDrainer(banc);
     expect(etatDuPorteur(vivant(banc, H.id))).toEqual(avant);
   });
 
   it('le Test d’un autre coup reste et se joue, partie relue entre le coup et `eviter`', () => {
     const { banc, H, E } = casque(12, catalogueDeCibleInconsciente('mort-auto', REGLES));
-    frapper(banc, E, H, [22, 90, 1], MELEE);
+    frapper(banc, E, H, [22, 90], MELEE);
+    tirerLesLocalisations(banc.getState, 1);
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(69))).toBe('deviation');
     const [precedent, ...autres] = enAttente(banc, H.id);
     expect([!!precedent, autres], 'chemin : un seul Test, du premier coup').toEqual([true, []]);
@@ -363,13 +376,13 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
   });
 
   it('un Test né hors d’un coup, en attente quand le coup létal tombe, reste', () => {
-    // Sous les Blessures d'Aux Armes, la sévérité se tire sans étape : le coup létal devance le Test en attente.
-    const { banc, H, E } = casque(1, catalogueDuBanc({ ...REGLES, 'combat-aa-blessures': 'aa' }));
+    // La mort-auto d'un Inconscient se joue sans étape : le coup létal devance le Test en attente.
+    const { banc, H, E } = casque(0, catalogueDeCibleInconsciente('mort-auto', REGLES));
     const { getState: get, setState: set } = banc;
     fireTriggers(get, E, 'onHit', { victim: H, weapon: { ...MELEE, qualities: [{ id: 'assommante' }] }, location: 'tete', rng: battleRng(), set });
     const [ancien] = enAttente(banc, H.id);
-    imposerLesD100(22, 90, 1, 100, 100);
-    applyAttackResult(get, set, E, H, MELEE, resolveMelee(E, H, MELEE, battleRng(), {}, get().catalogue), { sousAttaque: true });
+    poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
+    frapper(banc, E, H, [30]);
     expect(get().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
     expect(enAttente(banc, H.id), 'chemin : le Test ancien encore en attente').toContain(ancien);
     get().fenetreChoisir('destin', 'issue', 'eviter');
@@ -378,7 +391,8 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
 
   it('joué, le Test d’un coup survécu ne reste pas suspendu', () => {
     const { banc, H, E } = casque(12);
-    frapper(banc, E, H, [22, 90, 1], MELEE);
+    frapper(banc, E, H, [22, 90], MELEE);
+    tirerLesLocalisations(banc.getState, 1);
     expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(81))).toBe('deviation');
     expect(banc.getState().critiquesSuspendus.map((c) => c.etapeId), 'chemin : suspendu à son coup').toEqual(enAttente(banc, H.id));
     draineCascade(banc.getState, 50, poseSurDeNonTombe(100));

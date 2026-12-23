@@ -1,7 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { compteDuCoup, resolveStrayRangedHit, toucheAuJetPose, toucheDuTestDeDefense, type AttackResult } from '../engine/combat';
 import { testScene } from '../scenes/test-fixture';
@@ -38,9 +37,9 @@ function combat(current: number): { H: Combatant; cible: Combatant } {
 }
 
 const producteurs: readonly (readonly [string, (H: Combatant, cible: Combatant) => AttackResult, Weapon])[] = [
-  ['tir dévié (resolveStrayRangedHit)', (H, cible) => resolveStrayRangedHit(H, cible, arc, evaluateTest(37, cibleDuJetDeCombat(90)), { rng: battleRng(), deFace: false }, tirDOrigine(37, 90)), arc],
-  ['Riposte (toucheDuTestDeDefense)', (H, cible) => toucheDuTestDeDefense(H, cible, epee, jet, 1, { rng: battleRng() }), epee],
-  ['jet posé, bordée et marin (toucheAuJetPose)', (H, cible) => toucheAuJetPose(H, cible, epee, jet, 1, { rng: battleRng(), deFace: false }), epee],
+  ['tir dévié (resolveStrayRangedHit)', (H, cible) => resolveStrayRangedHit(H, cible, arc, evaluateTest(37, cibleDuJetDeCombat(90)), { deFace: false }, tirDOrigine(37, 90)), arc],
+  ['Riposte (toucheDuTestDeDefense)', (H, cible) => toucheDuTestDeDefense(H, cible, epee, jet, 1, {}), epee],
+  ['jet posé, bordée et marin (toucheAuJetPose)', (H, cible) => toucheAuJetPose(H, cible, epee, jet, 1, { deFace: false }), epee],
 ];
 
 describe('le verdict de relance naît sur la cible au compte, pour chaque producteur', () => {

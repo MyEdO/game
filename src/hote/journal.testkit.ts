@@ -6,12 +6,12 @@ import { redigerLEntree } from './journal';
 export const texteRedige = (e: EntreeDuJournal): string => redigerLEntree(e) ?? '';
 
 /** La part de l'état d'une partie où le noyau écrit ses entrées. */
-interface PuitsDuJournal { ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[]) => number }
+interface PuitsDuJournal { ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[], porteur?: string) => number }
 
 /** Les textes que la partie de `banc` écrit à son puits, tels que l'hôte les rédige : le journal du store est plafonné, la capture ne l'est pas. */
 export function capterLeJournal(banc: { getState: () => PuitsDuJournal; setState: (p: PuitsDuJournal) => void }): string[] {
   const textes: string[] = [];
   const puits = banc.getState().ecrireAuJournal;
-  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => texteRedige(e))); return puits(msg); } });
+  banc.setState({ ecrireAuJournal: (msg, porteur) => { textes.push(...[msg].flat().map((e) => texteRedige(e))); return puits(msg, porteur); } });
   return textes;
 }

@@ -5,7 +5,20 @@
     "label": "À Enroulement",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes À Enroulement possèdent généralement de longues chaînes avec des poids au bout, les rendant très difficiles à parer efficacement. Les Tests de Corps à corps opposant une attaque provenant d'une arme À Enroulement subissent une pénalité de -1 DR, car les frappes parées s'enroulent sur le haut des boucliers ou autour des lames.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-enroulement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "59386b4fe400c712"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297
@@ -349,7 +362,20 @@
     "label": "Défensive",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Défensives sont conçues pour parer les attaques. Si vous utilisez une telle arme, vous gagnez un bonus de +1 DR à n'importe quel Test de Corps à corps quand vous opposez une attaque.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "defensive",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7db7bf7bf0b4a13c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -390,7 +416,20 @@
     "label": "Dévastatrice",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Une arme Dévastatrice peut utiliser le résultat le plus haut entre le dé des unités ou le DR pour déterminer les Dégâts causés par une touche réussie. Par exemple, si vous obtenez 34 à votre Test d'attaque et que le nombre visé était 52, vos pouvez choisir d'utiliser le DR, qui dans ce cas est de 2, ou le résultat du dé des unités, qui est de 4. Une arme Inoffensive ne peut jamais être Dévastatrice (Inoffensive prend le dessus).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "devastatrice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7f71113a9982881d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -425,7 +464,20 @@
     "label": "Siège",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Une arme avec l'Atout Siège inflige le double des dégâts aux structures physiques telles que les murs, les tours et les portes.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "atout-siege",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5ca40b2cf4c4135d"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 89
@@ -455,7 +507,20 @@
     "label": "Empaleuse",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Empaleuses peuvent tuer d'une simple frappe nette et causent un Coup Critique sur n'importe quel nombre divisible par 10 (par exemple : 10, 20, 30, etc.), ainsi que sur un double (par exemple : 11, 22, 33) obtenu inférieur ou égal au Test approprié au combat.\n\nSi l'empalement vient d'une arme à distance, la munition utilisée s'est fermement logée dans le corps de la cible. Les flèches et les carreaux nécessitent un Test de Guérison Intermédiaire pour être retirés – les balles nécessitent un chirurgien (voir le Talent Chirurgie au Chapitre 4 : Compétences et Talents). Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "empaleuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9773565f9941e328"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -849,7 +914,20 @@
     "label": "Filet barbelé",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les filets barbelés infligent automatiquement des Dégâts qui ignorent l'armure à toute cible qui se débat, qu'elle parvienne à se dépêtrer ou non.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "filets",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "62da1b5ab334780d"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 29
@@ -1102,7 +1180,20 @@
     "label": "Incassable",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "L'arme est extrêmement bien conçue ou faite dans un matériau particulièrement résistant. Dans presque toutes les circonstances, cette arme ne sera ni brisée, ni corrodée, ni émoussée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "incassable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "db218027be473c52"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1129,7 +1220,20 @@
     "label": "Percutante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Certaines armes sont vraiment colossales ou causent de terribles dégâts dus à leur poids ou à leur conception. Sur une touche réussie, ajoutez le résultat du dé des unités du lancer d'attaque à tout Dégât causé par une arme Percutante. Une arme Inoffensive ne peut jamais être également Percutante (Inoffensive prend le dessus).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "percutante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9582dc289d0a2b17"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1164,7 +1268,20 @@
     "label": "Perforante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "L'arme est extrêmement efficace pour pénétrer les armures. Les PA ne provenant pas de métal sont ignorés, et le premier point de toutes les autres armures est ignoré.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perforante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f650c695fbe5f71a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1221,7 +1338,20 @@
     "label": "Perturbante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Perturbantes peuvent être utilisées pour forcer un adversaire à reculer à cause de leur dangerosité ou de leur capacité d'enroulement. Au lieu de causer des Dégâts, une attaque réussie avec une arme Perturbante peut forcer un adversaire à reculer d'un mètre par DR obtenu au Test opposé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perturbante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dcfcc4b2b155cd5b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1322,7 +1452,20 @@
     "label": "Pistolet",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Vous pouvez utiliser cette arme pour attaquer en Combat rapproché.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pistolet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5b8a5dc357a3bad0"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1367,7 +1510,20 @@
     "label": "Pointue",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Il est facile d'atteindre sa cible avec cette arme. Gagnez un bonus de +1 DR à tout Test réussi quand vous attaquez avec cette arme.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pointue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d906ea6c91e80e9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1398,7 +1554,20 @@
     "label": "Précise",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "L'arme est précise et permet de toucher aisément. Gagnez un bonus de +10 à n'importe quel Test quand vous utilisez cette arme.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "precise",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "34a6dac066cbbd03"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1483,7 +1652,20 @@
     "label": "Rapide",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Rapides sont conçues pour frapper avec une telle rapidité que parer n'est pas une option, laissant un adversaire transpercé avant qu'il ait pu réagir. Le porteur d'une arme Rapide peut choisir d'attaquer avec l'arme Rapide en dehors de l'ordre d'Initiative normale, que ce soit pour frapper le premier, le dernier ou au moment où il le souhaite.\n\nDe plus, tous les Tests de Corps à corps pour se défendre contre des armes Rapides subissent une pénalité de -10 si votre adversaire utilise une arme sans l'Atout Rapide ; les autres Compétences défendent normalement. Deux adversaires avec des armes Rapides combattent dans l'ordre d'Initiative (l'un par rapport à l'autre) normalement. Une arme Rapide ne peut jamais être aussi Lente (Lente prend le dessus).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rapide",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6412c0028df99e17"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1689,7 +1871,20 @@
     "label": "Taille",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes de Taille possèdent de lourdes lames qui peuvent entamer les armures avec une horrifiante facilité. Si vous touchez un adversaire, vous Endommagez de 1 Point une pièce d'armure ou un Bouclier frappé tout en blessant la cible.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "taille",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "46b333c405d85291"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -1814,7 +2009,20 @@
     "label": "Épuisante",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "L'arme est fatigante à utiliser ou il est difficile de viser avec. Vous ne gagnez les bénéfices des Traits d'arme Percutante et Dévastatrice que lors d'un Tour où vous Chargez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epuisante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5145648156ce4a72"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -1845,7 +2053,20 @@
     "label": "Imprécise",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Les armes Imprécises sont difficiles à manier car elles sont lourdes ou bien il est difficile de viser avec. Subissez une pénalité de -1 DR quand vous utilisez l'arme pour attaquer. Une arme Imprécise ne peut jamais être également Précise (Imprécise prend le dessus).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "imprecise",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "985f3f1e341eef57"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299,
@@ -1882,7 +2103,20 @@
     "label": "Inoffensive",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Certaines armes ne sont pas très efficaces pour pénétrer les armures. Tous les PA sont doublés contre les armes Inoffensives. De plus, vous n'infligez pas automatiquement le minimum de 1 Blessure sur une touche réussie en combat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inoffensive",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e382e40e36e635af"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -1931,7 +2165,20 @@
     "label": "Lente",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Les armes Lentes sont lourdes et massives, les rendant difficiles à utiliser correctement. Les Personnages utilisant des armes Lentes frappent toujours en dernier lors d'un Round, sans tenir compte de l'ordre d'Initiative. De plus, les adversaires gagnent un bonus de +1 DR à tout Test pour se défendre contre vos attaques.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lente",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "00cac65853e11f39"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -2008,7 +2255,20 @@
     "label": "Flexible",
     "polarite": "atout",
     "subType": "armure",
-    "desc": "Une armure Flexible peut être portée sous une couche d'armure non Flexible si vous le souhaitez. Si c'est le cas, vous gagnez les bénéfices des deux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flexible",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7c99b5a41f0a4e0d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -2035,7 +2295,20 @@
     "label": "Impénétrable",
     "polarite": "atout",
     "subType": "armure",
-    "desc": "L'armure est particulièrement résistante, ce qui signifie que la plupart des attaques ne peuvent tout simplement pas la pénétrer. Toutes les Blessures Critiques causées par un nombre impair pour vous toucher, tel que 11 ou 33, sont ignorées.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "impenetrable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ad4d196c2e4f5efd"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -2059,7 +2332,20 @@
     "label": "Partielle",
     "polarite": "defaut",
     "subType": "armure",
-    "desc": "L'armure ne couvre pas entièrement la Localisation. Un adversaire qui obtient un nombre pair pour vous toucher, ou obtient un Coup Critique, ignore les PA de l'armure Partielle.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "partielle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a4c020b2ad166a67"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -2133,7 +2419,20 @@
     "label": "Points faibles",
     "polarite": "defaut",
     "subType": "armure",
-    "desc": "L'armure possèdent de petits Points faibles où une lame peut facilement se glisser si votre adversaire est suffisamment habile ou chanceux. Si votre adversaire possède une arme avec l'Atout Empaleuse et obtient un Critique, les PA de votre armure sont ignorés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "points-faibles",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0d2c93e70dc082f0"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 300
@@ -2418,7 +2717,20 @@
     "label": "Solide",
     "polarite": "atout",
     "subType": "objet",
-    "desc": "Fabriqué en utilisant des matériaux robustes, l'objet peut encaisser *Indice* Points de Dégâts avant de subir des pénalités (voir Dégâts des Armes et des Armures aux pages 293 et 299) et gagner un Test de Sauvegarde de 9+ sur un lancer de 1d10 contre une cassure instantanée, issue de sources comme Lame piégée (voir page 298). Cet Atout peut être pris plusieurs fois. Chaque fois qu'il est pris, le Test de Sauvegarde est amélioré de 1 (par exemple de 9+ à 8+).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "solide-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e982d694fb562f67"
+        }
+      ]
+    },
     "indice": {
       "label": "Indice"
     },
@@ -2696,7 +3008,20 @@
     "label": "Magique",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Toutes les armes magiques peuvent blesser les créatures normalement immunisées aux attaques non magiques, telles que celles dotées du Trait de créature Éthéré.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e5ddcec7f94f5fe2"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 58
@@ -3049,7 +3374,20 @@
     "label": "Maudit",
     "polarite": "atout",
     "subType": "objet",
-    "desc": "Chaque objet maudit a l'Atout *Maudit*, ce qui le rend également *Magique*. Les armes maudites qui peuvent blesser des êtres sensibles aux Attaques magiques, comme ceux qui possèdent le Trait *Éthéré*, en sont l'expression la plus fréquente. Quand il est soigneusement examiné par ceux dotés de la Seconde Vue, l'autre effet indésirable d'un objet maudit est manifeste : il semble attirer et être imprégné de *Dhar*, fournissant un indice sur sa véritable nature.\n\nChaque objet maudit a un Bienfait, capacité qu'il possède en temps normal, un Méfait, malédiction qui frappe l'objet, et un Déclencheur, conditions qui révèlent cette dernière.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-atout-maudit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a22dabde2a38aaf9"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 170
@@ -3090,10 +3428,24 @@
     "label": "Rune de Tuegobelin",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "ajoutez l'Atout d'arme *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "imitation-de-ghal-maraz",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "765fbe218094a520"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 27
+      "page": 27,
+      "note": "EER 010 l.539"
     },
     "alsoIn": [
       {
@@ -3108,10 +3460,24 @@
     "label": "Rune de Feu",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "les cibles touchées reçoivent un État *En flammes*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "010",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "imitation-de-ghal-maraz",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6fea6d759a29d2a8"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 27
+      "page": 27,
+      "note": "EER 010 l.541"
     },
     "alsoIn": [
       {
@@ -3148,10 +3514,24 @@
     "label": "Rune maîtresse de Bris de crânes de Smednir",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "ajoutez 40 au score de tout Coup Critique que vous portez à la tête.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-liberation-du-traitre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3218012f784f8f72"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   },
   {
@@ -3160,10 +3540,24 @@
     "label": "Rune de Courage",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "le porteur de l'arme ajoute +2 DR à ses Tests de Calme pour résister à *Peur* et à *Terreur*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-liberation-du-traitre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3218012f784f8f72"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   },
   {
@@ -3172,10 +3566,24 @@
     "label": "Rune de Brise-Sort",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "tout sort nuisible qui prend pour cible le porteur de Ghal-Maraz ou l'inclut dans sa Zone d'Effet subit une pénalité de –2 DR sur son Test d'Incantation.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-liberation-du-traitre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3218012f784f8f72"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 160
+      "page": 160,
+      "note": "EER 084 l.447"
     }
   }
 ]

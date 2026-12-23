@@ -102,7 +102,7 @@ describe('Lot 3 — valeur de CONTRÔLE : un sort qui inflige un État (op:condi
   // voit (op hostile), `spellActionValue` somme dégâts + CONDITION_THREAT['etourdi']. La valeur de l'État
   // vient des `GameOp` de `data.effects` (Flow `do/ops`), JAMAIS d'un champ de catégorie.
   const controlSpell: CastableSpell = {
-    id: 'choc-mental', cn: 0, range: 20, shape: 'single', landProb: 1, focusState: 'none', active: false,
+    id: 'choc-mental', cn: 0, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false,
     data: {
       id: idDeFixture('spell', 'choc-mental'), type: 'spells', label: 'Choc mental', ecole: 'sort', subType: null, family: 'arcane', cn: 0,
       range: null, target: null, duration: null, desc: '', missile: true, damage: 2,

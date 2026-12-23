@@ -5,7 +5,6 @@ import { hullShipSize } from './shipBuild';
 import { rederivePassiveAttack, woundsFromHit } from './combat';
 import type { Combatant, Weapon } from './types';
 import type { SizeCategory } from './size';
-import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { RANGEES_DE_REGLE } from './ruleRefs';
@@ -123,7 +122,7 @@ describe('hullHitAdjust — consommé par applyHit (petites armes / table des Ta
 describe('applyHit contre une coque (résolution complète)', () => {
   it('tir de petite arme RÉUSSI sur la coque, double : Critique obtenu (l.656), sans prise (l.605), 0 Blessure', () => {
     const h = hull('navire-temoin');
-    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: true }, 'distance', { rng: makeRNG(1595), catalogue: cat, deFace: false });
+    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: true }, 'distance', { catalogue: cat, deFace: false });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.critical).toBe(true);
@@ -131,23 +130,23 @@ describe('applyHit contre une coque (résolution complète)', () => {
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'petites-armes' });
   });
   it('mêlée d’un humain sur une coque Énorme → touche sans AUCUN Dégât (case « – »)', () => {
-    const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), hull('galion-temoin'), hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { catalogue: cat });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.issue).toMatchObject({ id: 'touche', coque: 'taille' });
   });
   it('mêlée sur une barque (Minuscule) : BE doublé, plancher 0 (le coup peut ricocher)', () => {
     const h = hull('barque-temoin', 40); // BE 4 → mitigation 8
-    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), h, hache, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(3), isDouble: false }, 'melee', { catalogue: cat });
     // Dégâts = 7 + BF4 + DR3 = 14 ; soak = 2×BE(8) + PA 0 → 6 Blessures.
     expect(res.damage).toBe(14);
     expect(res.woundsLost).toBe(6);
-    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const weak = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 0, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { catalogue: cat });
     expect(weak.woundsLost).toBe(0); // plancher 0 : pas de « min 1 » contre une coque
   });
   it('mêlée faible sur une barque : les Dégâts restent ceux de l’étape 3, le BE ajusté s’encaisse à l’étape 4 (MDG 13 l.614 ; LDB 13 l.159-163)', () => {
     const h = hull('barque-temoin', 40); // BE 4 → 2×BE = 8
-    const faible = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 2, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { rng: makeRNG(1595), catalogue: cat });
+    const faible = rederivePassiveAttack(bruiser(), h, { ...hache, damage: { flat: 2, plusBF: false } } as Weapon, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(0), isDouble: false }, 'melee', { catalogue: cat });
     expect(faible.damage).toBe(2); // Dégâts de l'arme + DR 0, jamais 2 − 4
     expect(faible.woundsLost).toBe(0); // 2 − (8 + 0) → plancher 0
     expect(faible.issue).toMatchObject({ id: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });

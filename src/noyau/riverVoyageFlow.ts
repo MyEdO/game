@@ -81,7 +81,7 @@ import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
-import { shipLocationLabel, rollShipCritical, appliquerCritiqueDeNavire, exposedCrew } from '../engine/shipCritical';
+import { shipLocationLabel, lireCritiqueDeNavire, appliquerCritiqueDeNavire, exposedCrew } from '../engine/shipCritical';
 import { jeuDesCritiquesFluviales } from '../data/schemas/catalogue/shipCriticals';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './combatEffects';
@@ -603,7 +603,7 @@ function redresserOuCouler(get: Get, set: Set, source: CascadeStep, round: numbe
 function applyBoatCritical(get: Get, set: Set, coque: Combatant, location: RiverCritLocation, tell: (l: EntreeDuJournal[]) => void, rng: RNG, idPrefix: string): BuiltCascadeStep[] {
   const { catalogue } = get();
   const jeu = jeuDesCritiquesFluviales(catalogue);
-  const resolu = rollShipCritical(location, rng, undefined, jeu, catalogue);
+  const resolu = lireCritiqueDeNavire(location, null, jeu, catalogue);
   const voiesAvant = stacks(coque, VOIE_D_EAU, catalogue);
   const equipage = exposedCrew(get().party);
   const issue = appliquerCritiqueDeNavire(coque, equipage, resolu, rng, get().forgerUnId, null, { set: jeu }, catalogue);

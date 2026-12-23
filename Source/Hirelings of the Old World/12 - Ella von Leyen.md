@@ -1,0 +1,7 @@
+*Pages PDF 15*
+
+#### <span id="page-14-0" data-folio="15"></span>**Ella von Leyen**
+
+Loud, brash, and garrulous, Ella von Leyen is an imposing figure. As a young woman, Ella took great pride in personally commanding her family's ships, captaining trade expeditions as far as the Dwarf hold Karak Kadrin. Now in her mid-seventies, Ella may no longer be the one fending off river pirates, but she still makes sure to stay involved in her business. Under her stewardship, the von Leyens have become the main providers of Kadrin Steel in the Empire, prized by Nuln's Dwarf engineer's and the various Greatsword companies for their armour. She is rarely found in her family's Altdorf home, saying she can't stand any of that gossipy court nonsense, much to the consternation of her long-suffering Halfling maidservant. However, age may at last be catching up to her. Those who meet the old woman describe a shadow, her flesh withering away and once-powerful voice cracking at the edges. Her worsening health forces her to rely upon Henrietta, who is more than happy to conduct business on her account.
+
+Only Henrietta, and perhaps one or two people at the Reform Society, know that this is a weakness of the Halfling's creation. With a few surreptitious drops of something in the old woman's tea, Henrietta ensures that her public humiliation is kept to a minimum. She has no intention of killing the woman, but she is sure no one could possibly miss the company of the frightful, old battle axe.

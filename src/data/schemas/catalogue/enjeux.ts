@@ -49,7 +49,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
   'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'actions', 'domains',
-  'profilsDeVoyage', 'reglesOptionnelles',
+  'profilsDeVoyage', 'reglesOptionnelles', 'lieuxServices',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -66,8 +66,8 @@ const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
   'river-criticals.json' satisfies typeof riverCriticalsDef.file,
 ];
 
-/** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`,
- *  `seaManannFactors`), liées par le type aux clés Codex (#3923). */
+/** Catégories à pool d'un fichier dont les autres catégories n'en sont pas (`sea-events.json` : `seaFastVoyage`),
+ *  liées par le type aux clés Codex (#3923). */
 const CATEGORIES_DES_TABLES_TIREES: readonly CleCodex[] = ['seaBoardEvents', 'seaPortEvents'];
 
 /** Catégories à pool des TABLES TIRÉES : leurs entrées sont les lignes de la table. */

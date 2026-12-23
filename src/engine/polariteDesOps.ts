@@ -46,14 +46,14 @@ export function opIsDamage(op: GameOp): boolean {
 export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
   switch (op.op) {
     case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease':
-    case 'reduceDiseaseDays': case 'suppressSymptom': case 'preventInfection': case 'aideMedicale': case 'removeCondition': case 'endPsych':
+    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'aideMedicale': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'nourriParLeFourrage': case 'weatherWard': case 'deathWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
-    case 'grantCareerSkill': case 'grantCareerTalent':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'statutAuxTests':
       return true;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'charMod': return op.mod > 0;

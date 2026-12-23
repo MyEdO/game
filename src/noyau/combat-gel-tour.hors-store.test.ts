@@ -311,7 +311,7 @@ describe('#1852 — la file des gratuites S’ARRÊTE à la première fenêtre o
 });
 
 describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s’y pose jamais', () => {
-  const JETS: HostJet[] = ['attaque', 'defense', 'maladresse', 'incantation', 'test', 'testEtendu', 'desengagement', 'enfoncerLaPorte'];
+  const JETS: HostJet[] = ['attaque', 'defense', 'incantation', 'test', 'testEtendu', 'desengagement', 'enfoncerLaPorte'];
 
   // Le prédicat dit « cette étape a de quoi rendre un corps » : il doit couvrir TOUTES les causes de
   // `null` du hook de props du jet (`useXJetProps`), slot ET acteurs, sinon le renderer inconditionnel
@@ -320,7 +320,6 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
   const ETAT_COMPLET: Record<HostJet, Record<string, unknown>> = {
     attaque: { battle: battleDe('a', 'h'), pendingAttack: { attackerId: 'a', targetId: 'h' } },
     defense: { battle: battleDe('a', 'h'), pendingDefense: { attackerId: 'a', defenderId: 'h' } },
-    maladresse: { battle: battleDe('h') }, // sans slot : la donnée est `step.maladresse`
     incantation: { pendingCast: {} },
     test: { pendingTest: {} },
     testEtendu: { battle: battleDe('h'), pendingExtendedTest: { actorId: 'h' } },
@@ -328,28 +327,23 @@ describe('#1852 — hôte ORPHELIN : le prédicat est TOTAL, et le curseur ne s�
     enfoncerLaPorte: { pendingForceDoor: {} },
   };
   const etape = (jet: HostJet): CascadeStep =>
-    ({ id: `x-${jet}`, kind: 'k', jet, actorId: 'h', ...(jet === 'maladresse' ? { maladresse: { weapon: 'Épée' } } : {}) } as never);
+    ({ id: `x-${jet}`, kind: 'k', jet, actorId: 'h' } as never);
 
   it('pour CHAQUE jet hôté : donnée complète ⇒ pas orphelin ; slot vidé ⇒ orphelin', () => {
     for (const jet of JETS) {
       expect(hoteOrphelin(ETAT_COMPLET[jet] as never, etape(jet)), `${jet} complet`).toBe(false);
       const slot = PENDING_BY_JET[jet];
-      if (!slot) continue; // Maladresse : sa donnée vit SUR l'étape (cause testée juste après)
       expect(hoteOrphelin({ ...ETAT_COMPLET[jet], [slot]: null } as never, etape(jet)), `${jet} sans ${slot}`).toBe(true);
     }
   });
 
   it('2ᵉ cause de `null` du hook : l’ACTEUR a quitté le `battle` ⇒ orphelin', () => {
-    // useDefenseJetProps:51 / useAttackJetProps:57 / useFumbleJetProps:26 /
+    // useDefenseJetProps:51 / useAttackJetProps:57 /
     // useExtendedTestJetProps:34 — `if (!attacker || !target) return null`.
-    for (const jet of ['attaque', 'defense', 'maladresse', 'testEtendu'] as HostJet[]) {
+    for (const jet of ['attaque', 'defense', 'testEtendu'] as HostJet[]) {
       expect(hoteOrphelin({ ...ETAT_COMPLET[jet], battle: battleDe('personne') } as never, etape(jet)), `${jet} sans acteur`).toBe(true);
       expect(hoteOrphelin({ ...ETAT_COMPLET[jet], battle: null } as never, etape(jet)), `${jet} hors combat`).toBe(true);
     }
-  });
-
-  it('Maladresse : sa donnée vit SUR l’étape (`step.maladresse`), invisible au slot ⇒ orphelin sans elle', () => {
-    expect(hoteOrphelin(ETAT_COMPLET.maladresse as never, { id: 'f', kind: cleDeFixture('k'), jet: 'maladresse', actorId: 'h' })).toBe(true);
   });
 
   it('une étape déjà VALIDÉE (`committed`) n’est jamais orpheline : elle a rendu sa donnée', () => {

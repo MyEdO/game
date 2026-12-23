@@ -10,6 +10,7 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { t } from '../i18n';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -28,12 +29,14 @@ import {
   otherEnd,
   placeById,
   placeServices,
+  serviceIcon,
   routesCliquables,
   tailleDuLieu,
   visiblePlaces,
   type MapPlace,
   type MapRoute,
   type Region,
+  type ResolvedPlaceService,
   type WorldMap,
 } from './worldMap';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
@@ -41,12 +44,12 @@ import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
 import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer, type DecorDuPlan, type MerDuDecor } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
-import { devisDeTrajet, refusDeDepart } from './travelFlow';
-import { gesteDeMarcher } from './tourDeCampagne';
+import { devisDeTrajet, refusDeDepart, type DevisDeTrajet } from './travelFlow';
+import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
-import type { Money } from '../engine/money';
+import { fromBrass, type Money } from '../engine/money';
 import { partyFullyMounted } from '../engine/mountTravel';
-import { distanceDeRoute, travelModeLabels, type Distance, type TravelMode } from '../engine/travel';
+import { distanceDeRoute, prixParPassager, travelModeIcon, travelModeLabels, vehicleTravel, type Distance, type TravelMode } from '../engine/travel';
 import { rule } from '../engine/policy';
 import { chebyshev } from '../engine/grid';
 import { fenetreDuJeu } from './combatAuto';
@@ -55,26 +58,34 @@ import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
 
-/** Un mode de voyage par son id et son nom. */
-export interface ModeEnVue { id: TravelMode; nom: string }
+/** Un mode de voyage par son id, son nom et son dessin (`travelModeIcon`). */
+export interface ModeEnVue { id: TravelMode; nom: string; icone: string }
 
 /** Le mode `mode` en vue. PUR. */
 export function modeEnVue(mode: TravelMode): ModeEnVue {
-  return { id: mode, nom: garanti(travelModeLabels()[mode], mode, 'mode de voyage') };
+  return { id: mode, nom: garanti(travelModeLabels()[mode], mode, 'mode de voyage'), icone: travelModeIcon(mode) };
 }
 
 /** Un mode de voyage d'un trajet : son id et son nom, le verbe qui part (`geste`, sans cadence : la traversée prend les ordres
  *  par défaut et se règle en route, `fixerLaCadence`), pourquoi il ne part pas maintenant (`refus`, `null` s'il part),
  *  les jours de route que son devis prévoit (`null` : aucun plan, en mer, ou un pas dans la ville au tour de campagne),
  *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
- *  au tour de campagne, le prix du passage pour tous les voyageurs (`prix`, `null` : aucun) et l'ordre déjà reçu (`donne`). */
-export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; donne: boolean }
+ *  au tour de campagne, le prix du passage pour tous les voyageurs (`prix`, `null` : aucun) et l'ordre déjà reçu (`donne`) ;
+ *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne). */
+export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; donne: boolean; classes: ClasseDuTrajet[] }
+/** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
+export interface ClasseDuTrajet { id: string; nom: string; prix: Money; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
+
+/** Le guet d'une route sous un tour de campagne : le verbe qui l'ordonne ou le retire (`geste`), pourquoi il ne se donne pas
+ *  maintenant (`refus`), l'ordre déjà reçu (`donne`). DSLF 099 l.7 ; MyEdO/game#7467 */
+export interface GuetDuTrajet { geste: GesteDuNoyau; refus: RaisonDuRefus | null; donne: boolean }
 
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
- *  longueur (`distanceDeRoute`), et chacun de ses modes. */
-export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; modes: ModeDuTrajet[] }
+ *  longueur (`distanceDeRoute`), si l'on y dort à l'auberge (`auberges`), chacun de ses modes, et le guet de sa route
+ *  (`guet`, `null` : elle ne se guette pas). */
+export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; auberges: boolean; modes: ModeDuTrajet[]; guet: GuetDuTrajet | null }
 
 /** Le rang du cartouche d'un nom : celui d'une ville, ou celui, plus riche, d'une capitale. */
 type RangDuCartouche = 'ville' | 'capitale';
@@ -120,8 +131,8 @@ export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
  *  `apparition` de `PlanMisEnPage.niveaux`, son symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) avant lui, ou son point
  *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), son tenant (`tenueDuLieu`, `null` : aucun),
  *  que l'hôte marque sur son symbole (`tenantDeLaMarque`) et dont l'écu arrête les noms (`boiteDeLaMarque`), et le nom de chacun de ses établissements
- *  (`placeServices`). MyEdO/game#5728, MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#5989 */
-export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; tenant: TenantEnVue | null; etablissements: string[] }
+ *  (`placeServices`), le dessin du premier (`icone`, `null` sans établissement). MyEdO/game#5728, MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#5989 */
+export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; tenant: TenantEnVue | null; etablissements: string[]; icone: string | null }
 
 /** L'échelle du symbole d'un lieu aux niveaux qui précèdent son apparition (`montreAuNiveau`), en symboles entiers.
  *  MyEdO/game#5728 */
@@ -163,7 +174,7 @@ export interface MarcheDuPlan { route: IdDeRoute; de: string; vers: string; depa
 export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
 
 /** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, et l'id de
- *  son emblème au catalogue, absent sans lui ; `null` sans faction), ses membres (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
+ *  son emblème au catalogue, absent sans lui ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
  *  symbole de sa ville), ou en marche entre deux. */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
@@ -177,12 +188,13 @@ export interface CompagnieDuPlan {
  *  d'un lieu de la carte, par la route de son trajet, `undefined` hors du plan) : en marche quand le tour lui garde un trajet entre deux lieux du plan,
  *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
  *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
- *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros n'y est pas. PUR. */
+ *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros, une compagnie cachée (`Compagnie.cachee`) et une autre que la
+ *  mort a vidée (`videeParLaMort`) n'y sont pas. PUR. */
 export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
-    if (c.id === s.compagnieDuGroupe && !s.party.length) return [];
-    const membres = effectifDeLaCompagnie(s, c.id).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null }));
+    if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
+    const membres = effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null }));
     const entree = entreeDe('factions', c.faction, cat);
     const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }) } : null;
     const t = s.tourDeCampagne?.trajets[c.id];
@@ -232,9 +244,9 @@ export interface TenantEnVue { genre: 'faction' | 'compagnie' | 'pnj' | 'heros';
 /** La tenue d'un lieu : son tenant, et les factions qui y sont présentes (`factionsPresentes`). */
 export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'faction'>; nom: string | null }[] }
 
-/** La carte ouverte : son plan, chaque trajet qui part du lieu du groupe (`trajetsDepuis`), et le geste qui reprend un
+/** La carte ouverte : son nom, son plan, chaque trajet qui part du lieu du groupe (`trajetsDepuis`), et le geste qui reprend un
  *  voyage interrompu. */
-export interface CarteEnVue { plan: PlanMisEnPage; trajets: TrajetEnVue[]; reprendre: GesteDuNoyau | null }
+export interface CarteEnVue { nom: string; plan: PlanMisEnPage; trajets: TrajetEnVue[]; reprendre: GesteDuNoyau | null }
 
 /** Les modes qu'un trajet offre : les siens, et en selle quand il se fait à pied et que tout le groupe est monté
  *  (EDOC 07 l.140). */
@@ -243,15 +255,27 @@ export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean
   return montureImplicite ? [...modes, 'monture'] : modes;
 }
 
+/** Chaque classe du passage `passage` sur `route` en `mode`, de la moins chère à la plus chère ; aucune sans place à acheter. */
+function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute, mode: TravelMode, passage: DevisDeTrajet['passage']): ClasseDuTrajet[] {
+  const offre = passage?.offre;
+  if (!offre || offre.couvert) return [];
+  const noms = vehicleTravel(mode, catalogueDu(s))?.classes ?? [];
+  return Object.keys(offre.tarif.prix).map((id) => ({ id, prix: prixParPassager(offre.tarif, id, offre.issue) })).sort((a, b) => a.prix - b.prix).map(({ id, prix }) => ({
+    id, nom: noms.find((c) => c.id === id)?.label ?? id, prix: fromBrass(prix),
+    geste: { verbe: 'partirEnVoyage', args: [route.id, mode, { classeId: id }] }, refus: refusDeDepart(s, route.id, mode, { classeId: id }),
+  }));
+}
+
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
- *  de son départ (`refusDeDepart`) ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`). PUR. */
-export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
+ *  de son départ (`refusDeDepart`) ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et le guet de sa route (`gesteDeGuetter`). PUR. */
+export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
     route: route.id,
     destination: otherEnd(route, ici.id),
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
     distance: distanceDeRoute(route.km, route.sea),
+    auberges: !!route.inns,
     modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => {
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
       const { plan, passage, vivres } = devisDeTrajet(s, ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe', route, ici.id, mode);
@@ -264,8 +288,10 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
         vivres: jours !== null && vivres !== null && vivres < jours ? vivres : null,
         prix: (ordre && passage?.cost) || null,
         donne: ordre?.donne ?? false,
+        classes: ordre ? [] : classesDuPassage(s, route, mode, passage),
       };
     }),
+    guet: s.tourDeCampagne ? gesteDeGuetter(s, s.compagnieDuGroupe, route) : null,
   }));
 }
 
@@ -496,8 +522,14 @@ function emprise(boites: readonly Boite[], auxProportions: boolean): PlanMisEnPa
 const pixelsDUneUnite = (ecran: EcranDuPlan, e: PlanMisEnPage['emprise']) => Math.min(ecran.largeur / (e.largeur * CADRE.w), ecran.hauteur / (e.hauteur * CADRE.h));
 
 /** Un lieu du plan avant sa mise en page : son id, sa position dans le cadre du plan (unités de `MapPlace.pos`), sa
- *  Taille, ce qu'il montre (`LieuDuPlan`), son tenant et les noms de ses établissements. */
-interface NoeudDuPlan { id: string; pos: { x: number; y: number }; taille: number | undefined; l: LieuDuPlan; tenant: TenantEnVue | null; etablissements: string[] }
+ *  Taille, ce qu'il montre (`LieuDuPlan`), son tenant, les noms de ses établissements et le dessin du premier. */
+interface NoeudDuPlan { id: string; pos: { x: number; y: number }; taille: number | undefined; l: LieuDuPlan; tenant: TenantEnVue | null; etablissements: string[]; icone: string | null }
+
+/** Les établissements du lieu `p` : leurs noms et leurs détenus (`nomEtDetenus`), le dessin du premier. */
+function sesEtablissements(s: Pick<Jeu, 'detenus'>, p: MapPlace, cat: Catalogue): Pick<LieuMisEnPage, 'etablissements' | 'icone'> {
+  const services = placeServices(p, undefined, cat);
+  return { etablissements: services.map((sv) => nomEtDetenus(s, p.id, sv)), icone: services.length ? serviceIcon(services[0]) : null };
+}
 
 /** Le centre du cadre d'un plan, en unités de `MapPlace.pos`, d'où part le bord où sort une route (`planDuCadre`). */
 const CENTRE_DU_PLAN = UNITES_DU_PLAN_DE_CARTE / 2;
@@ -723,11 +755,19 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
   };
 }
 
+/** Le nom de l'établissement `sv` du lieu `lieu`, et ceux des détenus qu'il garde (`EtatDeJeu.detenus`). PUR.
+ *  MyEdO/game#7420 */
+const nomEtDetenus = (s: Pick<Jeu, 'detenus'>, lieu: IdDeLieu, sv: ResolvedPlaceService): string => {
+  const noms = s.detenus.filter((d) => d.lieu.lieu === lieu && d.lieu.etablissement === sv.id).map((d) => d.heros.label).join(', ');
+  return noms ? t('justice.detenus', { geole: sv.label, noms }) : sv.label;
+};
+
 /** Le plan de la carte `map` au cadre `cadre` (`planDuCadre`), sur ses lieux visibles (`visiblePlaces`) et ses routes
  *  tracées, vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), mis en page sur ce qu'il montre.
  *  Chaque lieu visible aux proportions du cadre, ou les seuls lieux `montres` et les routes qui les relient, sans le
  *  décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres proportions ;
- *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`) et leurs détenus
+ *  (`nomEtDetenus`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
@@ -747,8 +787,8 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
     ...n,
     l: { ...n.l, ici: n.id === iciAuPlan },
     ...('pos' in porteur
-      ? { tenant: tenueDuLieu(s, porteur.id).tenant, etablissements: placeServices(porteur, undefined, cat).map((sv) => sv.label) }
-      : { tenant: null, etablissements: [] }),
+      ? { tenant: tenueDuLieu(s, porteur.id).tenant, ...sesEtablissements(s, porteur, cat) }
+      : { tenant: null, etablissements: [], icone: null }),
   }));
   const boites = montres ? [] : boitesDuDecor(projete.carte, decor);
   const niveaux = montres ? SANS_ZOOM : NIVEAUX_DE_ZOOM;
@@ -769,7 +809,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   }
   const { places, emprise, corps } = mise;
   return {
-    lieux: lieux.map(({ l, tenant, etablissements }, i) => ({ ...l, ...places[i], tenant, etablissements })),
+    lieux: lieux.map(({ l, tenant, etablissements, icone }, i) => ({ ...l, ...places[i], tenant, etablissements, icone })),
     compagnies: compagniesDuPlan(s, projete),
     routes: routes.map((r) => ({ ...r, trace: r.trace.map((q) => ({ x: q.x / UNITES_DU_PLAN_DE_CARTE, y: q.y / UNITES_DU_PLAN_DE_CARTE })), depuisIci: ouvertes.has(r.route) })),
     symbole: LARGEUR_DU_SYMBOLE,
@@ -815,7 +855,7 @@ export function mondeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): PlanMisEnPage
 export function carteEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): CarteEnVue | null {
   if (fenetreDuJeu(s)?.cle !== 'carteDuMonde' || !s.worldMap) return null;
   const ici = lieuDuGroupe(s);
-  return { plan: mondeEnVue(s)!, trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
+  return { nom: s.worldMap.label, plan: mondeEnVue(s)!, trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
 }
 
 /** Un texte montré d'un lieu : ce qu'il couvre du plan (`boites`) et, en cartouche, son ruban et la boîte de son nom à la

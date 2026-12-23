@@ -1,21 +1,20 @@
 /**
- * Main ensanglantée (Aux Armes bras 46-50, l.2569) — flux de jet PAR ACTION câblé aux points de
- * déclaration d'attaque : le point PARTAGÉ `openAttackCascade` interpose le Test de Dextérité (+20)
- * INFLUENÇABLE (`pendingHandGate`) quand l'arme est tenue dans une main gatée ; RÉUSSITE → l'attaque
- * s'ouvre, ÉCHEC → l'objet glisse (`disarm`). Chemin IA = jet inline forcé dans `doAttack`.
+ * Main ensanglantée : l'étape `mainEnsanglantee` d'un Test de Dextérité Accessible avant le coup, la même pour le joueur et
+ * pour la machine. Réussi, le coup retenu part ; raté, l'objet glisse et le porteur renonce à ce coup. AA 07 l.117
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialFields } from './stateFields';
-import { openAttackCascade, doAttack, runPreemptShots } from './combatFlow';
+import { openAttackCascade, runPreemptShots } from './combatFlow';
 import { seedBattleRng } from './battleRng';
+import { etapeDuGenre } from './cargaison.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
-import type { EntreeDuJournal } from '../engine/journal';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { issuesDesTestsDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,116 +53,103 @@ function setup(h: Combatant, f: Combatant) {
   return { h: b.combatants.find((c) => c.id === 'h')!, f: b.combatants.find((c) => c.id === f.id)! };
 }
 
-/** L'entrée du Test de Main ensanglantée que l'IA joue inline. */
-const estLeTestDeMain = (e: EntreeDuJournal): boolean => e.sorte === 'jet' && e.contexte?.id === 'mainEnsanglantee';
+/** L'issue de chaque Test de Dextérité au journal du combat. */
+const testsDeMain = () => issuesDesTestsDe('dexterite', banc.getState().battle!.log.map((l) => l.entree));
+const etape = () => etapeDuGenre(banc.getState, 'mainEnsanglantee');
+const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+/** L'attaque de `attaquant` sur `cible`, déclarée à l'arme `weaponUid`. */
+const declarer = (attaquant: Combatant, cible: Combatant, weaponUid?: string) =>
+  openAttackCascade(banc.getState, banc.setState, { attackerId: attaquant.id, targetId: cible.id, location: null, result: null, weaponUid }, 'Attaque', 'action/attaquer');
+/** L'étape de main courante, son d100 posé à `de`, puis validée. */
+const jeter = (de: number) => expect(avanceEtapeCascade(banc.getState, () => de)).toBe('mainEnsanglantee');
 
 const bleeding = (over: Partial<Combatant> = {}): Partial<Combatant> => ({ handGates: ['main'], conditions: [{ id: 'hemorragique', value: 2 }], ...over });
 
 beforeEach(() => { banc.setState({ gameTime: 0 }); seedBattleRng(1); });
 
-describe('openAttackCascade — point PARTAGÉ des déclarations d\'attaque (joueur)', () => {
-  it('main gatée + arme tenue dans cette main → interpose le Test de Dextérité, PAS l\'attaque directe', () => {
+describe('attaque déclarée du joueur', () => {
+  it('main gatée, arme tenue dans cette main : le Test s’ouvre, l’attaque attend', () => {
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: f.id, location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
-    const s = banc.getState();
-    expect(s.pendingHandGate).toBeTruthy();
-    expect(s.pendingHandGate!.hand).toBe('main');
-    expect(s.pendingHandGate!.ligne.difficulty).toBe('accessible');
-    expect(s.pendingAttack).toBeNull(); // l'attaque n'est PAS encore ouverte
-    expect(s.pendingCascade).toBeNull();
+    declarer(h, f, 'm');
+    expect(etape()).toMatchObject({
+      actorId: 'h', result: null, target: 60, difficulty: 'accessible', annulable: {},
+      stake: { key: { dataset: 'flux', kind: 'main-ensanglantee-test' } }, meta: { mainGatee: 'main', coupRetenu: { mode: 'declaration' } },
+    });
+    expect(banc.getState().pendingAttack).toBeNull();
   });
 
-  it('main NON gatée → ouvre directement la cascade d\'attaque (comportement inchangé)', () => {
+  it('main non gatée : la fenêtre d’attaque s’ouvre aussitôt', () => {
     const { h, f } = setup(mkHero(), mkFoe('f'));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: f.id, location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
+    declarer(h, f, 'm');
     const s = banc.getState();
-    expect(s.pendingHandGate).toBeNull();
+    expect(etape()).toBeUndefined();
     expect(s.pendingAttack).toBeTruthy();
     expect(s.pendingCascade?.participants[0].jet).toBe('attaque');
   });
 
-  it('jetLancer@mainEnsanglantee pose un jet (délégué influençable généré) puis RÉUSSITE → l\'attaque s\'ouvre', () => {
+  it('réussite : l’attaque déclarée s’ouvre, sans second Test', () => {
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: f.id, location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
-    banc.getState().jetLancer('mainEnsanglantee');
-    expect(banc.getState().pendingHandGate!.roll).not.toBeNull();
-    // Force une RÉUSSITE pour tester l'ouverture de l'attaque (le jet lui-même est aléatoire).
-    const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: verdictFixe(true), sl: drFixe(0) } });
-    banc.getState().jetValider('mainEnsanglantee');
+    declarer(h, f, 'm');
+    jeter(1);
+    banc.jusquA((st) => !!st.pendingAttack);
     const s = banc.getState();
-    expect(s.pendingHandGate).toBeNull();
-    expect(s.pendingAttack).toBeTruthy();
-    expect(s.pendingCascade?.participants[0].jet).toBe('attaque'); // l'Action figée s'est ouverte
-    // Pas de re-gate en boucle : l'attaque est bien ouverte, pas un 2ᵉ pendingHandGate.
+    expect(s.pendingAttack).toMatchObject({ attackerId: 'h', targetId: 'f', weaponUid: 'm', result: null });
+    expect(s.pendingCascade?.participants.map((p) => p.jet)).toEqual(['attaque']);
+    expect(vif('h').loadouts![0].main).toBe('m');
   });
 
-  it('ÉCHEC → l\'objet glisse (disarm : loadout vidé), pas d\'attaque, Action non re-consommée', () => {
+  it('échec : l’objet glisse, sans attaque ni Action prise ; le journal dit l’arme lâchée une fois', () => {
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: f.id, location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
-    const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
-    banc.getState().jetValider('mainEnsanglantee');
+    declarer(h, f, 'm');
+    jeter(99);
+    banc.jusquA((st) => !!st.pendingAttack);
     const s = banc.getState();
-    expect(s.pendingHandGate).toBeNull();
-    expect(s.pendingAttack).toBeNull(); // l'attaque n'a pas lieu
-    const hero = s.battle!.combatants.find((c) => c.id === 'h')!;
-    expect(hero.loadouts![0].main).toBeUndefined(); // arme lâchée
-    expect(faitsDe(s.battle!.log.map((l) => l.entree))).toContainEqual(expect.objectContaining({ genre: 'objet', cible: 'h', issue: 'lachee' }));
+    expect([s.pendingAttack, s.pendingCascade, s.battle!.acted]).toEqual([null, null, false]);
+    expect(vif('h').loadouts![0].main).toBeUndefined();
+    expect(faitsDe(s.battle!.log.map((l) => l.entree)).filter((x) => x.genre === 'objet')).toEqual([expect.objectContaining({ cible: 'h', issue: 'lachee' })]);
   });
 
-  it('jetAnnuler@mainEnsanglantee referme sans coût (avant le jet)', () => {
+  it('annulé avant le dé : rien n’est consommé', () => {
     const { h, f } = setup(mkHero(bleeding()), mkFoe('f'));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: f.id, location: null, result: null, weaponUid: 'm' }, 'Attaque', 'action/attaquer');
-    banc.getState().jetAnnuler('mainEnsanglantee');
-    expect(banc.getState().pendingHandGate).toBeNull();
-    expect(banc.getState().pendingAttack).toBeNull();
+    declarer(h, f, 'm');
+    banc.getState().jetAnnuler('cascade');
+    const s = banc.getState();
+    expect([s.pendingAttack, s.pendingCascade, s.battle!.acted]).toEqual([null, null, false]);
+    expect(vif('h').loadouts![0].main).toBe('m');
   });
 });
 
-describe('doAttack — l\'IA gatée joue le MÊME Test inline (résolution forcée non-interactive)', () => {
-  it('un ennemi gaté surface le Test de Main ensanglantée (jamais de modale IA)', () => {
+describe('attaque déclarée de la machine : la même étape, jouée d’office', () => {
+  it('réussite : le Test au journal, puis l’attaque', () => {
     const { h, f } = setup(mkHero(), mkFoe('f', bleeding()));
-    // On teste le tour de l'ennemi : il attaque le héros.
-    doAttack(banc.getState, banc.setState, f, h);
-    const s = banc.getState();
-    // Aucune modale ouverte pour l'IA ; le gate a été JOUÉ inline (une des deux lignes de journal).
-    expect(s.pendingHandGate).toBeNull();
-    expect(s.battle!.log.some((l) => estLeTestDeMain(l.entree))).toBe(true);
+    deDeCombat(1);
+    declarer(f, h);
+    expect(etape(), 'aucune fenêtre du Test').toBeUndefined();
+    expect(testsDeMain()).toEqual([true]);
+    expect(banc.getState().pendingDefense, 'le coup part, la Défense du héros s’ouvre').toMatchObject({ attackerId: 'f', defenderId: 'h' });
   });
 
-  it('sur un ÉCHEC du Test, l\'IA lâche son arme (disarm) et renonce au coup', () => {
-    // Dex très basse (1 → cible 21) : on cherche un seed qui rate.
-    let disarmed = false;
-    for (let seed = 1; seed <= 40 && !disarmed; seed++) {
-      banc.setState({ ...initialFields(), battle: null, scene: null, gameTime: 0, party: [] });
-      seedBattleRng(seed);
-      const { h, f } = setup(mkHero(), mkFoe('f', bleeding({ characteristics: CHARS(1) as never })));
-      const proceeded = doAttack(banc.getState, banc.setState, f, h);
-      const foe = banc.getState().battle!.combatants.find((c) => c.id === 'f')!;
-      if (!proceeded && foe.loadouts![0].main === undefined) disarmed = true;
-    }
-    expect(disarmed).toBe(true); // il existe des jets ratés → arme lâchée + coup renoncé
+  it('échec : elle lâche son arme et renonce au coup', () => {
+    const { h, f } = setup(mkHero(), mkFoe('f', bleeding()));
+    deDeCombat(99);
+    declarer(f, h);
+    expect(testsDeMain()).toEqual([false]);
+    expect(vif('f').loadouts![0].main).toBeUndefined();
+    expect([banc.getState().pendingAttack, banc.getState().pendingCascade]).toEqual([null, null]);
   });
 
-  // Pilonnage IA / pièce servie (AA 07 l.117 ; parité pilonnage joueur) : le gate suit l'arme RÉELLEMENT employée,
-  // pas la main directrice — une arme hors de la main gatée (2nde main, ou pièce servie hors loadout) ne gate pas.
-  it('l\'arme EMPLOYÉE hors de la main gatée n\'est pas gatée, même la main directrice ensanglantée', () => {
-    // Foe gaté sur la MAIN, mais la seule arme tenue est en OFF (uid 'e', non gaté) → firedWeapon la choisit.
-    const foe = mkFoe('f', { handGates: ['main'], conditions: [{ id: 'hemorragique', value: 2 }],
-      weapons: [SWORD('e')], items: [SWORD_ITEM('e')],
-      loadouts: [{ id: 'loe', secondaire: 'e' }] as never, activeLoadoutId: 'loe' } as never);
-    const { h, f } = setup(mkHero(), foe);
-    doAttack(banc.getState, banc.setState, f, h);
-    const s = banc.getState();
-    expect(s.battle!.log.some((l) => estLeTestDeMain(l.entree))).toBe(false); // arme employée (off) ≠ main gatée → aucun Test
+  it('l’arme du coup hors de la main gatée : aucun Test, même la main directrice ensanglantée', () => {
+    const { h, f } = setup(mkHero(), mkFoe('f', bleeding({ loadouts: [{ id: 'loe', secondaire: 'e' }] as never })));
+    declarer(f, h, 'e');
+    expect(testsDeMain()).toEqual([]);
+    expect(banc.getState().pendingDefense, 'le coup part, la Défense du héros s’ouvre').toMatchObject({ attackerId: 'f', defenderId: 'h' });
   });
 });
 
 // Le tireur porte un ARC (Recharge 0) : l'état de charge vit sur l'ARME, et `canPreemptRanged`
 // (« arme à distance CHARGÉE », LDB 10) répond OUI pour une arme SANS cycle de charge — elle est prête par
 // nature (rien à recharger, LDB 62 l.335) : la fixture n'a rien à poser.
-describe('runPreemptShots — le Tir rapide de l\'IA joue le MÊME Test de Main ensanglantée (AA 07 l.117)', () => {
+describe('Tir rapide de la machine : la même étape avant le tir', () => {
   const BOW = (uid: string): Weapon => ({ uid, label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [] } as unknown as Weapon);
   const BOW_ITEM = (uid: string): ItemInstance => ({ uid, label: 'Arc', kind: 'distance', qualities: [] } as unknown as ItemInstance);
   const shooter = (over: Partial<Combatant> = {}): Combatant => mkFoe('f', {
@@ -172,27 +158,25 @@ describe('runPreemptShots — le Tir rapide de l\'IA joue le MÊME Test de Main 
     handGates: ['main'], conditions: [{ id: 'hemorragique', value: 2 }], ...over,
   });
 
-  it('un tireur gaté JOUE le Test avant son tir (jamais de modale IA)', () => {
+  it('réussite : le Test au journal, puis le tir, payé', () => {
     setup(mkHero({ pos: { x: 0, y: 0 } }), shooter());
-    seedBattleRng(1);
+    deDeCombat(1);
     runPreemptShots(banc.getState, banc.setState);
-    const s = banc.getState();
-    expect(s.pendingHandGate).toBeNull();
-    expect(s.battle!.log.some((l) => estLeTestDeMain(l.entree))).toBe(true);
+    expect(testsDeMain()).toEqual([true]);
+    expect(vif('f').loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
   });
 
-  it('sur un ÉCHEC, le tireur lâche son arc (disarm) et RENONCE au Tir rapide (pas de tir)', () => {
-    let renounced = false;
-    for (let seed = 1; seed <= 40 && !renounced; seed++) {
-      banc.setState({ ...initialFields(), battle: null, scene: null, gameTime: 0, party: [] });
-      seedBattleRng(seed);
-      setup(mkHero({ pos: { x: 0, y: 0 } }), shooter({ characteristics: CHARS(1) as never }));
-      runPreemptShots(banc.getState, banc.setState);
-      const f = banc.getState().battle!.combatants.find((c) => c.id === 'f')!;
-      // Arc lâché + il n'a PAS consommé son tour normal (renoncé, pas tiré).
-      if (f.loadouts![0].main === undefined && !f.loseNextAction) renounced = true;
-    }
-    expect(renounced).toBe(true);
+  it('échec : le tireur lâche son arc et renonce au tir sans le payer ; le tireur suivant tire, puis le Round s’ouvre', () => {
+    const second = { ...shooter(), id: 'f2', label: 'f2', pos: { x: 3, y: 0 }, handGates: undefined, conditions: [] } as Combatant;
+    setup(mkHero({ pos: { x: 0, y: 0 } }), shooter());
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, combatants: [...b.combatants, second], order: ['h', 'f', 'f2'], baseOrder: ['h', 'f', 'f2'], turn: -1 } });
+    deDeCombat(99);
+    runPreemptShots(banc.getState, banc.setState);
+    expect(vif('f').loadouts![0].main).toBeUndefined();
+    expect(vif('f').loseNextAction).toBeFalsy();
+    expect(vif('f2').loseNextAction, 'la boucle reprend au tireur suivant').toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });
+    expect(testsDeMain(), 'un Test par tireur gaté').toHaveLength(1);
   });
 
   // #188 : la cible la plus proche HORS Ligne de Vue ne doit PAS provoquer un 2ᵉ Test de Main ensanglantée.
@@ -211,10 +195,9 @@ describe('runPreemptShots — le Tir rapide de l\'IA joue le MÊME Test de Main 
       battle: { combatants: [sh, near, far], order: ['near', 'far', 'f'], turn: 0, round: 1, log: [], // tireur DERNIER : la boucle finie ouvre le Round (`ouvrirLeRound`), qui consommerait son dû
         acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never,
     });
-    seedBattleRng(6); // seed où le Test PASSE : le 2ᵉ candidat n'est pas re-gaté (une seule ligne)
+    deDeCombat(1);
     runPreemptShots(banc.getState, banc.setState);
-    const s = banc.getState();
-    expect(s.battle!.log.filter((l) => estLeTestDeMain(l.entree)).length).toBe(1);
-    expect(s.battle!.combatants.find((c) => c.id === 'f')!.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' }); // il a bien tiré (sur la cible dégagée)
+    expect(testsDeMain()).toHaveLength(1);
+    expect(vif('f').loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' }); // il a bien tiré (sur la cible dégagée)
   });
 });

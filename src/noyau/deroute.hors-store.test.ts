@@ -10,7 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { inBattleId } from './monde/combatants';
-import { draineCascade } from './cascade.testkit';
+import { avanceJusquAuGenre, draineCascade, tirerLesLocalisations } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
@@ -191,10 +191,10 @@ describe('la bande du groupe', () => {
       for (const c of cibles) c.wounds.current = 3;
       const lanceur = adversaireDebout(banc, cibles[0]!);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
-      imposerLesD100(...ids.flatMap(() => [1, 100]));
+      imposerLesD100(...ids.map(() => 100));
       applyCast(banc.getState, banc.setState, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
-      const { pendingFateSave, fateSaveQueue } = banc.getState();
-      expect([pendingFateSave, ...fateSaveQueue].map((p) => [p?.heroId, p?.source]), 'chemin : chaque mort suspendue au Destin').toEqual(ids.map((id) => [id, 'hit']));
+      tirerLesLocalisations(banc.getState, 1);
+      expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: ids[0], source: 'hit' });
       expect(cibles.map((c) => c.wounds.current), 'chemin : des pertes, le Destin mis à part').toEqual(ids.map(() => 0));
     };
     const trancher = (banc: Banc, issue: 'eviter' | 'survivre' | 'accepter') => banc.getState().fenetreChoisir('destin', 'issue', issue);
@@ -209,10 +209,14 @@ describe('la bande du groupe', () => {
       expect([deroutes(banc), fuyards(banc)]).toEqual([0, []]);
     });
 
-    it('deux de la bande, la seconde fenêtre en file : les deux coups évités ne laissent aucun Test', () => {
+    it('deux de la bande, la seconde Blessure critique à venir : les deux coups évités ne laissent aucun Test', () => {
       const banc = rencontre(SANS_DEVIATION);
       sortLetal(banc, ['b1', 'b2']);
       trancher(banc, 'eviter');
+      expect([deroutes(banc), fuyards(banc)], 'b2 à 0 Blessure, son Critique à venir').toEqual([0, []]);
+      avanceJusquAuGenre(banc.getState, 'localisationDuCritiqueSansTouche');
+      tirerLesLocalisations(banc.getState, 1);
+      expect(banc.getState().pendingFateSave, 'chemin : la seconde mort suspendue').toMatchObject({ heroId: 'b2', source: 'hit' });
       trancher(banc, 'eviter');
       expect([banc.getState().pendingFateSave, deroutes(banc), fuyards(banc)]).toEqual([null, 0, []]);
     });
@@ -224,6 +228,19 @@ describe('la bande du groupe', () => {
       draineCascade(banc.getState);
       sortLetal(banc, ['b1']);
       expect(deroutes(banc)).toBe(1);
+    });
+
+    it('0 Blessure, le Critique survécu sans Destin : la perte se pèse une fois ce Critique subi', () => {
+      const banc = rencontre(SANS_DEVIATION);
+      const cible = combattant(banc, 'b1');
+      cible.wounds.current = 3;
+      const lanceur = adversaireDebout(banc, cible);
+      lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
+      imposerLesD100(1);
+      applyCast(banc.getState, banc.setState, lanceur, [cible], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
+      expect([cible.wounds.current, deroutes(banc)], 'chemin : à 0 Blessure, le Critique à venir').toEqual([0, 0]);
+      tirerLesLocalisations(banc.getState, 1);
+      expect([banc.getState().pendingFateSave, deroutes(banc)]).toEqual([null, 1]);
     });
 
     it('un sur deux, la part de fuite passée : le coup évité ne fait pas fuir', () => {

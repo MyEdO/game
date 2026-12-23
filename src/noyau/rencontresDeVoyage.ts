@@ -183,7 +183,7 @@ export const TABLES = {
       const refus = rangee.consequence ? refusDOuvrirLeFlow(get(), rangee.consequence, referent) : null;
       const jouee = refus === null ? rangee : { ...rangee, consequence: undefined };
       // La rangée tirée se journalise avant sa conséquence, que `runFlow` journalise en la jouant.
-      get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'rangeeCommune', jet: tiree.roll, libelle: dataLabel(label) }));
+      get().ecrireAuJournal(entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'rangeeCommune', jet: tiree.roll, libelle: dataLabel(label) }), referent);
       return { applique: [...(refus === null ? [] : [entreeDeRefus(refus)]), ...jouerLaRangee(get, set, jouee, heros, { referent })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

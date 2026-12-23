@@ -12,6 +12,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { regleActive } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { garanti } from '../lib/garanti';
+import { refusDAcces } from '../engine/flowCore';
 import { t } from '../i18n';
 import { conditionCtxDe } from './bourseFlow';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe } from './combatEffects';
@@ -26,7 +27,6 @@ import { nomDuPorteur } from './objetsAuSol';
 import { refuserGeste } from './refusVisible';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
-import { refusDAcces } from './worldMap';
 
 type EtatDeReparation = Jeu & Partial<CatalogueDeLaPartie>;
 

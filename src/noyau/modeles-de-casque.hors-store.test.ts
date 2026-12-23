@@ -9,13 +9,13 @@ import { avanceEtapeCascade, avanceJusquAuGenre, draineEtapes } from './cascade.
 import {
   applyAttackResult,
   applyCriticalToTarget,
-  applyHullCriticalToTarget,
   reprendreApresSauvegarde,
   resolveAttack,
   type ApplicationDuCoup,
 } from './combatFlow';
 import { resolveManeuver } from './combatManeuvers';
 import { butinDesVaincus, livrerLeButin } from './combatEffects';
+import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
@@ -27,7 +27,6 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { toucheAuJetPose, woundsAtCritLocation, type AttackResult } from '../engine/combat';
 import { bonus } from '../engine/characteristics';
-import { makeRNG } from '../engine/dice';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleDuJetDeCombat, evaluateTest } from '../engine/tests';
@@ -132,10 +131,9 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
       const nav = { ...spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 5, y: 5 }), crewIds: ['h'] };
       f.banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, nav] } });
       const jet = { label: 'CT', base: 60, modifier: 0, difficulty: 'intermediaire' as const, ...evaluateTest(40, cibleDuJetDeCombat(60)) };
-      const res = toucheAuJetPose(f.e, nav, ARC, jet, 8, { rng: makeRNG(1), deFace: false, catalogue: ADE3 });
-      applyHullCriticalToTarget(nav, 'voile', [], f.banc.setState, {
-        get: f.banc.getState, forcedLocRoll: 5, suppressReveal: true, ctx: { attackerId: 'e', attackerKind: 'ennemi', coup: { mode: 'melee', weapon: ARC, res } },
-      });
+      const res = toucheAuJetPose(f.e, nav, ARC, jet, 8, { deFace: false, catalogue: ADE3 });
+      const ctx = { attackerId: 'e', attackerKind: 'ennemi' as const, coup: { mode: 'melee' as const, weapon: ARC, res } };
+      subirLesCritiques(f.banc, { coqueId: nav.id, auteurId: 'e', file: ['aTirer'], coup: { ctx, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
       return 40 - f.lu().wounds.current;
     };
     expect(perdues('N')).toBeGreaterThan(0);
@@ -247,7 +245,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const spell = garanti(entreeDe('spells', 'carreau', ADE3), 'carreau', 'sort');
     const jet: CastResult = { cast: true, roll: 40, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };
     const touche = {
-      casterId: auteur.id, de: auteur.id, targetId: c.id, spell, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0,
+      casterId: auteur.id, de: auteur.id, targetId: c.id, spell, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0,
       critLocation: 'tete' as const, mres: evaluateMissile(auteur, c, spell, jet, 'tete', 0, ADE3),
     };
     if (sort) reprendreApresSauvegarde(f.banc.getState, f.banc.setState, { mode: 'projectile', touche }, {});
@@ -325,7 +323,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
       const [precedent] = f.des();
       const avant = f.lu().wounds.current;
       imposerLesD100(100);
-      f.frapper(TAILLE, true, { sousAttaque: true });
+      f.frapper(TAILLE, true);
       vi.restoreAllMocks();
       chargerSurLeBanc(f.banc, sauverLeBanc(f.banc)); // la relecture sépare les copies de l'instantané
       expect(f.eviter(), 'chemin : le dé de chaque coup en attente').toBe(2);

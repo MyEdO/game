@@ -1694,13 +1694,18 @@ export function casesDeMain(c: Combatant): Record<Main, boolean> {
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
+/** `c` a l'usage de ses deux mains à la fois. LDB 18 l.263 */
+export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return casesDeMain(c).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
+}
+
 /** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
 export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const armesDeFiche = armesDeFicheDe(c);
   // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
     const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c, cat), cat);
-    if (weaponHands(it, ctx, cat) === 2 && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return null; // LDB 18 l.263
+    if (weaponHands(it, ctx, cat) === 2 && !deuxMainsUtilisables(c, cat)) return null;
     const t = armesDeFiche.get(it.uid);
     return weaponFromItem(it, hand, ctx, t && profilDArmeDuTrait(t, cat), cat);
   };
@@ -1987,7 +1992,7 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
   if (!lo) return undefined;
   const uneMain = mainsDuPorteur(c, it, true, cat) === 1;
   const cases = casesDeMain(c);
-  if (!uneMain && (!cases.main || partieDuBrasInutilisable(c, 'secondaire') || cannotWieldTwoHanded(c, cat))) return undefined;
+  if (!uneMain && !deuxMainsUtilisables(c, cat)) return undefined;
   const main = cases.main && !lo.main && (uneMain || !lo.secondaire) ? 'main'
     : cases.secondaire && uneMain && !lo.secondaire && !setADeuxMains(c, lo, cat) && isOffHandEligible(it, cat, bouclierSangle(c, cat)) ? 'secondaire' : undefined;
   return main && setCompatibleAvecSangle(c, lo, cat, { main, objet: it }) ? main : undefined;
@@ -2134,12 +2139,12 @@ export function wornArmourPoints<I extends GabaritDObjet>(
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce ; une pièce utilisable à
  * `loc` y comble les points faibles des types qu'elle nomme (`combleLesPointsFaibles`). Différence entre les PA dérivés
  * avec et sans les pièces ignorées ; négatif quand le modèle d'une pièce utilisable ajoute des PA à un tir venu de face
- * (`avantagesDuModele`). LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ; ADE3 25 l.30 ; ADE3 27 l.15
+ * (`avantagesDuModele`). LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ; CRB 021 l.676 ; ADE3 25 l.30 ; ADE3 27 l.15
  */
 export function ignoredArmourAP(
   c: Combatant,
   loc: HitLocation,
-  hit: { roll: number; critical: boolean; empaleuse: boolean; tirDeFace?: boolean },
+  hit: { roll: number; critical: boolean; empaleuse: boolean; defautsIgnores?: readonly string[]; tirDeFace?: boolean },
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const items = c.items ?? [];
@@ -2148,9 +2153,9 @@ export function ignoredArmourAP(
   const localisationPaire = reverseRoll(hit.roll) % 2 === 0;
   const combles = new Set<string>(items.filter((d) => d.equipped && d.kind === 'armor' && d.locs?.includes(loc) && armureUtilisableA(d, loc))
     .flatMap((d) => resolveQualities(d, cat).flatMap(({ caps }) => caps?.combleLesPointsFaibles ?? [])));
-  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ caps }) => !!caps && (
+  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ id, caps }) => !!hit.defautsIgnores?.includes(id) || (!!caps && (
     (caps.apIgnoredOnEven && even) || (caps.apIgnoredOnEvenLocation && localisationPaire) || (caps.apIgnoredOnCrit && hit.critical)
-    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse && !typesDArmure(it, cat).some((t) => combles.has(t)))));
+    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse && !typesDArmure(it, cat).some((t) => combles.has(t))))));
   const ajoutes = (it: ItemInstance): number => (hit.tirDeFace && armureUtilisableA(it, loc) ? avantagesDuModele(it, cat)?.paDeFaceAuTir ?? 0 : 0);
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && (ignored(it) || ajoutes(it)))) return 0;
   return wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, (it, l) => (ignored(it) ? 0 : paNette(it, l) + ajoutes(it)), cat)[loc];

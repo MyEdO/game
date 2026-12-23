@@ -18,7 +18,7 @@ import { campOf, type Camp } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { combatStakeRef } from '../data';
 import { t } from '../i18n';
-import { destinEnAttente } from './combat/hitModifiers';
+import { avantLeCoupEnSuspens } from './combat/hitModifiers';
 import type { CombatHook } from './combatHooks';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
@@ -88,12 +88,8 @@ function fuir(membres: Combatant[], cat: Catalogue): Applique {
   return a;
 }
 
-/** Le membre que la pesée compte : tel qu'avant le coup dont il attend le Destin, ce coup pouvant encore être évité.
- *  LDB 17 l.29-32 */
-const membrePese = (s: Jeu, c: Combatant): Combatant => {
-  const destin = destinEnAttente(s, c.id);
-  return destin?.source === 'hit' ? destin.avantLeCoup : c;
-};
+/** Le membre que la pesée compte : tel qu'avant le coup que son Destin peut encore éviter. LDB 17 l.29-32 */
+const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, c.id) ?? c;
 
 /** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
  *  Test en tués ou réduits à 0 Blessure son chef teste son Commandement, une seule étape à la fois ; une bande dont
@@ -130,7 +126,7 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
   releverLAbordage(get, battle);
   return (Object.keys(battle.bandes ?? {}) as Camp[]).flatMap((camp) => {
     const bande = battle.bandes![camp]!;
-    const neuves = membresDe(battle, camp).filter((c) => estUnePerte(c, get().catalogue) && !bande.pertes.includes(c.id));
+    const neuves = membresDe(battle, camp).filter((c) => estUnePerte(membrePese(get(), c), get().catalogue) && !bande.pertes.includes(c.id));
     if (!neuves.length) return [];
     bande.pertes.push(...neuves.map((c) => c.id));
     return peserLaBande(get, set, battle, camp);

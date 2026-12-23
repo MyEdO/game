@@ -1,0 +1,164 @@
+// @vitest-environment jsdom
+/** Le duché d'Ubersreik (MyEdO/game#7553) : sa page passe de la ville au duché et du duché à la ville ; chaque fief a son
+ *  seigneur, qui tient ses lieux ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
+ *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
+ *  tendent une embuscade. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
+import { describe, expect, it } from 'vitest';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
+import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
+import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { acheterAuMarche, trouverLAcheteur } from '../../../src/noyau/cargaison.testkit';
+import { bulkCargoRefs } from '../../../src/noyau/carriers';
+import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
+import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
+import { avecLaPosition } from '../../../src/noyau/compagnies';
+import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
+import { idsDeTest } from '../../../src/noyau/moteur.testkit';
+import { cadreDe } from '../../../src/noyau/worldMap';
+import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
+import { createHero } from '../../../src/engine/character';
+import { minCargoEnc } from '../../../src/engine/landCargo';
+import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
+import { toBrass } from '../../../src/engine/money';
+import { contenu, ubersreik } from '../contenu';
+import { demarrer } from '../page';
+import { jouerLeTour, ouvrir as ouvrirLaPartie, recharger, sauver } from '../partie';
+
+const CARTE = paquetDuJeu(ubersreik).worldMap!;
+const VILLE = CARTE.regions!.find((r) => r.plan)!;
+const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id);
+const DU_DUCHE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null);
+
+/** Le banc du duché sans ses autres compagnies, dés fixés : un héros de la carrière `carriere`, riche de cent couronnes. */
+function ouvrir(carriere: string): Banc {
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
+  banc.actions.fixerLeGroupe([withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriere, label: 'Héros', seed: 1 }), { gold: 100, silver: 0, brass: 0 }, idsDeTest)]);
+  expect(poserLaCampagne(banc.getState, campagneDuJeu(ubersreik))).toBeNull();
+  banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
+  return banc;
+}
+const lui = (banc: Banc) => banc.getState().party[0];
+const seRendre = (banc: Banc, lieu: string) => banc.setState((s) => avecLaPosition(s, { lieu: lieuDeTest(lieu) }));
+const etablissement = (banc: Banc, lieu: string, sorte: string) => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((s) => s.kind.id === sorte);
+
+/** Un interlude de trois semaines au lieu `lieu`, ses Événements tirés sans effet. */
+function interlude(banc: Banc, lieu: string): void {
+  seRendre(banc, lieu);
+  banc.setState({ screen: 'interlude' });
+  banc.actions.ouvrirLInterlude(3);
+  tirerSansEffet(banc.getState);
+  if (banc.getState().interlude!.phase === 'achats') banc.actions.fenetreValider('interlude');
+}
+
+describe('la carte du duché', () => {
+  poserLEcranDeJsdom();
+
+  it('la page s’ouvre sur la ville ; « Sortir d’Ubersreik » rend le duché, ses lieux et la ville en un symbole', () => {
+    const page = document.createElement('main');
+    page.dataset.theme = 'campagne';
+    document.body.append(page);
+    const lieux = () => new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!));
+    const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
+    try {
+      demarrer(page, stockageEnMemoire());
+      page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
+      const voisins = CARTE.routes.flatMap((r) => [[r.a.id, r.b.id], [r.b.id, r.a.id]]).filter(([a, b]) => DE_LA_VILLE.some((p) => p.id === a) && DU_DUCHE.some((p) => p.id === b)).map(([, b]) => b);
+      expect([lieux(), sortie()?.textContent], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
+      sortie()!.click();
+      expect([lieux(), sortie()], 'le duché').toEqual([new Set([...DU_DUCHE.map((p) => p.id), VILLE.id]), null]);
+    } finally {
+      page.remove();
+    }
+  }, 120_000);
+
+  it('chaque fief a son seigneur, qui tient ses lieux', () => {
+    const fiefs = CARTE.regions!.filter((r) => r.parent && !r.plan);
+    expect(fiefs.length).toBe(9);
+    for (const fief of fiefs) {
+      const tenants = DU_DUCHE.filter((p) => p.region?.id === fief.id && p.tenant).map((p) => p.tenant!.faction!.id);
+      expect(new Set(tenants), fief.label).toEqual(new Set([fief.tenant!.faction!.id]));
+    }
+  });
+});
+
+describe('les vies du duché', () => {
+  it('le colporteur achète une charrette au foirail de Karstadt, sa cargaison à la halle, et la revend à Graustadt', () => {
+    const banc = ouvrir('colporteur');
+    seRendre(banc, 'karstadt');
+    banc.actions.ouvrirLaBoutique('foirail');
+    expect(banc.getState().merchant!.stock.map((l) => l.id)).toEqual(expect.arrayContaining(['mule', 'cheval-de-trait', 'charrette']));
+    banc.actions.fenetreChoisir('marchand', 'ajouterAuPanier', 'charrette');
+    banc.actions.fenetreChoisir('marchand', 'payer', true);
+    banc.actions.fenetreValider('marchand');
+    banc.actions.fenetreFermer('marchand');
+    const [porteur] = banc.getState().possessions;
+    expect(porteur, 'la charrette du colporteur').toMatchObject({ ownerId: lui(banc).id });
+
+    const offreDuJour = () => banc.getState().landMarket?.offers.find((o) => o.enc >= minCargoEnc());
+    for (let jour = 0; jour < 14 && !offreDuJour(); jour++) {
+      banc.setState((s) => ({ gameTime: s.gameTime + 24 * 60 }));
+      banc.actions.ouvrirLeMarche();
+      draineCascade(banc.getState);
+    }
+    const offre = offreDuJour()!;
+    expect(acheterAuMarche(banc.getState, 'marcheDeTerre', porteur.uid, offre.cargoId, minCargoEnc())).toBeNull();
+    draineCascade(banc.getState);
+    const [ref] = bulkCargoRefs(banc.getState());
+    expect(ref.lot).toMatchObject({ cargoId: offre.cargoId, enc: minCargoEnc() });
+    banc.actions.fenetreFermer('marcheDeTerre');
+
+    seRendre(banc, 'graustadt');
+    banc.actions.ouvrirLeMarche();
+    draineCascade(banc.getState);
+    expect(refusDeVenteALaHalle(banc.getState(), offre.cargoId)).toBeNull();
+    const avant = toBrass(bourseOf(lui(banc)));
+    banc.actions.fenetreChoisir('marcheDeTerre', 'vendre', ref.lot.uid);
+    trouverLAcheteur(banc.getState, () => banc.reprendreLesEnAttente(), 1, 10, 100);
+    draineCascadeDifferee(banc.getState, () => banc.reprendreLesEnAttente());
+    expect(bulkCargoRefs(banc.getState()), 'le lot vendu').toEqual([]);
+    expect(toBrass(bourseOf(lui(banc)))).toBeGreaterThan(avant);
+  }, 60_000);
+
+  it('le hors-la-loi rejoint la bande des Buttes de Vongal', () => {
+    const banc = ouvrir('hors-la-loi');
+    interlude(banc, 'buttes-de-vongal');
+    pratiquer(banc.getState, lui(banc).id, 'rejoindre-une-bande');
+    confirmerLeTestDuFlow(banc, true, 3);
+    draineCascade(banc.getState);
+    expect(etablissement(banc, 'buttes-de-vongal', 'bande-de-hors-la-loi')?.membres?.map((m) => m.id)).toEqual([lui(banc).id]);
+  }, 60_000);
+
+  it('le noble fonde son domaine à Grunwächt', () => {
+    const banc = ouvrir('noble');
+    interlude(banc, 'grunwacht');
+    expect(refusDuChoix(banc.getState(), 'interlude', 'activite', 'fonder-une-entreprise', lui(banc).id)).toBeNull();
+    pratiquer(banc.getState, lui(banc).id, 'fonder-une-entreprise', { batiment: 'entreprise-domaine', apports: [[lui(banc).id, 1200]] });
+    draineCascade(banc.getState);
+    expect(etablissement(banc, 'grunwacht', 'entreprise-domaine')).toBeDefined();
+  }, 60_000);
+
+  it('les brigands de Vongal guettent la route de Neufaljung et tombent sur qui la passe', () => {
+    const neuve = ouvrirLaPartie(1);
+    const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, '2026-01-01T00:00:00.000Z'))) as SaveGame;
+    const voyageurs = neuve.partie.etat().compagnies.find((c) => c.faction === 'chasseurs-de-primes')!.id;
+    neuve.partie.fermer();
+    save.data.compagnies = save.data.compagnies!.map((c) => {
+      if (c.id !== voyageurs) return c;
+      const { pilotage: _ia, ...reste } = c;
+      return { ...reste, position: { lieu: lieuDeTest('neufaljung') }, reserve: c.reserve.map((m) => ({ ...m, lieu: null })) };
+    });
+    const o = recharger(save);
+    try {
+      const route = CARTE.routes.find((r) => [r.a.id, r.b.id].sort().join() === 'buttes-de-vongal,neufaljung')!;
+      o.partie.envoyer({ type: 'ordonner', args: [voyageurs, { verbe: 'deplacer', route: route.id, vers: { lieu: 'buttes-de-vongal' }, mode: 'pied' }], siege: o.partie.etat().net.mySeat } as never);
+      jouerLeTour(o);
+      expect(o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' ? [[fait.bande.nom, fait.proie?.id]] : []))).toEqual([['Brigands de Vongal', voyageurs]]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+});

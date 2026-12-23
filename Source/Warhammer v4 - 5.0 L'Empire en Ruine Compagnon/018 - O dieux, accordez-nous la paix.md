@@ -1,0 +1,7 @@
+*Pages PDF 17*
+
+### <span id="page-16-0" data-folio="14"></span>**Ô dieux, accordez-nous la paix**
+
+Plus pacifique, mais tout aussi gênante, une foule errante de pèlerins voulant la paix peut avoir décidé de séjourner sur le site de l'Illustre pierre et de prier constamment les deux dieux jusqu'à ce qu'ils interviennent et résolvent la crise. Leurs intentions sont bonnes, mais ils transforment rapidement la clairière autour du sanctuaire en bourbier boueux, avec une hygiène insuffisante et des maladies omniprésentes. Les notes concernant le camp dans le *Chapitre 3 de L'Empire en Ruine*, « Le voyage vers l'Illustre pierre », seront utiles dans ce cas de figure.
+
+Ces idéalistes errants prennent le contrôle du sanctuaire et refusent poliment, mais fermement de laisser entrer les prêtres chargés de s'en occuper, s'ils ne participent pas eux-mêmes aux prières et aux chants ininterrompus pour la paix. Tout autre personne qui essaie d'entrer, que ce soit un pèlerin sans le sou ou un Comte Électeur, subit le même traitement. La cause de la paix ne reconnaît aucune autorité supérieure à sa propre mission qu'elle s'est imposée toute seule, et même si les dévots eux-mêmes sont pacifiques, des troupes impatientes pourraient vite transformer la scène en bain de sang. Les Personnages vont devoir faire preuve de retenue et de diplomatie pour empêcher un massacre ici, un massacre qui était peut-être l'objectif de certains cultistes infiltrés au sein du groupe depuis le début.

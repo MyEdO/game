@@ -48,7 +48,7 @@ const talents = [
         kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: perte,
       },
     },
-  } }] }, { chargeDamageBonus: true }),
+  } }] }, { degatsEnPlus: [{ canal: 'melee', quand: 'charge', degats: 1 }] }),
   talent(ASSAUT, { effects: [{ trigger: 'onHit', on: 'soi', attackType: 'melee', flow: {
     kind: 'si', condition: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 1 },
     alors: { kind: 'choix', invite: 'Assaut', oui: ops('caster', { op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }) },

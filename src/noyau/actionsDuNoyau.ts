@@ -20,13 +20,59 @@ import type { ModeDEvaluation } from './merchantFlow';
 import type { Pt } from './monde/path';
 import type { GesteDeplacant } from './aretes';
 import type {
-  IdDeCombattant, IdDeHeros, IdDeMembre, IdDePatient, IdDeHerosPlace, IdDeCompagnie, IdDeProfil, IdDePorteur, IdDePossession, IdDObjet,
-  IdDEntiteDeScene, IdDuClic, IdDePorte, IdDIndice, IdDAmbition, IdDIntention, IdDIntimidation, IdDeLigneDeButin,
-  IdDArticle, IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison, IdDeDepot, IdDeSort, IdDePanoplie, IdDeCondition, IdDeFaveur,
-  IdDActivite, IdDApparence, IdDeTalent, IdDeCarriere, IdDeCreneau,
-  IdDeCompetenceOuDeTalent, IdDActionDEntite, IdDEchoppeDuLieu, IdDHebergementDuLieu, IdDeServiceDuLieu, IdDOffreDuService, IdDeRoute,
-  IdDeModeDeVoyage, IdDeRoleABord, IdDeStation, IdDePoste, IdDeTraitNaval, IdDeCompetence, IdDAttaque, IdDeManoeuvre,
-  IdDObjetRamassable, IdDePreparation, IdDeRangeeDeSite, IdDeFouille,
+  IdDeCombattant,
+  IdDeHeros,
+  IdDeMembre,
+  IdDePatient,
+  IdDeHerosPlace,
+  IdDeCompagnie,
+  IdDeProfil,
+  IdDePorteur,
+  IdDePossession,
+  IdDObjet,
+  IdDEntiteDeScene,
+  IdDuClic,
+  IdDePorte,
+  IdDIndice,
+  IdDAmbition,
+  IdDIntention,
+  IdDIntimidation,
+  IdDeLigneDeButin,
+  IdDArticle,
+  IdDeCargaison,
+  IdDePorteurDeCargaison,
+  IdDOffreDeCargaison,
+  IdDeDepot,
+  IdDeSort,
+  IdDePanoplie,
+  IdDeCondition,
+  IdDeFaveur,
+  IdDActivite,
+  IdDObjetDuCatalogue,
+  IdDApparence,
+  IdDeTalent,
+  IdDeCarriere,
+  IdDeCreneau,
+  IdDeCompetenceOuDeTalent,
+  IdDActionDEntite,
+  IdDEchoppeDuLieu,
+  IdDHebergementDuLieu,
+  IdDeServiceDuLieu,
+  IdDOffreDuService,
+  IdDeRoute,
+  IdDeModeDeVoyage,
+  IdDeRoleABord,
+  IdDeStation,
+  IdDePoste,
+  IdDeTraitNaval,
+  IdDeCompetence,
+  IdDAttaque,
+  IdDeManoeuvre,
+  IdDObjetRamassable,
+  IdDePreparation,
+  IdDeRangeeDeSite,
+  IdDeFouille,
+  IdDAffliction,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -81,8 +127,6 @@ export interface VerbesDeLaBarre {
   /** Action « cumuler l'Avantage » (LDB 09 l.305-308) : Test de la Compétence `skillId` (Intuition/
    *  Savoir/Survie/Prière) via la modale de Test standard ; sur réussite +1 Avantage plafonné. Coûte l'Action. */
   gagnerLAvantage: (skillId: IdDeCompetence) => void;
-  /** Se libérer (Empêtré, Test opposé de Force) / se rouler au sol (En flammes, Athlétisme) : OUVRE la modale (LDB 16 l.66/84). */
-  seRemettreDeLEtat: (etat: IdDeCondition) => void;
   /** L'actif, libre de tout Engagement, sort de la rencontre par une issue du plateau (`refusDeQuitterLeCombat`), sa
    *  monture ou son cavalier avec lui. MyEdO/game#7448 */
   quitterLeCombat: () => void;
@@ -153,12 +197,16 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
   desarmerLeMode: () => void;
   /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
-   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. */
-  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant, fromGrimoire?: boolean) => void;
+   *  désignant au clic ; hors combat, sur `cibleId` (le lanceur par défaut), un sort non offensif. Un sort qu'il n'a pas
+   *  mémorisé se lit au grimoire qu'il porte (LDB 47 l.21). */
+  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleId?: IdDeCombattant) => void;
   /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
   quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
+  /** `porteurId` tente de se remettre de `affliction` par un Test : un État qu'il porte, en combat (LDB 16 l.66, l.84), ou
+   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211). */
+  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
@@ -171,7 +219,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ramasserLObjet: (entityId: IdDEntiteDeScene, key: IdDObjetRamassable, heroId?: IdDeHeros) => void;
   /** Prend le set d'armes `loadoutId` de `heroId`, Action gratuite (LDB 13 l.106), 1×/tour en combat. */
   prendreLaPanoplie: (heroId: IdDeHeros, loadoutId: IdDePanoplie) => void;
-  /** Dépense un Point de Détermination de `combattantId` pour l'une de ses trois options, l'État `etat` pour le
+  /** Dépense un Point de Détermination de `combattantId` pour l'une de ses options, l'État `etat` pour le
    *  retrait (LDB 17 l.59-61). */
   depenserLaDetermination: (combattantId: IdDeCombattant, option: OptionDeDetermination, etat?: IdDeCondition) => void;
   /** Ferme la fenêtre `fenetre`, que son registre déclare se fermer (`sortie`, `modalArbiter.ts`) ; refusé, et dit,
@@ -429,7 +477,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   fixerLaCadence: (cadence: import('./voyageCadence').VoyageCadence) => void;
   /** EDOC 8 l.131. Épingle le RÔLE de marche PERSISTANT d'un héros (`travelRole`, poste d'Activité de voyage),
    *  ou le détache (`null` ⇒ rôle inféré). Réutilisé au départ de chaque trajet (0 ré-assignation/jour). */
-  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence> } | null) => void;
+  affecterAuRoleDeMarche: (heroId: IdDeHeros, role: { activityId: IdDActivite; freeSkill?: RefDesignee<IdDeCompetence>; gibier?: IdDObjetDuCatalogue } | null) => void;
   /** MDG 14 l.11. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;

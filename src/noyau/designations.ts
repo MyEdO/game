@@ -11,13 +11,14 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
 import { gestesOfferts } from './creation/vueDeLaCreation';
-import { herosHorsScene, herosPlaces, membresDeLaCompagnieDuGroupe } from './compagnies';
+import { herosDeLInterlude, herosHorsScene, herosPlaces, membresEtDetenusDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
 import { ficheDObjetPorte, itemLabel } from '../engine/items';
 import { preparationsDe } from '../engine/consumables';
+import { rachatsPortes } from '../engine/rachat';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
@@ -68,8 +69,8 @@ import { battleSceneById, postesDeBataille } from './massBattleFlow';
 export type IdDeCombattant = string;
 /** Un héros du groupe (`party`). */
 export type IdDeHeros = string;
-/** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
- *  des verbes hors scène. MyEdO/game#5251 */
+/** Un membre de la compagnie du groupe : un héros engagé, de sa réserve ou détenu (`membresEtDetenusDuGroupe`),
+ *  l'argument des verbes hors scène. MyEdO/game#5251 */
 export type IdDeMembre = string;
 /** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
 export type IdDePatient = string;
@@ -155,6 +156,8 @@ export type IdDePreparation = PreparationId;
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
 export type IdDeCondition = string;
+/** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou la source d'un effet qu'il porte (`rachatsPortes`). */
+export type IdDAffliction = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
 export type IdDActeDeSoin = HealMode;
 /** Une Faveur due au groupe (`favors`), par son `id`. */
@@ -169,6 +172,7 @@ export type IdDeFouille = string;
 export type IdDObjetDuCatalogue = string;
 /** Une sorte d'établissement du catalogue (`lieux-services.json`). */
 export type IdDeSorteDEtablissement = string;
+export type IdDeSorteDeContact = string;
 /** La clé du nœud d'un établissement (`cleDuNoeud`), que son seul id ne désigne que dans son lieu. */
 export type CleDEtablissement = string;
 /** Une possession que le catalogue décrit : une créature (`creatures.json`) ou un véhicule (`vehicles.json`). */
@@ -293,7 +297,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'vehicles' | 'gods'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -330,7 +334,7 @@ const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => ac
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
 const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
-  return s.party.flatMap((h) => entrainementOptions(h, cat));
+  return herosDeLInterlude(s).flatMap((h) => entrainementOptions(h, cat));
 };
 /** Les armes dont le lanceur du Sort en attente peut donner la forme (`conjureFormOptions`), LDB 47. */
 const formesConjurables = (s: JeuDesDesignations): string[] => {
@@ -365,7 +369,7 @@ const FLUX_A_RANGEES = (Object.keys(FLOW_VERBS) as FlowKey[]).filter((flux) => F
 export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
-  IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
+  IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresEtDetenusDuGroupe(s)), nom: (s) => parLabel(membresEtDetenusDuGroupe(s)) },
   IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
@@ -433,7 +437,7 @@ export const DESIGNATIONS = {
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterDIntimider')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
-  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? s.party.flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : [])], nom: (_s) => nomDArticle },
+  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? herosDeLInterlude(s).flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : [])], nom: (_s) => nomDArticle },
   IdDArticleAAcheter: {
     mot: 'id d’article à acheter',
     lire: (s) => s.merchant ? ids(lignesDAchat(s, s.merchant)) : [],
@@ -471,6 +475,11 @@ export const DESIGNATIONS = {
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
+  IdDAffliction: {
+    mot: 'id d’État ou d’effet porté',
+    lire: (s) => [...ids(collectionDuCatalogue('etats', catalogueDu(s))), ...sansDoublon(lesCombattants(s).flatMap((c) => ids(rachatsPortes(c))))],
+    nom: (s) => parLabel([...collectionDuCatalogue('etats', catalogueDu(s)), ...lesCombattants(s).flatMap(rachatsPortes).map((r) => ({ id: r.id, label: r.effet.label }))]),
+  },
   IdDActeDeSoin: {
     mot: 'id d’acte de soin',
     lire: (s) => actesDeSoinOfferts(catalogueDu(s)),
@@ -491,6 +500,7 @@ export const DESIGNATIONS = {
     nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
+  IdDeSorteDeContact: { mot: 'id de sorte de Contact', ...designationDeCollection('contacts') },
   IdDePossessionDuCatalogue: {
     mot: 'id de possession du catalogue',
     lire: (s) => [...ids(collectionDuCatalogue('creatures', catalogueDu(s))), ...ids(collectionDuCatalogue('vehicles', catalogueDu(s)))],
@@ -614,7 +624,7 @@ export const DESIGNATIONS = {
   IdDeStation: { mot: 'id de station', ...designationDeCollection('shipStations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
-  IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(s.party)]), nom: nomDeCombattant },
+  IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },
   IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
   IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },
   IdDAttaque: { mot: 'id d’attaque', lire: (s) => ids(lesAttaques(s)), nom: (s) => parLabel(lesAttaques(s)) },

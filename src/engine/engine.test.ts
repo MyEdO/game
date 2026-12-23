@@ -13,7 +13,6 @@ import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { effectiveWeaponDamage } from './weaponDamage';
 import {
   hitLocation,
-  shipHitLocation,
   locationLabel,
   resolveMelee,
   rangeBandId,
@@ -129,7 +128,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
   });
   it('Empaleuse : un Test RATÉ sur un multiple de 10, Test opposé gagné, ne génère aucun Critique (LDB 13 l.183)', () => {
     const emp = fighter(30, { qualities: [{ id: 'empaleuse' }] });
-    const r = finishMelee(emp, fighter(30), emp.weapons[0], evaluateTest(40, cibleDuTest(30)), evaluateTest(96, cibleDuTest(30)), 'parade', { rng: makeRNG(1595) });
+    const r = finishMelee(emp, fighter(30), emp.weapons[0], evaluateTest(40, cibleDuTest(30)), evaluateTest(96, cibleDuTest(30)), 'parade', {});
     expect(r.hit).toBe(true);
     expect(r.critical).toBe(false);
   });
@@ -157,7 +156,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
     const rng = makeRNG(7);
     const atk = rollMeleeAttacker(a, d, a.weapons[0], rng);
     const def = rollMeleeDefender(d, 'parade', rng);
-    expect(finishMelee(a, d, a.weapons[0], atk, def, 'parade', { rng: makeRNG(1595) })).toEqual(full);
+    expect(finishMelee(a, d, a.weapons[0], atk, def, 'parade', {})).toEqual(full);
   });
   it('resolveMelee ≡ split (Esquive)', () => {
     const a = fighter(55);
@@ -166,7 +165,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
     const rng = makeRNG(11);
     const atk = rollMeleeAttacker(a, d, a.weapons[0], rng);
     const def = rollMeleeDefender(d, 'esquive', rng);
-    expect(finishMelee(a, d, a.weapons[0], atk, def, 'esquive', { rng: makeRNG(1595) })).toEqual(full);
+    expect(finishMelee(a, d, a.weapons[0], atk, def, 'esquive', {})).toEqual(full);
   });
   it('le jet d’attaque est FIGÉ : même atk + def différents → même attackerRoll, defenderRoll différents', () => {
     const a = fighter(55);
@@ -174,8 +173,8 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
     const atk = rollMeleeAttacker(a, d, a.weapons[0], makeRNG(3));
     const def1 = rollMeleeDefender(d, 'parade', makeRNG(20));
     const def2 = rollMeleeDefender(d, 'parade', makeRNG(99));
-    const r1 = finishMelee(a, d, a.weapons[0], atk, def1, 'parade', { rng: makeRNG(1595) });
-    const r2 = finishMelee(a, d, a.weapons[0], atk, def2, 'parade', { rng: makeRNG(1595) });
+    const r1 = finishMelee(a, d, a.weapons[0], atk, def1, 'parade', {});
+    const r2 = finishMelee(a, d, a.weapons[0], atk, def2, 'parade', {});
     expect(r1.attackerRoll).toBe(atk.roll);
     expect(r2.attackerRoll).toBe(atk.roll); // l'attaque ne change pas quand on relance la défense
     expect(r1.defenderRoll).not.toBe(r2.defenderRoll);
@@ -183,9 +182,9 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
   it('resolveMeleePassive : un succès touche, un échec rate SANS effet (LDB 15 l.63 ; arbitrage A6 2026-10-13)', () => {
     const a = fighter(80);
     const d = fighter(30);
-    const hit = resolveMeleePassive(a, d, a.weapons[0], { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, { rng: makeRNG(1595) });
+    const hit = resolveMeleePassive(a, d, a.weapons[0], { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, {});
     expect(hit.hit).toBe(true);
-    const miss = resolveMeleePassive(a, d, a.weapons[0], { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false }, { rng: makeRNG(1595) });
+    const miss = resolveMeleePassive(a, d, a.weapons[0], { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false }, {});
     expect(miss.hit).toBe(false);
     expect(miss.advantageTo, 'aucun Avantage au défenseur qui ne s’est pas défendu').toBeNull();
     expect(miss.netSL, 'le DR du jet, jamais 0').toBe(-2);
@@ -194,8 +193,8 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
     const a = fighter(80);
     const d = fighter(30);
     const rate = { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false };
-    const melee = rederivePassiveAttack(a, d, a.weapons[0], rate, 'melee', { rng: makeRNG(1595) });
-    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', { rng: makeRNG(1595), deFace: false });
+    const melee = rederivePassiveAttack(a, d, a.weapons[0], rate, 'melee', {});
+    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', { deFace: false });
     expect({ advantageTo: melee.advantageTo, netSL: melee.netSL, hit: melee.hit }).toEqual({ advantageTo: tir.advantageTo, netSL: tir.netSL, hit: tir.hit });
   });
 });
@@ -386,17 +385,6 @@ describe('Localisation par forme du corps (LDB « Point d’Impact des Créature
     expect(locationLabel('corps', 'araignee')).toBe('Abdomen');
     expect(locationLabel('tete', 'serpent')).toBe('Tête'); // inchangé
     expect(locationLabel('corps')).toBe('Corps'); // défaut humanoïde
-  });
-  it('navire : MÊME système (data + findTableEntry), colonne par gréement (MDG 13)', () => {
-    // Un véhicule/navire = un Combattant touché par la même résolution ; seule la table de sortie diffère.
-    expect(shipHitLocation('avirons', 15)).toBe('avirons');
-    expect(shipHitLocation('voile', 15)).toBe('greement');
-    expect(shipHitLocation('mixte', 30)).toBe('avirons');
-    for (const rig of ['avirons', 'voile', 'mixte'] as const) {
-      expect(shipHitLocation(rig, 1)).toBe('equipage');
-      expect(shipHitLocation(rig, 50)).toBe('coque');
-      expect(shipHitLocation(rig, 100)).toBe('cargaison');
-    }
   });
 });
 

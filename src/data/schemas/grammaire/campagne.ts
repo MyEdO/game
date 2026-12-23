@@ -29,9 +29,9 @@ import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
  * (prop `kinds`), au lieu d'une seconde liste recopiée dans l'UI.
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
-  'always', 'regle', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise',
+  'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
+  'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -79,7 +79,7 @@ export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.stric
  *  qui, sans elle, la dérive de la Condition de l'objectif (`conduiteDuQuand`). MyEdO/game#7020 ; MyEdO/game#7113 */
 export const conduiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   but: enumNomme({
-    conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir',
+    conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir', sevir: 'sévir', detrousser: 'détrousser',
   } satisfies Record<Exclude<ButDeCampagne, 'replier'>, string>),
   lieu: ref(LIEUX_DU_PROJET).optional(),
 }), { but: { label: 'but' }, lieu: { label: 'lieu visé', texte: { regime: 'technique' } } }), {

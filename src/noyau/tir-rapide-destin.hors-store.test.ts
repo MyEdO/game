@@ -15,7 +15,7 @@ import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon } from '../engine/types';
-import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { heroDuDuel, MELEE, ouvrirLeDuel } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
@@ -143,6 +143,7 @@ describe('#4860 — l’acteur actif tenu par un joueur, mis hors de combat par 
     const { H, E } = duelAuTourDeH();
     H.wounds.current = 1;
     frapper(banc, E, H, [11, 90, 1], MELEE);
+    tirerLesLocalisations(g);
     expect(avanceEtapeCascade(g, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
     expect(avanceEtapeCascade(g, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
     expect(g().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });

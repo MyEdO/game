@@ -2,7 +2,9 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { retoucherLeRang } from '../../../../hotes/pions/aventure.testkit';
-import { ecranDeLaBande } from '../../../../hotes/pions/bande';
+import { monterLeGabarit } from '../../../../hotes/kit/gabarits';
+import { zoneDeLaBande } from '../../../../hotes/pions/bande';
+import { dessinsDeLaPage } from '../../../../hotes/pions/page';
 import { formatMoney, totalDesBourses } from '../noyau';
 import * as J from '../jeu';
 import { panneauDeService } from './services';
@@ -21,7 +23,10 @@ describe('une primitive du kit, un fichier, deux écrans (#5220)', () => {
     const e = J.nouvellePartie(3);
     try {
       const hospice = () => rendre(panneauDeService({ e, client: e.roster[0].c.id, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'hospice').cadre);
-      const bande = () => ecranDeLaBande({ membres: e.roster.map((h) => h.c), bourseDe: (c) => formatMoney(totalDesBourses([c])) });
+      const bande = () => monterLeGabarit('bande', { 'groupe.heros': zoneDeLaBande(e.roster.map((h) => h.c), (c) => formatMoney(totalDesBourses([c]))) }, dessinsDeLaPage(() => e.session.partie.etat()), { campement: {
+        onglets: [], onglet: '', bataille: { id: 'bataille', libelle: 'Livrer', refus: null }, formation: [], deployee: false, gestes: [],
+        ouvrir: { type: 'bouton', id: 'recruter', libelle: 'Recruter', jeu: { creation: { geste: 'ouvrir', args: [] } }, presse: false, focus: false, detail: null, touche: null, refus: null },
+      } });
       expect(rangs(hospice()).length).toBeGreaterThan(0);
       expect(rangs(bande())).toHaveLength(e.roster.length);
       expect([...rangs(hospice()), ...rangs(bande())].every((retouche) => !retouche)).toBe(true);

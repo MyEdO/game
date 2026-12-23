@@ -3537,6 +3537,14 @@ Seuls les six Types ci-dessus ajoutent une règle : « si le trait indique l'un 
 
 Les trois Types du *Zoo impérial* qui impriment leur propre règle (Bave gluante, Soporifique, Cauchemars) ont leur topic : [Règles propres des Types de Souffle du Zoo impérial](#règles-propres-des-types-de-souffle-du-zoo-impérial).
 
+La **Maleflamme** de l'Incendiaire de Tzeentch (`EERC 024 l.47`) imprime aussi sa règle propre. Elle s'active et se résout comme tout Souffle (`EERC 024 l.33`), puis :
+
+- **Cible qui n'esquive pas** : Test immédiat de **Résistance Intermédiaire (+0)** ; réussi ou raté, l'attaque vaut une exposition **Modérée** à la Corruption (`EERC 024 l.33`).
+- **Test raté** : Dégâts normaux et un État *En flammes* ; tant que la cible conserve cet État, Test d'exposition **Mineure** à chaque Round (`EERC 024 l.35`).
+- **Test réussi** : aucun Dégât, et le Trait Régénération pendant 1d10 Rounds ; les marques laissées par la guérison n'ont « aucun effet en termes de règles » (`EERC 024 l.37`).
+- **Fontaine de flammes** : au début de son Round, sans assez d'Avantages pour son Souffle, l'incendiaire l'utilise tout de même sur 8 ou plus à un d10 (`EERC 024 l.49`).
+- **Code** : `maleflamme` (`src/data/breath-types.json`), composée par `souffleDuType` (`src/engine/creatureAttacks.ts`). Dettes ouvertes, #7422 : l'exposition Mineure de chaque Round et la Fontaine de flammes.
+
 ### Étreinte Glaciale
 
 Le toucher de la créature glace l'âme de l'ennemi. **Au prix de 2 Avantages ET de son Action**, elle tente un **Test opposé de CC/Corps à corps ou Esquive**. Sur un **succès**, l'adversaire **perd automatiquement 1d10 + DR Blessures qui ignorent le Bonus d'Endurance ET les PA**. **Il s'agit d'une Attaque magique.**

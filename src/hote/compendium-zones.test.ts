@@ -2,13 +2,21 @@
  * LES ZONES DU COMPENDIUM (#7066) : l'historique en gestes, les familles et les catégories comptées, le filtre de
  * l'Index, la recherche dans tout le Compendium et son filtre de livre, les facettes et la liste à valeur et compte
  * séparés, la fiche à son genre et ses renvois à part, chacun son livre quand il n'est pas celui de l'entrée ; l'ouverture
- * sur une entrée hors de l'édition, dite.
+ * sur une entrée hors de l'édition, dite ; la période d'un effet déclenché, écrite par les offres de l'atelier.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesCompetences } from '../data/schemas/defs/skills';
-import { compendium, ouvrirLeCompendium, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/index';
-import { compendiumOuvert, zonesDuCompendium } from './compendium';
+import {
+  codexGroupLabel,
+  compendium,
+  ouvrirLeCompendium,
+  type GesteDuCompendium,
+  type SessionDuCompendium,
+  valeurNeuveDe,
+} from '../noyau/index';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
+import { compendiumOuvert, gesteDuCompendium, zonesDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
 
 const livre = (id: string, abbr: string) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, language: null, folder: null }) as const;
@@ -17,6 +25,7 @@ const competence = (id: string, label: string, book: string, coeur?: '4e' | '5e'
 const CAT = catalogueDeTest({
   'books.json': [livre('livre-de-test', 'LDT'), livre('autre-livre', 'AL')],
   'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 } }],
+  'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' } }] } }],
   [fichierDesCompetences]: [
     competence('calibrage', 'Calibrage', 'livre-de-test'), competence('arrimage', 'Arrimage', 'livre-de-test'),
     competence('marchandage', 'Marchandage', 'autre-livre', '4e'), competence('marchandage-5e', 'Marchandage (5e)', 'autre-livre', '5e'),
@@ -56,6 +65,21 @@ describe('les zones du Compendium', () => {
     expect(boutons(fiche.find((e) => e.id === 'renvoi/skills')).map((b) => [b.libelle, b.detail])).toEqual([['Arrimage', null], ['Calibrage', null], ['Marchandage', 'AL']]);
   });
 
+  it('chaque référence porte l’entrée qu’elle suit en aperçu ; un fait lié dit sa rubrique et sa valeur à part', () => {
+    const fiche = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'talents', id: 'negociateur' }))['compendium.fiche'];
+    expect(boutons(fiche.find((e) => e.id === 'tete'))).toEqual([expect.objectContaining({
+      libelle: 'Test : Calibrage', couple: { rubrique: 'Test', valeur: 'Calibrage' }, apercu: expect.objectContaining({ nom: 'Calibrage', texte: 'Compétence de test.', pied: 'LDT p.1' }),
+    })]);
+    const force = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'characteristics', id: 'force' }))['compendium.fiche'];
+    expect(boutons(force.find((e) => e.id === 'renvoi/skills')).map((b) => b.apercu?.nom)).toEqual(['Arrimage', 'Calibrage', 'Marchandage']);
+  });
+
+  it('une autre famille ouverte à l’Index laisse la liste et la fiche en place, sous la famille de leur catégorie', () => {
+    const z = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'skills', id: 'calibrage' }, { geste: 'famille', famille: 'tables' }));
+    expect(z['compendium.familles'].find((e): e is Choix => e.type === 'choix')!.valeurs.find((b) => b.presse)!.id).toBe('tables');
+    expect([z['compendium.liste'][0].famille, z['compendium.liste'][0].valeurs.find((b) => b.presse)!.id, z['compendium.fiche'][0].nom]).toEqual([codexGroupLabel('competences'), 'calibrage', 'Calibrage']);
+  });
+
   it('l’historique en gestes, refusé à ses bords ; les familles et les catégories comptées ; le total des entrées', () => {
     const s = jouer({ geste: 'suivre', categorie: 'skills', id: 'calibrage' }, { geste: 'suivre', categorie: 'skills', id: 'arrimage' });
     expect(zonesDuCompendium(s)['compendium.historique'].map((b) => [b.id, b.refus === null])).toEqual([['precedent', true], ['suivant', false]]);
@@ -64,5 +88,43 @@ describe('les zones du Compendium', () => {
     expect(familles.valeurs.find((b) => b.id === 'competences')!.detail).toBe(String(z['compendium.categories'].flatMap((c) => c.valeurs).length));
     expect(z['compendium.categories'].flatMap((c) => c.valeurs).find((b) => b.id === 'skills')!.detail).toBe('3');
     expect(z['compendium.familles'].find((e) => e.type === 'puce')).toMatchObject({ id: 'entrees' });
+  });
+});
+
+describe('la période d’un effet déclenché, à l’atelier', () => {
+  /** L'atelier `s` où la valeur `libelle` du choix `id` est jouée, telle que ses zones l'offrent. */
+  const choisir = (s: SessionDuCompendium, id: string, libelle: string): SessionDuCompendium => {
+    const z = zonesDuCompendium(s);
+    const choix = z['compendium.atelier'].find((e) => e.id === id);
+    const offre = choix && 'valeurs' in choix ? choix.valeurs.find((v) => v.libelle === libelle) : undefined;
+    expect(offre, `${id} : ${libelle}`).toBeDefined();
+    const suite = compendium(s, gesteDuCompendium(z, s, offre!.jeu)!);
+    expect(suite.refus).toBeNull();
+    return suite;
+  };
+  const ecrire = (s: SessionDuCompendium, chemin: (string | number)[], valeur: unknown): SessionDuCompendium => {
+    const suite = compendium(s, { geste: 'valeur', chemin, valeur });
+    expect(suite.refus).toBeNull();
+    return suite;
+  };
+  const effet = (s: SessionDuCompendium) => (s.atelier!.entree.effects as Record<string, unknown>[])[0];
+  const TRIGGER = 'valeur/effects/0/trigger';
+  const PERIODE = 'valeur/effects/0/tousLes/forme';
+
+  it('d’un effet de fin de Round, l’auteur fait un effet d’horloge tous les deux jours, puis toutes les semaines', () => {
+    const neuf = ecrire(jouer({ geste: 'categorie', categorie: 'etats' }, { geste: 'creer' }), ['effects', 0], valeurNeuveDe(triggeredEffectSchema, CAT));
+    const enRounds = ecrire(choisir(ecrire(neuf, ['effects', 0, 'trigger'], 'onRoundEnd'), PERIODE, 'Rounds'), ['effects', 0, 'tousLes'], 3);
+    expect(effet(enRounds)).toMatchObject({ trigger: 'onRoundEnd', tousLes: 3 });
+    expect(triggeredEffectSchema.safeParse(effet(enRounds)).error?.issues ?? []).toEqual([]);
+
+    const declencheur = zonesDuCompendium(enRounds)['compendium.atelier'].find((e): e is Choix => e.id === TRIGGER)!;
+    const horloge = declencheur.valeurs.find((v) => 'args' in v.jeu && v.jeu.args.includes('onHorloge'))!;
+    const enJours = ecrire(choisir(choisir(enRounds, TRIGGER, horloge.libelle), PERIODE, 'Jours'), ['effects', 0, 'tousLes', 'jours'], 2);
+    expect(effet(enJours)).toMatchObject({ trigger: 'onHorloge', tousLes: { jours: 2 } });
+    expect(triggeredEffectSchema.safeParse(effet(enJours)).error?.issues ?? []).toEqual([]);
+
+    const enSemaines = choisir(enJours, PERIODE, 'Semaines');
+    expect(effet(enSemaines)).toMatchObject({ trigger: 'onHorloge', tousLes: { semaines: 1 } });
+    expect(triggeredEffectSchema.safeParse(effet(enSemaines)).error?.issues ?? []).toEqual([]);
   });
 });

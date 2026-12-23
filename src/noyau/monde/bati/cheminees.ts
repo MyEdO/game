@@ -1,6 +1,6 @@
 import { sceneMetresPerTile } from '../../../geometry/grid';
-import { seCoupent } from '../../../geometry/contour';
-import { dansLeContour, enveloppeConvexe } from '../../decorDeCarte';
+import { dansLeContour, seCoupent } from '../../../geometry/contour';
+import { enveloppeConvexe } from '../../decorDeCarte';
 import type { Scene } from '../scene';
 import type { DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
@@ -8,6 +8,7 @@ import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati }
 import { combleHabitable } from './combleHabitable';
 import type { EscalierDuBati } from './escaliersDuBati';
 import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
+import { accesAuxVolees } from '../batiment/volees';
 import { contourDuFoyer, type DedansDeMaison, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
 import type { Plan } from './lot';
@@ -144,12 +145,20 @@ function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas
   }
 }
 
-/** Le foyer d'un décor à conduit (`PropData.conduit`), de son départ de fumée. */
+/** Le foyer d'un décor à conduit (`PropData.conduit`), de son départ de fumée : le rectangle qui l'enferme, à l'équerre de
+ *  son plus long côté. */
 function foyerDeDecor(emprise: string, depart: readonly Point[], departM: number): FoyerDuBati {
-  const xs = depart.map((p) => p.x), ys = depart.map((p) => p.y);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const x = (x0 + x1) / 2, z = (y0 + y1) / 2, largeur = x1 - x0, profondeur = y1 - y0;
-  return { emprise, x, z, a: 0, largeur, profondeur, contour: contourDuFoyer(x, z, 0, largeur, profondeur), departM };
+  const quart = Math.PI / 2;
+  const cotes = depart.map((p, i) => {
+    const q = depart[(i + 1) % depart.length], angle = Math.atan2(q.y - p.y, q.x - p.x);
+    return { longueur: Math.hypot(q.x - p.x, q.y - p.y), a: angle - Math.round(angle / quart) * quart };
+  });
+  const long = Math.max(...cotes.map((c) => c.longueur)) - 1e-6;
+  const a = cotes.filter((c) => c.longueur >= long).reduce((x, y) => Math.abs(y.a) < Math.abs(x.a) ? y : x).a;
+  const c = Math.cos(a), s = Math.sin(a), us = depart.map((p) => p.x * c + p.y * s), vs = depart.map((p) => p.y * c - p.x * s);
+  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs);
+  const u = (u0 + u1) / 2, v = (v0 + v1) / 2, x = u * c - v * s, z = u * s + v * c, largeur = u1 - u0, profondeur = v1 - v0;
+  return { emprise, x, z, a, largeur, profondeur, contour: contourDuFoyer(x, z, a, largeur, profondeur), departM };
 }
 
 const milieuDesFoyers = (foyers: readonly FoyerDuBati[]): FoyerDuBati => ({
@@ -216,7 +225,8 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   for (const [indice, initiale] of souches.entries()) {
     const id = initiale.emprise, plan = plans.get(id)!, vis = parMaison.get(id), interieur = planDe.get(id);
     const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
-    const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), libre = passageDuConduit(plan, dedans);
+    const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), degage = passageDuConduit(plan, dedans), acces = interieur && accesAuxVolees(interieur, portes);
+    const libre: typeof degage = (conduits) => degage(conduits) && (acces?.(conduits) ?? true);
     const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
     const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
     let assemblage: ReturnType<Souche['dessiner']> | undefined;

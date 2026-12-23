@@ -28,6 +28,16 @@ describe('la fin d’un effet à la frontière de Round précède les États qu�
     ]);
   });
 
+  it('C1c : une source qui tient encore son porteur par un autre effet demeure (MSRC 04 l.211)', () => {
+    const c = combattantDeTest({ id: 'c', label: 'C' });
+    c.activeEffects = [
+      { label: 'Arme (fixture)', source: SRC, bonus: 0, duration: { scale: 'rounds', left: 1 } },
+      { label: 'Arme (fixture)', source: SRC, bonus: 0, duration: { scale: 'rounds', left: 2 } },
+    ];
+    expect(tickDurations(c, cat).journal).toMatchObject([{ fait: { genre: 'effet', valeur: -1, demeure: true } }]);
+    expect(tickDurations(c, cat).journal).toEqual([FIN(c, 'Arme (fixture)', SRC)]);
+  });
+
   it('C1b : un contrecoup d’incantation échu dit sa fin', () => {
     const c = combattantDeTest({ id: 'c', label: 'C' });
     c.castPenalties = [{ label: 'Langue maladroite (fixture)', skill: ALL_MAGIC, mod: -10, roundsLeft: 1 }];

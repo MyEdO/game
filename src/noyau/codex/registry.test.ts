@@ -382,7 +382,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     const keys = [
       'shipCriticalsCargaison', 'shipCriticalsGreement', 'shipCriticalsCoque', 'shipCriticalsAvirons', 'shipCriticalsEquipements',
       'riverCriticalsGreement', 'riverCriticalsAvirons', 'riverCriticalsGouvernail', 'riverCriticalsCoque', 'riverCriticalsSuperstructure',
-      'seaManannFactors', 'seaBoardEvents', 'seaPortEvents',
+      'jauges', 'seaBoardEvents', 'seaPortEvents',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -435,10 +435,10 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Facteur d’Humeur de Manann (MDG 15) affiche son effet signé (Nd10 + constante)', () => {
-    const items = categoryByKey('seaManannFactors')!.items;
-    const f = items.find((i) => i.id === 'vaincre-stromfels')!;
-    expect(f, 'facteur Stromfels').toBeTruthy();
-    expect(f.meta?.find((x) => x.label === 'Effet sur l’Humeur de Manann')?.value).toBe('+3d10');
+    const jauge = categoryByKey('jauges')!.items.find((i) => i.id === 'humeur-de-manann')!;
+    const facteurs = jauge.sections?.find((s) => s.title === 'Facteurs')?.rows;
+    expect(facteurs).toContainEqual({ t: 'kv', k: 'Vaincre ou contrer des suivants de Stromfels', v: '+3d10' });
+    expect(facteurs).toContainEqual({ t: 'kv', k: expect.stringMatching(/^Petit sacrifice/), v: '+5 (non cumulatif avec son groupe)' });
   });
 
   it('un Événement de bord (MDG 15) porte sa plage de jet + son texte verbatim', () => {

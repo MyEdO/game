@@ -1,4 +1,5 @@
 /** Le dé qui menace un PA d'une pièce d'armure dont le modèle le tire, son mécanisme bloqué, et ce qui le libère. ADE3 27 l.21-28 */
+import { refusDAcces } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { armureUtilisableA, avantagesDuModele, briserLaPiece, deblocageDuModele, itemLabel, objetTenu, refusDuMecanisme, userLaPieceA } from '../engine/items';
 import { entreeDeFait, faitDObjet, type FaitDObjet } from '../engine/faits';
@@ -28,7 +29,6 @@ import { MINUTES_PAR_TEST, objetATravailler, objetPorte } from './reparationFlow
 import { candidatsDuTest, openPartyTest, tableStep } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire } from './verrousDeFiche';
-import { refusDAcces } from './worldMap';
 
 type EtatDuMecanisme = Jeu & Partial<CatalogueDeLaPartie>;
 

@@ -24,6 +24,6 @@ describe('participants d’un Test de groupe à l’hôte texte', () => {
     });
     expect(vue.fenetre?.selection).toMatchObject({ choisies: ['h2'] });
     expect(rendreLaVue(vue).join(' ')).toContain(
-      `${t('reglage.participants')} : [h2] · h1 → [h2, h1] · h2 → fermé : ${humanizeRefus({ motif: 'sansJeteur' })}`);
+      `${t('reglage.participants')} : [h2] · h1 → [h2, h1] · h2 → fermé : ${humanizeRefus({ motif: 'sansParticipant' })}`);
   });
 });

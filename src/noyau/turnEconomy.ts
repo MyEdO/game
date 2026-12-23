@@ -34,7 +34,7 @@ export function hasMeaningfulOption(ctx: ActionCtx): boolean {
     'attaque-libre-frenesie',
   ];
   return gates.some((g) => ACTION_GATES[g](ctx).ok)
-    || ['determination-psychologie', 'determination-critique'].some((id) => actionGate(id, ctx).ok)
+    || ['determination-psychologie', 'determination-critique', 'determination-ivresse'].some((id) => actionGate(id, ctx).ok)
     || desengagementSansAction(ctx, catalogueDu(ctx));
 }
 

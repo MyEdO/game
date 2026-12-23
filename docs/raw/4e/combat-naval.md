@@ -164,8 +164,20 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 - **Contenance** : capacité de cargaison/équipage ; au-delà → **−M, −1 DR Manœuvre** (et pire à +20/+40/+50 %).
 - **Man** : modificateur de DR des manœuvres.
 
-**Sources RAW.** `MDG 12 l.54-77` · `l.85` (table de profil). **Données.** `src/data/vehicles.json` (facette `ship`,
-`hull.rig`, E/B/Man/Contenance par navire).
+***Le Carroburg*** — bateau de patrouille rapide de la Marine impériale, profil à l'échelle fluviale (`EER 066 l.87-89`) :
+
+| Encombrement du véhicule | Contenance | Force motrice | Mouvement | Endurance | Blessures | Longueur |
+|---|---|---|---|---|---|---|
+| 180 | 120 | Avirons/Voiles | 10 | 60 | 140 | 35 m |
+
+- **Avirons** : deux rangées de sept de chaque côté (`EER 066 l.81`, `l.91`), jusqu'à 28 rameurs (`EER 066 l.5`).
+- **Règles de bateau** : celles de MSRC (`EER 066 l.7`). Les règles simplifiées de `EER 066 l.7-15`, tirées des dirigeables, ne
+  servent qu'à qui ne possède pas ce livre.
+- **Code** : `le-carroburg` (`src/data/vehicles.json`). Son profil maritime, que le livre n'imprime pas, est une valeur maison
+  écrite à l'entrée.
+
+**Sources RAW.** `MDG 12 l.54-77` · `l.85` (table de profil) · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
+`src/data/vehicles.json` (facette `ship`, `hull.rig`, E/B/Man/Contenance par navire).
 
 **État du code.** ✅ BE déduit (`resolveVolley`/collision), Contenance (`placementPenalty`). ⚠️ **BB dynamique
 (dizaines des Blessures courantes)** : vérifier qu'il est relu à l'usage et pas figé. ⬜ Taille du navire dans le
@@ -192,7 +204,21 @@ distance ; le SL/DR du jet de touche s'ajoute).
 de zone (Indice)** (`l.466-472`) : Bout portant → +Indice aux Dégâts ; Courte-Longue → touche +Indice cibles
 proches ; Extrême → −Indice Dégâts.
 
-**Sources RAW.** `MDG 12 l.401-407` (pièces) · `l.410-424` (munitions) · `l.466-472` (Tir de zone).
+**Pièces du *Carroburg*** (`EER 066 l.95-98`), au profil propre, sans *Arme d'équipe* imprimée :
+
+| Pièce | Portée | Dégâts | Atouts / Défauts |
+|---|---|---|---|
+| Canon (petit) | 100 | **+10** | Dangereuse, Dévastatrice, Explosion 2, **Recharge 4** |
+| Pierrier | 30 | **+14** | Dangereuse, Explosion 2, **Recharge 4** |
+
+- **Disposition** (`EER 066 l.91`) : deux canons et huit pierriers ; quatre pierriers portent vers l'avant, quatre pierriers et un
+  canon vers chaque flanc.
+- **Servants** (`EER 066 l.100`) : groupe d'armes Ingénierie, **Projectiles (Ingénierie) de 55**.
+- **Code** : `canon-petit-eer` et `pierrier-eer` (`src/data/siege-engines.json`). Prix, Disponibilité et munitions, que le livre
+  n'imprime pas, sont ceux des pièces d'*Aux Armes* (`AA 10 l.189`, `l.193`), valeur maison. L'armement de bord se pose en scène.
+
+**Sources RAW.** `MDG 12 l.401-407` (pièces) · `l.410-424` (munitions) · `l.466-472` (Tir de zone) · `EER 066 l.91-100`
+(pièces du *Carroburg*).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalartillerie-pieces-et-munitions)
 

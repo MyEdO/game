@@ -1,12 +1,27 @@
 # The Warband of Bayl of Many Eyes - Index
 
-- [Credits](<01 - Credits.md>) — p. 2
-- [Contents](<02 - Contents.md>) — p. 2
-- [The Warband of Bayl](<03 - The Warband of Bayl.md>) — p. 3
-- [Olde Weirde?s Incunabulum](<04 - Olde Weirde-s Incunabulum.md>) — p. 4-7
-- [Chaos Warrior Advancement Templates](<05 - Chaos Warrior Advancement Templates.md>) — p. 8-9
-- [Seekers of the Liturgus](<06 - Seekers of the Liturgus.md>) — p. 10
-- [Disposition of Bayl?s Warband](<07 - Disposition of Bayl-s Warband.md>) — p. 11-15
-- [Conflicts and Complications Following in the Wake of Bayl](<08 - Conflicts and Complications Following in the Wake of Bayl.md>) — p. 16
-- [Encounters with Bayl?s Warband](<09 - Encounters with Bayl-s Warband.md>) — p. 17-18
-- [Bayl?s Warband Talent and Trait Summary](<10 - Bayl-s Warband Talent and Trait Summary.md>) — p. 19-20
+- [01 - Cover](<01 - Cover.md>) (p.1)
+- [02 - Credits](<02 - Credits.md>) (p.2)
+- [03 - The Warband of Bayl](<03 - The Warband of Bayl.md>) (p.3)
+- [04 - Using this Supplement](<04 - Using this Supplement.md>) (p.3)
+- [05 - Olde Weirde's Incunabulum](<05 - Olde Weirde's Incunabulum.md>) (p.4-7)
+- [06 - Chaos Warrior Advancement Templates](<06 - Chaos Warrior Advancement Templates.md>) (p.8)
+- [07 - Mounts](<07 - Mounts.md>) (p.8)
+- [08 - Chosen](<08 - Chosen.md>) (p.8)
+- [09 - Chaos Knight](<09 - Chaos Knight.md>) (p.8)
+- [10 - Forsaken](<10 - Forsaken.md>) (p.8)
+- [11 - Exalted Hero](<11 - Exalted Hero.md>) (p.9)
+- [12 - Chaos Lord](<12 - Chaos Lord.md>) (p.9)
+- [13 - Spell Lists](<13 - Spell Lists.md>) (p.9)
+- [14 - Chaos Sorcerers and Armour](<14 - Chaos Sorcerers and Armour.md>) (p.9)
+- [15 - Chaos Sorcerer](<15 - Chaos Sorcerer.md>) (p.9)
+- [16 - Chaos Sorcerer Lord](<16 - Chaos Sorcerer Lord.md>) (p.9)
+- [17 - Seekers of the Liturgus](<17 - Seekers of the Liturgus.md>) (p.10)
+- [18 - Disposition of Bayl's Warband](<18 - Disposition of Bayl's Warband.md>) (p.11)
+- [19 - Bayl of Many Eyes - Exalted Hero of Nurgle](<19 - Bayl of Many Eyes - Exalted Hero of Nurgle.md>) (p.12)
+- [20 - Donalegur - Exalted Hero of Nurgle](<20 - Donalegur - Exalted Hero of Nurgle.md>) (p.13)
+- [21 - Rydklumpur - Chosen](<21 - Rydklumpur - Chosen.md>) (p.14)
+- [22 - Tannpina - Chosen](<22 - Tannpina - Chosen.md>) (p.15)
+- [23 - Conflicts and Complications Following in the Wake of Bayl](<23 - Conflicts and Complications Following in the Wake of Bayl.md>) (p.16)
+- [24 - Encounters with Bayl's Warband](<24 - Encounters with Bayl's Warband.md>) (p.17-18)
+- [25 - Bayl's Warband Talent and Trait Summary](<25 - Bayl's Warband Talent and Trait Summary.md>) (p.19-20)
