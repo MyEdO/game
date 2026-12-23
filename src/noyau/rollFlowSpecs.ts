@@ -224,6 +224,7 @@ import {
   malepierreReserveOf,
   castingNumberOf,
   castInfo,
+  castingCharKey,
   type CastResult,
 } from '../engine/magic';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -1177,7 +1178,7 @@ export const FLOWS = paresseux({
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
       resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
-      teste: (s, p) => { const spell = sortDuJet(s, p); return spell && { skill: castInfo(spell).skill }; }, // LDB 40 l.13 ; LDB 46 l.22-24
+      teste: (s, p, actor) => { const spell = sortDuJet(s, p); return spell && { skill: castInfo(spell).skill, ...(actor ? { characteristic: castingCharKey(actor, castInfo(spell), catalogueDu(s)) } : {}) }; }, // LDB 40 l.13 ; LDB 46 l.22-24
     },
     resolve: (s, p, actor, _get, forced) => {
       const target = actorIn(s, p.targetId);
@@ -1198,7 +1199,7 @@ export const FLOWS = paresseux({
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor, catalogueDu(s)));
-        const force = forcedTR({ porteur: actor.id, teste: { skill: castInfo(spell).skill } }, cDie, cible, dr + (malepierreConsumed ?? 0));
+        const force = forcedTR({ porteur: actor.id, teste: { skill: castInfo(spell).skill, characteristic: castingCharKey(actor, castInfo(spell), catalogueDu(s)) } }, cDie, cible, dr + (malepierreConsumed ?? 0));
         const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.

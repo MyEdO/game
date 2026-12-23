@@ -10935,7 +10935,7 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const contrecoups = castPenaltyLine(lanceur, 'focalisation', undefined, cat);
   return monoStep({
     id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
-    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + ventsTus, dansLaValeur: contrecoups ? [contrecoups] : [], surLaCible: mods, ...(ventsTus ? { valeurEtrangere: true as const } : {}),
+    ligne: { test: { skill, characteristic: castingCharKey(lanceur, { skill }, cat) }, valeur: focalisationValue(lanceur, skill, cat) + ventsTus, dansLaValeur: contrecoups ? [contrecoups] : [], surLaCible: mods, ...(ventsTus ? { valeurEtrangere: true as const } : {}),
       surLeDR: lignesDuTestDeMagie(lanceur, 'focalisation', 'toujours', ctx, cat) },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),

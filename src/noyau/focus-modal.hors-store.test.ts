@@ -52,7 +52,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     const mage = lanceurDeFixture();
     banc.setState({ party: [mage] });
     banc.getState().focaliserLeSort(mage.id, SORT);
-    expect(etape()).toMatchObject({ actorId: mage.id, result: null, extendedDrTarget: NI, target: VALEUR, teste: { skill: { id: 'focalisation' } } });
+    expect(etape()).toMatchObject({ actorId: mage.id, result: null, extendedDrTarget: NI, target: VALEUR, teste: { skill: { id: 'focalisation' }, characteristic: 'force-mentale' } });
     expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'cascade')?.sorte).toBe('etendu');
   });
 
@@ -116,7 +116,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     imposerLesD100(23);
     jouerLeTourDeLIA(banc, H.id, E.id);
     expect(banc.getState().battle!.log.map((l) => l.entree), 'l’étape de Focalisation s’est jouée au tour de l’IA')
-      .toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: true, camp: expect.objectContaining({ roll: 23, sujet: expect.objectContaining({ teste: { skill: { id: 'focalisation' } } }) }) }));
+      .toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: true, camp: expect.objectContaining({ roll: 23, sujet: expect.objectContaining({ teste: { skill: { id: 'focalisation' }, characteristic: 'force-mentale' } }) }) }));
     expect(focusDe(E.id)).toEqual({ spell: SORT_DE_VOIE, dr: evaluateTest(23, cibleDuTest(VALEUR, 'intermediaire')).sl });
     expect(banc.getState().pendingCascade ?? null).toBeNull();
     expect(banc.getState().battle!.order[banc.getState().battle!.turn], 'le tour de l’IA s’est poursuivi jusqu’à passer la main').not.toBe(E.id);

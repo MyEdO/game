@@ -2122,7 +2122,40 @@
         "page": 318,
         "note": "LDB 79 l.16"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "char": {
+          "M": 5,
+          "capacite-de-combat": 35,
+          "capacite-de-tir": null,
+          "force": 50,
+          "endurance": 55,
+          "initiative": 10,
+          "agilite": 15,
+          "dexterite": 10,
+          "intelligence": 10,
+          "force-mentale": null,
+          "sociabilite": null,
+          "B": 40
+        },
+        "alsoIn": [
+          {
+            "book": "vents-de-la-magie",
+            "page": 179
+          },
+          {
+            "book": "core-rulebook-5e",
+            "page": 331,
+            "note": "CRB 106 l.183",
+            "quote": "Fenbeast"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "demigriffon",
@@ -21108,6 +21141,9 @@
         "arg": "Ghyran"
       },
       {
+        "id": "lanceur-de-sorts-instinctif"
+      },
+      {
         "id": "protection",
         "value": 8
       },
@@ -21158,8 +21194,8 @@
           "sec": "elementaire-de-mer",
           "secOcc": 1,
           "b0": 7,
-          "b1": 10,
-          "sum": "3b3be880efebead9"
+          "b1": 9,
+          "sum": "fb81832830ace6bf"
         }
       ]
     },
@@ -26627,6 +26663,9 @@
         "arg": "feu"
       },
       {
+        "id": "lanceur-de-sorts-decerebre"
+      },
+      {
         "id": "protection",
         "value": 8
       },
@@ -26675,14 +26714,6 @@
           "b0": 4,
           "b1": 5,
           "sum": "cf98271fbbeeb3c4"
-        },
-        {
-          "kind": "blocs",
-          "sec": "elementaire-incarne-du-feu",
-          "secOcc": 1,
-          "b0": 7,
-          "b1": 7,
-          "sum": "7dc115be313168a7"
         }
       ]
     },
@@ -89426,7 +89457,7 @@
         "matiere": "peau"
       },
       {
-        "id": "fabrique"
+        "id": "constricteur"
       },
       {
         "id": "inflammable"

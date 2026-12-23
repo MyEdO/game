@@ -131,8 +131,8 @@ const provenancesExigees = exigerLesProvenances([
   ['milieux', 'provenanceDesMilieux', 'des milieux de la créature'],
 ]);
 
-/** Les champs qu'une variante de cœur republie : le prix d'achat d'une monture au CRB 094. #6981 */
-export const VARIANT_RESOLVED_FIELDS = ['purchase', 'alsoIn'] as const;
+/** Les champs qu'une variante de cœur republie : le profil imprimé (CRB 106 l.183) et le prix d'achat d'une monture (CRB 094, #6981). */
+export const VARIANT_RESOLVED_FIELDS = ['char', 'purchase', 'alsoIn'] as const;
 
 const doc = document(
   'creatures',

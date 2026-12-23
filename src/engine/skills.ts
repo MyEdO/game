@@ -163,7 +163,7 @@ function regleDuModificateur(mod: FormuleSansTirage): CodexTarget | undefined {
 
 /** Ce qu'un Test désigne : sa Compétence (`TestNomme` d'une fiche, `RefDesignee` d'une donnée) ou sa
  *  seule Caractéristique. */
-export type TestDesigne = { readonly skill: RefDesignee; readonly characteristic?: undefined } | { readonly characteristic: CharKey; readonly skill?: undefined };
+export type TestDesigne = { readonly skill: RefDesignee; readonly characteristic?: CharKey } | { readonly characteristic: CharKey; readonly skill?: undefined };
 
 /** La clé d'une voie de Test : l'id de sa Compétence et sa spécialisation, ou sa Caractéristique, que nul id de
  *  Compétence ne recouvre (`refKey`). */

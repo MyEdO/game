@@ -7102,6 +7102,60 @@
     }
   },
   {
+    "id": "lanceur-de-sorts-instinctif",
+    "type": "traits",
+    "label": "Lanceur de sorts instinctif",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-de-mer",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "1c03af6e82126a2d"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 142,
+      "note": "MDG 16 l.113"
+    },
+    "capabilities": {
+      "castingChar": "force"
+    }
+  },
+  {
+    "id": "lanceur-de-sorts-decerebre",
+    "type": "traits",
+    "label": "Lanceur de sorts décérébré",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-du-feu",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "7dc115be313168a7"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 174,
+      "note": "VDM 13 l.36"
+    },
+    "capabilities": {
+      "castingChar": "force"
+    }
+  },
+  {
     "id": "incantateur-hasardeux",
     "type": "traits",
     "label": "Incantateur hasardeux",

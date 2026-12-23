@@ -136,7 +136,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   encumbranceFactor: z.number().optional(),
   /** ADE II 2 l.751 */
   consumptionFactor: z.number().optional(),
-  /** ADE II 2 l.771 */
+  /** ADE II 2 l.771 ; MDG 16 l.113 ; VDM 13 l.36 */
   castingChar: charKeySchema.optional(),
   /** ADE II 2 l.769 */
   castingHunger: z.boolean().optional(),

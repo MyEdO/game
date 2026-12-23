@@ -53,7 +53,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 /** Ce que désigne le Test d'une ligne (#4848) : sa Compétence, sinon sa Caractéristique ; `undefined` s'il ne
  *  nomme ni l'une ni l'autre. */
 export function designeDuSujet(test: SujetDuJet | undefined): TestDesigne | undefined {
-  if (test?.skill) return { skill: structuredClone(test.skill) }; // #2097
+  if (test?.skill) return { skill: structuredClone(test.skill), ...(test.characteristic ? { characteristic: test.characteristic } : {}) }; // #2097
   return test?.characteristic ? { characteristic: test.characteristic } : undefined;
 }
 
