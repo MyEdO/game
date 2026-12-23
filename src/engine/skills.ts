@@ -115,7 +115,7 @@ export function testValue(
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
   const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
-  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
+  const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).

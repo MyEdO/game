@@ -1,0 +1,69 @@
+*Pages PDF 62-65*
+
+## <span id="page-61-0" data-folio="62"></span>**FORT OBERSTYRE**
+
+The Elector Count of Stirland commissioned the construction of Fort Oberstyre following the conclusion of the first Vampire War in 2051 IC. Its purpose was to monitor the western border of Sylvania and ensure that no army of the undead could ever again threaten the Empire. Considered the pinnacle of military architecture of its time, the fortress took 23 years to complete. — mounted with four formidable cannon batteries and able to accommodate a garrison of 3000 soldiers.
+
+Yet human memory is short, and priorities shift. Barely 15 years after its completion, the garrison had dwindled to just 700, and three of its gun batteries had been shipped to conflicts elsewhere. When Konrad von Carstein launched his attack on the living in 2094 IC — the very threat the fortress was meant to guard against — Fort Oberstyre fell in less than two hours.
+
+<span id="page-62-0" data-folio="63"></span>Following Konrad's eventual defeat, the fortress was repaired and regarrisonned at considerable expense. Located so far from Wurtbad, it became easy to resent the drain on the Electorate's coffers, however, and little sustained investment followed. When Mannfred von Carstein marched from Sylvania, the fortress fell within a single night. Not content merely to slaughter the garrison, Mannfred employed fell magic within its walls, binding the spirits of the fallen. Despite the efforts of the Cult of Morr and the Amethyst Order to exorcise the fortress, all further efforts to garrison it have proved futile. The occupants are either slain or driven to suicide by the spirits stalking its halls.
+
+## **The Gate Tower**
+
+Looming high on a stoney crag above the surrounding moorland, Fort Oberstyre remains an imposing sight. Dwarven stonemasons from Zhufbar crafted angled outer walls thick enough to withstand cannon fire, punctuated with hundreds of arrow slits and murder holes — now streaked with thick trails of reddish rust, as though the fortress itself is weeping blood. The battlements are adorned with grisly gibbets and iron maidens, crude additions made by the vampire counts themselves. A deep, stake-filled moat encircles the fortress, leaving a single approach via a sloping, open-sided stone causeway, broken by a drawbridge lowered from the gatehouse beyond. Even should the drawbridge be lowered, the gate itself is fashioned from sturdy oak.
+
+All these defences counted for nought, for they were designed with human foes in mind. Deep scratches marr the stones of the gatehouse. A **Hard (-20) Lore (History)** Test allows the Characters to recall the legends — when Konrad's forces attacked the fortress, he personally leapt the moat, scaled the sheer walls of the gatehouse, and slew the men guarding the winch, lowering the drawbridge for his army. Later, when Mannfred led his own army against the fortress, he used a mighty ritual to summon forth the tortured souls of those slain during Konrad's assault, turning the spirits of the first garrison against those who had replaced them. All of these wounds to the gatehouse are still on display today.
+
+## **The Parade Grounds**
+
+Beyond the gate, the fortress opens up into a large courtyard, with ample space for an army to be mustered for battle. The great keep lies directly opposite the main gate, with the vast curtain wall encircling the space between the two, broken by four stone towers. Near the gatehouse, a blackened crater filled with rubble marks the collapse of a stable and blacksmith's workshop into the tunnels below.
+
+Between the northernmost tower and the gate into the inner keep, a stretch of wall bears a large black stain, dark fingers extending almost to the battlements above and across nearly a quarter of the courtyard. Here, Mannfred's minions piled the bodies of the fortresses' defenders and torched them in a singular, massive pyre. Though the corpses are gone, the stain remains, and those foolish enough to stare too long report seeing the burnt outlines of agonised faces and outreached limbs within the dark expanse.
+
+### **THE SWORD**
+
+### **IN THE ALTAR**
+
+The temple of Morr in the parade grounds lies defiled. A bent zweihander has been driven with unimaginable strength deep into the altar, where Mannfred pinned a still-breathing captain of the Raven Knights with his own sword. Though the captain's remains were eventually recovered at great effort, the blade is wedged so firmly that every attempt to free it has failed, and no amount of cleaning will remove the bloodstain that blackens the altar.
+
+Determined to reconsecrate the temple, Seiren Waleburg (page 92) approaches the Characters offering both payment and the gratitude of her cult if they can recover the sword. She warns them that priests of Morr once attempted to sanctify the temple after Mannfred's defeat, with grim results.
+
+They sealed the doors behind them to perform the rite, but ghastly screams soon echoed from within. When the guards finally managed to break the door down, they found the priests dead, seemingly all by their own hands. Since then, no one has dared disturb the blade.
+
+## **The Battery**
+
+Within two vast galleries flanking the gatehouse, high above the courtyard below, stand relics of the Empire's military might: four Imperial Great Cannons, forged in the foundries of Nuln. Rusted metal shutters protect rows of firing slits overlooking the approaches to the fortress. The cannons themselves — two positioned on either side of the gatehouse — are mounted upon heavy metal rails secured to the floor. Though difficult to move, the system allows their crews to reposition the guns and alter their fields of fire when needed.
+
+The spirits of the original gun crews do not rest quiet. In the darkness, translucent shades can be glimpsed going through the motions of loading and firing. Occasionally one of the great weapons will grind across its rail with a tortured squeal of resisting metal, though no living hand is near.
+
+<span id="page-63-0" data-folio="64"></span>To supply these formidable weapons, eight ammunition stores were constructed beneath the courtyard. Concealed pulleys within the walls allowed gunpowder and heavy iron cannonballs to be hoisted to the firing crews above. With three of the fortresses' massive batteries long gone, their ammunition stores lay dormant, but the two that flanked the gatehouse remained in operation. The northernmost store was destroyed when Konrad von Carstein scaled the gatehouse; his rampage carried him through the batteries, and he tossed a lit oil lantern down one of the winch shafts. The resulting explosion blasted a section of the courtyard twenty feet into the air.
+
+### **NULN'S GUNS**
+
+Fort Oberstyre's cannons were designed by Gustav von Ambosstein, an engineer of the Imperial Gunnery School in Nuln whose work is still admired for its ingenuity. A young engineer named Sofia Bauer has made it her mission to recover one of the guns and sketch its ingenious mounting system. She hires the Characters to protect her on the journey to the fort. Little does she know that the greatest danger will come from the supernatural fury unleashed when they interfere with the ghostly cannon crew's eternal labours.
+
+## **The Keep**
+
+A tall arched gateway separates the parade grounds from the fortress keep. Once, a great steel portcullis sealed the entrance, but centuries of neglect have left it corroded and broken, its rusted bars hanging like jagged, bloodstained fangs. Beyond lies a small inner courtyard enclosed on three sides by the keep. The east and west wings lead into the sprawling barracks, while the central doorway opens onto the great feasting hall.
+
+Built to house a garrison of nearly three thousand soldiers, the twin barracks are immense, labyrinthine structures, their cramped rooms designed for a dozen occupants apiece. To accommodate such numbers, they rise three storeys above ground and descend two more below it. Even at the fortress's height, however, they were never full. Barely two-thirds of the rooms saw regular use, while the deepest levels were sealed after Konrad von Carstein's first assault. Some survivors claimed the dead beneath had grown restless. Others that some great treasure or terrible artefact of darkness was hidden within. The feasting hall, once a grand double-height chamber warmed by four roaring hearths, is now a hollow shell. Eight immense wrought-iron chandeliers hang overhead, casting twisted shadows across the vaulted ceiling. At the far end, before a raised dais for the commander and his officers, the stone floor bears the skeleton emblem of the Grand County of Stirland. Once a proud heraldic device, the image now evokes a very different feeling.
+
+## **The Upper Halls**
+
+Arches at the rear of the feasting hall lead to winding staircases ascending to the upper levels. The first floor contains a series of small chambers reserved for the knights of the Empire's holy orders, clustered around long arming halls where their suits of armour awaited the call to battle. Armour representing the Raven Guards, the Knights Panther, and the Knights of the Blazing Sun, along with lesser-known and long-dead orders, stand silently on metal frames. All are defaced — the emblems of the orders scratched out or otherwise defigured, crude imagery daubed in its place. Some still contain remnants of their former bearers; a helm may enclose a decapitated skull, a gauntlet may hold a shorn forearm, and in rare cases, a rotted corpse. Each time the fortress has been reclaimed, the defaced relics have been returned to their orders, but before long, new trophies are set in their place. The knightly orders offer standing bounties for any relics that are retrieved.
+
+The uppermost floor of the keep contains the Lord's Chambers, spacious apartments opening onto the battlements. They are haunted by the restless spirit of Wilhelm von Reuhl, the fortress's final commander. Caught hiding in a wardrobe when Konrad von Carstein overran Fort Oberstyre, Wilhelm was dragged out and dismembered, his ignominious death denying him the honour he believed was his birthright. When Mannfred later seized the fortress, Wilhelm's soul was bound alongside the other dead, transformed into a wraith consumed by shame. He now stalks the keep, hunting the spirits of his own soldiers as readily as any living intruder. The remains of his father, Bertrand, may hold the key to Wilhelm's salvation. Though Bertrand himself died a drunkard rather than a warrior's death, he alone of the fortress' commanders was interred within its walls. Only by laying father and son to rest together can the burden of the von Reuhls' broken ambitions finally be lifted.
+
+## **The Crypts**
+
+Fort Oberstyre reaches both high into the air and deep below the ground. Dwarfen stonemasons crafted expansive catacombs beneath the fortress, designed both to support the fort in peacetime and to serve as a defensible labyrinth should the defenders be forced to retreat from the walls. Yet what constitutes a defensible labyrinth for a dwarf became a bewildering trap for panicked humans fleeing in the dark.
+
+<span id="page-64-0" data-folio="65"></span>A substantial part of the tunnels were reserved as crypts for those who fell in defence of the fortress. Only a handful of the earliest garrison were ever laid to rest here, and later garrisons refused to inter their dead within the walls, fearing to add to the horrors that haunted them.
+
+While the spectres of Fort Oberstyre's fallen haunt the towers and battlements above, they strangely do not descend into the catacombs, with one exception: the shade of Father Mureo, the ordained priest of Morr assigned to the temple above. He fled in shame before Konrad von Carstein's conquest, only to perish lost and alone in the dark, tormented by the screams of those he abandoned. Legend has it that his scythe of office, a magically imbued artifact, is still in the clutches of his withered decaying grasp. Despite this, these tunnels are far from empty. Ghouls have infiltrated the lower levels, taking shelter beneath the protection of the dark spirits that stalk the halls above. These creatures are not aware of Mureo's shade — even in death he is terrified of the unliving, and has become a pathetic spectre consumed by fear and self-loathing.
+
+When Mannfred seized the fortress, he spared the lives of a select few officers — though 'spared' is a dubious term. Granted the blood kiss by Mannfred himself, these unfortunates were then sealed within the empty crypts on the lowest levels. Driven mad by hunger and sustained only by the pooling Dhar within the fortress, they are slowly metamorphosing into feral, deformed beasts. In decades to come, they will fully devolve into the creatures known as vargheists, but until then, they have been left as a cruel and vicious trap for anyone who dares plunder these dark tombs.
+
+### **BAPTISM OF FIRE**
+
+On the northern side of the keep, a short tower pierces the sky, the domain of the fort's resident magister. The position was abandoned prior to the keep's first fall, and it was later occupied by Adelhardt Fackelhamm of the Bright Order. When Mannfred besieged the fortress with spectral hosts, Fackelhamm drew deep from the Winds of Magic that surged throughout the keep, incinerating the spirits that flooded the upper halls before finally exploding in flame as he could no longer contain the power he wielded. Like all who fell within the keep, his spirit was denied its final rest. A descendant of the late magister has earned membership of the Bright Order, and desires to see his forbear's soul laid to rest. Finding the shade will not be difficult, for Fackelhamm is drawn to any gathering of the Winds of Magic, and any visiting magic user will swiftly draw the attention of this unhinged phantom and the burning shades of his victims.

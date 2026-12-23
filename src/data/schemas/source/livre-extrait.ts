@@ -19,6 +19,8 @@ export interface EntreeDeLivre {
   teneur?: 'scenario' | 'mixte' | null;
   /** Niveau de heading qui porte les SUJETS de ce livre (`sectionsOf`) — absent = 2. */
   niveauDeSection?: number | null;
+  /** Titres et sigles sous lesquels un livre VO le cite (`titresCitesPar`, `renvoi.ts`). */
+  titresCites?: readonly string[] | null;
 }
 
 /** Ce livre a-t-il une extraction sur disque : `abbr` ET `dir` non vides. */

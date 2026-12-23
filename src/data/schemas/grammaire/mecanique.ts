@@ -1,4 +1,5 @@
 import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
+import { CHAMP_DU_DR } from '../../../engine/formule';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps } from './meta';
 /**
  * MÉCANIQUE de la grammaire de document (#1466 L1a) — l'algèbre exécutable portée en donnée :
@@ -64,12 +65,13 @@ import { NARRATIVE_MARKERS } from '../../../engine/conditions';
 import {
   ARG_TEMPLATE,
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
-  DECLENCHEURS_SANS_STORE,
+  DECLENCHEURS_HORS_COMBAT,
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
   isEffectOp,
   isFlowNode,
+  opsRetenues,
   participantsHorsDeLeurTest,
   walkFlow,
   type EffectOp,
@@ -104,6 +106,7 @@ import {
   formuleLieeSchema,
   formuleSansActeurSchema,
   formuleSansTirageSchema,
+  periodeDHorlogeSchema,
   genreDArmeSchema,
   hitLocationSchema,
   mainSchema,
@@ -246,6 +249,32 @@ function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: s
   }
 }
 
+const nommeUnDRDuLancer = (n: Record<string, unknown>): boolean => n.sl === 'incantation' || (typeof n.de === 'string' && n.de in CHAMP_DU_DR);
+
+/** Les nœuds de `ops` (échelle, terme de formule, palier) dont aucun Test imbriqué ne donne le DR : ceux qui nomment un DR du
+ *  lancer, et, hors d'un Test (`sousTest` : `ops` est la branche de l'un), ceux qui lisent le Test courant. */
+export const lecturesDuDR = (ops: unknown, sousTest = false): Record<string, unknown>[] => [
+  ...opsRetenues(ops, nommeUnDRDuLancer),
+  ...(sousTest ? [] : opsRetenues(ops, (n) => !nommeUnDRDuLancer(n) && (typeof n.every === 'number' || n.sl === true || n.kind === 'slThreshold'), (n) => n.kind === 'test')),
+];
+
+/** Refuse, sous `champ`, toute lecture d'un DR que rien ne relaie. */
+export const refuserLesLecturesDuDR = (ctx: z.RefinementCtx, champ: string, ops: unknown, sousTest = false): void => {
+  for (const n of lecturesDuDR(ops, sousTest))
+    ctx.addIssue({ code: 'custom', path: [champ], message: `« ${champ} » : aucun Test ne donne ce DR ici, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+};
+
+/** Refuse, dans les ops de `champ` rejouées chaque Round, toute lecture d'un autre DR que celui de l'Incantation, que le
+ *  re-jeu ne relaie à aucun Flow porté (`atExpiry`, `effetsDeclenches`). VDM 10 l.518 ; LDB 46 l.101 */
+const refusDuDRPerduAuRound = <C extends string>(champ: C) => (v: { readonly [K in C]?: unknown }, ctx: z.RefinementCtx): void => {
+  const directes = new Set(opsRetenues(v[champ], () => true, (n) => n.flow !== undefined));
+  for (const n of lecturesDuDR(v[champ])) {
+    if (directes.has(n) && (n.de === 'incantation' || n.sl === 'incantation')) continue;
+    const correction = !directes.has(n) ? 'une valeur fixe' : n.sl === true ? '« sl: incantation »' : '« de: incantation »';
+    ctx.addIssue({ code: 'custom', path: [champ], message: `un effet rejoué chaque Round ne garde que le DR du Test d’Incantation : écrire ${correction} à la place de ${JSON.stringify(n)}.` });
+  }
+};
+
 /** Ce que l'op `loseTurn` retire ; absent = les deux. */
 export const loseTurnWhatSchema = enumNomme({ action: 'son Action', movement: 'son Mouvement' });
 
@@ -261,8 +290,10 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 /** Forme d'une `zone`. */
 export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
 
+/** Le DR qu'une échelle ou un palier lit ; absent : celui du Test courant. LRCC 23 l.235 ; LDB 47 l.17 ; LDB 42 l.13 */
+const drLuSchema = enumNomme({ incantation: "du Test d'Incantation", option: 'alloué à l’option du Sort' });
 /** `PerSL` (`src/engine/ops.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional(), de: enumNomme({ incantation: "du Test d'Incantation" }).optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" } });
+export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), onFailure: z.boolean().optional(), de: drLuSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" } });
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
  *  CRB 039 l.201 ; LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
@@ -318,7 +349,7 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
   par: { label: 'Caractéristique testée' },
 }), { raison: 'la Caractéristique substituée aux Tests d’un porteur : seules les capacités des Traits la composent', ticket: 6165 });
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
-const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
+const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema, de: drLuSchema.optional() }), { de: { label: "DR lu" }, every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
 /** AURA de combat, une définition pour ses deux porteurs : `TraitData.aura` et l'op `aura`. LDB 85 l.262 ; LRCC 23 l.411 */
 export const champsDAura = <P extends z.ZodType>(passive: P) => ({
@@ -714,7 +745,9 @@ export type PartDeLEntreprise = z.output<typeof montantDeLEntrepriseSchema>['deL
 /** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`), à montant en sous de cuivre. */
 export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<PrixDuChoix['montant'], { brass: unknown }> };
 
-const nomDOpManann = { op: z.literal('manann') };
+const nomDOpJauge = { op: z.literal('jauge') };
+/** Le facteur d'une op `jauge`, l'un de ceux de sa jauge : le formulaire les offre au point (`noeudDuChampAuPoint`). */
+export const facteurDeLaJaugeSchema = ref(z.string().min(1));
 const nomDOpCargaison = { op: z.literal('cargaison') };
 const nomDOpEquipage = { op: z.literal('equipage') };
 const nomDOpPerilDeMer = { op: z.literal('perilDeMer') };
@@ -1439,15 +1472,21 @@ const DECLARATIONS_D_OPS = {
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
   /** Ops de NAVIRE (`OPS_DU_NAVIRE`, `engine/ops.ts`) : résolues sur la cible `navire` d'un EffectOp. */
   shipMorale: nommerChamps(z.strictObject({ op: z.literal('shipMorale'), delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
-  /** MDG 15 l.97-124 */
-  manann: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpManann, delta: effetSigneSchema }), { op: { label: "opération"  }, delta: { label: "variation" } }),
-    nommerChamps(z.strictObject({ ...nomDOpManann, facteur: ref('manannFactor') }), { op: { label: "opération"  }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
+  /** `jauge` — MDG 15 l.97-124 */
+  jauge: z.union([
+    nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), delta: effetSigneSchema }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }),
+    nommerChamps(affinerAvecCatalogues(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge'), facteur: facteurDeLaJaugeSchema }), (lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return (o, ctx) => {
+        const jauge = entreeDe('jauges', o.jauge.id, cat());
+        if (jauge && !jauge.facteurs.some((f) => f.id === o.facteur.id)) ctx.addIssue({ code: 'custom', path: ['facteur', 'id'], message: `« ${o.facteur.id} » n’est pas un facteur de la jauge « ${jauge.label} ».` });
+      };
+    }), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }),
   ], {
     error: (iss) => {
       const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown };
       return (v.delta === undefined) === (v.facteur === undefined)
-        ? 'Humeur EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur du tableau) — exactement un des deux.'
+        ? 'Jauge EXCLUSIVE : « delta » (variation tirée) OU « facteur » (facteur de la jauge) — exactement un des deux.'
         : messageDeFormes(iss);
     },
   }),
@@ -1932,7 +1971,7 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('castWard'),
     radius: formulaSchema,
     mod: z.number(),
-    perSL: nommerChamps(z.strictObject({ every: z.number(), radiusFormula: formulaSchema }), { every: { label: "intervalle" }, radiusFormula: { label: "rayon" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
+    perSL: nommerChamps(z.strictObject({ every: z.number().min(1), radiusFormula: formulaSchema, de: drLuSchema.optional() }), { de: { label: "DR lu" }, every: { label: "intervalle" }, radiusFormula: { label: "rayon" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }).optional(),
   }), { op: { label: "opération" }, radius: { label: "rayon" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, mod: { label: "modificateur" }, perSL: { label: "rayon par DR" } }),
   incomingAdvantage: nommerChamps(z.strictObject({
     op: z.literal('incomingAdvantage'),
@@ -2006,7 +2045,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   memoriser: { label: 'Mémoriser le résultat' },
 });
 
-const longueurDeZoneParDR = nommerChamps(z.strictObject({ every: z.number(), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "distance" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
+const longueurDeZoneParDR = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema, de: drLuSchema.optional() }), { de: { label: "DR lu" }, every: { label: "intervalle" }, metersFormula: { label: "distance" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
 /** Champs communs aux deux registres de l'arme invoquée (op `grantWeapon`), neufs à chaque registre, sauf son nom d'op. */
 const champsDeLArmeInvoquee = () => ({
@@ -2111,11 +2150,11 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   }), { op: { label: "opération"  }, tag: { label: "marque" , texte: { regime: "technique"} }, ops: { label: "opérations" }, creature: { label: "forme transformée" , texte: { regime: "technique"} } }), 'declarationsDOpsRecursives', 'transform'),
   /** Table en ligne ou référencée. Une table référencée dont l'enjeu et toutes les rangées sont identifiés passe par la porte. */
   rollTable: rollTableDe(liens.op()),
-  perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
-  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
+  perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }).superRefine(refusDuDRPerduAuRound('ops')), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
+  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
   /** Le Test que le porteur tente à son gré pour se remettre de ce que l'origine lui a posé, tant que l'effet dure ; ce qu'il
    *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
-  rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive() }), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" } }), 'declarationsDOpsRecursives', 'rachat'),
+  rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" } }), 'declarationsDOpsRecursives', 'rachat'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
@@ -2154,7 +2193,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     noCorruption: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
     rendu: ref('rendu').optional(),
-  }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
+  }).superRefine(refusDuDRPerduAuRound('perRound')).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, v.crossTest !== undefined)), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
     addQualities: refs('quality').optional(),
@@ -2478,7 +2517,7 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', att
 
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
  *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
- *  déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
+ *  déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`), et l'attaque gratuite, que `resolveFreeAttacks` joue aux
  *  déclencheurs `DECLENCHEURS_D_ATTAQUE_GRATUITE`. Les effets des manœuvres et des Domaines, joués hors de cette
  *  énumération, restent à la famille fermée. #5676 #5698 */
 export const REGIMES_DES_EFFETS_DECLENCHES = { zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
@@ -2727,7 +2766,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       if (valeur === 'size') ctx.addIssue({ code: 'custom', path: ['value', 'field'], message: 'compare : la Taille d’un autre acteur se lit en « cranDeTaille », des deux côtés.' });
       if ((champDe(o.subject) === 'cranDeTaille') !== (valeur === 'cranDeTaille')) ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : « cranDeTaille » se compare au « cranDeTaille » d’un autre acteur, jamais à un littéral ni à un autre champ.' });
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
-    variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema]) }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.slThreshold')),
+    variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema]), de: drLuSchema.optional() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" }, de: { label: "DR lu" } }), 'conditionDe', 'condition.slThreshold')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     variante('Localisation touchée', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('location'), is: hitLocationSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.location')),
     variante('Type d’attaque', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attackKind'), is: attackKindSchema }), { kind: { label: "type"  }, is: { label: "valeur attendue" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.attackKind')),
@@ -3445,9 +3484,9 @@ export const effectTargetingSchema = z.union([
  *  Cycle de vie du COMBAT (au point de hook correspondant — cf. `combatHooks`) : `onCombatStart` (le
  *  combat débute), `onCombatEnd` (le combat se résout, AVANT l'écran de victoire), `onRoundEnd` (fin de
  *  Round, après l'entretien), `onTurnStart`/`onTurnEnd` (début/fin du tour du porteur).
- *  Cycle de l'HORLOGE de campagne (émis par `noyau/clockHooks`, au franchissement de jour de
- *  `runDailyUpkeep`) : `onDayStart` — une fois par JOUR calendaire franchi, rattrapage compris (trois
- *  jours sautés = trois émissions) ; `onWake` — au RÉVEIL, c'est-à-dire le jour d'une nuit JOUÉE
+ *  Cycle de l'HORLOGE de campagne (émis par `noyau/clockHooks`) : `onHorloge` — à chaque échéance de sa période
+ *  `tousLes` que l'avance de l'horloge franchit, rattrapage compris (trois jours sautés = trois émissions d'un effet
+ *  quotidien) ; `onWake` (`runDailyUpkeep`) — au RÉVEIL, c'est-à-dire le jour d'une nuit JOUÉE
  *  (`lastNightDay`) seulement, ou à l'aube d'un dormeur d'une compagnie au monde, le groupe engagé compris sous un
  *  tour de campagne : une avance d'horloge de 24 h sans sommeil ne l'émet pas.
  *  La taxonomie du recensement d'événements de combat (`src/combat-event-emission-coverage.test.ts`) en dérive. */
@@ -3470,7 +3509,7 @@ export const effectTriggerSchema = enumNomme({
   onRoundEnd: 'À la fin du Round',
   onTurnStart: 'Au début de son tour',
   onTurnEnd: 'À la fin de son tour',
-  onDayStart: 'Au début de chaque jour',
+  onHorloge: 'À intervalle régulier',
   onWake: 'Au réveil',
   /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 04 l.258 */
   onReveilDuDormeur: 'Réveillé de force',
@@ -3778,7 +3817,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   intoxicate: 'Ivresse (échec de Résistance à l’alcool, ou Ivre d’emblée)',
   narrative: 'Effet narratif (texte libre)',
   shipMorale: 'Moral de l’équipage du navire',
-  manann: 'Humeur de Manann',
+  jauge: 'Jauge du navire',
   shipCritical: 'Coup critique au navire',
   navireMod: 'Modificateur du navire (M, Manœuvre)',
   meteoImposee: 'Météo imposée au navire',
@@ -4107,23 +4146,24 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
      *  proposé (étape de CHOIX de fin de Round, skippable) ; IA / cadence auto → JAMAIS exercé (ni décision
      *  silencieuse ni jet caché). */
     optional: z.boolean().optional(),
-    /** Période en Rounds d'un effet `onRoundEnd` d'État, comptée depuis la pose de l'instance (`ConditionInstance.roundsDepuisLaPose`) :
-     *  il ne joue qu'à chaque multiple. Lu par `sourcesDEtats`. CRB 042 l.73, l.103 */
-    tousLes: formuleSansTirageSchema.optional(),
+    /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État (`ConditionInstance.roundsDepuisLaPose`) et
+     *  lue par `sourcesDEtats` (CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
+    tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;
-    if (v.tousLes != null && trigger !== 'onRoundEnd')
-      ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : elle ne compte que des fins de Round (« onRoundEnd »).` });
+    const enTemps = periodeDHorlogeSchema.safeParse(v.tousLes).success;
+    if (trigger === 'onHorloge' ? !enTemps : v.tousLes != null && (enTemps || trigger !== 'onRoundEnd'))
+      ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : « onHorloge » en exige une en minutes, jours, semaines ou mois, « onRoundEnd » n’en admet qu’en Rounds, tout autre déclencheur aucune.` });
     const arbre: unknown = (v as { flow?: unknown }).flow;
     if (!isFlowNode(arbre)) return;
     if (flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
-    // `runPureFlowLines` (`noyau/combat/flowEval.ts`) joue l'effet tiré sans store, zone comprise. #5676 #5699
-    if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
+    // #5676 #5699
+    if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.` });
-    else if ((DECLENCHEURS_SANS_STORE as readonly string[]).includes(trigger) && flowHasImpureOp(arbre))
-      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur se tire sans store, où aucun crochet ne la joue.` });
-  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, tousLes: { label: "tous les N Rounds", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre))
+      ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
+  }), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, condition: { label: "condition" , texte: { regime: "technique"} }, attackType: { label: "type d’attaque"  }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];

@@ -240,6 +240,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortInapprenable: [{ qui: HILDA, sort: { id: 'drain' } }],
   grimoireRefuse: [{ qui: HILDA, sort: { id: 'drain' } }],
+  grimoireMainsPrises: [{ qui: HILDA, sort: { id: 'drain' } }],
   spellUnknown: [{ qui: HILDA, sort: { id: 'drain' } }],
   sortHorsDePortee: [{ sort: { id: 'drain' }, portee: 12 }],
   zoneHorsDePortee: [{ sort: { id: 'drain' }, portee: 6 }],
@@ -292,7 +293,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   autreEtape: [{ vise: 'suite', etape: HILDA, id: 'deviation', attendu: 'table' }],
   pasCetteInteraction: [{ etape: HILDA, id: 'deviation', attendu: 'jet', sert: 'choix' }],
   choixInconnu: [{ cle: 'fuir', etape: HILDA, voies: ['devier', 'subir'] }],
-  sortIndisponible: [{ qui: HILDA, sort: { id: 'drain' } }],
   plafondDElan: [{ n: 3 }],
   reglesVerrouilleesEnCombat: [{}],
   doseDejaPrise: [

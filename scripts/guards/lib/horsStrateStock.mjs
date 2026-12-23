@@ -159,8 +159,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#sea-events', ref: '.boardEvents.entries[]', occurrence: 1 },
   { fichier: 'src/data#sea-events', ref: '.fastVoyage', occurrence: 1 },
   { fichier: 'src/data#sea-events', ref: '.fastVoyage.entries[]', occurrence: 1 },
-  { fichier: 'src/data#sea-events', ref: '.manann', occurrence: 1 },
-  { fichier: 'src/data#sea-events', ref: '.manann.factors[]', occurrence: 1 },
   { fichier: 'src/data#sea-navigation', ref: '.epuisement', occurrence: 1 },
   { fichier: 'src/data#sea-navigation', ref: '.forcerLeRythme[]', occurrence: 1 },
   { fichier: 'src/data#sea-navigation', ref: '.longsVoyages', occurrence: 1 },

@@ -8,6 +8,7 @@ import { damageString, itemFromTrappingById, isShieldItem, isUnarmed } from './i
 import { findSpellById, findTrappingById, trappings } from '../data';
 import { schema as catalogueDesSorts } from '../data/schemas/defs/spells';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { versDisque } from '../data/schemas/grammaire/prose';
 import { conjureFormOptions } from './conjuredWeapons';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { bonus } from './characteristics';
@@ -128,7 +129,7 @@ describe('grantWeapon — référence de forme emboîtée', () => {
   });
 
   it('le catalogue des sorts juge la référence de forme dans le catalogue autonome', () => {
-    const sort = findSpellById('arme-aethyrique')!;
+    const sort = versDisque(findSpellById('arme-aethyrique')!);
     const catalogue = (id: string) => [{ ...sort, effects: {
       kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantWeapon', label: 'Arme de forme fixe', damage: 3, form: { id } }] },
     } }];

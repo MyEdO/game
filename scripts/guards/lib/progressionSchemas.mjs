@@ -16,9 +16,9 @@
 // Caractéristique, niveau par niveau, et refuse nommément une table hors de sa forme canonique (`horsForme`).
 //
 // JOINTURE : par TITRE imprimé, dans le livre des NIVEAUX de la Carrière (celui qui imprime son Schéma),
-// sous son `label`, son `labelF`, la `quote` de son emplacement `alsoIn` dans ce livre, ou le titre de la section
-// qu'adresse son `descRef` dans ce livre (`sectionDe`, le titre imprimé d'une Carrière d'un livre VO au label FR). Les titres d'une
-// table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
+// sous son `label`, son `labelF`, la `quote` de son emplacement `alsoIn` dans ce livre, ou, si aucun schéma du
+// livre n'imprime ces noms, le titre de la section qu'adresse son `descRef` dans ce livre (`sectionDe`, le titre
+// imprimé d'une Carrière d'un livre VO au label FR). Les titres d'une table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
 // que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; deux tables
 // qui réclament la même Carrière sont départagées par le titre imprimé, qui prime la légende. Le folio
 // n'est pas un support de jointure : un `source.page` faux apparierait deux Carrières entre elles (#1640).
@@ -206,6 +206,9 @@ export function auditProgressionSchemas(sources = {}) {
   const livreDesNiveaux = new Map()
   for (const l of levels) if (l.source?.book) livreDesNiveaux.set(l.career.id, l.source.book)
 
+  /** Les titres et légendes que les schémas impriment, par livre. */
+  const titresImprimes = new Set(schemas.flatMap((s) => [...s.titres, ...s.legendes].map((t) => `${s.book}::${normTitle(t)}`)))
+
   /** @type {Map<string, any[]>} carrières par livre, indexées par titre normalisé */
   const byBookTitle = new Map()
   /** @type {Map<string, { page?: number }>} emplacement de chaque Carrière dans le livre de ses niveaux */
@@ -220,8 +223,13 @@ export function auditProgressionSchemas(sources = {}) {
     // Le `label` porte parfois un qualifiant que la page n'imprime PAS dans son titre : la Mer des
     // Griffes titre « MARIN » folio 68 là où la donnée distingue « Marin (Côtier) » du Marin du LDB.
     // La clé étant portée par le LIVRE, indexer aussi la forme sans parenthèse ne crée pas de collision.
-    const labels = [c.label, c.labelF, emplacement.quote, titreDeLaProse(c, book, lecteur)].filter((x) => typeof x === 'string')
-    for (const label of [...labels, ...labels.map((l) => l.replace(/\s*\([^)]*\)/g, ''))]) {
+    const noms = [c.label, c.labelF, emplacement.quote].filter((x) => typeof x === 'string')
+    const labels = [...noms, ...noms.map((l) => l.replace(/\s*\([^)]*\)/g, ''))]
+    // La prose peut suivre le titre d'un NIVEAU, que d'autres Carrières impriment aussi (AA `03` l.187) : sa section
+    // ne nomme la Carrière que si aucun schéma du livre n'imprime ses noms.
+    const imprimee = labels.some((l) => titresImprimes.has(`${book}::${normTitle(l)}`))
+    const prose = imprimee ? undefined : titreDeLaProse(c, book, lecteur)
+    for (const label of prose === undefined ? labels : [...labels, prose]) {
       const key = `${book}::${normTitle(label)}`
       const bucket = byBookTitle.get(key) ?? []
       if (!bucket.some((x) => x.id === c.id)) bucket.push(c)

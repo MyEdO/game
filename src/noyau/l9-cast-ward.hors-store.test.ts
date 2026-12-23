@@ -59,13 +59,13 @@ describe('castWard — pénalité −20 aux Sorts ciblant la zone du prêtre', (
   it('#1064 — le PRÉ-JET annonce la même cible que le jet : le ward entre dans `previewCast`', () => {
     const { E, H, P } = setup({ x: 10, y: 10 }); // cible dans l'aura
     const spell = findSpellById('flechette')!;
-    const pv = previewCast(E as Combatant, spell, { missile: true, ctx: { s: banc.getState(), target: H as Combatant } });
+    const pv = previewCast(banc.getState(), { missile: true }, E as Combatant, H as Combatant, spell, false, banc.getState().catalogue);
     const base = castingValue(E as Combatant, incantationArcane());
     expect(pv.target).toBe(base - 20); // la cible ANNONCÉE est celle que `jetLancer('incantation')` appliquera
     // …et NOMMÉE par l'entité qui a posé l'aura, avec son renvoi Codex et son PORTEUR en provenance.
     expect(pv.mods).toContainEqual({ label: (P as Combatant).activeEffects![0].label, value: -20, famille: 'jet', ref: { category: 'spells', id: 'n-ecoutez-point-la-sorciere' }, by: [{ id: P.id }] });
-    // Contrôle : sans contexte de cible, l'aperçu ne peut pas connaître la protection de la victime.
-    expect(previewCast(E as Combatant, spell, { missile: true }).target).toBe(base);
+    // Contrôle : ZdE à poser, aucune cible désignée, donc aucune protection individuelle.
+    expect(previewCast(banc.getState(), { missile: true, zone: { center: null } }, E as Combatant, H as Combatant, spell, false, banc.getState().catalogue).target).toBe(base);
   });
 
   it('cible hors du rayon : aucune pénalité', () => {

@@ -4,34 +4,53 @@
  * convergence de Domaine (+1 Avantage). Diction instinctive et Harmonisation aethyrique :
  * `deroule-d-incantation.hors-store.test.ts`.
  */
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit, avanceEtapeCascade } from './cascade.testkit';
 import { applyCast, checkFocusInterruption, openCastCascade } from './combatFlow';
-import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { createHero } from '../engine/character';
-import { findEffectTableById, refLabel, findSpellById } from '../data';
+import { refLabel } from '../data';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { reluDans } from './combatDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+/** Un Sort de NI 8 du Domaine A, et une Prière. */
+const GRAND = { ...SORT_A, id: 'grand-sort-de-critique', label: 'Grand sort de critique', cn: 8 };
+const PRIERE = { ...SORT_COMMUN, id: 'priere-de-critique', label: 'Prière de critique', family: 'beni' as const };
 
-/** Sorcier sans Talent aléatoire (`talentsRolled: false`) : aucun tirage ne touche la FM. */
-function wiz() {
-  const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
-  const sk = w.skills.find((s) => s.id === 'langue');
-  if (sk) sk.advances = Math.max(sk.advances, 10);
-  return w;
+let banc: Banc;
+let fond: Catalogue;
+beforeEach(() => {
+  banc = ouvrirLeBanc();
+  fond = banc.getState().catalogue;
+  banc.recomposer(catalogueDesVents(fond, {}, GRAND, PRIERE));
+});
+
+/** Le Sort de fixture `id`, lu au catalogue de la partie. */
+const sortDe = (id: string) => garanti(entreeDe('spells', id, banc.getState().catalogue), id, 'sort de fixture');
+
+function wiz(): Combatant {
+  return combattantDeTest({
+    id: 'w', label: 'W', kind: 'heros', characteristics: { intelligence: 40, 'force-mentale': 40 },
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 } as never],
+  });
 }
+
+/** Sait focaliser le Vent du Domaine A. */
+const focaliseur = (...spells: string[]): Combatant => {
+  const w = wiz();
+  w.spells = spells;
+  w.skills.push({ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 8 } as never);
+  return w;
+};
 
 const critRes = (cast: boolean, sl: number): CastResult => ({
   cast, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false,
@@ -45,28 +64,23 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   it('double réussi sur un SORT → Imparfaite Mineure automatique (le prix de la puissance)', () => {
     const w = wiz();
     banc.setState({ party: [w] as Combatant[] });
-    const spell = findSpellById('choc')!; // sort non-missile ? Choc est ZdE missile — prendre un sort de soutien
-    const armure = findSpellById('armure-aethyrique')!;
-    applyCast(banc.getState, banc.setState, w, [w], armure, critRes(true, 4), false);
+    applyCast(banc.getState, banc.setState, w, [w], sortDe(SORT_COMMUN.id), critRes(true, 4), false);
     // Le contrecoup est une ÉTAPE : il se dit quand elle se joue, sur elle autant qu'au journal.
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).toMatch(/Incantation Imparfaite/);
-    expect(spell).toBeTruthy();
   });
 
   it('« Puissance totale » repêche un Critique dont le DR < NI (sort lancé quand même)', () => {
     const w = wiz();
     banc.setState({ party: [w] as Combatant[] });
-    const armure = findSpellById('armure-aethyrique')!; // NI 2 — DR 0 insuffisant
-    applyCast(banc.getState, banc.setState, w, [w], armure, critRes(false, 0), false, 'puissance');
+    applyCast(banc.getState, banc.setState, w, [w], sortDe(SORT_COMMUN.id), critRes(false, 0), false, 'puissance');
     const incantations = banc.getState().journal.filter((e) => e.sorte === 'incantation');
     expect(incantations.map((e) => texteRedige(e)), 'la ligne du Sort dit la Puissance totale').toEqual([expect.stringMatching(/Puissance totale — Critique/)]);
   });
 
   it('une PRIÈRE critique ne déclenche pas la mécanique (règle du ch.46, Tests de Langue)', () => {
-    const priest = herosDeScenario(idsDeTest, 'pretre');
+    const priest = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 10 } as never] });
     banc.setState({ party: [priest] as Combatant[] });
-    const ben = findSpellById('benediction-de-guerison')!;
-    applyCast(banc.getState, banc.setState, priest, [priest], ben, critRes(true, 2), false);
+    applyCast(banc.getState, banc.setState, priest, [priest], sortDe(PRIERE.id), critRes(true, 2), false);
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Incantation Imparfaite/);
   });
 
@@ -74,13 +88,13 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   // ACTIVE (comme l'attaque enchaîne Critique/Déviation), jamais une cascade séparée.
   it('FOLD : une Imparfaite via jetValider@incantation APPEND à la cascade d\'incantation (pas de cascade séparée)', () => {
     const w = wiz();
-    w.spells = ['armure-aethyrique', ...(w.spells ?? [])];
+    w.spells = [SORT_COMMUN.id];
     banc.setState({ party: [w] as Combatant[], pendingCast: null, pendingCascade: null });
     // Jet figé : Maladresse d'un Sort → Imparfaite Mineure (LDB 46) — appendue par applyMiscast. Posé
     // AVANT l'ouverture, comme sur le chemin de prod (`castSpell` pose `pendingCast` puis hôte).
     banc.setState({
       pendingCast: {
-        casterId: w.id, targetId: w.id, spellId: 'armure-aethyrique', missile: false,
+        casterId: w.id, targetId: w.id, spellId: SORT_COMMUN.id, missile: false,
         result: { cast: false, roll: 99, target: 40, sl: drFixe(-3), isCritical: false, isFumble: true },
       },
     });
@@ -101,11 +115,11 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
 
   it('FOLD : un Sort SANS conséquence ferme la cascade d\'incantation (rien à enchaîner)', () => {
     const w = wiz();
-    w.spells = ['armure-aethyrique', ...(w.spells ?? [])];
+    w.spells = [SORT_COMMUN.id];
     banc.setState({ party: [w] as Combatant[], pendingCast: null, pendingCascade: null });
     banc.setState({
       pendingCast: {
-        casterId: w.id, targetId: w.id, spellId: 'armure-aethyrique', missile: false,
+        casterId: w.id, targetId: w.id, spellId: SORT_COMMUN.id, missile: false,
         result: { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false },
       },
     });
@@ -128,14 +142,12 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
   };
 
   it('double réussi → le sort est lançable au prochain Round (focus.dr = NI) + Imparfaite Mineure', () => {
-    const w = wiz();
-    w.spells = ['armure-aethyrique', ...(w.spells ?? [])];
-    w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
+    const w = focaliseur(SORT_A.id);
     banc.setState({ party: [w] as Combatant[] });
-    focaliserAuxDes(w, 'armure-aethyrique', 33); // double réussi (LDB 46 l.136)
+    focaliserAuxDes(w, SORT_A.id, 33); // double réussi (LDB 46 l.136)
     const rendu = draineEtLit(banc.getState, texteRedige).join('\n');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
-    expect(after.focus?.dr).toBeGreaterThanOrEqual(findSpellById('armure-aethyrique')!.cn ?? 0);
+    expect(after.focus?.dr).toBeGreaterThanOrEqual(SORT_A.cn ?? 0);
     expect(rendu).toMatch(/Focalisation CRITIQUE/);
     expect(rendu).toMatch(/Incantation Imparfaite/);
   });
@@ -143,39 +155,40 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
   // Sous `VDM 02 l.145` (`focusCriticalDR`) : un DR bonus = BFM s'ajoute, SANS compléter au NI —
   // mesuré ici sur un Sort de NI 8 pour distinguer le delta du comportement LDB par défaut (ci-dessus).
   it('option VDM : DR bonus = Bonus de Force Mentale, sort NON complété au NI', () => {
-    reglerLaPartie('magie-vdm-incantation', true);
-    const w = wiz();
-    w.spells = ['manifestation-de-demon-mineur', ...(w.spells ?? [])];
-    w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
+    banc.recomposer(catalogueDesVents(fond, { 'magie-vdm-incantation': true }, GRAND));
+    const w = focaliseur(GRAND.id);
     w.characteristics['force-mentale'] = 35; // BFM 3
-    w.focus = { spell: 'manifestation-de-demon-mineur', dr: 1 };
+    w.focus = { spell: GRAND.id, dr: 1 };
     banc.setState({ party: [w] as Combatant[] });
-    const cible = focaliserAuxDes(w, 'manifestation-de-demon-mineur', 33); // double réussi (LDB 46 l.136)
+    const cible = focaliserAuxDes(w, GRAND.id, 33); // double réussi (LDB 46 l.136)
     avanceEtapeCascade(banc.getState);
     const after = banc.getState().party.find((h) => h.id === w.id)!;
-    const ni = findSpellById('manifestation-de-demon-mineur')!.cn ?? 0;
     expect(after.focus?.dr).toBe(1 + (Math.floor(cible / 10) - 3) + 3); // 1 (DR déjà accumulé) + DR du dé 33 + 3 (BFM), sous le NI 8
-    expect(after.focus!.dr).toBeLessThan(ni);
+    expect(after.focus!.dr).toBeLessThan(GRAND.cn);
     expect(banc.getState().journal.find((e) => e.sorte === 'focalisation'), 'VDM 02 l.145').toMatchObject({ issue: { id: 'reussie', critique: 'bonus' } });
-    retablirLaPartie('magie-vdm-incantation');
   });
 
-  // `VDM 02 l.145` + `l.238` : le contrecoup d'une Focalisation Critique passe par le MÊME chemin de
-  // Domaine que l'incantation — la rangée « Marqué par la Magie » doit atteindre les Marques du Vent
-  // FOCALISÉ. Jets imposés : 33 à l'étape, puis 88 au tableau (rangée 86-90 du tableau VDM).
-  it('option VDM : la Focalisation Critique d’un Sort de Feu marque le lanceur (Marques d’Aqshy)', () => {
-    reglerLaPartie('magie-vdm-incantation', true);
-    const w = wiz();
-    w.spells = ['cauteriser'];
-    w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
+  // VDM 02 l.145, l.238
+  it('option VDM : la Focalisation Critique d’un Sort marque le lanceur aux Marques de son Domaine', () => {
+    const source = SORT_A.source;
+    const marques: NonNullable<LivreDeTest['tables.json']>[number] = {
+      id: 'marques-de-test' as never, type: 'tables', kind: 'tiree', label: 'Marques de test', die: { n: 1, sides: 10 }, source,
+      entries: [{ min: 1, max: 10, label: 'Marque de test', ops: [{ op: 'narrative', text: 'Marque du Vent A.' }] }],
+    };
+    const livre = livreDe(catalogueDesVents(fond, { 'magie-vdm-incantation': true }));
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      'tables.json': [...(livre['tables.json'] ?? []), marques],
+      'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, tables: { arcaneMark: marques.id as never } } : d),
+      'miscast.json': (livre['miscast.json'] ?? []).map((t) => t.id === 'miscast-mineure-vdm'
+        ? { ...t, entries: [{ id: 'marque-de-test', min: 1, max: 100, label: 'Rangée de marque', domainTable: 'arcaneMark', source }] } : t),
+    }));
+    const w = focaliseur(SORT_A.id);
     banc.setState({ party: [w] as Combatant[] });
-    focaliserAuxDes(w, 'cauteriser', 33, 88);
+    focaliserAuxDes(w, SORT_A.id, 33, 88);
     const j = draineEtLit(banc.getState, texteRedige).join('\n');
-    expect(j).toMatch(/Marqué par la Magie/);
-    const marques = findEffectTableById('vdm-marques-arcaniques-feu').entries;
-    const tiree = marques.filter((r) => j.includes((r.ops[0] as { text: string }).text));
-    expect(tiree, 'aucune Marque d’Aqshy dans le journal').toHaveLength(1);
-    retablirLaPartie('magie-vdm-incantation');
+    expect(j).toMatch(/Rangée de marque/);
+    expect(j).toMatch(/Marque du Vent A\./);
   });
 });
 
@@ -200,7 +213,7 @@ describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
 
   it('héros MANUEL frappé en Focalisation → étape de cascade testDeclenche (non lancée, influençable)', () => {
     const w = wiz();
-    w.focus = { spell: 'armure-aethyrique', dr: 3 };
+    w.focus = { spell: SORT_COMMUN.id, dr: 3 };
     inCombat(w);
     checkFocusInterruption(banc.getState, banc.setState, w);
     const c = banc.getState().pendingCascade!;
@@ -217,7 +230,7 @@ describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
   it('héros MANUEL : Test `maintenir` RATÉ (jetLancer@cascade+Next) → DR perdus + Imparfaite Mineure', () => {
     const w = wiz();
     w.characteristics['force-mentale'] = 1; // FM 1 : le Test de la fiche du jeu ~imbattable à rater
-    w.focus = { spell: 'armure-aethyrique', dr: 3 };
+    w.focus = { spell: SORT_COMMUN.id, dr: 3 };
     inCombat(w);
     checkFocusInterruption(banc.getState, banc.setState, w);
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
@@ -236,7 +249,7 @@ describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
     const w = wiz();
     w.characteristics['force-mentale'] = 100;
     w.skills.push({ id: 'calme', characteristic: 'force-mentale', advances: 20 } as never);
-    w.focus = { spell: 'armure-aethyrique', dr: 3 };
+    w.focus = { spell: SORT_COMMUN.id, dr: 3 };
     inCombat(w);
     checkFocusInterruption(banc.getState, banc.setState, w);
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
@@ -250,7 +263,7 @@ describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
   it('ENNEMI focaliseur frappé → Test `interruption-de-focalisation` résolu INLINE, et son contrecoup tiré D’OFFICE', () => {
     const foe = { ...wiz(), id: 'caster-foe', label: 'Sorcier ennemi', kind: 'ennemi' } as Combatant;
     foe.characteristics['force-mentale'] = 1; // FM 1 : Test de la fiche du jeu raté → conséquence inline
-    foe.focus = { spell: 'armure-aethyrique', dr: 2 };
+    foe.focus = { spell: SORT_COMMUN.id, dr: 2 };
     const w = wiz();
     inCombat(w, foe);
     checkFocusInterruption(banc.getState, banc.setState, reluDans(banc.getState, foe));
@@ -287,11 +300,10 @@ describe('Convergence de Domaine (+1 Avantage, LDB 46 l.125)', () => {
       acted: false, log: [], over: null,
     } as never;
     banc.setState({ battle, party: [] });
-    const feu = { label: 'Trait de feu', type: 'Magie des Arcanes', subType: 'Feu', domainId: { id: 'feu' }, cn: 0, desc: 'buff', target: 1 } as never;
     const ok: CastResult = { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, w, [target], feu, ok, false);
+    applyCast(banc.getState, banc.setState, w, [target], sortDe(SORT_A.id), ok, false);
     expect(w.advantage).toBe(0); // premier sort : pas de convergence
-    applyCast(banc.getState, banc.setState, w2, [target], feu, ok, false);
-    expect(w2.advantage).toBe(1); // le Vent de Feu converge
+    applyCast(banc.getState, banc.setState, w2, [target], sortDe(SORT_A.id), ok, false);
+    expect(w2.advantage).toBe(1); // le Vent converge
   });
 });

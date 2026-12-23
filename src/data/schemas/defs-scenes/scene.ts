@@ -43,7 +43,7 @@ import {
   settlementSchema,
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
-import { conditionSchema, executeesDe, porteeDeCotisationSchema, prixSchema, testDeSceneSansVoiesSchema, variante } from '../grammaire/mecanique';
+import { conditionSchema, executeesDe, lecturesDuDR, porteeDeCotisationSchema, prixSchema, testDeSceneSansVoiesSchema, variante } from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,
   navalTraitRefSchema,
@@ -839,6 +839,9 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   /** #3834 : le rendu qui la montre tant qu'elle dure ; absent, la zone ne se voit pas (un piège caché). */
   rendu: ref('rendu').optional(),
 }).superRefine((zone, ctx) => {
+  for (const champ of ['onCross', 'perRound'] as const) {
+    for (const n of lecturesDuDR(zone[champ], champ === 'onCross' && zone.crossTest !== undefined)) ctx.addIssue({ code: 'custom', path: [champ], message: `zone de scène « ${zone.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+  }
   // Une PIÈCE vit à l'étage `zone.z` (`noyau/monde/rooms.ts`, `roomTiles`) : une case d'un autre étage est refusée.
   if (zone.presentation !== 'interior') return;
   const etage = zone.z ?? 0;

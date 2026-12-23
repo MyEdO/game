@@ -277,11 +277,12 @@ export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
 /** Restriction d'Action, de Mouvement, de défense, d'attaque et de couvert de Structure qu'un Statut impose à son porteur
  *  (`gating` de `etats.json` et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ;
- *  CRB 042 l.61 ; AA 10 l.23 */
+ *  CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true` ferme toute défense, une liste celles qui se testent par ces
+ *  Compétences (LDB 16 l.125). */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
-  cannotDefend: z.literal(true).optional(),
+  cannotDefend: z.union([nommerNoeud(z.literal(true), { label: 'toute défense' }), nommerNoeud(z.array(refOuSpec('skill')).min(1), { label: 'défense par ces Compétences' })]).optional(),
   sansCouvertDeStructure: z.literal(true).optional(),
   interdit: z.array(porteeDAssautSchema).min(1).optional(),
 }), {
@@ -1739,6 +1740,15 @@ export const dureeEnJoursSchema = z.union([
   nommerChamps(z.strictObject({ ans: z.number() }), { ans: { label: 'Années' } }),
 ]);
 export type DureeEnJours = z.infer<typeof dureeEnJoursSchema>;
+
+/** Période d'un effet d'horloge (`echeancesFranchies`, `engine/clock.ts`). */
+export const periodeDHorlogeSchema = z.union([
+  nommerChamps(z.strictObject({ minutes: z.number().int().positive() }), { minutes: { label: 'Minutes' } }),
+  nommerChamps(z.strictObject({ jours: z.number().int().positive() }), { jours: { label: 'Jours' } }),
+  nommerChamps(z.strictObject({ semaines: z.number().int().positive() }), { semaines: { label: 'Semaines' } }),
+  nommerChamps(z.strictObject({ mois: z.number().int().positive() }), { mois: { label: 'Mois' } }),
+]);
+export type PeriodeDHorloge = z.infer<typeof periodeDHorlogeSchema>;
 
 /** `ConsumableDuration` (`src/engine/consumables.ts`) — UNE durée par objet (minutes/heures/jours). */
 export const consumableDurationSchema = nommerChamps(z.strictObject({

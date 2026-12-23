@@ -1444,7 +1444,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     ...(env.activite !== undefined ? { activite: env.activite } : {}),
     ...(env.sl !== undefined ? { sl: env.sl } : {}),
   });
-  env.get().ecrireAuJournal(lignes);
+  env.get().ecrireAuJournal(lignes, env.porteurId);
   return reste.length ? { ...e, ops: reste } : null;
 }
 /** La feuille `e` dont la durée `pendantJours` est TIRÉE une fois (sur `sujet`) puis bakée en échéance
@@ -1490,10 +1490,10 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
     if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
     if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
-    contractDiseaseOnce(equipage.porteur, o.disease.id, ctx.rng, undefined, env.get().catalogue).forEach((l) => env.get().ecrireAuJournal(l));
+    contractDiseaseOnce(equipage.porteur, o.disease.id, ctx.rng, undefined, env.get().catalogue).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
     equipage.ecrire();
   }
-  if (ecartees) env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'marinSansFiche' }));
+  if (ecartees) env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'marinSansFiche' }), env.porteurId);
   exposerLEquipage(env.get, env.set, equipage, expositions);
 }
 
@@ -2533,7 +2533,7 @@ const infligerLaPrivation = (besoin: Besoin) => (e: Extract<Effect, { type: 'inf
   const sorties = env.targets(e.target ?? 'groupe', e.heroId).map((c) => appliquerLEchecDePrivation(env.get, c, besoin, Math.max(1, e.days ?? 1)));
   if (!sorties.length) return;
   env.set(touchActors(env.get()));
-  for (const l of sorties.flatMap((s) => s.applique)) env.get().ecrireAuJournal(l);
+  for (const l of sorties.flatMap((s) => s.applique)) env.get().ecrireAuJournal(l, env.porteurId);
   const steps = sorties.flatMap((s) => s.insert);
   if (steps.length) openSequence(env.get, env.set, { title: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), icon: 'drapeau/affame', purpose: 'test', steps });
 };
@@ -2547,7 +2547,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',
     make: () => ({ type: 'journal', desc: undefined, descRef: undefined, adapteDe: undefined }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { if (e.desc) env.get().ecrireAuJournal(entreeDeNarration(dataLabel(e.desc))); },
+    apply: (e, env) => { if (e.desc) env.get().ecrireAuJournal(entreeDeNarration(dataLabel(e.desc)), env.porteurId); },
   },
   document: {
     group: 'Narration', label: libelleEffet('document'), icon: 'fichier/document',
@@ -2574,7 +2574,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const clues = revealClue(env.get().clues, ind, env.get().gameTime, e.stade);
       if (clues === env.get().clues) return;
       env.set({ clues });
-      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: before?.statut === 'refute' ? 'reactive' : before ? 'precise' : 'revele', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }));
+      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: before?.statut === 'refute' ? 'reactive' : before ? 'precise' : 'revele', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }), env.porteurId);
     },
   },
   discreditClue: {
@@ -2590,7 +2590,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const clues = discreditClue(env.get().clues, ind, env.get().gameTime);
       if (clues === env.get().clues) return;
       env.set({ clues });
-      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: 'ecarte', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }));
+      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: 'ecarte', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }), env.porteurId);
     },
   },
   startDialogue: {
@@ -2751,7 +2751,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const who = env.mutateHero(e.heroId, (h) => avecObjet(h, it, cat)); // arrive NON équipé
       env.get().ecrireAuJournal(who
         ? entreeDeFait(who, faitDePossession(who, objetPossede(it), unitesDeLObjet(it)))
-        : entreeDeConsequencePerdue({ libelle: libelleEffet('giveTrapping') }, 'cible'));
+        : entreeDeConsequencePerdue({ libelle: libelleEffet('giveTrapping') }, 'cible'), env.porteurId);
     },
   },
   givePossession: {
@@ -2790,7 +2790,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       })();
       const uid = ajouterLaPossession(env.get, env.set, input);
       const nom = possessionLabel({ ...input, uid } as Possession, env.get().catalogue);
-      env.get().ecrireAuJournal(entreeDeFait(owner, faitDePossession(owner, { possession: { id: uid, nom } }, 1)));
+      env.get().ecrireAuJournal(entreeDeFait(owner, faitDePossession(owner, { possession: { id: uid, nom } }, 1)), env.porteurId);
     },
     // La bête ou le serviteur donné est une RÉFÉRENCE : sa fiche (monture de combat, `spawnEnemy`) s'y lit (#1882).
     refs: (e, ctx) => (e.parmi ?? [e.ref]).flatMap((r): ReturnType<NonNullable<EffectHandler['refs']>> => {
@@ -2811,10 +2811,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // LDB 46 l.14-20, #1702, #2312.
       const a = apprentiDuSort(env.get(), env.porteurId, e);
       if (!a) return;
-      if ('refus' in a) return void env.get().ecrireAuJournal(entreeDeRefus(a.refus));
+      if ('refus' in a) return void env.get().ecrireAuJournal(entreeDeRefus(a.refus), env.porteurId);
       const { sp, who } = a;
       env.mutateHero(who.id, (h) => ({ ...h, spells: [...(h.spells ?? []), sp.id] }));
-      env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)));
+      env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)), env.porteurId);
     },
   },
   petitePriere: {
@@ -2824,13 +2824,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       // LDB 25 l.22-24
       const p = priantDeLaPetitePriere(env.get(), e);
-      if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus)));
+      if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus), env.porteurId));
       const target = p.priant;
       const priereAdv = target.skills.find((sk) => sk.id === 'priere')?.advances ?? 0;
       const threshold = 1 + Math.max(0, priereAdv) * Number(regle('priere-petites-bonus-par-avance', env.get().catalogue));
       const roll = d100(battleRng());
       const reussi = petitePriereAnswered(roll, threshold);
-      env.get().ecrireAuJournal({ sorte: 'jet', camp: campDuJet(nomDe(target), { libelle: t('eff.petitePriereLabel') }, { roll, target: threshold }), reussi, contexte: { id: 'petitePriere' } });
+      env.get().ecrireAuJournal({ sorte: 'jet', camp: campDuJet(nomDe(target), { libelle: t('eff.petitePriereLabel') }, { roll, target: threshold }), reussi, contexte: { id: 'petitePriere' } }, env.porteurId);
       if (reussi) jouerFlowEntier(runFlow(env.get, env.set, e.reward, t('eff.recompenseDePetitePriere'))); // récompense authorée (bonus/don/flag)
     },
   },
@@ -2861,7 +2861,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         return fait ? [entreeDeFait(h, fait, source)] : [];
       });
       env.set((s: Jeu) => ecrireActeur(s, membres.map((h) => h.id), (h) => restoreFortune(h, catalogue).heros));
-      env.get().ecrireAuJournal(faits);
+      env.get().ecrireAuJournal(faits, env.porteurId);
     },
   },
   grantFavor: {
@@ -2880,14 +2880,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Navigation', label: libelleEffet('leverLaRuine'), icon: 'scenario/siege',
     make: () => ({ type: 'leverLaRuine', lieu: { id: LIEU_NEUF } }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'ruinesAnnoncees', e.lieu.id)); },
+    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'ruinesAnnoncees', e.lieu.id), env.porteurId); },
   },
 
   leverLeBlocus: {
     group: 'Navigation', label: libelleEffet('leverLeBlocus'), icon: 'voyage/ancre',
     make: () => ({ type: 'leverLeBlocus', lieu: { id: LIEU_NEUF } }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id)); },
+    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id), env.porteurId); },
   },
 
   franchirLaGarde: {
@@ -2916,7 +2916,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const base = { rng: battleRng(), sl: env.sl, auteurId: null, label: env.label };
       const e = resoudreLesOpsDuMonde(env, feuilleAuthoree, base.rng);
       if (!e) return;
-      if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l)); return; }
+      if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId)); return; }
       if (typeof on === 'object' && 'volontaires' in on) throw new Error(t('eff.volontairesHorsFlow', { question: on.volontaires }));
       if (on === 'participants') throw new Error(t('eff.participantsHorsDuTest'));
       let targets: Combatant[];
@@ -2932,7 +2932,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         targets = [tire.heros];
       } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId, env.targets);
       if (!targets.length) {
-        if (typeof on === 'object') env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'roleSansTitulaire', role: on.role.id }));
+        if (typeof on === 'object') env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'roleSansTitulaire', role: on.role.id }), env.porteurId);
         return;
       }
       // Durée TIRÉE une fois pour la feuille (MDG 15 l.212 « Pendant les 1d10 prochains jours ») puis
@@ -2947,7 +2947,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       }
       env.set(e.portee === undefined || env.get().battle ? touchActors(env.get())
         : ecrireActeur(env.get(), targets.map((c) => c.id), (c) => ({ ...c })));
-      lines.forEach((l) => env.get().ecrireAuJournal(l));
+      lines.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
       if (!env.get().battle) ouvrirLesContagions(env.get, env.set, targets.map((c) => c.id));
       const serie = feuille.ops.find(estOpDAttaquesSubies);
       if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
@@ -2975,7 +2975,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping,
       }));
       env.set(touchActors(env.get()));
-      env.get().ecrireAuJournal(consequences);
+      env.get().ecrireAuJournal(consequences, env.porteurId);
     },
     refs: (e, ctx) => {
       const out: EffectRefIssue[] = [];
@@ -3032,7 +3032,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!applique.length) return;
       const dz = garanti(contractee.diseases?.find((d) => d.id === e.disease), e.disease, 'maladie contractée');
       env.mutateHero(cible.id, (h) => ({ ...h, diseases: [...(h.diseases ?? []), structuredClone(dz)] }));
-      for (const l of applique) env.get().ecrireAuJournal(l);
+      for (const l of applique) env.get().ecrireAuJournal(l, env.porteurId);
       // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
       const disease = refLabel('maladies', { id: e.disease }, undefined, catalogue);
       env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease }), lines: applique, subjectId: cible.id });
@@ -3062,7 +3062,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         route: 'exposition-nocturne', volet: kind, difficulte: DIFFICULTE_PAR_DEFAUT, vagues: Math.max(1, e.count ?? 2), etape: null,
         stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
       }, cat);
-      if (applique.length) { env.set(touchActors(env.get())); applique.forEach((l) => env.get().ecrireAuJournal(l)); }
+      if (applique.length) { env.set(touchActors(env.get())); applique.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId)); }
       if (bande.length) openSequence(env.get, env.set, { title: t(kind === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre'), icon: 'repos/froid', purpose: 'test', steps: bande });
     },
   },
@@ -3092,7 +3092,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         return blesse;
       });
       if (who) {
-        faits.forEach((f) => env.get().ecrireAuJournal(f));
+        faits.forEach((f) => env.get().ecrireAuJournal(f, env.porteurId));
         // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
         env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: whoId });
       }
@@ -3105,7 +3105,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       // Trauma « Cauchemars » (LDB 21 l.95) posé sur un héros (défaut : le premier).
       const who = env.mutateHero(e.heroId, (h) => ({ ...h, nightmares: true }));
-      if (who) env.get().ecrireAuJournal(entreeDeFait(who, { genre: 'psychologie', cible: who.id, camp: campOf(who), trauma: 'cauchemars', valeur: 1 }, { libelle: libelleEffet('inflictNightmares') }));
+      if (who) env.get().ecrireAuJournal(entreeDeFait(who, { genre: 'psychologie', cible: who.id, camp: campOf(who), trauma: 'cauchemars', valeur: 1 }, { libelle: libelleEffet('inflictNightmares') }), env.porteurId);
     },
   },
   ambitionLost: {
@@ -3122,7 +3122,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const calme = calmeDAcquisition(cible, difficulte, battleRng(), cat);
       if (!calme) return;
       const line: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: CALME, difficulte }, calme), reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
-      env.get().ecrireAuJournal(line);
+      env.get().ecrireAuJournal(line, env.porteurId);
       if (calme.success) return;
       env.pushReveal({ kind: 'effet', title: t('eff.titreDAmbition'), lines: [line], subjectId: cible.id });
       ouvrirLeTrauma(env.set, cible, cat);
@@ -3155,7 +3155,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
       if (issue !== MAIN_RENDUE && issue.length) {
         env.set(touchActors(env.get()));
-        issue.forEach((l) => env.get().ecrireAuJournal(l));
+        issue.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
       }
     },
   },
@@ -3176,7 +3176,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const apres = { ...cible };
       const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
       env.mutateHero(cible.id, (h) => ({ ...h, sinPoints: apres.sinPoints }));
-      for (const l of lines) env.get().ecrireAuJournal(l);
+      for (const l of lines) env.get().ecrireAuJournal(l, env.porteurId);
     },
   },
   waterExposure: {
@@ -3211,7 +3211,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         faim.push(...feedFromMeal(nourri));
         return nourri;
       }));
-      env.get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'prendreUnRepas' }), ...faim]);
+      env.get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'prendreUnRepas' }), ...faim], env.porteurId);
     },
   },
   interlude: {
@@ -3308,7 +3308,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           ...quaiDuGroupe(env.get(), { vehicleId: e.navire.id }, conditionCtxDe(env.get()), cat),
         },
       });
-      env.get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: uid, nom: dataLabel(e.label?.trim() || v.label) } }));
+      env.get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: uid, nom: dataLabel(e.label?.trim() || v.label) } }), env.porteurId);
     },
   },
   adjustVessel: {
@@ -3317,14 +3317,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: (_e, s) => (s.vessel ? null : { motif: 'sansNavire' }),
     apply: (e, env) => {
       const vessel = env.get().vessel;
-      if (!vessel) { env.get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: libelleEffet('adjustVessel') }, 'navire')); return; }
+      if (!vessel) { env.get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: libelleEffet('adjustVessel') }, 'navire'), env.porteurId); return; }
       const source = sourceDuLot({ label: libelleEffet('adjustVessel') });
       const avant = navireVise(env.get())?.coque;
       const next: typeof vessel = { ...vessel };
       const nom = e.label?.trim();
       if (nom && nom !== vessel.label) {
         next.label = nom;
-        if (avant) env.get().ecrireAuJournal(entreeDeFait(avant, { genre: 'designation', cible: avant.id, camp: campOf(avant), valeur: 0, designe: { quoi: 'nom', nom: dataLabel(nom) } }, source));
+        if (avant) env.get().ecrireAuJournal(entreeDeFait(avant, { genre: 'designation', cible: avant.id, camp: campOf(avant), valeur: 0, designe: { quoi: 'nom', nom: dataLabel(nom) } }, source), env.porteurId);
       }
       if (e.saboteurDR != null) next.saboteurDR = clampSaboteurDR(e.saboteurDR);
       if (e.waterLitres != null) next.waterLitres = Math.max(0, e.waterLitres);
@@ -3342,14 +3342,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       env.set({ vessel: next });
       const coque = navireVise(env.get())?.coque;
       const sabotage = (next.saboteurDR ?? 0) - clampSaboteurDR(vessel.saboteurDR ?? 0);
-      if (coque && sabotage) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeJauge(coque, 'sabotage', sabotage, next.saboteurDR ?? 0), source));
+      if (coque && sabotage) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeJauge(coque, 'sabotage', sabotage, next.saboteurDR ?? 0), source), env.porteurId);
       const eau = (next.waterLitres ?? 0) - (vessel.waterLitres ?? 0);
-      if (coque && eau) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', eau, next.waterLitres ?? 0), source));
-      if (coque) env.get().ecrireAuJournal(faitsDesVivres(coque, vessel.provisions ?? [], next.provisions ?? [], source, env.get().catalogue));
-      if (coque && e.morale != null) env.get().ecrireAuJournal(applyShipMoraleDelta(env.get, env.set, coque, e.morale - vessel.morale.score, source));
+      if (coque && eau) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', eau, next.waterLitres ?? 0), source), env.porteurId);
+      if (coque) env.get().ecrireAuJournal(faitsDesVivres(coque, vessel.provisions ?? [], next.provisions ?? [], source, env.get().catalogue), env.porteurId);
+      if (coque && e.morale != null) env.get().ecrireAuJournal(applyShipMoraleDelta(env.get, env.set, coque, e.morale - vessel.morale.score, source), env.porteurId);
       const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
       if (coque && ajustement) {
-        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, espacesDEquipageOccupes(env.get(), next, env.get().catalogue), effectifNominal(next, env.get().catalogue)), source));
+        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, espacesDEquipageOccupes(env.get(), next, env.get().catalogue), effectifNominal(next, env.get().catalogue)), source), env.porteurId);
       }
       if (hasHullWrite) {
         const cible = Math.max(0, Math.min(e.hullCurrent ?? hullMax, hullMax));
@@ -3358,7 +3358,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           appliquerAuNavire(env.get, env.set, {
             type: 'ops', on: 'navire',
             ops: [ecart < 0 ? { op: 'wounds', amount: -ecart, ignoreTB: true, ignoreAP: true } : { op: 'heal', amount: ecart }],
-          }, { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null, label: libelleEffet('adjustVessel') }).forEach((l) => env.get().ecrireAuJournal(l));
+          }, { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null, label: libelleEffet('adjustVessel') }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
         }
         setVesselHull(env.get, env.set, cible, hullMax);
       }
@@ -3423,7 +3423,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
     // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
     refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
-    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, env.porteurId, { ...(e.benediction ? { benediction: e.benediction } : {}), ...(e.dieu ? { dieu: e.dieu } : {}) }, e.entreprise)) env.get().ecrireAuJournal(entree); },
+    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, env.porteurId, { ...(e.benediction ? { benediction: e.benediction } : {}), ...(e.dieu ? { dieu: e.dieu } : {}) }, e.entreprise)) env.get().ecrireAuJournal(entree, env.porteurId); },
   },
   recolter: {
     group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',
@@ -3434,7 +3434,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!preneur) return;
       const herbes = herbesARecolter(env.get(), sitesAUneJournee(env.get()));
       if (!ouvrirLaRecolte(env.get, env.set, preneur.id, { dr: env.sl ?? 0, herbes, coutEnDR: e.coutEnDR })) {
-        env.get().ecrireAuJournal({ sorte: 'recolteVide', preneur: nomDe(preneur) });
+        env.get().ecrireAuJournal({ sorte: 'recolteVide', preneur: nomDe(preneur) }, env.porteurId);
       }
     },
   },
@@ -3506,12 +3506,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const lancer = lancerDeLEffet(s, e);
       if ('refus' in lancer) return lancer.refus;
       if (e.mode === 'forcerLaReussite') return null;
-      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell, false);
+      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell);
     },
     apply: (e, env) => {
       const { get, set } = env;
       const lancer = lancerDeLEffet(get(), e);
-      if ('refus' in lancer) return void env.get().ecrireAuJournal(entreeDeRefus(lancer.refus));
+      if ('refus' in lancer) return void env.get().ecrireAuJournal(entreeDeRefus(lancer.refus), env.porteurId);
       const { spell, target } = lancer;
       const forcer = e.mode === 'forcerLaReussite';
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
@@ -3520,7 +3520,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
       if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
-        for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
+        for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line, env.porteurId);
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
       libererLesPnjsHeberges(get, set);
     },

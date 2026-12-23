@@ -7,6 +7,9 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .ecran-de-la-carte .avertissement-de-la-carte .glose { background: var(--chene-nuit); padding: 4px 8px; }
 .ecran-de-la-carte .gauche-de-la-carte { flex-direction: column; gap: 6px; pointer-events: none; }
 .ecran-de-la-carte .gauche-de-la-carte > * { pointer-events: auto; }
+/* le journal du groupe tient la hauteur du panneau */
+.panneau-de-la-carte [data-zone="journal.lignes"] { flex: 1; min-height: 0; }
+.panneau-de-la-carte [data-zone="journal.lignes"] > .defile.au-pied { max-height: none; height: 100%; }
 .panneau-de-la-carte .aucune { margin: 0; text-align: center; }
 .panneau-de-la-carte .rencontres { display: grid; gap: 2px; }
 .panneau-de-la-carte .tour-de-la-chronique + .tour-de-la-chronique { margin-top: 12px; }

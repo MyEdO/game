@@ -152,6 +152,10 @@ export function redigerLEntree(e: EntreeDuJournal): string | null {
   return texte !== null && e.rattache ? t('journal.rattache', { texte }) : texte;
 }
 
+/** Le texte de l'entrée `e` au journal que lit le joueur : `null` sans texte, ou arrivée loin du groupe (`ailleurs`).
+ *  MyEdO/game#7574 */
+export const texteAuJournal = (e: EntreeDuJournal): string | null => (e.ailleurs ? null : redigerLEntree(e));
+
 /** La phrase d'une entrée sans la marque de son rattachement : celle qu'un hôte range sous l'entrée qu'elle détaille. */
 export function redigerSansRattache(e: EntreeDuJournal): string | null {
   const texte = texteDeLEntree(e);
@@ -309,6 +313,11 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'ouverture': return t('journal.jalon.combat.ouverture');
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
         case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
+        case 'bilan': return [
+          t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map((a) => t('site.adversaire', a))) }),
+          ...(j.horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(j.horsDeCombat.map((h) => h.nom)) })] : []),
+          ...(j.morts.length ? [t('journal.jalon.combat.bilan.morts', { noms: listeEt(j.morts.map((h) => h.nom)) })] : []),
+        ].join(' ');
         default: { const jamais: never = j; return jamais; }
       }
     case 'interlude': return t('journal.jalon.interlude.ouverture', { semaines: j.semaines, s: pluriel(j.semaines) });
@@ -1405,12 +1414,15 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'amelioration': return t('journal.amelioration', {
       name, amelioration: f.amelioration.nom, n: f.valeur > 1 ? ` ×${f.valeur}` : '', src: source ? ` (${source})` : '',
     });
-    case 'jauge': return t(`journal.jauge.${f.jauge}`, {
-      name, delta: avecSigne(f.valeur), total: f.total,
-      facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',
-      bande: f.bande ? t('journal.jauge.bande', { bande: f.bande.nom }) : '',
-      src: source ? ` (${source})` : '',
-    });
+    case 'jauge': {
+      const valeurs = {
+        name, delta: avecSigne(f.valeur), total: f.total,
+        facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',
+        bande: f.bande ? t('journal.jauge.bande', { bande: f.bande.nom }) : '',
+        src: source ? ` (${source})` : '',
+      };
+      return typeof f.jauge === 'string' ? t(`journal.jauge.${f.jauge}`, valeurs) : t('journal.jauge', { ...valeurs, jauge: f.jauge.nom });
+    }
     case 'equipage': return t(`journal.equipage.${f.raison}`, {
       name, n: Math.abs(f.valeur), delta: avecSigne(f.valeur), effectif: f.effectif, nominal: f.nominal,
       role: f.role ? t('journal.equipage.role', { role: f.role.nom }) : '',

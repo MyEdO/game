@@ -319,7 +319,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
   const spec = garanti(travelActivitySpec(hero, def), def.id, 'spec de fouille');
   if (spec.target == null || spec.refus != null) {
     const issue = resoudreLaFouille(get, set, hero, def, spec, null, visite);
-    if (!issue.dejaDites) for (const l of recapDe(issue.applique)) get().ecrireAuJournal(l.entree);
+    if (!issue.dejaDites) for (const l of recapDe(issue.applique)) get().ecrireAuJournal(l.entree, hero.id);
     return;
   }
   const etape = monoStep({
@@ -438,12 +438,15 @@ function sceneDuLieu(s: Pick<Jeu, 'scene'> & EtatDuLieuDuGroupe): Scene | null |
 const placeDeLaGarde = (scene: Scene | null | undefined) =>
   scene?.encounters.flatMap((r) => (r.adversaire && scene.entryPoints?.[r.adversaire.id]) || [])[0];
 
+/** Les membres du groupe debout, qui s'engagent contre la garde. */
+const engagesDuGroupe = (s: Jeu & Partial<CatalogueDeLaPartie>) => s.party.filter((h) => !isOutOfAction(h, catalogueDu(s)));
+
 /** Refus d'affronter la garde ou les poursuivants de l'Activité `fouille` : elle ne tient pas le groupe en respect, n'a pas
  *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; une fouille en cours ; aucun héros debout ; `null` : le combat
  *  s'engage. PUR. MyEdO/game#7442 */
 function refusDAffronterLaGarde(s: Jeu & Partial<CatalogueDeLaPartie>, fouille: string): RaisonDuRefus | null {
   if (!gardeEnScene(s).some((d) => d.id === fouille && d.adversaires && (d.poursuite || s.site?.lieu)) || !placeDeLaGarde(sceneDuLieu(s))) return { motif: 'sansGarde' };
-  return refusDeLaFouilleEnCours(s) ?? (s.party.some((h) => !isOutOfAction(h, catalogueDu(s))) ? null : { motif: 'aucunCombattant' });
+  return refusDeLaFouilleEnCours(s) ?? (engagesDuGroupe(s).length ? null : { motif: 'aucunCombattant' });
 }
 
 const RENCONTRE_DE_LA_GARDE = 'garde-du-site';
@@ -524,7 +527,7 @@ export function creerActionsDesSites(get: Get, set: Set) {
 }
 
 /** Une fouille de la rangée en vue : son Activité, ses jours, sa répétition, sa piste, si elle est close, son geste par
- *  héros du groupe avec son refus, et le combat du groupe contre ses adversaires (`refusDAffronterLaGarde`), `null` quand
+ *  héros du groupe avec son refus, et le combat des membres debout du groupe (`engages`) contre ses adversaires (`refusDAffronterLaGarde`), `null` quand
  *  elle n'en oppose aucun ici. */
 interface FouilleEnVue {
   activite: string;
@@ -534,7 +537,7 @@ interface FouilleEnVue {
   surPiste: boolean;
   close: boolean;
   gestes: (GesteFermable & { heros: string })[];
-  combat: (GesteFermable & { adversaires: { creature: string; nom: string; nombre: number }[] }) | null;
+  combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[] }) | null;
 }
 
 /** Le site où se tient le groupe : sa rangée, les règles que ses fouilles désignent (défenses et butin, #5274 A2), la
@@ -554,6 +557,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
     close: !!s.site?.closes.includes(def.id),
     gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(sceneDuLieu(s)) ? {
+      engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),
       geste: { verbe: 'affronterLaGarde', args: [def.id] }, refus: refusDAffronterLaGarde(s, def.id),
     } : null,

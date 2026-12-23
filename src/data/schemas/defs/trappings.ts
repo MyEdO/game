@@ -33,7 +33,7 @@ import {
   weaponRangeSpecSchema,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
+import { flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import {
@@ -135,9 +135,9 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
   if (flowHasFreeAttack(flow)) return;
   const { trigger, optional } = effet;
   const avecFenetre = flowHasTest(flow);
-  if ((DECLENCHEURS_DE_L_HORLOGE as readonly unknown[]).includes(trigger)) {
+  if (trigger === 'onWake') {
     if (optional === true || avecFenetre)
-      return 'Une référence d’objet de campagne à l’horloge exige un flux exécutable sans fenêtre.';
+      return 'Une référence d’objet de campagne au réveil exige un flux exécutable sans fenêtre.';
     return;
   }
   if (trigger === 'onRoundEnd' && flow.kind !== 'test' && avecFenetre)

@@ -10,7 +10,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { inferFields } from './editFields';
+import { gatingDeStatutSchema } from '../../data/schemas/grammaire/valeurs';
+import { inferFields, unionDuNoeud } from './editFields';
 
 const CAT = catalogueDeTest({});
 
@@ -43,4 +44,8 @@ describe('inferFields — un champ-tableau se classe sur l’UNION de ses élém
     expect(kindDe([{ k: null }, { k: 3 }], 'k')).toBe('number');
     expect(inferFields([{ k: null }, { k: 3 }], {}, CAT).find((f) => f.key === 'k')!.nullable).toBe(true);
   });
+});
+
+it('`gating.cannotDefend` s’édite sous ses deux formes nommées : toute défense, ou celles de certaines Compétences (LDB 16 l.125)', () => {
+  expect(unionDuNoeud(gatingDeStatutSchema.shape.cannotDefend, CAT)?.variantes.map((v) => v.libelle)).toEqual(['toute défense', 'défense par ces Compétences']);
 });

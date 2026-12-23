@@ -29,7 +29,7 @@
   - [Sombres Murmures](#sombres-murmures)
   - [Absolution](#absolution)
 - [Résilience — « Je te renie ! » (LDB 17)](#résilience---je-te-renie---ldb-17)
-- [Mutations supplémentaires — EDO Appendice 2 (campagne)](#mutations-supplémentaires--edo-appendice-2-campagne)
+- [Mutations supplémentaires de la campagne (EDO, EERC)](#mutations-supplémentaires-de-la-campagne-edo-eerc)
 - [Tables étendues par dieu — EDOC chapitre 8](#tables-étendues-par-dieu--edoc-chapitre-8)
   - [Table Physique étendue (d100, Khorne/Nurgle/Slaanesh/Tzeentch/Toute Puissance)](#table-physique-étendue-d100)
   - [Tableau Tête Bestiale (d100, sous-table)](#tableau-tête-bestiale-d100-sous-table)
@@ -335,7 +335,7 @@ Effets :
 
 ---
 
-## Mutations supplémentaires — EDO Appendice 2 (campagne)
+## Mutations supplémentaires de la campagne (EDO, EERC)
 
 L'Appendice 2 de *L'Ennemi dans l'Ombre* introduit cinq mutations physiques propres à la campagne (pas sur les tables d100 génériques) et des Traits de Créature associés.
 
@@ -349,7 +349,14 @@ L'Appendice 2 de *L'Ennemi dans l'Ombre* introduit cinq mutations physiques prop
 
 Ces mutations sont associées aux créatures de la campagne (mutants du Chapitre 2, cultistes). Elles ne figurent pas sur les tables d100 LDB 19 et sont attribuées directement par le MJ.
 
-**Sources RAW** : `EDO App.2 l.183-211`
+**Déclencheur de Frénésie** (`EERC 024 l.21`), mutation de Marsie Wagnershoff :
+- **Activation** : toucher la cible et y consacrer une Action.
+- **Test de la cible** : **Force Mentale Difficile (–20)**, sous peine d'entrer en *Frénésie*.
+- **Première cible du frénétique** : au choix du porteur, parmi les créatures situées à 4 mètres ou moins ; aucun autre contrôle.
+- **Fin** : quand le frénétique tombe à 1 Blessure ou moins.
+- **Code** : `declencheur-de-frenesie` (`src/data/mutations.json`), classée physique (valeur maison, le livre ne le dit pas). Son pouvoir actif est une dette ouverte : #7422.
+
+**Sources RAW** : `EDO App.2 l.183-211`, `EERC 024 l.19-21`
 
 ---
 
