@@ -1606,8 +1606,11 @@ export type Cloture =
   | { verbe: 'poursuivreLOperation' }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
-  /** Le dénouement de la poursuite d'une route : `flow` se joue aux poursuivis rejoints. LSS 35 l.77 */
-  | { verbe: 'subirLeRattrapage'; flow: Flow; label: string; porteur: PorteurDuFlow; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'un trajet : `flow` se joue à chaque poursuivi rejoint, son porteur. LSS 35 l.77 */
+  | { verbe: 'subirLeRattrapage'; flow: Flow; label: string; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'un trajet dont la route `route` a son embuscade : elle s'ouvre aux poursuivis
+   *  rejoints. LSS 35 l.77 */
+  | { verbe: 'rejoindreLEmbuscade'; route: string; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 10 l.422-434 */
   | { verbe: 'reprendreLeCombat'; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un recherché sommé en vain (`chasse.jugerLaTraque`). DSLF 104 l.17 */

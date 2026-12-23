@@ -6492,7 +6492,7 @@ export const fr = {
   'codex.op.vivresGates': 'les rations se perdent, hors le fourrage de l’Étape ; un Test de Faim à la fin de chaque Étape',
   'codex.op.activiteDeVoyageSupplementaire': 'chaque héros peut effectuer une Activité de voyage supplémentaire',
   'codex.op.embuscadeDeRoute': 'le groupe tombe dans l’embuscade de la route, Surpris',
-  'codex.op.poursuiteDeRoute': '{nombre} × {adversaire} poursuivent le groupe (Test de {skill} à chaque manche, Distance de départ {distance}) ; rattrapé, il tombe dans l’embuscade de la route, à défaut {rattrape}',
+  'codex.op.poursuiteDeRoute': '{nombre} × {adversaire} poursuivent le groupe (Test de {skill} à chaque manche, Distance de départ {distance}) ; les rattrapés tombent dans l’embuscade de la route, à défaut, à chacun, {rattrape}',
   'codex.op.perilDuLieu': 'l’Intégrité du lieu est mise en jeu ({acte})',
   'codex.op.perilDuLieu.plus': 'Instabilité du lieu +{plus}, puis son Intégrité est mise en jeu ({acte})',
   'codex.op.embuscadeDeRoute.averti': 'le groupe tombe dans l’embuscade de la route, sans être Surpris',

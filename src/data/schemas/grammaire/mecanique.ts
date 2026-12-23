@@ -2222,8 +2222,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     repousseAPct: z.number().int().min(1).max(99).optional(),
     victoire: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, adversaire: { label: "adversaire" }, repousseAPct: { label: "repoussé à (% des Blessures)" }, victoire: { label: "sur la victoire" } }), 'declarationsDOpsRecursives', 'combatEnMer'),
-  /** Le groupe fuit `nombre` poursuivants à pied sur la route du trajet terrestre en cours (`startGroundPursuit`) ; rattrapé, il
-   *  tombe dans l'embuscade de la route, à défaut `rattrape` se joue. LSS 35 l.77 ; LDB 15 l.88-94 */
+  /** Le groupe fuit `nombre` poursuivants à pied sur la route du trajet terrestre en cours (`startGroundPursuit`) ; ceux
+   *  qu'ils rattrapent tombent dans l'embuscade de la route, à défaut `rattrape` se joue à chacun, son porteur. LSS 35 l.77 ; LDB 15 l.88-94 */
   poursuiteDeRoute: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('poursuiteDeRoute'),
     distance: z.number().int().min(1),
@@ -2231,7 +2231,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     competence: refOuSpec('skill'),
     poursuivants: ref('creature', { nombre: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
     rattrape: liens.flowJoueEnScene(),
-  }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, perSL: { label: "Distance par DR" }, competence: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
+  }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, perSL: { label: "Distance par DR" }, competence: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "à chaque rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
   /** `navireHostile` — MDG 15 l.150-151, l.171-173 ; `tributLivre` : MDG 14 l.170 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),

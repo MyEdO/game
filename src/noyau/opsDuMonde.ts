@@ -74,7 +74,6 @@ import {
   type Referent,
   valeurLiee,
 } from '../engine/formule';
-import type { Flow } from '../engine/flowCore';
 import { startGroundPursuit } from './pursuitFlow';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -210,14 +209,13 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set, o, ctx) => {
       const { worldMap, travelPlan, catalogue: cat } = get();
       const fuyards = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
-      const porteur: PorteurDuFlow = { heroId: garanti(fuyards[0], 'poursuiteDeRoute', 'voyageur du trajet').id, pourSaCompagnie: true };
       const route = trajetTerrestre(get())?.land && worldMap?.routes.find((r) => r.id === travelPlan?.routeId);
-      const rattrape: Flow = route && route.ambush?.scene.id && route.ambush.encounter
-        ? { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: false }] } } : o.rattrape;
       startGroundPursuit(get, set, {
         distance: o.distance + slBonus(ctx, o.perSL), skill: o.competence.id,
         foes: Array.from({ length: o.poursuivants.nombre }, () => ({ id: o.poursuivants.id })),
-        suite: { verbe: 'subirLeRattrapage', flow: rattrape, label: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), porteur },
+        suite: route && route.ambush?.scene.id && route.ambush.encounter
+          ? { verbe: 'rejoindreLEmbuscade', route: route.id }
+          : { verbe: 'subirLeRattrapage', flow: o.rattrape, label: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat) },
       }, fuyards);
       return [];
     },

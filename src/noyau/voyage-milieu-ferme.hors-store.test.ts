@@ -18,6 +18,7 @@ import { garanti } from '../lib/garanti';
 import { pionsRetirables, stacks } from '../engine/conditions';
 import { desEnSuite } from '../engine/dice.testkit';
 import { devisDeTrajet } from './travelFlow';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { pursuitOf } from './pursuitFlow';
@@ -40,6 +41,7 @@ const VEILLER = activite('veiller-de-fixture');
 const SOUFFLER = activite('souffler-de-fixture');
 const CHASSER = activite('chasser-de-fixture');
 const POURSUIVANT = 'gobelin';
+const BRIGAND = { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } } as const;
 
 /** Les deux milieux : `km` d'une Étape, ses `jours`, le `seuil` du d10 de rencontre, le lieu et la table que tire la route. */
 const MILIEUX = [
@@ -92,8 +94,9 @@ const heros = (id: string, activityId: string = VEILLER): Combatant => combattan
   characteristics: { agilite: 40, endurance: 40, intelligence: 40, initiative: 40, 'force-mentale': 40 },
 } as never);
 
-/** Pose une route de `KM` km dans le milieu `m`, sous la `variante`, et le groupe `party` à son départ. */
-function poser(m: Milieu, variante: Variante = {}, party: Combatant[] = [heros('h')]): void {
+/** Pose une route de `KM` km dans le milieu `m`, sous la `variante`, et le groupe `party` à son départ ; `embuscade`,
+ *  l'effectif de la rencontre qui l'y attend. */
+function poser(m: Milieu, variante: Variante = {}, party: Combatant[] = [heros('h')], embuscade?: number): void {
   banc.recomposer(livre(variante));
   seedBattleRng(7);
   const region = regionDeTest('region-fermee');
@@ -106,10 +109,11 @@ function poser(m: Milieu, variante: Variante = {}, party: Combatant[] = [heros('
       { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a' } },
       { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b' } },
     ],
-    routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: KM, modes: ['pied'], perilDie: 8, region: { id: region } }],
+    routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: KM, modes: ['pied'], perilDie: 8, region: { id: region },
+      ...(embuscade ? { ambush: { scene: { id: 'lieu-a' }, encounter: 'enc-route' } } : {}) }],
   };
   banc.setState({ party, gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
-  get().chargerLeProjet({ scenes: [scene('lieu-a'), scene('lieu-b')], entryId: 'lieu-a', worldMap, projet: null });
+  get().chargerLeProjet({ scenes: [embuscade ? avecRencontres(scene('lieu-a'), [{ id: 'enc-route', enemies: Array.from({ length: embuscade }, (_, i) => ({ statblock: BRIGAND, pos: { x: 5, y: 3 + i } })) }]) : scene('lieu-a'), scene('lieu-b')], entryId: 'lieu-a', worldMap, projet: null });
   banc.setState({ gameTime: campaignStart() });
 }
 
@@ -218,7 +222,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     reussite: { kind: 'sequence', etapes: [] },
     echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{
       op: 'poursuiteDeRoute', distance: 2, perSL: { every: 1, amount: 1 }, competence: { id: 'athletisme' }, poursuivants: { id: POURSUIVANT, nombre: 3 },
-      rattrape: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
+      rattrape: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
     }] } },
   } satisfies Variante['epreuve'];
   const TROIS = ['a', 'b', 'c'];
@@ -234,7 +238,31 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     });
   }
 
-  it('rattrapé, le groupe joue ce que l’op porte, et le trajet reprend jusqu’à l’arrivée', () => {
+  /** Mène la course où `a` traîne et où les siens tranchent `choix`, jusqu'à sa clôture, et au récit de l'`embuscade` qui s'ensuit. */
+  const courir = (choix: string, embuscade?: number): void => {
+    poser(galerie, { epreuve: passer }, TROIS.map((id) => heros(id)), embuscade);
+    let tests = 0;
+    const des: PoseDe = (etape, rangee) => (!rangee ? undefined : etape.kind === 'testDeChacun' && tests++ < 3 ? 98 : rangee.id === 'a' ? 98 : 5);
+    const close = () => get().journal.some((l) => l.sorte === 'jalon' && l.jalon.flux === 'poursuite' && l.jalon.moment === 'cloture');
+    voyager(deDeLEtape(1, des), () => close() && (!embuscade || !!get().travelRecap?.then), (etape) => (etape.options?.some((o) => o.key === choix) ? choix : undefined));
+    expect(close(), 'prémisse : la course se clôt').toBe(true);
+  };
+
+  it.each([['laisser:a', [1, 0, 0]], ['affronter', [1, 1, 1]]] as const)('%s : seuls les rattrapés subissent ce que l’op porte ; LDB 15 l.94', (choix, subis) => {
+    courir(choix);
+    expect(get().party.map((h) => stacks(h, 'extenue'))).toEqual(subis);
+  });
+
+  it.each([['laisser:a', ['a'], 1], ['affronter', TROIS, 3]] as const)('%s, la route a son embuscade : seuls les rattrapés y tombent, sans être Surpris', (choix, pris, adversaires) => {
+    courir(choix, 3);
+    expect(get().travelRecap?.then).toMatchObject({ kind: 'ambush', encounter: 'enc-route', noSurprise: true });
+    get().fenetreFermer('recitDeVoyage');
+    const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => !c.outOfRencontre);
+    expect([enJeu.filter((c) => c.kind === 'heros').map((c) => c.id), enJeu.filter((c) => c.kind !== 'heros').length]).toEqual([pris, adversaires]);
+    expect(get().party.map((h) => stacks(h, 'extenue')), 'l’embuscade remplace la conséquence de l’op').toEqual([0, 0, 0]);
+  });
+
+  it('rattrapé, chacun joue ce que l’op porte, et le trajet reprend jusqu’à l’arrivée', () => {
     poser(galerie, { epreuve: passer }, TROIS.map((id) => heros(id)));
     const { genres } = voyager(deDeLEtape(1, () => 100));
     expect(get().travelPlan, 'le trajet arrive').toBeNull();

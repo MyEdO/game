@@ -900,7 +900,7 @@
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
-                    "on": "groupe",
+                    "on": "heros",
                     "ops": [
                       {
                         "op": "wounds",
@@ -918,7 +918,7 @@
           }
         }
       },
-      "maison": "LSS 35 l.73 nomme plusieurs occupants sans les compter : trois gobelins donnent la chasse. Rattrapé, le groupe tombe dans l’embuscade de la route si elle en a une ; sinon chacun reçoit 8 Dégâts en fuyant, comme au Danger tapi (LSS 37 l.15). Valeurs maison révisables.",
+      "maison": "LSS 35 l.73 nomme plusieurs occupants sans les compter : trois gobelins donnent la chasse. Les rattrapés tombent dans l’embuscade de la route si elle en a une ; sinon chacun d’eux reçoit 8 Dégâts en fuyant, comme au Danger tapi (LSS 37 l.15). Valeurs maison révisables.",
       "source": {
         "book": "lords-of-stone-and-steel",
         "page": 54,

@@ -68,6 +68,7 @@ import {
   type Allure, ALLURE_KMH_PER_M, mountProfileById, partyFullyMounted,
 } from '../engine/mountTravel';
 import { possessionLabel, type Possession } from '../engine/possession';
+import { poursuivisRejoints, type VerdictDePoursuite } from '../engine/pursuit';
 import {
   vehicleCombatant, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, forcedPaceBeastCheck, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
@@ -182,7 +183,7 @@ export interface TravelRecapDay {
  *  d10) : elle se joue à l'acquittement de la fenêtre `recitDeVoyage` (`sortiesDuVoyage`). */
 export type TravelThen =
   | { kind: 'effects'; effects: import('../data/schemas/defs-scenes/effets').Effect[] }
-  | { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe' };
+  | { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; poursuite?: VerdictDePoursuite };
 
 /** Récapitulatif d'un segment de voyage (audit M4), que la fenêtre `recitDeVoyage` tient à l'arrivée, à
  *  l'interruption (péripétie) et à l'arrêt (surcharge). */
@@ -1146,13 +1147,14 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJourna
 }
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
- *  dont la garde du groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
-export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean): EntreeDuJournal[] {
+ *  dont la garde du groupe relève la surprise, sur le verdict de la `poursuite` qui y mène ; une route sans embuscade
+ *  configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 ; LSS 35 l.77 */
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean, poursuite?: VerdictDePoursuite): EntreeDuJournal[] {
   const ambush = route.ambush;
   if (!ambush?.scene.id || !ambush.encounter) {
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris });
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(poursuite ? { poursuite } : {}) });
 }
 
 
@@ -1401,7 +1403,7 @@ export function sortiesDuVoyage(get: Get, set: Set) {
         jouerFlowEntier(applyEffectsLoot(get, set, then.effects, t('eff.titreDeDecouverte'))); // trouvaille d'étape de voyage → fenêtre aussi
       } else {
         get().quitterLaScene(then.scene, then.entry);
-        get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise });
+        get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, ...(then.poursuite ? { poursuite: then.poursuite } : {}) });
         // Vol terrestre (#327) : cette embuscade terrestre met la cargaison du convoi en jeu — la
         // perte GRADUÉE se dénoue au teardown de combat. Posé APRÈS lancerLeCombat (le reset `combatStart`
         // n'efface donc pas le marqueur).
@@ -1552,6 +1554,12 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDeMeteo, tableDesProblemes],
+  clotures: {
+    rejoindreLEmbuscade: (get, set, { route, verdict }) => {
+      if (!poursuivisRejoints(verdict).length) return;
+      get().ecrireAuJournal(tomberDansLEmbuscade(get, set, garanti(get().worldMap?.routes.find((r) => r.id === route), route, 'route du trajet'), false, verdict));
+    },
+  },
   interruptionsDePeril: {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de
     // suite — ils sont DIFFÉRÉS dans `travelPlan.land.interrupt` (`TravelThen`), que la fin de journée

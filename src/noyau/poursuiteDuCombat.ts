@@ -9,7 +9,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { COND, hasCondition, isActionLocked, isOutOfAction, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { entreeEnPresence, type Applique } from '../engine/faits';
-import { AVANCE_DE_RUPTURE, DISTANCES_DE_DEPART, type VerdictDePoursuite } from '../engine/pursuit';
+import { AVANCE_DE_RUPTURE, DISTANCES_DE_DEPART, poursuivisRejoints, type VerdictDePoursuite } from '../engine/pursuit';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
@@ -192,12 +192,13 @@ export function mettreAuContactDeLaProie(scene: Scene, battle: BattleState, cat:
  *  pour lui, y rentrent près de leur sortie, leurs poursuivants auprès d'eux, leur bande dissoute ; les autres ont semé
  *  les leurs, et ceux qui couraient encore après eux quittent la rencontre quand elle reprend. Rejoints à la course
  *  d'Obstacles, ils sont acculés jusqu'à la fin du Round suivant (valeur maison, #7389). LDB 15 l.94 ; CRB 032 l.118-126 */
-function reprendreLeCombat(get: Get, set: Set, { rejoints, fuyards, poursuivants, abandonnes }: VerdictDePoursuite): void {
+function reprendreLeCombat(get: Get, set: Set, verdict: VerdictDePoursuite): void {
+  const { rejoints, fuyards, poursuivants, abandonnes } = verdict;
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
   const enJeu = (ids: readonly string[]) => ids.flatMap((id) => inBattleId(battle, id) ?? []);
   const arretes = abandonnes.filter((x) => x.face !== undefined);
-  const revenants = enJeu([...(rejoints ? fuyards : []), ...arretes.map((x) => x.id)].filter((id, i, ids) => ids.indexOf(id) === i));
+  const revenants = enJeu(poursuivisRejoints(verdict));
   const a: Applique = [];
   for (const c of revenants) {
     for (const x of [c, mountOf(battle, c)]) if (x) rentrerDansLaRencontre(x);

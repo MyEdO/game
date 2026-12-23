@@ -47,7 +47,7 @@ import { bandStep, bandRowOfStep, choiceStep, makeBandFactory } from './rollSeam
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
-  PURSUIT_ESCAPE_DISTANCE, type PursuitPolicy, type PursuitRunner, type VerdictDePoursuite,
+  PURSUIT_ESCAPE_DISTANCE, type PursuitPolicy, type PursuitRunner, poursuivisRejoints,
 } from '../engine/pursuit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
@@ -454,9 +454,6 @@ function recalcul(seq: PursuitSequence, p: PursuitPayload, arreteId: string | un
   return { suite: 'poursuivre', chargeUtile: suite, log };
 }
 
-/** Le verdict met-il un poursuivant face à un poursuivi, rejoint ou laissé derrière ? LDB 15 l.94 */
-const aRejoint = (v: VerdictDePoursuite): boolean => v.rejoints || v.abandonnes.some((x) => x.face !== undefined);
-
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [PURSUIT_MOVE_KIND, PURSUIT_CHOICE_KIND] as const;
 
@@ -471,8 +468,8 @@ export const TABLES = {
     [PURSUIT_CHOICE_KIND]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
-    subirLeRattrapage: (get, set, { flow, label, porteur, verdict }) => { if (aRejoint(verdict)) jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow, label, porteur }]); },
-    ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (aRejoint(verdict)) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
+    subirLeRattrapage: (get, set, { flow, label, verdict }) => jouerLesClotures(get, set, poursuivisRejoints(verdict).map((heroId) => ({ verbe: 'reprendreFlow', flow, label, porteur: { heroId } }))),
+    ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (poursuivisRejoints(verdict).length) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
   },
   sequences: {
     [PURSUIT_SEQUENCE]: {
