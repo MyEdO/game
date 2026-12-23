@@ -323,6 +323,7 @@ import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
 import seaCargoJson from './sea-cargo.json';
 import landCargoJson from './land-cargo.json';
+import contrebandeJson from './contrebande.json';
 import { CharKey, type HitLocation, VehicleData, StructureData } from '../engine/types';
 import type * as seaNavigationDef from './schemas/defs/sea-navigation';
 import type * as seaCargoDef from './schemas/defs/sea-cargo';
@@ -334,6 +335,7 @@ import type * as seaShantiesDef from './schemas/defs/sea-shanties';
 import type * as seaEventsDef from './schemas/defs/sea-events';
 import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
+import type * as contrebandeDef from './schemas/defs/contrebande';
 
 /** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.sl = DR` par
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
@@ -933,6 +935,8 @@ export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigat
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
+/** Règles de la contrebande. Salzenmund 69 l.35-42 ; Salzenmund 71 l.9-113 */
+export const contrebande = datasetDe<typeof contrebandeDef>(contrebandeJson);
 
 /** Vocabulaire des SERVICES de lieu (#343, `lieux-services.json`) — catalogue EXTENSIBLE désigné par
  *  `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par `placeServices`

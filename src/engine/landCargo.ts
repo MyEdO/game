@@ -16,6 +16,7 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Trafic } from './contrebande';
 import { d100, roll, rollDice, type RNG } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex } from './tables';
 import type { Difficulty } from './types';
@@ -42,6 +43,8 @@ export interface LandMarketProfile {
   produits: string[];
   /** Biens en Demande (facultatif) — informatif / futur ; la Demande RAW dépend surtout de Taille+Commerce. */
   demande?: string[];
+  /** Ce que le lieu taxe ou interdit (`market.trafic`), lu par `natureAuLieu` (`engine/contrebande.ts`). Salzenmund 71 l.47 */
+  trafic?: readonly Trafic[];
   /** Le Lieu tire sa Richesse du COMMERCE (colonne Produits « Commerce ») → centre de commerce : on inverse
    *  le d100 de quantité et on garde le plus grand (l.40-42). Champ AUTHORÉ, distinct de la qualité de
    *  plaque tournante (`isTradeHubColumn`) : l'inversion ne vise que les Lieux qui en TIRENT leur Richesse. */

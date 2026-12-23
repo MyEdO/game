@@ -31,6 +31,7 @@ import {
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { refuserLesIndividus } from '../grammaire/reference';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
+import { traficSchema } from '../grammaire/contrebande';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
@@ -92,13 +93,15 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
   /** Colonne Produits : ids d'entrées de la voie `terre` de `cargoes.json` (marchandises ET marqueurs). */
   produits: refs('cargo', { sousListe: 'terre' }),
   demande: refs('cargo', { sousListe: 'terre' }).optional(),
+  /** Ce que le lieu taxe ou interdit, un statut au plus une fois. Salzenmund 71 l.47 ; #7473 */
+  trafic: listeCle(traficSchema, { nom: 'statut', de: (t) => t.statut.id }).optional(),
   /** Le Lieu tire sa Richesse du COMMERCE (`MSRC 13 l.40-42`) — d100 de quantité inversé. */
   commerceRichesse: z.boolean().optional(),
   /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 13 l.95`). */
   wineBonusEchelons: z.number().optional(),
   hostLine: z.string().optional(),
   backdrop: ref('fond').optional(),
-}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
+}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
 
 /** Les établissements d'un lieu (`MapPlace.services`), que désigne hors du catalogue le point d'intérêt de son plan
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */

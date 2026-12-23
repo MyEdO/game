@@ -175,6 +175,9 @@ export const TYPES = {
   son: { espace: 'vocabulaire:sons', catalogue: 'sons' },
   // Catalogue des cargaisons (#1684) : sous-listes `mer`/`terre` par le discriminant `voie` de son def.
   cargo: { espace: 'cargoes.json', catalogue: 'cargaisons' },
+  // Salzenmund 69 l.37-42, 71 l.73-79 ; MyEdO/game#7473
+  natureDeContrebande: { espace: 'contrebande.json#natures', catalogue: 'natures de contrebande' },
+  statutDeContrebande: { espace: 'contrebande.json#generateur.entries', catalogue: 'statuts de contrebande' },
   merchant: { espace: 'merchants.json', catalogue: 'archétypes de marchand' },
   action: { espace: 'actions.json', catalogue: 'actions' },
   activity: { espace: 'activities.json', catalogue: 'activités' },
