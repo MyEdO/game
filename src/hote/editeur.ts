@@ -275,7 +275,8 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * reponse, parent: noeud }` (`elementDuDialogueRenomme`), refusé de même, le refus du dialogue dit ;
  * ou d'une emprise de la scène sans sélection, `{ type: 'identifier', args: [emprise, id] }`, d'un de ses bâtiments,
  * `args: ['batiments', batiment, id]`, d'un local, d'une pièce ou d'un passage de celui-ci, `args: [batiment, element,
- * id]`, de ses quais, `args: ['quais', quai, id]`, de ses pontons, `args: ['pontons', ponton, id]`, ou de ses courbes de niveau, `args: ['courbesDeNiveau', courbe, id]`
+ * id]`, de ses quais, `args: ['quais', quai, id]`, de ses pontons, `args: ['pontons', ponton, id]`, ou de ses courbes de
+ * niveau, `args: ['courbesDeNiveau', courbe, id]`
  * (`elementDeLaSceneRenomme`), refusé de même ;
  * celui qui nomme une entrée sélectionnée du narratif lui donne cet identifiant, propagé aux scènes, à la carte et au
  * narratif sur un seul cran (`renommeAuProjet`), et celui d'un écart change son entrée vers une entrée libre ; celui qui
