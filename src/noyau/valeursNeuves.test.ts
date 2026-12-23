@@ -27,6 +27,7 @@ const VIVRE = idDeFixtureSousCatalogue('trapping', OBJET_DE_L_ATELIER.id, undefi
 const PROFIL = idDeFixtureSousCatalogue('creature', PERSONNAGE_DE_SCENE, undefined, VIDE);
 const ROLE = idDeFixtureSousCatalogue('crewRole', 'matelot-de-l-atelier', undefined, VIDE);
 const TALENT = idDeFixtureSousCatalogue('talent', 'talent-de-l-atelier', undefined, VIDE);
+const MILIEU = idDeFixtureSousCatalogue('milieu', 'milieu-de-l-atelier', undefined, VIDE);
 const TALENT_SPEC = 'navigation-du-banc';
 const ENTREE_EN_MER = { id: 'journee-de-l-atelier', label: 'Journée de l’atelier', min: 1, max: 1, desc: 'Journée de test.', source };
 const EFFET_DU_VENT = { arriere: {}, lateral: {}, face: {} };
@@ -65,6 +66,8 @@ const CAT = catalogueDeTest({
     id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
     specs: [{ id: TALENT_SPEC, label: 'Navigation du banc' }], source,
   }],
+  'milieux.json': [{ id: MILIEU, type: 'milieux', label: 'Milieu de l’atelier', source }],
+  'terrains-d-election.json': [{ id: 'terrain-de-l-atelier', type: 'terrains-d-election', label: 'Terrain de l’atelier', milieux: [MILIEU], source }],
   'talents-aleatoires.json': [{
     id: 'talents-du-banc', type: 'talents-aleatoires', label: 'Talents du banc', die: DE, entries: [{ id: TALENT, min: 1, max: 1 }], source,
   }],

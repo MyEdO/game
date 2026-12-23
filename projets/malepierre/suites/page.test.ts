@@ -343,7 +343,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(1, 5);
+    const stockage = stockageDUneBande(9, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -719,8 +719,8 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 16. */
-  const GRAINE_COURTE = 14;
+  /** La graine où la bataille menée au clic est la plus courte, mesurées de 1 à 24. */
+  const GRAINE_COURTE = 2;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
   const GRAINE_SANS_MORT = 10;
 

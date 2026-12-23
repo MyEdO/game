@@ -72,7 +72,7 @@ const SITES: Record<string, { flux: Flux; pid?: string; skill: string; ouvrir: (
     },
     lu: (b) => b.getState().pendingAttack!.result!.attackerDetail!,
   },
-  ...tableTotale(['parade', 'esquive'], (mode) => ({
+  ...tableTotale(['parade', 'esquive'] as const, (mode) => ({
     flux: 'defense' as const, skill: mode === 'parade' ? 'corps-a-corps' : 'esquive',
     ouvrir: (over: Partial<Combatant>, cat: Catalogue) => {
       const [h, e] = [heros(over), ennemi()];
