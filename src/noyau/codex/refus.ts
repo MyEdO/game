@@ -205,7 +205,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { id: r.id };
     case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':
     case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
-    case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre':
+    case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre': case 'enceinteSansAssaut':
     case 'departProfilInconnu': case 'ambitionInconnue': case 'ambitionPersonnelle': case 'ambitionSansOrdres':
       return r;
     case 'parcoursNiveauInconnu': case 'parcoursCarriereAProlonger': case 'parcoursTalentsHorsParcours': case 'parcoursCompetencesHorsParcours':

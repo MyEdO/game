@@ -246,7 +246,7 @@ const doc = document(
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         type Duree = { duration?: { kind?: string } | null; effects?: unknown };
-        const e = v as Duree & { target?: z.output<typeof spellTargetSchema> | null; variants?: Duree[] };
+        const e = v as Duree & { isRitual?: boolean; target?: z.output<typeof spellTargetSchema> | null; variants?: Duree[] };
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
         }
@@ -275,8 +275,8 @@ const doc = document(
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
           // #6043
           if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
-          // LRCC 23 l.245
-          if (!opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
+          // LRCC 23 l.245 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
+          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
         }

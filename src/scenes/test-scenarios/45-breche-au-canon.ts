@@ -90,7 +90,7 @@ export function spec(cat: Catalogue): MapSpec {
     encounters: [
       {
         id: ENC,
-        siege: true,
+        siege: 'ennemis',
         enemies: [
           ...batterie(cat),
           ...FANTASSINS.map((pos): AuthoredEnemy => ({ creature: { id: 'humain' }, pos, facing: 'S', label: 'Fantassin' })),

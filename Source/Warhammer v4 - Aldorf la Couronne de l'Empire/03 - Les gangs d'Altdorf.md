@@ -25,12 +25,12 @@ Le lien qu'entretiennent les Poissons avec les anarchistes nuit davantage à leu
 
 ### UNE AFFAIRE QUI SENT MAUVAIS
 
-- 0 Il semblerait que les Poissons aient arrêté la contrebande. Les marchandises qu'ils débarquent à Altdorf correspondent à l'inventaire officiel. Certains se doutent que cela cache quelque chose. En réalité, les Poissons volent plus que jamais, grâce à leurs complices dans d'autres ports, qui chargent les barges avec des tonneaux supplémentaires non déclarés.
-- 0 Les Poissons estiment qu'il est juste de rendre hommage à Manann, malgré la distance qui sépare Altdorf de la mer. Ils le remercient pour le brouillard qui apporte une couverture idéale à leurs activités de contrebandiers. Des prêtres de Manann se rendent parfois à Altdorf pour prêcher aux Poissons, et s'assurer qu'ils ne commettent pas l'erreur de vénérer Stromfels.
+- Il semblerait que les Poissons aient arrêté la contrebande. Les marchandises qu'ils débarquent à Altdorf correspondent à l'inventaire officiel. Certains se doutent que cela cache quelque chose. En réalité, les Poissons volent plus que jamais, grâce à leurs complices dans d'autres ports, qui chargent les barges avec des tonneaux supplémentaires non déclarés.
+- Les Poissons estiment qu'il est juste de rendre hommage à Manann, malgré la distance qui sépare Altdorf de la mer. Ils le remercient pour le brouillard qui apporte une couverture idéale à leurs activités de contrebandiers. Des prêtres de Manann se rendent parfois à Altdorf pour prêcher aux Poissons, et s'assurer qu'ils ne commettent pas l'erreur de vénérer Stromfels.
 
 ## ACCROCHE DE JEU
 
-0 Grâce à leur aura de respectabilité fraîchement acquise, les Crochets reçoivent des offres d'emplois bien payés dans les chantiers navals de la Rive Sud. Quand on retrouve des rançonneurs Crochets à l'air peu recommandable échoués sur la rive, la gorge tranchée, les Poissons sont les premiers suspects. Pourtant, d'après certaines rumeurs, le chef des Crochets en personne, Willi Pick, fait le ménage dans ses troupes pour maintenir de bonnes relations avec ses nouveaux clients les plus chics.
+- Grâce à leur aura de respectabilité fraîchement acquise, les Crochets reçoivent des offres d'emplois bien payés dans les chantiers navals de la Rive Sud. Quand on retrouve des rançonneurs Crochets à l'air peu recommandable échoués sur la rive, la gorge tranchée, les Poissons sont les premiers suspects. Pourtant, d'après certaines rumeurs, le chef des Crochets en personne, Willi Pick, fait le ménage dans ses troupes pour maintenir de bonnes relations avec ses nouveaux clients les plus chics.
 
 # **Les Crochets**
 
@@ -115,7 +115,7 @@ Les Brustellistes forment la branche intellectuelle du Mouvement révolutionnair
 
 ### UN PLAN BRUSTELLISTE
 
-0 Les espions de la Chambre noire d'Altdorf comprennent que les Brustellistes sont une force modératrice au sein du mouvement révolutionnaire. Ils savent aussi que les juges de la Citadelle du Châtiment leur vouent une haine farouche. Quand le vénérable révolutionnaire Siemen Kroetz a réussi à s'échapper de sa cellule avant sa pendaison, tous les indices accusaient ses compagnons brustellistes. Cependant, les juges soupçonnent une machination plus subtile cachée derrière ces indices trop évidents, et des hostilités menacent d'éclater entre les Maîtres espions et les
+- Les espions de la Chambre noire d'Altdorf comprennent que les Brustellistes sont une force modératrice au sein du mouvement révolutionnaire. Ils savent aussi que les juges de la Citadelle du Châtiment leur vouent une haine farouche. Quand le vénérable révolutionnaire Siemen Kroetz a réussi à s'échapper de sa cellule avant sa pendaison, tous les indices accusaient ses compagnons brustellistes. Cependant, les juges soupçonnent une machination plus subtile cachée derrière ces indices trop évidents, et des hostilités menacent d'éclater entre les Maîtres espions et les
 
 ### Les Cendres de la Honte
 
@@ -143,7 +143,7 @@ Les Kloszowskistes affichent souvent un style de dandy pauvrement vêtu, mais à
 
 ### PAIX, COLOMBE, ET TRAHISON
 
-0 Wirnt Wiesle est un beau et jeune Kloszowskiste qui a gagné le cœur de Gislind Preiss, une novice de Shallya, dont l'inexpérience lui laisse croire que certaines rhétoriques révolutionnaires sont compatibles avec les préceptes de sa foi. Almeric Kortner est un Yefimoviste des plus cyniques. Il a l'intention d'informer les autorités de la présence de tracts révolutionnaires dans les affaires de la pauvre Gislind, afin d'en faire une martyre pour la cause.
+- Wirnt Wiesle est un beau et jeune Kloszowskiste qui a gagné le cœur de Gislind Preiss, une novice de Shallya, dont l'inexpérience lui laisse croire que certaines rhétoriques révolutionnaires sont compatibles avec les préceptes de sa foi. Almeric Kortner est un Yefimoviste des plus cyniques. Il a l'intention d'informer les autorités de la présence de tracts révolutionnaires dans les affaires de la pauvre Gislind, afin d'en faire une martyre pour la cause.
 
 ### **Les Yefimovistes**
 
@@ -242,7 +242,7 @@ cuir
 
 # RANCUNES À RÉDIGER
 
-0 Inspirée par les nains, Balthus a décidé de rédiger son propre Livre des rancunes. Le seul problème, c'est qu'elle ne sait ni lire ni écrire. Elle doit trouver quelqu'un pour l'aider. Elle peut demander à un Personnage lettré de le rédiger pour elle, mais quand elle commencera à énumérer ses exigences radicales, le scribe devra se demander s'il est prêt à ce qu'un tel document soit écrit de sa main.
+- Inspirée par les nains, Balthus a décidé de rédiger son propre Livre des rancunes. Le seul problème, c'est qu'elle ne sait ni lire ni écrire. Elle doit trouver quelqu'un pour l'aider. Elle peut demander à un Personnage lettré de le rédiger pour elle, mais quand elle commencera à énumérer ses exigences radicales, le scribe devra se demander s'il est prêt à ce qu'un tel document soit écrit de sa main.
 
 ### LES NAINS D'ALTDORF ET LES GANGS DES QUAIS
 

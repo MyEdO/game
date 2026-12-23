@@ -27,7 +27,7 @@ import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { fromBrassParCle } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
+import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { membreParId, placeDuHeros } from './compagnies';
@@ -170,14 +170,14 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
 
 /** Pourquoi l'offre `offre` ne se joue pas sur l'état `s`, jouant le Flow `flow` que son porteur en tire, prise par le
  *  héros `preneur` quand il est donné, dans l'ordre : son accès réservé (`refusDAcces`, jugé sur le preneur seul par
- *  `ccDuHeros`), la Compétence du premier Test de `flow` que le preneur ne peut pas tenter (`peutTenter`), le refus
+ *  `ccDuHeros`), le premier Test de `flow` dont le preneur ne peut tenter aucune voie (`refusDuPreneur`), le refus
  *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
-    ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
+    ?? (preneur ? refusDuPreneur(preneur, flow, conditionCtxDe(s).monde?.trajet?.savoirs ?? [], cat) : null)
     ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
 }
 
@@ -187,12 +187,13 @@ export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise,
   return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
-/** Refus du `preneur` imposé au premier Test de `flow` qu'il jette seul (sans `chacun`) : sa Compétence, qu'il ne peut pas
- *  tenter (`peutTenter`) ; `null` sans Test ou quand il le peut. PUR. LDB 09 l.30 */
-function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): RaisonDuRefus | null {
-  let skill: FlowTest['skill'];
-  walkFlow(flow, (n) => (n.kind === 'test' && !n.test.chacun ? ((skill = n.test.skill), 'stop') : undefined));
-  return skill && !peutTenter(preneur, { skill }, cat) ? refusNePeutTenter(preneur, { skill }) : null;
+/** Refus du `preneur` imposé au premier Test de `flow` qu'il jette seul (sans `chacun`) : la première de ses voies (`voiesDuTestDeFlux`), quand il n'en
+ *  peut tenter aucune (`peutTenter`) ; `null` sans Test ou quand il en peut une. PUR. LDB 09 l.30 */
+function refusDuPreneur(preneur: Combatant, flow: Flow, savoirs: readonly string[], cat: Catalogue): RaisonDuRefus | null {
+  let test: FlowTest | undefined;
+  walkFlow(flow, (n) => (n.kind === 'test' && !n.test.chacun ? ((test = n.test), 'stop') : undefined));
+  if (!test?.skill || voiesDuTestDeFlux(test, savoirs).some((voie) => peutTenter(preneur, voie, cat))) return null;
+  return refusNePeutTenter(preneur, { skill: test.skill });
 }
 
 /** Ce que la prise d'une offre reçoit de son porteur : l'offre, le Flow qu'il en tire, le nom du porteur au journal

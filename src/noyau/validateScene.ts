@@ -266,6 +266,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
     // Scènes visées : leur portée s'ouvre à la racine du projet (`projetSchema`), hors de la carte validée seule.
     for (const p of worldMap.places) {
       if (!sceneIds.has(p.scene.id)) addWm(p.id, `Lieu « ${p.label} » → scène inexistante « ${p.scene.id} »`);
+      if (p.assaut && !sceneIds.has(p.assaut.id)) addWm(p.id, `Lieu « ${p.label} » → scène d’assaut inexistante « ${p.assaut.id} »`);
       // Le schéma juge le service au catalogue ou aux établissements du lieu ; ici, le LIEU doit le résoudre
       // (`placeServices` à la scène du lieu, source unique, `noyau/worldMap.ts`), port, marché et auberge AUTOMATIQUES
       // compris (#360), chacun sous un id unique (#4277).

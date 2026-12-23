@@ -2053,19 +2053,20 @@ export function createCombatSlice(get: Get, set: Set) {
         return membres.map((id) => garanti(effectif.find((h) => h.id === id), id, 'membre engagé'));
       });
       const ancre = camps ? garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], encounterId, 'ancre de l’adversaire') : null;
+      const depart = (enc.depart && scene.entryPoints?.[enc.depart.id]) ?? partyPos;
       // Un camp : ses héros vivants (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`, formés
-      // depuis `depart` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
-      const former = (heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt): Combatant[] => {
+      // depuis `ici` hors des cases prises (`formationDeCombat`), qu'ils prennent à leur tour.
+      const former = (heros: readonly Combatant[], kind: Combatant['kind'], ici: Pt): Combatant[] => {
         const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
-        const cibles = kind === 'ennemi' ? [partyPos] : ancre ? [ancre] : adversaires;
-        const cap = capDeLaFormation(depart, cibles, capDuGroupe(get()) ?? 'S');
-        const cases = formationDeCombat(scene, depart, vivants, prises, cap);
+        const cibles = kind === 'ennemi' ? [depart] : ancre ? [ancre] : adversaires;
+        const cap = capDeLaFormation(ici, cibles, capDuGroupe(get()) ?? 'S');
+        const cases = formationDeCombat(scene, ici, vivants, prises, cap);
         for (const p of cases) prises.add(tileKey(p.x, p.y, p.z ?? 0));
         return vivants.map((h, i) => entree(h, { kind, pos: cases[i] }));
       };
-      // Le camp du groupe, au départ de la scène : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
+      // Le camp du groupe, au départ de la rencontre (`EncounterDef.depart`), sinon où il se tient : le groupe engagé, ou les compagnies de son camp ; le camp adverse, à
       // l'ancre de la rencontre.
-      const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', partyPos);
+      const heroes = former(camps?.groupe ? engages(camps.groupe) : party, 'heros', depart);
       const adverses = camps && ancre ? former(engages(camps.adverses), 'ennemi', ancre) : [];
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :

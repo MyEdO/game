@@ -114,7 +114,7 @@ Les rendements diffèrent. La VF nourrit deux personnes sur un Test réussi, pui
 
 **Ambiguïtés.** (1) DSLF 121 l.15 place au folio 124 la table des proies ; ce folio porte la *Terrain Table*, sans aucune proie (DSLF 117 l.18-30). La table qui donne terrain et Difficulté par proie est au folio 132 (DSLF 124 l.26-39). (2) Le chapitre ne dit pas si le modificateur de terrain de DSLF 117 l.24-30 s'ajoute à la Difficulté par proie de DSLF 124 l.30-39. (3) Il ne dit pas combien de bêtes un Test réussi rapporte quand une proie précise est visée, ni comment les *Days of Food* de DSLF 124 l.9 s'articulent avec les deux personnes par DR de DSLF 118 l.15 (motifs cherchés dans DSLF 121-132 : per SL, every SL, Days of Food). (4) DSLF 121 l.17 dit les trois résultats *cumulative* sans préciser si ce sont les DR ou les prises.
 
-**Lecture du jeu**, maison et révisable (#7466). Sur (3) : la bête visée est tuée autant de fois que le rendement du Test nourrit de ses *Days of Food*, une fois au moins (`priseDeChasse`, `src/engine/travelStages.ts`). Sur (2) : la table de DSLF 117 l.24-30 ne s'applique pas, le rendement étant celui de LDB 09 l.563. La Difficulté de la proie durcit celle de l'Activité des crans qui la séparent de Challenging (+0) (`voiesDuGibier`, `src/engine/activities.ts`). Une bête absente de la route laisse la place au petit gibier. Sur (4) : les prises s'ajoutent, pas les DR ; entre deux aventures le chasseur choisit avant chaque Test le petit gibier ou une bête des lieux à une journée de marche, et peut rentrer plus tôt (`choixDeChasse`, `src/noyau/recolte.ts`).
+**Lecture du jeu**, maison et révisable (#7466). Sur (3) : la bête visée est tuée autant de fois que le rendement du Test nourrit de ses *Days of Food*, une fois au moins (`priseDeChasse`, `src/engine/travelStages.ts`). Sur (2) : la table de DSLF 117 l.24-30 ne s'applique pas, le rendement étant celui de LDB 09 l.563. La Difficulté de la proie durcit celle de l'Activité des crans qui la séparent de Challenging (+0) (`voiesDuGibier`, `src/engine/activities.ts`). Une bête absente de la route laisse la place au petit gibier. Sur (4) : les prises s'ajoutent, pas les DR ; entre deux aventures le chasseur choisit avant chaque Test le petit gibier ou une bête des lieux à une journée de marche, et peut rentrer plus tôt (`choixDeChasse`, `src/noyau/recolte.ts`). Sur DSLF 118 l.17 : le « usual bonus » est celui de LDB 10 l.864 et l.915. Le niveau du Talent compte au Test de l'Activité (LDB 10 l.19) si le site chassé est de ces terrains, et pour *Pêcheur* si une eau le borde (`testDActivite.milieux`, `src/engine/flowCore.ts`). À part ce Test, le porteur nourrit chaque jour les siens, avec son équipement (op `nourrirLesSiens`, `nourrisDuJour`, `src/noyau/upkeep.ts`) ; *Œil du chasseur* ne le fait qu'en route et hors d'une marche forcée.
 
 **Implémente :** [État calculé](../implemente.generated.md#4echassechasser-comme-activite-hunting-as-endeavour)
 
@@ -224,6 +224,8 @@ Le terrain approprié est celui dont la tenue imite la flore :
 
 Les lignes 18 à 28 sont un récit, la légende de Markus Wulfhart, sans règle ni profil ; l'*Amber Bow* y est nommé sans valeur de jeu (DSLF 125 l.18-28).
 
+**Lecture du jeu**, maison et révisable (#7466). La tenue portée donne ses +2 DR à la Discrétion en prairie, forêt, colline, marais, clairière ou jungle, là où se tient la compagnie de son porteur, et jamais dans une scène d'intérieur ni dans une agglomération, sauf à la Discrétion rurale, qui se joue hors d'elle (`horsDesMurs`, `src/data/skills.json`) (`skillDRBonus.milieux`, `src/data/trappings.json` ; `milieuxDuTest`, `src/noyau/milieuxDeLaCarte.ts`) ; deux tenues n'en valent qu'une.
+
 **Implémente :** [État calculé](../implemente.generated.md#4echassetenue-de-chasseur-et-prix-des-betes-animals-and-equipment)
 
 ---
@@ -290,6 +292,8 @@ Entertain, Fetch, Guard, Magic et War figurent aux options des profils (DSLF 126
 
 **Ambiguïtés.** (1) Les Tests de DSLF 126 l.49-53 et l.57 s'ajoutent au Test d'apprentissage de l.45, et le texte ne dit pas s'ils se font une fois pour toutes ou à chaque ordre donné. (2) *Should* (DSLF 126 l.45) conseille Broken en premier sans en faire une condition. (3) Le Test de *Melee* de *Hunt* ne dit pas qui le passe, du chien ou d'un Personnage (DSLF 126 l.53). (4) *Track* donne *Tracker* (DSLF 126 l.59), que les trois profils ont déjà. (5) L'aide est accordée à qui possède *any of these traits* (DSLF 126 l.61) ; le texte ne dit pas si Broken, nommé avant la liste, compte.
 
+**Lecture du jeu**, maison et révisable (#7466). L'Activité [Dressage](activites.md#dressage) apprend aussi ces dressages, un par Test réussi, aux bêtes de la Spécialisation *Chien* et à la Difficulté de DSLF 126 l.45 (`disciplineDeChasse`, `src/data/traits.json` ; `ciblesDeDressage`, `src/noyau/dressageDInterlude.ts`) ; l'heure de leçon et le jour de repos tiennent dans la semaine. Sur (1) : les Tests nommés par dressage sont ceux de l'ordre donné, qui ne se tirent pas. En rencontre, la bête possédée est membre du groupe, jouée à son tour (arbitrage du 2026-11-23, #4804) ; sa poursuite est donc son attaque, ce qui tranche (3) : le Test de *Melee* est le sien. *Dig*, *Halt*, *Point* et *Round* n'ont pas d'effet propre hors de l'aide à la chasse. Sur (2) : Dompté se propose en tête, sans être exigé. Sur (4) : *Track* donne Pisteur au chien qui ne l'a pas (`idsDesTraitsGagnes`, `src/engine/possession.ts`). Sur (5) : Dompté seul ne compte pas ; toute bête dressée à la chasse, présente et en état d'agir, soutient un chasseur au Test de chasse, en voyage un seul par Étape, son maître d'abord (`betesDeChasse`, `src/noyau/recolte.ts` ; `soutienDesBetes`, `src/noyau/travelPostes.ts`), ni au poisson ni au piégeage.
+
 **Implémente :** [État calculé](../implemente.generated.md#4echassechiens-de-chasse-et-leurs-dressages-hounds)
 
 ---
@@ -343,6 +347,8 @@ La phrase parallèle des chiens se poursuit par le succès ou l'échec de la cha
 **Rapprochement VF.** *Return* a pour objet voisin l'option Revenir à la maison du Trait Dressé (LDB 85 l.116), sans Test au livre de base. L'Activité de [Dressage](activites.md#dressage) et les correspondances de Difficulté et de Broken sont au topic [Chiens](#chiens-de-chasse-et-leurs-dressages-hounds).
 
 **Ambiguïtés.** (1) Le texte ne dit pas ce qui arrive à un faucon sans *Return* qui ne revient pas, ni après un Test raté (DSLF 127 l.41). (2) Comme pour les chiens, le Test de *Melee* de *Hunt* ne dit pas qui le passe (DSLF 127 l.37).
+
+**Lecture du jeu**, maison et révisable (#7466) : la même que pour les [chiens](#chiens-de-chasse-et-leurs-dressages-hounds), aide à la chasse comprise, à la Spécialisation *Faucon* et à la Difficulté de DSLF 127 l.33. *Circle* et *Return* n'ont pas d'effet propre hors de cette aide : le joueur conduit son faucon à son tour, retour compris, et sur (1) aucun faucon ne se perd.
 
 La mode altdorfeuse de la fauconnerie et le meurtrier *the Warhawk* sont du récit, sans règle (DSLF 127 l.7).
 
@@ -434,7 +440,7 @@ Le texte ne dit pas laquelle ni avec quels dressages.
 
 > « In estates by the Reikwald it is seen as sporting to turn a poacher loose at night without weapons, if they can make it back to civilisation without being caught by Forest Goblins or Beastmen they are considered to have earned their reprieve. » — DSLF 132 l.87
 
-La durée du service au culte n'est pas chiffrée. Aucun Test ne règle le risque d'être pris.
+La durée du service au culte n'est pas chiffrée. Aucun Test du livre ne règle le risque d'être pris.
 
 **La proie change le risque** (DSLF 122 l.9-11) :
 
@@ -455,5 +461,7 @@ La durée du service au culte n'est pas chiffrée. Aucun Test ne règle le risqu
 « L'amputation de deux doigts est l'une des peines les plus répandues appliquée à un chasseur surpris en train de braconner. » (LDB 08 l.3488)
 
 *Mort sur le Reik Compagnon* évoque le braconnage du faisan, du cerf ou du sanglier sur les domaines protégés, sans peine chiffrée (MSRC 09 l.110). Le chapitre des lois de DSLF ne nomme pas le braconnage (motif cherché dans DSLF 081-100 : poach) ; ses peines par type de crime sont dans [`catalogue-divers.md`](catalogue-divers.md) § [DSLF 90].
+
+**Lecture du jeu**, maison et révisable (#7466). « Braconner » est une Activité entre deux aventures, là où un Guet veille (`braconner`, `src/data/activities.json`) : trois Tests de chasse au plus, sur des terres gardées qui offrent partout le petit gibier et le gibier noble, petit cerf, grand cerf et sanglier (`gibier.noble`, `src/data/trappings.json`), celui-ci plus facile d'un cran. Une prise est un délit, Mineur au petit gibier, Grave au gibier noble ; un garde-chasse peut passer après chaque Test (`ronde-du-garde-chasse`, `src/data/tables.json`), et le chasseur peut rentrer avant le suivant. Pris pour un délit Grave, il subit une des quatre peines de DSLF 132 l.87 (`peine-du-braconnier`), le service au culte durant trente jours ; pour un délit Mineur, il est seulement chassé des terres (DSLF 122 l.9). Un noble est relâché. Rentré sans avoir été vu, il n'en répond plus. La prise n'est pas confisquée. Les deux doigts de LDB 08 l.3488 ne se jouent pas : la peine est celle de DSLF, chapitre de la chasse.
 
 **Implémente :** [État calculé](../implemente.generated.md#4echassebraconnage-tolerance-gangs-et-peines)

@@ -623,20 +623,20 @@ C'est avec un sentiment justifié du devoir accompli que les Personnages retourn
 
 Le lendemain matin, Schutzmann vient les voir pour s'assurer qu'ils ont bien mangé et bien dormi avant de recevoir un interrogatoire détaillé sur leurs activités depuis leur arrivée à Middenheim. Vous pouvez faire un résumé de l'interrogatoire, mais essayez de poser au moins une question à chaque Personnage. Schutzmann comparera leurs histoires entre elles.
 
-- 0 Qui sont les Personnages et d'où viennent-ils ?
-- 0 Comment ont-ils connu la Main Pourpre ?
-- 0 Quelle a été leur expérience avec la Main Pourpre, et que savent-ils de son organisation et ses activités ?
-- 0 Étant donné que le corps de Wasmeier n'a pas été retrouvé, ont-ils une idée de ce qu'il a pu devenir et où il a pu aller ?
-- 0 Les Personnages ont-ils déjà entendu les termes suivants et ont-ils une idée de leur signification ? « Ordo Terribilis », « Ordo Novitiae », « Ordo Impedimentae », « Magister Magistri » et « La cellule de Nuln ». Les officiers de Schutzmann sont en train de décoder les notes et les journaux de Wasmeier : c'est là qu'ils ont vu ces mots pour la première fois.
+- Qui sont les Personnages et d'où viennent-ils ?
+- Comment ont-ils connu la Main Pourpre ?
+- Quelle a été leur expérience avec la Main Pourpre, et que savent-ils de son organisation et ses activités ?
+- Étant donné que le corps de Wasmeier n'a pas été retrouvé, ont-ils une idée de ce qu'il a pu devenir et où il a pu aller ?
+- Les Personnages ont-ils déjà entendu les termes suivants et ont-ils une idée de leur signification ? « Ordo Terribilis », « Ordo Novitiae », « Ordo Impedimentae », « Magister Magistri » et « La cellule de Nuln ». Les officiers de Schutzmann sont en train de décoder les notes et les journaux de Wasmeier : c'est là qu'ils ont vu ces mots pour la première fois.
 
 ### RENVERSEMENT DE SITUATION
 
 Les Personnages curieux auront sans doute des questions pour Schutzmann. Les réponses à certaines d'entre elles sont détaillées plus bas. Schutzmann est satisfait de leurs efforts pour défendre la ville, et il fera de son mieux pour répondre à leurs questions (tant qu'elles restent raisonnables).
 
-- 0 Si les aventuriers montrent à Schutzmann la lettre qu'ils ont trouvée dans la maison de Wasmeier, il l'examinera pendant quelques secondes avant de déclarer qu'il reconnaît ce code. C'est l'un des plus faciles à déchiffrer, il suffit de ne lire que les lettres situées juste après une lettre accentuée, mais qui ne devrait pas l'être.
-- 0 Si les Personnages parlent des von Wittgenstein, Schutzmann écoute poliment, mais il les prévient de faire attention à ne pas calomnier la noblesse du Reikland avec tant de légèreté.
-- 0 S'ils évoquent Gotthard Wallenstein, il leur assure que ses agents creuseront la question.
-- 0 S'il sait qu'ils ont eu affaire à des skavens, il essaiera d'en savoir plus. Comme beaucoup d'habitants de Middenheim, il est sceptique quant à l'existence d'hommes-bêtes à tête de rat. Il pense que de telles aberrations sont rarissimes, et qu'elles ne posent pas de menace sérieuse à sa ville. Cependant, si les aventuriers lui racontent honnêtement ce qu'ils ont vécu, il prendra note de leur témoignage.
+- Si les aventuriers montrent à Schutzmann la lettre qu'ils ont trouvée dans la maison de Wasmeier, il l'examinera pendant quelques secondes avant de déclarer qu'il reconnaît ce code. C'est l'un des plus faciles à déchiffrer, il suffit de ne lire que les lettres situées juste après une lettre accentuée, mais qui ne devrait pas l'être.
+- Si les Personnages parlent des von Wittgenstein, Schutzmann écoute poliment, mais il les prévient de faire attention à ne pas calomnier la noblesse du Reikland avec tant de légèreté.
+- S'ils évoquent Gotthard Wallenstein, il leur assure que ses agents creuseront la question.
+- S'il sait qu'ils ont eu affaire à des skavens, il essaiera d'en savoir plus. Comme beaucoup d'habitants de Middenheim, il est sceptique quant à l'existence d'hommes-bêtes à tête de rat. Il pense que de telles aberrations sont rarissimes, et qu'elles ne posent pas de menace sérieuse à sa ville. Cependant, si les aventuriers lui racontent honnêtement ce qu'ils ont vécu, il prendra note de leur témoignage.
 
 #### **La proposition**
 

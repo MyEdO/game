@@ -46,6 +46,8 @@ const doc = document(
     coeur: coeurSchema.optional(),
     /** EDOC 13 l.143 */
     mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
+    /** LSS 50 l.29 */
+    sansDevoirsDuPouvoir: ref('regleOptionnelle').optional(),
     /** MSRC 17 l.303 */
     ascension: z.literal(true).optional(),
     /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
@@ -74,6 +76,7 @@ const doc = document(
       label: 'Mutation à l’entrée d’un niveau',
       hint: 'Présente : chaque niveau de la carrière atteint pour la première fois ouvre un dé de cette chance ; s’il réussit, le porteur subit une mutation, sa table physique prise à la colonne nommée',
     },
+    sansDevoirsDuPouvoir: { label: 'Dispense des devoirs du rang', hint: 'Présente : sous cette règle optionnelle, qui suit la carrière ne perd pas de niveau pour avoir négligé ses Revenus pendant un interlude' },
     ascension: {
       label: 'Ascension vers le pouvoir',
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',

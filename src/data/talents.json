@@ -414,7 +414,20 @@
         }
       ]
     },
-    "desc": "Vous possédez un talent naturel pour l'art, et vous pouvez produire des dessins précis avec un peu de temps et le support approprié. Cette capacité offre plusieurs usages dans le jeu, allant de la création d'avis de recherche à l'illustration de journaux spécialisés, et présente des Avantages spécifiques déterminés par le MJ. Ajoutez également Art (Au choix) à n'importe quelle Carrière que vous entamez ; si c'est déjà inclus dans la Carrière, vous pouvez à la place acheter la Compétence pour 5 PX de moins par Augmentation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artiste",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "034c1496d7a96abd"
+        }
+      ]
+    },
     "specs": [
       {
         "id": "calligraphie",
@@ -644,7 +657,20 @@
         }
       ]
     },
-    "desc": "Que ce soit votre regard perçant, votre corps musclé, ou peut- être l'éclat de vos dents parfaites, vous savez comment utiliser au mieux ce que les dieux vous ont offert. Quand vous réussissez à utiliser Charme pour influencer ceux qui vous trouvent Attirant, vous pouvez choisir d'utiliser soit le DR de votre lancer, soit le nombre des unités obtenu sur votre dé. Donc, une réussite de 63 peut être utilisée comme un DR de +3. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attirant",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "78e669135570c426"
+        }
+      ]
+    },
     "specs": [
       {
         "id": "mutants-et-hommes-betes",
@@ -904,7 +930,20 @@
     "label": "Béni",
     "max": 1,
     "test": null,
-    "desc": "Vous êtes protégé par l'un des dieux et vous pouvez intensifier le pouvoir de simples Prières. Vous pouvez à présent utiliser les Bénédictions de votre divinité listées au Chapitre 7 : Religions et Croyances. Dans des conditions normales, vous ne pouvez connaître qu'un seul Savoir divin pour le Talent Béni.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beni-savoir-divin",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba765f54e185d46b"
+        }
+      ]
+    },
     "specsSource": "cultBlessings",
     "grantSpecGroups": true,
     "source": {
@@ -1159,7 +1198,20 @@
         }
       ]
     },
-    "desc": "Vous avez l'habitude de vous débrouiller avec peu, et savez comment survivre aux périodes de vache maigre. Vous pouvez subsister avec la moitié de la nourriture nécessaire sans pénalités négatives (vous empêchant d'avoir réellement faim), et vous avez seulement besoin d'effectuer un Test concernant la faim tous les 3 jours et pas 2 (voir page 181).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brouet",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "12233f877f6e1a18"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -1551,7 +1603,20 @@
         }
       ]
     },
-    "desc": "Vous êtes un chirurgien, capable d'ouvrir et de refermer les chairs pour soigner. Vous pouvez traiter n'importe quelle Blessure Critique nécessitant de la Chirurgie. Vous pouvez aussi pratiquer une Chirurgie pour résoudre des problèmes internes avec un Test étendu de Guérison Intermédiaire (+0) dont le DR cible est déterminé par le MJ (en général 5-10) en fonction de la difficulté de la procédure en cours. Cela cause 1d10 Blessures et 1 État Hémorragique par Test, ce qui signifie que la Chirurgie a de fortes chances de tuer le patient si le praticien n'est pas rigoureux. Après la Chirurgie, le patient doit réussir un Test de Résistance Accessible (+20) ou gagner une Infection Mineure (voir page 187).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chirurgie",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "cb4961903a79d805"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -1663,7 +1728,20 @@
         }
       ]
     },
-    "desc": "Peu importe à quel point les choses vont mal, vous persévérez malgré tout. Vous pouvez tenter un Test de Calme pour retirer un État Brisé à la fin de chacun de vos Tours ainsi qu'à la fin du Round (voir page 168 pour plus de détails).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "c-ur-vaillant",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "90eff68b43297c64"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -1727,7 +1805,20 @@
         }
       ]
     },
-    "desc": "Vous avez appris tous les coups bas du combat à mains nues. Vous pouvez choisir d'infliger +1 Dégât supplémentaire pour chaque niveau de Combat déloyal, pour tous les coups réussis avec Corps à corps (Bagarre).\n\n**Remarque:** utiliser ce Talent sera considéré comme une tricherie dans tout combat officiel.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combat-deloyal",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "6c09ceaf3f821f9c"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -1857,7 +1948,20 @@
         }
       ]
     },
-    "desc": "Vous êtes entraîné à vous placer très près d'un adversaire. Vous ne subissez aucune pénalité pour vous battre contre un adversaire avec une arme plus longue que la vôtre. De plus, si vous utilisez les règles optionnelles de Combat au contact (voir page 297), gagnez un bonus de +10 pour toucher votre adversaire. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combattant-au-contact",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9573011bef975f38"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -1986,7 +2090,20 @@
         }
       ]
     },
-    "desc": "Vous êtes doué pour la fabrication de potions, de philtres et de décoctions. Vous pouvez effectuer gratuitement une Activité Artisanat pour utiliser Savoir (Apothicaire) sans avoir besoin d'Atelier. Les autres Activités Artisanat suivent les règles normales.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concocter",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "e8f6fd7684ac1659"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -2262,7 +2379,20 @@
         }
       ]
     },
-    "desc": "Un Personnage doté de ce Talent a l'habitude de gérer des équipes maniant des armes de siège et des pièces d'artillerie. Le Personnage peut effectuer un Test de Commandement Intermédiaire (+0) pour aider une équipe qui utilise une arme possédant le Défaut Arme d'équipe à portée de voix. Si le Personnage réussit le Test, les membres de l'équipe peuvent ensuite utiliser le score de Compétence Projectiles du Personnage quand ils tirent avec l'arme.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "commandant-d-equipe",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "163f65e1fd786e6c"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "aux-armes",
@@ -2326,7 +2456,20 @@
         }
       ]
     },
-    "desc": "Vous avez été formé à combattre côte à côte avec d'autres soldats. Si un ennemi vous fait perdre des Avantages alors qu'il se tient à côté d'un allié actif possédant le Talent Coude-à- coude, vous pouvez conserver 1 Avantage perdu pour chaque fois que vous avez pris le Talent Coude-à-coude. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coude-a-coude",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "69845c406504f803"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -2386,7 +2529,20 @@
       "bonusOf": "force"
     },
     "test": null,
-    "desc": "Vous savez comment frapper fort ! Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coup-puissant",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "bc22d03e9a7a383d"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -2447,7 +2603,20 @@
     "label": "Criminel",
     "max": null,
     "test": null,
-    "desc": "Vous êtes un criminel actif qui gagne de l'argent grâce à des sources illégales, et vous n'êtes pas toujours discret à ce sujet. Pour calculer vos revenus, que ce soit quand vous Gagnez de l'argent ou quand vous effectuez une Activité Revenus, référez-vous au tableau suivant :\n\n| Standing de Carrière | Bonus d'argent par fois où le Talent est pris |\n| --- | --- |\n| 1 | +2d10 sous de cuivre |\n| 2 | +1d10 pistoles d'argent |\n| 3 | +2d10 pistoles d'argent |\n| 4 | +1 couronne d'or |\n\nÀ cause de votre nature criminelle évidente, les autres vous considèrent d'un Statut inférieur, à moins qu'ils ne possèdent également le Talent Criminel. Dans ce cas, le Statut est comparé normalement – vous possédez peut-être des tatouages de gang, avez l'air louche, ou êtes juste un peu brute, vous avez le choix. À cause de cela, les forces de l'ordre locales se montrent toujours méfiantes et doutent de vos motivations. Plus vous prenez ce Talent, plus cela empire, les répercussions exactes étant déterminées par le MJ. Ceux qui transgressent la loi sans posséder le Talent Criminel gagnent bien moins d'argent, mais comme ce n'est pas notoire, ils conservent donc leur Statut. Avec l'accord du MJ, vous pouvez retirer des niveaux du Talent Criminel pour le même montant de PX que leur coût d'achat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "criminel",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "c5153a41c9db5122"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -2480,7 +2649,20 @@
         }
       ]
     },
-    "desc": "Vous êtes capable de désarmer un adversaire d'un coup de poignet judicieux ou grâce à une frappe bien ciblée à la main. Pour une Action, vous pouvez tenter un Test opposé Corps à corps/Corps à corps. Sur un succès, votre adversaire perd une arme tenue, qui atterrit à 1d10 x 30 cm dans une direction aléatoire (avec des effets supplémentaires déterminés par le MJ). Si vous réussissez de 2 DR, vous pouvez déterminer à quelle distance l'arme est projetée au lieu d'effectuer un lancer ; si vous gagnez de 4 DR, vous pouvez également choisir la direction dans laquelle est projetée l'arme ; si vous gagnez de 6 DR ou plus, vous pouvez prendre l'arme de votre adversaire si vous avez une main libre, l'attrapant en l'air avec panache. Ce Talent est inutile si votre adversaire n'a pas d'arme, ou s'il est d'une Taille supérieure à la vôtre (voir page 342).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "desarmer",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "94e624bfb9f7d594"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -2950,7 +3132,20 @@
         }
       ]
     },
-    "desc": "Vous êtes formé à effectuer des mouvements simples pour distraire ou surprendre votre adversaire, détournant les regards de votre véritable intention. Vous pouvez utiliser votre Mouvement pour Distraire. Ceci se résout par un Test opposé d'Athlétisme/Calme. Sur un succès, votre adversaire ne gagne pas d'Avantage jusqu'à la fin du prochain Round.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "distraire",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8d286092882d8ecf"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -3405,7 +3600,20 @@
       "bonusOf": "force"
     },
     "test": null,
-    "desc": "Toute personne saine d'esprit réfléchit à deux fois avant de vous approcher. Si vous le souhaitez, vous avez un Indice de Peur de 1 (voir page 190). Ajoutez +1 à cet Indice par nombre de fois supplémentaires que vous avez pris ce Talent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effrayant",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "301692d440acca41"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -3461,7 +3669,20 @@
       "bonusOf": "endurance"
     },
     "test": null,
-    "desc": "Il en faut beaucoup pour vous achever. Vous pouvez ignorer le Point de Blessure perdu à cause d'un État Hémorragique. Chaque niveau dans ce Talent vous permet d'ignorer le Point de Blessure perdu à cause d'un État Hémorragique supplémentaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endurci",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ddb53a1dc0fe3e6a"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -3550,7 +3771,28 @@
         }
       ]
     },
-    "desc": "Vous êtes empreint de l'un des Vents de Magie et les personnes dotées de la Seconde vue peuvent le voir s'accrocher à votre corps. Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie.\n\nDe plus, vous disposez d'un effet supplémentaire selon le vent qui vous enveloppe.\n\n*Azyr :* Vous pouvez recourir à votre Compétence Focalisation (*Azyr*) plutôt que Perception pour les Tests appropriés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "475753db7c2d34b4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "dfdfe16813d20d21"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "vents-de-la-magie",
@@ -3573,7 +3815,20 @@
         }
       ]
     },
-    "desc": "Vous portez l'empreinte du Vent de Magie gris, que les personnes dotées de Seconde vue perçoivent comme une brume ténébreuse et changeante qui enveloppe votre corps. Vous pouvez utiliser votre Compétence Focalisation (Ulgu) à la place de Discrétion pour tous les Tests qui y font appel. De plus, toute tentative réussie pour jeter des sorts du Domaine des Ombres à moins de 8 mètres gagne +1 DR. Ce bonus ne peut être obtenu qu'une seule fois, quel que soit le nombre de Personnages avec Empreint d'Ulgu dans le voisinage du lanceur de sorts.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-1",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d6f6c816a1d426bd"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "nuits-agitees-et-dures-journees",
@@ -3603,7 +3858,28 @@
         }
       ]
     },
-    "desc": "Vous êtes empreint de l'un des Vents de Magie et les personnes dotées de la Seconde vue peuvent le voir s'accrocher à votre corps. Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie.\n\nDe plus, vous disposez d'un effet supplémentaire selon le vent qui vous enveloppe.\n\n*Chamon :* Vous pouvez vous servir de votre Compétence Focalisation (*Chamon*) au lieu d'Évaluation pour tous les Tests appropriés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "475753db7c2d34b4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "52cd61d81618aa6d"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "vents-de-la-magie",
@@ -3632,7 +3908,28 @@
         }
       ]
     },
-    "desc": "Vous êtes empreint de l'un des Vents de Magie et les personnes dotées de la Seconde vue peuvent le voir s'accrocher à votre corps. Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie.\n\nDe plus, vous disposez d'un effet supplémentaire selon le vent qui vous enveloppe.\n\n*Ghur* : Vous pouvez utiliser votre Compétence Focalisation (*Ghur*) à la place d'Emprise sur les animaux et Savoir (Bête) pour les Tests appropriés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "475753db7c2d34b4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "ef075397d2e34d62"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "vents-de-la-magie",
@@ -3673,7 +3970,28 @@
         }
       ]
     },
-    "desc": "Vous êtes empreint de l'un des Vents de Magie et les personnes dotées de la Seconde vue peuvent le voir s'accrocher à votre corps. Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie.\n\nDe plus, vous disposez d'un effet supplémentaire selon le vent qui vous enveloppe.\n\n*Ghyran :* Vous pouvez vous servir de votre Compétence Focalisation (*Ghyran*) en lieu et place de Savoir (Animaux, Herbes, Plantes) et Soin aux animaux pour les Tests appropriés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "475753db7c2d34b4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "dd40f1d7d8ba5b32"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "vents-de-la-magie",
@@ -3696,7 +4014,28 @@
         }
       ]
     },
-    "desc": "Vous êtes empreint de l'un des Vents de Magie et les personnes dotées de la Seconde vue peuvent le voir s'accrocher à votre corps. Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie.\n\nDe plus, vous disposez d'un effet supplémentaire selon le vent qui vous enveloppe.\n\n*Hysh* : Vous pouvez recourir à votre Compétence Focalisation (*Hysh*) à la place de Recherche pour les Tests appropriés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "475753db7c2d34b4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "4514fac362c09952"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "vents-de-la-magie",
@@ -3719,7 +4058,28 @@
         }
       ]
     },
-    "desc": "Vous êtes empreint de l'un des Vents de Magie et les personnes dotées de la Seconde vue peuvent le voir s'accrocher à votre corps. Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie.\n\nDe plus, vous disposez d'un effet supplémentaire selon le vent qui vous enveloppe.\n\n*Shyish* : Vous pouvez vous servir de votre Compétence Focalisation (*Shyish*) plutôt qu'Intimidation pour tous les Tests appropriés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "475753db7c2d34b4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent-empreint-de-vent",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "d66288cb911fab76"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "vents-de-la-magie",
@@ -3733,7 +4093,20 @@
     "label": "Empreint de la Magie",
     "max": 1,
     "test": null,
-    "desc": "Tous les Sorts lancés à votre Bonus de Force Mentale en mètres autour de vous gagnent +1 DR au lancé. Ce bonus ne peut être appliqué qu'une fois par lancement, quel que soit le nombre de Personnages à proximité possédant ce Talent.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-talent",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d707a5f10e401744"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -3811,7 +4184,20 @@
         }
       ]
     },
-    "desc": "Vous êtes doué pour détourner l'argent de vos employeurs sans vous faire prendre. Chaque fois que vous Gagnez de l'argent (pendant le jeu ou en effectuant une Activité Revenus), vous pouvez tenter un Test opposé d'Intelligence avec votre employeur (en partant du principe que vous en avez un). Si vous gagnez, vous détournez 2d10 + DR sous de cuivre, 1d10 + DR pistoles d'argent, ou 1 + DR couronnes d'or (en fonction de la taille de la transaction en question, déterminée par le MJ) sans vous faire prendre. Si votre employeur gagne de +6 DR, vous gagnez votre argent, mais votre Escroquerie est repérée ; ce qui arrive ensuite est laissé à l'appréciation du MJ. Tout autre résultat signifie que vous avez échoué à escroquer de l'argent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "escroquer",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c6c41f75270e331e"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -3836,7 +4222,20 @@
         }
       ]
     },
-    "desc": "Vos appels exaltants peuvent renverser le cours d'une bataille. Référez-vous au tableau suivant pour voir combien de personnes vous pouvez à présent influencer avec votre Compétence Commandement (voir page 120) lors d'une guerre.\n\n| Talent pris | Nombre de soldats influencés |\n| --- | --- |\n| 1 | Normal x 5 |\n| 2 | Normal x 10 |\n| 3 | Normal x 20 |\n| 4 | Normal x 50 |\n| 5 | Normal x 100 |\n| 6 | Normal x 200 |\n| 7 | Normal x 500 |\n| 8 | Normal x 1000 |\n| 9 | Tous ceux qui peuvent entendre votre voix inspirante |\n\n**Exemple:** le monastère de l'abbesse Brigitte van der Hoogenband est pris d'assaut par les peaux-vertes, et les choses vont mal. De fait, elle décide de renforcer l'esprit de ses soldats avec un Test de Commandement, leur octroyant +10 à tous les Tests de Psychologie. Elle obtient 3 DR à son Test de Commandement. Étant donné qu'elle possède un Bonus de Sociabilité de 6, et qu'elle peut influencer un nombre de soldats, égal à son Bonus de Sociabilité + DR en utilisant Commandement, elle renforce 9 soldats. Cependant, comme elle possède Exaltant 3, ce nombre est multiplié par 20, ce qui signifie que 180 de ses soldats sont inspirés par ses cris d'encouragement « MAINTENEZ LES RANGS ! »",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "exaltant",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "f4a2655c7e4d484d"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -3940,7 +4339,20 @@
         }
       ]
     },
-    "desc": "Vous avez appris comment faire de fausses attaques en combat rapproché pour duper votre adversaire. Vous pouvez à présent faire une Feinte pour votre Action contre tout adversaire utilisant une arme. Cela est résolu avec un Test opposé de Corps à corps (Escrime)/Corps à corps. Si vous gagnez et que vous attaquez le même adversaire avant la fin du prochain Round, vous pourrez ajouter le DR de votre Feinte au résultat de votre jet.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feinte",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9c738ab3cd55533a"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4570,7 +4982,20 @@
     "label": "Frénésie",
     "max": 1,
     "test": null,
-    "desc": "Vous pouvez entrer en Frénésie comme décrit à la page 190.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frenesie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b201d8cc64723bcb"
+        }
+      ]
+    },
     "specs": [],
     "confereTrait": {
       "id": "frenesie"
@@ -4768,7 +5193,20 @@
         }
       ]
     },
-    "desc": "Vous êtes un exceptionnel grimpeur. Vous pouvez tenter de grimper même sur des surfaces paraissant trop lisses, telles que des fortifications à pic, des plateformes glacées, des murs enduits de plâtre, etc. et vous ignorez toutes les pénalités aux Tests d'Escalade résultant de la difficulté de la surface escaladée. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grimpeur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "254d9e144e2159ff"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -4972,7 +5410,20 @@
         }
       ]
     },
-    "desc": "Vous êtes consumé par la Haine pour quelque chose dans le Vieux Monde, comme décrit à la page 190. Chaque fois que vous prenez ce Talent, vous développez une certaine haine envers un nouveau groupe. Voici quelques exemples de groupes que vous pouvez haïr : hommes-bêtes, peaux-vertes, monstres, hors-la-loi, sigmarites, morts-vivants, Sorciers dissidents.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "haine-groupe",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "f99a71be4201269f"
+        }
+      ]
+    },
     "specsSource": "ciblesPsy",
     "confereTrait": {
       "id": "haine"
@@ -5362,7 +5813,20 @@
         }
       ]
     },
-    "desc": "Vous êtes un vétéran blasé qui a survécu à plus d'une rafale de tirs d'armes à Poudre noire. Vous avez besoin d'effectuer un Test de Calme pour résister à un État Brisé, uniquement si vous êtes blessé avec succès par une arme à Poudre noire, et pas juste ciblé (voir page 297).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inebranlable",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1aed515888b92581"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -5578,7 +6042,20 @@
     "label": "Invocation",
     "max": 1,
     "test": null,
-    "desc": "Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. De plus, vous pouvez acheter des Miracles supplémentaires pour 100 PX par Miracle que vous connaissez actuellement. Donc, si vous connaissez déjà 3 Miracles, votre prochain Miracle vous coûtera 300 PX. Les règles complètes sur l'apprentissage de nouveaux Miracles se trouvent au Chapitre 7 : Religions et Croyances. Dans des conditions normales, vous ne pouvez pas apprendre plus d'un Talent Invocation (Savoir divin). De plus, vous ne pouvez pas apprendre les Talents Magie mineure ou Magie des Arcanes quand vous possédez le Talent Invocation. Vous pouvez désapprendre ce Talent pour 100 PX, mais vous perdrez tous vos Miracles si vous le faites, et vous encourrez l'extrême défaveur de votre Dieu, dont les effets sont déterminés par le MJ.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invocation-savoir-divin",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "314193687cab563d"
+        }
+      ]
+    },
     "specsSource": "cultMiracles",
     "source": {
       "book": "livre-de-base",
@@ -5634,7 +6111,20 @@
         }
       ]
     },
-    "desc": "Vous avez une affinité naturelle pour les langues. Après un mois passé à écouter n'importe quelle Langue, vous considérez la Compétence Langue associée comme une Compétence de Base grâce à un Test d'Intelligence réussi (qui peut être tenté une fois par mois).\n\n**Remarque:** le Talent Linguistique fonctionne uniquement pour les langues utilisées pour communiquer avec les autres, il ne fonctionne donc pas avec Langue (Magick).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "linguistique",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "428499a1b378a79a"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -5802,7 +6292,20 @@
         }
       ]
     },
-    "desc": "Vous êtes de constitution robuste et pouvez résister aux frappes les plus fortes. Chaque fois que vous gagnez un État Sonné ou plus, vous pouvez immédiatement effectuer un Test de Résistance Intermédiaire (+0) pour en ignorer un, chaque DR supprimant un État Sonné supplémentaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "machoires-d-acier",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "42a272973989a184"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -5991,7 +6494,20 @@
     "label": "Magie mineure",
     "max": 1,
     "test": null,
-    "desc": "Vous portez en vous l'étincelle de la magie et maîtrisez les techniques pour la contrôler au niveau le plus élémentaire. Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. Vous pouvez apprendre des Sorts de Magie mineure supplémentaires pour le prix en PX suivant.\n\n| Nombre de Sorts connus actuels | Coût en PX pour un nouveau sort supplémentaire |\n| --- | --- |\n| Jusqu'à Bonus FM x 1 | 50 PX |\n| Jusqu'à Bonus FM x 2 | 100 PX |\n| Jusqu'à Bonus FM x 3 | 150 PX |\n| Jusqu'à Bonus FM x 4 | 200 PX |\n| ... et ainsi de suite. |  |\n\nDonc, si votre Bonus de Force Mentale est de 3 et que vous disposez déjà de 3 Sorts mineurs, il vous en coûtera 50 PX pour le premier, puis 100 PX pour les 3 suivants, et ainsi de suite. Les règles complètes pour l'apprentissage de nouveaux Sorts se trouvent au Chapitre 8 : Magie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magie-mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "66b89f4fdd240f9e"
+        }
+      ]
+    },
     "specs": [],
     "grantGroups": [
       "magie"
@@ -6898,7 +7414,20 @@
     "label": "Nanti",
     "max": null,
     "test": null,
-    "desc": "Vous êtes fabuleusement riche, et rarement à court d'argent. Quand vous Gagnez de l'argent (y compris avec des Activités Revenus), vous gagnez +1 CO par nombre de fois où vous avez pris ce Talent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nanti",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "2d2ee5b7c704cdf0"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -6922,7 +7451,20 @@
         }
       ]
     },
-    "desc": "Vous êtes un homme d'affaires expérimenté qui sait comment conclure un marché. Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires.\n\n**Remarque:** le MJ peut imposer une réduction inférieure des prix pour montrer qu'un vendeur refuse de vendre à perte.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "negociateur",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "f49037fdd9301b44"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -7274,14 +7816,139 @@
     },
     "test": {
       "raw": "N'importe quel Test pour traquer ou capturer du gibier",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "milieux": [
+                  "prairie",
+                  "foret",
+                  "colline",
+                  "marais"
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "chasser-et-pecher"
+                  },
+                  "gibier": {
+                    "id": "gibier-poisson"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "skill": {
+            "id": "piegeage"
+          },
+          "when": {
+            "kind": "testDActivite",
+            "activite": {
+              "id": "pieger"
+            }
+          }
+        }
+      ]
     },
     "desc": "Vous êtes un chasseur expérimenté et connaissez toutes les meilleures techniques pour trouver du gibier.\n\nQuand vous voyagez à travers des régions giboyeuses, vous êtes automatiquement capable de chasser suffisamment de gibier pour vous nourrir vous et un nombre de personnes égal à votre niveau d'Œil du chasseur, tant que vous avez le temps et l'équipement approprié. Vous pouvez fournir plus de nourriture encore en utilisant les règles normales de Recherche de nourriture (voir page 131).",
     "specs": [],
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "maison": "Les régions giboyeuses sont les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») : prairies, forêts, collines et marais ; un seul de ces terrains sur la route suffit, et une route au terrain inconnu n’en a aucun. L’équipement est celui de Chasser et pêcher, hors pêche, ou un piège à animal. Le Talent nourrit chaque jour passé sur la route, celui de l’arrivée compris, sauf un jour de marche forcée, qui en prend le temps : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte sur ces mêmes terrains, sauf s’il vise le poisson, et celui de Piéger partout ; au petit gibier, ce bonus et celui de Pêcheur se cumulent. Valeurs maison révisables.",
+    "passive": [
+      {
+        "op": "nourrirLesSiens",
+        "autres": 1,
+        "milieux": [
+          "prairie",
+          "foret",
+          "colline",
+          "marais"
+        ],
+        "outils": [
+          "arc",
+          "arc-court",
+          "arc-long",
+          "arc-elfique",
+          "arc-d-empathie-sanglante",
+          "lance",
+          "lance-de-fortune",
+          "grande-lance",
+          "piege-a-animaux"
+        ],
+        "enRoute": true
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hunter-s-eye",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b110eb94af0c5d17"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.324"
+        },
+        "max": 1,
+        "test": null,
+        "passive": [
+          {
+            "op": "nourrirLesSiens",
+            "autres": {
+              "bonusOf": "initiative"
+            },
+            "milieux": [
+              "prairie",
+              "foret",
+              "colline",
+              "marais"
+            ],
+            "outils": [
+              "arc",
+              "arc-court",
+              "arc-long",
+              "arc-elfique",
+              "arc-d-empathie-sanglante",
+              "lance",
+              "lance-de-fortune",
+              "grande-lance",
+              "piege-a-animaux"
+            ],
+            "enRoute": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "orateur",
@@ -7291,7 +7958,20 @@
       "bonusOf": "sociabilite"
     },
     "test": null,
-    "desc": "Vous êtes un orateur de talent et savez comment galvaniser d'importants groupes de personnes. Référez-vous au tableau suivant pour voir combien de personnes vous pouvez influencer avec votre Compétence Charme (voir page 119) quand vous parlez en public.\n\n| Talent pris | Nombre de personnes influencées |\n| --- | --- |\n| 1 | Normal x 5 |\n| 2 | Normal x 10 |\n| 3 | Normal x 20 |\n| 4 | Normal x 50 |\n| 5 | Normal x 100 |\n| 6 | Normal x 200 |\n| 7 | Normal x 500 |\n| 8 | Normal x 1000 |\n| 9 | Toutes celles qui peuvent entendre votre voix d'or |",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "orateur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "862dd3717895e3d0"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -7541,7 +8221,20 @@
         }
       ]
     },
-    "desc": "Vous êtes doué pour être là où les armes ennemies ne se trouvent pas. Si vous utilisez Esquive pour vous défendre contre une attaque et gagnez le Test opposé, vous pouvez vous déplacer jusqu'à 2 mètres alors que vous plongez hors de portée, ce qui signifie que vous n'êtes plus Engagé. Aucun de vos adversaires ne gagnera d'Attaque gratuite quand vous faites ce Pas de côté.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pas-de-cote",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "35e96329581ed27e"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -7588,7 +8281,52 @@
     },
     "test": {
       "raw": "Tout Test concernant la pêche",
-      "matches": []
+      "matches": [
+        {
+          "skill": {
+            "id": "survie-en-exterieur"
+          },
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": null,
+                "milieux": [
+                  "prairie",
+                  "foret",
+                  "colline",
+                  "marais",
+                  "riviere",
+                  "mer",
+                  "regions-cotieres"
+                ]
+              },
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "chasser-et-pecher"
+                },
+                "gibier": {
+                  "id": "gibier-poisson"
+                },
+                "milieux": [
+                  "prairie",
+                  "foret",
+                  "colline",
+                  "marais",
+                  "riviere",
+                  "mer",
+                  "regions-cotieres"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "descRef": {
       "book": "livre-de-base",
@@ -7608,7 +8346,72 @@
     "source": {
       "book": "livre-de-base",
       "page": 143
-    }
+    },
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’une mer, d’une côte ou d’un marais, pas d’un lac ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "passive": [
+      {
+        "op": "nourrirLesSiens",
+        "autres": 1,
+        "milieux": [
+          "riviere",
+          "mer",
+          "regions-cotieres",
+          "marais"
+        ],
+        "outils": [
+          "canne-a-peche",
+          "filet-de-peche",
+          "hamecon"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fisherman",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2b2283e64af990d1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.270"
+        },
+        "max": 1,
+        "test": null,
+        "passive": [
+          {
+            "op": "nourrirLesSiens",
+            "autres": {
+              "bonusOf": "initiative"
+            },
+            "milieux": [
+              "riviere",
+              "mer",
+              "regions-cotieres",
+              "marais"
+            ],
+            "outils": [
+              "canne-a-peche",
+              "filet-de-peche",
+              "hamecon"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "perception-de-la-magie",
@@ -7628,7 +8431,20 @@
         }
       ]
     },
-    "desc": "Vous êtes capable de sentir les Vents de la Magie chez les autres. Vous pouvez tenter un Test d'Intuition Accessible (+20) chaque fois que vous rencontrez un lanceur de Sorts. Sur un succès, vous sentez que la cible est un sorcier. De plus, si vous obtenez un Succès Stupéfiant (+6), vous pouvez aussi déterminer la Spécialisation de Focalisation la plus élevée de la cible.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "perception-de-la-magie",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e79a26a952759e66"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -7812,7 +8628,20 @@
     "label": "Petit",
     "max": 1,
     "test": null,
-    "desc": "Vous êtes bien plus petit que la plupart des gens dans le Vieux Monde. Les règles complètes concernant les différentes Tailles se trouvent au Chapitre 12 : Bestiaire à la page 342.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "petit",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "965c452a2b6e7e5d"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -8213,7 +9042,20 @@
       "bonusOf": "initiative"
     },
     "test": null,
-    "desc": "Vous êtes habitué à anticiper les besoins des autres comme les vôtres. Un nombre de fois par séance égal à votre niveau de Prévoyant, vous pouvez sortir de votre sac à dos (ou similaire) l'équipement nécessaire à la situation actuelle, tant que son Encombrement est de 0, qu'il est crédible que vous l'ayez acheté récemment, et qu'il ne soit pas trop invraisemblable. Cela peut être n'importe quoi, de la flasque d'alcool pour fortifier un camarade blessé au sifflet bon marché, absolument nécessaire pour un saltimbanque de passage. Chaque fois que vous le faites, vous devez déduire le coût de l'objet sorti de votre sac pour compenser l'argent dépensé plus tôt. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prevoyant",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "12c9294acb264545"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -8448,7 +9290,20 @@
         }
       ]
     },
-    "desc": "Vous êtes habitué aux combats désespérés, capable de retourner même les situations les plus désastreuses à votre Avantage. Si vous gagnez le Test opposé de Corps à corps, au lieu de gagner +1 Avantage, vous prenez tous les Avantages actuels de votre adversaire. Dans ce cas, vous ne pouvez infliger aucun Dégât, même si c'était votre Tour dans le Round.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "renversement",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1903d711fe07d200"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -8594,7 +9449,20 @@
       "bonusOf": "endurance"
     },
     "test": null,
-    "desc": "Vous êtes très résistant à la magie. Le DR de tout Sort vous affectant est réduit de 2 par point que vous possédez dans ce Talent. Le DR d'un Sort est uniquement modifié par le plus haut score du Talent Résistance à la Magie dans la zone de sa cible. De plus, vous ne pourrez jamais apprendre les Talents Béni, Invocation, Magie des Arcanes, Magie mineure et Sorcier !.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resistance-a-la-magie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a19ef91c0751afbd"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -8625,7 +9493,20 @@
         }
       ]
     },
-    "desc": "La meilleure défense c'est l'attaque, donc vous répondez à une attaque par une contre-attaque rapide comme l'éclair. Si votre arme possède l'Atout Rapide, vous pouvez infliger des Dégâts quand vous êtes attaqué, comme si c'était votre Action. Vous pouvez Riposter à un nombre d'attaques par Round égal à votre Niveau de Riposte. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "riposte",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "b84341d3407a7d6c"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -8717,7 +9598,20 @@
         }
       ]
     },
-    "desc": "Vous êtes suffisamment courageux ou fou pour que la peur de certains ennemis ne soit qu'un lointain souvenir. Avec un seul Test de Calme Accessible (+20), vous pouvez ignorer les effets d'Intimidation, de Peur ou de Terreur de l'ennemi spécifié quand vous le rencontrez. Les ennemis courants comprennent les hommes-bêtes, les peaux-vertes, les hors-la-loi, les vampires, les gardes et les Sorciers dissidents.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sans-peur-ennemi",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fd153e7819f6dbb1"
+        }
+      ]
+    },
     "specsSource": "groupesDAppartenance",
     "source": {
       "book": "livre-de-base",
@@ -8768,7 +9662,20 @@
     "label": "Saut carpé",
     "max": 1,
     "test": null,
-    "desc": "Il est difficile de vous mettre à terre. Vous pouvez effectuer un Test d'Athlétisme Intermédiaire (+0) pour atterrir immédiatement sur vos pieds chaque fois que vous gagnez un État À Terre. Ce Test d'Athlétisme est souvent modifié par la Force du coup qui vous renverse : pour chaque tranche de +10 en Force que possède le coup au-delà de votre Endurance, vous subissez une pénalité de -10 au Test d'Athlétisme, et vice versa.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "saut-carpe",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "86bac2fd157b1b2e"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -8910,7 +9817,20 @@
         }
       ]
     },
-    "desc": "Vous êtes exceptionnellement instruit, et vous possédez un niveau important de connaissances avancées dans un domaine d'études. Vous connaissez automatiquement un nombre d'informations correctes égal à votre Niveau de Savant (Savoir), au sujet d'une question pertinente sans avoir besoin de Test de Compétence Savoir. Les Tests, comme toujours, vous fourniront plus d'informations, déterminées par le MJ. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "savant-savoir",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "0e0b370864fb4de3"
+        }
+      ]
+    },
     "specs": [
       {
         "id": "alchimie",
@@ -10218,7 +11138,20 @@
         }
       ]
     },
-    "desc": "Vous êtes un corrupteur hautement qualifié. Le MJ peut réduire le coût de base de n'importe quel pot-de-vin requis de 10 % par niveau que vous possédez en Suborneur, jusqu'à un minimum de 10 % du montant d'origine. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "suborneur",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "92b0f385a64961c2"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -10450,7 +11383,20 @@
     "label": "Tir mortel",
     "max": 1,
     "test": null,
-    "desc": "Vous touchez toujours un adversaire juste entre les deux yeux... ou à l'endroit que vous aviez l'intention d'atteindre. Au lieu d'inverser le dé pour déterminer quelle Localisation est touchée avec votre arme à distance, vous pouvez la choisir.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maxi-1",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d0b1703f196bcf0c"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -10704,7 +11650,20 @@
       "bonusOf": "intelligence"
     },
     "test": null,
-    "desc": "Une technique de mémorisation initiée par le Culte de Verena, d'après ce que l'on prétend, tirée des pratiques elfiques enseignées par les Maîtres du savoir de Hoeth, Tour des souvenirs vous permet de vous rappeler parfaitement une série d'événements en les mémorisant dans une tour imaginaire. Vous pouvez vous souvenir d'une série d'événements d'une longueur égale à votre Intelligence sans avoir besoin d'effectuer de Test. Pour chaque tranche de 10 éléments supplémentaires que vous tentez de mémoriser, vous devez effectuer un Test d'Intelligence dont la Difficulté augmente pour vous en souvenir correctement, en partant de Très facile (+60) pour 10+, Facile (+40) pour 20+, Accessible (+20) pour 30+, etc. Au-delà de son utilité évidente pour le Pari, car ce Talent ajoute un Bonus de +20 à +60, selon l'utilité de la mémorisation lors du jeu en cours, le MJ peut, si nécessaire, appliquer des Bonus aux autres Tests. Chaque fois que vous prenez ce Talent, vous pouvez vous rappeler une série supplémentaire d'événements, sans avoir à en oublier une précédemment mémorisée. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tour-des-souvenirs",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dfa71b565519f27d"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -11224,7 +12183,20 @@
     "label": "Tueur",
     "max": 1,
     "test": null,
-    "desc": "Quand vous déterminez les Dégâts, utilisez le Bonus d'Endurance de votre adversaire comme votre Bonus de Force s'il est plus élevé ; déterminez toujours ce point avant toute autre règle modifiant votre Force ou Bonus de Force. De plus, si votre cible est plus grande que vous, et que vous obtenez un Critique (voir page 159), multipliez tous les Dégâts de Corps à corps que vous infligez par le nombre de catégories de Taille de votre cible, supérieures à la vôtre (donc, 2 catégories = x2, 3 = x3, et ainsi de suite) ; cette multiplication est calculée une fois tous les modificateurs appliqués. Voir page 342 pour plus d'informations au sujet de la Taille. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tueur",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b3f5fa6b56ffd640"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -11624,7 +12596,20 @@
         }
       ]
     },
-    "desc": "Vous êtes indomptable, et vous ne vous inclinerez jamais volontairement devant autrui. L'utilisation de la Compétence Intimidation ne provoque pas la Peur chez vous et ne vous empêchera pas de vous opposer à un interlocuteur intimidant.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "volonte-de-fer",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "549fb1106d5d0b13"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -11709,7 +12694,20 @@
     "label": "Massif",
     "max": 1,
     "test": null,
-    "desc": "Vous êtes bien plus massif que la plupart des habitants du Vieux Monde. Les règles complètes à propos des différentes Tailles se trouvent à la page 342 de WFJDR.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "massif",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7abec419d5af4374"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "archives-de-l-empire-2",
@@ -11733,7 +12731,20 @@
         }
       ]
     },
-    "desc": "Vous êtes consumé par le besoin de vous adonner à un vice particulier et souffrez du Trait Psychologique Vice. Chaque fois que vous choisissez ce Talent, vous développez un nouveau vice. Voici quelques exemples : alcool, nourriture, stupéfiants, plaisir.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vice-cible",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "0d5d07865ad04221"
+        }
+      ]
+    },
     "specs": [
       {
         "id": "alcool",

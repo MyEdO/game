@@ -332,6 +332,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
   sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],
   sceneSansRencontre: [{ lieu: MULE, scene: 'absente', rencontre: 'absente' }],
+  enceinteSansAssaut: [{ lieu: MULE, scene: 'absente' }],
   departProfilInconnu: [{ lieu: MULE, compagnie: HILDA, profil: 'absent' }],
   ambitionInconnue: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],
   ambitionPersonnelle: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente' }],

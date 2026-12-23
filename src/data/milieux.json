@@ -196,7 +196,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
       "note": "MSRC 15 l.70"
-    }
+    },
+    "voie": "fluvial"
   },
   {
     "id": "mer",
@@ -207,7 +208,8 @@
       "page": 140,
       "note": "MDG 16 l.7"
     },
-    "motif": "eau/mer"
+    "motif": "eau/mer",
+    "voie": "maritime"
   },
   {
     "id": "souterrain",
