@@ -22,7 +22,7 @@ import { contenu, partie } from '../skeggi';
 
 /** La graine de la partie, où chaque héros aux gages arrive vivant au site de son employeur, et celle des brouillons de
  *  ses héros. */
-const GRAINE = 2;
+const GRAINE = 1;
 const GRAINE_DES_HEROS = 7;
 /** Le paquet de la partie. */
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
