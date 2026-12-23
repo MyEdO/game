@@ -735,7 +735,7 @@ describe('le journal rédige l’Effondrement d’une Structure et la chute de s
     const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true };
     expect(redigerLEntree(effondrement)).toBe("La palissade s'effondre — une brèche s'ouvre.");
     expect(redigerLEntree(chute)).toBe("Gustav chute de la passerelle qui s'effondre.");
-    expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous, il gît au pied de la case.");
+    expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.");
     expect([effondrement, chute, chuteSansSurface].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre']);
   });
 
@@ -1248,7 +1248,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
-    invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
+    invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune place libre pour son invocation.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
     cibleAcquiseAbsente: [[{ motif: 'cibleAcquiseAbsente' }, 'Cobaye : aucune Cible retenue pour son Trait psychologique acquis, sans effet.']],

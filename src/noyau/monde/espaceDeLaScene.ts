@@ -469,10 +469,16 @@ export interface Espace {
   portesAPortee(p: PiedPose, porteeM: number): PorteDuBati[];
   /** Aucun des `corps` n'est-il sur la course de la porte ? */
   courseLibre(porte: PorteDuBati, corps: readonly CorpsEnPlace[]): boolean;
+  /** Pour chaque porte `retenue` à `distanceM` mètres de `p` au plus, les places de part et d'autre d'où un corps de rayon
+   *  `rayonM` l'actionne : à `porteeM` d'elle, hors de sa course. `p` en est, s'il l'actionne de là. */
+  abordsDesPortes(p: PiedPose, sur: { retenue: (porte: PorteDuBati) => boolean; distanceM: number; rayonM: number; porteeM: number }): { porte: PorteDuBati; cotes: [Pt[], Pt[]] }[];
   /** Le bâtiment, le niveau et la pièce où se tient `p`. */
   pieceA(p: Pt): { batiment: string; niveau: number; piece?: string } | undefined;
   pour(rayonM: number, oeilM?: number): MarcheDansLEspace;
 }
+
+/** Les seize caps où se cherchent les places autour d'une porte. */
+const CAPS_DE_LA_PORTE = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i * Math.PI / 8), y: Math.sin(i * Math.PI / 8) }));
 
 const espacesDesScenes = memoByRefDeps<Scene, Espace>();
 /** L'espace de `scene`, ses portes dans l'état de ses drapeaux, ou les seules `portesOuvertes` ouvertes (`PorteDuBati.id`). */
@@ -514,6 +520,21 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
       return !corps.some(({ p: c, rayonM }) => {
         const h = coteDe(c) ?? 0;
         return h + EYE_H > baseM && h < baseM + hauteur && distances.some((distance) => distance(enReleve(c)) < rayonM - 1e-8);
+      });
+    },
+    abordsDesPortes(c, { retenue, distanceM, rayonM, porteeM }) {
+      const de = enReleve(c);
+      return bati.portes.flatMap((porte) => {
+        const { x, z, nx, nz, baseM = 0, largeur } = porte;
+        if (Math.hypot(x - de.x, z - de.y) > distanceM + largeur || !retenue(porte)) return [];
+        const cotes: [Pt[], Pt[]] = [[], []];
+        const autour = [largeur + rayonM + PAS_DU_SOL_M, 2 * rayonM].flatMap((r) => CAPS_DE_LA_PORTE.map((d) => pointAu({ x: x + r * d.x, y: z + r * d.y, h: baseM })));
+        for (const place of [c, ...autour]) {
+          if (!espace.portesAPortee(place, porteeM).includes(porte) || !espace.courseLibre(porte, [{ p: place, rayonM }])) continue;
+          const q = enReleve(place);
+          cotes[(q.x - x) * nx + (q.y - z) * nz < 0 ? 0 : 1].push(place);
+        }
+        return [{ porte, cotes }];
       });
     },
     pour(rayonM, oeilM = EYE_H) {

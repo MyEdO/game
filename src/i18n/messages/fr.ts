@@ -3249,7 +3249,7 @@ export const fr = {
   'refus.horsDuTour': 'Ce n’est pas le tour de {qui}.',
   'refus.consommableHorsDuTour': 'Ce n’est pas le tour de {qui} : un objet s’utilise à son tour.',
   'refus.ramasserHorsDuTour': 'Ce n’est pas le tour de {qui} : un objet se ramasse à son tour.',
-  'refus.caseHorsDAtteinte': 'Case hors d’atteinte pour ce Tour.',
+  'refus.caseHorsDAtteinte': 'Hors d’atteinte pour ce Tour.',
   'refus.caseSansChemin': 'Aucun chemin jusque-là.',
   'refus.courseNonArmee': 'Trop loin pour marcher — armez la Course pour aller jusque-là.',
   'refus.frenesieDoitCharger': '{qui} est en Frénésie : il doit foncer sur {cible}.',
@@ -5098,7 +5098,7 @@ export const fr = {
 
   // ── #1318 V8c₅ — INVOCATIONS (`noyau/summonFlow.ts`) : placement, arrivée.
   'summon.personne': '{name} appelle : {label}. Personne ne vient.',
-  'summon.noRoom': '{name} ne trouve aucune case libre pour son invocation.',
+  'summon.noRoom': '{name} ne trouve aucune place libre pour son invocation.',
   'summon.noRoom.libre': '{name} ne trouve aucune place libre pour son invocation.',
 
   // ── #1318 V8c₅ — SOCLE DU JET (`noyau/rollFlowFactory.ts`) : relance offerte (LDB 12/41) et dé fixé.
@@ -5454,7 +5454,7 @@ export const fr = {
   // `hote/journal.ts`). AA 10 l.125-127
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
   'cf.effondrementDeLaPasserelle': "{name} chute de la passerelle qui s'effondre.",
-  'cf.effondrementDeLaPasserelleSansSurface': "{name} chute de la passerelle qui s'effondre : rien de praticable dessous, il gît au pied de la case.",
+  'cf.effondrementDeLaPasserelleSansSurface': "{name} chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.",
 
   // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
   // NADJ 16 l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
