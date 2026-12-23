@@ -24504,10 +24504,6 @@
                 },
                 {
                   "op": "noBreath"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Globe doré de Gehenna : Les cibles à l'intérieur de la Zone d'Effet sont impactées comme si elles l'étaient avec le Sort *Contact doré* (voir plus haut)."
                 }
               ]
             }
@@ -24520,8 +24516,23 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Globe doré de Gehenna : Ce Sort utilise les règles des *Vortex aléatoires* (page 20)."
+                "op": "zone",
+                "shape": "disc",
+                "vortex": {
+                  "mouvements": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "distance": {
+                    "n": 2,
+                    "sides": 10
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible",
+                    "label": "Diriger le vortex"
+                  },
+                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                }
               }
             ]
           }
@@ -27455,8 +27466,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "ZdE (Bonus de Force Mentale) mètres × 4"
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "instant"
@@ -27505,6 +27519,35 @@
                 "op": "condition",
                 "id": {
                   "id": "a-terre"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "vortex": {
+                  "mouvements": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "distance": {
+                    "n": 2,
+                    "sides": 10
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible",
+                    "label": "Diriger le vortex"
+                  },
+                  "nombre": 4,
+                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round. Les quatre vortex font un déplacement, puis disparaissent : le Sort est Instantané."
                 }
               }
             ]
@@ -27693,8 +27736,23 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Tornade de Thorsen : Ce Sort se sert des règles de *Vortex aléatoires* (page 20)."
+                "op": "zone",
+                "shape": "disc",
+                "vortex": {
+                  "mouvements": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "distance": {
+                    "n": 2,
+                    "sides": 10
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible",
+                    "label": "Diriger le vortex"
+                  },
+                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                }
               }
             ]
           }
@@ -29612,9 +29670,6 @@
                 "amount": 8,
                 "ignoreTB": false,
                 "ignoreAP": true
-              },
-              {
-                "op": "suffocate"
               }
             ]
           }
@@ -29626,12 +29681,74 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Cendre et poussière : Jusqu'à ce qu'elles quittent la Zone d'Effet, les cibles à l'intérieur subissent 8 Dégâts qui ignorent les Points d'Armure et sont soumises à la Suffocation (**WFJDR**, page 181)."
-              },
-              {
-                "op": "narrative",
-                "text": "Cendre et poussière : Ce Sort utilise les règles de *Vortex aléatoire* (page 20)."
+                "op": "zone",
+                "shape": "disc",
+                "perRound": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "suffocate",
+                        "durationRounds": 2
+                      }
+                    ]
+                  }
+                },
+                "vortex": {
+                  "mouvements": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "distance": {
+                    "n": 2,
+                    "sides": 10
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible",
+                    "label": "Diriger le vortex"
+                  },
+                  "coeur": {
+                    "diametre": 1,
+                    "effets": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 4,
+                        "de": "option"
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "calme"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "kill"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                }
               }
             ]
           }
@@ -29652,7 +29769,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Cendre et poussière : Si vous obtenez +4 DR, vous pouvez invoquer le Soleil violet de Xereus au centre du nuage. Cette sphère d'obscurité bordée de violet fait 1 mètre de diamètre, provoque la *Peur (2)* et désintègre tout ce qu'elle touche. Les cibles qu'elle frappe doivent réussir un Test de **Calme Intermédiaire (+0)** ou mourir instantanément. Les obstacles comme les murs et les portes se consument automatiquement."
+                  "text": "Cendre et poussière : Cette sphère d'obscurité bordée de violet fait 1 mètre de diamètre, provoque la *Peur (2)* et désintègre tout ce qu'elle touche. Les obstacles comme les murs et les portes se consument automatiquement."
                 }
               ]
             }
@@ -32543,8 +32660,51 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Tempête de magma : Ce Sort emploie les règles de *Vortex aléatoires* (page 20). Pour chaque +2 DR, le vortex, après s'être déplacé de 8 mètres ou moins, produit à chaque Round +1 vortex plus petit (3 au maximum). Leur taille est une Zone d'Effet égale à votre Bonus de Force Mentale en mètres. Ils se déplacent aléatoirement et infligent +1 État *En flammes* ainsi qu'un *Projectile magique* de Dégâts +4 à toutes les cibles qui se trouvent sur leur chemin. Ces vortex plus petits disparaissent après s'être déplacés une fois."
+                "op": "zone",
+                "shape": "disc",
+                "vortex": {
+                  "mouvements": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "distance": {
+                    "n": 2,
+                    "sides": 10
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible",
+                    "label": "Diriger le vortex"
+                  },
+                  "petits": {
+                    "nombre": {
+                      "every": 2,
+                      "formule": 1,
+                      "de": "option"
+                    },
+                    "max": 3,
+                    "jusquA": 8,
+                    "diametre": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "degats": 4,
+                    "effets": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round."
+                }
               }
             ]
           }

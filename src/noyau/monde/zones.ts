@@ -8,6 +8,10 @@
  * (apparition — exempte d'onCross).
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
+import type { VortexDeclare } from '../../engine/spellRange';
+import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
+import type { LancerDuSort } from '../pendings';
+import { footprintChebyshev, footprintN, type Corps } from './footprint';
 import type { Pt } from './path';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
 import { chebyshev } from '../../engine/grid';
@@ -32,7 +36,7 @@ import { sourceDuLot } from '../../engine/faits';
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
    *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
-   *  d'un sort) : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
+   *  d'un sort), sauf un vortex, que ses etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
   tiles: Pt[];
@@ -76,6 +80,41 @@ export interface BattleZone {
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
+  /** Ce qui déplace la zone et ce qu'elle fait à ce qu'elle balaie. VDM 02 l.70-97 */
+  vortex?: VortexDeZone;
+}
+
+/** Un vortex posé : son centre et son rayon en cases, le Round de son dernier déplacement, le mouvement que son op déclare et le
+ *  lancer qui touche ce qu'il balaie ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.542 */
+export interface VortexDeZone {
+  centre: Pt;
+  rayon: number;
+  deplaceAu: number;
+  mouvement: VortexDeclare;
+  lancer: LancerDuSort;
+  ephemere?: true;
+}
+
+/** La case à `n` pas de `depart` vers `cap`, à son étage. */
+const aPasVers = (depart: Pt, cap: Dir8, n: number): Pt => ({ ...depart, x: depart.x + n * DIR8_DELTA[cap].gx, y: depart.y + n * DIR8_DELTA[cap].gy });
+
+/** Le centre d'un vortex de `rayon` cases au contact du corps `lanceur`, vers `cap`, sans le couvrir. VDM 02 l.80 */
+export function centreAuContact(lanceur: Corps, rayon: number, cap: Dir8, cat: Catalogue): Pt {
+  const cote = footprintN(lanceur, cat);
+  let n = rayon + 1;
+  while (footprintChebyshev(aPasVers(lanceur.pos, cap, n), 1, lanceur.pos, cote) <= rayon) n++;
+  return aPasVers(lanceur.pos, cap, n);
+}
+
+/** Les centres d'un vortex parti de `centre` qui avance de `cases` vers `cap`, départ et arrivée compris. */
+export const trajetDuVortex = (centre: Pt, cap: Dir8 | null, cases: number): Pt[] =>
+  Array.from({ length: (cap ? cases : 0) + 1 }, (_, n) => (cap ? aPasVers(centre, cap, n) : { ...centre }));
+
+/** Ceux de `presents` qu'un disque de `rayon` cases touche le long de `trajet`, une fois chacun, dans l'ordre où il les atteint.
+ *  VDM 02 l.81 */
+export function balayes<C extends Pick<Combatant, 'pos'>>(presents: readonly C[], trajet: readonly Pt[], rayon: number): C[] {
+  const rang = (c: C): number => (c.pos ? trajet.findIndex((p) => (p.z ?? 0) === (c.pos!.z ?? 0) && chebyshev(p, c.pos!) <= rayon) : -1);
+  return presents.map((c) => ({ c, n: rang(c) })).filter(({ n }) => n >= 0).sort((a, b) => a.n - b.n).map(({ c }) => c);
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
@@ -232,6 +271,10 @@ export function wallTiles(from: Pt, center: Pt, lengthTiles: number, z?: number)
   }
   return out;
 }
+
+/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.81-97 */
+export const entreeDeDeplacement = (z: BattleZone, cap: Dir8 | null, metres: number): EntreeDuJournal =>
+  ({ sorte: 'zone', zone: sourceDuLot(z), issue: 'deplacee', deplacement: cap && { cap, metres } });
 
 /** L'entrée du journal de la zone `z` posée ou dissipée. */
 export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): EntreeDuJournal =>

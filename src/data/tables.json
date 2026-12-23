@@ -3246,6 +3246,221 @@
     ]
   },
   {
+    "id": "vdm-mouvements-du-vortex",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Tableau de mouvements du Vortex",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 21,
+      "note": "VDM 02 l.84-97"
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-mouvement-du-vortex"
+      }
+    },
+    "entries": [
+      {
+        "id": "disparition",
+        "min": 1,
+        "max": 1,
+        "label": "Disparition du vortex",
+        "ops": [],
+        "mouvement": "disparition"
+      },
+      {
+        "id": "nord",
+        "min": 2,
+        "max": 2,
+        "label": "Nord",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "538646939f983778"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "N"
+      },
+      {
+        "id": "nord-est",
+        "min": 3,
+        "max": 3,
+        "label": "Nord-est",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "4a3c8a4a10c1ebd9"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "NE"
+      },
+      {
+        "id": "est",
+        "min": 4,
+        "max": 4,
+        "label": "Est",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "985c8cbe1229de1b"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "E"
+      },
+      {
+        "id": "immobile",
+        "min": 5,
+        "max": 5,
+        "label": "Le vortex ne bouge pas",
+        "ops": [],
+        "mouvement": "immobile"
+      },
+      {
+        "id": "sud-est",
+        "min": 6,
+        "max": 6,
+        "label": "Sud-est",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "07894df369526206"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "SE"
+      },
+      {
+        "id": "sud",
+        "min": 7,
+        "max": 7,
+        "label": "Sud",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "3175785e1669d8c7"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "S"
+      },
+      {
+        "id": "sud-ouest",
+        "min": 8,
+        "max": 8,
+        "label": "Sud-ouest",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "9652be07376eee82"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "SO"
+      },
+      {
+        "id": "ouest",
+        "min": 9,
+        "max": 9,
+        "label": "Ouest",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "72b32f2ae45d43df"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "O"
+      },
+      {
+        "id": "nord-ouest",
+        "min": 10,
+        "max": 10,
+        "label": "Nord-ouest",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "02",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-mouvements-du-vortex",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Direction du mouvement – Sur une grille",
+              "sum": "f8c226368f852999"
+            }
+          ]
+        },
+        "ops": [],
+        "mouvement": "NO"
+      }
+    ]
+  },
+  {
     "id": "vdm-projection-de-la-tornade-de-thorsen",
     "type": "tables",
     "kind": "tiree",
