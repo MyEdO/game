@@ -135,7 +135,7 @@ Les agents de la Communauté œuvrent dans le Morrspark tandis que de petits gro
 
 ### RADIÉE
 
-0 Herr Doktor Sesselweiss veut partir. Après avoir grandement profité de son association avec la Communauté, il suspecte leur cercle intérieur de commettre des actes sinistres. Le problème est que le culte lui a envoyé plusieurs cadavres pour ses recherches. S'il entendait parler de courageux aventuriers dans Middenheim, il pourrait leur donner des indices sur les actes sinistres de la Communauté, du moment qu'il ne se retrouve pas impliqué.
+- Herr Doktor Sesselweiss veut partir. Après avoir grandement profité de son association avec la Communauté, il suspecte leur cercle intérieur de commettre des actes sinistres. Le problème est que le culte lui a envoyé plusieurs cadavres pour ses recherches. S'il entendait parler de courageux aventuriers dans Middenheim, il pourrait leur donner des indices sur les actes sinistres de la Communauté, du moment qu'il ne se retrouve pas impliqué.
 
 
 ### <span id="page-140-0" data-folio="138"></span>**SLANEESH**

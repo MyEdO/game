@@ -12,7 +12,7 @@ const RACINE = fileURLToPath(new URL('../../../', import.meta.url))
 
 const lint = creerBancLint()
 
-test('les modules RÉELS du mod `harnais` et les workflows passent le lint natif', () => {
+test('les modules RÉELS du mod `harnais` et les workflows passent le lint natif', async () => {
   const harnais = join(RACINE, SKILLS, 'harnais')
   const hooks = join(harnais, 'hooks')
   const modules = listerDossier(hooks).filter((nom) => nom.endsWith('.ts') && !estSuiteVitest(nom))
@@ -28,7 +28,7 @@ test('les modules RÉELS du mod `harnais` et les workflows passent le lint natif
     ...declarations.map((nom) => join(types, nom)),
     ...scripts.map((nom) => join(workflows, nom)),
   ]
-  for (const { filePath, messages } of lint.lintFiles([...chemins, join(harnais, MANIFESTE)])) {
+  for (const { filePath, messages } of await lint.lintFiles([...chemins, join(harnais, MANIFESTE)])) {
     assert.deepEqual(messages, [], filePath)
   }
 })

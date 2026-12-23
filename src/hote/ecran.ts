@@ -71,7 +71,7 @@ import {
   catalogueDu,
   RYTHME_DES_ACTIVITES,
   type Catalogue,
-  pursuitOf,
+  pursuitOf, enCourse, roleDansLaPoursuite,
   taverneEnVue,
   fromBrass,
   totalDesBourses,
@@ -130,6 +130,7 @@ import {
   type LigneDeSource,
   type ModLine,
   type TrajetEnVue,
+  libelleDeLaLigne,
   montantAffiche,
   type DayPhaseId,
   ordreDuRoundSuivant,
@@ -405,9 +406,9 @@ const puces = (id: string, cat: Catalogue, mods: readonly ModLine[] | undefined,
     return apercu ? { ...p, apercu } : p;
   };
   return [
-    ...(mods ?? []).map((m, i) => nommee(puce(`${id}/m${i}`, m.label, montantAffiche(m)), m)),
+    ...(mods ?? []).map((m, i) => nommee(puce(`${id}/m${i}`, libelleDeLaLigne(m), montantAffiche(m)), m)),
     ...(modsDR ?? []).map((m, i) => nommee(puce(`${id}/mDR${i}`, m.label, montantAffiche(m)), m)),
-    ...(sources ?? []).map((s) => nommee(puce(`${id}/${s.cause}`, s.label, montantAffiche(s)), s)),
+    ...(sources ?? []).map((s) => nommee(puce(`${id}/${s.cause}`, libelleDeLaLigne(s), montantAffiche(s)), s)),
   ];
 };
 
@@ -669,8 +670,9 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   }
   const course = pursuitOf(etat);
   if (!course) return [];
-  const fuit = course.partyRole === 'fleeing';
-  const noms = course.foes.map((f) => f.label);
+  const role = roleDansLaPoursuite(etat, course);
+  const fuit = role === 'fleeing';
+  const noms = enCourse(etat, fuit ? course.poursuivants : course.fuyards, fuit ? 'pursuing' : 'fleeing', course.skill).map((c) => c.label);
   const nom = noms.flatMap((n, k) => {
     const memes = noms.filter((m) => m === n).length;
     return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];

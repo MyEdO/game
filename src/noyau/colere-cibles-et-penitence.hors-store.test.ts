@@ -11,7 +11,6 @@
  * redevient normal. 76-80 : toute Action autre qu'une Prière est refusée avec sa raison (offre, incantation de
  * Sort, IA), le Mouvement reste libre, et la contrainte tombe après N Rounds.
  */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -26,7 +25,7 @@ import { emptyScene } from './monde/scene';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
-import { miscastRowSource, miscastTableId } from '../engine/miscast';
+import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
 import { prayerForActionBy } from '../engine/magic';
@@ -156,7 +155,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
     expect(fiasco?.sorte === 'fiasco' && fiasco.tirage.rangee.id).toBe('colere-votre-cause-est-indigne');
     const rangee = fiasco?.sorte === 'fiasco' ? fiasco.tirage.rangee.id : '';
     expect(journal.filter((e) => e.sorte === 'consequencePerdue')).toEqual([
-      { sorte: 'consequencePerdue', source: { entite: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), rangee) }, absent: 'cible', deFixe: true },
+      { sorte: 'consequencePerdue', source: { entite: miscastRowSource(rangee) }, absent: 'cible', deFixe: true },
     ]);
   });
 });
@@ -175,7 +174,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     banc.setState(patch);
     const m = tirerAuDe('colere', 56, undefined, { peche: 2 }); // 56 + 2 × 10 = 76
     expect(m.tirage.rangee.id).toBe('colere-vous-avez-peche-contre-moi');
-    applyOps(H, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([de]), now: MAINTENANT, source: miscastRowSource(miscastTableId('colere', catalogueDuProcessus()), m.tirage.rangee.id) });
+    applyOps(H, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([de]), now: MAINTENANT, source: miscastRowSource(m.tirage.rangee.id) });
     return { H, E };
   }
   const gate = (H: Combatant, id: string, spellId?: string) =>

@@ -24,6 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { entreeDeFait, faitsDe } from './faits';
 import { campOf } from './relations';
 import type { EntreeDuJournal } from './journal';
+import { issueDeMarge } from './issueDeTest';
 
 // Blessures critiques par Localisation — UN lecteur, DEUX jeux (#1657 B2a, #1682) : le Livre de base
 // (« Traumatisme », LDB 18) et l'approche ALTERNATIVE d'Aux Armes (AA 07). Le corps de ce fichier est
@@ -354,7 +355,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const [perte] = flowEtapes(n.echec);
     const c = cible(30);
     c.traumas = avecSequelles(c.traumas, r.traumas);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -2 });
+    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(-2) });
     const orteil = c.traumas!.find((t) => t.traumaId === 'orteil-ampute')!;
     expect(orteil.count).toBe(3); // 1 + 2 DR
     expect(orteil.ops).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -3 });

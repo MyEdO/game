@@ -11,6 +11,7 @@ import { schema as miscastSchema } from '../data/schemas/defs/miscast';
 import { schema as weatherSchema } from '../data/schemas/defs/weather';
 import { schema as incidentsMontureSchema } from '../data/schemas/defs/incidents-monture';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { saisonsDuCalendrierDeFixture } from './profilsDeVoyageDeTest.testkit';
 
@@ -73,8 +74,9 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
     { nom: 'activities.tests[].characteristic', schema: activitiesSchema,
       fixture: (carac) => [{ id: 'activite-fixture', type: 'activities', label: 'Activité fixture', icon: 'navigation/repos', contexts: ['voyage'], tests: [{ characteristic: carac }], source: SOURCE }] },
     { nom: 'miscast.entries[].test.test.characteristic', schema: miscastSchema,
-      fixture: (carac) => [{ id: 'miscast-fixture', type: 'miscast', label: 'Table fixture', die: { n: 1, sides: 100 }, source: SOURCE,
-        entries: [{ id: 'fixture-ligne', min: 1, max: 100, label: 'Ligne fixture', test: { test: { characteristic: carac, difficulty: 'accessible' }, onFail: [] } }] }] },
+      fixture: (carac) => (BIBLIOTHEQUE['miscast.json'] as readonly { entries: readonly { id: string; min: number; max: number; label: string }[] }[]).map((table, t) => (t ? table : {
+        ...table, entries: table.entries.map((r, i) => (i ? r : { id: r.id, min: r.min, max: r.max, label: r.label, test: { test: { characteristic: carac, difficulty: 'accessible' }, onFail: [] } })),
+      })) },
     { nom: 'weather.physicalTestChars', schema: weatherSchema,
       fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]), physicalTestChars: [carac],
         conditions: [], temperatures: [] }) },

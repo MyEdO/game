@@ -15,6 +15,7 @@ import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../compagnies';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../worldMap';
+import { moralDeTest } from '../../engine/moralDeTest.testkit';
 
 /** Le rôle, le type de Test d'équipage, l'enjeu et le navire de la fixture. */
 const ROLE = 'role-de-l-equipage-de-test';
@@ -52,7 +53,7 @@ beforeEach(() => {
   const marin = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] });
   set({ party: [marin('m1'), marin('m2')], scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, travelPlan: null, pendingCascade: null, suspendedCascades: [], flags: {}, journal: [], worldMap: seaMap, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480,
-    vessel: { uid: 'navire-1', vehicleId: NAVIRE, morale: { score: 75, lastMoraleWeek: 0, factors: [] } } } as never);
+    vessel: { uid: 'navire-1', vehicleId: NAVIRE, jauges: moralDeTest() } } as never);
 });
 const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } } as never);
 

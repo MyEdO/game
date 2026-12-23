@@ -1,5 +1,6 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { valeurSansTirage } from '../formule';
 import { effectiveTalents } from '../talentsPossedes';
 import type { Combatant } from '../types';
 import { isPsychAfflictionActive } from '../psychology';
@@ -29,7 +30,9 @@ export function levelSum(c: Combatant, pred: (d: CombatFeature) => boolean, cat:
   return featuresOf(c, cat).reduce((s, { def, ctx }) => s + (pred(def) ? ctx.level : 0), 0);
 }
 
-/** LDB 10, Âme pure ; LDB 19 l.80. */
+/** Points que les Talents de `c` ajoutent au seuil de Corruption, par niveau. LDB 10 ; LDB 19 l.80 ; CRB 021 l.494 */
 export function talentCorruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return levelSum(c, (d) => !!d.corruptionThreshold, cat);
+  return featuresOf(c, cat).reduce((s, { def, ctx }) => (
+    def.corruptionThreshold === undefined ? s : s + ctx.level * valeurSansTirage(def.corruptionThreshold, c, cat)
+  ), 0);
 }

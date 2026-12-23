@@ -71,6 +71,7 @@ import {
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
 import { joursDeVivres, vivresAssuresParmi } from '../engine/provisions';
+import { nourrisAuSite } from './milieuxDeLaCarte';
 import { mountIncidentEffects, vehicleProblemDie } from '../engine/travelTables';
 import { applyOps } from '../engine/ops';
 import { jouerFlowEntier, applyEffectsLoot } from './combatEffects';
@@ -99,7 +100,7 @@ import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef,
 import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
 import { deDeRencontreDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
-import { effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
+import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
 import {
   ecrireLEtatDEtape,
   etatInitialDEtape,
@@ -433,7 +434,8 @@ export interface DevisDeTrajet {
   /** Héros qui voyagent (vivants, dans la rencontre). */
   voyageurs: number;
   /** Les jours que tient le voyageur le moins pourvu en vivres (`joursDeVivres`) ; `null` : la route a ses auberges, les
-   *  vivres sont assurés (`vivresAssuresParmi`), ou personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 */
+   *  vivres sont assurés (`vivresAssuresParmi`), un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou
+   *  personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 ; LDB 10 l.864, l.915 */
   vivres: number | null;
   /** Le nombre d'Étapes du trajet (`etapesDuTrajet`) sous la règle `voyage-etapes`. EDOC 08 l.23, l.25 */
   etapes?: number;
@@ -490,7 +492,9 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
-  const vivres = route.inns || vivresAssuresParmi(passagers) ? Infinity : Math.min(...passagers.map((h) => joursDeVivres(h, cat)));
+  const sansVivres = route.inns || vivresAssuresParmi(passagers) ? [] : passagers;
+  const nourris = nourrisAuSite(map, [{ route: route.id }], sansVivres, { marcheForcee: mode === 'pied' && hours > base, partout: true }, cat);
+  const vivres = Math.min(...sansVivres.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat)));
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   return {
     hours, allure, kmh, coqueFluviale, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),
@@ -762,7 +766,7 @@ function runTravelDays(get: Get, set: Set): void {
     if (plan.km - plan.kmDone < 1e-9) {
       const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage'); // AVANT le null
       const atStart = plan.diseasesAtStart ?? [];
-      set({ travelPlan: null });
+      set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
       log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id) }), ...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
       arriverAuLieu(get, set, to);
@@ -1091,7 +1095,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     // Durée RÉELLE du voyage — CAPTURÉE avant que `travelPlan` ne soit remis à `null`.
     const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage');
     const atStart = get().travelPlan?.diseasesAtStart ?? [];
-    set({ travelPlan: null });
+    set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
     const care = [...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)];
     if (recapDay) recapDay.lines.push(...recapDe(care));
     log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, plan.toPlaceId) }), ...care]);

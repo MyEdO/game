@@ -20,8 +20,7 @@ import {
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RaisonDuRefus } from './journal';
-import { bonus } from './characteristics';
-import { baseWithTalents } from './talentEffects';
+import { bonus, caracDeProfil } from './characteristics';
 
 // Bonus de PX des choix aléatoires acceptés.
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
@@ -217,10 +216,10 @@ export function applyStarOps(starId: string, chars: Characteristics, caracs: rea
 
 /** Quota de Sorts de Magie mineure INCLUS AU TALENT (LDB 10 l.714 : « vous mémorisez… un nombre de
  *  Sorts égal à votre Bonus de Force Mentale ») — 0 sans un Talent de `castingKind:'mineure'`
- *  (Magie mineure/Béni…) parmi ceux du héros. Le BFM passe par `baseWithTalents` (source unique des
+ *  (Magie mineure/Béni…) parmi ceux du héros. Le BFM passe par `caracDeProfil` (source unique des
  *  +5 de Talent), jamais une relecture manuelle des Caractéristiques brutes. Fonction PURE partagée
  *  par `createHero`, les sorts d'un PNJ (`sortsDuPnj`) et le créateur joueur (`src/noyau/creation/brouillon.ts`). */
 export function pettySpellQuotaFor(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   if (!(hero.talents ?? []).some((t) => entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'mineure')) return 0;
-  return bonus(baseWithTalents(hero, 'force-mentale', cat));
+  return bonus(caracDeProfil(hero, 'force-mentale', cat));
 }

@@ -48,7 +48,8 @@ const GARDE = {
 const DOC_STRUCTURES = await rendreCible('docs/structures-donnees.md');
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 /** La composition defs → familles/enums → scan vit dans `scanDuCorpus` (`structures-scan.mts`) : la
- *  MÊME que lisent `structures-contrat.test.ts`, `build-structures.mts` et `inventaireDeDette.mts`. */
+ *  MÊME que lisent `structures-contrat.test.ts`, `build-structures.mts` (la mesure de `DOC_STRUCTURES`) et
+ *  `inventaireDeDette.mts`. */
 const { defs: DEFS, scan } = scanDuCorpus(ROOT);
 const SLOTS = slotsDuParse(scan, DEFS);
 const couple = (dataset: string, champ: string) => couplesDeReference(scan, SLOTS).find((c) => c.dataset === dataset && c.champ === champ);
@@ -59,11 +60,6 @@ const PAQUET = paquetDeTest as unknown as {
   scenes: { layers: { tiles: string[] }[]; entities: { decor?: object }[]; dialogues: { nodes: { choices: { flow: { etapes: { effet: EffetDeTest }[] } }[] }[] }[] }[];
 };
 const slotsDuPaquet = (path: string) => slotsDuParse({ brutParNom: new Map([['paquet-de-test.json', PAQUET]]) }, DEFS).filter((s) => s.path === path);
-/** La mesure que rend `docs/structures-donnees.md` : le corpus par défaut de `scanDuCorpus`, celui du commun. */
-function mesureDuDoc() {
-  const { defs, scan: duDoc } = scanDuCorpus(ROOT);
-  return { scan: duDoc, slots: slotsDuParse(duDoc, defs) };
-}
 const couplesTouches = (slots: readonly Slot[]) => [...new Set([...occurrencesTouchees(scan, slots)].map((o) => `${o.dataset} | ${o.champ}`))].sort();
 
 describe('registre des SLOTS — déclaré × observé (#1466 L1a, volet A)', () => {
@@ -244,10 +240,7 @@ describe('registre des SLOTS — déclaré × observé (#1466 L1a, volet A)', ()
     const cles = registreDesSlots(scan, SLOTS).filter((l) => l.path.endsWith('{}'));
     expect(cles.length, 'aucun slot porté par une clé de record : le témoin ne dirait rien.').toBeGreaterThan(0);
     for (const l of cles) expect(l.couples, `${l.dataset} › ${l.path} : une clé de record n’est jamais une case du scan.`).toEqual([]);
-    const duDoc = mesureDuDoc();
-    const clesDuDoc = registreDesSlots(duDoc.scan, duDoc.slots).filter((l) => l.path.endsWith('{}'));
-    expect(clesDuDoc.length, 'aucun slot porté par une clé de record au doc : le témoin ne dirait rien.').toBeGreaterThan(0);
-    for (const l of clesDuDoc) expect(DOC_STRUCTURES).toContain(`| \`${l.dataset}\` | \`${l.path}\` | \`${l.type}\` | ${l.valeurs} | — |`);
+    for (const l of cles) expect(DOC_STRUCTURES).toContain(`| \`${l.dataset}\` | \`${l.path}\` | \`${l.type}\` | ${l.valeurs} | — |`);
   });
 
   it('le volet est ÉMIS dans `docs/structures-donnees.md` (le doc et la garde lisent la MÊME mesure)', () => {
@@ -255,8 +248,7 @@ describe('registre des SLOTS — déclaré × observé (#1466 L1a, volet A)', ()
     expect(doc, 'le §6 du doc a disparu : le volet SLOTS n’aurait plus de face lisible.').toContain(
       '## 6. Slots DÉCLARÉS × réfs OBSERVÉES',
     );
-    const duDoc = mesureDuDoc();
-    expect(doc).toContain(`**${champsSansSlot(duDoc.scan, duDoc.slots).length}** couples (dataset, champ) sans slot déclaré.`);
-    expect(doc).toContain(`Slots déclarés : **${duDoc.slots.length}**`);
+    expect(doc).toContain(`**${champsSansSlot(scan, SLOTS).length}** couples (dataset, champ) sans slot déclaré.`);
+    expect(doc).toContain(`Slots déclarés : **${SLOTS.length}**`);
   });
 });

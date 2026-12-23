@@ -14,6 +14,7 @@ import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursD
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { betesHorsRencontre } from './monde/combatants';
 import type { Jeu } from './etat';
+import type { TrajetDuTour } from './tourDeCampagne';
 import type { PatchDeFlux, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings';
 
@@ -60,7 +61,34 @@ function avecLEtatDEtape(s: Jeu, voyageurs: VoyageursDuTrajet, changer: (e: Etat
 export const ecrireLEtatDEtape = (set: Set, voyageurs: VoyageursDuTrajet, changer: (e: EtatDEtape) => EtatDEtape): void =>
   set((s: Jeu) => avecLEtatDEtape(s, voyageurs, changer));
 
-/** La minute, comptée du départ, où les heures marchées (`heuresMarchees`, `noyau/tourDeCampagne.ts`) à `H` heures par jour
+/** Heures marchées au bout de `tau` minutes de marche à `H` heures de route par jour, plan § 3.13 : la loi de
+ *  `travelPlanCalc` (`src/engine/travel.ts`), `H` heures au début de chaque tranche de 24 h. PUR. */
+export const heuresMarchees = (tau: number, H: number): number =>
+  Math.floor(tau / MINUTES_PER_DAY) * H + Math.min(tau % MINUTES_PER_DAY, 60 * H) / 60;
+
+/** Une tranche de 24 h d'un trajet : son rang (`rang`, son jour de marche compté de 0 depuis le départ), ses heures
+ *  marchées et la minute où sa marche finit (`fin`, à la fin de ses heures ou à l'arrivée). */
+export interface TrancheDeMarche { rang: number; heures: number; fin: number }
+
+/** Les tranches du trajet `tr` (loi de `heuresMarchees`, comptée de son départ) dont la marche finit dans la fenêtre
+ *  ]`debut`, `fin`]. PUR. */
+export function tranchesFinissantEntre(tr: TrajetDuTour, debut: number, fin: number): TrancheDeMarche[] {
+  const total = heuresMarchees(tr.arrivee - tr.depart, tr.H);
+  const tranches: TrancheDeMarche[] = [];
+  for (let rang = 0; rang * tr.H < total - 1e-9; rang++) {
+    const heures = Math.min(tr.H, total - rang * tr.H);
+    const finDeMarche = Math.min(tr.depart + rang * MINUTES_PER_DAY + Math.round(heures * 60), tr.arrivee);
+    if (finDeMarche > debut && finDeMarche <= fin) tranches.push({ rang, heures, fin: finDeMarche });
+  }
+  return tranches;
+}
+
+/** Les heures à pied du trajet `tr` au jour `jour` : celles de sa plus longue tranche dont la marche finit ce jour-là
+ *  (`tranchesFinissantEntre`), 0 dans un autre mode. PUR. LDB 51 l.195 */
+export const heuresDuJour = (tr: TrajetDuTour, jour: number): number => (tr.mode !== 'pied' ? 0
+  : Math.max(0, ...tranchesFinissantEntre(tr, jour * MINUTES_PER_DAY, (jour + 1) * MINUTES_PER_DAY).map((x) => x.heures)));
+
+/** La minute, comptée du départ, où les heures marchées (`heuresMarchees`) à `H` heures par jour
  *  atteignent `heures` : l'arrivée d'un départ, d'un trajet au nombre d'Étapes changé et du vaincu qui rebrousse chemin. PUR. */
 export function minuteDeMarche(heures: number, H: number): number {
   const jours = Math.max(0, Math.ceil(heures / H - 1e-9) - 1);

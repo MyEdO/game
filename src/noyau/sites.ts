@@ -19,13 +19,14 @@ import { isOutOfAction } from '../engine/conditions';
 import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { findTableEntry, tableOuverte } from '../engine/tables';
-import { estJete, type EchecSansJet } from '../engine/tests';
+import { estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import type { Combatant, GriefDeLObjet } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite } from './activityIssue';
 import type { TableStepDef } from './cascade';
 import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
+import { drDeReussiteDuTest } from './rollFlowSpecs';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
@@ -275,7 +276,7 @@ function repondreALaPoursuite(get: Get, set: Set, def: ActivityDef): void {
  *  journée qu'elle ouvre (`dejaDites`, `cascade.ts`). */
 function resoudreLaFouille(
   get: Get, set: Set, hero: Combatant, def: ActivityDef, spec: TravelActivitySpec,
-  roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
+  roll: JetPose | EchecSansJet | null,
   visite?: CascadeStepMeta['visite'],
 ): { applique: Applique; dejaDites?: true } {
   const avant = new Set((hero.items ?? []).map((i) => i.uid));
@@ -326,7 +327,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
     id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, actor: hero,
     label: composeRollLabel(hero, def.label, spec.test), difficulty: spec.difficulty, rollLabel: libelleDuTeste(spec.test, get().catalogue),
     stake: activityStakeRef(def.id),
-    ligne: { test: spec.test, surLaCible: spec.mods },
+    ligne: { test: spec.test, surLaCible: spec.mods }, bonusSlOnSuccess: drDeReussiteDuTest(get(), hero, spec.test),
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: { closes: visite.closes, vague: visite.vague, voieLibre: visite.voieLibre, jour: visite.jour } } : {}) },
   });
   if (etape) openSequence(get, set, { title: def.label, icon: 'interface/rechercher', purpose: 'test', steps: [etape] });

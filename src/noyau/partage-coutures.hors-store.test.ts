@@ -94,6 +94,18 @@ describe('coutures donnée → état (#2097)', () => {
     expect([...fautes].slice(0, 10)).toEqual([]);
   });
 
+  it('la garde nomme un objet tenu d’une source, gelé comme donnée ou non, sous un nœud gelé compris', () => {
+    const libre = { effets: [{ id: 'a' }] };
+    const gelee = { entrees: [{ id: 'b', cible: { id: 'c' } }] };
+    gelerProfond(gelee.entrees[0]);
+    const source = { libre, gelee };
+    expect(partagesDe(libre.effets[0], [source])).toEqual(['c → scène ou narratif']);
+    expect(partagesDe({ tenu: gelee.entrees[0].cible }, [source])).toEqual(['c.tenu → gelé']);
+    expect(partagesDe(gelee.entrees, [source])).toEqual(['c → scène ou narratif']);
+    expect(partagesDe({ id: 'a' }, [source])).toEqual([]);
+    expect(partagesDe(species[0])).toEqual(['c → gelé']);
+  });
+
   it('une édition de dataset remplace les identités du catalogue de partage', () => {
     const origine = [...species];
     const editee = { ...origine[0] };
@@ -153,7 +165,7 @@ describe('coutures donnée → état (#2097)', () => {
     const battle = { combatants: [src, cible], order: ['src', 'cible'], turn: 0, round: 1, log: [], over: null };
     banc.setState({ scene: emptyScene('scene-test', 6, 6), battle } as never);
     const projetee = actorIn(banc.getState(), 'cible')!;
-    expect(projetee.auraMods?.length).toBeGreaterThan(0);
+    expect(projetee.passifsProjetes?.length).toBeGreaterThan(0);
     expect(partagesDe(projetee)).toEqual([]);
   });
 
