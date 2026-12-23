@@ -98,7 +98,7 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
  *  quand personne d'autre ne part. AA 09 l.461 */
 export function sedentairesParmi(voyageurs: readonly Combatant[], cat: Catalogue): Combatant[] {
   const vivants = voyageurs.filter((h) => !h.dead);
-  const restent = vivants.filter((h) => conscienceDe(h.gages?.conscience, cat)?.sedentaire);
+  const restent = vivants.filter((h) => conscienceDe(h.conscience, cat)?.sedentaire);
   return restent.length < vivants.length ? restent : [];
 }
 

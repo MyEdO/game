@@ -2,6 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { domainesDeLaPartie } from '../../../src/hote/domaines';
+import { zonesDeLEcran } from '../../../src/hote/ecran';
+import { fenetreADessiner } from '../../../src/hote/gestes';
+import { texteAuJournal } from '../../../src/hote/journal';
+import { projeter } from '../../../src/hote/projection';
 import { CO, mineDuMonde, type DesDeLaMine } from '../../../src/noyau/mine.testkit';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { conscienceDe } from '../../../src/engine/gages';
@@ -118,10 +122,41 @@ describe('la Conscience professionnelle des mineurs (AA 09 l.450-471)', () => {
       expect([1, 61, 56].map((de) => seul(`embaucher-${marque}`, de)), marque).toEqual([[[marque], -gages], [[marque], -Math.round(gages * 1.1)], [[], 0]]);
   });
 
+  it('le caractère est au MJ : au joueur, la fiche et le journal ne comptent que des mineurs, ses offres ne trahissent personne', () => {
+    const mine = equipe(73);
+    const fiche = () => domainesDeLaPartie(mine.etat()).find((d) => d.id === 'ubersreik')!.etablissements.find((e) => e.id === 'mine')!.faits;
+    const faits = () => fiche().map((f) => `${f.libelle} ${f.valeur}`);
+    const lignes = () => mine.etat().journal.flatMap((e) => texteAuJournal(e, mine.etat()) ?? []);
+    expect([faits(), lignes().some((l) => l.includes('Tire-au-flanc'))]).toEqual([expect.arrayContaining(['Mineurs tire-au-flanc 5']), true]);
+    mine.sansMJ();
+    expect(faits()).toContain('Mineurs 5');
+    expect([...faits(), ...lignes()].filter((l) => /tire-au-flanc|surveiller|payés|Conscience/i.test(l))).toEqual([]);
+    for (const conscience of [1, 73]) expect(['mettre-au-travail', 'congedier-les-improductifs'].map((o) => equipe(conscience).refus(o))).toEqual([null, null]);
+  });
+
+  it('l’écran du lieu montre l’état de la mine, ses offres en gestes seulement', () => {
+    const mine = equipe(1);
+    mine.etat().ouvrirLeLieu();
+    const s = mine.etat();
+    const corps = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), null, null, [])['fenetre.corps'];
+    const domaine = JSON.stringify(corps.find((e) => e.id === 'domaine/ubersreik'));
+    expect(domaine).toContain('"Mineurs"');
+    expect(domaine).not.toContain('Embaucher');
+    expect(JSON.stringify(corps)).toContain('Embaucher un mineur');
+  });
+
+  it('sans MJ, aucun dé ne s’ouvre', () => {
+    const mine = ouverte();
+    mine.sansMJ();
+    mine.etat().prendreLOffre('mine' as never, 'embaucher-cinq-mineurs' as never);
+    expect(mine.etat().pendingCascade).toBeNull();
+  });
+
   it('les improductifs se congédient sans les autres', () => {
     const mine = equipe(73);
     mine.prendre('embaucher-cinq-mineurs', 'congedier-les-improductifs');
     expect(mine.marques()).toEqual({ mineurs: 5 });
+    mine.prendre('congedier-les-mineurs');
     expect(mine.refus('congedier-les-improductifs')).toMatchObject({ motif: 'accesReserve' });
   });
 

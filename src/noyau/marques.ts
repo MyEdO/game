@@ -10,7 +10,7 @@ import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../eng
 import { cleDeDe, type DemandeDe, type FormuleLiee, type GameOp } from '../engine/ops';
 import { etablissementDe } from '../engine/factions';
 import { conscienceDe } from '../engine/gages';
-import { effectifsEnPlace, marqueDeLaSorte, marquesActives, type MarquePosee } from '../engine/croissances';
+import { effectifsEnPlace, marqueDeLaSorte, marqueSansConscience, marquesActives, type MarquePosee } from '../engine/croissances';
 import type { MarqueDeSorte } from '../data/schemas/grammaire/etablissement';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { ActivityDef } from '../engine/activities';
@@ -57,7 +57,7 @@ export function marquer(get: Get, set: Set, ref: RefDeLieu, o: Extract<GameOp, {
   const reste = marque.duree && Math.max(posee?.reste ?? 0, o.reste === undefined ? marque.duree.n : valeurDe(o.reste));
   const neuve: MarquePosee = { id: marque.id, ...(compte === undefined ? {} : { compte }), ...(reste ? { reste } : {}), ...(marque.desLInterludeSuivant ? { attente: true } : {}) };
   ecrireLesMarques(get, set, ref, (marques) => [...marques.filter((m) => m.id !== marque.id), neuve]);
-  return [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'marquePosee', marque: dataLabel(marque.label), ...(compte === undefined ? {} : { compte }) })];
+  return [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'marquePosee', marque: dataLabel(affichee(get(), service, marque).label), ...(compte === undefined ? {} : { compte: comptesAffiches(get(), ref).get(affichee(get(), service, marque).id) }) })];
 }
 
 /** Le refus de l'op `o` du héros `heroId` : son établissement n'a pas toutes les places que prendrait le compte écrit de la
@@ -78,18 +78,31 @@ export function leverDeLEtablissement(get: Get, set: Set, ref: RefDeLieu, ids: r
   return retirerDesUnites(get, set, ref, new Map(ids.map((id) => [id, Infinity])));
 }
 
+/** Le compte de chaque marque de l'établissement `ref` aux yeux de tous (`affichee`), une marque sans compte en valant une. */
+function comptesAffiches(s: EtatDesMarques, ref: RefDeLieu): Map<string, number> {
+  const service = etablissementDe(s.worldMap, ref);
+  const comptes = new Map<string, number>();
+  for (const m of service?.marques ?? []) {
+    const { id } = affichee(s, service!, m);
+    comptes.set(id, (comptes.get(id) ?? 0) + (m.compte ?? 1));
+  }
+  return comptes;
+}
+
 /** Retire de l'établissement `ref` les unités `pertes` de ses marques, une marque sans compte en valant une : à zéro, la
- *  marque est levée, et avec elle celles qui n'en dépendent que d'elle (`tantQue`) ; rend les entrées du journal qui le disent. */
+ *  marque est levée, et avec elle celles qui n'en dépendent que d'elle (`tantQue`) ; rend les entrées du
+ *  journal qui le disent aux yeux de tous (`comptesAffiches`). */
 function retirerDesUnites(get: Get, set: Set, ref: RefDeLieu, pertes: ReadonlyMap<string, number>): EntreeDuJournal[] {
   const service = etablissementDe(get().worldMap, ref);
   if (!service?.marques?.some((m) => (pertes.get(m.id) ?? 0) > 0)) return [];
+  const avant = comptesAffiches(get(), ref);
   const resteDe = (m: MarquePosee) => Math.max(0, (m.compte ?? 1) - (pertes.get(m.id) ?? 0));
   ecrireLesMarques(get, set, ref, (marques) => marques.flatMap((m) => (pertes.has(m.id) ? (resteDe(m) ? [{ ...m, compte: resteDe(m) }] : []) : [m])));
-  const restent = new Map(etablissementDe(get().worldMap, ref)?.marques?.map((m) => [m.id, m.compte ?? 1]));
-  return service.marques.flatMap((m) => {
-    const reste = restent.get(m.id) ?? 0;
-    const perdus = (m.compte ?? 1) - reste;
-    return perdus ? [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'marqueLevee', marque: dataLabel(declaree(get(), service, m).label), ...(reste ? { perdus, reste } : {}) })] : [];
+  const restent = comptesAffiches(get(), ref);
+  return [...avant].flatMap(([id, compte]) => {
+    const reste = restent.get(id) ?? 0;
+    const perdus = compte - reste;
+    return perdus ? [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'marqueLevee', marque: dataLabel(declaree(get(), service, { id }).label), ...(reste ? { perdus, reste } : {}) })] : [];
   });
 }
 
@@ -115,7 +128,7 @@ export function demarquer(
   for (const [i, m] of visees.entries()) {
     const cle = cleDeDe(i, 'chance');
     const jet = o.chance === undefined ? undefined : des?.get(cle);
-    if (o.chance !== undefined && jet === undefined) return { cle, spec: { n: 1, sides: 100 }, libelle: t('op.demarquer.chance.de', { marque: dataLabel(declaree(get(), service, m).label), chance: o.chance }) };
+    if (o.chance !== undefined && jet === undefined) return { cle, spec: { n: 1, sides: 100 }, libelle: t('op.demarquer.chance.de', { marque: dataLabel(affichee(get(), service, m).label), chance: o.chance }) };
     if (jet === undefined || jet > (o.chance ?? 0)) pertes.set(m.id, (pertes.get(m.id) ?? 0) + 1);
   }
   return retirerDesUnites(get, set, ref, pertes);
@@ -123,7 +136,7 @@ export function demarquer(
 
 /** Un employé de la marque `marque` de l'établissement `ref`, sa Conscience professionnelle `rangee` tirée : il s'en va
  *  quand elle le fait absent et qu'aucune marque ne le tient à son poste (`tient`), ou passe sous celle que la sienne lui
- *  destine (`consciences`) ; seul sous une marque sans compte, il la porte (`MarquePosee.conscience`).
+ *  destine (`consciences`), sans que le journal le dise ; seul sous une marque sans compte, il la porte (`MarquePosee.conscience`).
  *  AA 09 l.450-471 ; Salzenmund 65 l.72, l.77 */
 export function rangerSelonSaConscience(get: Get, set: Set, ref: RefDeLieu, marque: string, rangee: string): EntreeDuJournal[] {
   const service = etablissementDe(get().worldMap, ref);
@@ -131,10 +144,12 @@ export function rangerSelonSaConscience(get: Get, set: Set, ref: RefDeLieu, marq
   const cat = catalogueDu(get());
   const parti = conscienceDe(rangee, cat)?.absent && !marquesActives(service).some((m) => declaree(get(), service, m).tient?.includes(marque));
   const vers = marqueDeLaSorte(service.kind.id, marque, cat)?.consciences?.find((c) => c.rangees.includes(rangee));
-  if (parti || vers) return [
-    ...retirerDesUnites(get, set, ref, new Map([[marque, 1]])),
-    ...(vers ? marquer(get, set, ref, { op: 'marquer', sorte: service.kind, marque: vers.marque, compte: 1 }, Number, undefined) : []),
-  ];
+  if (parti) return retirerDesUnites(get, set, ref, new Map([[marque, 1]]));
+  if (vers) {
+    retirerDesUnites(get, set, ref, new Map([[marque, 1]]));
+    marquer(get, set, ref, { op: 'marquer', sorte: service.kind, marque: vers.marque, compte: 1 }, Number, undefined);
+    return [];
+  }
   ecrireLesMarques(get, set, ref, (marques) => marques.map((m) => (m.id === marque && m.compte === undefined ? { ...m, conscience: rangee } : m)));
   return [];
 }
@@ -142,6 +157,10 @@ export function rangerSelonSaConscience(get: Get, set: Set, ref: RefDeLieu, marq
 /** La déclaration de la marque `m` que porte `service`. */
 const declaree = (s: EtatDesMarques, service: Pick<PlaceService, 'kind'>, m: Pick<MarquePosee, 'id'>): MarqueDeSorte =>
   garanti(marqueDeLaSorte(service.kind.id, m.id, catalogueDu(s)), m.id, 'marque de la sorte');
+
+/** La marque `m` de `service` aux yeux de tous (`marqueSansConscience`). */
+const affichee = (s: EtatDesMarques, service: Pick<PlaceService, 'kind'>, m: Pick<MarquePosee, 'id'>): MarqueDeSorte =>
+  garanti(marqueSansConscience(service.kind.id, m.id, catalogueDu(s)), m.id, 'marque de la sorte');
 
 /** Use d'une unité, à la borne `borne`, les marques agissantes de l'établissement `ref` : à zéro, la marque meurt ; à
  *  l'ouverture d'un interlude (`aventure`), celles qui attendaient agissent. SEULE purge des marques. DSLF 060 */

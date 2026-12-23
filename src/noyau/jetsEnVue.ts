@@ -111,6 +111,7 @@ import type { SupportDetail } from '../engine/skills';
 import { FLOWS, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
+import { estLeMJ } from './sieges';
 import { tonDuFait } from './recapLine';
 import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
 import {
@@ -1292,7 +1293,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
       reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: r.lines[0] ?? '' } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
   if (step.de) {
-    const r = step.de.result;
+    const r = step.de.auMJ && !estLeMJ(s) ? null : step.de.result;
     return [vue('cascadeTirage', [{ genre: 'de', qui: step.actorId ?? null, de: libelleDuDe(step), jet: r ? { naturel: r.roll, total: r.total, lecture: lectureDuTotal(step.de, r.total, cat) } : null,
       ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }

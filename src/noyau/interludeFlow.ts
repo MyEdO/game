@@ -135,7 +135,7 @@ import {
 import type { IdDArticle, IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { COMMANDEMENT, reglerLesGages } from './gages';
-import { conscienceTiree } from './conscience';
+import { conscienceEnSilence, conscienceTiree } from './conscience';
 import { CONSCIENCE_PROFESSIONNELLE, conscienceDe } from '../engine/gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
@@ -640,40 +640,44 @@ export function refusDeConfier(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: st
 type TravailPaye = ConfierUneActivite | SeFaireAider;
 
 /** Ouvre le travail `travail` que `heroId` paie, `label` le libellé du Flow qui le porte : la Conscience professionnelle de
- *  l'employé se tire d'abord (`apresLaConscience`), sous sa règle optionnelle, puis il le fait (`faireLeTravailPaye`).
+ *  l'employé se tire d'abord, en silence ou par le dé du MJ (`conscienceEnSilence`), sous sa règle optionnelle, puis il le
+ *  fait (`travaillerSelonSaConscience`).
  *  HOW 02 l.17 ; AA 09 l.454 ; MyEdO/game#7489 */
 export function ouvrirLeTravailPaye(get: Get, set: Set, travail: TravailPaye, heroId: string, label: string): void {
   const cat = get().catalogue;
   if (!regle(CONSCIENCE_PROFESSIONNELLE, cat)) return faireLeTravailPaye(get, set, { travail, flowLabel: label, flowPorteur: { heroId } });
+  const meta: CascadeStepMeta = { differeLaSuite: true, travail, flowLabel: label, flowPorteur: { heroId } };
+  const jet = conscienceEnSilence(get);
+  if (jet !== undefined) return travaillerSelonSaConscience(get, set, meta, jet);
   pushDie(set, {
-    id: 'interlude-conscience', kind: CONSCIENCE_DE_L_EXECUTANT, actorId: heroId, icon: 'navigation/des', worldOwner: true,
+    id: 'interlude-conscience', kind: CONSCIENCE_DE_L_EXECUTANT, actorId: heroId, icon: 'navigation/des', worldOwner: true, auMJ: true,
     label: t('gages.conscience.de', { name: nomDeLEmploye(travail, cat) }),
-    spec: effectTableDie(CONSCIENCE_PROFESSIONNELLE, cat), meta: { differeLaSuite: true, travail, flowLabel: label, flowPorteur: { heroId } },
+    spec: effectTableDie(CONSCIENCE_PROFESSIONNELLE, cat), meta,
   }, INTERLUDE_PURPOSE);
 }
 
-/** L'employé du travail `travail`, nommé par sa carrière. */
-const nomDeLEmploye = (travail: TravailPaye, cat: Catalogue): PlayerText =>
-  refLabel('careers', travail.type === 'seFaireAider' ? travail.carriere : travail.executant.carriere, undefined, cat);
+/** La carrière de l'employé du travail `travail`, qui le nomme. */
+const carriereDeLEmploye = (travail: TravailPaye) => (travail.type === 'seFaireAider' ? travail.carriere : travail.executant.carriere);
+const nomDeLEmploye = (travail: TravailPaye, cat: Catalogue): PlayerText => refLabel('careers', carriereDeLEmploye(travail), undefined, cat);
 
-/** La Conscience professionnelle tirée pour l'employé du travail payé de `step` : absent, il ne le fait pas ; bâclé sans
- *  l'ordre de l'employeur, celui-ci teste son Commandement ; bâclé sans sa présence, il l'est quand l'employeur le confie ;
+/** La Conscience professionnelle tirée au dé `jet` pour l'employé du travail payé que porte `meta` : absent, il a disparu ;
+ *  bâclé sans l'ordre de l'employeur, celui-ci teste son Commandement ; bâclé sans sa présence, il l'est quand l'employeur le confie ;
  *  sinon l'employé le fait. AA 09 l.450-471 */
-const apresLaConscience: CascadeApplier = (get, set, step) => {
-  const meta = garanti(step.meta, step.id, 'travail payé');
+function travaillerSelonSaConscience(get: Get, set: Set, meta: CascadeStepMeta, jet: number): void {
   const cat = get().catalogue;
-  const nom = nomDeLEmploye(garanti(meta.travail, step.id, 'travail payé'), cat);
-  const { rangee, dite } = conscienceTiree(cat, garanti(step.de?.result, step.id, 'dé de la Conscience professionnelle').total, nom);
+  const travail = garanti(meta.travail, 'travail', 'travail payé');
+  const nom = nomDeLEmploye(travail, cat);
+  const { rangee, dite } = conscienceTiree(cat, jet, nom);
   const conscience = conscienceDe(rangee, cat);
   const bacle = conscience?.bacle;
+  get().ecrireAuJournal([dite, ...(conscience?.absent ? [entreeDeDonnee({ category: 'careers', id: carriereDeLEmploye(travail).id }, { nature: 'employeDisparu' })] : [])]);
   if (bacle?.sans === 'ordre') {
     openRoll(get, set, {
-      side: { actorId: garanti(meta.flowPorteur?.heroId, step.id, 'employeur') }, actionLabel: t('gages.ordre', { name: nom }), test: COMMANDEMENT, difficulty: bacle.difficulty,
+      side: { actorId: garanti(meta.flowPorteur?.heroId, travail.type, 'employeur') }, actionLabel: t('gages.ordre', { name: nom }), test: COMMANDEMENT, difficulty: bacle.difficulty,
       stake: combatStakeRef('travail-bacle', undefined, cat),
     }, ORDRE_A_L_EXECUTANT, { ...meta, malus: bacle.mod });
-  } else if (!conscience?.absent) faireLeTravailPaye(get, set, meta, meta.travail?.type === 'seFaireAider' ? undefined : bacle?.mod);
-  return { applique: [dite] };
-};
+  } else if (!conscience?.absent) faireLeTravailPaye(get, set, meta, travail.type === 'seFaireAider' ? undefined : bacle?.mod);
+}
 
 /** L'employé fait le travail payé que porte `meta`, au modificateur `malus` quand il le bâcle : il mène l'Activité
  *  (`jouerLActiviteConfiee`), ou son aide se joue, perdue s'il la bâcle. HOW 02 l.17 ; AA 09 l.467-470 */
@@ -2530,7 +2534,7 @@ export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeL
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
 const INTERET_BANCAIRE = 'interetBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
-/** Le d100 de la Conscience professionnelle d'un employé payé à l'interlude (`apresLaConscience`), et le Test de l'ordre qu'il attend. */
+/** Le d100 de la Conscience professionnelle d'un employé payé à l'interlude (`travaillerSelonSaConscience`), et le Test de l'ordre qu'il attend. */
 const CONSCIENCE_DE_L_EXECUTANT = 'conscienceDeLExecutant' satisfies (typeof GENRES_D_ETAPE)[number];
 const ORDRE_A_L_EXECUTANT = 'ordreALExecutant' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Les comptes d'un établissement de héros (`pousserLExploitation`). */
@@ -2647,7 +2651,10 @@ export const TABLES = {
     },
     /** Son Flow est sa suite (`apresSuite`). MyEdO/game#7489 */
     effetDiffere: () => ({ applique: [] }),
-    conscienceDeLExecutant: apresLaConscience,
+    conscienceDeLExecutant: (get, set, { id, de, meta }) => {
+      travaillerSelonSaConscience(get, set, garanti(meta, id, 'travail payé'), garanti(de?.result, id, 'dé tombé').total);
+      return { applique: [] };
+    },
     /** L'ordre donné ou non, l'employé fait son travail, bâclé sur un échec. AA 09 l.467 */
     ordreALExecutant: (get, set, step) => {
       const meta = garanti(step.meta, step.id, 'travail payé');

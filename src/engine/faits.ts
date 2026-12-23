@@ -132,7 +132,7 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Pourquoi un membre à gages quitte sa compagnie : impayé, ou sa Conscience professionnelle, escroc ou attaché à sa région.
+/** Pourquoi un employé quitte sa compagnie : impayé, ou sa Conscience professionnelle, escroc ou attaché à sa région.
  *  LDB 75 l.5 ; AA 09 l.461, l.465 */
 export type CauseDuDepart = 'impaye' | 'escroc' | 'voyage';
 

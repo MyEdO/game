@@ -5,7 +5,6 @@ import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
 import { fromBrass, statusBudgetBrass, type Money, type Status } from './money';
-import type { Combatant } from './types';
 
 /** CRB 101 l.13 */
 const TRAVAUX_RAPIDES_PAR_SEMAINE = 24;
@@ -21,9 +20,9 @@ export function conscienceDe(rangee: string | undefined, cat: Catalogue = catalo
 }
 
 /** La semaine de gages d'un engagé au Statut `statut`, à la part `gages-taux-pct` du barème et à celle que demande sa
- *  Conscience professionnelle (`contrat`). LDB 75 l.5 ; CRB 101 l.13 ; AA 09 l.464, l.466 */
-export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogueDuProcessus(), contrat?: Combatant['gages']): Money {
-  const part = (conscienceDe(contrat?.conscience, cat)?.paiePct ?? 100) / 100;
+ *  Conscience professionnelle (la rangée `conscience`). LDB 75 l.5 ; CRB 101 l.13 ; AA 09 l.464, l.466 */
+export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money {
+  const part = (conscienceDe(conscience, cat)?.paiePct ?? 100) / 100;
   return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));
 }
 

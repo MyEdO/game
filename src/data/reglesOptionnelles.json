@@ -2606,6 +2606,6 @@
     "group": "Activités",
     "kind": "flag",
     "default": true,
-    "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance."
+    "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
   }
 ]

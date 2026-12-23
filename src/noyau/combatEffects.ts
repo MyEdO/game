@@ -1019,6 +1019,7 @@ function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 
     spec: demande.spec,
     worldOwner: true,
     ...(demande.unite ? { unite: demande.unite } : {}),
+    ...(demande.auMJ ? { auMJ: demande.auMJ } : {}),
     meta: { ...(porteurId === undefined ? {} : metaDesVoyageurs(voyageursDuHeros(get(), porteurId))), ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) },
   }, accueilDuMonde);
 }

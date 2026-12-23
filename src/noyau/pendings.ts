@@ -2249,6 +2249,8 @@ export interface CascadeDeDecl extends CascadeDeTirage {
   /** LECTURE DÉ PAR DÉ d'un lot (« lancez 1d100 pour chaque membre d'équipage », MDG 14 l.187-202) : chaque dé de `spec`
    *  se compare à ce nombre, et le total compte ceux qui ne le dépassent pas (`CascadeDeResult.rangs`). */
   chacunSous?: number;
+  /** Seul le siège MJ voit ce que le dé a donné. MyEdO/game#7472 */
+  auMJ?: true;
 }
 
 /** Issue d'un dé NU (posée par `roulerDe`) : le dé NATUREL (celui qu'un siège pose, celui que la

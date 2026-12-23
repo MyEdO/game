@@ -214,7 +214,7 @@ import {
 } from './successionDeDestinee';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { campOf } from '../engine/relations';
+import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { tirerLaConscienceDuMembre } from './conscience';
 
@@ -1358,6 +1358,13 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
   return s.scene != null && !s.pendingCampaign;
 }
 
+/** La recrue `h` de la compagnie `id` y sert-elle un chef sans gages : une compagnie de l'IA (`Compagnie.pilotage`) dont vit
+ *  déjà un membre, et une recrue de métier, à carrière ou aux règles de Personnage (`followsCharacterRules`), jamais une
+ *  créature. MyEdO/game#7472 (maison) */
+const sertUnChef = (s: Parameters<typeof effectifDeLaCompagnie>[0], id: IdDeCompagnie, h: Combatant): boolean =>
+  compagnieParId(s, id)?.pilotage !== undefined && effectifDeLaCompagnie(s, id).some((m) => !m.dead)
+  && (h.career !== undefined || followsCharacterRules(h));
+
 /** Ajoute un héros au groupe dans un emplacement du siège qui décide (`decidingSeat` : le siège local, ou celui
  *  du transport pour un intent), au rang `rangDAjout` — point d'entrée UNIQUE de la composition d'équipe (PartyScreen, HeroSelector,
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
@@ -1366,7 +1373,8 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202) ; sa compagnie en reçoit
  *  l'offrande (`poserLOffrande`), et ses biens tiennent les établissements que la carte leur réserve
  *  (`poserLesBiensDuHeros`, MyEdO/game#5484), son Entreprise de départ posée (`poserLEntrepriseDeDepart`,
- *  MyEdO/game#5481). Rend `true` s'il est recruté. */
+ *  MyEdO/game#5481) ; la recrue d'une compagnie de l'IA qui sert un chef (`sertUnChef`) tire sa Conscience professionnelle
+ *  (`tirerLaConscienceDuMembre`). Rend `true` s'il est recruté. */
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): boolean {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1410,6 +1418,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   if (avance) payerLAvanceDesGages(get, set, recrute, avance);
   poserLOffrande(get, set, effectifDeLaCompagnie(s, compagnieDeLEntree(s, entree)));
   if ('brouillon' in heros) ouvrirLesMutationsDeNaissance(get, set, recrute.id);
+  if (sertUnChef(s, compagnieDeLEntree(s, entree), recrute)) tirerLaConscienceDuMembre(get, set, recrute);
   return true;
 }
 
@@ -1446,15 +1455,15 @@ interface AvanceDesGages { montant: Money; compagnie: IdDeCompagnie; refus: Rais
  *  reçue (`Combatant.gages`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 */
 function avanceDesGages(
   s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, statut: Status,
-  compagnie: IdDeCompagnie, options: OptionsDeRecrutement, heros?: Pick<Combatant, 'id' | 'gages'>,
+  compagnie: IdDeCompagnie, options: OptionsDeRecrutement, heros?: Pick<Combatant, 'id' | 'gages' | 'conscience'>,
 ): AvanceDesGages | undefined {
   if (!options.aGages || (heros?.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
-  const montant = gagesHebdo(statut, catalogueDu(s), heros?.gages);
+  const montant = gagesHebdo(statut, catalogueDu(s), heros?.conscience);
   return { montant, compagnie, refus: refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, heros?.id)) };
 }
 
 /** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerUnHerosDeLaCompagnie`), qui la reçoit, et marque
- *  sa semaine payée ; à son premier contrat, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`).
+ *  sa semaine payée ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`).
  *  LDB 75 l.5 ; AA 09 l.454 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
   const debits = garanti(payerUnHerosDeLaCompagnie(get, set, avance.compagnie, heros.id, avance.montant, 'gages'), heros.id, 'avance payable (`avanceDesGages`)');
@@ -1519,7 +1528,7 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
 function subirLesConges(get: Get, set: Set, places: readonly PlaceDuHeros[], compagnie: IdDeCompagnie): void {
   const employeur = effectifDeLaCompagnie(get(), compagnie).find((h) => !h.dead && !h.gages);
   if (employeur) for (const { heros: parti } of places) {
-    const conge = parti.dead ? undefined : conscienceDe(parti.gages?.conscience, catalogueDu(get()))?.conge;
+    const conge = parti.dead ? undefined : conscienceDe(parti.conscience, catalogueDu(get()))?.conge;
     if (conge) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: employeur.id, ops: conge, label: t('gages.renvoi', { name: nomDe(parti) }) }], undefined, undefined, { heroId: employeur.id }));
   }
 }
@@ -1593,7 +1602,7 @@ function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu
   };
 }
 
-/** Le membre à gages `h` quitte la partie pour `cause`, sans succession ni refus de siège, avec sa bourse et ses
+/** L'employé `h` quitte la partie pour `cause`, sans succession ni refus de siège, avec sa bourse et ses
  *  possessions ; rend l'entrée du journal qui le dit. LDB 75 l.5 ; AA 09 l.461, l.465 ; MyEdO/game#5222 */
 export function laisserPartirLeHeros(get: Get, set: Set, h: Combatant, cause: CauseDuDepart): EntreeDuJournal {
   const s = get();

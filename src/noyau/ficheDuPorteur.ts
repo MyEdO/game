@@ -8,10 +8,12 @@
  * tout hôte qui montre la partie.
  */
 import type { Jeu } from './etat';
+import { estLeMJ } from './sieges';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
+import { bibliothequeDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -144,6 +146,8 @@ export interface FicheDuPorteur {
   nom: PlayerText;
   espece: Renvoyable | null;
   carriere: Renvoyable | null;
+  /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 09 l.450-471 */
+  conscience?: Renvoyable;
   blessures: [courant: number, max: number];
   /** Ses réserves de Points, par le champ qu'elles écrivent, et le modèle qui les lit ; absente, une réserve qu'il n'a
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
@@ -231,6 +235,13 @@ function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<De
   };
 }
 
+/** La Conscience professionnelle de l'employé `c`, sous sa règle optionnelle, pour le siège MJ de `s` (`estLeMJ`). AA 09 l.450-471 */
+function conscienceDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Renvoyable | undefined {
+  const cat = catalogueDu(s);
+  if (c.conscience === undefined || !estLeMJ(s) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
+  return renvoyable('effectTableRows', c.conscience, refLabel('effectTableRows', { id: c.conscience }, undefined, cat), cat);
+}
+
 /** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
@@ -238,14 +249,17 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat);
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
-  if (!c.destinee && !gestes) return fiche;
+  const conscience = conscienceDuPorteur(s, c);
   return {
     ...fiche,
-    destinee: {
-      prediction: c.destinee ? predictionDeLaFiche(c.destinee, cat) : null,
-      proposer: gestes?.proposer ?? null,
-      decision: gestes?.decision ?? null,
-    },
+    ...(conscience ? { conscience } : {}),
+    ...(c.destinee || gestes ? {
+      destinee: {
+        prediction: c.destinee ? predictionDeLaFiche(c.destinee, cat) : null,
+        proposer: gestes?.proposer ?? null,
+        decision: gestes?.decision ?? null,
+      },
+    } : {}),
   };
 }
 

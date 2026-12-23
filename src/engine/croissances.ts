@@ -51,6 +51,11 @@ export interface Recel { id: string; mois: number; brass: number }
 export const marqueDeLaSorte = (sorte: string, id: string, cat: Catalogue): MarqueDeSorte | undefined =>
   entreeDe('lieuxServices', sorte, cat)?.marques?.find((m) => m.id === id);
 
+/** La marque sous laquelle se compte aux yeux de tous un employé de la marque `id` de la sorte `sorte` : celle qui la lui
+ *  destine selon sa Conscience professionnelle (`consciences`), sinon elle-même. MyEdO/game#7472 */
+export const marqueSansConscience = (sorte: string, id: string, cat: Catalogue): MarqueDeSorte | undefined =>
+  entreeDe('lieuxServices', sorte, cat)?.marques?.find((m) => m.consciences?.some((c) => c.marque === id)) ?? marqueDeLaSorte(sorte, id, cat);
+
 /** Les marques de l'établissement `s` qui agissent. DSLF 060 */
 export const marquesActives = (s: Pick<EtablissementCompte, 'marques'>): readonly MarquePosee[] => (s.marques ?? []).filter((m) => !m.attente);
 

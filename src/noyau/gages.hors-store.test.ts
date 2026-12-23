@@ -8,7 +8,7 @@
  * LDB 75 l.5, l.7 ; CRB 101 l.13 ; AA 09 l.450-471
  */
 import { describe, expect, it, vi } from 'vitest';
-import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie } from './partie';
 import { refusDeTransfererLeReserviste, renvoyerLesHeros, type OptionsDeRecrutement } from './partyFlow';
 import { engage } from './creation/engagement.testkit';
@@ -21,24 +21,38 @@ import { avecLaPosition, effectifDeLaCompagnie, enPartance, placeDuHeros } from 
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { ecrireActeur } from './monde/combatants';
-import { gagesHebdo, semaineCourante } from '../engine/gages';
+import { CONSCIENCE_PROFESSIONNELLE, gagesHebdo, semaineCourante } from '../engine/gages';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus, statutTenu } from '../engine/social';
 import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
+import { buildScene } from './mapSpec';
 import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { laisserLesSedentaires } from './gages';
+import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { lesDesA } from './battleRng.testkit';
+import { jetsEnVue } from './jetsEnVue';
+import { ficheDuPorteur } from './ficheDuPorteur';
+import { texteAuJournal } from '../hote/journal';
 
 const RICHE = 100_000;
 const SANS_CONSCIENCE = catalogueDuBanc({ 'conscience-professionnelle': false });
 const ENTREES = { ...ENTREES_DU_BANC, catalogue: SANS_CONSCIENCE };
+
+/** Une clairière dont la rencontre `duel` ancre son adversaire au point d'entrée `adverse`. */
+function clairiere() {
+  const s = buildScene({ id: 'clairiere', label: 'Clairière', size: [12, 8], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour', entryPoints: { adverse: [9, 2] }, encounters: [{ id: 'duel' }] });
+  return { ...s, encounters: s.encounters.map((e) => ({ ...e, adversaire: { id: 'adverse' } })) };
+}
 
 const dernier = <T,>(l: readonly T[]): T | undefined => l[l.length - 1];
 
@@ -446,17 +460,16 @@ describe('les gages en combat', () => {
   });
 });
 
-/** Un mercenaire engagé à gages par `b1`, sa Conscience professionnelle tirée au d100 `d100`, sous `entrees`. */
+/** Un mercenaire engagé à gages par `b1`, sa Conscience professionnelle tombée en silence au d100 `d100`, sous `entrees`. */
 function engageAu(d100: number, entrees: EntreesDuBanc = {}): Banc {
   const { banc } = partie({ catalogue: catalogueDuBanc(), desFixes: true, ...entrees });
-  avecMercenaire(banc, ['b1']);
-  draineCascade(banc.getState, 20, () => d100);
+  lesDesA(1, d100, () => avecMercenaire(banc, ['b1']));
   return banc;
 }
-const conscience = (banc: Banc) => heros(banc, 'm').gages?.conscience;
+const conscience = (banc: Banc) => heros(banc, 'm').conscience;
 
 describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)', () => {
-  it('se tire une fois, à l’embauche, et se dit au journal ; un membre sans gages, ou la règle éteinte, ne la tire pas', () => {
+  it('se tire une fois, à l’embauche, en silence ; un membre sans gages, ou la règle éteinte, ne la tire pas', () => {
     const banc = engageAu(1);
     expect([conscience(banc), heros(banc, 'b1').gages]).toEqual(['conscience-honnete', undefined]);
     expect(banc.getState().journal.filter((e) => JSON.stringify(e).includes('conscienceTiree'))).toHaveLength(1);
@@ -464,6 +477,27 @@ describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)
     expect(conscience(banc)).toBe('conscience-honnete');
     expect(etapesDe(banc).some((e) => e.kind === 'conscienceDuMembre')).toBe(false);
     expect(conscience(engageAu(61, { catalogue: SANS_CONSCIENCE }))).toBeUndefined();
+  });
+
+  it('le MJ à la table en jette le dé et en lit la rangée ; aux autres sièges, ni le dé, ni le journal, ni la fiche', () => {
+    const { banc } = partie({ catalogue: catalogueDuBanc(), desFixes: true });
+    mettreLeMJ(banc);
+    avecMercenaire(banc, ['b1']);
+    const etape = garanti(etapeDe(banc, 'conscienceDuMembre'), 'conscienceDuMembre', 'dé du MJ');
+    banc.getState().jetLancer('cascadeTirage', etape.id);
+    banc.getState().jetImposerLeResultat('cascadeTirage', 73, etape.id);
+    const lu = () => jetsEnVue(banc.getState()).flatMap((v) => v.lignes.map((l) => l.jet !== null));
+    const aLaFiche = () => ficheDuPorteur(banc.getState(), 'm')?.conscience?.libelle;
+    expect(lu()).toEqual([true]);
+    mettreLeMJ(banc, false);
+    expect(lu()).toEqual([false]);
+    mettreLeMJ(banc);
+    draineCascade(banc.getState, 20);
+    expect([conscience(banc), aLaFiche()]).toEqual(['conscience-tire-au-flanc', 'Tire-au-flanc']);
+    const lignes = () => banc.getState().journal.flatMap((e) => texteAuJournal(e, banc.getState()) ?? []).filter((l) => l.includes('Tire-au-flanc'));
+    expect(lignes()).toHaveLength(1);
+    mettreLeMJ(banc, false);
+    expect([lignes(), aLaFiche()]).toEqual([[], undefined]);
   });
 
   it.each([[1, 100], [41, 125], [61, 110]] as const)('au d100 %i, chaque semaine se paie %i % du barème', (d100, pct) => {
@@ -475,9 +509,9 @@ describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)
 
   it('l’escroc disparaît aussitôt avec son avance', () => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), desFixes: true });
-    const avant = avecMercenaire(banc, ['b1']);
-    const avance = hebdo(banc, 'm');
-    draineCascade(banc.getState, 20, () => 56);
+    let avant = 0;
+    lesDesA(1, 56, () => { avant = avecMercenaire(banc, ['b1']); });
+    const avance = garanti(faitsDeGages(banc).find((f) => f.valeur > 0), 'm', 'avance payée').valeur;
     expect([placeDuHeros(banc.getState(), 'm'), bourse(banc, 'b1')]).toEqual([undefined, avant - avance]);
     expect(dernier(faitsDeGages(banc))).toEqual(expect.objectContaining({ cible: 'm', valeur: 0, depart: 'escroc' }));
   });
@@ -531,7 +565,7 @@ describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)
     const tiers = dernier(banc.getState().compagnies)!.id;
     banc.getState().changerDeCompagnie('a2', tiers, { aGages: true });
     expect(etapeDe(banc, 'conscienceDuMembre')).toBeUndefined();
-    expect(heros(banc, 'a2').gages?.conscience).toBeUndefined();
+    expect(heros(banc, 'a2').conscience).toBeUndefined();
   });
 
   it('une autre compagnie que nul siège ne tient tire celle de ses employés d’office', () => {
@@ -539,7 +573,53 @@ describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)
     banc.getState().recruterLeHeros(engage('c1'), candidats);
     enrichir(banc, 'c1');
     lesDesA(1, 73, () => banc.getState().recruterLeHeros(engage('c2'), candidats, { aGages: true }));
-    expect([banc.getState().pendingCascade, heros(banc, 'c2').gages?.conscience]).toEqual([null, 'conscience-tire-au-flanc']);
+    expect([banc.getState().pendingCascade, heros(banc, 'c2').conscience]).toEqual([null, 'conscience-tire-au-flanc']);
+  });
+});
+
+/** Une bande de l'IA menée par `chef`, sa recrue `m` tirée d'office au d100 `d100`. */
+function bandeDeLIA(d100: number) {
+  const { banc, bande } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { effectif: 2, recrues: [], periode: 1_000_000, recompense: { bareme: 'seance/bonne' } } } } });
+  banc.getState().creerLaCompagnie('Pillards', 'pillards');
+  const pillards = dernier(banc.getState().compagnies)!.id;
+  lesDesA(1, d100, () => { for (const id of ['chef', 'm']) banc.getState().recruterLeHeros(engage(id), pillards); });
+  return { banc, bande, pillards };
+}
+
+describe('la Conscience professionnelle dans une bande de l’IA (AA 09 l.450-471)', () => {
+  it('la recrue la tire d’office et le chef non ; l’escroc disparaît', () => {
+    const { banc } = bandeDeLIA(73);
+    expect([banc.getState().pendingCascade, heros(banc, 'chef').conscience, conscience(banc)]).toEqual([null, undefined, 'conscience-tire-au-flanc']);
+    expect(placeDuHeros(bandeDeLIA(56).banc.getState(), 'm')).toBeUndefined();
+  });
+
+  it('à la pose d’une bande, chaque escroc parti est remplacé jusqu’à l’effectif', () => {
+    const table = findEffectTableById(CONSCIENCE_PROFESSIONNELLE, catalogueDuBanc());
+    const rangee = (id: string, min: number, max: number) => ({ ...garanti(table.entries.find((e) => e.id === id), id, 'rangée'), min, max });
+    const escrocs = { ...table, entries: [rangee('conscience-escroc', 1, 50), rangee('conscience-honnete', 51, 100)] };
+    const { banc } = partie({ catalogue: composer({ ...BIBLIOTHEQUE, 'tables.json': (BIBLIOTHEQUE['tables.json'] as readonly { id: string }[]).map((x) => (x.id === escrocs.id ? escrocs : x)) }, { regles: {} }) });
+    const recrue = { carriere: 'soldat' as const, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } };
+    const profil = { effectif: 12, recrues: Array.from({ length: 12 }, () => recrue), periode: 1_000_000, recompense: { bareme: 'seance/bonne' as const } };
+    banc.setState({ profilsDeCompagnie: { pillards: profil } });
+    banc.getState().creerLaCompagnie('Pillards', 'pillards');
+    const { id } = dernier(banc.getState().compagnies)!;
+    engagerLEffectifDeDepart(banc.getState, id, profil);
+    expect(effectifDeLaCompagnie(banc.getState(), id).map((h) => h.conscience)).toEqual([undefined, ...Array.from({ length: 11 }, () => 'conscience-honnete')]);
+  });
+
+  it('elle suit la recrue passée à gages chez le joueur, qui ne la retire pas', () => {
+    const { banc, bande } = bandeDeLIA(61);
+    banc.getState().recruterLeHeros(engage('b1'));
+    enrichir(banc, 'b1');
+    banc.getState().changerDeCompagnie('m', bande, { aGages: true });
+    expect(banc.getState().refus?.raison).toBeUndefined();
+    expect([heros(banc, 'm').gages !== undefined, conscience(banc), etapeDe(banc, 'conscienceDuMembre')]).toEqual([true, 'conscience-exigeant', undefined]);
+  });
+
+  it('le membre attaché à sa région laisse la bande prendre la route sans lui', () => {
+    const { banc, pillards } = bandeDeLIA(26);
+    laisserLesSedentaires(banc.getState, banc.setState, { compagnie: pillards });
+    expect(effectifDeLaCompagnie(banc.getState(), pillards).map((h) => h.id)).toEqual(['chef']);
   });
 });
 
@@ -550,8 +630,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   const enRencontre = (d100: number, employeur = true) => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
-    avecMercenaire(banc, ['b1']);
-    draineCascade(banc.getState, 20, () => d100);
+    lesDesA(1, d100, () => avecMercenaire(banc, ['b1']));
     if (!employeur) banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'b1') }));
     banc.getState().lancerLeCombat('enc-mutants');
     return banc;
@@ -570,13 +649,25 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   it('deux tire-au-flanc : un ordre à chacun', () => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
-    avecMercenaire(banc, ['b1']);
-    banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true });
-    draineCascade(banc.getState, 20, () => 73);
+    lesDesA(1, 73, () => { avecMercenaire(banc, ['b1']); banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true }); });
     banc.getState().lancerLeCombat('enc-mutants');
     const ordres = etapesDe(banc).filter((e) => e.kind === 'ordreALEngage');
     expect(ordres.map((e) => e.meta?.choiceTargetId)).toEqual(['m', 'n']);
     expect(new Set(ordres.map((e) => e.id)).size).toBe(2);
+  });
+
+  it('la recrue d’une bande de l’IA travaille sous les yeux de son chef, et bâcle sans lui ; son chef commande sans attendre un siège', () => {
+    const adverse = (d100: number, membres: string[]) => {
+      const { banc, pillards } = bandeDeLIA(d100);
+      banc.getState().recruterLeHeros(engage('b1'));
+      banc.getState().lancerLaScene(clairiere());
+      lesDesA(10, 100, () => banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: pillards, membres }] } }));
+      return banc;
+    };
+    expect([malus(adverse(96, ['chef', 'm'])), malus(adverse(96, ['m']))]).toEqual([[], BACLE]);
+    const commande = adverse(73, ['chef', 'm']);
+    lesDesA(10, 100, () => commande.jusquA((s) => !s.pendingCascade?.participants.some((e) => e.kind === 'ordreALEngage'), 20));
+    expect([etapeDe(commande, 'ordreALEngage'), malus(commande)]).toEqual([undefined, BACLE]);
   });
 
   it('à surveiller : au travail sous les yeux de son employeur, bâclé sans lui', () => {

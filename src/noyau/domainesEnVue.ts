@@ -2,20 +2,31 @@
  * courante, y compris au retour d'un tour ou d'une activité. MyEdO/game#5236, #5481, #6503 */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { MarqueDeSorte } from '../data/schemas/grammaire/etablissement';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
-import { effectifsEnPlace, marqueDeLaSorte, marquesActives, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import {
+  effectifsEnPlace,
+  marqueDeLaSorte,
+  marqueSansConscience,
+  marquesActives,
+  niveauEnVue,
+  ravitaillementDuLieu,
+  structuresVacantes,
+} from '../engine/croissances';
 import { garanti } from '../lib/garanti';
 import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
+import { biensDesHeros } from './developpement';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
 import type { Jeu } from './etat';
 import { fretDuLieu, nomDeLaMarchandise } from './etatsDesLieux';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
+import { estLeMJ } from './sieges';
 import { nomEnVue } from './visionDuGroupe';
-import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces, type PlaceService } from './worldMap';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -39,12 +50,30 @@ function entreprise(s: Etat, ref: RefDeLieu) {
   };
 }
 
+/** Les marques agissantes de l'établissement `bati` : au MJ, chacune, et la Conscience professionnelle de l'employé seul qui la
+ *  porte ; à tout autre siège, ses employés comptés sous la marque commune (`marqueSansConscience`). MyEdO/game#7472 */
+function marquesEnVue(s: Etat, bati: PlaceService) {
+  const cat = catalogueDu(s);
+  const mj = estLeMJ(s);
+  const vues = new Map<string, { nom: string; conscience?: string; compte?: number; reste?: number; borne?: NonNullable<MarqueDeSorte['duree']>['borne'] }>();
+  for (const { id, compte, reste, conscience } of marquesActives(bati)) {
+    const declaree = garanti((mj ? marqueDeLaSorte : marqueSansConscience)(bati.kind.id, id, cat), id, 'marque de la sorte');
+    const vue = vues.get(declaree.id);
+    vues.set(declaree.id, {
+      nom: declaree.label, compte: vue ? (vue.compte ?? 1) + (compte ?? 1) : compte, reste, borne: declaree.duree?.borne,
+      ...(mj && conscience !== undefined ? { conscience: refLabel('effectTableRows', { id: conscience }, undefined, cat) } : {}),
+    });
+  }
+  return [...vues.values()];
+}
+
 /** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 ; DSLF 060 ; Salzenmund 65 l.57-95 */
 export function domainesEnVue(s: Etat) {
   if (!s.worldMap) return [];
   const ici = lieuDuGroupe(s);
   const contexte = condCtx(() => s);
   const cat = catalogueDu(s);
+  const duGroupe = new Set(biensDesHeros(s).map(({ ref }) => cleDuNoeud(ref)));
   const vue = { cat, ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) };
   return visiblePlaces(s.worldMap, contexte).map((lieu) => {
     const { id } = lieu;
@@ -70,12 +99,9 @@ export function domainesEnVue(s: Etat) {
           id: service.id, nom: service.label, icone: serviceIcon(service), sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
           places: bati && effectifsEnPlace(bati, cat).libres,
-          marques: bati ? marquesActives(bati).map(({ id: marque, compte, reste }) => {
-            const declaree = garanti(marqueDeLaSorte(bati.kind.id, marque, cat), marque, 'marque de la sorte');
-            return { nom: declaree.label, compte, reste, borne: declaree.duree?.borne };
-          }) : [],
-          vacant, refus, desc: service.desc, entreprise: ref && entreprise(s, ref),
-          offres: vacant || refus ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
+          marques: bati ? marquesEnVue(s, bati) : [],
+          vacant, refus, duGroupe: !!ref && duGroupe.has(cleDuNoeud(ref)), desc: service.desc, entreprise: ref && entreprise(s, ref),
+          offres: vacant || refus || service.bienDeHeros ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
             .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),
         };
       }),

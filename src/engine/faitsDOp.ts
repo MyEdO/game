@@ -271,6 +271,7 @@ export interface DemandeDe {
   unite?: string;
   table?: TableDeLOp;
   posee?: true;
+  auMJ?: true;
 }
 
 /**

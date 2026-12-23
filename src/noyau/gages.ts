@@ -2,8 +2,9 @@
  * LES GAGES (MyEdO/game#5222) : la semaine d'un membre engagé à gages (`Combatant.gages`), que sa compagnie lui paie
  * sans qu'il cotise (`payerUnHerosDeLaCompagnie`) à chaque semaine franchie de l'entretien, son départ impayé (`laisserPartirLeHeros`) ou,
  * détaché, son retour à sa compagnie (`transfererLeReserviste`), et le Test de Commandement du meneur à l'ouverture d'une
- * rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec marque la semaine ; et sa Conscience
- * professionnelle : le sédentaire qui ne voyage pas, le travail bâclé en rencontre. LDB 75 l.5, l.7 ;
+ * rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec marque la semaine ; et la Conscience
+ * professionnelle de tout employé, à gages ou d'une compagnie de l'IA : le sédentaire qui ne voyage pas, le travail bâclé
+ * en rencontre. LDB 75 l.5, l.7 ;
  * CRB 101 l.13 ; AA 09 l.450-471 ; MyEdO/game#7018
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -21,7 +22,8 @@ import { faitsDuMouvement, payerUnHerosDeLaCompagnie } from './bourseFlow';
 import { compagnieDeLaPlace, effectifDesVoyageurs, herosPlaces, placeDuHeros, sedentairesParmi, type VoyageursDuTrajet } from './compagnies';
 import { applyEffects, jouerFlowEntier } from './combatEffects';
 import type { CombatHook } from './combatHooks';
-import type { Jeu } from './etat';
+import type { IdDeCompagnie } from './designations';
+import type { BattleState, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
 import { laisserPartirLeHeros, transfererLeReserviste } from './partyFlow';
@@ -65,7 +67,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
     if (!place || !gages || place.heros.dead) continue;
     if (semaine <= gages.payeeJusqua) continue;
     const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
-    const montant = fromBrass(toBrass(gagesHebdo(actorStatus(place.heros, get().catalogue), get().catalogue, gages)) * semaines);
+    const montant = fromBrass(toBrass(gagesHebdo(actorStatus(place.heros, get().catalogue), get().catalogue, place.heros.conscience)) * semaines);
     const debits = payerUnHerosDeLaCompagnie(get, set, compagnieDeLaPlace(get(), place), id, montant, 'gages');
     if (!debits) {
       const origine = gages.detacheDe;
@@ -102,26 +104,36 @@ const testDuDanger: CombatHook = {
   },
 };
 
-/** Le membre à gages `id` du groupe engagé bâcle son travail jusqu'à la fin de la rencontre, au modificateur de sa Conscience
- *  professionnelle. AA 09 l.467-470 */
+/** L'employé `id` de la rencontre bâcle son travail jusqu'à sa fin, au modificateur de sa Conscience professionnelle.
+ *  AA 09 l.467-470 */
 function bacler(get: Get, set: Set, id: string): void {
-  const h = get().party.find((x) => x.id === id);
-  const bacle = conscienceDe(h?.gages?.conscience, get().catalogue)?.bacle;
+  const bacle = conscienceDe(placeDuHeros(get(), id)?.heros.conscience, get().catalogue)?.bacle;
   if (bacle) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: id, ops: [{ op: 'effetDurable', effet: 'travail-bacle', finDeRencontre: true, passive: [{ op: 'testMod', amount: bacle.mod }] }] }], undefined, undefined, { heroId: id }));
 }
 
-/** À l'ouverture d'une rencontre, chaque membre à gages du groupe engagé que sa Conscience professionnelle fait bâcler
- *  (`conscienceDe`, `bacle`) : sans ordre, sous un Test de Commandement de l'employeur debout ; sans lui, chacun.
- *  AA 09 l.467-470 */
+/** L'employeur debout de la compagnie `compagnie` dans la rencontre `battle` : son meneur parmi ses membres engagés que
+ *  personne n'emploie. AA 09 l.467-470 */
+function employeurEnRencontre(s: Jeu, battle: BattleState, compagnie: IdDeCompagnie): Combatant | undefined {
+  const siens = battle.combatants.filter((c) => {
+    const place = c.gages || c.conscience !== undefined ? undefined : placeDuHeros(s, c.id);
+    return place && compagnieDeLaPlace(s, place) === compagnie;
+  });
+  return meneurDeboutDuMonde({ party: siens, meneurChoisi: s.meneurChoisi });
+}
+
+/** À l'ouverture d'une rencontre, chaque employé d'une compagnie engagée que sa Conscience professionnelle fait bâcler
+ *  (`conscienceDe`, `bacle`) : sans ordre, sous un Test de Commandement de son employeur (`employeurEnRencontre`) ; sans
+ *  lui, chacun. AA 09 l.467-470 */
 const travailEnRencontre: CombatHook = {
   id: 'gages-conscience-professionnelle',
   phase: 'onCombatStart',
-  run: ({ get, set }) => {
+  run: ({ get, set, battle }) => {
     const cat = get().catalogue;
-    const employeur = employeurDebout(get());
-    for (const h of aGagesEngages(get().party)) {
-      const bacle = conscienceDe(h.gages?.conscience, cat)?.bacle;
-      if (!bacle) continue;
+    for (const h of battle.combatants) {
+      const bacle = conscienceDe(h.conscience, cat)?.bacle;
+      const place = bacle && placeDuHeros(get(), h.id);
+      if (!bacle || !place) continue;
+      const employeur = employeurEnRencontre(get(), battle, compagnieDeLaPlace(get(), place));
       if (!employeur) bacler(get, set, h.id);
       else if (bacle.sans === 'ordre') {
         const ordre = t('gages.ordre', { name: nomDe(h) });

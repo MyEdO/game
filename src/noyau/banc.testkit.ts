@@ -74,6 +74,10 @@ export interface Banc {
   enAttente: () => number;
 }
 
+/** Donne au siège local de `banc` le rôle MJ, à qui se montrent les tirages du monde (`tirageVisible`, `estLeMJ`), ou l'en
+ *  retire. */
+export const mettreLeMJ = (banc: Banc, present = true): void => banc.setState((s) => ({ net: { ...s.net, gmSeat: present ? s.net.mySeat : undefined } }));
+
 /** Ouvre un banc pour le test COURANT (dans le test ou son `beforeEach`), fermé à sa fin. */
 export function ouvrirLeBanc(entrees: EntreesDuBanc = {}): Banc {
   let pose: BancPose | null = null;

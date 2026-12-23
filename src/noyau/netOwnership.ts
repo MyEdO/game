@@ -164,6 +164,10 @@ export function piloteIAAgit(): boolean {
   return actionDuSiege?.retour?.pilote === 'ia';
 }
 
+/** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
+ *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
+export const tirageVisible = (s: Pick<Jeu, 'net'>): boolean => s.net.gmSeat != null && !piloteIAAgit();
+
 /** Confie le refus de ce jeu au contexte du siège distant qui y agit. */
 export function refuserAuSiegeAgissant(etat: Jeu, raison: RaisonDuRefus): boolean {
   if (!actionDuSiege) return false;

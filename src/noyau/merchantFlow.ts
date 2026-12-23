@@ -106,7 +106,7 @@ import {
   worldStep,
 } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
-import { piloteIAAgit } from './netOwnership';
+import { tirageVisible } from './netOwnership';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -772,11 +772,6 @@ function openStockRevealCascade(
   startCascade(get, set, { title: t('mf.titreDeReassort'), purpose: 'test', steps: [step] });
 }
 
-/** Le tirage de stock se montre-t-il en cascade (`openStockRevealCascade`) plutôt que de se tirer en ligne
- *  (`rollFreshStock`) ? Un siège MJ est présent et le pilote IA ne joue pas le geste (`piloteIAAgit`). #273 ;
- *  MyEdO/game#5214 */
-const tirageVisible = (get: Get): boolean => get().net.gmSeat != null && !piloteIAAgit();
-
 /** Ouverture PARTAGÉE d'une visite marchande (#369) — `ent` est l'override d'ENTITÉ de scène (PNJ posé
  *  dans une scène) quand il existe ; un marchand de LIEU (`ouvrirLaBoutique`, catalogue `lieux-services.json`)
  *  n'en porte aucun et joue les défauts d'archétype nus. `lieu` est le lieu où il se tient, d'où se dérive sa
@@ -789,7 +784,7 @@ function openMerchantByArchetype(get: Get, set: Set, entityId: string, compagnie
   const arch = garanti(entreeDe('merchants', archetype, etat.catalogue), archetype, 'archétype du marchand');
   const { settlement, resaleRate, buyMarkup, restockPeriod, now, prev } = stockDeLEchoppe(etat, entityId, arch, lieu, ent);
   if (!prev) {
-    if (tirageVisible(get)) {
+    if (tirageVisible(get())) {
       openStockRevealCascade(get, set, entityId, compagnie, archetype, settlement, now, restockPeriod, false, resaleRate, buyMarkup, backdrop);
       return;
     }
@@ -948,7 +943,7 @@ function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restoc
   const ent = get().scene?.entities.find((e) => e.id === entityId);
   const arch = entreeDe('merchants', m.archetype, get().catalogue);
   if (!arch) return;
-  if (tirageVisible(get)) {
+  if (tirageVisible(get())) {
     openStockRevealCascade(get, set, entityId, m.compagnie, m.archetype, m.settlement, now, restockPeriod, gossipDay, m.resaleRate, m.buyMarkup ?? 1, m.backdrop);
     return;
   }

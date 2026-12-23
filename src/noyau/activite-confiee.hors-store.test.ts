@@ -4,7 +4,7 @@
  * professionnelle tirée. HOW 02 l.17 ; HOW 09 l.7-11 ; LDB 23 l.5, l.199-211 ; AA 09 l.450-471
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import type { CascadeStep } from './pendings';
@@ -20,6 +20,7 @@ import { modificateurDeDifficulte } from '../engine/types';
 import { entreeDeRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { texteAuJournal } from '../hote/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { ACTIVITIES } from '../data';
 import type { ConfierUneActivite, FlowDeScene } from '../data/schemas/defs-scenes/effets';
@@ -34,9 +35,10 @@ const confiee = (activite = 'observer-une-cible', executant = VOLEUR, revers?: F
   ({ type: 'confierUneActivite', activite: { id: activite }, executant, ...(revers ? { revers } : {}) });
 const effet = (e: ConfierUneActivite): FlowDeScene => ({ kind: 'effet', effet: e });
 
-/** L'employeur « b » engage le mercenaire pour `e`, puis l'interlude s'ouvre. */
+/** L'employeur « b » engage le mercenaire pour `e`, le MJ à la table, puis l'interlude s'ouvre. */
 function engager(e: ConfierUneActivite, coeur: '4e' | '5e' = '4e', apres?: FlowDeScene): Banc {
   const banc = auMercenaire(differe(apres ? { kind: 'sequence', etapes: [effet(e), apres] } : effet(e)), coeur);
+  mettreLeMJ(banc);
   banc.getState().jouerAction('mercenaire', 'engager');
   banc.actions.ouvrirLInterlude(3);
   return banc;
@@ -106,6 +108,7 @@ describe('la Conscience professionnelle de l’exécutant (AA 09 l.450-471)', ()
     tirer(banc, 56, 2);
     tirerSansEffet(banc.getState);
     expect(cible(banc)).toBeUndefined();
+    expect(banc.getState().journal.map((e) => texteAuJournal(e, banc.getState()))).toContain('Voleur a disparu avec l’argent reçu. (dé fixé)');
     expect([jetons(banc), bourse(banc, 'b'), banc.getState().flags.apres]).toEqual([[0, 0], BOURSE - PRIX, true]);
     expect([banc.getState().interlude?.phase, banc.getState().pendingOrders]).toEqual(['activities', []]);
   });
@@ -127,9 +130,27 @@ describe('la Conscience professionnelle de l’exécutant (AA 09 l.450-471)', ()
     expect(banc.getState().flags.apres).toBe(true);
   });
 
+  it('sans MJ, le dé tombe en silence et le Test vient aussitôt ; le journal du joueur tait le caractère', () => {
+    const sansMJ = (d100: number) => {
+      const banc = auMercenaire(differe(effet(confiee())), '4e');
+      banc.getState().jouerAction('mercenaire', 'engager');
+      banc.actions.ouvrirLInterlude(3);
+      lesDesA(1, d100, () => avanceEtapeCascade(banc.getState));
+      return banc;
+    };
+    const banc = sansMJ(90);
+    expect([etapeDe(banc, 'conscienceDeLExecutant'), !!etapeDe(banc, 'activiteConfiee')]).toEqual([undefined, true]);
+    expect(cible(banc)).toBe(honnete() - 20);
+    const tiree = banc.getState().journal.find((e) => e.auMJ)!;
+    expect(texteAuJournal(tiree, banc.getState())).toBeNull();
+    mettreLeMJ(banc);
+    expect(texteAuJournal(tiree, banc.getState())).toContain('Distrait');
+  });
+
   /** L'aide payée au d100 `conscience`, l'ordre de l'employeur jeté à `ordre` : l'a-t-il eue, et la suite du Flow. */
   const aide = (conscience: number, ordre = 1) => {
     const banc = auMercenaire(differe({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'seFaireAider', carriere: VOLEUR.carriere, aide: drapeau('aide') } }, drapeau('apres')] }), '4e');
+    mettreLeMJ(banc);
     banc.getState().jouerAction('mercenaire', 'engager');
     banc.actions.ouvrirLInterlude(3);
     tirer(banc, conscience, ordre);
