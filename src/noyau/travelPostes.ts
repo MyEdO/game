@@ -609,7 +609,7 @@ function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number,
  *  (`extended.acheve`). EDOC 8 l.161 */
 function appliquerLAchevement(get: Get, acheveur: JetDEtendu): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
-  const ops = def.extended?.acheve;
+  const ops = def.extended && 'acheve' in def.extended ? def.extended.acheve : undefined;
   const auteur = porteurParId(get(), acheveur.actorId);
   return ops && auteur ? appliquerLesOpsDeLActivite(get, auteur, def, ops) : [];
 }

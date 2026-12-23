@@ -2330,14 +2330,14 @@ const CODEX_SPECS = {
           ? a.tests.map((o) => [testSkillLabelAuCatalogue(o, cat), o.difficulty && libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat))].filter(Boolean).join(' ')).join(' / ')
           : null),
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
-        fact(tr('codex.fiche.testEtendu'), a.extended ? tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage }) : null),
+        fact(tr('codex.fiche.testEtendu'), a.extended && 'drPerStage' in a.extended ? tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage }) : null),
       ),
       sections: sections(
         chips(tr('codex.fiche.testsAuChoixListe'), testsDeLActivite(a).flatMap((t) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),
         chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
         passiveSection(a.onSuccess, tr('codex.fiche.effetDeReussite'), cat),
         outcomeBandsSection(a.outcomes, cat),
-        regleChips(a.rule, cat),
+        regleChips(a.rule ?? (a.extended && 'ouvrage' in a.extended ? { type: 'regle', id: a.extended.ouvrage.cote.bareme.id } : undefined), cat),
       ),
     }, cat)),
   },

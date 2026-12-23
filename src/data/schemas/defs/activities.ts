@@ -29,6 +29,7 @@ import { REGIMES_DU_MONDE, executeesDe, mecaniqueDe, prixDActiviteSchema, stageO
 import { activiteEnGeoleSchema, evasionSchema } from '../grammaire/geole';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
+import { testEtenduDActiviteSchema } from '../grammaire/ouvrage';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { walkConditionLeaves } from '../../../engine/flowCore';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
@@ -164,9 +165,8 @@ const doc = document(
     combined: z.boolean().optional(),
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
-    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, et ce que l'achèvement applique à l'auteur du jet qui
-     *  atteint la cible. EDOC 08 l.161 */
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), { drPerStage: { label: "DR par étape" }, acheve: { label: "à l’achèvement" } }).optional(),
+    /** LDB 12 l.170-185 */
+    extended: testEtenduDActiviteSchema.optional(),
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
@@ -266,7 +266,7 @@ const doc = document(
       label: 'Compétence libre',
       hint: 'Compétences parmi lesquelles le joueur choisit celle pratiquée ; une Compétence sans Spécialisation les couvre toutes',
     },
-    extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape' },
+    extended: { label: 'Test étendu', hint: 'Un montant de DR par Étape, ou l’ouvrage à faire' },
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
@@ -357,12 +357,19 @@ const doc = document(
     variantes: ['tests', 'stake', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string };
+        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; extended?: object };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
+        }
+        const ouvrage = a.extended !== undefined && 'ouvrage' in a.extended;
+        if ((a.resolver === 'craftExtended') !== ouvrage) {
+          ctx.addIssue({ code: 'custom', path: ['extended'], message: `${a.id} : l’ouvrage à faire est requis par le résolveur « craftExtended » et lui est réservé.` });
+        }
+        if (ouvrage && !(a.tests?.length && a.contexts.includes('interlude'))) {
+          ctx.addIssue({ code: 'custom', path: ['extended'], message: `${a.id} : un ouvrage exige un Test et le contexte interlude.` });
         }
         if (a.resolver === 'shipMaintenance') {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });

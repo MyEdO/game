@@ -52,7 +52,7 @@ export function toMoney(p: { gold?: number; silver?: number; brass?: number }): 
 }
 /** Les Échelons de Statut, du plus bas au plus haut. LDB 08 l.9 */
 export const ECHELONS_DE_STATUT = ['bronze', 'argent', 'or'] as const;
-/** Échelon de Statut, et de prix (`CRAFT_BASE_DR`, `engine/activities`). LDB 08 l.9 */
+/** Échelon de Statut, et de prix (`baremeDOuvrage`, `regles.json`). LDB 08 l.9 */
 export type StatusTier = (typeof ECHELONS_DE_STATUT)[number];
 /** Un Statut : son Échelon et son Standing. */
 export interface Status { tier: StatusTier; standing: number }

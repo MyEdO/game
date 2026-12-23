@@ -2,6 +2,8 @@
  * Le CATALOGUE d'une suite (#5069) : composé des seuls documents et règles qu'elle déclare. Un document absent se lit
  * comme une collection vide (`entreeDe`).
  */
+import { AVAILABILITIES } from '../../../engine/types';
+import { tableTotale } from '../../../lib/tableTotale';
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import type { DescRef } from '../grammaire/valeurs';
@@ -125,3 +127,19 @@ export const documentDeRaceDeTest = (id: string, source: { readonly book: string
   eyes: { source, tirages: 1, entries: [{ id: 'yeux-de-test', label: 'Yeux de test', min: 2, max: 20 }] },
   hairs: { source, entries: [{ id: 'cheveux-de-test', label: 'Cheveux de test', min: 2, max: 20 }] },
 });
+
+/** Le barème et l'ouvrage d'un Artisanat de fixture : un livre dont la suite cote un ouvrage déclare la fiche et pose
+ *  `extended` à son Activité. LDB 23 l.76-95 */
+export const ARTISANAT_DE_TEST = {
+  bareme: {
+    id: 'bareme-d-artisanat', type: 'regles', label: 'Barème de fixture', desc: 'Barème de fixture.', source: { book: 'livre-de-base', page: 196 },
+    baremeDOuvrage: {
+      dr: { bronze: 5, argent: 10, or: 15 }, pctDuPrix: 25,
+      difficulte: tableTotale(AVAILABILITIES, (_, rang) => (['accessible', 'intermediaire', 'complexe', 'tresDifficile'] as const)[rang]),
+    },
+  },
+  extended: { ouvrage: {
+    objet: 'catalogue', cote: { par: 'prix', bareme: { id: 'bareme-d-artisanat' } },
+    qualites: [{ vivier: 'defautDObjet', moitie: true }, { vivier: 'atoutDObjet', dr: 5 }, { vivier: 'capaciteMagique' }, { vivier: 'matiere' }],
+  } },
+} satisfies { bareme: NonNullable<LivreDeTest['regles.json']>[number]; extended: NonNullable<LivreDeTest['activities.json']>[number]['extended'] };

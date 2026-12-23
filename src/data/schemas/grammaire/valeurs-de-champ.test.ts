@@ -168,6 +168,10 @@ const NOMMES = [
   'obsessions|creature-aleatoire',
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
+  // Ouvrage d'une Activité (`grammaire/ouvrage.ts`) : ses viviers de Qualités, son objet, sa cote.
+  'atoutDObjet|defautDObjet|capaciteMagique|matiere',
+  'catalogue',
+  'prix',
   'atout|defaut',
   // Gabarit des barèmes de pose (MDG 12 l.195-364 ; MSRC 12 l.21-25).
   'maritime|fluvial',

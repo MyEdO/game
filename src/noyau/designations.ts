@@ -26,8 +26,8 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { file as fichierActions } from '../data/schemas/defs/actions';
-import { cleDEntrainement, entrainementOptions, libelleDEntrainement } from '../engine/activities';
-import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
+import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDesViviers } from '../engine/activities';
+import { vivierDOuvrageSchema } from '../data/schemas/grammaire/ouvrage';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
@@ -187,7 +187,7 @@ export type IdDeCreancier = string;
 export type IdDeCompetenceDAtelier = string;
 /** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSourceDeRevenu = string;
-/** Un Atout, un Défaut (`qualitesDArtisanat`) une capacité magique (`capacitesMagiques`) ou une matière (`matieresDOuvrage`) qu'un ouvrage d'Artisanat peut viser. */
+/** Une Qualité qu'un ouvrage d'Artisanat peut viser (`qualitesDesViviers`). */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
@@ -532,10 +532,7 @@ export const DESIGNATIONS = {
   },
   IdDeQualiteDArtisanat: {
     mot: 'id de qualité d’Artisanat',
-    lire: (s) => {
-      const { atouts, defauts } = qualitesDArtisanat(catalogueDu(s));
-      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s))];
-    },
+    lire: (s) => qualitesDesViviers(vivierDOuvrageSchema.options, catalogueDu(s)),
     nom: (_s) => sansNom,
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },

@@ -65,7 +65,7 @@ const héros = (b: Banc, id: string): Combatant => b.getState().party.find((h) =
 
 /** Les cibles que chaque Activité lit, et ce qu'elle exige d'engager avant (ouvrage, dépôt). */
 const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
-  craft: (b, id) => { pratiquer(b.getState, id, 'craft', { ouvrage: craftCatalog()[0].id }); return {}; },
+  craft: (b, id) => { pratiquer(b.getState, id, 'craft', { ouvrage: craftCatalog(activityById('craft')!)[0].id }); return {}; },
   learn: (b, id) => ({ talentId: learnableTalents(héros(b, id))[0].id }),
   identify: () => ({ itemUid: 'art-1' }),
   'tester-objets-magiques': () => ({ itemUid: 'art-1' }),

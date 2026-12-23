@@ -15,7 +15,7 @@ import { learnableSpells } from '../engine/grimoire';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { interludeEnVue } from './interludeEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
+import { activityById, bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
 import { fromBrass } from '../engine/money';
 import { evenementDuJet } from './verdictsDInterlude';
 import { ACTIVITIES } from '../data';
@@ -47,7 +47,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     banc.actions.fenetreChoisir('interlude', 'activite', 'craft', id);
     expect(choix('activite')!.valeurs.find((v) => v.geste.args[2] === 'craft')!.choisie, 'l’Artisanat composé').toBe(true);
     const ouvert = choix('ouvrage')!.valeurs.find((o) => !o.refus)!;
-    const catalogue = craftCatalog().find((o) => o.id === ouvert.geste.args[2])!;
+    const catalogue = craftCatalog(activityById('craft')!).find((o) => o.id === ouvert.geste.args[2])!;
     expect(ouvert, 'l’ouvrage nommé seul, ses matériaux en prix').toMatchObject({ libelle: catalogue.label, cout: { prix: fromBrass(catalogue.materialsBrass!) } });
     const atout = choix('ajouterLaQualite')!.valeurs[0];
     expect(choix('ajouterLaQualite')!.valeurs.length, 'des Atouts et des Défauts à viser').toBeGreaterThan(1);

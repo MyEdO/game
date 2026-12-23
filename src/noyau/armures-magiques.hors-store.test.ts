@@ -23,7 +23,7 @@ import { applyAttackResult, applyCast, perdreDesBlessures, subirUneBlessureCriti
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { refusDePorter } from './partyFlow';
-import { capacitesDeLOuvrage } from './verdictsDInterlude';
+import { capacitesDeLOuvrage } from '../engine/activities';
 import { fireTriggers } from './triggeredEffects';
 import { purgeClockEffects } from './upkeep';
 

@@ -41,7 +41,9 @@ import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import {
   capacitesMagiques,
   matieresDeLObjet,
+  groupeDeLArme,
   matieresDOuvrage,
+  qualitesDArtisanat,
   qualityInstance,
   trappingsEnVente,
   findTrappingEnVente,
@@ -57,6 +59,8 @@ import { conservationSchema, type PreparationId } from '../data/schemas/grammair
 import { pieceDUneDesCreatures, rareteDeLaPiece, type EtatDeRecolte } from './harvest';
 import { prisesDesObjets, unitesDeLObjet } from './items';
 import { genreDArtefactDe, matieresEmployees, prixDeLaFiche } from './qualities/craftEconomy';
+import { qualiteSuperflue } from './qualities/dispatch';
+import { vivierDOuvrageSchema } from '../data/schemas/grammaire/ouvrage';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
@@ -442,7 +446,7 @@ export function travelActivitySpec(
   opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivitySpec | null {
-  const drTarget = def.extended && opts.stages != null ? def.extended.drPerStage * opts.stages : undefined;
+  const drTarget = def.extended && 'drPerStage' in def.extended && opts.stages != null ? def.extended.drPerStage * opts.stages : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return null;
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
@@ -656,21 +660,53 @@ export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = ca
   return out;
 }
 
-const CRAFT_BASE_DR: Record<StatusTier, number> = { bronze: 5, argent: 10, or: 15 };
-const CRAFT_DIFFICULTY: Record<Availability, Difficulty> = {
-  commune: 'accessible',
-  limitee: 'intermediaire',
-  rare: 'complexe',
-  exotique: 'tresDifficile',
+/** L'ouvrage que fait l'Activité `def` (`extended.ouvrage`). LDB 23 l.74-102 */
+export const ouvrageDeLActivite = (def: Pick<ActivityDef, 'id' | 'extended'>) =>
+  garanti(def.extended && 'ouvrage' in def.extended ? def.extended.ouvrage : undefined, def.id, 'ouvrage de l’Activité');
+
+/** Le barème de prix de l'ouvrage que fait l'Activité `def` (`cote.bareme`). LDB 23 l.76-93 ; CRB 048 l.100-119 */
+const baremeDeLOuvrage = (def: Pick<ActivityDef, 'id' | 'extended'>, cat: Catalogue) => {
+  const { bareme } = ouvrageDeLActivite(def).cote;
+  return garanti(entreeDe('regles', bareme.id, cat)?.baremeDOuvrage, bareme.id, 'barème d’un ouvrage');
 };
 
-/** Cible d'un Test étendu d'Artisanat : DR requis, depuis `base` (la gamme de prix, sauf d'un artefact), + Difficulté.
- *  LDB 23 l.78-95 ; ADE II 04 l.94 */
-export function craftTarget(tier: StatusTier, avail: Availability, atouts: number, defauts: number, base = CRAFT_BASE_DR[tier]): { dr: number; difficulty: Difficulty } {
-  let dr = base;
-  for (let i = 0; i < Math.max(0, defauts); i++) dr = Math.ceil(dr / 2); // « chaque Défaut diminue de moitié »
-  dr += Math.max(0, atouts) * 5; // « chaque Atout ajoute +5 (après les Défauts) »
-  return { dr: Math.max(1, dr), difficulty: CRAFT_DIFFICULTY[avail] };
+/** Une réserve de Qualités d'un ouvrage. */
+export type VivierDOuvrage = ReturnType<typeof ouvrageDeLActivite>['qualites'][number]['vivier'];
+
+/** Les Qualités de chaque vivier : toutes, ou celles que peut encore recevoir l'ouvrage composé `pour`, dans l'ordre où elles
+ *  s'offrent. LDB 23 l.95 ; ADE II 04 l.25-36 ; ZI 13 l.763-773, l.808-818 */
+const VIVIERS_D_OUVRAGE: Record<VivierDOuvrage, (cat: Catalogue, pour?: { ouvrage?: string; atouts: readonly string[] }) => readonly string[]> = {
+  atoutDObjet: (cat) => qualitesDArtisanat(cat).atouts,
+  defautDObjet: (cat) => qualitesDArtisanat(cat).defauts,
+  capaciteMagique: (cat, pour) => (pour ? capacitesDeLOuvrage(pour.ouvrage, cat, pour.atouts) : capacitesMagiques(cat)),
+  matiere: (cat, pour) => (pour ? matieresDeLObjet(entreeDe('trappings', pour.ouvrage, cat), cat) : matieresDOuvrage(cat)),
+};
+
+/** Les Qualités des `viviers` (`VIVIERS_D_OUVRAGE`), toutes ou celles que peut encore recevoir l'ouvrage composé `pour`. */
+export const qualitesDesViviers = (viviers: readonly VivierDOuvrage[], cat: Catalogue, pour?: { ouvrage?: string; atouts: readonly string[] }): string[] =>
+  vivierDOuvrageSchema.options.filter((v) => viviers.includes(v)).flatMap((v) => VIVIERS_D_OUVRAGE[v](cat, pour));
+
+/** Les capacités magiques que peut encore recevoir l'ouvrage `ouvrage` aux Atouts `atouts` : celles de son genre d'artefact
+ *  qui ne lui sont pas superflues (`qualiteSuperflue`). ADE II 04 l.25-36, l.251, l.351, l.371 */
+export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue, atouts: readonly string[] = []): string[] {
+  const t = entreeDe('trappings', ouvrage, cat);
+  const genre = t && genreDArtefactDe(t, cat);
+  if (!genre) return [];
+  const objet = { subType: groupeDeLArme(t, cat), qualities: [...t.qualities.map(qualityInstance), ...atouts.map((id) => ({ id }))] };
+  return capacitesMagiques(cat, genre.id).filter((id) => !qualiteSuperflue(objet, { id }, cat));
+}
+
+/** La cote de l'ouvrage que fait l'Activité `def` : la Difficulté de sa Disponibilité `avail`, et les DR requis, de `base` ou
+ *  de l'échelon `tier` de son prix, puis d'un pas par Qualité de `visees`, vivier par vivier. SEUL calcul de la cible d'un
+ *  ouvrage. LDB 23 l.78-95 ; CRB 048 l.102-127 ; ADE II 04 l.94 */
+export function coteDeLOuvrage(
+  def: Pick<ActivityDef, 'id' | 'extended'>, { tier, avail }: { tier: StatusTier; avail: Availability }, visees: readonly string[], cat: Catalogue, base?: number,
+): { dr: number; difficulty: Difficulty } {
+  const bareme = baremeDeLOuvrage(def, cat);
+  const dr = ouvrageDeLActivite(def).qualites.reduce((total, { vivier, dr: ajoutes = 0, moitie }) => visees
+    .filter((id) => VIVIERS_D_OUVRAGE[vivier](cat).includes(id))
+    .reduce((n) => (moitie ? Math.ceil(n / 2) : n + ajoutes), total), base ?? bareme.dr[tier]);
+  return { dr: Math.max(1, dr), difficulty: bareme.difficulte[avail] };
 }
 
 /** Ce qu'enseigne un tuteur : un Talent à `talent` PX, ou une Augmentation d'Entraînement. */
@@ -882,23 +918,20 @@ export function cransDeLIngredient(it: ItemInstance, cat: Catalogue): number | u
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
 const listedBrass = (p: TrappingData['price']): number => toBrass(priceToMoney(p));
 
-/** Dérivation Artisanat d'un équipement : gamme de prix, Disponibilité jouable et matériaux
- *  (« un quart du prix de l'équipement », LDB 23 l.76), au prix de la version de Taille où il naît (facteur `facteurDePrix`,
- *  ADE II 02 l.751). `null` = objet NON FABRICABLE : sans
- *  Disponibilité, `craftTarget` n'a pas de Difficulté à dériver et le RAW ne fournit aucune classe de
+/** Dérivation Artisanat d'un équipement : gamme de prix, Disponibilité jouable et prix de la version de Taille où il naît
+ *  (facteur `facteurDePrix`, ADE II 02 l.751). `null` = objet NON FABRICABLE : sans
+ *  Disponibilité, `coteDeLOuvrage` n'a pas de Difficulté à dériver et le RAW ne fournit aucune classe de
  *  repli (LDB 59 l.15, `isTradable`) — l'appelant refuse en le disant, il ne devine pas. */
 export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, facteurDePrix = 1, cat: Catalogue = catalogueDuProcessus()): {
-  tier: StatusTier; avail: Availability; priceBrass: number; materialsBrass: number;
+  tier: StatusTier; avail: Availability; priceBrass: number;
 } | null {
   const avail = t.availability;
   if (!isTradable(avail)) return null;
   const price = priceToMoney(t.price);
-  const priceBrass = toBrass(prixDeLaFiche({ price: t.price }, facteurDePrix, cat) ?? fromBrass(0));
   return {
     tier: price.gold > 0 ? 'or' : price.silver > 0 ? 'argent' : 'bronze',
     avail,
-    priceBrass,
-    materialsBrass: Math.max(1, Math.floor(priceBrass / 4)),
+    priceBrass: toBrass(prixDeLaFiche({ price: t.price }, facteurDePrix, cat) ?? fromBrass(0)),
   };
 }
 
@@ -921,14 +954,14 @@ export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): b
 /** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 04 l.468 */
 export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'groupesDAppartenance';
 
-/** L'ouvrage `t` à ce qu'il vise, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ; `null` : non
+/** L'ouvrage `t` de l'Activité `def` à ce qu'il vise, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `coteDeLOuvrage`) ; `null` : non
  *  fabricable. D'un artefact (`estUnArtefact`), les DR sont ceux de la fiche, et le prix, celui de l'objet ou le NI du Sort
- *  en couronnes, est multiplié par le coût de son genre ; ses capacités magiques et ses matières ne comptent pas parmi les Atouts
- *  d'objet, et le prix d'une matière s'ajoute au sien.
+ *  en couronnes, est multiplié par le coût de son genre ; le prix d'une matière s'ajoute au sien.
  *  Un prix, une Disponibilité que sa fiche n'imprime pas sont ceux de son objet ordinaire (`fabrication.modele`) ; les DR d'un artefact, ceux de sa fiche d'abord.
  *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
  *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 13 l.808-818, l.855, l.884 */
 export function ouvrageDArtisanat(
+  def: Pick<ActivityDef, 'id' | 'extended'>,
   t: ObjetDOuvrage & Pick<TrappingData, 'price' | 'availability' | 'shield' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture' | 'fabrication'>, { atouts, defauts, sort, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
 ) {
@@ -947,13 +980,13 @@ export function ouvrageDArtisanat(
   const facteur = (parNI ? 1 : facteurDePrixALaNaissance(t, artisan, cat)) * (cout ? cout.facteur * (cout.parCapacite ? Math.max(1, capacites.length) : 1) : 1);
   const cote = craftSpecOf(fiche, facteur, cat);
   const matieres = matieresDeLOuvrage(t, [...atouts, ...defauts], cat).reduce((n, m) => n + m.prix, 0);
-  const spec = cote && { ...cote, priceBrass: cote.priceBrass + matieres, materialsBrass: cote.materialsBrass + Math.floor(matieres / 4) };
-  const horsDesDR = [...capacites, ...matieresDOuvrage(cat)];
+  const part = (prix: number) => Math.floor((prix * baremeDeLOuvrage(def, cat).pctDuPrix) / 100);
+  const spec = cote && { ...cote, priceBrass: cote.priceBrass + matieres, materialsBrass: Math.max(1, part(cote.priceBrass)) + part(matieres) };
   return spec && {
     ...spec,
     ...(parNI && ni === null ? { priceBrass: null, materialsBrass: null } : {}),
     ...(offerts && !artefact ? { materialsBrass: 0 } : {}),
-    ...craftTarget(spec.tier, spec.avail, atouts.filter((id) => !horsDesDR.some((x) => x === id)).length, defauts.length, artefact ? t.fabrication?.dr ?? creationDArtefact(cat).dr : undefined),
+    ...coteDeLOuvrage(def, spec, [...atouts, ...defauts], cat, artefact ? t.fabrication?.dr ?? creationDArtefact(cat).dr : undefined),
   };
 }
 
@@ -973,18 +1006,18 @@ export interface CraftOption {
   difficulty: Difficulty;
 }
 
-/** Catalogue d'Artisanat : « créer de l'équipement du Chapitre 11 » (LDB 23 l.76) = tout
+/** Catalogue de l'Artisanat `def` : « créer de l'équipement du Chapitre 11 » (LDB 23 l.76) = tout
  *  équipement de la base à prix chiffré ET dans le commerce ordinaire (`craftSpecOf` → null sinon).
  *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
  *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
  *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
  *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés, ses matériaux `offerts`
  *  ou non (`ouvrageDArtisanat`). ADE II 02 l.751 ; ADE II 04 l.94 ; ADE3 11 l.19 */
-export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: Omit<OuvrageVise, 'offerts'> = { atouts: [], defauts: [] }, offerts: (id: string) => boolean = () => false): CraftOption[] {
+export function craftCatalog(def: Pick<ActivityDef, 'id' | 'extended'>, cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: Omit<OuvrageVise, 'offerts'> = { atouts: [], defauts: [] }, offerts: (id: string) => boolean = () => false): CraftOption[] {
   return trappingsEnVente(cat)
     .filter((t) => t.artefact || listedBrass(t.price) > 0)
     .flatMap((t) => {
-      const ouvrage = ouvrageDArtisanat(t, { ...vise, offerts: offerts(t.id) }, artisan, cat);
+      const ouvrage = ouvrageDArtisanat(def, t, { ...vise, offerts: offerts(t.id) }, artisan, cat);
       return ouvrage ? [{ id: t.id, label: t.label, categorie: t.categorie, ...ouvrage }] : [];
     })
     .sort((a, b) => (a.categorie === b.categorie ? (a.priceBrass ?? 0) - (b.priceBrass ?? 0) : parLibelle(a.categorie, b.categorie)));

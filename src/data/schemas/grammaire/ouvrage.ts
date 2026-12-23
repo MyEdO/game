@@ -1,0 +1,69 @@
+/**
+ * LE TEST ÉTENDU D'UNE ACTIVITÉ (MyEdO/game#7464) : par Étape de voyage, ou jusqu'à l'ouvrage qu'elle fait
+ * (`activities.json`) ; et le barème de prix qui cote un ouvrage (`regles.json`). LDB 12 l.170-185 ; LDB 23 l.74-102 ;
+ * CRB 048 l.98-127
+ */
+import { z } from 'zod';
+import { structureDuDomaine } from './interne/domaine';
+import { executeesDe } from './mecanique';
+import { nommerChamps } from './meta';
+import { ref } from './ref';
+import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme } from './valeurs';
+
+const admission = (raison: string) => ({ raison, ticket: 7464 });
+
+/** Le barème qui cote un ouvrage à son prix et à sa Disponibilité. LDB 23 l.76-93 ; CRB 048 l.100-119 */
+export const baremeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  dr: z.record(echelonDeStatutSchema, z.number().int().positive()),
+  difficulte: z.record(availabilitySchema, difficultySchema),
+  pctDuPrix: z.number().int().min(0),
+}), {
+  dr: { label: 'DR par prix courant', hint: 'Les DR du Test étendu, selon la pièce la plus forte du prix de l’objet' },
+  difficulte: { label: 'Difficulté par Disponibilité' },
+  pctDuPrix: { label: 'Matériaux (% du prix)', hint: 'Part du prix de l’objet que coûtent ses matériaux' },
+}), admission('le barème de prix d’un ouvrage : seule sa fiche de `regles.json` le déclare'));
+
+/** Les réserves où un ouvrage prend les Qualités qu'il vise (`qualitesDesViviers`, `src/engine/activities.ts`). */
+export const vivierDOuvrageSchema = enumNomme({
+  atoutDObjet: 'Atouts d’objet', defautDObjet: 'Défauts d’objet', capaciteMagique: 'Capacités magiques', matiere: 'Matières',
+});
+
+/** Ce que chaque Qualité visée d'un vivier fait aux DR de l'ouvrage. LDB 23 l.95 ; CRB 048 l.127 */
+const qualitesDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  vivier: vivierDOuvrageSchema,
+  dr: z.number().int().optional(),
+  moitie: z.literal(true).optional(),
+}).refine((q) => q.dr === undefined || q.moitie === undefined, { path: ['moitie'], message: 'Une Qualité ajoute ses DR ou diminue le total de moitié, jamais les deux.' }), {
+  vivier: { label: 'Vivier' },
+  dr: { label: 'DR ajoutés', hint: 'Par Qualité visée' },
+  moitie: { label: 'Total diminué de moitié', hint: 'À chaque Qualité visée, arrondi au supérieur' },
+}), admission('ce qu’une Qualité visée fait aux DR d’un ouvrage : seule une Activité le déclare'));
+
+/** L'ouvrage que fait une Activité : l'objet, sa cote et les Qualités qu'il vise, comptées dans l'ordre de la liste. */
+export const ouvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  objet: enumNomme({ catalogue: 'Du catalogue' }),
+  cote: structureDuDomaine(nommerChamps(z.strictObject({
+    par: enumNomme({ prix: 'Prix de l’objet' }),
+    bareme: ref('regle'),
+  }), {
+    par: { label: 'Cotée par' },
+    bareme: { label: 'Barème', hint: 'La règle qui porte les DR, la Difficulté et la part du prix' },
+  }), admission('la cote d’un ouvrage : seule une Activité la déclare')),
+  qualites: z.array(qualitesDOuvrageSchema)
+    .refine((qs) => new Set(qs.map((q) => q.vivier)).size === qs.length, { message: 'Un vivier ne se déclare qu’une fois.' }),
+}), {
+  objet: { label: 'Objet' },
+  cote: { label: 'Cote' },
+  qualites: { label: 'Qualités visées', hint: 'Comptées dans l’ordre de la liste' },
+}), admission('l’ouvrage d’une Activité : seule `activities.json` le déclare'));
+
+/** Le Test étendu d'une Activité : les DR requis par Étape et ce que l'achèvement applique à l'auteur du jet qui atteint la
+ *  cible, ou l'ouvrage à faire. LDB 12 l.170-185 ; EDOC 08 l.161 ; LDB 23 l.74-102 */
+export const testEtenduDActiviteSchema = z.union([
+  structureDuDomaine(nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), {
+    drPerStage: { label: 'DR par étape' },
+    acheve: { label: 'à l’achèvement' },
+  }), admission('le Test étendu par Étape : seule une Activité de voyage le déclare')),
+  structureDuDomaine(nommerChamps(z.strictObject({ ouvrage: ouvrageSchema }), { ouvrage: { label: 'Ouvrage' } }),
+    admission('le Test étendu d’un ouvrage : seule une Activité le déclare')),
+]);
