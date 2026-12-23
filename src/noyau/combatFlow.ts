@@ -957,7 +957,7 @@ import {
   moveEnv, inRect,
   combatantsWithinRadius, isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
-import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
+import { ancreSurLaCaseLiberee, displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
@@ -6182,11 +6182,15 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
   return false;
 }
 
-/** Recalage du balayage, y compris le corps qui porte le cavalier. LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
+/** Recalage du balayage, y compris le corps qui porte le cavalier, d'où son empreinte tient (`ancreSurLaCaseLiberee`).
+ *  LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
 function placerSurLaCaseLiberee(get: Get, attacker: Combatant, pos: Pt): void {
-  const { battle, scene } = get();
-  placerLeCouple(battle, scene, attacker, pos, get().catalogue);
-  displaceSmaller(get, (battle && mountOf(battle, attacker)) ?? attacker);
+  const { battle, scene, catalogue: cat } = get();
+  const corps = (battle && mountOf(battle, attacker)) ?? attacker;
+  const ancre = battle && scene && ancreSurLaCaseLiberee(scene, battle, corps, pos, cat);
+  if (!ancre) return;
+  placerLeCouple(battle, scene, attacker, ancre, cat);
+  displaceSmaller(get, corps);
 }
 
 /** REPREND une chaîne de balayage que le coup portait dans sa suite (`enchainement: 'chaine'`), une fois

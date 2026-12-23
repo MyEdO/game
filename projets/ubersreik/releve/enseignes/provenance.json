@@ -88,5 +88,53 @@
     "licence": "dessin fait pour l'utilisateur (#7260)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "6fe7fb65b3c13d6e8a6912775afd1d154d610e5138fc9c54d245de016d148051"
+  },
+  "soleil-levant.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Au Soleil levant »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "8c3dacd69ac989114b35cc0b5628278e30c0979f607c479f38af3f43b966a89b"
+  },
+  "marteau-du-crieur.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Au Marteau du crieur »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "85a6b9ff0175dec774f3a50f7e570d87b956a40adf180ee7d1edf21b5fe48c69"
+  },
+  "trois-bourses.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Aux Trois Bourses »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "cd83a8242158ef9c8751a821b4343fe17e3f0ab5ef4481423afe88917e433b31"
+  },
+  "balances.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Aux Balances »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5bd40249de14eeb160b5fad9887921ce9e74a153dfa69e9d9f715bd159bd68d6"
+  },
+  "echelle-d-or.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « À l’Échelle d’or »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0db9e60545c2948e1c904ed6e6a6bb2152f9a37983f0bad54956cbdf796244c1"
+  },
+  "hallebarde.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Estrade de la Hallebarde »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "47d64d7ea5211119cfd67d59a03d7538d4c25a5325b6ad0579f59ce0f33f57b3"
+  },
+  "marron-chaud.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « Au Marron chaud »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "f5832ab1d8d11aafbda5495c2214909363207b32d4da72aba43dfbed9540aaae"
+  },
+  "oriflamme.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le nom maison « À l’Oriflamme »",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "fa7dece9b2c4b6ed0163cee54acc584bb26bfbe4c1f163cdc432579dc046ca3f"
   }
 }

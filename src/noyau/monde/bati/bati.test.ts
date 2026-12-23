@@ -112,6 +112,33 @@ describe('le dedans des façades', () => {
   });
 });
 
+describe('une maison enclavée', () => {
+  it('s’ouvre chez la voisine dont le mur couvre le sien, fût-il plus long', () => {
+    const autour = [rectangle(4, 4, 26, 10), rectangle(4, 18, 26, 24), rectangle(4, 10, 10, 14), rectangle(4, 14, 10, 18), rectangle(16, 10, 26, 14), rectangle(16, 14, 26, 18)].map((c, i) => maison(`voisine-${i}`, c));
+    const { portes, sansAcces } = batir(40, [maison('enclavee', rectangle(10, 10, 16, 18)), ...autour]);
+    expect(portes.filter((p) => p.emprise === 'enclavee').map((p) => p.voisine?.emprise)).toEqual([expect.stringMatching(/^voisine-[01]$/)]);
+    expect(sansAcces).toEqual([]);
+  });
+});
+
+describe('le fil de l’enduit', () => {
+  it('court d’un pan à l’autre d’un angle arrondi, dehors et dedans : une seule couture par tour de mur', () => {
+    const arrondi = Array.from({ length: 9 }, (_, i) => [18 + 2 * Math.sin((i * Math.PI) / 16), 12 - 2 * Math.cos((i * Math.PI) / 16)]);
+    const fils = new Map<string, number[]>();
+    for (const { mat, positions, uv } of batir(30, [maison('salle', [[10, 10], ...arrondi, [20, 18], [10, 18]])]).lots) {
+      if (mat !== 'mortar') continue;
+      for (let i = 0; i < uv.length / 2; i++) {
+        if (positions[3 * i + 1] !== 0) continue;
+        const pied = `${positions[3 * i].toFixed(2)},${positions[3 * i + 2].toFixed(2)}`, u = uv[2 * i], vus = fils.get(pied) ?? [];
+        if (!vus.some((v) => Math.abs(v - u - Math.round(v - u)) < 1e-3)) vus.push(u);
+        fils.set(pied, vus);
+      }
+    }
+    expect(fils.size).toBeGreaterThan(20);
+    expect([...fils.values()].filter((us) => us.length > 1)).toHaveLength(2);
+  });
+});
+
 describe('poserLesCheminees', () => {
   const aCheminee = () => {
     const e = maison('fournil', rectangle(10, 10, 20, 18));

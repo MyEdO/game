@@ -304,7 +304,8 @@ export interface CorpsDuCombat {
    * `coques`, (`vehicule` de sa projection) dont le dernier `modeles` sert un élément `vehicule` de même `definition`
    * (`vehicules` de sa réponse, section « Atelier 3D »), son corps (`corpsDuVehicule`, `pont.ts`, que `vehicule`
    * compose aussi pour l'atelier) (`CorpsDuVehicule`, `CombattantProjete.vehicule`). Un véhicule n'a pas de base :
-   * `refus` ne le touche pas (#2987).
+   * `refus` ne le touche pas (#2987). Une ligne de grappin y a de même le corps du décor de sa `creature`
+   * (`corpsDeLObjet`, #6616), que l'hôte tourne vers son `lanceur`, une corde tendue entre eux.
    */
   vehicules: Record<string, CorpsDuVehicule>;
   /**
@@ -504,6 +505,13 @@ function corpsDuVehicule(vehicule: VehiculeDuCombattant, servis: { manifestes: R
   const clips = estObjet(manifeste) && estObjet(manifeste.clips) ? manifeste.clips as TableDeClips : {};
   return { element, empreinte: vehicule.empreinte, taille: vehicule.taille, cap: vehicule.cap, palette, ...emblemeMonte(vehicule.embleme, manifeste), postes, ameliorations, caches, clips };
 }
+
+/** Le corps de l'objet `creature` en combat, sans portée (une ligne de grappin, `grappins.ts`) : l'élément `decor` servi à son
+ *  id, sur sa case, tel que bâti ; `null` si aucun n'est servi. MyEdO/game#6616 */
+const corpsDeLObjet = (creature: string, servis: { modeles: ModelesDeLAtelier }): CorpsDuVehicule | null => {
+  const element = servis.modeles.decors[creature];
+  return element ? { element, empreinte: 1, taille: 'reelle', cap: 'S', palette: {}, postes: [], ameliorations: [], caches: [], clips: {} } : null;
+};
 
 /** Une place d'un bord du véhicule de l'atelier : son bord, son rang parmi les places de ce bord (compté de 0), son libellé
  *  (`libelleDuBord`, puis le rang compté de 1) et la fiche de la pièce qui s'y monte (`null` : aucune). */
@@ -1177,8 +1185,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     return {
       refus,
       combattants: Object.fromEntries(portees.map(({ id, portee }) => [id, base && portee ? { base: base.id, ...composerSurLaBase(base, modeles!.manifestes, portee) } : null])),
-      vehicules: Object.fromEntries(dessines.flatMap(({ id, vehicule }) => {
-        const corps = vehicule && modeles && !coques.some((n) => n.id === id) && corpsDuVehicule(vehicule, modeles);
+      vehicules: Object.fromEntries(dessines.flatMap(({ id, vehicule, creature, portee }) => {
+        const corps = modeles && (vehicule ? !coques.some((n) => n.id === id) && corpsDuVehicule(vehicule, modeles) : creature && !portee && corpsDeLObjet(creature, modeles));
         return corps ? [[id, corps]] : [];
       })),
       coques: scene ? coquesServies(scene, coquesEnVue(etat, scene)) : {},

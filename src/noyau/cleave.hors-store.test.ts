@@ -498,20 +498,20 @@ describe('Balayage en combat (store)', () => {
     deadPrimary.dead = true; // cible primaire DÉJÀ hors de combat → l’Énorme se recale sur sa case
     deadPrimary.pos = { x: 10, y: 10 };
     small.size = 'moyenne';
-    small.pos = { x: 11, y: 11 }; // SOUS l’empreinte 3×3 ancrée en (10,10) → (10..12, 10..12)
+    small.pos = { x: 9, y: 9 }; // SOUS l’empreinte 3×3 qui couvre la case du mort depuis (8,8) → (8..10, 8..10)
     small.wounds = blessuresDeBase(200, 200, small);
     projeterLesEtats(small, [{ id: 'surpris', value: 1 }]); // pas de défense → enchaînement instantané, survit
     small.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     banc.setState({ battle: { ...b } });
 
-    expect(occupiesTile({ x: 10, y: 10 }, 3, 11, 11)).toBe(true); // sanity (3 = énorme) : small était bien sous l’empreinte
+    expect(occupiesTile({ x: 8, y: 8 }, 3, 9, 9)).toBe(true); // sanity (3 = énorme) : small était bien sous l’empreinte
 
     autoCleave(banc.getState, banc.setState, reluDans(banc.getState, E), reluDans(banc.getState, deadPrimary), { cleave: true } as AttackResult);
 
     const st = banc.getState().battle!;
     const e = st.combatants.find((c) => c.id === E.id)!;
     const s = st.combatants.find((c) => c.id === small.id)!;
-    expect(e.pos).toEqual({ x: 10, y: 10 }); // recalé sur la case du mort (l.10)
+    expect(e.pos).toEqual({ x: 8, y: 8 }); // il couvre la case du mort du plus court pas (l.9)
     expect(occupiesTile(e.pos!, footprintN(e), s.pos!.x, s.pos!.y)).toBe(false); // small dégagé HORS de l’empreinte
   });
 });
