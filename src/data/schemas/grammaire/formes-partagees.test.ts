@@ -187,7 +187,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
 
 // LDB 05 l.552 ; #4053
 describe('classes.json — une Classe ne porte que des dotations sans texte', () => {
-  const classe = classesDuDisque[0];
+  const classe = versDisque(classesDuDisque[0]);
   const classeDotee = (trappings: unknown[]) => [{ ...classe, trappings }];
 
   it('une Classe nommée qui porte un `{text}`, à la racine ou dans un `{pick, of}`, est refusée', () => {
@@ -322,7 +322,8 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
   };
 
 
-  for (const [fichier, data, sous = []] of SITES) {
+  for (const [fichier, servie, sous = []] of SITES) {
+    const data = versDisque(servie);
     it(`${fichier}${sous.length ? ` › ${sous.join('.')}` : ''} : sa donnée réelle passe, la MÊME rangée sans \`min\` est REFUSÉE`, () => {
       const relatif = premiereFourchette(auChemin(data, sous));
       const chemin = relatif && [...sous, ...relatif];

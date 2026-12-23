@@ -1335,7 +1335,20 @@
     "type": "traits",
     "label": "Dressé (Dompté)",
     "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné à ignorer son Trait Bestial. Il reçoit 2d10 en Sociabilité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e0305b6ab6ec3ffd"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "bonusDeCaracteristiqueAppris": {
       "sociabilite": {
@@ -1387,7 +1400,20 @@
     "type": "traits",
     "label": "Dressé (Guerre)",
     "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné pour la guerre, il gagne +10 en CC. Il ignore également son trait Nerveux pour les bruits forts.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d4aae6dfbe201aba"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -1437,7 +1463,20 @@
     "id": "dresse-magie",
     "type": "traits",
     "label": "Dressé (Magie)",
-    "desc": "L'animal est entraîné à ignorer son trait Nerveux en présence de magie, ce qui est nécessaire à la plupart des chevaux utilisés par les Sorciers.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d4aae6dfbe201aba"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "harmonie": {
       "groupe": {
@@ -1491,7 +1530,20 @@
     "type": "traits",
     "label": "Dressé (Monture)",
     "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné à accepter un cavalier. Certaines créatures sont particulièrement belliqueuses, et n'accepteront jamais de cavalier sans la Compétence adaptée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "34595f5c09de6827"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -1579,7 +1631,20 @@
     "id": "dresse-rapporteur",
     "type": "traits",
     "label": "Dressé (Rapporteur)",
-    "desc": "L'animal est entraîné à rapporter. Cette discipline est normalement réservée aux chiens et autres animaux similaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "765149b8b45a360d"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -1621,7 +1686,20 @@
     "id": "dresse-revenir-a-la-maison",
     "type": "traits",
     "label": "Dressé (Revenir à la maison)",
-    "desc": "L'animal est entraîné à revenir chez lui s'il est relâché ou perdu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "eecbe612e50f0d1f"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -5968,7 +6046,20 @@
     "id": "metamorphose",
     "type": "traits",
     "label": "Métamorphose",
-    "desc": "un Enfant d'Ulric peut passer d'une forme à l'autre pour le prix de deux actions.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enfant-d-ulric",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "6b184beb8480da00"
+        }
+      ]
+    },
     "grantsManeuvers": [
       {
         "id": "forme-hybride-ulric"
@@ -6845,7 +6936,20 @@
     "id": "dresse-divertir",
     "type": "traits",
     "label": "Dressé (Divertir)",
-    "desc": "L'animal est entraîné à divertir les autres. Vous ajoutez un bonus de +10 aux Tests appropriés de Divertissement, Musicien et Représentation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1913793e2f1ca4fd"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -6911,7 +7015,20 @@
     "type": "traits",
     "label": "Dressé (Trait)",
     "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné à tirer un carrosse, un chariot, une charrue, une carriole ou similaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "13f86e9e5fd4df05"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -7117,7 +7234,20 @@
     "id": "desespoir",
     "type": "traits",
     "label": "Désespoir",
-    "desc": "Dans la semaine qui suit, les victimes du Désespoir reçoivent un État *Exténué* lorsqu'elles se réveillent le matin.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "apercu-de-la-mort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e2066d1d69588316"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onWake",

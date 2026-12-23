@@ -2196,7 +2196,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous détectez l'influx des Vents de la Magie depuis leur source. Vous savez dans quelle direction se trouve le Nord.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reperes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "8f828730784080f5"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3839,7 +3852,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "En utilisant la magie, vous pouvez vous téléporter jusqu'à une distance en mètres égale à votre Bonus de Force Mentale. Ce déplacement vous permet de traverser des espaces, d'éviter des dangers et des pièges et d'ignorer les obstacles. Pour chaque +2 DR, vous pouvez augmenter la distance parcourue d'un nombre de mètres égal à votre Bonus de Force Mentale.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "teleportation",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "206e2deb499c4768"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -4304,7 +4330,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous projetez en ligne droite une grande lance de pur Ghur. Il s'agit d'un Projectile magique avec Dégâts +12. Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois. Si la lance n'inflige aucune Blessure, sa progression est stoppée et le Sort prend fin. La lance d'Ambre inflige un Point de Blessure minimum (voir page 236) uniquement à la première cible qu'elle frappe.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-lance-d-ambre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e975abe0bb059479"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -4464,7 +4503,20 @@
       },
       "unit": "days"
     },
-    "desc": "Votre souffle s'embrase et vos yeux prennent une lueur ambre alors que Ghur s'instille en vous. Votre regard et vos mots persuadent 1 créature possédant le trait Bestial que vous êtes le chef de sa meute, et elle combattra jusqu'à la mort pour vous protéger. Tant qu'elle sera sous votre contrôle, elle suivra vos instructions, comprenant instinctivement des instructions simples. Si la créature est libérée du Sort – parce que la durée est écoulée ou parce que le Sort a été dissipé – elle conservera suffisamment de respect et de crainte résiduels pour ne pas vous attaquer, à moins d'y être contrainte. Vos alliés pourraient ne pas avoir cette chance.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maitre-de-la-bete",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "f223bc08f2977c19"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14123,7 +14175,20 @@
       "kind": "rounds",
       "value": 1
     },
-    "desc": "Vos yeux brillent de rose et bleu tandis que vous prononcez des mots de pouvoir interdits. Vos yeux se dessillent et vous percevez, pendant quelques instants fugaces, le destin interconnecté de toutes choses. Vous pouvez choisir une Cible que vous pouvez voir, et le MJ doit révéler la Motivation, l'Ambition à court terme et l’Ambition à long terme de cette Cible.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "percevoir-l-echeveau",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f90ad564ec546055"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -16162,7 +16227,20 @@
       "kind": "rounds",
       "value": 4
     },
-    "desc": "Vous insufflez en vos alliés le talent aux armes de Myrmidia. Tant que le Miracle est actif, tous les alliés à portée bénéficient d'un bonus de +10 à leur CC et à leur CT.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prouesses-martiales",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "7cc9d7b5b176faee"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -19579,7 +19657,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "fonctionne exactement de la même manière que le Miracle de Taal *Enchevêtrement* (voir **WFJDR**, p. 227), si ce n'est qu'il prend la forme de masses de toile d'araignée argentée.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "exemples-de-miracles-de-la-deesse-araignee",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "4f78c930ac5a586b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -21596,7 +21687,20 @@
       },
       "unit": "hours"
     },
-    "desc": "Vous éclairez comme en plein jour l'intérieur d'une maison. Si vous obtenez +2 DR vous pourrez faire de même pour une tour ou un grand manoir, et avec +4 DR un château. Tous les endroits clos sont baignés d'une lumière qui s'échappe des fissures. Pour entrer dans le bâtiment, les démons et les morts-vivants doivent réussir un Test de **Force Mentale Intermédiaire (+0)**. S'ils le réussissent et y entrent, ils subissent un nombre de Dégâts égal au total de vos DR lors du Test d'Incantation. Ces Dégâts ignorent leur Bonus d'Endurance et Points d'Armure. Les créatures ne disposant pas de Force Mentale ne peuvent pas entrer.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "edifice-illumine",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "4c87de434879c658"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -23605,7 +23709,20 @@
       "value": 1,
       "unit": "days"
     },
-    "desc": "Vous passez une journée à vous harmoniser avec les flux naturels de magie d'une zone. À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…), mais vous n'en connaissez pas les dates exactes. Si votre résultat est de +2 DR, vous pourrez affiner vos prédictions à la semaine près ; et avec +4 DR, ce sera au jour près. Vous pouvez lancer d'autres Sorts et vous déplacer normalement pendant que vous examinez la zone.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "almanach",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "29d94e95888e0a80"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -28984,7 +29101,20 @@
       "kind": "special",
       "text": "(Bonus de Force Mentale) minutes ou jours"
     },
-    "desc": "Vous choisissez l'un des membres de votre cible et l'engourdissez. Il devient inutilisable pendant (Bonus de Force Mentale) minutes. Il est considéré comme amputé (**WFJDR**, page 180).\n\nAu lieu de cela, Membre flétri peut être lancé pour protéger une sépulture. La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu. La malédiction dure pendant (Bonus de Force Mentale) jours.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "membre-fletri",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "bd7e66be9b71f3ed"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29744,7 +29874,20 @@
       "kind": "special",
       "text": "(Bonus de Force Mentale) heures, jours ou semaines"
     },
-    "desc": "Vous poussez une cible à détester une autre personne. La cible est sous l'emprise du Trait Psychologique *Préjugé* (**WFJDR**, page 190) envers une personne de votre choix pendant (Bonus de Force Mentale) heures. Vous devez nommer ou désigner la personne visée par la colère de la cible. Si les deux personnes sont amies, la cible peut résister au Sort avec un Test de **Calme Accessible (+20)**.\n\n- Si vous obtenez +4 DR lors de votre Test d'Incantation, vous pouvez amener la cible à être sujette à l'*Animosité* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) jours.\n- Si vous obtenez +8 DR lors de votre Test d'Incantation, la cible peut être soumise à la *Haine* (**WFJDR**, page 190) pendant (Bonus de Force Mentale) semaines.\n\nJusqu'à ce que cette malédiction prenne fin ou qu'elle soit dissipée, la cible suit les règles habituelles pour résister aux effets de Préjugé, d'Animosité ou de Haine.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "colerique",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "e177b3ae9bcc9705"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -33739,7 +33882,20 @@
     "range": null,
     "target": null,
     "duration": null,
-    "desc": "Étant donné les importantes différences entre plusieurs Fabriqués, il est impossible de tous les inventorier ou de détailler leurs méthodes de création au-delà de quelques principes généraux. Un sorcier qui souhaite créer un Fabriqué doit disposer de matériaux bruts pour façonner son corps. Un automate en métal, une marionnette, un amas de matière organique ou bien une armure vide font partie des matériaux appropriés. La page 177 donne des idées détaillées pour des modèles d'assemblage.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creer-un-fabrique",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "84f0879246b87b97"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [

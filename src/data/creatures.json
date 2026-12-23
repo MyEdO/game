@@ -27324,7 +27324,20 @@
       }
     ],
     "spells": [],
-    "desc": "Selon le Niveau de Carrière de son maître, un familier de sorts peut connaître jusqu'à quatre Sorts et le sorcier qui les lui enseigne doit déjà les maîtriser. Le familier peut en apprendre un nouveau à chaque fois que son maître gagne un Niveau de Carrière.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "familier-de-sorts",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d525c77068252bbb"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 182

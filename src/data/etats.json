@@ -2771,7 +2771,20 @@
       "book": "ennemi-dans-l-ombre",
       "page": 147
     },
-    "desc": "Une victime absorbée gagne un nombre d’États Empêtré égal au Bonus de Force de la créature et compte comme étant Empoigné. Une victime absorbée perd le Bonus de Force de la créature en Blessures à la fin de chaque tour ; les Points d’Armure, ou le Bonus d’Endurance, ne réduisent pas cette perte. Le même nombre de Blessures est « guéri » par la créature. Toute attaque qui touche la créature inflige une quantité égale de Dégâts à la victime absorbée.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "absorption",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0ff6a47df58a826c"
+        }
+      ]
+    },
     "marqueCouleur": "#a0b040"
   },
   {
