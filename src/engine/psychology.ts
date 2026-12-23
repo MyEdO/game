@@ -47,7 +47,7 @@ import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsDEffet } from './suspension';
 
 export { PSY } from './psych/registry';
 
@@ -630,11 +630,17 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsConferes`), que masque un effet
  *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
- *  (`psychologieOfferte`). LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 */
+ *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsConferes(c, cat), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
-  const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
+  const devenus = passifsDEffet(c, 'psychDevient');
+  const joue = (p: PsychTrait): PsychTrait => {
+    const devenu = devenus.find((o) => o.de.id === p.type);
+    return devenu ? { ...p, type: devenu.vers.id } : p;
+  };
+  const portes = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
+  const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat));
   if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
   }

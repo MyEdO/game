@@ -266,6 +266,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'aideMedicale': return { op: 'aideMedicale' };
     case 'nourrir': return { op: 'nourrir' };
     case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
+    case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };
+    case 'abregerLaFracture': return { op: 'abregerLaFracture', dice: { n: 1, sides: 10 } };
+    case 'dissiperLesMalefices': return { op: 'dissiperLesMalefices' };
     case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
     case 'amputer': return { op: 'amputer', sequels: [] };
     case 'suppressPsych': return { op: 'suppressPsych' };
@@ -312,6 +315,11 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
+    case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
+    case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
+    case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
+    case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
+    case 'detourneDuLanceur': return { op: 'detourneDuLanceur' };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };

@@ -1184,6 +1184,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
     cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
+    abregerLaFracture: [[{ op: 'abregerLaFracture' }, t('op.sansFractureAAbreger', { name: 'Cobaye' })]],
     cureCriticalWound: [[{ op: 'cureCriticalWound' }, t('op.sansCritiqueAGuerir', { name: 'Cobaye' })]],
     reduceDiseaseDays: [
       [{ op: 'reduceDiseaseDays' }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: '', benie: '' })],
@@ -1210,6 +1211,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ap: [[{ op: 'ap' }, t('op.paSansLocalisation', { name: 'Cobaye' })]],
     leverLEffetDurable: [
       [{ op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }, t('op.sansEffetDurableALever', { name: 'Cobaye', effet: libelleDeValeur(effetDurableSchema, 'accuse-de-sorcellerie') })],
+      [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],
       [{ op: 'leverLEffetDurable', origine: 'epee' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })],
     ],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],

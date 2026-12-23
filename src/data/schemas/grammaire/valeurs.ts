@@ -175,6 +175,7 @@ export const contexteDeTestSchema = enumNomme({
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
   contact: 'pour toucher un adversaire',
+  froid: 'pour résister au froid',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
@@ -270,6 +271,9 @@ export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
  *  catalogue), `exposureLevels` (Degré de Corruption — vocabulaire `ExposureLevel`), `difficulties`
  *  (Difficulté du Venin — vocabulaire `Difficulty`). Absent = specs inline (`SpecEntry[]`). */
 export type SpecsSource = z.output<typeof specsSourceSchema>;
+
+/** LDB 18 l.192-224 ; RM 48 l.273 */
+export const graviteDeFractureSchema = enumNomme({ mineur: 'mineure', majeur: 'majeure' });
 
 /**
  * Sévérité d'un symptôme de Maladie (`SymptomSeverity`, `src/data/index.ts`) — UNE déclaration pour
@@ -376,7 +380,7 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.673, l.960 ; Salzenmund 65 l.41-51, l.90 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', endolori: 'Endolori', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'poudre-de-veine': 'Poudre de veine', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle' });
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'blessure-illusoire': 'Blessure illusoire', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', endolori: 'Endolori', 'membre-perdu-en-illusion': 'Membre perdu en illusion', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'poudre-de-veine': 'Poudre de veine', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -1718,6 +1722,9 @@ export const issueDUsureSchema = z.enum(['usee', 'intacte', 'bloquee']);
 /** Le marqueur de Groupe d'arme (`weaponGroups.json`) de l'arme du coup, testé par la Condition `armeDuGroupe` : à poudre
  *  (`groupeAPoudre`), lancée (`groupeLance`). CRB 086 l.232-234 */
 export const marqueurDeGroupeSchema = enumNomme({ poudre: 'à poudre', lancee: 'lancée' });
+
+/** L'arme qu'admet un enchantement (`augmentWeapon.magie`). RM 48 l.103 */
+export const magieDeLArmeSchema = enumNomme({ requise: 'arme déjà magique', absente: 'arme sans magie' });
 
 /** Ce qui touche le porteur, testé par la Condition `armeAdverse` : le contact du corps (mains nues, arme naturelle) ou la
  *  matière de l'arme adverse. LRCC 23 l.245 ; LDB 62 l.28 */

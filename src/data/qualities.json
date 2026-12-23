@@ -7640,5 +7640,113 @@
         ]
       }
     ]
+  },
+  {
+    "id": "huile-contre-les-corps-morts",
+    "type": "qualities",
+    "label": "Huile contre les corps morts",
+    "polarite": "atout",
+    "subType": "arme",
+    "contre": {
+      "onlyGroups": [
+        "morts-vivants-de-chair"
+      ],
+      "qualites": [
+        {
+          "id": "devastatrice"
+        }
+      ]
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geistbane",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "56ffe391f4f1df08"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 121,
+      "note": "RM 48 l.103"
+    }
+  },
+  {
+    "id": "huile-contre-les-spectres",
+    "type": "qualities",
+    "label": "Huile contre les spectres",
+    "polarite": "atout",
+    "subType": "arme",
+    "contre": {
+      "onlyGroups": [
+        "morts-vivants-etheres"
+      ],
+      "qualites": [
+        {
+          "id": "magique"
+        }
+      ]
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geistbane",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "56ffe391f4f1df08"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 121,
+      "note": "RM 48 l.103"
+    }
+  },
+  {
+    "id": "huile-sur-arme-magique",
+    "type": "qualities",
+    "label": "Huile contre les spectres (arme magique)",
+    "polarite": "atout",
+    "subType": "arme",
+    "contre": {
+      "onlyGroups": [
+        "morts-vivants-etheres"
+      ],
+      "qualites": [
+        {
+          "id": "devastatrice"
+        }
+      ]
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geistbane",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "56ffe391f4f1df08"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 121,
+      "note": "RM 48 l.103"
+    }
   }
 ]

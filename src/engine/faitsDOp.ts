@@ -6,6 +6,8 @@ import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { slBonus } from './formule';
+import { dechirureFractureFicheId, deDeConvalescence } from './trauma';
 import { deDivise, findTableEntry } from './tables';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import type { CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -291,6 +293,8 @@ interface ChampsDOp {
   rollThreshold: 'jet';
   intoxicate: 'ivresse';
   reduceDiseaseDays: 'jours';
+  abregerLaFracture: 'jours';
+  fracturer: 'convalescence';
   wounds: 'localisation';
   removeShipPoste: 'poste';
   disarm: 'main';
@@ -356,9 +360,9 @@ export function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
   return 1 + (o.extraRollsPerStep ? choisis * o.extraRollsPerStep : 0);
 }
 
-/** Modificateur fixe du tirage, augmenté de l’ampleur des DR négatifs si l’op le demande. */
+/** Modificateur fixe du tirage, augmenté du DR, ou de l’ampleur d’un DR négatif, si l’op le demande. */
 export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
-  (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
+  (o.mod ?? 0) + (o.drAjoute === 'signe' ? ctx.issue?.sl ?? 0 : o.drAjoute === 'negatif' ? Math.max(0, -(ctx.issue?.sl ?? 0)) : 0);
 
 /** Le diviseur du dé de l’op, s’il en est un (`deDivise`). ADE II 04 l.293 */
 export const diviseurDeTirage = (o: OpDeTirage): number | undefined => ('diviseur' in o ? o.diviseur : undefined);
@@ -393,6 +397,14 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   reduceDiseaseDays: (o): DeDeclare<ChampsDOp['reduceDiseaseDays']>[] => (o.dice
     ? [{ champ: 'jours' as const, spec: o.dice, libelle: t('op.maladieRaccourcie.de'), unite: 'jours' }]
     : []),
+  // RM 48 l.35
+  abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
+    [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.dicePerSL) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
+  // LDB 18 l.202
+  fracturer: (o, _target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
+    const spec = deDeConvalescence(dechirureFractureFicheId('fracture', o.gravite, ctx.location ?? 'corps'), catalogueDu(ctx));
+    return spec ? [{ champ: 'convalescence', spec, libelle: t('op.fracture.deConvalescence'), unite: 'jours' }] : [];
+  },
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
   // MDG 13 l.765
   removeShipPoste: (o, target, ctx): DeDeclare<ChampsDOp['removeShipPoste']>[] => {

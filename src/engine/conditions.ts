@@ -59,7 +59,8 @@ import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, extremesDuPoolDAuras, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
-import { effetsAgissants, memeSource } from './suspension';
+import { effetsAgissants, memeSource, passifsDEffet } from './suspension';
+import type { MenaceId } from './menace';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { eviterLePremier } from './premierEvite';
@@ -114,7 +115,7 @@ type Inscriptible = { conditions: ConditionInstance[] };
 const inscriptible = (c: Pick<Combatant, 'conditions'>): Inscriptible => c as Inscriptible;
 
 /** Compte les pions portés pour les états canoniques que le moteur manipule directement. */
-function pionsPortes(c: Combatant, id: ConditionId): number {
+export function pionsPortes(c: Combatant, id: ConditionId): number {
   return c.conditions.find((etat) => etat.id === id)?.value ?? 0;
 }
 
@@ -352,11 +353,12 @@ function poserEtatSansBascule(
 }
 
 /** Les `value` pions de l'État `id` que gagne `c`, un de moins à chaque gain qu'une de ses capacités réduit (`gainReduit`),
- *  sinon au premier d'une période (`premierEvite`). CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 */
+ *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`). CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; RM 48 l.380 */
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
   if (value <= 0 || pose.derivedFrom) return value;
   const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
-  return reduit ? value - 1 : value;
+  const facteur = passifsDEffet(c, 'gainMultiplie').reduce((n, o) => (o.etat.id === id ? n * o.facteur : n), 1);
+  return (reduit ? value - 1 : value) * facteur;
 }
 
 /** Les pions d'Exténué que gagne de plus `c` Surchargé, au palier atteint (`extenueSupplementaire`), hors fatigue de la
@@ -1052,18 +1054,19 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
-type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte'> & { psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
+type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace'> & { psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
 
 /** Un `testMod` borné au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte `psych` aux Traits
- *  Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, et aux membres de l'un des
+ *  Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, aux Tests qui résistent à `menace`, et aux membres de l'un des
  *  Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte `psych`), porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif.
- *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 */
+ *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; RM 48 l.183 */
 function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
   return (portee.contexte == null || portee.contexte === ctx.contexte)
     && (portee.saufContexte == null || portee.saufContexte !== ctx.contexte)
+    && (portee.menace == null || portee.menace === ctx.menace)
     && (portee.domains == null || (ctx.domaine !== undefined && portee.domains.includes(ctx.domaine)))
     && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, (portee.contexte === 'psych' ? ctx.psychGroups : ctx.vsGroups) ?? [], cat)))
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
@@ -1071,7 +1074,7 @@ function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: C
 
 /** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
-  porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
+  porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
@@ -1298,6 +1301,8 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Le Domaine d'une incantation (`JetDeTest.domaine`). */
   domaine?: string;
+  /** La menace à laquelle le Test résiste (`FlowTest.menace`). */
+  menace?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
   vsGroups?: readonly string[];
   /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */

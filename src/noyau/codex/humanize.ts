@@ -29,6 +29,7 @@ import { relationDuContactSchema, serviceDuContactSchema } from '../../data/sche
 import { donneDuTalentSchema } from '../../data/schemas/defs/talents';
 import {
   armeAdverseSchema,
+  magieDeLArmeSchema,
   marqueurDeGroupeSchema,
   attackKindSchema,
   contexteDeTestSchema,
@@ -732,7 +733,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         etat: stateItal(o.id.id, cat), perSL, duree, parRound: o.perRound ? t('codex.op.condition.parRound') : '', determination,
       }) + auDebutDeLAventure(o);
     }
-    case 'removeCondition': return t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix')}${o.valuePerSL ? ` (${humanizePerSL(o.valuePerSL)})` : ''}` }) + auDebutDeLAventure(o);
+    case 'removeCondition': return t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix')}${o.valuePerSL ? ` (${humanizePerSL(o.valuePerSL)})` : ''}` }) + (o.devient ? t('codex.op.perd.devient', { etat: stateItal(o.devient.id, cat) }) : '') + auDebutDeLAventure(o);
     case 'endPsych': return o.type ? t('codex.op.finDePsychologie', { nom: refLabel('psychologies', { id: o.type.id }, undefined, cat) }) : t('codex.op.finDePsychologie.instance');
     case 'beginPsych': return t('codex.op.debutDePsychologie', { psy: libelleDePsy(o.type.id, o.cible && cibleDeRef(o.cible), undefined, cat), indice: o.indice != null ? ` ${humanizeFormula(o.indice, cat)}` : '' });
     case 'charMod': return `${[t(o.mod >= 0 ? 'codex.op.modificateur.gagneEn' : 'codex.op.modificateur.subitEn', { mod: avecSigne(o.mod), nom: CHAR_LABELS[o.characteristic] }), plancher(o)].filter(Boolean).join(', ')}${pendant(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
@@ -805,6 +806,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const pieces = [
         ...(o.addQualities ?? []).map((id) => qualityRefLabel({ id }, cat)),
         ...(o.auChoix ? [t('codex.op.armeAugmentee.auChoix', { noms: o.auChoix.map((id) => qualityRefLabel({ id }, cat)).join(', ') })] : []),
+        ...(o.magie ? [libelleDeValeur(magieDeLArmeSchema, o.magie)] : []),
         ...(o.damageBonus != null ? [t('codex.op.armeAugmentee.degats', { n: humanizeFormula(o.damageBonus, cat) })] : []),
         ...(o.onHitEffects?.length ? [t('codex.op.armeAugmentee.aLaTouche')] : []),
         ...retraitsDits(o, cat),
@@ -824,11 +826,14 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'kill': return t('codex.op.mort');
     case 'blessureCritique': {
       if (o.entree) return t('codex.op.blessureCritique.nommee', { blessure: libelleDeValeur(blessureNommeeSchema, o.entree) });
-      const blessure = t(`codex.op.blessureCritique.${o.lieu}`);
+      const blessure = t(`codex.op.blessureCritique.${o.lieu}`) + (o.illusoire ? t('codex.op.blessureCritique.illusoire') : '');
       if (o.severite === undefined) return blessure;
       return t('codex.op.blessureCritique.severite', { blessure, severite: typeof o.severite === 'number' ? avecSigne(o.severite) : t('codex.op.blessureCritique.prixDeLObjet') });
     }
     case 'cureCriticalWound': return t('codex.op.guerisonDeCritique', { n: o.count ?? 1, s: plural(o.count ?? 1, '', 's') });
+    case 'fracturer': return t('codex.op.fracture', { gravite: t(`codex.op.fracture.${o.gravite}`) });
+    case 'abregerLaFracture': return t('codex.op.fractureAbregee', { n: `${o.dice.n}d${o.dice.sides}`, parDR: o.dicePerSL ? ` (${humanizePerSL(o.dicePerSL)})` : '' });
+    case 'dissiperLesMalefices': return t('codex.op.malefices');
     case 'amputer': {
       // LDB 18 l.75, l.180
       return t('codex.op.amputer', {
@@ -990,7 +995,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'rollTable': return t('codex.op.jetSurTable', {
       table: o.table ? t('codex.op.jetSurTable.table', { table: findEffectTableById(o.table.id, cat).label }) : t('codex.op.jetSurTable.uneTable'),
       de: formatDice(o.table ? effectTableDie(o.table.id, cat) : o.die),
-      negatifs: o.addNegativeSL ? t('codex.op.jetSurTable.negatifs') : '',
+      negatifs: o.drAjoute ? t(`codex.op.jetSurTable.${o.drAjoute}`) : '',
       extra: o.extraRollsPerStep ? t('codex.op.jetSurTable.supplement', { n: o.extraRollsPerStep }) : '',
     }) + (o.table && o.diviseur ? t('codex.op.jetSurTable.diviseur', { n: o.diviseur }) : '') + (o.table && o.nonIdentifie ? t('codex.op.jetSurTable.aCacher') : '') + (o.entries ? rangeesLisibles(o, cat) : '') + (o.table && o.memoriser ? t('codex.op.jetSurTable.destinee') : '')
       + (o.table && o.relance ? t('codex.op.jetSurTable.relance', { rangees: findEffectTableById(o.table.id, cat).entries.filter((r) => r.id !== undefined && o.relance!.rangees.includes(r.id)).map((r) => r.label ?? r.id).join(', '), mod: avecSigne(o.relance.mod) }) : '');
@@ -1068,6 +1073,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'leverLEffetDurable': return o.origine
       ? t('codex.op.leverLEffetDurable.objet', { objet: refLabel('trappings', o.origine, undefined, cat) })
         + (o.sauf ? t('codex.op.leverLEffetDurable.hors', { etats: o.sauf.map((e) => refLabel('etats', e, undefined, cat)).join(', ') }) : '')
+      : o.sort ? t('codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.sort, undefined, cat) })
       : t('codex.op.leverLEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'ambitionDePlus': return t('codex.op.ambitionDePlus');
     case 'expertTrouve': return t('codex.op.expertTrouve');
@@ -1131,9 +1137,12 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'immunitePsy': return t('codex.op.immunitePsy', { noms: o.psych.map((id) => refLabel('psychology', { id }, undefined, cat)).join(', ') }) + (o.groupe ? t('codex.op.immunitePsy.groupe', { groupe: refLabel('groups', o.groupe, undefined, cat) }) : '');
     case 'peurInspiree': return t('codex.op.peurInspiree', { n: o.indice, creatures: o.creatures.map((id) => refLabel('creatures', { id }, undefined, cat)).join(', ') });
     case 'tailleEnForceOpposee': return t('codex.op.tailleEnForceOpposee', { n: avecSigne(o.crans) });
-    case 'premierEvite': return o.quoi === 'etat'
-      ? t('codex.op.premierEvite.etat', { etat: refLabel('etats', o.etat, undefined, cat), periode: libelleDeValeur(periodeDuPremierEviteSchema, o.periode) })
-      : t('codex.op.premierEvite.blessureCritique', { periode: libelleDeValeur(periodeDuPremierEviteSchema, o.periode) });
+    case 'premierEvite': {
+      const periode = libelleDeValeur(periodeDuPremierEviteSchema, o.periode);
+      if (o.quoi === 'etat') return t('codex.op.premierEvite.etat', { etat: refLabel('etats', o.etat, undefined, cat), periode });
+      return o.quoi === 'testDePsy' ? t('codex.op.premierEvite.testDePsy', { psych: refLabel('psychologies', o.psych, undefined, cat), periode })
+        : t('codex.op.premierEvite.blessureCritique', { periode });
+    }
     case 'moveScale': return `${o.num === 1 && o.den === 2 ? t('codex.op.echelleDeMouvement.moitie') : t('codex.op.echelleDeMouvement', { num: o.num, den: o.den })}${pendant(o, cat)}`;
     case 'moveMod': {
       const echelle = o.perSL ? ` (${humanizePerSL(o.perSL)})` : '';
@@ -1143,6 +1152,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'offTerrainMod': return t('codex.op.malusHorsTerrain');
     case 'statutAuxTests': return t('codex.op.statutAuxTests', { echelons: o.echelons, s: plural(o.echelons, '', 's'), competences: o.competences.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') });
     case 'traitSuspendu': return t('codex.op.traitSuspendu', { trait: refLabel('traits', o.trait, undefined, cat) });
+    case 'severiteSubie': return t('codex.op.severiteSubie', { mod: avecSigne(o.amount) });
+    case 'psychDevient': return t('codex.op.psyDevient', { de: refLabel('psychologies', o.de, undefined, cat), vers: refLabel('psychologies', o.vers, undefined, cat) });
+    case 'gainMultiplie': return t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur });
+    case 'reserveFermee': return t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) });
+    case 'detourneDuLanceur': return t('codex.op.detourneDuLanceur');
     case 'jetDeTraitDivise': return t('codex.op.jetDeTraitReduit', { trait: refLabel('traits', o.trait, undefined, cat), n: o.parTranche });
     case 'desertionALaRelache': return t('codex.op.desertionALaRelache', { seuil: o.seuil });
     case 'attrMod': {
@@ -1503,6 +1517,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'sinMod': return t('op.sansPecheARetirer', { name });
     case 'cureDisease': return t('op.sansMaladieAGuerir', { name });
     case 'cureCriticalWound': return t('op.sansCritiqueAGuerir', { name });
+    case 'abregerLaFracture': return t('op.sansFractureAAbreger', { name });
     case 'reduceDiseaseDays': return t('rest.noDiseaseToBless', { name, ciblee: r.ciblee ? t('rest.fragTargeted') : '', benie: r.benie ? t('rest.fragAlreadyBlessed') : '' });
     case 'aideMedicale': return t('op.sansAideMedicaleAttendue', { name });
     case 'nourrir': return t(`sansObjet.nourrir.${r.cause}`, { name });
@@ -1511,6 +1526,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'preventInfection': return t('op.sansCritiqueAPanser', { name });
     case 'leverLEffetDurable': return 'origine' in r
       ? t('op.sansEffetDOrigine', { name, objet: refLabel('trappings', { id: r.origine }, undefined, cat) })
+      : 'sort' in r ? t('op.sansEffetDOrigine', { name, objet: refLabel('spells', { id: r.sort }, undefined, cat) })
       : t('op.sansEffetDurableALever', { name, effet: libelleDeValeur(effetDurableSchema, r.effet) });
     case 'augmentWeapon': return t('op.sansArmeAEnchanter', { name });
     case 'grantTalent': return t('op.talentAccorde.maximum', { name, talent: refLabel('talents', r.talent, undefined, cat) });

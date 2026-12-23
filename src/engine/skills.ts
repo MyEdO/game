@@ -198,9 +198,9 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
- *  son contexte, le Domaine d'une incantation, et l'autre partie. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
-type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine'>;
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups, domaine }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, psychGroups, domaine });
+ *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'autre partie. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
+type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace });
 
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'menace' | 'vsStatus'> & Pick<ConditionCtx, 'monde'>;
 

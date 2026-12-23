@@ -308,7 +308,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return entreeDe('etats', op.id.id, cat)?.aiThreat ?? 1;
     case 'testMod':
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
-    case 'blessureCritique':
+    case 'blessureCritique': case 'fracturer':
       return 4;
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;

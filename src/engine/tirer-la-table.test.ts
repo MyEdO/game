@@ -37,7 +37,7 @@ describe('tirerLaTable — mêmes rangées qu’applyOps sur la table', () => {
   const cas: [string, OpTable, Omit<OpsCtx, 'idNeuf' | 'rng'>][] = [
     ['table en ligne', enLigne(), { catalogue, auteurId: null,}],
     ['table référencée', parLaTable, { catalogue, auteurId: null, defaultDurationRounds: 5 }],
-    ['`addNegativeSL` sur le `sl` du contexte', enLigne({ addNegativeSL: true }), { catalogue, auteurId: null, issue: issueDeMarge(-3) }],
+    ['`drAjoute` sur le `sl` du contexte', enLigne({ drAjoute: 'negatif' }), { catalogue, auteurId: null, issue: issueDeMarge(-3) }],
     ['`mod`', enLigne({ mod: 2 }), { catalogue, auteurId: null,}],
     ['`extraRollsPerStep` aux pas alloués', enLigne({ extraRollsPerStep: 1 }), { catalogue, auteurId: null, overcastDurationSteps: 2, defaultDurationRounds: 3 }],
     ['`extraRollsPerStep` aux pas choisis', enLigne({ extraRollsPerStep: 1 }), { catalogue, auteurId: null, overcastDurationSteps: 3, chosenTableRolls: 1, defaultDurationRounds: 3 }],
@@ -53,7 +53,7 @@ describe('tirerLaTable — mêmes rangées qu’applyOps sur la table', () => {
   }
 
   it('la rangée rendue est celle du dé, modificateurs compris, et porte le dé tiré', () => {
-    const o = enLigne({ mod: 1, addNegativeSL: true });
+    const o = enLigne({ mod: 1, drAjoute: 'negatif' });
     expect([...tirerLaTable(o, { catalogue, issue: issueDeMarge(-3) }, deFixe(5))]).toEqual([{ ops: o.entries[2].ops, rolled: 5 }]);
   });
 

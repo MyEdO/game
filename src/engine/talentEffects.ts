@@ -37,7 +37,7 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsDEffet } from './suspension';
 
 export {
   effectiveTalents,
@@ -140,9 +140,11 @@ const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
 export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
 /** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, la Détermination regagnée au plus à son maximum
- *  (`resolveMax`) ; le fait de la variation RÉELLE, `null` sans variation. LDB 17 l.81 ; CRB 116 l.35 */
+ *  (`resolveMax`), aucune hausse d'une réserve fermée (`reserveFermee`) ; le fait de la variation RÉELLE, `null` sans
+ *  variation. LDB 17 l.81 ; CRB 116 l.35 ; RM 48 l.313 */
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
+  if (delta > 0 && passifsDEffet(hero, 'reserveFermee').some((o) => champVarie(hero, o.reserve) === champ)) return null;
   const avant = hero[champ] ?? 0;
   const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
   const total = Math.min(plafond, Math.max(0, avant + delta));

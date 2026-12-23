@@ -912,6 +912,26 @@ export function hasTreatableTrauma(c: Combatant, cat: Catalogue = catalogueDuPro
   return !!traumaATraiter(c, cat);
 }
 
+/** La fracture se pose-t-elle encore ? LDB 18 l.204 */
+const dansLaFenetreDePose = (t: Trauma, cat: Catalogue): boolean =>
+  t.kind === 'fracture' && t.recoveryDays != null && t.recoveryTotal != null && t.recoveryDays > t.recoveryTotal - joursParSemaine(cat);
+
+/** La première fracture de `c` dont un Sort peut encore abréger la convalescence, une seule fois chacune. RM 48 l.35 */
+export const fractureAAbreger = (c: Combatant, cat: Catalogue): Trauma | undefined =>
+  c.traumas?.find((t) => !t.abregee && dansLaFenetreDePose(t, cat));
+
+/** Abrège de `jours` la convalescence de la fracture de `c`, un jour restant au moins ; sa durée totale suit, la fenêtre
+ *  de pose de Guérison reste ouverte. RM 48 l.35 */
+export function abregerLaFracture(c: Combatant, jours: number, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const t = garanti(fractureAAbreger(c, cat), c.id, 'fracture à abréger');
+  const avant = garanti(t.recoveryDays, t.uid, 'jours de convalescence');
+  const reste = Math.max(1, avant - jours);
+  t.abregee = true;
+  t.recoveryDays = reste;
+  t.recoveryTotal = garanti(t.recoveryTotal, t.uid, 'durée de convalescence') - (avant - reste);
+  return [entreeDeConvalescence(c, t, { etape: 'raccourcie', jours: avant - reste, reste })];
+}
+
 /** Même première plaie éligible pour la ligne de soin et la résolution. CRB 038 l.224+230 */
 export function traumaATraiter(c: Combatant, cat: Catalogue): Trauma | undefined {
   return c.traumas?.find((t) => eligibleForHeal(t, cat));
@@ -922,7 +942,7 @@ function eligibleForHeal(t: Trauma, cat: Catalogue): boolean {
   if (t.recoveryDays == null || t.healAccelerated) return false;
   if (t.kind === 'dechirure') return true;
   // LDB 18 l.204
-  return t.kind === 'fracture' && !t.fractureSet && t.recoveryTotal != null && t.recoveryDays > t.recoveryTotal - joursParSemaine(cat);
+  return !t.fractureSet && dansLaFenetreDePose(t, cat);
 }
 
 /**

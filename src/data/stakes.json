@@ -4361,5 +4361,19 @@
       "page": 54,
       "note": "ADE II 04 l.98"
     }
+  },
+  {
+    "id": "invocations-sans-nom",
+    "type": "stakes",
+    "label": "Invocations sans nom",
+    "cascade": "combat",
+    "template": "Un d10, plus le DR du Test de Calme, sur la table des invocations sans nom : l’entité qui répond.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.433"
+    }
   }
 ]

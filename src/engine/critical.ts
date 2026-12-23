@@ -20,12 +20,13 @@ import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
+import { passifsDEffet } from './suspension';
 import type { CodexTarget } from './ruleRefs';
-import { deDeConvalescence, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { deDeConvalescence, permanentAmputations, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
-import { type GameOp } from './ops';
+import { type Formula, type GameOp } from './ops';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, estNavire } from './coque';
 import { usesSuddenDeath } from './conditions';
@@ -169,6 +170,11 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
   aa: { severite: severiteParBlessure, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
   crb: { severite: severiteParBlessure, perteHorsCoup: true, aZero: 'critiquesSeules' },
 };
+
+/** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
+ *  RM 48 l.183, l.381 */
+export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue): number =>
+  passifsDEffet(target, 'severiteSubie').reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
 
 /** LDB 41 l.170 ; AA 06 l.556 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
@@ -417,13 +423,12 @@ export function resolveCritique(
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
   const { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree } = options;
-  const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
   const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree && garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques');
   const raw = nommee ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
+  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + severiteDuPorteur(jeu, target, overkill, cat) + severite);
   const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const localisationEffets = entry.membreAleatoire === 'bras' ? tirerLeBras(target, rng, cat) : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
@@ -473,3 +478,20 @@ export function resolveCritique(
 }
 
 export { critTableKeyFor };
+
+/** Les ops d'une Blessure critique illusoire, à jouer sous le Sort qui la donne : ses États sont portés par l'effet du
+ *  Sort, un membre perdu et ses séquelles n'en gardent que les passifs, et rien n'y blesse. RM 48 l.403-405 */
+export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: string }[], lieu: HitLocation, duree: { durationRounds?: Formula }, cat: Catalogue): GameOp[] {
+  return ops.flatMap((o): GameOp[] => {
+    if (o.op === 'wounds') return [];
+    if (o.op === 'condition') return sauf.some((e) => e.id === o.id.id) ? [] : [{ op: 'condition', id: o.id, ...(o.value === undefined ? {} : { value: o.value }), ...(o.valuePerSL ? { valuePerSL: o.valuePerSL } : {}), carried: true }];
+    if (o.op === 'amputer') return passifsIllusoires('membre-perdu-en-illusion', permanentAmputations(o.sequels, o.loc ?? lieu, 1, cat), duree);
+    return [o];
+  });
+}
+
+/** Les passifs des séquelles `sequelles`, portés par l'effet durable `effet` le temps du Sort. RM 48 l.405 */
+export function passifsIllusoires(effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], sequelles: readonly SequelleNeuve[], duree: { durationRounds?: Formula }): GameOp[] {
+  const passive = sequelles.flatMap((t) => t.ops ?? []);
+  return passive.length ? [{ op: 'effetDurable', effet, ...duree, passive }] : [];
+}

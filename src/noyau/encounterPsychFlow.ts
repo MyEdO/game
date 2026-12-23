@@ -49,6 +49,7 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
+import { eviterLePremier } from '../engine/premierEvite';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import { startCascade, denouerLaRangee } from './cascade';
@@ -162,7 +163,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
         : stepDetail(stepPsych(trig.kind, trig.indice), libelleDeSource(src) || dataLabel(undefined, '?')),
     });
   }
-  const steps = psychBands(cat)(dues);
+  const steps = psychBands(cat)(aJouer(get, set, dues));
   if (!steps.length) return;
   startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
 }
@@ -190,7 +191,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
       label: stepDetail(stepPsych(kind, indice), dataLabel(label)),
     });
   }
-  const steps = psychBands(s.catalogue)(dues);
+  const steps = psychBands(s.catalogue)(aJouer(get, set, dues));
   if (!steps.length) return;
   startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
 }
@@ -201,6 +202,24 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
 export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], issue: IssueDeTest | undefined, sourceName: PlayerText): Applique {
   const { catalogue, forgerUnId } = get();
   return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, issue, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
+}
+
+/** Le Test de Psychologie `stake` que `hero` réussit sans le jouer, premier de sa période (`eviterLePremier`), et ce que la
+ *  réussite a fait ; `null`, le Test se joue. RM 48 l.153 */
+export function reussirLePremierTest(get: Get, hero: Combatant, stake: PsychStake & { indice: number; sourceName: PlayerText }, round?: number): Applique | null {
+  if (!eviterLePremier(hero, { quoi: 'testDePsy', id: stake.kind }, get().catalogue)) return null;
+  return appliquerLaBrancheDePsychologie(get, hero, stake, { success: true, calmeDR: stake.indice, surmontee: true, round }, undefined, stake.sourceName);
+}
+
+/** Les Tests de `dues` qui restent à jouer : chaque premier évité (`reussirLePremierTest`) est réussi sur-le-champ. */
+function aJouer(get: Get, set: Set, dues: readonly PsychDue[]): PsychDue[] {
+  const restent = dues.filter(({ hero, decl }) => {
+    const reussi = reussirLePremierTest(get, hero, decl);
+    if (reussi) get().ecrireAuJournal(reussi);
+    return !reussi;
+  });
+  if (restent.length !== dues.length) set(touchActors(get()));
+  return restent;
 }
 
 /**
