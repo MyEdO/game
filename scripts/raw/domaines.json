@@ -26,7 +26,8 @@
     { "cle": "entreprises", "titre": "Entreprises (Archives of the Empire III)" },
     { "cle": "lustrie", "titre": "Campagne en Lustrie (Lustria)" },
     { "cle": "crime-organise", "titre": "Crime organisé (Deft Steps, Light Fingers)" },
-    { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" }
+    { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
+    { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

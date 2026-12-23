@@ -11090,12 +11090,21 @@
       "kind": "all",
       "of": [
         {
-          "kind": "has",
-          "who": "target",
-          "what": "group",
-          "ref": {
-            "id": "nain"
-          }
+          "kind": "any",
+          "of": [
+            {
+              "kind": "species",
+              "id": "nains"
+            },
+            {
+              "kind": "species",
+              "id": "nains-altdorf"
+            },
+            {
+              "kind": "species",
+              "id": "nains-norse"
+            }
+          ]
         },
         {
           "kind": "not",

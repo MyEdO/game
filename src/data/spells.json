@@ -43236,7 +43236,6 @@
           },
           {
             "op": "effetsDeclenches",
-            "effet": "reaction-eveiller-l-idole",
             "effects": [
               {
                 "trigger": "onDeath",
@@ -43323,7 +43322,6 @@
           },
           {
             "op": "effetsDeclenches",
-            "effet": "reaction-eveiller-l-idole-enorme",
             "effects": [
               {
                 "trigger": "onDeath",
@@ -43410,7 +43408,6 @@
           },
           {
             "op": "effetsDeclenches",
-            "effet": "reaction-eveiller-l-idole-monstrueuse",
             "effects": [
               {
                 "trigger": "onDeath",
