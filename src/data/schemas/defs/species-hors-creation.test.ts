@@ -6,12 +6,13 @@ import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { CHAR_KEYS } from '../../../engine/types';
 import { idDeFixture } from '../../idDeFixture.testkit';
+import { tableTotale } from '../../../lib/tableTotale';
 
 const ESPECE = {
   id: idDeFixture('species', 'espece-de-la-fixture-7465'), type: 'species', label: 'Espèce de la fixture', source: { book: 'livre-de-base', page: 1 },
   movement: 4, fate: { fate: 1, resilience: 1, extra: 0 }, skills: [], talents: [], grantGroups: [],
 };
-const bases = (v: unknown) => Object.fromEntries(CHAR_KEYS.map((k) => [k, v]));
+const bases = (v: unknown) => tableTotale(CHAR_KEYS, () => v);
 const fautes = (plus: object): string[] => {
   const r = parserSousCatalogue(schema, [{ ...ESPECE, ...plus }], catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.')).sort();

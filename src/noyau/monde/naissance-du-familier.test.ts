@@ -22,6 +22,7 @@ import { isOptionalNote } from '../../engine/statEntry';
 import { effectiveSkillCharKey } from '../../engine/skills';
 import { fortuneMax, resolveMax } from '../../engine/talentEffects';
 import { CHAR_KEYS } from '../../engine/types';
+import { tableTotale } from '../../lib/tableTotale';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { especesOffertes } from '../creation/brouillon';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
@@ -53,10 +54,10 @@ it('le catalogue porte des animaux à espèce de naissance, chacune hors de la c
 
 describe.each(FICHES)('$id : naissance en Personnage', (f) => {
   it('tire ses Caractéristiques sur la variation de son espèce, bornes comprises (l.14-31)', () => {
-    const attendu = (face: number) => Object.fromEntries(CHAR_KEYS.map((k) => {
+    const attendu = (face: number) => tableTotale(CHAR_KEYS, (k) => {
       const v = f.espece.baseChar[k];
-      return [k, v === null ? 0 : typeof v === 'object' ? v.des * face + v.fixe : NaN];
-    }));
+      return v === null ? 0 : typeof v === 'object' ? v.des * face + v.fixe : NaN;
+    });
     expect(naitre(f, {}, {}, deMin).charsRolled).toEqual(attendu(1));
     expect(naitre(f, {}, {}, deMax).charsRolled).toEqual(attendu(10));
   });
