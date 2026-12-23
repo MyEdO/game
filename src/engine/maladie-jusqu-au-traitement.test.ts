@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from './maladie.testkit';
+import { auxDes, enJours, maladieAuxDes } from './maladie.testkit';
 /**
  * Une maladie dont la Durée court jusqu'au traitement (#6280) : son incubation se tire, sa Durée ne s'écoule jamais,
  * ni au soin quotidien ; une Bénédiction de raccourcissement l'ignore ; seul un soin qui la vise la retire.
@@ -20,6 +20,15 @@ type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
 const vide = catalogueDeTest({});
 const poux = idDeFixtureSousCatalogue('maladie', 'poux-fixture', undefined, vide);
+const actif = idDeFixtureSousCatalogue('symptome', 'actif-fixture', undefined, vide);
+const TIREE: MaladieDuBanc['duration'] = { dice: { n: 1, sides: 10 }, unit: 'days' };
+const SUIVIES = {
+  'un Test de fin': { endTestDifficulty: 'facile' },
+  'une phase suivante': { suite: [{ duree: TIREE, symptoms: [] }] },
+  'un symptôme toujours actif': { symptoms: [{ symptomId: actif }] },
+  'des vivres frais': { dureeAuFrais: true },
+} satisfies Record<string, Partial<MaladieDuBanc>>;
+const suivies = Object.entries(SUIVIES).map(([nom, champs], i) => ({ nom, champs, id: idDeFixtureSousCatalogue('maladie', `suivie-fixture-${i}`, undefined, vide) }));
 const autre = idDeFixtureSousCatalogue('maladie', 'autre-fixture', undefined, vide);
 const maladie = (id: string, duration: MaladieDuBanc['duration']): MaladieDuBanc => ({
   id, type: 'maladies', label: id, source, contractDifficulty: 'accessible',
@@ -28,15 +37,17 @@ const maladie = (id: string, duration: MaladieDuBanc['duration']): MaladieDuBanc
 const livre = {
   'maladies.json': [
     maladie(poux, 'jusquAuTraitement'),
-    maladie(autre, { dice: { n: 1, sides: 10 }, unit: 'days' }),
+    maladie(autre, TIREE),
+    ...suivies.map(({ id, champs }) => ({ ...maladie(id, TIREE), ...champs })),
   ],
+  'symptoms.json': [{ id: actif, type: 'symptoms', label: 'Actif', source, desc: 'Fixture.', capabilities: { persistentActive: true } }],
   'regles.json': REGLES_DU_TRAITEMENT,
 } satisfies LivreDeTest;
 const catalogue = catalogueDeTest(livre);
 const contexte = { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue };
 const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
 const declaree = (id: string): Disease => {
-  const dz = maladieAuxDes(id, desDuTest, { incubation: 0 }, catalogue)!;
+  const dz = maladieAuxDes(id, desDuTest, { incubation: 'instant' }, catalogue)!;
   expect(dz.phase).toBe('active');
   return dz;
 };
@@ -71,9 +82,29 @@ describe('Durée « jusqu’au traitement » (MSR 08 l.74)', () => {
   it('une Bénédiction de raccourcissement passe à la maladie suivante (LDB 41 l.84)', () => {
     const c = heros();
     c.diseases = [declaree(poux)];
-    expect(maladieABenir(c, {}, catalogue)).toBeUndefined();
+    expect(maladieABenir(c)).toBeUndefined();
     c.diseases = [declaree(poux), declaree(autre)];
-    expect(maladieABenir(c, {}, catalogue)?.id).toBe(autre);
+    expect(maladieABenir(c)?.id).toBe(autre);
+  });
+});
+
+describe('contractée avec une Durée propre, elle finit à son terme (VDM 12 l.918)', () => {
+  it('se bénit, puis guérit au bout de son jour', () => {
+    const c = heros();
+    applyOps(c, [{ op: 'contractDisease', disease: { id: poux }, incubation: 'instant', duration: enJours(1) }], { ...contexte, onTempsDeMaladie: auxDes(desDuTest, catalogue) });
+    expect(maladieABenir(c)?.id).toBe(poux);
+    avancerLesMaladies(c, MINUTES_PER_DAY - 1, auxDes(desDuTest, catalogue), undefined, catalogue);
+    expect(ids(c)).toEqual([poux]);
+    avancerLesMaladies(c, 1, auxDes(desDuTest, catalogue), undefined, catalogue);
+    expect(ids(c)).toEqual([]);
+  });
+
+  it.each(suivies)('n’attend pas ce que sa fiche déclare : $nom', ({ id }) => {
+    const c = heros();
+    applyOps(c, [{ op: 'contractDisease', disease: { id }, incubation: 'instant', duration: enJours(1) }], { ...contexte, onTempsDeMaladie: auxDes(desDuTest, catalogue) });
+    const { defer, specs } = porteEntretien();
+    dailyDiseaseUpkeep(c, auxDes(desDuTest, catalogue), defer, false, undefined, catalogue);
+    expect([ids(c), specs]).toEqual([[], []]);
   });
 });
 

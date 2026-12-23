@@ -43,14 +43,17 @@ export function applique(
   const sl = res.sl ?? 0;
   const meta = spec.meta ?? {};
   const issue = issueDeTest({ roll: res.success ? 1 : 98, target: 50, ...issueFixee(sl, res.success) }, { requis: 0 }, catalogue);
-  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree' || spec.kind === 'maladie-epreuve-tiree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, auxDes(rng, catalogue), catalogue);
   const source = { kind: 'maladie' as const, id: String(meta.diseaseName ?? '') };
+  const contexte = { auteurId: null, idNeuf: idsDeTest, rng, onTempsDeMaladie: auxDes(rng, catalogue), issue, catalogue };
+  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree' || spec.kind === 'maladie-epreuve-tiree') {
+    return applyDiseaseEnd(c, source.id, issue, (ops) => applyOps(c, [...ops], { ...contexte, source }), catalogue);
+  }
   if (spec.kind === 'maladie-perte-localisee') {
     const { applique: journal, perte } = compterLaPerteLocalisee(c, source.id, issue, Number(meta.be ?? 0), catalogue);
-    return perte ? [...journal, ...applyOps(c, perte.ops, { auteurId: null, idNeuf: idsDeTest, rng, onTempsDeMaladie: auxDes(rng, catalogue), location: perte.localisation, issue, source, catalogue })] : journal;
+    return perte ? [...journal, ...applyOps(c, perte.ops, { ...contexte, location: perte.localisation, source })] : journal;
   }
   if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
   // MÊME ancrage que l'applier de nuit : l'origine du symptôme est l'entité SOURCE de ce que son échec inflige.
   const origine = meta.source as EffectSource | undefined;
-  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, onTempsDeMaladie: auxDes(rng, catalogue), issue, ...(origine ? { source: origine } : {}), catalogue });
+  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { ...contexte, ...(origine ? { source: origine } : {}) });
 }

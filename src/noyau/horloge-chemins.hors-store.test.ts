@@ -1,4 +1,4 @@
-import { maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * #668, #2817 D7 — chaque chemin RÉEL qui avance l'horloge hors `avancerLeTemps` (nuit du joueur `restFlow`,
  * voyages terrestre `travelFlow`, fluvial `riverVoyageFlow` et en mer `seaVoyageFlow`) passe par l'écrivain
@@ -98,7 +98,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     const quai = (id: string) => buildScene({ id, label: id, desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
     seedBattleRng(7);
     const passager = tousLesHerosDeScenario(idsDeTest)[0];
-    gunnar.diseases = [contractDisease('verole-urticante', { incubation: 0, duration: 5 })!];
+    gunnar.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!];
     get().fixerLeGroupe([gunnar, passager]);
     get().chargerLeProjet({ scenes: [quai('quai-a'), quai('quai-b')], entryId: 'quai-a', worldMap: reik, projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], flags: {}, scheduledEffects: [] });
@@ -145,7 +145,7 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
   }
 
   it.each([['à quai', 'port'], ['en mer', undefined]] as const)('%s, sa maladie guérit au bout de sa Durée', (_lieu, escale) => {
-    navire({ diseases: [contractDisease('verole-urticante', { incubation: 0, duration: 2 })!] }, escale);
+    navire({ diseases: [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(2) })!] }, escale);
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
     expect(get().vessel!.porteurDeLEquipage?.diseases ?? []).toEqual([]);
     expect(faitsDe(get().journal)).toContainEqual({ genre: 'maladie', cible: WORLD_STEP_OWNER, camp: 'groupe', id: 'verole-urticante', issue: 'guerie', valeur: -1 });

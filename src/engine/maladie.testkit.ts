@@ -1,6 +1,8 @@
 /** Kit de TEST des dés d'une maladie : la porte les tire sur-le-champ. LDB 20 l.10-14 ; Lustria 79 l.111-126 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { DiseaseTime } from '../data/schemas/defs/maladies';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import { rollDice, type RNG } from './dice';
 import { contractDisease, differerLeTestDeFinTire, poserLeTemps, type Disease, type OuvreurDeTemps, type PorteurDeMaladies } from './disease';
@@ -25,8 +27,25 @@ export const epreuvesAuxDes = (c: Combatant, rng: RNG, defer: UpkeepDeferTest, c
   differerLeTestDeFinTire(c, id, rollDice(garanti(entreeDe('maladies', id, cat)?.epreuveTiree, id, 'épreuve tirée').die, rng), defer, cat);
 };
 
+/** Un temps fixe de `n` jours. */
+export const enJours = (n: number): DiseaseTime => ({ dice: { n: 0, sides: 0, plus: n }, unit: 'days' });
+
+/** La `persistance` d'un symptôme de fixture : l'Échec contracte `echec`, l'Échec Stupéfiant `stupefiant`, instantanées ;
+ *  l'Échec Minime prolonge d'1d10 jours. LDB 20 l.200 */
+export function persistanceDeTest(echec: Id<'maladie'>, stupefiant: Id<'maladie'>) {
+  const jouer = <const O>(op: O) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [op] } });
+  const auDR = (value: number) => ({ kind: 'slThreshold' as const, op: '<=' as const, value });
+  return {
+    kind: 'si' as const, condition: auDR(-6), alors: jouer({ op: 'contractDisease', disease: { id: stupefiant }, incubation: 'instant' }),
+    sinon: {
+      kind: 'si' as const, condition: auDR(-2), alors: jouer({ op: 'contractDisease', disease: { id: echec }, incubation: 'instant' }),
+      sinon: jouer({ op: 'contractDisease', duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, contraction: false }),
+    },
+  };
+}
+
 /** La maladie `id` neuve, ses temps tirés par `rng` ; `null` hors des données. */
-export function maladieAuxDes(id: string, rng: RNG, opts: { incubation?: number; duration?: number } | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Disease | null {
+export function maladieAuxDes(id: string, rng: RNG, opts: Parameters<typeof contractDisease>[1] = undefined, cat: Catalogue = catalogueDuProcessus()): Disease | null {
   const dz = contractDisease(id, opts, cat);
   if (!dz?.tempsDus) return dz;
   const porteur: PorteurDeMaladies = { id: 'porteur', label: 'Porteur', kind: 'heros', diseases: [dz] };

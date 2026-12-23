@@ -444,8 +444,7 @@
                 "op": "contractDisease",
                 "disease": {
                   "id": "rhume-commun"
-                },
-                "incubation": "raw"
+                }
               }
             ]
           }
@@ -505,8 +504,7 @@
                 "op": "contractDisease",
                 "disease": {
                   "id": "rhume-commun"
-                },
-                "incubation": "raw"
+                }
               }
             ]
           }

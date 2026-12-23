@@ -1,4 +1,4 @@
-import { maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Le soignant et la fin d'un symptôme sur le chemin réel de l'horloge (`avancerLeTemps`) : l'entretien du jour veillé
  * diffère le Test du soignant, dont la réussite protège ce jour-là ; la guérison naturelle d'une maladie dont un
@@ -49,11 +49,13 @@ const fin = (competence: string): NoeudDeFin => ({
   reussite: { kind: 'sequence', etapes: [] },
   echec: { kind: 'si', condition: { kind: 'location', is: 'tete' }, alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'charDamage', characteristic: 'sociabilite', amount: 1 }], on: 'target' } } },
 });
-/** La fin d'un symptôme qui lit l'issue de son Test : l'Agilité sur Maladresse, la Dextérité dès −3 DR. */
+/** La fin d'un symptôme qui lit l'issue de son Test : l'Agilité sur Maladresse, la Dextérité dès −3 DR, et la maladie guérie,
+ *  qui ne se prolonge plus. */
 const perdre = (characteristic: 'agilite' | 'dexterite') => ({ kind: 'effet' as const, effet: { type: 'ops' as const, ops: [{ op: 'charDamage' as const, characteristic, amount: 1 }], on: 'target' as const } });
 const finQuiLitLIssue: NoeudDeFin = { ...fin('calme'), echec: { kind: 'sequence', etapes: [
   { kind: 'si', condition: { kind: 'maladresse' }, alors: perdre('agilite') },
   { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -3 }, alors: perdre('dexterite') },
+  { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'contractDisease', contraction: false, duration: unJour }], on: 'target' } },
 ] } };
 const refs = catalogueDeTest({});
 const QUINTE = idDeFixtureSousCatalogue('symptome', 'quinte-du-banc', undefined, refs);
@@ -77,7 +79,7 @@ const livre: Livre = {
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
       type: 'symptoms', id: PUSTULES, label: 'Pustules du banc', source, aLaFin: fin('calme'),
-      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null }],
+      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, persistance: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null }],
     },
   ],
   'maladies.json': [
@@ -102,7 +104,7 @@ const soignant = (id: string) => heros(id, 60, [{ id: 'guerison', advances: 10, 
 
 function bancDe(coeur: Coeur, party: Combatant[], malade: { id: string; maladie: string }): Banc {
   const catalogue = sous(coeur);
-  garanti(party.find((h) => h.id === malade.id), malade.id, 'malade du banc').diseases = [maladieAuxDes(malade.maladie, desDuTest, { incubation: 0 }, catalogue)!];
+  garanti(party.find((h) => h.id === malade.id), malade.id, 'malade du banc').diseases = [maladieAuxDes(malade.maladie, desDuTest, { incubation: 'instant' }, catalogue)!];
   return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party } });
 }
 
@@ -225,7 +227,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
 describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () => {
   it('une Vérole guérie pendant son incubation ne doit aucun Test de fin : ses Pustules n’ont jamais paru', () => {
     const h = heros('h');
-    h.diseases = [maladieAuxDes('verole-du-banc', desDuTest, { incubation: 1 }, sous('4e'))!];
+    h.diseases = [maladieAuxDes('verole-du-banc', desDuTest, { incubation: enJours(1) }, sous('4e'))!];
     cureDiseases(h, 1, undefined, undefined, sous('4e'));
     expect([h.diseases, h.finsDeSymptome]).toEqual([[], undefined]);
   });

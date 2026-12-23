@@ -643,7 +643,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Symptômes :** démangeaisons fréquentes, honte (`MSR 08 l.76`).
 
-**Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; le peigne (`LDB 67 l.46`) la guérit par `cureDisease { disease: 'poux' }` sans être consommé. Rasage, savon et soin d'autrui : #6325 ; contagion au contact rapproché : #6326.
+**Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; ses trois traitements la guérissent par `cureDisease { disease: 'poux' }`, sur soi ou administrés à un membre ou une bête du groupe : le peigne (`peigne`, `LDB 67 l.46`) et le rasage (`couteau-2`, `LDB 67 l.30`, usage maison) sans être consommés, le savon (`savon`, `VDM 03 l.695`) à raison d'un pain par traitement (#6325) ; contagion au contact rapproché : #6326.
 
 ---
 

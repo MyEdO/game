@@ -25,6 +25,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { currentSeason } from '../engine/travelStages';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.testkit';
 import { stacks } from '../engine/conditions';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
@@ -223,7 +224,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
   it('en saison chaude, le porteur de la maladie : sa durée se prolonge de la ré-exposition', () => {
     aUnJour(false);
     const porteur = heros('a');
-    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, { incubation: 0, duration: 1000 }, get().catalogue)!];
+    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, { incubation: 'instant', duration: enJours(1000) }, get().catalogue)!];
     banc.setState({ party: [porteur] });
     nuitDehors('pluie', (n) => n > 0);
     const [[id, jours]] = maladies();

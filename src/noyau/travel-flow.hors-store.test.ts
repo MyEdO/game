@@ -24,6 +24,7 @@ import { battleRng, seedBattleRng } from './battleRng';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { findTableEntry, tableOuverte } from '../engine/tables';
 import { stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
@@ -639,7 +640,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = () => contractDisease('rhume-commun', { incubation: 1, duration: 5 })!;
+    const rhume = () => contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(5) })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.

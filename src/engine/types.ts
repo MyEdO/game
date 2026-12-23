@@ -1914,11 +1914,8 @@ export interface Combatant {
    *  à `infectionPassive` (Vers du Reik : « Cette pénalité est réduite de 1 point par jour après la mort
    *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`tickDisease`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */
   residualDiseaseTestMod?: number;
-  /** Maladies auxquelles ce combattant a été EXPOSÉ pendant le combat (blessé par une source porteuse :
-   *  Infecté → 'blessure-purulente', Maladie (Type) → l'`arg` (ex. 'fievre-du-rongeur' des rats),
-   *  munition Infecté ; touché par Contagieux (Type) — EDO App.2 l.228-230 : Test 2 niveaux plus
-   *  difficile + incubation « Instantanée ») → Tests de Contraction post-combat (LDB 85 l.187/225 /
-   *  LDB 20 l.25/51). SOURCE UNIQUE (op `exposeDisease`). */
+  /** Les expositions à une maladie reçues pendant le combat, posées par la seule op `exposeDisease` et jouées à sa fin.
+   *  LDB 85 l.187, l.225 ; LDB 20 l.25, l.51 ; EDO App.2 l.228-230 */
   diseaseExposure?: DiseaseExposure[];
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */

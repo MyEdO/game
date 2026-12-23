@@ -1441,6 +1441,17 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     expect(get().pendingCascade!.participants.map((e) => [e.kind, e.worldOwner]), 'son incubation se tire, sans Test').toEqual([['temps-de-maladie', true]]);
   });
 
+  it('un marin tiré, `contractDisease` aux temps et à la contraction de l’op, comme un héros', () => {
+    const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' as const });
+    const fievre = { op: 'contractDisease' as const, disease: { id: 'fievre-du-rongeur' as const } };
+    imposerLesD100(100);
+    feuilleAuHasard([{ ...fievre, contraction: false }]);
+    expect(maladiesDeLEquipage()).toEqual([]);
+    imposerLesD100(100);
+    feuilleAuHasard([{ ...fievre, incubation: jours(2), duration: jours(1) }]);
+    expect(get().vessel!.porteurDeLEquipage!.diseases!.map((d) => [d.id, d.phase, d.minutesLeft, d.durationMinutes])).toEqual([['fievre-du-rongeur', 'incubation', 2 * MINUTES_PER_DAY, MINUTES_PER_DAY]]);
+  });
+
   it('`maladie-mode` désactivée : l’équipage tiré n’est pas exposé (LDB 20 l.35)', () => {
     reglerLaPartie('maladie-mode', 'off');
     imposerLesD100(100, 30);

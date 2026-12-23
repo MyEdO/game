@@ -2,11 +2,11 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 20. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
+import { flowDuSymptomeSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
 import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
-import { difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
-import { delaiDeMaladieSchema, dureeDeMaladieSchema, epreuveTireeSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
+import { delaiDeMaladieSchema, difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
+import { dureeDeMaladieSchema, epreuveTireeSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
 import { critTableSchema } from './criticals';
 
 export const file = 'maladies.json';
@@ -32,8 +32,8 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
 
 type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };
 
-/** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`, `epreuveTiree`) ou un symptôme à capacité
- *  `endTest` (Persistant). Une maladie contagieuse déclare sa Difficulté (`contractDifficulty`), que lisent les expositions
+/** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`, `epreuveTiree`) ou un symptôme à
+ *  `persistance`. Une maladie contagieuse déclare sa Difficulté (`contractDifficulty`), que lisent les expositions
  *  par contact. LDB 20 l.200, l.206 ; MDG 14 l.220 ; Lustria 79 l.126 */
 const declarantsDesTests = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
@@ -42,7 +42,7 @@ const declarantsDesTests = raffinementDeCatalogue((lire) => {
     const champ = endTestDifficulty !== undefined ? 'endTestDifficulty' : 'epreuveTiree';
     if (endTestDifficulty === undefined && epreuveTiree === undefined) return;
     const ids = [...symptoms.map((s) => s.symptomId), ...(suite ?? []).flatMap((p) => p.symptoms)];
-    const persistant = ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.endTest);
+    const persistant = ids.find((s) => entreeDe('symptoms', s, cat())?.persistance);
     if (persistant) ctx.addIssue({ code: 'custom', path: [champ], message: `${file} › ${id} : le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.` });
     const contagieux = epreuveTiree !== undefined && ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.contagious);
     if (contagieux) ctx.addIssue({ code: 'custom', path: ['epreuveTiree'], message: `${file} › ${id} : le symptôme « ${contagieux} » est contagieux, la maladie déclare sa Difficulté de contraction.` });
@@ -66,7 +66,7 @@ const champs = {
   /** MDG 14 l.209. */
   contaminatesWaterBarrel: z.boolean().optional(),
   /** EDOC 08 l.104-108. */
-  dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowSchema, { echecSeulServi: 'plat' }), symptomId: idDe('symptome') }), { test: { label: 'Test' }, symptomId: { label: 'symptôme' } }).optional(),
+  dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' }), symptomId: idDe('symptome') }), { test: { label: 'Test' }, symptomId: { label: 'symptôme' } }).optional(),
   /** EDOC 08 l.122. */
   mutation: nommerChamps(z.strictObject({ afterDays: z.number(), into: idDe('maladie') }), { afterDays: { label: 'délai en jours' }, into: { label: 'maladie résultante' } }).optional(),
   /** MDG 14 l.232. */

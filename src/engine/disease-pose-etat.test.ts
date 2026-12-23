@@ -50,7 +50,7 @@ describe('le cycle de maladie pose ses États par la source unique (LDB 16)', ()
   });
 
   it('l’éclatement du Vers du Reik fait perdre TOUT l’Avantage avec l’État Sonné (l.7)', () => {
-    const c = combattantDeTest({ advantage: elanFixe(3), diseases: [maladieAuxDes('vers-du-reik', desEnSuite([]), { incubation: 0 }, cat)!] });
+    const c = combattantDeTest({ advantage: elanFixe(3), diseases: [maladieAuxDes('vers-du-reik', desEnSuite([]), { incubation: 'instant' }, cat)!] });
     for (let d = 0; d < 6; d++) tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, undefined, cat);
     expect(c.advantage, 'l’Avantage a été perdu avant l’État').toBe(3);
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), ignore, undefined, undefined, cat);

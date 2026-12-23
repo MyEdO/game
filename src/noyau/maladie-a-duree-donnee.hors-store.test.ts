@@ -1,0 +1,34 @@
+/** Une maladie contractée avec sa propre Durée finit à son terme, sous chaque cœur : celles des coups-de-poing maudits.
+ *  VDM 12 l.918 */
+import { describe, expect, it } from 'vitest';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { deFixe } from '../engine/dice.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { auxDes } from '../engine/maladie.testkit';
+import { applyOps } from '../engine/ops';
+import { dailyDiseaseUpkeep } from '../engine/rest';
+import type { UpkeepDeferTest } from '../engine/types';
+import { garanti } from '../lib/garanti';
+import { catalogueDuJeu5e } from './banc.testkit';
+
+const TABLE = 'vdm-maladie-coups-de-poing-maudits';
+const rangees = garanti(entreeDe('effectTables', TABLE, catalogueDu({})), TABLE, 'table').entries;
+
+describe.each([['4e', catalogueDu({})], ['5e', catalogueDuJeu5e()]] as const)('les maladies des coups-de-poing maudits, en %s', (_coeur, cat) => {
+  it.each(rangees.map((r) => [r.label, r.ops] as const))('%s : deux jours d’incubation, un jour de maladie, aucun Test de fin', (_nom, ops) => {
+    const c = combattantDeTest({ id: 'h' });
+    const ouvrir = auxDes(deFixe(2), cat);
+    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(2), now: 0, catalogue: cat, onTempsDeMaladie: ouvrir });
+    const differes: string[] = [];
+    const defer: UpkeepDeferTest = (s) => { differes.push(s.kind); };
+    const phases = [1, 2, 3].map(() => {
+      dailyDiseaseUpkeep(c, ouvrir, defer, false, undefined, cat);
+      return c.diseases?.map((d) => [d.phase, d.minutesLeft / MINUTES_PER_DAY]);
+    });
+    expect(phases).toEqual([[['incubation', 1]], [['active', 1]], []]);
+    expect(differes.filter((k) => ['maladie-persistance', 'maladie-fin-de-duree', 'epreuve-de-maladie'].includes(k))).toEqual([]);
+  });
+});

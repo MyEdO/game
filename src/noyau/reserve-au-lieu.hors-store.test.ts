@@ -12,6 +12,7 @@ import { opPoseeDe } from '../engine/journal.testkit';
 import { attacherLaMutation, itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/items';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { deDeLaPartie, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -101,7 +102,7 @@ const hero = (id: string, p: Partial<Combatant> = {}): Combatant =>
     ...p,
   }) as Combatant);
 
-const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!], ...p });
+const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!], ...p });
 /** Un blessé dont le Test de récupération réussit : la nuit au logis ne lui rend rien d'autre. LDB 18 l.296 */
 const blesse = (id: string) => hero(id, { wounds: blessuresDeBase(12, 3), skills: [{ id: 'resistance', advances: 60, characteristic: 'endurance' }] });
 const rations = (h: Combatant) => (h.items ?? []).filter(isRation).length;
@@ -774,7 +775,7 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     ['logé à la chambre', a('chambre')],
   ] as const)('le membre %s d’une compagnie de l’IA posée déclare les symptômes de sa maladie : la ligne va au journal, aucune fenêtre ne tient la main (MyEdO/game#5585)', (_cas, logement) => {
     const banc = bancAuLieu([], []);
-    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', { incubation: 1, duration: 6 })!] })]);
+    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(6) })!] })]);
     if (logement) {
       installerLeReserviste(banc.getState, banc.setState, ['malade'], logement, 'toutes');
       expect(reserveDuHeros(banc.getState(), 'malade')!.membre.lieu?.noeud).toEqual(logement);
@@ -949,7 +950,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
   it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {
     const banc = bancAuLieu([hero('temoin')], []);
     seedBattleRng(3);
-    const maladie = (id: string) => contractDisease(id, { incubation: 0, duration: 6 }, CATALOGUE)!;
+    const maladie = (id: string) => contractDisease(id, { incubation: 'instant', duration: enJours(6) }, CATALOGUE)!;
     const gages = { payeeJusqua: 10 * MINUTES_PER_DAY, detacheDe: banc.getState().compagnieDuGroupe };
     compagnieDeLIA(banc, [hero('malade', { gages, diseases: [maladie('maladie-difficile-de-test'), maladie('maladie-tres-difficile-de-test')] })]);
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);

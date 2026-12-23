@@ -16,7 +16,8 @@ import { garanti } from '../lib/garanti';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
-import { infectionsActives } from '../engine/disease';
+import { infectionsActives, issueDeLInfection } from '../engine/disease';
+import { auxDes, enJours } from '../engine/maladie.testkit';
 import { activeSymptoms } from '../engine/passifsDeMaladie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -29,6 +30,7 @@ import { marquesDuCombattant } from './marquesDesEtats';
 import { effectSourcesOf } from './triggeredEffects';
 
 type Symptome = NonNullable<LivreDeTest['symptoms.json']>[number];
+type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
 
 const POISON: EffectSource = { kind: 'objet', id: 'poison-de-fixture' };
 const rien = { kind: 'sequence', etapes: [] };
@@ -83,13 +85,16 @@ describe('le symptôme octroyé dans le noyau', () => {
     expect([faitsDe(journal).find((f) => f.genre === 'localisation')?.valeur, sociabilite - heros().characteristics.sociabilite]).toEqual(['tete', 1]);
   });
 
-  it('une Infection octroyée compte parmi les Infections actives', () => {
-    const INFECTE = { id: 'infecte-de-fixture', type: 'symptoms', label: 'Infecté de fixture', desc: 'Symptôme de fixture.', source: sourceDuCoeur('5e'), capabilities: { infectionDePlaie: true } } as unknown as Symptome;
-    const cat5 = catalogueAvec({ 'symptoms.json': [INFECTE] }, catalogueDuJeu5e().composition);
+  it('une Infection octroyée compte parmi les Infections actives, et forme la maladie que nomme son symptôme (CRB 039 l.173-175)', () => {
+    const FORMEE = { id: 'gale-de-fixture', type: 'maladies', label: 'Gale de fixture', desc: 'Maladie de fixture.', source: sourceDuCoeur('5e'), contractDifficulty: 'intermediaire', incubation: enJours(3), duration: enJours(2), symptoms: [] } as unknown as Maladie;
+    const INFECTE = { id: 'infecte-de-fixture', type: 'symptoms', label: 'Infecté de fixture', desc: 'Symptôme de fixture.', source: sourceDuCoeur('5e'), capabilities: { infectionDePlaie: { id: FORMEE.id } } } as unknown as Symptome;
+    const cat5 = catalogueAvec({ 'symptoms.json': [INFECTE], 'maladies.json': [FORMEE] }, catalogueDuJeu5e().composition);
     const h = combattantDeTest({ id: 'i', progression: '5e' });
     applyOps(h, [{ op: 'grantSymptom', symptom: { id: INFECTE.id }, durationHours: 2 } as GameOp],
       { auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat5 });
     expect(infectionsActives(h, cat5)).toBe(1);
+    issueDeLInfection(h, auxDes(aucunDe, cat5), cat5);
+    expect(h.diseases?.map((d) => [d.id, d.phase, d.minutesLeft])).toEqual([[FORMEE.id, 'active', 2 * MINUTES_PER_DAY]]);
   });
 
   it('l’échec de son Test quotidien s’applique au nom de l’objet qui l’octroie', () => {

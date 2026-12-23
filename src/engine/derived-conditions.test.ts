@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
 /**
  * États PORTÉS par un canal PASSIF — `syncDerivedConditions` (#1599).
  *
@@ -172,7 +172,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
 describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l.188)', () => {
   /** Infection Mineure : `blesse` + `malaise` + `persistant` — incubation 1 j, durée 5 j. */
-  const infecte = (duration = 5) => hero({ diseases: [contractDisease('infection-mineure', { incubation: 1, duration })!] });
+  const infecte = (duration = 5) => hero({ diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(duration) })!] });
 
   it('l’incubation n’en porte AUCUN ; la phase active pose l’Exténué, marqué et nommé', () => {
     const c = infecte();
@@ -187,8 +187,8 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
   it('DEUX maladies à Malaise empilent DEUX pions ; guérir l’une n’en rend qu’un', () => {
     const c = hero({
       diseases: [
-        contractDisease('infection-mineure', { incubation: 0, duration: 5 })!,
-        contractDisease('blessure-purulente', { incubation: 0, duration: 5 })!,
+        contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!,
+        contractDisease('blessure-purulente', { incubation: 'instant', duration: enJours(5) })!,
       ],
     });
     expect(syncDerivedConditions(c)).toHaveLength(1); // une ligne : l'État, à 2 pions

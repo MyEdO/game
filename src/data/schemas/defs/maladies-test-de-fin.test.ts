@@ -1,6 +1,6 @@
 /**
  * Les Tests d'une maladie ont chacun un seul déclarant : la fin de Durée (`endTestDifficulty`, `epreuveTiree`, ou un symptôme
- * à capacité `endTest`), la Contraction (`contractDifficulty` ou `epreuveTiree`). LDB 20 l.200 ; MDG 14 l.220 ;
+ * à `persistance`), la Contraction (`contractDifficulty` ou `epreuveTiree`). LDB 20 l.200 ; MDG 14 l.220 ;
  * Lustria 79 l.111-126
  */
 import { describe, expect, it } from 'vitest';
@@ -19,7 +19,7 @@ const catalogue = catalogueDeTest({
   ...AUX_ARMES_DE_TEST,
   'skills.json': [{ type: 'skills', id: resistance, label: 'Résistance du banc', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [
-    { type: 'symptoms', id: persistant, label: 'Persistant du banc', source, capabilities: { endTest: true } },
+    { type: 'symptoms', id: persistant, label: 'Persistant du banc', source, persistance: { kind: 'sequence', etapes: [] } },
     { type: 'symptoms', id: toux, label: 'Toux du banc', source, capabilities: { contagious: true } },
     { type: 'symptoms', id: nausee, label: 'Nausée du banc', source },
   ],

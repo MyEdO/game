@@ -258,7 +258,8 @@
       "id": "symptomes-des-maladies",
       "type": "regle"
     },
-    "form": "descripteur"
+    "form": "descripteur",
+    "entryCategory": "symptoms"
   },
   {
     "id": "localisation-de-maladie",
@@ -320,7 +321,8 @@
           "note": "CRB 039 l.181"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-persistance",
@@ -337,7 +339,8 @@
     "rule": {
       "id": "symptomes-des-maladies",
       "type": "regle"
-    }
+    },
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-fin-de-duree",
@@ -402,7 +405,8 @@
           "note": "CRB 039 l.197"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "protection-du-soignant",

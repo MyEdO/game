@@ -88,6 +88,7 @@ import { cibleDeRef, libelleDePsy } from '../../engine/psych/ciblage';
 import { libelleDuTraitOctroye } from '../../engine/psych/opsPsy';
 import { formatMoney, fromBrass, libelleDEchelon, libelleDuStatut, toMoney } from '../../engine/money';
 import { formatDice, formatEffetSigne } from '../../engine/dice';
+import { formatDiseaseTime } from '../../engine/disease';
 import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
 import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
@@ -697,6 +698,16 @@ const quoiDuTourPerdu = (o: { what?: 'action' | 'movement' }): string => (o.what
 const montantEnSous = (brass: Formula, cat: Catalogue): string =>
   typeof brass === 'number' ? formatMoney(fromBrass(brass)) : t('codex.op.argent.enSous', { valeur: humanizeQuantite(brass, cat).valeur });
 
+/** Les temps que dit une op `contractDisease` : ce dont elle prolonge la maladie, ou l'incubation et la Durée qu'elle lui
+ *  donne ; vide quand ce sont ceux de la maladie. LDB 20 l.27, l.200 */
+export function tempsDeLaMaladieDite({ contraction, incubation, duration }: Extract<GameOp, { op: 'contractDisease' }>): string {
+  if (contraction === false) return duration ? formatDiseaseTime(duration) : '';
+  return [
+    ...(incubation ? [incubation === 'instant' ? t('dz.incubationInstantanee') : t('dz.incubationDe', { n: formatDiseaseTime(incubation) })] : []),
+    ...(duration ? [t('dz.dureeDe', { n: formatDiseaseTime(duration) })] : []),
+  ].join(', ');
+}
+
 /** Rendu joueur des opérations. Chaque branche produit le texte de sa propre opération. */
 export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
@@ -796,7 +807,13 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'aideMedicale': return t('codex.op.aideMedicale');
     case 'nourrir': return t(o.enCas ? 'codex.op.enCas' : 'codex.op.repas');
     case 'exposeDisease': return t('codex.op.expositionAUneMaladie', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
-    case 'contractDisease': return t(o.contraction === false ? 'codex.op.maladieProlonge' : 'codex.op.maladieContractee', { nom: refLabel('maladies', { id: o.disease.id }, undefined, cat) });
+    case 'contractDisease': {
+      const nom = o.disease && refLabel('maladies', { id: o.disease.id }, undefined, cat);
+      const dit = tempsDeLaMaladieDite(o);
+      if (o.contraction !== false && nom) return t('codex.op.maladieContractee', { nom, temps: dit ? ` (${dit})` : '' });
+      const temps = dit ? t('dz.deTemps', { n: dit }) : '';
+      return nom ? t('codex.op.maladieProlonge', { nom, temps }) : t('codex.op.duSymptomeProlonge', { temps });
+    }
     case 'kill': return t('codex.op.mort');
     case 'blessureCritique': {
       if (o.entree) return t('codex.op.blessureCritique.nommee', { blessure: libelleDeValeur(blessureNommeeSchema, o.entree) });

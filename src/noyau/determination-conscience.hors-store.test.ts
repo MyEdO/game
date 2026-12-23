@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.170, verbatim :
  * « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous retrouvez dans un état de
@@ -301,7 +301,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
   /** LDB 20 l.188 : le Malaise déclare `resolveWindow: 'none'` → aucune fenêtre, la dépense est refusée. */
   it('Malaise : AUCUNE fenêtre, et la raison NOMME sa source (le refus est en donnée)', () => {
     const c = { id: 'm', label: 'Malade', conditions: [], activeEffects: [], resolve: 2,
-      diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 5 })!] } as unknown as Combatant;
+      diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] } as unknown as Combatant;
     syncDerivedConditions(c);
     expect(derivedStacks(c, 'extenue'), 'le Malaise ne porte pas l’Exténué').toBe(1);
     expect(fenetreDetermination(c, 'extenue', 10_000, desDuTest)).toBeUndefined();

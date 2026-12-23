@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
 /**
  * Tests comportementaux — Fièvre Cérébrale Pourpre + symptômes Délire / Gonflement
  * Source : EDO (L'Ennemi dans l'Ombre) Appendice 2, p. 145-147.
@@ -59,7 +59,7 @@ describe('Fièvre Cérébrale Pourpre — EDO App.2 p.145', () => {
   });
 
   it("passifs cumulés (convulsions −10 + fièvre −10) : CC, CT, F, E, Ag, Dex pénalisés ×2 ; Soc pénalisé ×1", () => {
-    const dz = contractDisease('fievre-cerebrale-pourpre', { incubation: 0, duration: 3 })!;
+    const dz = contractDisease('fievre-cerebrale-pourpre', { incubation: 'instant', duration: enJours(3) })!;
     const c = sick({ diseases: [dz] });
     const ops = diseasePassiveOps(c);
     const mods = ops.map((m) => m.op).filter((o) => o.op === 'testMod') as { op: string; characteristic: string; amount: number }[];
@@ -71,7 +71,7 @@ describe('Fièvre Cérébrale Pourpre — EDO App.2 p.145', () => {
   });
 
   it("tick jour 1 — Toxine (Très Facile) réussit ; Persistant (Difficile) réussit → guérison", () => {
-    const dz = contractDisease('fievre-cerebrale-pourpre', { incubation: 0, duration: 1 })!;
+    const dz = contractDisease('fievre-cerebrale-pourpre', { incubation: 'instant', duration: enJours(1) })!;
     const c = sick({ diseases: [dz] });
     // Les deux Tests (Toxine Très Facile, Persistant Difficile) partent à la porte ; issues INJECTÉES : réussis.
     const { specs, defer } = porteEntretien();

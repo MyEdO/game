@@ -255,10 +255,14 @@ describe('la référence au catalogue d’un type', () => {
 describe('`newOp`', () => {
   it('sans fabrique dédiée, le brouillon se tire du schéma avec les références à choisir', () => {
     expect(newOp('incomingAttackMod')).toEqual(valeurNeuveDe(OP_DEFS.incomingAttackMod));
-    expect(newOp('contractDisease'), 'aucune Maladie élue à la place de l’auteur').toEqual({ op: 'contractDisease', disease: { id: '' } });
+    expect(newOp('exposeDisease')).toEqual({ op: 'exposeDisease', disease: { id: '' } });
     expect(newOp('incomingAttackMod')).toMatchObject({ op: 'incomingAttackMod' });
     expect(newOp('intoxicate')).toEqual({ op: 'intoxicate' });
     expect(() => newOp('pas-une-op')).toThrow(/pas-une-op/);
+  });
+
+  it('la maladie que contracte l’op neuve se choisit, aucune élue à la place de l’auteur', () => {
+    expect(newOp('contractDisease')).toEqual({ op: 'contractDisease', disease: { id: '' } });
   });
 });
 

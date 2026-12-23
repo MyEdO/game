@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes } from './maladie.testkit';
 /**
  * Une maladie et un symptôme partagés, republiés au CRB, jouent leur forme CRB sous le cœur 5e et leur forme LDB sous le
  * cœur 4e, par les lecteurs du moteur ; le `null` d'une variante complète retire le champ ; le jour veillé suit le
@@ -94,7 +94,7 @@ describe('maladie et symptôme partagés à variante de cœur complète', () => 
 it('le jour veillé raccourcit la Durée jusqu’au plancher de la règle du cœur : un jour sous 4e, aucun sous 5e', () => {
   const restant = (coeur: Coeur) => {
     const cat = catalogueDeTest({ 'maladies.json': [{ ...MALADIE, symptoms: [], variants: undefined }], 'regles.json': REGLES_DU_TRAITEMENT, coeur });
-    const dz = contractDisease(MALADIE.id, { incubation: 0, duration: 2 }, cat)!;
+    const dz = contractDisease(MALADIE.id, { incubation: 'instant', duration: enJours(2) }, cat)!;
     const c = combattantDeTest({ diseases: [dz] });
     dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), () => {}, true, undefined, cat);
     return c.diseases?.[0]?.minutesLeft;

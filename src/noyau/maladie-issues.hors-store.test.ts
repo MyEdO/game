@@ -16,6 +16,7 @@ import {
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease, type Disease } from '../engine/disease';
+import { enJours, persistanceDeTest } from '../engine/maladie.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDeFait, type FaitApplique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -32,6 +33,8 @@ const maladie = (id: string, details: Partial<MaladieDuBanc> = {}): MaladieDuBan
 });
 const vide = catalogueDeTest({});
 const persistant = idDeFixtureSousCatalogue('symptome', 'persistant-du-banc', undefined, vide);
+const purulence = idDeFixtureSousCatalogue('maladie', 'purulence-du-banc', undefined, vide);
+const septicemie = idDeFixtureSousCatalogue('maladie', 'septicemie-du-banc', undefined, vide);
 const perte = idDeFixtureSousCatalogue('symptome', 'perte-du-banc', undefined, vide);
 const suite = idDeFixtureSousCatalogue('maladie', 'suite-du-banc', undefined, vide);
 const pied = idDeFixtureSousCatalogue('trauma', 'pied-du-banc', undefined, vide);
@@ -68,7 +71,7 @@ const catalogue = catalogueDeTest({
   }) as const),
   'skills.json': [{ type: 'skills', id: 'resistance', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [
-    { type: 'symptoms', id: persistant, label: 'Persistant du banc', source, capabilities: { endTest: true } },
+    { type: 'symptoms', id: persistant, label: 'Persistant du banc', source, persistance: persistanceDeTest(purulence, septicemie) },
     { type: 'symptoms', id: perte, label: 'Perte du banc', source, perteLocalisee: {
       test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
       aLaPerte: { kind: 'si', condition: aLaJambe, alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'amputer', sequels: [pied], partieDeJambe: 'pied' }], on: 'target' } } },
@@ -88,8 +91,8 @@ const catalogue = catalogueDeTest({
     maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' }, endTestDifficulty: 'intermediaire' }),
     maladie('pourriture-du-banc', { symptoms: [{ symptomId: perte, localisation: 'jambe' }] }),
     maladie('gangrene-du-banc', { symptoms: [{ symptomId: perte }] }),
-    maladie('infection-du-sang'),
-    maladie('blessure-purulente'),
+    maladie(septicemie),
+    maladie(purulence),
     maladie('mue-du-banc', { mutation: { afterDays: 1, into: suite } }),
     maladie('mue-bis-du-banc', { mutation: { afterDays: 1, into: suite } }),
     maladie(suite),
@@ -99,7 +102,7 @@ const catalogue = catalogueDeTest({
 /** Le héros du banc, Endurance 20 (BE 2), Résistance sans avance, porteur de `maladies` en phase active. */
 function bancDuMalade(maladies: { id: string; jours: number }[]): Banc {
   const h: Combatant = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', characteristics: { endurance: 20 }, skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }] });
-  h.diseases = maladies.map(({ id, jours }): Disease => contractDisease(id, { incubation: 0, duration: jours }, catalogue)!);
+  h.diseases = maladies.map(({ id, jours }): Disease => contractDisease(id, { incubation: 'instant', duration: enJours(jours) }, catalogue)!);
   return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party: [h] } });
 }
 const H = { cible: 'h', camp: 'groupe' } as const;
@@ -119,8 +122,8 @@ function jourAuDe(banc: Banc, kind: string, d100: number): EntreeDuJournal[] {
 
 describe('Test de fin d’un Persistant raté : l’aggravation, puis la contraction (LDB 20 l.200)', () => {
   it.each([
-    ['échec Stupéfiant', 100, 'infection-du-sang'],
-    ['échec', 60, 'blessure-purulente'],
+    ['échec Stupéfiant', 100, septicemie],
+    ['échec', 60, purulence],
   ] as const)('%s → `aggravee` vers %s, puis `contractee`', (_cas, d100, vers) => {
     const banc = bancDuMalade([{ id: 'tenace-du-banc', jours: 1 }]);
     expect(jourAuDe(banc, 'maladie-persistance', d100)).toEqual([
@@ -128,6 +131,17 @@ describe('Test de fin d’un Persistant raté : l’aggravation, puis la contrac
       E(banc, { genre: 'maladie', ...H, id: 'tenace-du-banc', issue: 'aggravee', vers, valeur: 1 }),
       E(banc, { genre: 'maladie', ...H, id: vers, issue: 'contractee', valeur: 1 }),
     ]);
+    expect(banc.getState().party[0].diseases?.map((d) => [d.id, d.phase])).toEqual([[vers, 'active']]);
+  });
+
+  it('échec Minime → la Durée s’allonge du dé posé, la maladie reste portée', () => {
+    const banc = bancDuMalade([{ id: 'tenace-du-banc', jours: 1 }]);
+    expect(jourAuDe(banc, 'maladie-persistance', 25)).toEqual([pose(25)]);
+    avanceJusquAuGenre(banc.getState, 'temps-de-maladie');
+    const journal = capterLesEntrees(banc);
+    avanceEtapeCascade(banc.getState, () => 4);
+    expect(journal).toEqual([dePoseDe(fixtureText('Hans'), 4, { n: 1, sides: 10 }), E(banc, { genre: 'dureeDeMaladie', ...H, id: 'tenace-du-banc', valeur: 4 })]);
+    expect(banc.getState().party[0].diseases?.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['tenace-du-banc', 4 * MINUTES_PER_DAY, undefined]]);
   });
 });
 

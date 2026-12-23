@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import {
@@ -396,7 +396,7 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
   it('la journée détaillée expose les PJ à l’équipage jusqu’au crépuscule avant la halte', () => {
     const debut = get().gameTime + 30;
     const minutes = minutesUntilNext(debut, duskMinute());
-    const verole = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
+    const verole = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     set({ gameTime: debut, vessel: { ...get().vessel!, porteurDeLEquipage: { diseases: [verole] } } });
     const pjs = get().party.map((h) => h.id).sort();
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
@@ -411,7 +411,7 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
 
   it('l’équipage contracte au début des 24 h du dernier jour détaillé et sort d’incubation à quai', () => {
     const debut = get().gameTime;
-    const verole = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
+    const verole = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     const [source, ...compagnons] = get().party;
     const party = [{ ...source, diseases: [verole] }, ...compagnons.map((pj) => ({ ...pj, maladiesSurvecues: [verole.id] }))];
     set({ party, worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: 1 }] } });
@@ -2785,7 +2785,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
 
     it('jour par jour, un départ de nuit ne joue pas l’entretien en route : la halte le joue, soins du soignant compris (LDB 09 ; #4453)', () => {
       const [malade, soignant, ...autres] = get().party;
-      const maladie = contractDisease('pneumonie', { incubation: 0, duration: 40 })!;
+      const maladie = contractDisease('pneumonie', { incubation: 'instant', duration: enJours(40) })!;
       const reste = maladie.minutesLeft;
       set({
         gameTime: 22 * 60,
@@ -2899,8 +2899,8 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
   it.each([0, 23])('rapide interrompu : les 121 min contagieuses commencent à H+%i, après l’abordage', (heuresAvantSymptomes) => {
     const rng = makeRNG(3);
     const verole = maladieAuxDes('verole-urticante', rng, heuresAvantSymptomes === 0
-      ? { incubation: 0, duration: 1 }
-      : { incubation: 1, duration: 121 / MINUTES_PER_DAY })!;
+      ? { incubation: 'instant', duration: enJours(1) }
+      : { incubation: enJours(1), duration: enJours(121 / MINUTES_PER_DAY) })!;
     const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
     avancerLesMaladies(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
     set({
@@ -3884,7 +3884,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     continueSeaDayAfterCascade(get, set);
   }
   const bandeDuTonneau = (kind: GenreDeCascade) => get().pendingCascade!.participants.find((s) => s.kind === kind)!;
-  const actif = (id: string) => maladieAuxDes(id, makeRNG(1), { incubation: 0 })!;
+  const actif = (id: string) => maladieAuxDes(id, makeRNG(1), { incubation: 'instant' })!;
 
   /** Joue la rangée `pid` au verbe, d100 imposé, puis valide la bande. */
   function jouerLaRangee(pid: string, de: number): void {
@@ -5610,7 +5610,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     monterLeJour(1, 'jourParJour', { forcedEventId: id }, 99);
     const debut = get().gameTime + 30;
     const duree = minutesUntilNext(debut, duskMinute());
-    const maladie = contractDisease(contagieuse, { incubation: 0, duration: 5 }, get().catalogue)!;
+    const maladie = contractDisease(contagieuse, { incubation: 'instant', duration: enJours(5) }, get().catalogue)!;
     const [pretre, ...compagnons] = get().party;
     set({
       gameTime: debut,

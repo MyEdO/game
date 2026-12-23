@@ -4,7 +4,7 @@
  * `restFlow` et `applyOps`. Le collecteur passif lit les symptômes dans `passifsDeMaladie`.
  *
  * Cycle de vie (l.10-24) : Contraction (Test raté) → Incubation → symptômes ACTIFS → Durée → résolution
- * (capacité `endTest` : Test de fin, sinon guérison naturelle). Incubation/durée RAW en jours, heures OU
+ * (`persistance` d'un symptôme : Test de fin, sinon guérison naturelle). Incubation/durée RAW en jours, heures OU
  * minutes (`DiseaseTime`), décomptées en MINUTES écoulées (`tickDisease`) ; les Tests de cycle RAW
  * « par jour » (symptômes/gangrène) restent cadencés à la JOURNÉE pleine.
  *
@@ -19,7 +19,7 @@
  *    CERTAINE (`ops`), appliquée sans jet.
  *  - `capabilities` (drapeaux irréductibles lus par la machinerie de CYCLE ci-dessous) : `blocksHealing`
  *    (Blessé), `contagious` (Toux),
- *    `nausea` (combat), `endTest` (Persistant).
+ *    `nausea` (combat).
  */
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -46,7 +46,6 @@ import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
 import { entreeDeFait, sourceDuLot, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { getTestPolicy } from './testPolicy';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -150,6 +149,9 @@ export interface Disease {
   minutesLeft: number;
   /** Durée active EN MINUTES (mémorisée pendant l'incubation pour la basculer une fois l'incubation finie). */
   durationMinutes: number;
+  /** Ce qui la clôt à la place de la Durée de sa fiche et du Test qui la suit : son seul `traitement`, ou l'`echeance` du temps
+   *  que lui a donné sa contraction. MSR 08 l.74 ; LDB 20 l.13 ; VDM 12 l.918 */
+  fin?: 'traitement' | 'echeance';
   /** Difficulté du Test de fin de Durée (`difficulteDePersistance`). */
   persistDifficulty?: Difficulty;
   /** Échecs cumulés du Test de `perteLocalisee`. LDB 20 l.176 ; CRB 039 l.181 */
@@ -201,9 +203,8 @@ const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, Entree
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),
 ));
 
-/** Une maladie dont la Durée ne s'écoule pas : elle dure jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
-export const sansEcheance = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  entreeDe('maladies', id, cat)?.duration === 'jusquAuTraitement';
+/** Une maladie portée dont la Durée ne s'écoule pas : elle dure jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
+export const sansEcheance = (dz: Disease): boolean => dz.fin === 'traitement';
 
 export function diseaseDefs(cat: Catalogue = catalogueDuProcessus()): Record<string, EntreeDuDataset<'maladies'>> {
   return indexDesMaladies(cat);
@@ -237,33 +238,64 @@ export const difficulteDeContraction = (id: string, cat: Catalogue): Difficulty 
 export const epreuveDeContraction = (id: string, cat: Catalogue): EpreuveDeMaladie =>
   ({ sujet: sujetDeContraction(id, cat), difficulty: difficulteDeContraction(id, cat) });
 
-/** La difficulté du Test de fin de Durée de la maladie `id` : celle que portent ses symptômes `symptoms` (capacité
- *  `endTest`), sinon celle qu'elle déclare (`endTestDifficulty`). LDB 20 l.200 ; MDG 14 l.220 */
-const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
-  symptoms.find((s) => symptomHasCapability(s.symptomId, 'endTest', cat))?.difficulty ?? entreeDe('maladies', id, cat)?.endTestDifficulty;
+/** Le symptôme de `symptoms` qui déclare une `persistance`, et ce champ. LDB 20 l.200 */
+function persistanceDe(symptoms: readonly DiseaseSymptom[], cat: Catalogue) {
+  for (const inst of symptoms) {
+    const persistance = entreeDe('symptoms', inst.symptomId, cat)?.persistance;
+    if (persistance) return { inst, persistance };
+  }
+  return undefined;
+}
 
-/** La maladie `id` neuve, à l'incubation et à la Durée données en jours, sinon celles de sa donnée, dues si elles se tirent
+/** La difficulté du Test de fin de Durée de la maladie `id` : celle que porte son symptôme à `persistance` parmi `symptoms`,
+ *  sinon celle qu'elle déclare (`endTestDifficulty`). LDB 20 l.200 ; MDG 14 l.220 */
+const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
+  persistanceDe(symptoms, cat)?.inst.difficulty ?? entreeDe('maladies', id, cat)?.endTestDifficulty;
+
+/** Ce que l'op `contractDisease` dit de la maladie qu'elle donne : son incubation et sa Durée, absentes celles de la
+ *  maladie, et si elle la contracte. LDB 20 l.27, l.200 ; EDOC 08 l.92 */
+type Contraction = Pick<Extract<GameOp, { op: 'contractDisease' }>, 'incubation' | 'duration' | 'contraction'>;
+type TempsDeLaContraction = Pick<Contraction, 'incubation' | 'duration'>;
+
+/** La maladie `id` neuve, à l'incubation et à la Durée données, sinon celles de sa donnée, dues si elles se tirent
  *  (`tempsDus`) ; les symptômes dont la Condition `epargne` répond à `porteur` ne se posent pas. LDB 20 l.10-14, l.27 ;
  *  LSS 61 l.109 */
 export function contractDisease(
   id: string,
-  opts: { incubation?: number; duration?: number; porteur?: PorteurDeMaladies } | undefined = undefined,
+  opts: TempsDeLaContraction & { porteur?: PorteurDeMaladies } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Disease | null {
   const def = entreeDe('maladies', id, cat);
   if (!def) return null;
-  const enJours = (jours: number): DiseaseTime => ({ dice: { n: 0, sides: 0, plus: jours }, unit: 'days' });
-  const { porteur } = opts ?? {};
+  const { porteur, incubation = def.incubation, duration = def.duration } = opts ?? {};
   const symptoms = def.symptoms.flatMap(({ epargne, ...s }) => (epargne && porteur && repond(porteur, epargne, cat) ? [] : [s]));
   const dz: Disease = {
     id: def.id, symptoms, phase: 'incubation', minutesLeft: 0, durationMinutes: 0,
     persistDifficulty: difficulteDePersistance(def.id, symptoms, cat),
   };
-  inscrireLeTemps(dz, { sur: 'incubation', temps: opts?.incubation != null ? enJours(opts.incubation) : def.incubation }, cat);
+  if (incubation !== 'instant') inscrireLeTemps(dz, { sur: 'incubation', temps: incubation }, cat);
   if (!dz.tempsDus && dz.minutesLeft <= 0) dz.phase = 'active';
-  if (opts?.duration != null) inscrireLeTemps(dz, { sur: 'duree', temps: enJours(opts.duration) }, cat);
-  else if (def.duration !== 'jusquAuTraitement') inscrireLeTemps(dz, { sur: 'duree', temps: def.duration }, cat);
+  if (duration === 'jusquAuTraitement') dz.fin = 'traitement';
+  else inscrireLeTemps(dz, { sur: 'duree', temps: duration }, cat);
   return dz;
+}
+
+/** La maladie `id` que `p` contracte aux temps `temps` (`contractDisease`) : une Durée que donne la contraction la clôt à son
+ *  échéance, sans Test ni suite. VDM 12 l.918 */
+function maladieContractee(p: PorteurDeMaladies, id: string, { incubation, duration }: TempsDeLaContraction, cat: Catalogue): Disease | null {
+  const dz = contractDisease(id, { porteur: p, incubation, duration }, cat);
+  if (dz && duration) {
+    dz.fin = 'echeance';
+    delete dz.persistDifficulty;
+  }
+  return dz;
+}
+
+/** La maladie `id` que `p` porte en incubation, et qu'une contraction aux temps `temps` dit instantanée, se déclare. Mute `p`.
+ *  LDB 20 l.27, l.200 */
+function declarerSurLeChamp(p: PorteurDeMaladies, id: string, { incubation }: TempsDeLaContraction): EntreeDuJournal[] {
+  const dz = incubation === 'instant' ? p.diseases?.find((d) => d.id === id) : undefined;
+  return dz ? declareDisease(p, dz) : [];
 }
 
 /** Inscrit le temps `du` à `dz` : dû à la porte s'il se tire, compté sur-le-champ sinon ; rend les minutes comptées. */
@@ -407,10 +439,10 @@ function opsDeLEchec(node: FlowTestNode): GameOp[] {
  *  qui les porte. */
 const enOpsCertaines = (ops: readonly GameOp[], ou: string): OpDuCycleCertain[] =>
   ops.map((op) => garanti(estOpDuCycleCertain(op) ? op : undefined, ou, 'op de conséquence certaine'));
-/** Ops d'un cycle de `maladieId` dont l'`aggravateSymptom` sans maladie vise la maladie du cycle, et non la première qui
- *  porte le symptôme (`aggravateDiseaseSymptom`). #7047 */
-const dansLaMaladie = <O extends GameOp>(ops: readonly O[], maladieId: string): O[] =>
-  ops.map((op) => (op.op === 'aggravateSymptom' ? Object.assign({}, op, { disease: op.disease ?? { id: maladieId as Id<'maladie'> } }) : op));
+/** Les ops d'un symptôme de `maladieId` : l'`aggravateSymptom` et le `contractDisease` sans maladie visent la sienne, et non
+ *  la première qui porte le symptôme (`aggravateDiseaseSymptom`). #7047 ; LDB 20 l.200 */
+export const dansLaMaladie = <O extends GameOp>(ops: readonly O[], maladieId: string): O[] =>
+  ops.map((op) => (op.op === 'aggravateSymptom' || op.op === 'contractDisease' ? Object.assign({}, op, { disease: op.disease ?? { id: maladieId as Id<'maladie'> } }) : op));
 /** Les ops d'un cycle de l'instance d'origine `origine` : celles de sa maladie (`dansLaMaladie`), sinon telles quelles. */
 const opsDeLOrigine = <O extends GameOp>(ops: readonly O[], origine: OrigineDeSymptome): O[] =>
   ('maladie' in origine ? dansLaMaladie(ops, origine.maladie.id) : [...ops]);
@@ -422,10 +454,13 @@ function entiteDeLOrigine(origine: OrigineDeSymptome): EffectSource | undefined 
 /** La source du fait de ce que le cycle d'une instance d'origine `origine` applique. */
 const sourceDeLOrigine = (origine: OrigineDeSymptome): SourceDuFait =>
   ('maladie' in origine ? { entite: { kind: 'maladie', id: origine.maladie.id } } : sourceDuLot({ source: origine.effet.source, label: origine.effet.label }));
+/** Contracte la maladie `id`, aux temps `temps`, au fil d'un cycle. */
+type ContracterAuCycle = (id: string, temps: TempsDeLaContraction) => void;
+
 /** La conséquence certaine `onFail` du cycle de l'instance d'origine `origine`, appliquée sans jet ni `applyOps` (en-tête du
  *  module). MSRC 16 l.101, l.142 ; LDB 20 l.159 ; `OpDuCycleCertain` (engine/opsDuCycleCertain) */
 function applyOnFailInline(
-  c: Combatant, origine: OrigineDeSymptome, onFail: readonly OpDuCycleCertain[], contractOnce: (name: string) => boolean, sortie: Applique, cat: Catalogue,
+  c: Combatant, origine: OrigineDeSymptome, onFail: readonly OpDuCycleCertain[], contractOnce: ContracterAuCycle, sortie: Applique, cat: Catalogue,
 ): void {
   const source = sourceDeLOrigine(origine);
   for (const op of opsDeLOrigine(onFail, origine)) {
@@ -434,7 +469,7 @@ function applyOnFailInline(
         if (aggravateDiseaseSymptom(c, op, source, sortie) === 'deja' && op.otherwise?.length) applyOnFailInline(c, origine, op.otherwise, contractOnce, sortie, cat);
         break;
       case 'grantSymptom': sortie.push(...grantDiseaseSymptom(c, op, source)); break;
-      case 'contractDisease': contractOnce(op.disease.id); break;
+      case 'contractDisease': contractOnce(op.disease.id, op); break;
       case 'kill': fateSaveOrDie(c, causeDuDecesDe(source.entite), null, false, sortie, cat); break;
       case 'wounds': loseWounds(c, op.amount, null, sortie, 'sans', cat); break;
       // LDB 16 l.115, l.7
@@ -579,10 +614,10 @@ export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: 
   entreeDeFait(p, { genre: 'dureeDeMaladie', cible: p.id, camp: campOf(p), id, valeur: jours });
 
 /** LA contraction de la maladie `id` par `p`, seule pose d'une maladie neuve : refusée à un porteur ou à un immunisé
- *  (`contractionDue`), à l'incubation de sa donnée, ou instantanée (`incubation` 0). LDB 20 l.10-14, l.27, l.127-129 */
-function contracter(p: PorteurDeMaladies, id: string, ouvrir: OuvreurDeTemps, incubation: 0 | undefined, cat: Catalogue): Applique {
+ *  (`contractionDue`), aux temps `temps`, sinon ceux de sa donnée. LDB 20 l.10-14, l.27, l.127-129 */
+function contracter(p: PorteurDeMaladies, id: string, ouvrir: OuvreurDeTemps, temps: TempsDeLaContraction, cat: Catalogue): Applique {
   if (!contractionDue(p, id, cat)) return [];
-  const dz = contractDisease(id, { porteur: p, ...(incubation === 0 ? { incubation } : {}) }, cat);
+  const dz = maladieContractee(p, id, temps, cat);
   if (!dz) return [];
   p.diseases = [...(p.diseases ?? []), dz];
   ouvrirLeTempsDu(p, dz, ouvrir);
@@ -600,7 +635,7 @@ export function applyContraction(
   opts: { instant?: boolean } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Applique {
-  if (!success) return contracter(c, diseaseName, ouvrir, opts?.instant ? 0 : undefined, cat);
+  if (!success) return contracter(c, diseaseName, ouvrir, opts?.instant ? { incubation: 'instant' } : {}, cat);
   if (survivantAvecAvantage(c, diseaseName, cat)) protegerDeLaMaladie(c, [diseaseName], jour);
   accoutumer(c, diseaseName, cat);
   return [];
@@ -632,23 +667,23 @@ export function exposerALaMaladie(expositions: readonly DiseaseExposure[] | unde
   });
 }
 
-/** Exposition de `c` à la maladie `name` : contraction (`contracter`) à l'incubation `instantanee` (défaut) ou `raw`
- *  (tirée), ou, déjà porteur, ré-exposition à la prolongation authorée `reExposition.prolonge` ; `contraction: false`
- *  n'ouvre que la ré-exposition. Mute `c.diseases`. EDOC 08 l.92, l.122 */
+/** Contraction par `c` de la maladie `name` (`contracter`) ou, déjà porteur, ré-exposition, que prolonge
+ *  `reExposition.prolonge` et qui la déclare si elle est instantanée (`declarerSurLeChamp`) ; `contraction: false` ne contracte rien et prolonge la maladie portée de `duration`, sinon
+ *  de `reExposition.prolonge`. Mute `c.diseases`. EDOC 08 l.92, l.122 ; LDB 20 l.200 */
 export function contractDiseaseOnce(
   c: PorteurDeMaladies,
   name: string,
   ouvrir: OuvreurDeTemps,
-  opts: { incubation?: 'instantanee' | 'raw'; contraction?: boolean } | undefined = undefined,
+  contraction: Contraction | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Applique {
   const portee = (c.diseases ?? []).find((d) => d.id === name && d.phase !== 'sequelle');
   if (portee) {
-    const re = entreeDe('maladies', name, cat)?.reExposition;
-    return re ? allonger(c, portee, re.prolonge, ouvrir, cat) : [];
+    const temps = (contraction?.contraction === false ? contraction.duration : undefined) ?? entreeDe('maladies', name, cat)?.reExposition?.prolonge;
+    return [...declarerSurLeChamp(c, name, contraction ?? {}), ...(temps ? allonger(c, portee, temps, ouvrir, cat) : [])];
   }
-  if (opts?.contraction === false) return [];
-  return contracter(c, name, ouvrir, opts?.incubation === 'raw' ? undefined : 0, cat);
+  if (contraction?.contraction === false) return [];
+  return contracter(c, name, ouvrir, contraction ?? {}, cat);
 }
 
 /** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 08 l.92 ; LDB 20 l.200 */
@@ -680,9 +715,9 @@ function perteDe(dz: Disease, cat: Catalogue) {
   return undefined;
 }
 
-/** Les ops d'un Flow sans Test, joué à la Localisation `location`, sous l'issue `issue` du Test qui le joue. */
-const opsALaLocalisation = (flow: Parameters<typeof flattenFlow>[0], location: HitLocation, cat: Catalogue, issue?: IssueDeTest): GameOp[] =>
-  flattenFlow(flow, { flags: {}, gameTime: 0, location, issue }, cat).flatMap((e) => (isEffectOp(e) ? e.ops : []));
+/** Les ops d'un Flow sans Test, joué à la Localisation et sous l'issue du Test de `ctx`. */
+const opsSansTest = (flow: Parameters<typeof flattenFlow>[0], ctx: { location?: HitLocation; issue?: IssueDeTest }, cat: Catalogue): GameOp[] =>
+  flattenFlow(flow, { flags: {}, gameTime: 0, ...ctx }, cat).flatMap((e) => (isEffectOp(e) ? e.ops : []));
 
 /** Une Localisation est-elle due à `dz`, sans que son instance l'impose : un symptôme la lit (`visiblePassive`,
  *  `perteLocalisee`). MSRC 16 l.140 ; LDB 20 l.176 */
@@ -701,9 +736,9 @@ export function localiserLaMaladie(c: PorteurDeMaladies, maladieId: string, loc:
   dz.localisation = loc;
   const de = perteDe(dz, cat);
   if (!de) return [];
-  if (!opsALaLocalisation(de.perte.aLaPerte, loc, cat).length) dz.symptoms = dz.symptoms.filter((s) => s !== de.inst);
+  if (!opsSansTest(de.perte.aLaPerte, { location: loc }, cat).length) dz.symptoms = dz.symptoms.filter((s) => s !== de.inst);
   else dz.symptoms = [...dz.symptoms, ...(de.perte.symptomesDeLaLocalisation ?? []).map((s) => ({ symptomId: s.symptomId, deLaLocalisation: true as const }))];
-  return de.perte.aLaLocalisation ? opsALaLocalisation(de.perte.aLaLocalisation, loc, cat) : [];
+  return de.perte.aLaLocalisation ? dansLaMaladie(opsSansTest(de.perte.aLaLocalisation, { location: loc }, cat), dz.id) : [];
 }
 
 /** L'issue `issue` du Test de `perteLocalisee` de la maladie `diseaseName` de `c`, `be` son Bonus d'Endurance : au-delà
@@ -719,7 +754,7 @@ export function compterLaPerteLocalisee(
   const localisation = dz.localisation;
   const perdue = echecs > be;
   const applique = [entreeDeMaladie(c, dz.id, { issue: 'perteLocalisee', valeur: 1, echecs, localisation, ...(perdue ? { perdue: true } : {}) })];
-  return perdue ? { applique, perte: { ops: opsALaLocalisation(de.perte.aLaPerte, localisation, cat, issue), localisation } } : { applique };
+  return perdue ? { applique, perte: { ops: dansLaMaladie(opsSansTest(de.perte.aLaPerte, { location: localisation, issue }, cat), dz.id), localisation } } : { applique };
 }
 
 /** Une perte de la Localisation `loc` de `c` lève la `perteLocalisee` qui la vise, avec ses symptômes ; une séquelle à `loc`
@@ -784,11 +819,11 @@ export function symptomeAInciser(c: Combatant, cat: Catalogue) {
 }
 
 /** L'issue du Test de Guérison jeté pour inciser `symptomeAInciser` : réussi, le symptôme cesse ; raté, `c` contracte la
- *  maladie qu'il nomme. Mute `c`. CRB 039 l.153 */
+ *  maladie qu'il nomme, instantanée. Mute `c`. CRB 039 l.65, l.153 */
 export function inciserLeSymptome(c: Combatant, reussi: boolean, ouvrir: OuvreurDeTemps, cat: Catalogue): Applique {
   const vise = symptomeAInciser(c, cat);
   if (!vise) return [];
-  if (!reussi) return contractDiseaseOnce(c, vise.incision.contracteSiRate.id, ouvrir, undefined, cat);
+  if (!reussi) return contractDiseaseOnce(c, vise.incision.contracteSiRate.id, ouvrir, { incubation: 'instant' }, cat);
   vise.maladie.symptoms = vise.maladie.symptoms.map((s) => (s === vise.inst ? { ...s, incise: true as const } : s));
   return [entreeDeMaladie(c, vise.maladie.id, { issue: 'incisee', valeur: -1, symptome: vise.inst.symptomId })];
 }
@@ -799,16 +834,14 @@ const declareSaFin = (id: string, cat: Catalogue): boolean => {
   return !!(def?.endTestDifficulty ?? def?.epreuveTiree);
 };
 
-/** LDB 20 l.200 */
-const ALLONGE_DU_PERSISTANT: DiseaseTime = Object.freeze({ dice: Object.freeze({ n: 1, sides: 10 }), unit: 'days' }); // #2097
-
-/** Échec au Test de fin que déclare la maladie : une Durée de plus, chaque Durée déjà écoulée devant le sien. MDG 14 l.220.
- *  Échec au Test de Persistant : LDB 20 l.200, paliers du cœur, CRB 024 l.97-108 */
+/** Échec au Test de fin que déclare la maladie : une Durée de plus, chaque Durée déjà écoulée devant le sien. Échec à celui
+ *  de sa `persistance` : ses ops, à jouer au porteur ; si aucune ne prolonge la maladie, elle prend fin, aggravée en celle
+ *  qu'une autre contracte. Mute `c`. MDG 14 l.220 ; LDB 20 l.200 */
 export function applyDiseasePersist(
-  c: Combatant, diseaseName: string, success: boolean, sl: number, ouvrir: OuvreurDeTemps, cat: Catalogue = catalogueDuProcessus(),
-): EntreeDuJournal[] {
+  c: Combatant, diseaseName: string, issue: IssueDeTest, cat: Catalogue = catalogueDuProcessus(),
+): { applique: EntreeDuJournal[]; ops: GameOp[] } {
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && d.endTestPending);
-  if (!dz) return [];
+  if (!dz) return { applique: [], ops: [] };
   dz.endTestPending = undefined;
   const log: EntreeDuJournal[] = [];
   const remove = () => { c.diseases = (c.diseases ?? []).filter((d) => d !== dz); };
@@ -816,23 +849,26 @@ export function applyDiseasePersist(
     log.push(guerison(c, dz, cat));
     if (dz.phase !== 'sequelle') remove();
   };
-  const seuils = getTestPolicy(cat).paliers;
-  if (success) {
+  if (issue.reussi) {
     accoutumer(c, dz.id, cat);
     cure();
-  } else if (declareSaFin(dz.id, cat)) {
+    return { applique: log, ops: [] };
+  }
+  if (declareSaFin(dz.id, cat)) {
     dz.minutesLeft += dz.durationMinutes;
     if (dz.minutesLeft <= 0) dz.endTestPending = true;
-  } else if (sl <= -seuils.stupefiant) {
+    return { applique: [], ops: [] };
+  }
+  const { persistance } = garanti(persistanceDe(dz.symptoms, cat), dz.id, 'symptôme à persistance');
+  const ops = dansLaMaladie(opsSansTest(persistance, { issue }, cat), dz.id);
+  const contractions = ops.flatMap((op) => (op.op === 'contractDisease' ? [op] : []));
+  if (contractions.some((op) => op.contraction === false && op.disease?.id === dz.id)) return { applique: [], ops };
+  const fille = contractions.find((op) => op.contraction !== false)?.disease;
+  if (fille) {
     remove();
-    log.push(entreeDeMaladie(c, dz.id, { issue: 'aggravee', valeur: 1, vers: 'infection-du-sang' }));
-    log.push(...contractDiseaseOnce(c, 'infection-du-sang', ouvrir, undefined, cat));
-  } else if (sl <= -seuils.normal) {
-    remove();
-    log.push(entreeDeMaladie(c, dz.id, { issue: 'aggravee', valeur: 1, vers: 'blessure-purulente' }));
-    log.push(...contractDiseaseOnce(c, 'blessure-purulente', ouvrir, undefined, cat));
-  } else log.push(...allonger(c, dz, ALLONGE_DU_PERSISTANT, ouvrir, cat));
-  return log;
+    log.push(entreeDeMaladie(c, dz.id, { issue: 'aggravee', valeur: 1, vers: fille.id }));
+  } else cure();
+  return { applique: log, ops };
 }
 
 /** Ce que le cycle d'une FICHE ajoute au pas de temps (`avancerLesMaladies`) ; un porteur sans fiche n'en a pas. */
@@ -840,8 +876,8 @@ export interface CycleDeFiche {
   /** EDOC 09 l.21 */
   peutDeclarer?(maladieId: string): boolean;
   /** Journée pleine de phase active, après l'incrément de `activeDaysElapsed` : Tests de cycle de la fiche.
-   *  `contractOnce` contracte une maladie à la fin du pas (incubation instantanée, LDB 20 l.27). */
-  journeeActive(dz: Disease, contractOnce: (name: string) => boolean, log: EntreeDuJournal[]): void;
+   *  `contractOnce` contracte une maladie à la fin du pas. */
+  journeeActive(dz: Disease, contractOnce: ContracterAuCycle, log: EntreeDuJournal[]): void;
   /** Fin de Durée : `true` = la maladie reste portée (Test de fin différé) ; sinon elle guérit. */
   finDeDuree(dz: Disease): boolean;
   /** Le porteur est-il soigné ce jour ? Un pas qui entame une Durée en retire alors un jour de plus. LDB 09 l.265 ; CRB 039 l.201 */
@@ -908,7 +944,7 @@ export function poserLeTemps(
   else delete dz.tempsDus;
   const vie = vieDesMaladies(p, fiche, cat, sur === 'allonge' ? [entreeDeDureeDeMaladie(p, dz.id, jours)] : []);
   if (restent.length) return vie.clore(ouvrir, dz);
-  let portee = maladieDeclaree(dz) && dz.minutesLeft <= 0 && !sansEcheance(dz.id, cat) ? vie.aboutir(dz) : true;
+  let portee = maladieDeclaree(dz) && dz.minutesLeft <= 0 && !sansEcheance(dz) ? vie.aboutir(dz) : true;
   while (portee && dz.attente?.length && !dz.tempsDus) {
     const [pas, ...apres] = dz.attente;
     if (apres.length) dz.attente = apres;
@@ -926,14 +962,14 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
   // Les maladies contractées en cours de pas (mue, Blessure Purulente…) n'évoluent qu'aux pas suivants.
   const contracted: Disease[] = [];
   const enPhaseNeuve: Disease[] = [];
-  const contractOnce = (name: string) => {
-    if (!contractionDue(p, name, cat) || contracted.some((d) => d.id === name)) return false;
-    const dz = contractDisease(name, { incubation: 0, porteur: p }, cat); // LDB 20 l.27, l.127-129
+  const contractOnce: ContracterAuCycle = (name, temps) => {
+    log.push(...declarerSurLeChamp(p, name, temps));
+    if (!contractionDue(p, name, cat) || contracted.some((d) => d.id === name)) return; // LDB 20 l.127-129
+    const dz = maladieContractee(p, name, temps, cat);
     if (dz) {
       contracted.push(dz);
       log.push(entreeDeMaladie(p, name, { issue: 'contractee', valeur: 1 }));
     }
-    return true;
   };
 
   const vivre = (dz: Disease, pas: PasDeMaladie): boolean => {
@@ -960,11 +996,11 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       const mut = dz.phase === 'active' ? entreeDe('maladies', dz.id, cat)?.mutation : undefined;
       if (mut && dz.activeDaysElapsed > mut.afterDays) {
         log.push(entreeDeMaladie(p, dz.id, { issue: 'muee', valeur: 1, vers: mut.into }));
-        contractOnce(mut.into);
+        contractOnce(mut.into, { incubation: 'instant' });
         return false;
       }
     }
-    const ecoule = dz.phase === 'sequelle' || sansEcheance(dz.id, cat) ? 0 : entreeDe('maladies', dz.id, cat)?.dureeAuFrais ? pas.auFrais : pas.minutes;
+    const ecoule = dz.phase === 'sequelle' || sansEcheance(dz) ? 0 : dz.fin !== 'echeance' && entreeDe('maladies', dz.id, cat)?.dureeAuFrais ? pas.auFrais : pas.minutes;
     if (ecoule === 0) return true;
     dz.minutesLeft -= ecoule;
     if (dz.minutesLeft <= 0) return aboutir(dz);
@@ -975,7 +1011,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
 
   const aboutir = (dz: Disease): boolean => {
     // Lustria 79 l.17-19
-    const phase = entreeDe('maladies', dz.id, cat)?.suite?.[dz.etape ?? 0];
+    const phase = dz.fin === 'echeance' ? undefined : entreeDe('maladies', dz.id, cat)?.suite?.[dz.etape ?? 0];
     if (phase) {
       dz.etape = (dz.etape ?? 0) + 1;
       dz.symptoms = phase.symptoms.map((symptomId) => ({ symptomId }));
@@ -986,7 +1022,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       return true;
     }
     // MSRC 16 l.90-101
-    if (diseaseHasCapability(dz, 'persistentActive', cat)) {
+    if (dz.fin !== 'echeance' && diseaseHasCapability(dz, 'persistentActive', cat)) {
       dz.minutesLeft = dz.durationMinutes;
       return true;
     }
@@ -1017,7 +1053,7 @@ const plancherDuSoin = (cat: Catalogue): number =>
  *  - active, sur une JOURNÉE PLEINE : à la première, la Localisation imposée par l'instance, sinon son tirage différé
  *    (`localisation-de-maladie`) ; symptômes à `onTick` (Blessé, Toxine) → Test de cycle quotidien,
  *    `dailyTest` de la maladie, `perteLocalisee` localisée → Test journalier ;
- *  - fin de Durée : capacité `endTest`/`persistDifficulty` (l.162) → Test de fin, sinon guérison avec
+ *  - fin de Durée : `persistance` d'un symptôme ou `persistDifficulty` (l.200) → Test de fin, sinon guérison avec
  *    résidu d'infection ;
  *  - décroissance du résidu post-infection.
  *
@@ -1101,7 +1137,7 @@ export function cycleDeFiche(
     },
     finDeDuree(dz) {
       if (dz.endTestPending) return true;
-      if (dz.persistDifficulty || declareSaFin(dz.id, cat)) {
+      if (dz.persistDifficulty || (dz.fin !== 'echeance' && declareSaFin(dz.id, cat))) {
         differerLeTestDeFin(c, dz, defer, cat);
         return true;
       }
@@ -1115,7 +1151,7 @@ export function cycleDeFiche(
  *  à `defer`, dont l'échec s'applique au nom de l'origine de `s`. LDB 20 l.145, l.212-215 ; MSRC 16 l.90, l.142 ;
  *  CRB 039 l.195 */
 export function cycleDuSymptome(
-  c: Combatant, s: SymptomeActif, contractOnce: (name: string) => boolean, log: EntreeDuJournal[], defer: UpkeepDeferTest, cat: Catalogue,
+  c: Combatant, s: SymptomeActif, contractOnce: ContracterAuCycle, log: EntreeDuJournal[], defer: UpkeepDeferTest, cat: Catalogue,
 ): void {
   const tick = symptomOnTick({ ...s.inst, severity: severiteDuSymptome(c, s) }, cat);
   if (!tick) return;
@@ -1146,7 +1182,7 @@ export function cycleDuSymptome(
 }
 
 /** Le Test de fin de Durée de `dz`, que `c` doit : celui que déclare la maladie (MDG 14 l.220), tiré au dé si elle le tire
- *  (Lustria 79 l.126), sinon celui de son symptôme Persistant (LDB 20 l.200). `dz` l'attend jusqu'à son issue (`applyDiseasePersist`). */
+ *  (Lustria 79 l.126), sinon celui de son symptôme à `persistance` (LDB 20 l.200). `dz` l'attend jusqu'à son issue (`applyDiseasePersist`). */
 export function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDeferTest, cat: Catalogue): void {
   dz.endTestPending = true;
   const label = t('dz.endStep', { disease: diseaseLabel(dz.id, cat) });
@@ -1161,7 +1197,7 @@ export function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDefe
     test: TEST_RESISTANCE,
     difficulty: garanti(dz.persistDifficulty, dz.id, 'difficulté du Test de fin de Durée'),
     ...diseaseTestModLines(c, dz.id, cat),
-    meta: declare ? { diseaseName: dz.id } : { diseaseName: dz.id, symptomId: 'persistant' },
+    meta: declare ? { diseaseName: dz.id } : { diseaseName: dz.id, symptomId: garanti(persistanceDe(dz.symptoms, cat), dz.id, 'symptôme à persistance').inst.symptomId },
   });
 }
 
@@ -1201,15 +1237,16 @@ export function aggravationDeLInfection(c: Combatant, cat: Catalogue): string | 
   }
 }
 
-/** CRB 039 l.173-175. Après échec, ni doublon ni immunité ne demandent de dé. */
-const BLESSURE_PURULENTE = 'blessure-purulente';
-
-/** Contraction immédiate après échec. Seule la formation effective d'une Blessure
- *  Purulente résorbe une Infection de plaie. Une Infection de maladie persiste. */
+/** L'échec au Test quotidien contre l'Infection : `c` contracte, instantanée, l'`aggravationInfection` d'une maladie qu'il
+ *  porte, sinon la maladie que nomme l'`infectionDePlaie` d'un symptôme qu'il subit, sinon celle du catalogue : la plaie
+ *  n'a pas de symptôme à elle. Formée hors aggravation, elle résorbe une Infection de plaie. Mute `c`. CRB 039 l.65,
+ *  l.173-175 */
 export function issueDeLInfection(c: Combatant, ouvrir: OuvreurDeTemps, cat: Catalogue): Applique {
   if (c.dead || !infectionsActives(c, cat)) return [];
   const aggravation = aggravationDeLInfection(c, cat);
-  const sortie = contracter(c, aggravation ?? BLESSURE_PURULENTE, ouvrir, 0, cat);
+  const symptomes = [...activeSymptoms(c).map((s) => entreeDe('symptoms', s.inst.symptomId, cat)), ...collectionDuCatalogue('symptoms', cat)];
+  const formee = aggravation ?? garanti(symptomes.find((s) => s?.capabilities?.infectionDePlaie)?.capabilities?.infectionDePlaie, 'infectionDePlaie', 'maladie que forme l’Infection').id;
+  const sortie = contracter(c, formee, ouvrir, { incubation: 'instant' }, cat);
   if (sortie.length && aggravation == null && c.infectionsDePlaie) c.infectionsDePlaie--;
   return sortie;
 }

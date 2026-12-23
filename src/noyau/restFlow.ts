@@ -58,6 +58,7 @@ import {
   compterLaPerteLocalisee,
   differerLeTestDeFin,
   difficulteDeContraction,
+  dansLaMaladie,
   localiserLaMaladie,
   tempsALEntretien,
   infectionsActives,
@@ -520,7 +521,9 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const diseaseName = String(row.meta?.diseaseName ?? '');
   const suivant: DeferredUpkeepTest[] = [];
   const defer = differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat);
-  const applique = applyDiseaseEnd(hero, diseaseName, row.result!.success, row.result!.sl, tempsALEntretien(defer, cat), cat);
+  const issue = issueDeTest(row.result!, { requis: 0 }, cat);
+  const applique = applyDiseaseEnd(hero, diseaseName, issue,
+    (ops) => opsDeLaSource(get, set, hero, ops, { kind: 'maladie', id: diseaseName }, { issue, onTempsDeMaladie: tempsALEntretien(defer, cat) }), cat);
   const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
   if (dz) differerLeTestDeFin(hero, dz, defer, cat);
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
@@ -529,9 +532,9 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 /** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
-  ctx: Pick<OpsCtx, 'location' | 'issue'>): EntreeDuJournal[] {
+  ctx: Pick<OpsCtx, 'location' | 'issue' | 'onTempsDeMaladie'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetsDeBlessure(get, set) });
+  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...crochetsDeBlessure(get, set), ...ctx });
 }
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
@@ -1513,10 +1516,8 @@ export const TABLES = {
     'plaie-ouverte': bandeDeNuit(denouerLaPlaie),
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
     'maladie-test-quotidien': bandeDeNuit((get, set, _band, row, hero) => {
-      // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
-      // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease
-      // 'blessure-purulente', Toxine, Vers) ET le Test porté par la MALADIE (`DiseaseDef.dailyTest` —
-      // pneumonie, EDOC 08 l.104-108). Donnée-driven : aucun id n'est nommé ici.
+      // Le Test d'un symptôme (`onTick`) ou de la maladie (`DiseaseDef.dailyTest`), ses ops d'échec en `meta.opsEchec`.
+      // LDB 20 l.145 ; EDOC 08 l.104-108
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
@@ -1577,8 +1578,9 @@ export const TABLES = {
       if (jet.success) return {};
       const issue = issueDeTest(jet, { requis: 0 }, catalogue);
       const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
-      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu, issue }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
       const source = garanti(row.meta?.source, symptome, 'origine de la fin du symptôme');
+      const echec = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu, issue }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
+      const ops = source.kind === 'maladie' ? dansLaMaladie(echec, source.id) : echec;
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
         ...opsDeLaSource(get, set, hero, ops, source, { location: lieu, issue }),

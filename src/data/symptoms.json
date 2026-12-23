@@ -124,6 +124,7 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -263,6 +264,7 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -437,6 +439,7 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -619,6 +622,7 @@
           }
         },
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -966,7 +970,8 @@
                     "op": "contractDisease",
                     "disease": {
                       "id": "blessure-purulente"
-                    }
+                    },
+                    "incubation": "instant"
                   }
                 ],
                 "on": "target"
@@ -1063,6 +1068,7 @@
             ]
           }
         },
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -1113,7 +1119,8 @@
                 "op": "contractDisease",
                 "disease": {
                   "id": "blessure-purulente"
-                }
+                },
+                "incubation": "instant"
               }
             ],
             "on": "target"
@@ -1161,10 +1168,13 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": {
-          "infectionDePlaie": true
+          "infectionDePlaie": {
+            "id": "blessure-purulente"
+          }
         },
         "groupeDeRemede": {
           "id": "groupe-1"
@@ -1304,6 +1314,7 @@
         },
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -1332,13 +1343,183 @@
         }
       ]
     },
-    "capabilities": {
-      "endTest": true
+    "persistance": {
+      "kind": "si",
+      "condition": {
+        "kind": "slThreshold",
+        "op": "<=",
+        "value": -6
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "contractDisease",
+              "disease": {
+                "id": "infection-du-sang"
+              },
+              "incubation": "instant"
+            }
+          ],
+          "on": "target"
+        }
+      },
+      "sinon": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": -2
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "blessure-purulente"
+                },
+                "incubation": "instant"
+              }
+            ],
+            "on": "target"
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "duration": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "unit": "days"
+                },
+                "contraction": false
+              }
+            ],
+            "on": "target"
+          }
+        }
+      }
     },
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "20",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "persistant",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "106f5ce9ff3d0514"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 189,
+          "note": "LDB 20 l.200 ; CRB 024 l.97-108"
+        },
+        "passive": null,
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "persistance": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": -5
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "contractDisease",
+                  "disease": {
+                    "id": "infection-du-sang"
+                  },
+                  "incubation": "instant"
+                }
+              ],
+              "on": "target"
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -1
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "contractDisease",
+                    "disease": {
+                      "id": "blessure-purulente"
+                    },
+                    "incubation": "instant"
+                  }
+                ],
+                "on": "target"
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "contractDisease",
+                    "duration": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "unit": "days"
+                    },
+                    "contraction": false
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null,
+        "groupeDeRemede": null,
+        "incision": null
+      }
+    ]
   },
   {
     "id": "malaise",
@@ -1427,6 +1608,7 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -1561,6 +1743,7 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -1657,6 +1840,7 @@
         },
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": {
@@ -1721,6 +1905,7 @@
         },
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,

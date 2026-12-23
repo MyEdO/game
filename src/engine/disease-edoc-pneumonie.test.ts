@@ -1,4 +1,4 @@
-import { auxDes, avecSesTemps, maladieAuxDes } from './maladie.testkit';
+import { enJours, auxDes, avecSesTemps, maladieAuxDes } from './maladie.testkit';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -93,7 +93,7 @@ const fievre = (c: Combatant) => c.diseases!.find((d) => d.id === 'pneumonie')!.
 
 describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () => {
   it('14 jours de symptômes : le rhume tient encore ; le 15ᵉ : il se transforme en pneumonie', () => {
-    const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 0, duration: 40 }, cat)!] });
+    const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, cat)!] });
     // Le rhume ne porte aucun Test de cycle (Toux et éternuements / Malaise n'ont pas d'`onTick`) : rien n'est tiré.
     tickDisease(c, 14 * MINUTES_PER_DAY, auxDes(seq([]), cat), ignore, undefined, undefined, cat);
     expect(c.diseases!.map((d) => d.id)).toEqual(['rhume-commun']);
@@ -109,7 +109,7 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
   });
 
   it('la pneumonie née de la mue démarre ACTIVE avec ses symptômes RAW (l.100-102)', () => {
-    const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 0, duration: 40 }, cat)!] });
+    const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, cat)!] });
     tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([4, 4, 4]), cat), ignore, undefined, undefined, cat);
     const pn = c.diseases![0];
     expect(pn.phase).toBe('active');
@@ -122,7 +122,7 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
       ...bibliothequeDe(cat),
       'maladies.json': cat['maladies.json']!.map((m) => m.id === rhume.id ? { ...rhume, mutation: undefined } : m),
     });
-    const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 0, duration: 40 }, sansMue)!] });
+    const c = hero({ diseases: [contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, sansMue)!] });
     tickDisease(c, 15 * MINUTES_PER_DAY, auxDes(seq([]), sansMue), ignore, undefined, undefined, sansMue);
     expect(c.diseases!.map((d) => d.id)).toEqual(['rhume-commun']);
   });
@@ -268,8 +268,8 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
   it('pneumonie déjà contractée → la mue seule, sans seconde contraction, et le rhume cède la place', () => {
     const c = hero({
       diseases: [
-        contractDisease('rhume-commun', { incubation: 0, duration: 40 }, cat)!,
-        maladieAuxDes('pneumonie', seq([]), { duration: 60 }, cat)!,
+        contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(40) }, cat)!,
+        maladieAuxDes('pneumonie', seq([]), { duration: enJours(60) }, cat)!,
       ],
     });
     // Aucun jet n'est roulé par le moteur (ils partent à la porte) : seule la MUE du 15ᵉ jour bouge la liste.
@@ -283,7 +283,7 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
 
 describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposition`, EDOC 08 l.122)', () => {
   it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré, dite par sa Durée allongée', () => {
-    const dz = contractDisease('rhume-commun', { incubation: 0, duration: 5 }, cat)!;
+    const dz = contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(5) }, cat)!;
     dz.phase = 'active';
     dz.minutesLeft = dz.durationMinutes;
     const c = hero({ diseases: [dz] });
@@ -296,7 +296,7 @@ describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposi
 
   it('porteur d’une maladie SANS `reExposition` → rien (aucune prolongation inventée)', () => {
     expect(diseaseDefs(cat)['pneumonie'].reExposition, 'la pneumonie n’en porte pas').toBeUndefined();
-    const dz = contractDisease('pneumonie', { incubation: 0, duration: 5 }, cat)!;
+    const dz = contractDisease('pneumonie', { incubation: 'instant', duration: enJours(5) }, cat)!;
     const c = hero({ diseases: [dz] });
     expect(contractDiseaseOnce(c, 'pneumonie', auxDes(seq([7]), cat), undefined, cat)).toEqual([]);
     expect(dz.durationMinutes).toBe(5 * MINUTES_PER_DAY);
@@ -306,7 +306,7 @@ describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposi
     const sain = hero({ diseases: [] });
     expect(contractDiseaseOnce(sain, 'rhume-commun', auxDes(seq([7]), cat), { contraction: false }, cat)).toEqual([]);
     expect(sain.diseases!.length).toBe(0);
-    const dz = contractDisease('rhume-commun', { incubation: 0, duration: 5 }, cat)!;
+    const dz = contractDisease('rhume-commun', { incubation: 'instant', duration: enJours(5) }, cat)!;
     const porteur = hero({ diseases: [dz] });
     expect(avecSesTemps(seq([3]), cat, (ouvrir) => contractDiseaseOnce(porteur, 'rhume-commun', ouvrir, { contraction: false }, cat)).length).toBe(1);
     expect(dz.durationMinutes).toBe((5 + 3) * MINUTES_PER_DAY);

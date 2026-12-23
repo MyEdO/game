@@ -174,7 +174,7 @@ export function porteDeMaladie(n: Noeud): { maladie: string; symptomId: string; 
 export function rendreMalade(c: Combatant, n: Noeud): Combatant {
   const porte = porteDeMaladie(n);
   if (!porte) throw new Error(`${n.fichier} ${n.entryId}${n.chemin} : pas un nœud de maladie`);
-  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 0 });
+  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 'instant' });
   if (!dz) throw new Error(`maladie « ${porte.maladie} » inconnue de la base`);
   const h: Combatant = { ...structuredClone(c), diseases: [...(c.diseases ?? []), dz] };
   for (let j = 0; j < porte.jours; j++) tickDisease(h, MINUTES_PER_DAY, auxDes(battleRng()), () => {});

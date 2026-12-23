@@ -19,6 +19,8 @@
 import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import { RNG } from './dice';
 import { rollTest, type TestResult } from './tests';
+import type { IssueDeTest } from './issueDeTest';
+import type { GameOp } from './ops';
 import { effectiveChar, bonus } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import {
@@ -119,7 +121,7 @@ export function dailyDiseaseUpkeep(
     log.push(...syncDerivedConditions(c, cat));
   }
   // CRB 040 l.7 ; CRB 039 l.195
-  const contracter = (maladie: string) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, undefined, cat)); return true; };
+  const contracter: Parameters<typeof cycleDuSymptome>[2] = (maladie, temps) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, temps, cat)); };
   for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
   // LDB 20 l.163 ; CRB 039 l.197
   for (const fin of c.finsDeSymptome ?? []) {
@@ -148,20 +150,18 @@ export function poserLeTempsDeLaFiche(
 }
 
 /**
- * FIN d'une infection persistante (`LDB 20 l.200`) : la résolution du Test de fin (`applyDiseasePersist`)
- * ET la réconciliation des États PORTÉS par les passifs de ses symptômes qu'elle entraîne (l.188 :
- * maladie guérie → l'Exténué du Malaise part). SOURCE UNIQUE des deux gestes — l'applier de nuit
- * (`noyau/restFlow.ts`) comme tout autre appelant passent par ici, jamais par la moitié.
+ * L'issue `issue` du Test de fin de Durée de la maladie `diseaseName` de `c` : elle se résout (`applyDiseasePersist`), `jouer`
+ * applique les ops qu'elle rend, puis les États portés par les symptômes se réconcilient (`syncDerivedConditions`). Mute `c`,
+ * rend le journal. LDB 20 l.188, l.200
  *
  * Le foyer est CE module et non `disease.ts` : la réconciliation lit `conditions`, que `disease.ts` ne
  * peut pas importer (cycle mesuré `conditions` → `trauma` → `disease`).
  */
 export function applyDiseaseEnd(
-  c: Combatant, diseaseName: string, success: boolean, sl: number, ouvrir: OuvreurDeTemps, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, diseaseName: string, issue: IssueDeTest, jouer: (ops: GameOp[]) => Applique, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
-  const log = applyDiseasePersist(c, diseaseName, success, sl, ouvrir, cat);
-  log.push(...syncDerivedConditions(c, cat));
-  return log;
+  const { applique, ops } = applyDiseasePersist(c, diseaseName, issue, cat);
+  return [...applique, ...(ops.length ? jouer(ops) : []), ...syncDerivedConditions(c, cat)];
 }
 
 /** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.
@@ -189,8 +189,8 @@ export function cureDiseases(
 export interface OptionsDeBenediction { disease?: string; once?: boolean }
 
 /** La maladie ACTIVE à Durée décomptée que raccourcirait `blessDiseaseDuration`, ou `undefined`. LDB 41 l.84 ; MSR 08 l.74 */
-export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}, cat: Catalogue = catalogueDuProcessus()): Disease | undefined {
-  return (c.diseases ?? []).find((d) => d.phase === 'active' && !d.tempsDus && !sansEcheance(d.id, cat)
+export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}): Disease | undefined {
+  return (c.diseases ?? []).find((d) => d.phase === 'active' && !d.tempsDus && !sansEcheance(d)
     && (!opts.disease || d.id === opts.disease)
     && (!opts.once || !d.convalescenceBlessed));
 }

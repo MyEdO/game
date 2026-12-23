@@ -1,4 +1,4 @@
-import { auxDes } from './maladie.testkit';
+import { enJours, auxDes } from './maladie.testkit';
 /**
  * LA MALADIE À PHASES : au terme de sa Durée, ses symptômes cèdent la place à ceux de la phase suivante de `suite`, pour
  * la durée tirée de cette phase, dans l'ordre ; au terme de la dernière, elle guérit. Lustria 79 l.17-19
@@ -31,7 +31,7 @@ const catalogue = catalogueDeTest({
 describe('la maladie à phases (Lustria 79 l.17-19)', () => {
   it('Nausée pour sa Durée, puis Fièvre pour 2d10 heures, puis Malaise pour 2d10 jours, puis guérison', () => {
     const porteur: PorteurDeMaladies = { id: 'porteur', label: fixtureText('Porteur'), kind: 'heros', diseases: [] };
-    porteur.diseases = [contractDisease(A_PHASES, { incubation: 0, duration: 1 }, catalogue)!];
+    porteur.diseases = [contractDisease(A_PHASES, { incubation: 'instant', duration: enJours(1) }, catalogue)!];
     const etat = () => (porteur.diseases ?? []).map((d) => [d.symptoms.map((s) => s.symptomId), d.minutesLeft]);
     const releves = [etat()];
     avancerLesMaladies(porteur, MINUTES_PER_DAY, auxDes(desEnSuite([3, 4]), catalogue), undefined, catalogue);

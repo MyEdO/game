@@ -47,6 +47,7 @@ const CERTAIN = symptome('certain-de-fixture', { onTick: { ops: [{ op: 'conditio
 const CONTAGIEUX = symptome('contagieux-de-fixture', { capabilities: { contagious: true } });
 const VISIBLE = symptome('visible-de-fixture', { visiblePassive: [{ op: 'testMod', amount: -10, characteristic: 'sociabilite' }], visibleLocations: ['tete'] });
 const TARDIF = symptome('tardif-de-fixture', { onTick: { afterDays: 7, ops: [{ op: 'kill' }] } });
+const PROLONGEANT = symptome('prolongeant-de-fixture', { onTick: { test: { ...TEST_AU_CYCLE, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'contractDisease', contraction: false }] } } } } });
 
 const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
 const MALADIE = {
@@ -54,7 +55,7 @@ const MALADIE = {
   contractDifficulty: 'accessible', incubation: jours(0), duration: jours(5), symptoms: [{ symptomId: 'octroye-de-fixture' }],
 } as unknown as Maladie;
 
-const cat = catalogueAvec({ 'symptoms.json': [OCTROYE, CERTAIN, CONTAGIEUX, VISIBLE, TARDIF], 'maladies.json': [MALADIE] });
+const cat = catalogueAvec({ 'symptoms.json': [OCTROYE, CERTAIN, CONTAGIEUX, VISIBLE, TARDIF, PROLONGEANT], 'maladies.json': [MALADIE] });
 
 const ctx = (champs: Partial<OpsCtx> = {}): OpsCtx =>
   ({ auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat, ...champs });
@@ -142,6 +143,7 @@ describe('forme de l’octroi, jugée au parse', () => {
     expect(juge(octroi(CONTAGIEUX.id))).toBe(false);
     expect(juge(octroi(VISIBLE.id))).toBe(false);
     expect(juge(octroi(TARDIF.id))).toBe(false);
+    expect(juge(octroi(PROLONGEANT.id))).toBe(false);
   });
 
   it('la conséquence certaine d’un cycle n’admet que les ops appliquées sans jet, `otherwise` compris', () => {
@@ -163,7 +165,7 @@ describe('forme de l’octroi, jugée au parse', () => {
       { op: 'wounds', amount: des, ignoreTB: true, ignoreAP: true },
       { op: 'wounds', amount: 1 },
       { op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true, perSL: { every: 1, amount: 1 } },
-      { op: 'contractDisease', disease: { id: MALADIE.id }, incubation: 'raw' },
+      { op: 'contractDisease', disease: { id: MALADIE.id }, contraction: false },
       { op: 'condition', id: { id: 'sonne' }, valuePerSL: { every: 1, amount: 1 } },
       { op: 'condition', id: { id: 'sonne' }, value: des },
     ];

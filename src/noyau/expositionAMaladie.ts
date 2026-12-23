@@ -1,5 +1,5 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { difficulteDeContraction, expositionDue, diseaseHasCapability, incubationDue, maladieDeclaree, type Disease } from '../engine/disease';
+import { difficulteDeContraction, expositionDue, diseaseHasCapability, incubationDue, maladieDeclaree, sansEcheance, type Disease } from '../engine/disease';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
@@ -97,7 +97,7 @@ function periodeContagieuse(maladie: Disease, origine: number, debut: number, fi
   const debutContagieux = declaree ? origine : origine + maladie.minutesLeft;
   const duree = declaree ? maladie.minutesLeft : maladie.durationMinutes;
   const attendLeCycle = maladie.tempsDus || maladie.endTestPending || maladie.persistDifficulty
-    || diseaseHasCapability(maladie, 'persistentActive', cat) || entreeDe('maladies', maladie.id, cat)?.dureeAuFrais;
+    || sansEcheance(maladie) || (maladie.fin !== 'echeance' && (diseaseHasCapability(maladie, 'persistentActive', cat) || entreeDe('maladies', maladie.id, cat)?.dureeAuFrais));
   return { debut: Math.max(debut, debutContagieux), fin: attendLeCycle ? fin : Math.min(fin, debutContagieux + duree) };
 }
 
