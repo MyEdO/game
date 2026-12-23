@@ -279,13 +279,31 @@ export function atterrissagesDeSaut(scene: Scene, depart: Pt, env: MoveEnv, cat:
  * doivent être walkable (terrain/bâtiment) ET non bloquées. Pour `foot=1`, vérifie juste la tuile.
  * Permet à une grande créature de NE PAS se faufiler dans un couloir d'1 tuile (LDB 15 l.12).
  */
-function footFits(scene: Scene, x: number, y: number, z: number, foot: number, blocked: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>): boolean {
+export function footFits(scene: Scene, x: number, y: number, z: number, foot: number, blocked: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>): boolean {
   if (foot <= 1) return isWalkable(scene, x, y, z, swim, cat) && !blocked.has(key(x, y, z));
   for (let dy = 0; dy < foot; dy++)
     for (let dx = 0; dx < foot; dx++) {
       if (!isWalkable(scene, x + dx, y + dy, z, swim, cat) || blocked.has(key(x + dx, y + dy, z))) return false;
     }
   return true;
+}
+
+/** Ce qui arrête le pas forcé (poussée, traction) `sens` d'une empreinte de côté `foot` ancrée en `p` : un `obstacle` (une de
+ *  ses cases infranchissable, ou qu'un mur ou un plancher sépare de la sienne ; en diagonale, un mur sur l'un des deux
+ *  chemins en L), sinon un `occupant`, sinon `null`. LDB 15 l.12 */
+function arretDuPasForce(scene: Scene, p: Pt, sens: { gx: number; gy: number }, { blocked, foot = 1 }: MoveEnv, cat: Catalogue): 'obstacle' | 'occupant' | null {
+  const z = pz(p);
+  const edges = wallEdges(scene);
+  const mure = (x: number, y: number) => [[x + sens.gx, y], [x, y + sens.gy]].some(([fx, fy]) =>
+    walled(edges, x, y, fx, fy, z) || walled(edges, fx, fy, x + sens.gx, y + sens.gy, z));
+  let occupe = false;
+  for (let dy = 0; dy < foot; dy++)
+    for (let dx = 0; dx < foot; dx++) {
+      const x = p.x + dx, y = p.y + dy, nx = x + sens.gx, ny = y + sens.gy;
+      if (!isWalkable(scene, nx, ny, z, undefined, cat) || mure(x, y) || solEntre(scene, { x, y, z }, { x: nx, y: ny, z }, cat)) return 'obstacle';
+      occupe ||= blocked.has(key(nx, ny, z));
+    }
+  return occupe ? 'occupant' : null;
 }
 
 /**
@@ -430,23 +448,20 @@ export const sensDepuis = (from: Pt, target: Pt): { gx: number; gy: number } => 
 
 /**
  * POUSSÉE en ligne : la cible recule de `tiles` cases d'un pas de grille `sens` (`sensDepuis`, `DIR8_DELTA`), en
- * s'arrêtant devant la première case infranchissable ou qu'un plancher sépare de la précédente (`solEntre`)
- * (`heurte: 'obstacle'`), ou occupée (`'occupant'`). Renvoie la case
- * d'arrivée et le nombre de cases parcourues. LDB 47 l.479
+ * s'arrêtant au premier pas que son empreinte (`env.foot`) ne franchit pas (`arretDuPasForce`, rendu par `heurte`). Renvoie la
+ * case d'arrivée et le nombre de cases parcourues. LDB 47 l.479
  */
 export function pushAway(
   scene: Scene, sens: { gx: number; gy: number }, target: Pt, tiles: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus(),
 ): { dest: Pt; pushed: number; heurte: 'obstacle' | 'occupant' | null } {
-  const { blocked } = env;
   const tz = pz(target); // la poussée glisse au même étage que la cible
   if ((!sens.gx && !sens.gy) || tiles <= 0) return { dest: { ...target }, pushed: 0, heurte: null };
   let cur = { x: target.x, y: target.y };
   let pushed = 0;
   for (let i = 0; i < tiles; i++) {
-    const next = { x: cur.x + sens.gx, y: cur.y + sens.gy };
-    const heurte = !isWalkable(scene, next.x, next.y, tz, undefined, cat) || solEntre(scene, { ...cur, z: tz }, { ...next, z: tz }, cat) ? 'obstacle' : blocked.has(key(next.x, next.y, tz)) ? 'occupant' : null;
+    const heurte = arretDuPasForce(scene, { ...cur, z: tz }, sens, env, cat);
     if (heurte) return { dest: pointDeCase(cur.x, cur.y, tz), pushed, heurte };
-    cur = next;
+    cur = { x: cur.x + sens.gx, y: cur.y + sens.gy };
     pushed++;
   }
   return { dest: pointDeCase(cur.x, cur.y, tz), pushed, heurte: null };
@@ -454,22 +469,22 @@ export function pushAway(
 
 /** Symétrique de `pushAway` : tire `target` VERS `anchor` (Langue préhensile, LDB 85 l.213 — la proie de
  *  Taille inférieure est « entraînée vers la créature »). Avance pas à pas le long de la ligne target→anchor,
- *  jusqu'à `tiles` cases, en s'arrêtant AVANT la case de l'anchor (rester adjacent) et AVANT tout obstacle, plancher
- *  (`solEntre`) ou case occupée (donc avant l'empreinte d'un grand anchor, dont les tuiles sont dans `env.blocked`). Pur. */
+ *  jusqu'à `tiles` cases, en s'arrêtant AVANT la case de l'anchor (rester adjacent) et AVANT le premier pas que son empreinte
+ *  (`env.foot`) ne franchit pas (`arretDuPasForce`, donc avant l'empreinte d'un grand anchor, dont les tuiles sont dans
+ *  `env.blocked`). Pur. */
 export function pullToward(
   scene: Scene, anchor: Pt, target: Pt, tiles: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus(),
 ): { dest: Pt; pulled: number } {
-  const { blocked } = env;
-  const sx = Math.sign(anchor.x - target.x);
-  const sy = Math.sign(anchor.y - target.y);
+  const foot = env.foot ?? 1;
+  const sens = { gx: Math.sign(anchor.x - target.x), gy: Math.sign(anchor.y - target.y) };
   const tz = pz(target); // la traction glisse au même étage que la proie
-  if ((!sx && !sy) || tiles <= 0) return { dest: { ...target }, pulled: 0 };
+  if ((!sens.gx && !sens.gy) || tiles <= 0) return { dest: { ...target }, pulled: 0 };
   let cur = { x: target.x, y: target.y };
   let pulled = 0;
   for (let i = 0; i < tiles; i++) {
-    const next = { x: cur.x + sx, y: cur.y + sy };
-    if ((next.x === anchor.x && next.y === anchor.y) || !isWalkable(scene, next.x, next.y, tz, undefined, cat)
-      || solEntre(scene, { ...cur, z: tz }, { ...next, z: tz }, cat) || blocked.has(key(next.x, next.y, tz))) break;
+    const next = { x: cur.x + sens.gx, y: cur.y + sens.gy };
+    const surLAncre = anchor.x >= next.x && anchor.x < next.x + foot && anchor.y >= next.y && anchor.y < next.y + foot;
+    if (surLAncre || arretDuPasForce(scene, { ...cur, z: tz }, sens, env, cat)) break;
     cur = next;
     pulled++;
   }

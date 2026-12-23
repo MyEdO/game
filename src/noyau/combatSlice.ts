@@ -141,7 +141,7 @@ import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
-import { smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
+import { casesTenues, smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { campOf } from '../engine/relations';
 import { endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
@@ -372,10 +372,11 @@ import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sor
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { moveReachFor, tileKey, Pt } from './monde/path';
 import { chebyshev } from '../engine/grid';
-import { distanceDeCombat } from './monde/footprint';
+import { coteDeLEmpreinte, distanceDeCombat, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
 import { combatOrder, departageEn5e, rollInitiative, type Departage } from './combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
 import { dansLaZoneJouable, isMerScene, type Scene } from './monde/scene';
+import { dansLaCarte } from './sceneEditLecture';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
 import {
@@ -1087,6 +1088,24 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
  *  `cascade` (`jetValider('cascade')`), et la suite d'un geste de combat qui rend la main au curseur. */
 function validerLEtape(get: Get, set: Set): void {
   dispatchCascadeDone(get, set, advanceCascade(get, set));
+}
+
+/** Le couple de chaque corps de `membres` qui déborde de la carte ou tient les cases d'un corps placé avant lui (`deja`,
+ *  puis `membres` dans l'ordre) passe à l'emplacement libre le plus proche (`freeTilesNear`) : il ne pourrait plus bouger.
+ *  Un véhicule porte ce qui est posé sur lui. Mute les `pos`. LDB 15 l.12 */
+function separerLesCorps(scene: Scene, zones: BattleState['zones'], deja: readonly Combatant[], membres: readonly Combatant[], cat: Catalogue): void {
+  const corps = (c: Combatant) => !c.mountId && !isVehicle(c) && !porteParLaScene(c, cat);
+  const poses = deja.filter(corps);
+  for (const c of membres) {
+    if (!c.pos || !corps(c)) continue;
+    const tenues = casesTenues(poses, () => true);
+    if (footprintTiles(c.pos, footprintN(c, cat)).some((t) => !dansLaCarte(scene, t) || tenues.has(tileKey(t.x, t.y, c.pos!.z ?? 0)))) {
+      const autres = [...deja, ...membres].filter((a) => a !== c && a.mountId !== c.id);
+      const [libre] = freeTilesNear(scene, { combatants: autres, zones }, c.pos, 1, c, cat);
+      if (libre) placerLeCouple({ combatants: [...membres] }, scene, c, libre, cat);
+    }
+    poses.push(c);
+  }
 }
 
 /** Actions de combat du store, spreadées EN TÊTE du `create`. */
@@ -2029,7 +2048,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const prises = new Set((enc.members ?? []).flatMap((m) => {
         const ent = scene.entities.find((e) => e.id === m.entityId.id);
         if (m.side !== 'allie' && ent?.pos) adversaires.push(ent.pos);
-        return ent?.pos ? [tileKey(ent.pos.x, ent.pos.y, ent.z ?? 0)] : [];
+        return ent?.pos ? footprintTiles(ent.pos, ent.vehicule ? 1 : coteDeLEmpreinte(ent, cat)).map((p) => tileKey(p.x, p.y, ent.z ?? 0)) : [];
       }));
       const { campaignNarratif } = get();
       const resolveTrapping = objetDuNarratif(campaignNarratif, cat);
@@ -2102,6 +2121,8 @@ export function createCombatSlice(get: Get, set: Set) {
         mountUp(enemies[i], mount, []); // partage la position/empreinte de la monture (LDB 14 l.179)
         harnacher(enemies[i], mount);
       });
+      const zones = sceneZonesToBattle(scene.effectZones, scene.dimensions);
+      separerLesCorps(scene, zones, [...heroes, ...adverses], enemies, cat);
       const sortieDePoursuite = opts?.poursuite && entrerParLaPoursuite(heroes, enemies, opts.poursuite, sortieALEntree, cat);
       const presents = heroes.filter((h) => !h.outOfRencontre);
       // Structures destructibles de siège (AA 10 l.94-127) : chaque arête portant une `structure` INTACTE devient
@@ -2135,7 +2156,6 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // Bêtes-compagnons (#4804) : toute autre bête du héros avec le groupe, voisine de son maître, à son propre tour.
       // LDB 75 l.11 ; LDB 13 l.14
-      const zones = sceneZonesToBattle(scene.effectZones, scene.dimensions);
       const compagnons: Combatant[] = [];
       for (const hero of presents) {
         if (!hero.pos) continue;

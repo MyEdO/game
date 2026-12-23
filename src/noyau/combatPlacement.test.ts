@@ -1,11 +1,12 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { reculPerturbant, displaceSmaller } from './combatPlacement';
+import { ancreSurLaCaseLiberee, reculPerturbant, displaceSmaller } from './combatPlacement';
 import { emptyScene, type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
 import { mk, battle } from './pionsEtages.testkit';
+import { footprintsOverlap } from './monde/footprint';
 
 /**
  * Fixes z-blind #802 (reculPerturbant/displaceSmaller/nearestFreeOutside) : deux combattants superposés
@@ -50,5 +51,38 @@ describe('displaceSmaller — ne dégage que sur SON étage (#802)', () => {
     expect(moved).toBe(true);
     expect(upperFloor.pos).toEqual({ x: 5, y: 5, z: 1 }); // intact : autre étage, hors d'atteinte
     expect(sameFloor.pos).not.toEqual({ x: 5, y: 5 }); // dégagé de sous l'empreinte du mover
+  });
+});
+
+describe('le grand corps prend la case d’une cible tuée sans sortir du plateau ni couvrir un pair (LDB 14 l.9 ; LDB 15 l.12)', () => {
+  const cat = catalogueDuProcessus();
+  const scene = emptyScene('scene-test', 12, 12);
+  const dragon = () => mk('d', 0, 8, undefined, { size: 'enorme' }); // empreinte 3×3
+
+  it('au bord sud, il couvre la case libérée depuis l’ancre la plus proche d’où tout son corps tient', () => {
+    const d = dragon();
+    expect(ancreSurLaCaseLiberee(scene, battle([d]), d, { x: 0, y: 11 }, cat)).toEqual({ x: 0, y: 9 });
+  });
+
+  it('en plein plateau, il fait le plus court pas qui couvre la case', () => {
+    const d = dragon();
+    expect(ancreSurLaCaseLiberee(scene, battle([d]), d, { x: 5, y: 8 }, cat)).toMatchObject({ x: 3 });
+  });
+
+  it('entouré de pairs, il reste où il est ; un corps d’une case prend la case même', () => {
+    const d = dragon();
+    const pair = mk('p', 1, 9, undefined, { size: 'enorme' });
+    expect(ancreSurLaCaseLiberee(scene, battle([d, pair]), d, { x: 0, y: 11 }, cat)).toBeUndefined();
+    const h = mk('h', 4, 4);
+    expect(ancreSurLaCaseLiberee(scene, battle([h]), h, { x: 5, y: 5 }, cat)).toEqual({ x: 5, y: 5 });
+  });
+
+  it('un 2×2 dégagé de sous un plus grand se pose tout entier hors de lui', () => {
+    const d = dragon();
+    const petit = mk('g', 2, 10, undefined, { size: 'grande' });
+    const b = battle([d, petit]);
+    expect(displaceSmaller((() => ({ scene, battle: b, catalogue: cat })) as unknown as Get, d)).toBe(true);
+    expect(footprintsOverlap(d.pos!, 3, petit.pos!, 2)).toBe(false);
+    expect(petit.pos!.y).toBeLessThanOrEqual(10);
   });
 });

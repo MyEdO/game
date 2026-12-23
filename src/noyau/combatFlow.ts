@@ -872,7 +872,7 @@ import {
   occupied, moveEnv, inRect,
   isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
-import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
+import { ancreSurLaCaseLiberee, displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
@@ -5104,7 +5104,7 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
     // Le couple de l'attaquant recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
     const repousse = mountOf(battle, attacker) ?? attacker;
     if (defender.pos && repousse.pos && !isOutOfAction(attacker, get().catalogue)) {
-      const r = pushAway(get().scene!, sensDepuis(defender.pos, repousse.pos), repousse.pos, casesDeLaPoussee(get().scene), { blocked: occupied(battle, repousse, cat) }, cat);
+      const r = pushAway(get().scene!, sensDepuis(defender.pos, repousse.pos), repousse.pos, casesDeLaPoussee(get().scene), { blocked: occupied(battle, repousse, cat), foot: footprintN(repousse, cat) }, cat);
       if (r.pushed > 0) {
         const from = { ...repousse.pos };
         placerLeCouple(battle, get().scene, attacker, r.dest, get().catalogue);
@@ -5760,11 +5760,15 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
   return false;
 }
 
-/** Recalage du balayage, y compris le corps qui porte le cavalier. LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
+/** Recalage du balayage, y compris le corps qui porte le cavalier, d'où son empreinte tient (`ancreSurLaCaseLiberee`).
+ *  LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
 function placerSurLaCaseLiberee(get: Get, attacker: Combatant, pos: Pt): void {
-  const { battle, scene } = get();
-  placerLeCouple(battle, scene, attacker, pos, get().catalogue);
-  displaceSmaller(get, (battle && mountOf(battle, attacker)) ?? attacker);
+  const { battle, scene, catalogue: cat } = get();
+  const corps = (battle && mountOf(battle, attacker)) ?? attacker;
+  const ancre = battle && scene && ancreSurLaCaseLiberee(scene, battle, corps, pos, cat);
+  if (!ancre) return;
+  placerLeCouple(battle, scene, attacker, ancre, cat);
+  displaceSmaller(get, corps);
 }
 
 /** REPREND une chaîne de balayage que le coup portait dans sa suite (`enchainement: 'chaine'`), une fois
@@ -6225,7 +6229,7 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
   const cat = get().catalogue;
   const proie = mountOf(b, tgt) ?? tgt;
   if (!proie.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return [];
-  const r = pullToward(get().scene!, attacker.pos, proie.pos, chebyshev(attacker.pos, proie.pos), { blocked: occupied(b, proie, cat) }, cat);
+  const r = pullToward(get().scene!, attacker.pos, proie.pos, chebyshev(attacker.pos, proie.pos), { blocked: occupied(b, proie, cat), foot: footprintN(proie, cat) }, cat);
   const lignes: EntreeDuJournal[] = [];
   const from = { ...proie.pos };
   if (r.pulled > 0 && placerLeCouple(b, get().scene, tgt, r.dest, cat)) {
@@ -8806,7 +8810,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
         : ctx.caster?.pos ? sensDepuis(ctx.caster.pos, corps.pos) : null;
       if (!sens) return immobile;
       const mpt = sceneMetresPerTile(scene);
-      const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, mpt), { blocked: occupied(battle, corps, get().catalogue) }, get().catalogue);
+      const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, mpt), { blocked: occupied(battle, corps, get().catalogue), foot: footprintN(corps, get().catalogue) }, get().catalogue);
       const depart = { ...corps.pos };
       const bouge = r.pushed > 0 && placerLeCouple(battle, scene, cible, r.dest, get().catalogue);
       if (bouge) {
