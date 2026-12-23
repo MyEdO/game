@@ -170,6 +170,15 @@ describe('signalementsDuBatiment', () => {
     expect(dits(b)).toEqual([expect.stringMatching(/« Chambre » \(chambre\)/), expect.stringMatching(/L’escalier « essai\|escalier »/)]);
   });
 
+  it('dit la porte devant laquelle une échelle est posée, et se tait quand l’échelle s’écarte', () => {
+    const dits = (z: number) => {
+      const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], { type: 'volee', id: 'echelle', niveau: 0, trajet: [{ x: 5.7, z }, { x: 5.7, z: z - 1.2 }], largeurM: 0.75, trappe: true }] });
+      return signalementsDuBatiment(b, batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]));
+    };
+    expect(dits(6.8)).toEqual(['L’escalier ou l’échelle « essai|echelle » gêne le passage « essai|arriere-boutique » : écartez l’un de l’autre.']);
+    expect(dits(4)).toEqual([]);
+  });
+
   it('dit le niveau sans pièce, sauf un comble et un étage encore en chantier', () => {
     const b: Batiment = { id: 'essai', emprises: ['maison'], pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: releve(0, 0, 10, 8) }] };
     const corps = (comble: boolean) => [niveau(0), { ...niveau(1), ...(comble && { comble: true as const }) }];
