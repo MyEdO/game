@@ -114,7 +114,7 @@ describe('Préparer le départ (MyEdO/game#5602)', () => {
       objectives: [{ id: 'livraison', titre: 'Livrer.', text: 'Livrer.', quand: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'marchandises' } }, { kind: 'position', lieu: { lieu: { id: FORT } } }] } } as never],
       party: s().party.map((h) => ({ ...h, items: [...(h.items ?? []), itemFromTrappingById('marchandises', idsDeTest)!] })),
     });
-    expect([ouvre('pied', 3), ouvre('pied', 1), ouvre('pied', null), ouvre('mer', 3)]).toEqual([true, true, false, false]);
+    expect([ouvre('pied', 3), ouvre('pied', 1), ouvre('pied', 0), ouvre('pied', null), ouvre('mer', 3)]).toEqual([true, true, false, false, false]);
   });
 
   it('sans auberge ni tableau, aucun poste ne se recrute', () => {

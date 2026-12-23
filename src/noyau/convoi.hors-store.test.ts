@@ -122,6 +122,8 @@ describe('la cargaison d’une compagnie', () => {
     livrer(compagnieDuGroupe);
     charger('a1', ...ballots(2));
     expect(cargaisonDe(g(), compagnieDuGroupe)).toMatchObject({ enc: 2, vers: [FLORISSANT] });
+    banc.setState((s) => ecrireActeur(s, 'a1', (h) => ({ ...h, items: h.items?.map((i) => (i.trappingId === BALLOT ? { ...i, inside: 'sac' } : i)) })));
+    expect(cargaisonDe(g(), compagnieDuGroupe), 'rangée dans un sac, elle pèse autant').toMatchObject({ enc: 2 });
   });
 
   it('les ballots d’un membre trop chargé passent à qui garde de la place', () => {

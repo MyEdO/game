@@ -64,6 +64,6 @@ export function previsionsDeTrajet(s: Jeu & CatalogueDeLaPartie, voyageurs: Voya
 export const vaSurLEau = (mode: TravelMode, cat: Catalogue): boolean => (vehicleTravel(mode, cat)?.medium ?? 'terrestre') !== 'terrestre';
 
 /** Le trajet `route` en `mode`, de `jours` jours de route, se prépare-t-il pour la compagnie du groupe, hors de la mer : sans
- *  auberges, il passe une nuit dehors ; ou elle y emmène une cargaison (`cargaisonDe`). PUR. MyEdO/game#5602 ; MyEdO/game#7625 */
+ *  auberges, il passe une nuit dehors ; ou il prend la journée et elle y emmène une cargaison (`cargaisonDe`). PUR. MyEdO/game#5602 ; MyEdO/game#7625 */
 export const sePrepare = (s: Jeu & CatalogueDeLaPartie, route: MapRoute, mode: TravelMode, jours: number | null): boolean =>
-  mode !== 'mer' && jours !== null && ((!route.inns && jours > 1) || cargaisonDe(s, s.compagnieDuGroupe, vaSurLEau(mode, s.catalogue)) !== null);
+  mode !== 'mer' && jours !== null && ((!route.inns && jours > 1) || (jours >= 1 && cargaisonDe(s, s.compagnieDuGroupe, vaSurLEau(mode, s.catalogue)) !== null));

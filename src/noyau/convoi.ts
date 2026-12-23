@@ -6,6 +6,7 @@
 import { hasSkillAdvance } from '../engine/skills';
 import { activitiesFor, type ActivityDef } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
+import { encDeLObjet } from '../engine/qualities/dispatch';
 import { encombrementPorte, maxEncumbrance, totalEncumbrance, valeurDeLObjet } from '../engine/items';
 import { cargoTotalEnc, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -67,7 +68,7 @@ function equipageManquant(s: Jeu, id: IdDeCompagnie, cat: Catalogue): number {
   return vessel?.cargo?.length ? Math.max(0, effectifNominal(vessel, cat) - nombreDInscrits(vessel)) : 0;
 }
 
-/** La cargaison d'une compagnie, ses ballots à livrer et ses lots de vrac : son Encombrement, sa valeur en sous de cuivre,
+/** La cargaison d'une compagnie, ses ballots à livrer et ses lots de vrac : son Encombrement, dans un sac ou non, sa valeur en sous de cuivre,
  *  les lieux qui attendent ses ballots, ce que ceux-ci et ses véhicules à porteurs font dépasser de la place de tous les
  *  sacs ensemble (`excedent`), les bras qui manquent à ces véhicules (`porteurs`), ceux que ses lots chargent et qu'un
  *  attelage tire, et l'équipage que demande sa cale. */
@@ -84,7 +85,7 @@ export function cargaisonDe(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompa
   if (!ballots.length && !lots.length) return null;
   const { atteles, porteurs, charge } = vehiculesCharges(s, id, cat);
   return {
-    enc: ballots.reduce((n, i) => n + encombrementPorte(i, cat), 0) + cargoTotalEnc(lots),
+    enc: ballots.reduce((n, i) => n + encDeLObjet(i, cat), 0) + cargoTotalEnc(lots),
     valeur: Math.round(ballots.reduce((n, i) => n + valeurDeLObjet(i, cat), 0)) + valeurDeLaCargaison(lots),
     vers: ballots.length ? [...new Set(livraisons.map(({ vers }) => vers))] : [],
     excedent: ballots.length || charge ? Math.max(0, membres.reduce((n, h) => n + totalEncumbrance(h, cat) - maxEncumbrance(h, cat), charge)) : 0,
