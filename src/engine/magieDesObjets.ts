@@ -86,7 +86,8 @@ export const entretienDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Cata
 export function nourrirLesObjets(c: Combatant, depuis: number, a: number, sortie: Applique, cat: Catalogue): boolean {
   let nourri = false;
   const affames = c.dead ? [] : (c.items ?? []).flatMap((it) => { const entretien = it.aNourrir && entretienDeLObjet(it, cat); return entretien ? [{ it, ...entretien }] : []; });
-  for (let matin = matinDe(depuis, cat) + 1; affames.length && matin <= matinDe(a, cat); matin++) for (const { it, qualite, du } of affames) {
+  if (!affames.length) return false;
+  for (let matin = matinDe(depuis, cat) + 1; matin <= matinDe(a, cat); matin++) for (const { it, qualite, du } of affames) {
     const cout = it.nourriLe === matin - 1 ? du.blessures : du.reprise;
     if (c.wounds.current <= cout) continue;
     loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: { kind: 'qualite', id: qualite } });

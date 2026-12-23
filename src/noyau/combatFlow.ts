@@ -12867,7 +12867,9 @@ export const TABLES = {
       return tables;
     }),
     memoParIdentite((cat: Catalogue) => {
-      const { id, label } = documentDesVents(cat);
+      const vents = documentDesVents(cat);
+      if (!vents) return new Map<string, TableStepDef>();
+      const { id, label } = vents;
       const rows = collectionDuCatalogue('ventsTourbillonnants', cat);
       return new Map<string, TableStepDef>([[id, {
         label: dataLabel(label), die: deDesVents(cat), rows, lines: (die) => [findTableEntry(rows, die).label], entryCategory: 'ventsTourbillonnants',

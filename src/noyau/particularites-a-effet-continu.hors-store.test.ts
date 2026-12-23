@@ -221,7 +221,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
   const [mineure, moderee] = [jumelles('poussiere-de-malepierre'), jumelles('morceau-de-malepierre')];
   const expositions = (...qualites: string[]) => {
     const banc = enRoute([heros(CAT_4E, [epee('nue'), ...qualites.map((q, i) => epee(`m${i}`, q)), ...rations(4)])]);
-    passer(banc, 1, () => {});
+    banc.getState().avancerLHorloge(JOUR);
     const { pendingCorruption, corruptionQueue } = banc.getState();
     return [...(pendingCorruption ? [pendingCorruption] : []), ...corruptionQueue].map((p) => p.level);
   };
@@ -236,7 +236,7 @@ describe('la malepierre portée expose une fois par jour (l.166, l.183)', () => 
   it('chacun des porteurs a le sien', () => {
     const porteur = (id: string) => heros(CAT_4E, [epee('nue'), epee('m', moderee[0]), ...rations(4)], { id });
     const banc = enRoute([porteur('h'), porteur('h2')]);
-    passer(banc, 1, () => {});
+    banc.getState().avancerLHorloge(JOUR);
     const { pendingCorruption, corruptionQueue } = banc.getState();
     expect([pendingCorruption!, ...corruptionQueue].map((p) => p.heroId)).toEqual(['h', 'h2']);
   });

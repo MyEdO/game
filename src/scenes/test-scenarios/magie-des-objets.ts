@@ -4,9 +4,7 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { campaignStart, MINUTES_PER_DAY } from '../../engine/clock';
-import type { RNG } from '../../engine/dice';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, recomputeLoadout } from '../../engine/items';
-import { applyOps } from '../../engine/ops';
 import type { Combatant, ItemInstance, QualityInstance } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { buildScene } from '../../noyau/mapSpec';
@@ -16,8 +14,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
 
-/** Le tirage à 82 sur 100 que divise l'enchantement temporaire. ADE II 04 l.293 */
-const QUATRE_VINGT_DEUX: RNG = { int: () => 82 };
+/** La durée de l'enchantement temporaire. ADE II 04 l.293 */
 const JOURS_DE_L_ENCHANTEMENT = 2;
 
 const construireLaCour = (cat: Catalogue): Scene => buildScene({
@@ -76,9 +73,7 @@ function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   armer(mot, [{ id: 'mot-de-commande' }], idNeuf, cat).identified = false;
   armer(sang, [{ id: 'objet-vampirique' }], idNeuf, cat).aNourrir = true;
   armer(dieu, [{ id: 'rites-miraculeux', arg: 'sigmar' }], idNeuf, cat);
-  const plastron = doter(astre, 'plastron', [], idNeuf, cat);
-  applyOps(astre, [{ op: 'rollTable', table: { id: 'atouts-d-armure-magique' }, diviseur: 2 }],
-    { idNeuf, rng: QUATRE_VINGT_DEUX, auteurId: null, catalogue: cat, objet: plastron.uid, defaultUntilTime: campaignStart(cat) + JOURS_DE_L_ENCHANTEMENT * MINUTES_PER_DAY });
+  doter(astre, 'plastron', [{ id: 'armure-en-ithilmar', jusquA: campaignStart(cat) + JOURS_DE_L_ENCHANTEMENT * MINUTES_PER_DAY }], idNeuf, cat);
   recomputeLoadout(astre, cat);
   return [astre, mot, sang, dieu];
 }
@@ -90,7 +85,7 @@ export const scenario: TestScenario = {
   icon: 'action/incanter',
   title: 'Objets magiques qui dorment',
   tests: 'Éveil et sommeil de la magie d’un objet selon l’astre, le mot de commande, l’entretien du matin et les exigences d’un dieu ; '
-    + 'enchantement temporaire tiré à la moitié du dé et son échéance ; « Nourrir chaque matin » ; « Sa magie dort » sur la fiche.',
+    + 'enchantement temporaire et son échéance ; « Nourrir chaque matin » ; « Sa magie dort » sur la fiche.',
   partyNote: 'Soldat · Tueur nain · Sorcier · Chasseur',
   construire: (idNeuf, cat) => ({ party: construireLeGroupe(idNeuf, cat), scene: construireLaCour(cat) }),
   money: { gold: 2, silver: 0, brass: 0 },

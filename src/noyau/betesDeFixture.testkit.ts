@@ -19,7 +19,7 @@ export const LIVRE_DE_LA_BETE: Pick<LivreDeTest, 'creatures.json' | 'montures.js
   'creatures.json': [{
     id: BETE_DE_FIXTURE, type: 'creatures', label: 'Bête de fixture', title: null, folder: null, char: profilDeStatbloc(),
     traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: SOURCE,
-    appearance: { species: ESPECE_DE_FIXTURE },
+    appearance: { species: ESPECE_DE_FIXTURE }, sansRecolte: 'Créature de fixture.',
   }],
   'planDeBestiaire.json': [{ id: ESPECE_DE_FIXTURE, type: 'planDeBestiaire', label: 'Plan de la bête de fixture', omis: 'Fixture sans rendu.', localisations: 'humanoide', maison: 'fixture' }],
   'montures.json': [{
