@@ -25235,8 +25235,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 152
-        },
-        "desc": "Tant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance."
+        }
       }
     ],
     "effects": [
@@ -25307,8 +25306,7 @@
               "book": "core-rulebook-5e",
               "page": 315,
               "note": "CRB 099 l.20"
-            },
-            "desc": "If bearing an Enchanted Staff, reduce the CN of Spells from the associated Lore by 1, to a minimum of 0."
+            }
           }
         ],
         "effects": [],
