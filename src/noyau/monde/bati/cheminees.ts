@@ -218,7 +218,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, m = sceneMetresPerTile(scene);
   const auReleve = (contour: readonly Point[]) => contour.map((p) => ({ x: origine.x + p.x * m, y: origine.z + p.y * m }));
   const obstacles = decors.auSol.map(auReleve);
-  const foyers = decors.foyers.map((d) => ({ contour: auReleve(d), departM: d.sommetM }));
+  const foyers = decors.foyers.map((d) => ({ contour: auReleve(d), departM: d.solM + d.sommetM }));
   const parMaison = new Map(escaliers.filter((e) => e.baseM === undefined).map((e) => [e.emprise, e]));
   const planDe = new Map(interieurs.flatMap((plan) => plan.planchers.flatMap((c) => c.emprise ? [[c.emprise, plan] as const] : [])));
   const emprises = new Map(scene.emprises?.map((e) => [e.id, e])), reliees = new Set<string>();

@@ -226213,20 +226213,6 @@
      }
     },
     {
-     "id": "debardeur-vie-atre",
-     "kind": "prop",
-     "decor": {
-      "id": "cheminee-interieure"
-     },
-     "facing": "E",
-     "biaisDeg": -14,
-     "z": 1,
-     "pos": {
-      "x": -175.727,
-      "y": -151.873
-     }
-    },
-    {
      "id": "debardeur-vie-chaise-1",
      "kind": "prop",
      "decor": {

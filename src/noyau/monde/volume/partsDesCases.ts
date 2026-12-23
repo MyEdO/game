@@ -90,9 +90,13 @@ function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number) {
   }
 }
 
-/** Le départ de fumée de chaque foyer à conduit posé au sol (`PropData.conduit`) : le contour et la cote de sa primitive la plus haute. */
+/** Le sol et les étages de maison où pose un décor (`solDEtage`). */
+const niveauxDesDecors = (scene: Scene, cat: Catalogue) =>
+  new Set([0, ...scene.entities.flatMap((e) => solDEtage(scene, e, cat) === undefined ? [] : [e.z!])]);
+
+/** Le départ de fumée de chaque foyer à conduit (`PropData.conduit`), au sol et aux étages des maisons : le contour et la cote de sa primitive la plus haute. */
 export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
-  return [...primitivesDesDecors(scene, cat, 0)].filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
+  return [...niveauxDesDecors(scene, cat)].flatMap((z) => [...primitivesDesDecors(scene, cat, z)]).filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
     const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
     const haut = Math.max(...sommets);
     return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { solM: sol, sommetM: haut - sol });
@@ -127,8 +131,7 @@ export function contoursDesDecors(scene: Scene, cat: Catalogue, z: number, oeilM
  *  (`espaceLibre`). */
 export function obstaclesDesDecors(scene: Scene, cat: Catalogue, oeilM: number): { bas: number; haut: number; contour: Point[] }[] {
   const o = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
-  const etages = new Set([0, ...scene.entities.flatMap((e) => solDEtage(scene, e, cat) === undefined ? [] : [e.z!])]);
-  return [...etages].flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
+  return [...niveauxDesDecors(scene, cat)].flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
     { bas: c.solM, haut: c.solM + c.sommetM, contour: c.map((p) => ({ x: p.x * mpc + o.x, y: p.y * mpc + o.z })) }));
 }
 
