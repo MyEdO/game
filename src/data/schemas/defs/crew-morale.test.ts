@@ -1,44 +1,32 @@
-/** MDG 14 l.188, l.199. */
+/** MDG 14 l.143, l.151-179. */
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { schema } from './crew-morale';
 
 const source = { book: 'livre-du-moral-de-test', page: 1 };
+const jauge = (id: string, plus: object = {}) => ({
+  id, type: 'jauges', label: id, porteur: 'navire', base: 0, facteurs: [{ id: 'solde-de-test', label: 'Solde de test', effect: { sign: 1, dice: { n: 1, sides: 10 } }, source }], source, ...plus,
+});
 const cat = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Livre du Moral de test', abbr: 'LMT', language: null, folder: null }],
+  'jauges.json': [jauge('moral-de-test', { cadence: { semaines: 1 } }), jauge('jauge-sans-cadence')] as unknown as LivreDeTest['jauges.json'],
 });
-const bandes = [
-  { id: 'moral-bas-de-test', label: 'Moral bas de test', min: null, max: 0 },
-  { id: 'moral-median-de-test', label: 'Moral médian de test', min: 1, max: 3 },
-  { id: 'moral-haut-de-test', label: 'Moral haut de test', min: 4, max: null },
-].map((bande) => ({ ...bande, captainCmdDR: 0, crewTestDR: 0, desc: 'Bande de test.', source }));
 const document = {
-  id: 'moral-de-test', type: 'crew-morale', label: 'Moral de test', source,
-  base: 0, factors: [], bands: bandes,
+  id: 'moral-de-test', type: 'crew-morale', label: 'Moral de test', source, jauge: { id: 'moral-de-test' },
+  paies: [{ facteur: { id: 'solde-de-test' }, mul: 1, recommandee: true }],
+  circonstances: [{ fait: 'maladie', facteur: { id: 'solde-de-test' } }],
 };
+const fautes = (plus: object) => (parserSousCatalogue(schema, { ...document, ...plus }, cat).error?.issues ?? []).map((i) => i.path.join('.'));
 
-describe('crew-morale.json — les bandes de Moral couvrent le score d’un seul tenant', () => {
-  it('accepte les bandes, puis refuse une bande du milieu sans plafond', () => {
-    expect(parserSousCatalogue(schema, document, cat).success).toBe(true);
-    const resultat = parserSousCatalogue(schema, { ...document, bands: [bandes[0], { ...bandes[1], max: null }, bandes[2]] }, cat);
-    expect(resultat.error?.issues).toEqual([
-      expect.objectContaining({
-        path: ['bands'],
-        message: "crew-morale.json : les bandes ne couvrent pas le score de Moral d'un seul tenant"
-          + " — la bande « moral-median-de-test » n'a pas de borne haute.",
-      }),
-    ]);
+describe('crew-morale.json — le bord et la jauge du Moral', () => {
+  it('admet une jauge de navire à recalcul périodique, et la refuse sans recalcul', () => {
+    expect(fautes({})).toEqual([]);
+    expect(fautes({ jauge: { id: 'jauge-sans-cadence' } })).toEqual(['jauge.id']);
   });
 
-  it('refuse la première bande refermée par un plancher, en la nommant', () => {
-    const resultat = parserSousCatalogue(schema, { ...document, bands: [{ ...bandes[0], min: 0 }, bandes[1], bandes[2]] }, cat);
-    expect(resultat.error?.issues).toEqual([
-      expect.objectContaining({
-        path: ['bands'],
-        message: "crew-morale.json : les bandes ne couvrent pas le score de Moral d'un seul tenant"
-          + ' — la bande « moral-bas-de-test » est la PREMIÈRE et porte un plancher (0) : sa borne basse reste OUVERTE (`min: null`).',
-      }),
-    ]);
+  it('refuse une paie ou un constat dont le facteur n’est pas de la jauge', () => {
+    expect(fautes({ paies: [{ facteur: { id: 'inconnu' }, mul: 1 }] })).toEqual(['paies.0.facteur.id']);
+    expect(fautes({ circonstances: [{ fait: 'maladie', facteur: { id: 'inconnu' } }] })).toEqual(['circonstances.0.facteur.id']);
   });
 });

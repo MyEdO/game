@@ -180,8 +180,8 @@ describe('la campagne de rumeurs', () => {
     const banc = ouvert();
     jouer(banc, RUMEUR, { vise: AUTRE as never, sens }, reussi, sl);
     clore(banc);
-    const somme = (h: Combatant, champ: 'statusMod') => (h.activeEffects ?? []).reduce((n, e) => n + (e[champ] ?? 0), 0);
-    return [somme(de(banc, AUTRE), 'statusMod'), somme(de(banc), 'statusMod'), (de(banc).activeEffects ?? []).length > 0];
+    const somme = (h: Combatant) => (h.activeEffects ?? []).flatMap((e) => e.passive ?? []).reduce((n, o) => n + (o.op === 'statusMod' && typeof o.amount === 'number' ? o.amount : 0), 0);
+    return [somme(de(banc, AUTRE)), somme(de(banc)), (de(banc).activeEffects ?? []).length > 0];
   };
 
   it('réussie, un Standing dans le sens voulu ; ratée, l’inverse par tranche de 2 DR ; à −4 DR, une réputation de colporteur', () => {

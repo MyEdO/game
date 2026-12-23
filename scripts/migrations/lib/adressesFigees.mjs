@@ -104,7 +104,8 @@ const lecture = (md) => unitesDuTexte(md.replace(/^\s*>/gmu, '').replace(/^\s*(?
 
 /** PROUVE que le rendu ENTIER d'une cible (un passage, une case de table, ou les `parts` d'un montage) se lit comme
  *  la desc (`lecture`), sans perte ni ajout : `{ ref }`, ou `{ erreur }` nominative. `mots` nomme les coquilles de la
- *  desc que le livre n'a pas, en couples `[ancien, nouveau]`, chaque ancien présent une seule fois. */
+ *  desc que le livre n'a pas et les passages du livre que la desc omettait, en couples `[ancien, nouveau]`, chaque
+ *  ancien présent une seule fois. */
 function prouverLaLecture(entree, cible, lecteur) {
   const book = entree.source.book;
   const { ch, mots = [], parts = [cible] } = cible;

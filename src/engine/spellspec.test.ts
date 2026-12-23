@@ -13,6 +13,7 @@ import { spellOps } from './flowCore';
 import { spellSupportOf } from './spellspec';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 import type { Applique } from './faits';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
@@ -30,8 +31,8 @@ function hero(p: Partial<Combatant> = {}): Combatant {
  *  résolue contre le lanceur au DR du lancer, nul ici). La durée et les effets vivent sur SpellData. */
 function castVia(spell: SpellData, caster: Combatant, target: Combatant): Applique {
   const sl = 0;
-  const rounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, desDuTest, undefined, undefined, undefined, undefined, undefined, { sl }) : null;
-  return applyOps(target, spellOps(spell.effects, 'target'), { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, label: spell.label, sl, ...(rounds != null ? { defaultDurationRounds: rounds } : {}) });
+  const rounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, desDuTest, undefined, undefined, undefined, undefined, undefined, { issue: issueDeMarge(sl) }) : null;
+  return applyOps(target, spellOps(spell.effects, 'target'), { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, label: spell.label, issue: issueDeMarge(sl), ...(rounds != null ? { defaultDurationRounds: rounds } : {}) });
 }
 
 describe('specs curées — résolution', () => {

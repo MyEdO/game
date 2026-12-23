@@ -16,7 +16,7 @@ import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyOps } from '../engine/ops';
-import { stacks, COND } from '../engine/conditions';
+import { poserLEtat, stacks, COND } from '../engine/conditions';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
@@ -81,6 +81,16 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       const total = 1 + Math.max(0, sl - 1);
       expect(total, 'prémisse : un excédent au-delà de l’allié choisi').toBeGreaterThan(1);
       expect([stacks(vif(A), COND.brise), stacks(vif(B), COND.brise)]).toEqual([0, Math.max(0, 5 - (total - 1))]);
+    });
+
+    it('un allié seulement Paniqué se choisit, et prend un retrait comme un Brisé (EER 084 l.77-85)', () => {
+      const { H: [M, A, B] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B')], 1);
+      vif(M).characteristics.sociabilite = 70;
+      poserLEtat(vif(A), 'panique', 1, banc.getState().catalogue);
+      briser(B, 1);
+      banc.getState().encourager(A.id, COND.brise);
+      expect(jeterLeTest(60), 'prémisse : un seul retrait').toBe(1);
+      expect([stacks(vif(A), 'panique'), stacks(vif(B), COND.brise)]).toEqual([0, 1]);
     });
 
     it('raté : rien', () => {
@@ -246,6 +256,14 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       tourDeLIA(C, 1);
       banc.abandonner();
       expect(stacks(vif(R), COND.brise)).toBe(0);
+    });
+
+    it('l’ennemi encourage l’allié seulement Paniqué (EER 084 l.77-85)', () => {
+      const { E: [C, R] } = combat([herosDeLElan()], 2);
+      poserLEtat(vif(R), 'panique', 1, banc.getState().catalogue);
+      tourDeLIA(C, 1);
+      banc.abandonner();
+      expect(stacks(vif(R), 'panique')).toBe(0);
     });
 
     it('l’ennemi dont l’Intimidation passe sa frappe intimide sa cible', () => {

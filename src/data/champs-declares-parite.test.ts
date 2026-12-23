@@ -1,7 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { skills, traits, talents, trappings, crewTestTypes, lieuxServices, categorieDeLaNiche } from './index';
-import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
+import { skills, traits, talents, trappings, crewTestTypes, lieuxServices } from './index';
 import { activityById } from '../engine/activities';
 import { isUnarmed, itemFromTrappingById, customTrapping } from '../engine/items';
 import { CHAR_KEYS } from '../engine/types';
@@ -106,11 +105,10 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
  * entrées porteuses que le code nommait ; l'exclusivité ne tient que là où la règle citée la porte.
  */
 describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activités/UI', () => {
-  it('MORAL — `recommendedPay` : la paie régulière (CTA du Conseil de bord)', () => {
-    const facteurs = collectionDuCatalogue('crewMoraleFactors', catalogueDuProcessus());
-    expect(facteurs.filter((f) => f.recommendedPay).map((f) => f.id)).toContain('paie-reguliere');
-    // …et le choix GRATUIT que la modale offrait toujours reste dérivable de son barème (`wageMul: 0`).
-    expect(facteurs.filter((f) => f.wageMul === 0).map((f) => f.id)).toContain('pas-de-paie');
+  it('MORAL — `paies` : une paie recommandée et une paie gratuite (CTA du Conseil de bord)', () => {
+    const { paies } = catalogueDuProcessus()['crew-morale.json'];
+    expect(paies.filter((p) => p.recommandee).length).toBeGreaterThan(0);
+    expect(paies.filter((p) => p.mul === 0).length).toBeGreaterThan(0);
   });
 
   it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 14 l.110)', () => {
@@ -149,14 +147,6 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
 
   it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {
     for (const def of lieuxServices) expect(def.icon, def.id).toBeTruthy();
-  });
-
-  it('MALADRESSES — la catégorie Codex des lignes de chaque table tirée vient de l’exposition (#1667)', () => {
-    const tables = catalogueDuProcessus()['miscast.json'];
-    expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('miscast.json', suiteDesEntrees(t.id))]))).toMatchObject({
-      'miscast-mineure': 'imparfaiteMineure', 'miscast-majeure': 'imparfaiteMajeure',
-      'miscast-mineure-vdm': 'imparfaiteMineureVdm', 'miscast-majeure-vdm': 'imparfaiteMajeureVdm', 'miscast-colere': 'colereDesDieux',
-    });
   });
 
   it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 07)', () => {

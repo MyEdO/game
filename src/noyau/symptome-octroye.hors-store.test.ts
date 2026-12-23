@@ -65,7 +65,7 @@ describe('le symptôme octroyé dans le noyau', () => {
   it('se voit à la fiche et à la marque, celle du symptôme', () => {
     octroyer(10);
     expect(sheetAlarms(heros(), undefined, cat)).toContainEqual({ key: `symptome-${POX.id}`, label: 'Pox de fixture' });
-    expect(marquesDuCombattant(heros(), null, cat).map((m) => m.id)).toContainEqual({ kind: 'symptome', id: POX.id });
+    expect(marquesDuCombattant(heros(), null, () => undefined, cat).map((m) => m.id)).toContainEqual({ kind: 'symptome', id: POX.id });
   });
 
   it('à l’échéance d’horloge, il part ; sa fin, due à l’objet, se joue à l’entretien et son échec frappe la Localisation inversée', () => {

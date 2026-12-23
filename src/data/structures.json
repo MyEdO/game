@@ -124,7 +124,20 @@
       "page": 119
     },
     "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 10 l.65 : une barrière d’enclos se regarde par-dessus, elle ne coupe pas la Ligne de Vue. Elle garde son couvert Intermédiaire (AA 10 l.41) et reste INFRANCHISSABLE. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : barrière d’enclos tressée, à hauteur d’homme — encombrement d’une créature Grande, jamais celui d’un rempart.",
-    "desc": "Les clôtures en clayonnage sont tressées avec de minces branches de saule. Elles sont faciles à fabriquer et résistantes si leur tressage est bon. Cependant, elles conviennent davantage pour des enclos d'animaux que pour des fortifications. Elles restent employées comme couvert par ceux qui n'ont pas le temps de trouver autre chose ou qui ne disposent pas d'une meilleure alternative."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "e591e9026e5f8889"
+        }
+      ]
+    }
   },
   {
     "id": "herse",
@@ -145,7 +158,20 @@
       "page": 120
     },
     "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 10 l.70 : on voit à travers une grille. Elle n’a aucune Pénalité de Couvert (N/A, AA 10 l.42) et reste INFRANCHISSABLE une fois baissée. Corps à corps maison (LDB 13 l.114, décision de Clément du 2026-11-13, #4105) : « Non, pas de coup » — baissée, la herse sépare comme la meurtrière, ni mêlée ni Engagement à travers elle ; le tir passe toujours entre les barreaux. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : grille de fer qui ferme l’entrée principale d’une forteresse, à l’échelle de la porte de ville et du rempart qu’elle défend — Énorme.",
-    "desc": "Une grille de fer qui peut être abaissée pour protéger l'entrée principale d'une forteresse."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "e96f1b31a01a1966"
+        }
+      ]
+    }
   },
   {
     "id": "mantelet-de-bois",
@@ -165,7 +191,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : panneau de bois mobile fait pour couvrir quelques hommes en progression — encombrement d’une créature Grande.",
-    "desc": "Les mantelets sont de grandes planches de bois solides fixées sur des supports ou des chariots à roues, ce qui permet de les prendre et de les déplacer relativement facilement pour leur taille.\n\nLors des batailles et des sièges, ce sont des défenses mobiles qui peuvent être avancées pour couvrir les troupes et le matériel au fur et à mesure qu'ils se repositionnent ou progressent."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 11,
+          "sum": "0513cff6054eb84b"
+        }
+      ]
+    }
   },
   {
     "id": "mur-a-ossature-en-bois",
@@ -185,7 +224,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : mur d’habitation à colombage, une cloison de bâtiment à hauteur d’étage — encombrement d’une créature Grande.",
-    "desc": "Ce mur est typique de beaucoup de résidences du Vieux Monde. Il a pour ossature une solide charpente en bois qui accueille ensuite des matériaux tels que des briques, de la pierre ou du clayonnage et du torchis. Ces murs ne sont généralement pas faits pour y monter une arme, mais la Limite d'Encombrement est indiquée pour prendre en compte le cas où un Personnage utilise un rebord de fenêtre bien pratique pour y poser son arme."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 12,
+          "b1": 12,
+          "sum": "1649b03b18069808"
+        }
+      ]
+    }
   },
   {
     "id": "mur-de-chateau",
@@ -205,7 +257,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : courtine de château en pierre maçonnée : l’exemple littéral du RAW, « un mur de pierre Énorme (avec un BE de 6) ».",
-    "desc": "Les murs de château sont normalement composés de deux faces de pierres étroitement ajustées les unes dans les autres et fixées par du mortier entre lesquelles se trouve une cavité remplie d'un mélange de gravier, de mortier ou de coquilles d'huître."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 13,
+          "b1": 13,
+          "sum": "c5c502fa6f3b2ea9"
+        }
+      ]
+    }
   },
   {
     "id": "mur-de-forteresse-naine",
@@ -225,7 +290,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muraille de blocs de pierre massive, au moins aussi épaisse qu’une courtine de château — Énorme.",
-    "desc": "Les nains ont tendance à bâtir les murs de leurs forteresses à partir d'énormes blocs de roche, taillés pour s'emboîter impeccablement les uns dans les autres. Ils sont aussi épais que les murs des châteaux des humains, si ce n'est plus, mais sont donc composés uniquement de pierre massive et bien plus résistants.\n\nLes murs des cités humaines comme Altdorf, Ubersreik et Marienburg sont construits et entretenus par les nains, contre rémunération significative."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 14,
+          "b1": 15,
+          "sum": "f0bb896110d52d0a"
+        }
+      ]
+    }
   },
   {
     "id": "mur-de-pierre-aa",
@@ -245,7 +323,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : mur de pierre permanent d’un relais fortifié — la Structure que nomme l’exemple RAW, « un mur de pierre Énorme ».",
-    "desc": "Un « mur de pierre » désigne un mur assemblés par leurs formes taillées, du mortier, ou les deux pour donner une Structure permanente, plus stable qu'un mur de pierres sèches, mais moins épaisse qu'un mur de château. Un relais de poste fortifié est généralement entouré d'un mur de pierre."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 16,
+          "b1": 16,
+          "sum": "deca3ae3432c2faa"
+        }
+      ]
+    }
   },
   {
     "id": "mur-en-pierres-seches",
@@ -266,7 +357,20 @@
       "page": 120
     },
     "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Arbitrage utilisateur 2026-11-13 (#4105, commentaire 6849608906) : « Le coup passe par-dessus clôture, muret ou bastingage avec le malus de couvert de l'obstacle (-10 à -30) ; fenêtre -30 ; meurtrière : pas de coup. » Le muret se regarde par-dessus, il ne coupe pas la Ligne de Vue. Il garde son couvert Complexe (AA 10 l.48) et reste INFRANCHISSABLE. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : muret de pierres empilées sans mortier, à hauteur d’appui (Limite d’Encombrement 30) — encombrement d’une créature Grande.",
-    "desc": "Les murs en pierres sèches incluent toutes les Structures de pierre fabriquées avec des rochers qui ne sont ni taillés ni fixés pour rester en place."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 17,
+          "b1": 17,
+          "sum": "d77d2953a554bdb2"
+        }
+      ]
+    }
   },
   {
     "id": "palissade-de-pieux",
@@ -286,7 +390,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : clôture de pieux de bois plantés, à hauteur d’homme — encombrement d’une créature Grande, à la différence du terrassement continu qu’elle borde.",
-    "desc": "Une palissade est construite en érigeant une clôture de pieux de bois enfoncés dans la terre. Des remparts de terre sont élevés derrière la ligne de pieux et des passerelles en bois sont construites par-dessus ces remparts."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 18,
+          "b1": 18,
+          "sum": "48deef6c2c29d81b"
+        }
+      ]
+    }
   },
   {
     "id": "solide-porte-en-bois",
@@ -305,7 +422,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : battant épais bardé de fer d’une forteresse ou d’un grand bâtiment : une porte, donc l’encombrement d’une créature Grande.",
-    "desc": "Les portes généralement présentes dans une maison d'habitation ordinaire sont totalement détruites lorsqu'elles sont touchées par une arme un tant soit peu puissante. Cependant, une « solide porte en bois » fait ici référence aux portes épaisses renforcées par des bandes de fer présentes dans les forteresses et autres grands bâtiments."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 19,
+          "b1": 19,
+          "sum": "5483962ebb537739"
+        }
+      ]
+    }
   },
   {
     "id": "terrassement",
@@ -325,7 +455,20 @@
       "page": 120
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : contrefort de terre empilée sur toute une ligne de défense — une masse à l’échelle du rempart de l’exemple RAW, Énorme.",
-    "desc": "Les terrassements sont des contreforts de terre volontairement empilée pour servir de fortifications."
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-structures-courantes",
+          "secOcc": 1,
+          "b0": 20,
+          "b1": 20,
+          "sum": "20b054398a9378ca"
+        }
+      ]
+    }
   },
   {
     "id": "plat-bord",

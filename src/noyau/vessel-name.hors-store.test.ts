@@ -11,6 +11,7 @@ import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import type { CampaignVessel } from './etat';
 import { lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -18,7 +19,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 // #230 — le nom d'INSTANCE du navire de campagne (affichage) se propage aux coques spawnées.
 
 const vessel = (over: Partial<CampaignVessel> = {}): CampaignVessel => ({
-  uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...over,
+  uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), ...over,
 });
 
 describe('#230 — voyageShip (coque de trajet maritime) porte le nom d’instance', () => {

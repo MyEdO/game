@@ -180,7 +180,7 @@ describe('les Contacts d’une dotation de carrière', () => {
   const personne = (nombre: number) => ({ label: 'Des amis de fixture', nature: 'personne' as const, contact: { id: FOURGUE as never }, count: { fixed: nombre } });
   /** Le catalogue de la suite où la carrière du brouillon donne deux Contacts d'emblée, et où CINQUIEME en veut deux au niveau suivant. */
   const DOTE = catalogueDeTest({ ...livreDe(CATALOGUE), 'careerLevels.json': collectionDuCatalogue('careerLevels', CATALOGUE).map((l) =>
-    (l.career.id === DEPART && l.level === 1 ? { ...l, trappings: [...l.trappings, personne(2)] } : l.career.id === CINQUIEME && l.level === 2 ? { ...l, trappings: [personne(2)] } : l)) });
+    (l.career?.id === DEPART && l.level === 1 ? { ...l, trappings: [...l.trappings, personne(2)] } : l.career?.id === CINQUIEME && l.level === 2 ? { ...l, trappings: [personne(2)] } : l)) });
 
   it('la recrue a le premier où elle se tient, l’autre dans la ville gardée la plus proche, une seule fois', () => {
     const banc = monter({ interlude: false, catalogue: DOTE });

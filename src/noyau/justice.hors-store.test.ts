@@ -54,6 +54,7 @@ import type { FaitDuTour } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
 import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
+import { pointsDesEffets } from '../engine/auStatut.testkit';
 
 const [POSTE, PRISON] = ['guerite-de-fixture', 'bagne-de-fixture'];
 const [LARRONS, GARDE] = ['larrons-de-fixture', 'garde-de-fixture'].map(factionDeTest);
@@ -234,7 +235,7 @@ describe('la geôle', () => {
     const { banc } = larronsEnA('m1', 'm2');
     jouer(banc, 'm1', { op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }, { op: 'statusMod', amount: -1, durationDays: 30 }, { op: 'emprisonner', geole: 'prison' });
     const heros = () => garanti(detenu(banc, 'm1'), 'm1', 'détenu').heros;
-    const rangs = () => (heros().activeEffects ?? []).flatMap((e) => e.statusMod ?? []);
+    const rangs = () => pointsDesEffets(heros());
     expect([heros().wounds.max - heros().wounds.current, rangs()]).toEqual([3, [-1]]);
     banc.getState().avancerLeTemps(29 * MINUTES_PER_DAY);
     expect([heros().wounds.max - heros().wounds.current, rangs()]).toEqual([0, [-1]]);

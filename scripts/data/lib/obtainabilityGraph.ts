@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { auChemin } from '../../../src/lib/objet.mjs';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
+import { projectionsDuNiveau } from '../../../src/data/schemas/catalogue/porteurs';
 import {
   talents, tableDeTalents, spells, careerLevels, species, creatures, mutations, stars, trappingsInstanciables, gods, effectTables,
   findTalentById, specPoolOf,
@@ -61,7 +62,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
     }
   };
   for (const sp of species) walkAdvancement(sp.talents, `espece:${sp.id}`);
-  for (const cl of careerLevels) walkAdvancement(cl.talents, `carriere:${cl.career.id}#${cl.level}`);
+  for (const cl of careerLevels.flatMap((n) => projectionsDuNiveau(n, catalogueDuProcessus()))) walkAdvancement(cl.talents, `carriere:${cl.career.id}#${cl.level}`);
   for (const cr of creatures) for (const t of cr.talents ?? []) addTalentSource(t.id, `creature:${cr.id}`);
 
   for (const m of mutations) walkNode(m, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `mutation:${m.id}`); });

@@ -1,8 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { bonus } from './characteristics';
-import { baseWithTalents } from './talentsPossedes';
+import { bonus, caracDeProfil } from './characteristics';
 import type { Combatant, TalentInstance } from './types';
 
 /** LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.704 ; AA 13 l.55, l.72. */
@@ -17,7 +16,7 @@ export function talentMaxById(
   if (typeof max === 'number') return max;
   if (max === 'sortsDuDomaine') return spec ? (entreeDe('gods', spec, cat)?.chaosSpells?.length ?? 0) : null;
   if ('parSpecialisation' in max) return max.parSpecialisation;
-  return bonus(baseWithTalents(hero, max.bonusOf, cat));
+  return bonus(caracDeProfil(hero, max.bonusOf, cat));
 }
 
 /** LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.548 ; LDB 46 l.177 ; CRB 021 l.13 */

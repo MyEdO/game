@@ -983,8 +983,8 @@ function poserLePasALEcran(p: Pas, anime = true) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
     const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
     const offres = offresDuDeroule();
-    $('.attente-du-tour').innerHTML = rang ? `<div class="scene-fixe">${tourDeCombat({
-      'combat.actif': [rang],
+    $('.attente-du-tour').innerHTML = rang || offres.length ? `<div class="scene-fixe">${tourDeCombat({
+      'combat.actif': rang ? [rang] : [],
       'combat.offres': offres.length ? offres : [choix('deroule', t('raccourci.finDeTour'), [{ ...bouton('fin-de-tour', t('raccourci.finDeTour'), { suite: [] }, false, annonce), icone: 'interface/attendre', place: 'fin' }])],
     }, dessinsDuPas(p))}</div>` : '';
   }

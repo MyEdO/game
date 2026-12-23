@@ -18,8 +18,9 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { findTrappingEnVente } from '../data/schemas/catalogue/objets';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
+import { niveauNeuf } from '../engine/advancement';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -36,7 +37,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { RNG } from '../engine/dice';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
-import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, walkFlow, type Condition, type Flow } from '../engine/flowCore';
+import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, tableQuiRemplace, walkFlow, type Condition, type Flow } from '../engine/flowCore';
 import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../data';
@@ -115,7 +116,14 @@ import { learnableSpells } from '../engine/grimoire';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import type { PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
-import { actorStatus, identitesDuTalent, standingsAGravir, statutDesGains, type SensDuStatut, type StatutDesGains } from '../engine/social';
+import {
+  actorStatus,
+  identitesDuTalent,
+  standingsAGravir,
+  statutDesGains,
+  type SensDuStatut,
+  type StatutDesGains,
+} from '../engine/social';
 import { dettesDe } from '../engine/dettes';
 import { carriereOfferte } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeRegion } from '../lib/idDeLieu';
@@ -276,12 +284,13 @@ export const activiteDeLEdition = (h: Pick<Combatant, 'progression'>, resolver: 
   garanti(activiteDuVerbe(h, resolver, cat), resolver, 'Activité de l’édition du héros');
 
 /** L'Activité que joue le passage de `hero` vers le niveau `newLevel` de `newCareer` : celle du passage au niveau suivant de
- *  sa carrière (`passageDeNiveau`), sinon celle du changement (`changementDeCarriere`) ; `undefined` quand le catalogue de
+ *  sa carrière, ou à une autre entrée de son niveau (`passageDeNiveau`), sinon celle du changement (`changementDeCarriere`) ; `undefined` quand le catalogue de
  *  son édition n'en porte pas (`activiteDuVerbe`), ou sous la règle `interlude-avancement-par-endeavour` éteinte.
- *  CRB 048 l.45, l.72 */
+ *  CRB 048 l.45, l.72 ; #7492 */
 export function activiteDuChangement(hero: Combatant, newCareer: string, newLevel: number, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
   if (!regle('interlude-avancement-par-endeavour', cat)) return undefined;
-  const passage = newCareer === (hero.career ?? '') && newLevel === (hero.careerLevel ?? 1) + 1;
+  const niveau = hero.careerLevel ?? 1;
+  const passage = newCareer === (hero.career ?? '') && (newLevel === niveau || newLevel === niveau + 1);
   return activiteDuVerbe(hero, passage ? 'passageDeNiveau' : 'changementDeCarriere', cat);
 }
 
@@ -301,19 +310,23 @@ function refusDOffrande(s: EtatDeChangement, hero: Combatant, newCareer: string,
   return exigee ? { motif: 'careerRefused', qui: nomDe(hero), raison: { motif: 'offrandeExigee' } } : null;
 }
 
-/** Refus d'un niveau `newLevel` supérieur au sien dont l'accès est réservé (`careerLevels.json`, `when`), jugé sur `hero`
- *  seul. DSLF 099 l.43 ; DSLF 100 l.5 */
-function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number): RaisonDuRefus | null {
-  const niveau = newLevel > (hero.careerLevel ?? 1) && levelsForCareer(newCareer, catalogueDu(s)).find((l) => l.level === newLevel);
-  return niveau ? refusDAccesDuPreneur(s, niveau, hero) : null;
+/** Refus de l'entrée visée (`niveauVise`) au niveau `newLevel` de `newCareer`, d'accès réservé (`careerLevels.json`, `when`), jugé
+ *  sur `hero` seul : toute montée dans sa carrière, et l'entrée qu'il n'a jamais prise, niveau neuf (`niveauNeuf`) ou hors de sa
+ *  ligne (`ligneDuHeros`). DSLF 099 l.43 ; DSLF 100 l.5 ; #7492 */
+function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, alternatif?: string): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const entree = niveauVise(newCareer, newLevel, alternatif, cat);
+  const prise = !niveauNeuf(hero, newCareer, newLevel) && ligneDuHeros(hero, newCareer, cat).some((l) => l.id === entree?.id);
+  const monte = newCareer === hero.career && newLevel > (hero.careerLevel ?? 1);
+  return entree && (monte || !prise) ? refusDAccesDuPreneur(s, entree, hero) : null;
 }
 
 /** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'offrande d'une carrière d'ascension
  *  (`refusDOffrande`), de l'accès réservé du niveau (`refusDuNiveauReserve`), à un détenu d'une carrière qui ne se pratique pas en geôle (`enGeole`), et de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
  *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
  *  CRB 048 l.45, l.72 ; MSRC 17 l.303 ; DSLF 099 l.43 */
-export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean): RaisonDuRefus | null {
-  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel));
+export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string): RaisonDuRefus | null {
+  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed, alternatif) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel, alternatif));
   if (refus || s.horsPartie) return refus;
   const activite = activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (estDetenu(s, hero.id) && !entreeDe('careers', newCareer, catalogueDu(s))?.enGeole && (activite || newCareer !== hero.career)) return { motif: 'carriereHorsDeLaGeole', qui: nomDe(hero) };
@@ -414,21 +427,12 @@ export function rangeeEnGeole(ev: EvenementSubi): EvenementSubi {
   return { ...rangee, ops: [...ops.filter((o) => o.op === 'modificateurDActivite'), ...enGeole?.ops ?? []], ...(enGeole?.consequence ? { consequence: enGeole.consequence } : {}) };
 }
 
-/** La table du catalogue de `s` qui remplace la table d'intermède `tableId` (`remplace`), sa Condition vraie au lieu du
- *  groupe ; `undefined` sans remplacement actif. Lustria 87 l.7 ; Lustria 86 l.5 */
-export function tableQuiRemplace(s: EtatDesConditions, tableId: string): string | undefined {
-  const cat = catalogueDu(s);
-  const remplacantes = collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace?.tables.some((id) => id === tableId));
-  if (!remplacantes.length) return undefined;
-  const ctx = conditionCtxDe(s);
-  return remplacantes.find((table) => evalCondition(table.remplace!.quand, ctx, cat))?.id;
-}
-
 /** L'id de la table d'événements tirée pour `h` dans l'état `s` : celle de son modèle (`ModeleDeProgression.intermede`),
  *  ou la table qui la remplace (`tableQuiRemplace`). LDB 22 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
 export function tableDuHeros(h: Pick<Combatant, 'progression'>, s: EtatDesConditions): string {
   const tableId = modeleDe(h).intermede.tableDuPersonnage;
-  return tableQuiRemplace(s, tableId) ?? tableId;
+  const cat = catalogueDu(s);
+  return tableQuiRemplace(collectionDuCatalogue('effectTables', cat), tableId, conditionCtxDe(s), cat) ?? tableId;
 }
 
 /** L'accueil que réserve à d'autres Groupes que ceux de `h` (`groupesDe`) la faction qui tient le lieu du groupe
@@ -1079,8 +1083,8 @@ export const coutDuContact = (sorte: IdDeSorteDeContact, cat: Catalogue): number
 };
 
 /** Les identités qui s'empruntent sous `cat` : les Niveaux des Carrières offertes (`carriereOfferte`). DSLF 040 l.29 ; LDB 10 l.570 */
-export const identitesAEmprunter = (cat: Catalogue): EntreeDuDataset<'careerLevels'>[] =>
-  collectionDuCatalogue('careerLevels', cat).filter((n) => carriereOfferte(garanti(entreeDe('careers', n.career.id, cat), n.career.id, 'carrière du Niveau'), cat));
+export const identitesAEmprunter = (cat: Catalogue): NiveauDeCarriere[] =>
+  collectionDuCatalogue('careers', cat).filter((c) => carriereOfferte(c, cat)).flatMap((c) => levelsForCareer(c.id, cat));
 
 /** Ce que coûte à `h` de s'établir sous l'identité `niveau`, en sous de cuivre : le maximum de ses Revenus par Standing qui
  *  sépare son Statut de celui de l'identité, plus haut. DSLF 040 l.29 */
@@ -1827,7 +1831,7 @@ export function voiesDeGain(h: Combatant, cat: Catalogue = catalogueDuProcessus(
 
 /** Les voies du Test de gain de `h` sous l'identité `niveau` : jouer la comédie, ou la Compétence de gain de la Carrière
  *  d'emprunt, à Difficulté Intermédiaire. CRB 021 l.576 */
-const voiesSousLIdentite = (h: Combatant, niveau: Pick<EntreeDuDataset<'careerLevels'>, 'career'>, cat: Catalogue): VoieDActivite[] =>
+const voiesSousLIdentite = (h: Combatant, niveau: Pick<NiveauDeCarriere, 'career'>, cat: Catalogue): VoieDActivite[] =>
   [{ skill: { id: 'divertissement', spec: 'interpretation' } }, ...voiesDeGain({ ...h, career: niveau.career.id }, cat)].map((test) => ({ test, difficulty: 'intermediaire' }));
 
 /** Les voies d'un joker de la Compétence `id` : chaque Spécialisation que `h` en porte, parmi `specOptions` quand il en
@@ -2086,6 +2090,7 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   // Lustria 86 l.100
   const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && !dispense(h) && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
+  const dernierNiveau = (h: Combatant) => Math.max(0, ...levelsForCareer(h.career ?? '', cat).map((l) => l.level));
   const interets = interetsDeCloture(s);
   const interetsPayes = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
   const quotas = quotasDeCloture(s, (h) => toBrass(bourseOf(h)) - interetsPayes(h.id));
@@ -2110,12 +2115,12 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
     revenus,
     revenu: revenus.reduce((n, r) => n + r.brass, 0),
     retrogradations: sansRevenus.flatMap((h) => {
-      const d = devoirs(h);
-      return d.type === 'retrogradation' && (h.careerLevel ?? 1) >= d.niveau ? [{ heroId: h.id, niveau: (h.careerLevel ?? 1) - 1 }] : [];
+      const niveau = (h.careerLevel ?? 1) - 1;
+      return devoirs(h).type === 'retrogradation' && niveau >= (premierNiveau(h.career ?? '', cat)?.level ?? Infinity) && niveau >= dernierNiveau(h) - 2 ? [{ heroId: h.id, niveau }] : [];
     }),
     entretiensManques: entretiensManques(s),
     testsDeGain: sansRevenus
-      .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= levelsForCareer(h.career ?? '', cat).length && voiesDeGain(h, cat).length > 0)
+      .filter((h) => devoirs(h).type === 'testDeGain' && (h.careerLevel ?? 1) >= dernierNiveau(h) && voiesDeGain(h, cat).length > 0)
       .map((h) => h.id),
     conserve: (s.bank ?? []).filter((b) => membres.some((h) => h.id === b.heroId)).reduce((n, b) => n + b.brass, 0),
     commandes: (s.pendingOrders ?? []).flatMap((o) => (o.genre === 'commande' ? [o.articleId] : [])),

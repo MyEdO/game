@@ -2833,7 +2833,20 @@
       "figures-symboles-religieux",
       "religion"
     ],
-    "desc": "*Vous prêchez que les forts sont en droit d'exploiter les faibles et vous invoquez le nom de Stromfels pour qu'il vous aide dans vos prédations.*\n\nLes Prêtres de Stromfels sont activement impliqués dans les activités des pirates, des pillards et des naufrageurs, car il serait hypocrite de faire moins. Vous ne pouvez pas prendre Prêtre de Stromfels comme première Carrière et vous ne pouvez choisir cette Carrière qu'une fois que vous avez complété le premier Niveau d'une Carrière de combattant.\n\nCette Carrière ne doit pas nécessairement être une Carrière de Côtier ; les Hors-la-loi, les Spadassins et les Rançonneurs pourraient trouver beaucoup d'aspects admirables à Stromfels.\n\n*« Vous sentez ce vent du sud-ouest qui se lève ? Des cadeaux de Stromfels seront éparpillés sur le rivage demain matin, et il prendra quelques âmes de plus entre ses mâchoires cette nuit. »*\n\n– Thijs Vroom, marin de Marienburg",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pretre-de-stromfels-humain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "f761f8ef50d106f2"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 90

@@ -21,8 +21,8 @@ import {
   competenceDeGain,
   type EmplacementsDuNiveau,
 } from './careerSlots';
-import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { levelsForCareer, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { specLabel } from '../data/schemas/catalogue/libelles';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,7 +32,6 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(livre);
 const careerLevels = collectionDuCatalogue('careerLevels', cat);
-type CareerLevelData = EntreeDuDataset<'careerLevels'>;
 const idDeFixture = <T extends TypeEntite>(type: T, id: string) => idDeFixtureSousCatalogue(type, id, undefined, cat);
 
 const hero = (over: Partial<Combatant> = {}): Combatant =>
@@ -56,7 +55,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
 
 // Carrière factice C1 : « Sens aiguisé (Au choix) » aux niveaux 1 ET 2 (comme Érudit avec
 // Savoir) — le scénario complet de désignation se joue dessus.
-const C1: (EmplacementsDuNiveau & Pick<CareerLevelData, 'characteristics'>)[] = [
+const C1: (EmplacementsDuNiveau & Pick<NiveauDeCarriere, 'characteristics'>)[] = [
   {
     level: 1,
     skills: [{ id: 'charme' }, { id: 'savoir', choix: true }],
@@ -433,8 +432,8 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
 describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 1 de la carrière (LDB 07 l.82 ; CRB 018 l.65)', () => {
   const career = { id: idDeFixture('career', 'cs-carriere-de-gain') };
   const competence = (id: string) => ({ id: idDeFixture('skill', id) });
-  const niveau = (level: number, skills: CareerLevelData['skills'], gain?: CareerLevelData['gain']): CareerLevelData => ({ ...careerLevels[0], career, level, skills, gain });
-  const sousLesNiveaux = (niveaux: CareerLevelData[]) =>
+  const niveau = (level: number, skills: NiveauDeCarriere['skills'], gain?: NiveauDeCarriere['gain']): NiveauDeCarriere => ({ ...careerLevels[0], characteristics: [], career, level, skills, gain });
+  const sousLesNiveaux = (niveaux: NiveauDeCarriere[]) =>
     catalogueDeTest({ ...livre, 'careerLevels.json': [...careerLevels, ...niveaux] });
 
   it('rend l’emplacement désigné du Niveau 1, joker compris, à sa clé de désignation', () => {

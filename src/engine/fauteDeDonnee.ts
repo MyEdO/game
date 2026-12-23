@@ -7,6 +7,7 @@ import type { PosteDeRecompense } from './modeleDeProgression';
 export type FauteDeDonnee =
   | { motif: 'parcoursVide' }
   | { motif: 'parcoursNiveauInconnu'; carriere: string; niveau: number }
+  | { motif: 'parcoursCarriereAProlonger'; carriere: string; prolongee: string; niveau: number }
   | { motif: 'parcoursTalentsHorsParcours' | 'parcoursCompetencesHorsParcours'; carriere: string }
   | { motif: 'parcoursTalentNonOffert'; ref: string; carriere: string }
   | { motif: 'parcoursCompetenceSansEmplacement'; competence: string; carriere: string }

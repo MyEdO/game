@@ -25,6 +25,7 @@ import { setDataset, resetData } from '../data/overrides';
 import { entreeDeDonnee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
+import { actorStatus, statutTenu } from '../engine/social';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -263,7 +264,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
     banc.getState().lancerLaScene(testScene());
     banc.getState().recruterLeHeros(engage('chef'));
     drainGroup(banc.getState, banc.setState, fromBrass(toBrass(bourseOf(placeDuHeros(banc.getState(), 'chef')!.heros))));
-    creditBourse(banc.getState, banc.setState, 'chef', fromBrass(toBrass(gagesHebdo(carriereDeLEngagement(engage('m')))) + reste));
+    creditBourse(banc.getState, banc.setState, 'chef', fromBrass(toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engage('m'))))) + reste));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     banc.getState().ensemencerLeTirage(11);
     const semaine = semaineCourante(banc.getState());
@@ -276,7 +277,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
   it('le chef a l’argent : la semaine payée à l’ouverture, une fois ; sous la règle `argent-a-gaspiller`, le gaspillage du devis lu avant la validation est celui appliqué', () => {
     reglerLaPartie('argent-a-gaspiller', true);
     const { semaine, gages } = interludeAvecUnHommeDeMain(10_000);
-    const hebdo = toBrass(gagesHebdo(placeDuHeros(banc.getState(), 'm')!.heros));
+    const hebdo = toBrass(gagesHebdo(actorStatus(placeDuHeros(banc.getState(), 'm')!.heros)));
     expect(placeDuHeros(banc.getState(), 'm')?.heros.gages, 'réglé dès l’ouverture jusqu’à la semaine de la reprise').toEqual({ payeeJusqua: semaine + 1 });
     expect(gages(), 'la paie à l’ouverture').toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo })]);
     const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
