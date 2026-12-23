@@ -36,6 +36,7 @@ import {
   type EtatTestCtx,
   sourceDeLEtat,
   loseWounds,
+  perteSansCritique,
   hasCondition,
   releaseConditionLocks,
   syncDerivedConditions,
@@ -851,7 +852,7 @@ export interface PerteHorsCoup {
   blessures: number;
   lieu: HitLocation;
   auteur: string | null;
-  mitigation: MitigationDesBlessures;
+  mitigation: MitigationDesBlessures | null;
   critiqueAZero?: boolean;
   source?: SourceDuFait;
 }
@@ -1046,9 +1047,8 @@ export interface OpsCtx {
   /** Gain de Corruption de `cible` AVEC seuil → mutation (`noyau/corruptionFlow.crochetsDeCorruption`) ;
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
   onCorruption?: (cible: Combatant, n: number, align?: ChaosAlign) => Applique;
-  /** Perte de Blessures de l'op `wounds` hors d'un coup (`noyau/combat/perteHorsCoup.crochetsDeBlessure`), suivie de ses Blessures
-   *  critiques sous un régime de Critiques qui la compte ; rend les Blessures perdues. Sans crochet (moteur pur), la perte
-   *  seule. CRB 038 l.9 */
+  /** Perte de Blessures hors d'un coup (`noyau/combat/perteHorsCoup.crochetsDeBlessure`), suivie de ses Blessures critiques ;
+   *  rend les Blessures perdues. Absent, `perteSansCritique`. LDB 18 l.17 ; CRB 038 l.9 */
   onPerteHorsCoup?: (cible: Combatant, perte: PerteHorsCoup, sortie: Applique) => number;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : INFLIGE la Blessure critique de l'op
    *  `blessureCritique`. Sans crochet (moteur pur), l'op reste inerte. CRB 037 l.45 */
@@ -1761,6 +1761,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   /** Nul n'est l'auteur de ce qu'il se fait : les ops de son propre effet n'en nomment aucun. #5347 */
   const auteur = ctx.auteurId === target.id ? null : ctx.auteurId;
   const cat = catalogueDu(ctx);
+  const perdre = ctx.onPerteHorsCoup ?? perteSansCritique(cat);
   const resoudreTrapping: TrappingResolver = ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
   const lines: EntreeDuJournal[] = [];
   const sortie: Applique = lines;
@@ -1856,9 +1857,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ? { pa: o.ignoreAP === false ? 'touches' as const : 'ignores' as const, be: o.ignoreTB === false ? 'deduit' as const : 'ignore' as const }
           : 'sans' as const;
         ctx.blessuresRecues = n;
-        ctx.woundsDealt = ctx.onPerteHorsCoup
-          ? ctx.onPerteHorsCoup(target, { blessures: n, lieu: tiree ?? ctx.location ?? 'corps', auteur, mitigation, critiqueAZero: o.critiqueAZero, source: sourceDuLot(ctx) }, sortie)
-          : loseWounds(target, n, auteur, sortie, mitigation, cat, undefined, sourceDuLot(ctx));
+        ctx.woundsDealt = perdre(target, { blessures: n, lieu: tiree ?? ctx.location ?? 'corps', auteur, mitigation, critiqueAZero: o.critiqueAZero, source: sourceDuLot(ctx) }, sortie);
         break;
       }
       case 'heal': {
@@ -2976,8 +2975,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (ctx.onChute?.(target, metres)) break;
         const pertes: Applique = [];
         const suite = applyFall(target, metres, declares.some((d) => d.champ === 'degats') ? de('degats') : 0, (blessures, mitigation) => {
-          if (ctx.onPerteHorsCoup) ctx.onPerteHorsCoup(target, { blessures, lieu: 'corps', auteur: null, mitigation }, pertes);
-          else loseWounds(target, blessures, null, pertes, mitigation, cat);
+          perdre(target, { blessures, lieu: 'corps', auteur: null, mitigation }, pertes);
         }, cat);
         emettre(target, faitDeChute(target, metres, table));
         absorber(pertes);

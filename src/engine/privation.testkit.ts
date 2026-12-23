@@ -4,6 +4,7 @@
  */
 import type { Combatant, UpkeepDeferTest } from './types';
 import { rollDice, type RNG } from './dice';
+import { perteSansCritique } from './conditions';
 import { rollTest } from './tests';
 import {
   appliquerLeTestDePrivation, dailyFoodUpkeep, dailyWaterUpkeep, DE_DE_L_ENDURANCE_PERDUE, deDuProchainEchec, perdreLEndurance,
@@ -20,7 +21,7 @@ export function testDePrivation(c: Combatant, besoin: Besoin, issue: boolean | {
   const fois = typeof issue === 'boolean' ? 1 : issue.echecs;
   for (let i = 0; i < fois && !c.dead; i++) {
     const de = issue === true ? null : deDuProchainEchec(c, besoin);
-    const r = appliquerLeTestDePrivation(c, besoin, typeof issue === 'boolean' ? issue : 'impose', de && rollDice(de, rng), cat);
+    const r = appliquerLeTestDePrivation(c, besoin, typeof issue === 'boolean' ? issue : 'impose', de && rollDice(de, rng), cat, perteSansCritique(cat));
     log.push(...r.log);
     if (r.perdLEndurance) log.push(...perdreLEndurance(c, rollDice(DE_DE_L_ENDURANCE_PERDUE, rng), cat));
   }

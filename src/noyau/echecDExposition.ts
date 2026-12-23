@@ -14,6 +14,7 @@ import { ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { journaliser } from './combatLog';
 import { jouerFlowEntier, runFlow } from './combatEffects';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { dieStep, idDansLaSequence } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep } from './pendings';
@@ -48,7 +49,7 @@ function jouerLEchec(
   get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, issue: IssueDeTest | undefined, jet: number | null, minutesDejaEcoulees: number,
 ): SortieDEchec {
   const { catalogue, gameTime } = get();
-  const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, minutesDejaEcoulees).log;
+  const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, crochetsDeBlessure(get, set).onPerteHorsCoup, minutesDejaEcoulees).log;
   const def = temperature === undefined ? undefined : temperatureDef(temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });

@@ -7,7 +7,7 @@
  * qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`. La décision du Destin avant
  * les Dégâts (`destinAvantLesDegats`) y vit aussi pour le sort non Projectile et la manœuvre, qui n'ont pas de chaîne.
  *
- * N'importe RIEN de combatFlow → pas de cycle. Les helpers propres aux sauvegardes (`martyrGuardOf`,
+ * N'importe RIEN de combatFlow que `crochetsDeBlessure` (`./perteHorsCoup`), lu à l'écriture. Les helpers propres aux sauvegardes (`martyrGuardOf`,
  * `wardedAgainst`, `organicProjectile`) vivent ici.
  *
  * SÉMANTIQUE DE CHAÎNAGE : `runHitModifiers` enchaîne les modifiers dans l'ordre `order`, chacun
@@ -33,6 +33,7 @@ import type { TraitList } from '../../engine/statEntry';
 import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
+import { crochetsDeBlessure } from './perteHorsCoup';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
@@ -40,7 +41,7 @@ import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { attackHasKeyword } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
 import { canPushback, estMagique } from '../../engine/qualities/dispatch';
-import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
+import { COND, isOutOfAction, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import type { DiceSpec } from '../../engine/dice';
 import type { SpellData } from '../../data';
@@ -426,7 +427,7 @@ function enchainer(
 /** L'APPLICATION de la chaîne : chaque modifier écrit ce qu'il a réécrit, avant que le suivant lise.
  *
  *  UN DÉ DÉCLARÉ ARRÊTE LA CHAÎNE (#1508) : tant que la sauvegarde n'est pas tombée, la touche n'est
- *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr `loseWounds`, Perturbante
+ *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr `perdreDesBlessures`, Perturbante
  *  `poserLeRecul`) le ferait AVANT le dé, puis une SECONDE fois à la ré-entrée. L'arrêt vit ICI, dans
  *  le socle : aucun appelant ne peut l'oublier.
  *  À la ré-entrée (`res.sauvegarde` posée), `ward-saves` est TRAVERSANT et la chaîne tourne UNE fois. */
@@ -561,9 +562,9 @@ export const TABLES = {
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },
-          ecrire: () => {
+          ecrire: ({ get, set }) => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences, null, cat);
+            crochetsDeBlessure(get, set).onPerteHorsCoup(priest, { blessures: taken, lieu, auteur: attacker.id, mitigation: null }, consequences);
             return consequences;
           },
         };

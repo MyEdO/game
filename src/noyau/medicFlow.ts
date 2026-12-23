@@ -418,7 +418,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const dr = ph.sl;
   if (ph.mode === 'blessures') {
     const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
-    const r = avecLesTemps(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse));
+    const r = avecLesTemps(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup));
     log.push(...r.log);
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {

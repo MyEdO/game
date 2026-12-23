@@ -498,9 +498,9 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
 }, (get, _set, band, _ctx, suites) => suitesPuisVague(get, band, suites));
 
 /** L'applier de la bande de Faim ou de Soif : le Test réussi, ou l'échec et son dé (`appliquerLEchecDePrivation`). LDB 18 l.338-342 */
-const appliquerLaPrivationDeLaNuit = (besoin: Besoin) => bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success
-  ? { applique: appliquerLeTestDePrivation(hero, besoin, true, null, get().catalogue).log }
-  : appliquerLEchecDePrivation(get, hero, besoin)));
+const appliquerLaPrivationDeLaNuit = (besoin: Besoin) => bandeDeNuit((get, set, _band, row, hero) => (row.result!.success
+  ? { applique: appliquerLeTestDePrivation(hero, besoin, true, null, get().catalogue, crochetsDeBlessure(get, set).onPerteHorsCoup).log }
+  : appliquerLEchecDePrivation(get, set, hero, besoin)));
 
 /** Les étapes `suites` qu'ouvre un échec d'Exposition (délestage, dé de la défaillance), puis la vague suivante de `band` :
  *  elle se construit après elles, la dernière la déclenche (`meta.nextWaveOf`). */
@@ -1504,7 +1504,7 @@ export const TABLES = {
     'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
     faim: appliquerLaPrivationDeLaNuit('faim'),
     soif: appliquerLaPrivationDeLaNuit('soif'),
-    privationDe: (get, _set, step, hero) => (step.de?.result && hero && !hero.dead ? appliquerLeDeDePrivation(get, step, hero) : undefined),
+    privationDe: (get, set, step, hero) => (step.de?.result && hero && !hero.dead ? appliquerLeDeDePrivation(get, set, step, hero) : undefined),
     // LDB 09 l.485 ; #253 ; #6849
     dessoulage: bandeDeNuit((get, _set, _band, row, hero) => ({ applique: dessouler(hero, get().gameTime, row.result!.sl, get().catalogue) })),
     'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => ({

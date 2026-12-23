@@ -10,6 +10,7 @@ import { hasSurgery } from './combatFeatures/dispatch';
 import {
   COND,
   loseWounds,
+  perteSansCritique,
   reprendreConnaissance,
   recoveredStacks,
   hasSurgeryLockedCondition,
@@ -20,6 +21,7 @@ import {
   raisonVerrouDe,
   aUnVerrouLevePar,
 } from './conditions';
+import type { OpsCtx } from './ops';
 import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
@@ -391,6 +393,8 @@ export interface HealWoundsOptions {
   magique?: true;
   /** La source du lot qui soigne, portée par ses faits. */
   source?: SourceDuFait;
+  /** Retire les Blessures d'un `delta` négatif ; absent, `perteSansCritique`. LDB 09 l.263 ; LDB 18 l.17 */
+  perdre?: NonNullable<OpsCtx['onPerteHorsCoup']>;
 }
 
 /** `target`, à 0 Blessure, porte-t-il un État dont la donnée bloque le soin (`bloqueLeSoinAZero`) ? Verdict de
@@ -412,14 +416,14 @@ export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogu
 /** SOURCE UNIQUE de gain de Blessures (mutation), plafonné par `cappedHealAmount`. LDB 18 l.15 ; LDB 62 l.250 ;
  *  LDB 16 l.107 ; AA 07 l.9 ; CRB 042 l.57. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
  *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie, ceux du réveil et
- *  de ses suites, puis la réconciliation. Un `delta` négatif est une perte (`loseWounds`, LDB 09 l.263). Rend la
+ *  de ses suites, puis la réconciliation. Un `delta` négatif est une perte (`HealWoundsOptions.perdre`, LDB 09 l.263). Rend la
  *  variation réelle des PB. */
 export function applyHealWounds(
   target: Combatant, delta: number, a: Applique, opts: HealWoundsOptions = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const { wake = true, vol, magique, source } = opts;
-  if (delta < 0) return -loseWounds(target, -delta, null, a, 'sans', cat);
+  const { wake = true, vol, magique, source, perdre = perteSansCritique(cat) } = opts;
+  if (delta < 0) return -perdre(target, { blessures: -delta, lieu: 'corps', auteur: null, mitigation: 'sans' }, a);
   const healed = cappedHealAmount(target, delta, cat);
   target.wounds.current += healed;
   if (healed > 0) bornerLeReleveDExposition(target); // MSRC 04 l.213
@@ -481,6 +485,7 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Renvoie le journal et la variation réelle de PB, y compris au plafond (CRB 038 l.17+19). */
 export function resolveWoundsHeal(
   target: Combatant, intBonus: number, sl: number, success: boolean, ouvrir: OuvreurDeTemps, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
+  perdre?: HealWoundsOptions['perdre'],
 ): { log: EntreeDuJournal[]; healed: number } {
   // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
   // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
@@ -500,7 +505,7 @@ export function resolveWoundsHeal(
     return { log, healed: perte ? -perte : 0 };
   }
   const delta = healWoundsDelta(intBonus, sl, success, p.test);
-  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
+  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, { perdre }, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
   if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, ouvrir, jour, undefined, cat));

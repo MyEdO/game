@@ -353,21 +353,22 @@ function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarg
  */
 export function applyCrewHit(
   hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, de: number | undefined, rng: RNG, idNeuf: FabriqueDId, auteur: string | null, cat: Catalogue = catalogueDuProcessus(),
+  crochets: Pick<OpsCtx, 'onPerteHorsCoup'> = {},
 ): CrewHitOutcome {
   const { victims, fermees } = crewHitVictims(hull, crew, crewHit.crewTarget, de, cat);
   const ids = victims.map((c) => c.id);
   if (crewHit.test) return { victims: ids, testFlow: crewHit.test, applique: [], stationsFermees: fermees };
   const ops = crewHit.ops ?? [];
-  const applique = victims.flatMap((sailor) => applyOps(sailor, ops, { rng, idNeuf, hull, auteurId: auteur, catalogue: cat }));
+  const applique = victims.flatMap((sailor) => applyOps(sailor, ops, { rng, idNeuf, hull, auteurId: auteur, catalogue: cat, ...crochets }));
   return { victims: ids, applique, stationsFermees: fermees };
 }
 
 /** APPLIQUE la rangée `crit` à la coque et à son équipage : ses ops, le coup à l'équipage, puis les Éclats sur autant de
- *  marins exposés que l'Indice. `des` : les dés tombés de `demandesDuCritique`. PUR (mute la coque et les marins).
+ *  marins exposés que l'Indice. `des` : les dés tombés de `demandesDuCritique` ; `crochets` : ce que le noyau branche sur les ops des marins. PUR (mute la coque et les marins).
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, rng: RNG, idNeuf: FabriqueDId, auteur: string | null,
-  { set: jeu, equipageEpargne, repliSansExpose, des }: { set?: ShipCritSet; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique } = {},
+  { set: jeu, equipageEpargne, repliSansExpose, des, crochets }: { set?: ShipCritSet; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup'> } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const set: ShipCritSet = jeu ?? jeuDesCritiquesMaritimes(cat);
@@ -378,8 +379,8 @@ export function appliquerCritiqueDeNavire(
   memoriserLeCritique(hull, crit, set, cat);
   const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
   const surLaCoque = applyOps(hull, crit.ops, { rng, idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) });
-  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des?.get(DE_DU_POSTE), rng, idNeuf, auteur, cat) : undefined;
-  const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, set.shrapnelHit ?? [], { rng, idNeuf, auteurId: auteur, catalogue: cat }));
+  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des?.get(DE_DU_POSTE), rng, idNeuf, auteur, cat, crochets) : undefined;
+  const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, set.shrapnelHit ?? [], { rng, idNeuf, auteurId: auteur, catalogue: cat, ...crochets }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}) };
   return {
     lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...(crewHit?.applique ?? []), ...eclats],
