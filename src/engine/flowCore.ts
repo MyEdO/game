@@ -974,7 +974,7 @@ export function walkConditionLeaves(cond: Condition, cb: (feuille: Condition) =>
 export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition['kind']): boolean {
   let lu = false;
   walkFlow(flow, (n) => {
-    for (const condition of n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [])
+    for (const condition of conditionsDuNoeud(n))
       walkConditionLeaves(condition, (c) => { lu ||= c.kind === kind; });
     return lu ? 'stop' : undefined;
   });
@@ -1204,7 +1204,29 @@ export const attendUnArgument = (op: GameOp): boolean =>
       : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
         : op.op === 'grantTalent' && op.talent.choix === true;
 
-/** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
+/** Les Conditions que le nœud `n` juge lui-même : celle d'un `si`, celle de chaque option, celle d'une répartition. */
+const conditionsDuNoeud = <E>(n: Flow<E>): Condition[] =>
+  n.kind === 'si' ? [n.condition] : n.kind === 'choix' ? n.options.flatMap((o) => o.quand ?? []) : n.kind === 'repartition' && n.parmi ? [n.parmi] : [];
+
+/** Une Condition du nœud `n` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix ? */
+export function conditionAttendUnArgument<E>(n: Flow<E>): boolean {
+  let attend = false;
+  for (const condition of conditionsDuNoeud(n))
+    walkConditionLeaves(condition, (c) => { attend ||= c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined; });
+  return attend;
+}
+
+/** La Condition `c`, le Talent de `has` à la spécialisation au choix rempli par `arg`. Immuable. */
+function conditionRemplie(c: Condition, arg: string): Condition {
+  switch (c.kind) {
+    case 'all': case 'any': return { ...c, of: c.of.map((x) => conditionRemplie(x, arg)) };
+    case 'not': return { ...c, of: conditionRemplie(c.of, arg) };
+    case 'has': return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
+    default: return c;
+  }
+}
+
+/** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op ou de Condition reçoit l'argument ou l'Indice de l'instance, chaque
  *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
  *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, trait, valeur, difficulte }: ArgumentDInstance): Flow<E> {
@@ -1241,7 +1263,13 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, trait, valeur,
   };
   const visit = (f: Flow<E>): Flow<E> => {
     if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
-    if (f.kind === 'choix') return valeur === undefined ? f : { ...f, options: f.options.map((o) => (o.coutEnAvantage === INDICE_TEMPLATE ? { ...o, coutEnAvantage: valeur } : o)) };
+    if (f.kind === 'si') return arg === undefined ? f : { ...f, condition: conditionRemplie(f.condition, arg) };
+    if (f.kind === 'repartition') return arg === undefined || !f.parmi ? f : { ...f, parmi: conditionRemplie(f.parmi, arg) };
+    if (f.kind === 'choix') return { ...f, options: f.options.map((o) => ({
+      ...o,
+      ...(valeur !== undefined && o.coutEnAvantage === INDICE_TEMPLATE ? { coutEnAvantage: valeur } : {}),
+      ...(arg !== undefined && o.quand ? { quand: conditionRemplie(o.quand, arg) } : {}),
+    })) };
     return f;
   };
   return reecrireLesOps(reecrireFlow(flow, visit), substOp);

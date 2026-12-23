@@ -448,6 +448,9 @@ export function focalisationAboutie(c: Combatant, spell: SpellLike, env: MagicEn
   return ni !== undefined && !!c.focus && c.focus.spell === spell.id && c.focus.dr >= ni;
 }
 
+/** `c` est-il en train de focaliser, sa réserve entamée et non aboutie ? LDB 46 l.144 ; VDM 02 l.326 */
+export const focaliseEncore = (c: Pick<Combatant, 'focus'>): boolean => !!c.focus && c.focus.dr > 0 && !c.focus.roundsLeft;
+
 /** La Focalisation en cours de `c` sert-elle `spell` : même Sort (LDB 46 l.130), même Vent sous
  *  `magie-vdm-incantation` (VDM 02 l.131) — Vent = Compétence Focalisation qui roule le Test. */
 export function focalisationPour(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): boolean {

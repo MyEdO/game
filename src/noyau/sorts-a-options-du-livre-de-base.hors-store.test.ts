@@ -29,6 +29,7 @@ import {
   cote,
   dits,
   IA,
+  incanter,
   jeter,
   MORT_VIVANT,
   plan,
@@ -36,7 +37,6 @@ import {
   prendre,
   repondre,
   sort,
-  tomber,
   valider,
   verifierLOffre,
 } from './optionsDeSurincantation.testkit';
@@ -314,7 +314,7 @@ describe('Les cibles imprimées se désignent toutes, sans surplus', () => {
     const combat = auCombat(...ids.map((i, k) => ({ id: i, x: 3, kind: (id === 'lumiere-de-stase' ? 'ennemi' : 'heros') as Combatant['kind'], plus: { ...MORT_VIVANT, pos: { x: 3, y: 2 + k } } })));
     const { banc } = combat;
     const cn = sort(id).cn;
-    expect(tomber(combat, id, 'a2', cn ? 13 : 80)).toBeLessThanOrEqual(cn ? 7 : 0);
+    expect(incanter(combat, id, 'a2', undefined, cn ? 13 : 80)).toBeLessThanOrEqual(cn ? 7 : 0);
     expect(fenetreDIncantation(banc.getState())!.surincantation?.cibles).toMatchObject({ capacite: auDela, designees: 0, surLaCarte: true });
     const autres = ids.filter((i) => i !== 'a2').slice(0, auDela);
     banc.getState().jetRegler('incantation', 'ciblesSupplementaires', autres);
@@ -325,7 +325,7 @@ describe('Les cibles imprimées se désignent toutes, sans surplus', () => {
 
   it('un Sort à une seule cible n’ouvre rien sans surplus', () => {
     const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
-    tomber(combat, 'amere-catharsis', 'c', 80);
+    incanter(combat, 'amere-catharsis', 'c', undefined, 80);
     expect(fenetreDIncantation(combat.banc.getState())!.surincantation?.cibles ?? null).toBeNull();
   });
 

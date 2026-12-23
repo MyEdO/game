@@ -223,6 +223,9 @@ describe('La grammaire et l’IA', () => {
     expect(refus(effetsDeSortSchema, choix({ id: 'a', label: 'A', parmi: FORMES, flow: MORPHE }))).toEqual([]);
     expect(refus(effetsDeSortSchema, MORPHE)).toHaveLength(1);
     expect(refus(effetsDeSortSchema, effet({ op: 'grantTalent', talent: { id: 'sans-peur', choix: true } }))).toHaveLength(1);
+    const siTalent = { kind: 'si', condition: { kind: 'has', who: 'caster', what: 'talent', ref: { id: 'bon-marcheur', choix: true } }, alors: effet({ op: 'moveMod', mod: 1 }) };
+    expect(refus(effetsDeSortSchema, siTalent)).toHaveLength(1);
+    expect(refus(effetsDeSortSchema, choix({ id: 'a', label: 'A', parmi: { de: 'specialisations', talent: { id: 'bon-marcheur' } }, flow: siTalent }))).toEqual([]);
   });
 
   it('un prix a un montant, des objets, ou les deux', () => {

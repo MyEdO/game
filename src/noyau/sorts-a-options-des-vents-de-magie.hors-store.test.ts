@@ -46,7 +46,6 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['horreurs-noires', [['peur-2', 2, 1], ['peur-3', 4, 1], ['peur-4', 6, 1]]],
     ['amarante', [['niveau', 2]]],
     ['etreinte-d-iyrtu', [['force', 1]]],
-    ['traversee-rapide', [['niveau', 2]]],
     ['haleine-fetide', [['largeur', 2]]],
     ['transformation-de-kadon', [['trait', 4]]],
     ['flamme-inextinguible', [['jours', 2, 1], ['semaines', 4, 1], ['mois', 6, 1]]],
@@ -77,19 +76,20 @@ describe('Chaque prise joue la clause', () => {
     expect(arme.removedQualities).toEqual(expect.arrayContaining(defauts));
   });
 
-  it('La Voie de Paranoth : le Talent, un niveau de plus à qui l’a déjà, un autre tous les 2 DR ; à 4 DR, sans trace', () => {
-    const avec = (option: number, plus: Partial<Combatant>) => {
+  it('La Voie de Paranoth : le Talent, un niveau de plus à qui l’a déjà, un autre tous les 2 DR ; sans trace, à 4 DR', () => {
+    const avec = (option: number, plus: Partial<Combatant>, ...prises: string[]) => {
       const { banc, qui } = auCombat({ id: 'c', x: 3 });
       Object.assign(qui('l'), plus);
       jeter({ banc, qui }, 'la-voie-de-paranoth');
       expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).toContain('option');
       if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
       expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
+      prendre(banc, 'la-voie-de-paranoth', ...prises);
       valider(banc);
       return [niveau(qui('l'), 'bon-marcheur', 'regions-boisees'), dits(banc).includes('sans laisser de trace')];
     };
     const marcheur = { talents: [{ talentId: 'bon-marcheur', spec: 'regions-boisees', times: 1 }] } as Partial<Combatant>;
-    expect([avec(0, {}), avec(4, {}), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur)]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, true]]);
+    expect([avec(0, {}), avec(0, {}, 'sans-trace'), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur), avec(2, marcheur, 'sans-trace')]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, false], [3, true]]);
   });
 
   it('Horreurs noires : Peur 1 à qui s’y trouve, l’indice du palier pris', () => {
@@ -124,16 +124,22 @@ describe('Chaque prise joue la clause', () => {
     expect([force(0), force(1), force(5)]).toEqual([0, 10, 50]);
   });
 
-  it('Traversée rapide : Grimpeur, +1 à qui l’a déjà et +1 par prise', () => {
-    const grimpeur = (possede: boolean, ...options: string[]) => {
+  it('Traversée rapide : Grimpeur et Bon marcheur au terrain choisi, +1 à qui les a déjà et +1 tous les 2 DR', () => {
+    const niveaux = (option: number, ...talents: Combatant['talents'] & object) => {
       const { banc, qui } = auCombat({ id: 'c', x: 3 });
-      if (possede) qui('l').talents!.push({ talentId: 'grimpeur', times: 1 });
-      jeter({ banc, qui }, 'traversee-rapide');
-      prendre(banc, 'traversee-rapide', ...options);
+      qui('l').talents!.push(...talents);
+      jeter({ banc, qui }, 'traversee-rapide', 'l', 'terrain/marecages');
+      if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
+      expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
       valider(banc);
-      return niveau(qui('l'), 'grimpeur');
+      return [niveau(qui('l'), 'grimpeur'), niveau(qui('l'), 'bon-marcheur', 'marecages'), niveau(qui('l'), 'bon-marcheur', 'regions-boisees')];
     };
-    expect([grimpeur(false), grimpeur(false, 'niveau'), grimpeur(true), grimpeur(true, 'niveau', 'niveau')]).toEqual([1, 1, 2, 4]);
+    const grimpeur = { talentId: 'grimpeur', times: 1 }, marcheur = (spec: string) => ({ talentId: 'bon-marcheur', spec, times: 1 });
+    expect(niveaux(0)).toEqual([1, 1, 0]);
+    expect(niveaux(4)).toEqual([1, 1, 0]);
+    expect(niveaux(0, grimpeur, marcheur('marecages'))).toEqual([2, 2, 0]);
+    expect(niveaux(4, grimpeur, marcheur('marecages'))).toEqual([4, 4, 0]);
+    expect(niveaux(4, marcheur('regions-boisees')), 'un autre terrain').toEqual([1, 1, 1]);
   });
 
   it('Souffle pestilentiel : la ligne s’élargit d’un mètre par prise', () => {

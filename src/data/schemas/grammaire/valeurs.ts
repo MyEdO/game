@@ -1490,8 +1490,8 @@ export const castingNumberModSchema = nommerChamps(z
      *  (sens d'arrondi non imprimé…) — AGENTS.md règle 7. */
     maison: maisonSchema.optional(),
     source: sourceRefSchema,
-    /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5). */
-    desc: z.string(),
+    /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5), quand le texte du porteur ne l'est pas. */
+    desc: z.string().optional(),
   })
   .refine((m) => m.divide == null || m.round != null, {
     message: 'castingNumberMod : une division de NI doit déclarer son sens d’arrondi (`round`)',

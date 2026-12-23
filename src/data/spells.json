@@ -1854,26 +1854,117 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Quelle luminosité ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "light",
-                "radiusM": 20,
-                "tone": {
-                  "id": "magique"
+          "id": "torche",
+          "label": "Presque une torche",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "light",
+                  "radiusM": 15,
+                  "tone": {
+                    "id": "magique"
+                  }
                 }
+              ]
+            }
+          }
+        },
+        {
+          "id": "lanterne",
+          "label": "Celle d’une lanterne",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
               },
-              {
-                "op": "narrative",
-                "text": "Lumière : Tant que le Sort est actif, vous pouvez choisir d'augmenter la luminosité pour qu'elle soit équivalente à celle d'une lanterne, ou de la diminuer pour obtenir celle d'une bougie, si vous réussissez un Test de Focalisation Accessible (+20)."
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "light",
+                    "radiusM": 20,
+                    "tone": {
+                      "id": "magique"
+                    }
+                  }
+                ]
               }
-            ]
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "light",
+                    "radiusM": 15,
+                    "tone": {
+                      "id": "magique"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "bougie",
+          "label": "Celle d’une bougie",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "light",
+                    "radiusM": 10,
+                    "tone": {
+                      "id": "chandelle"
+                    }
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "light",
+                    "radiusM": 15,
+                    "tone": {
+                      "id": "magique"
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -1882,7 +1973,8 @@
       "book": "livre-de-base",
       "page": 241
     },
-    "family": "mineure"
+    "family": "mineure",
+    "maison": "Valeur maison : « presque équivalente à une torche » éclaire sur 15 mètres, entre la bougie (10 mètres) et la lanterne (20 mètres) ; la luminosité se choisit au lancement (LDB 47 l.192 ; LDB 74 l.43, l.58), #6196."
   },
   {
     "id": "murmures",
@@ -3150,7 +3242,17 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Déplacement d'objet : Vous pouvez déplacer l'objet jusqu'à une distance en mètres égale à votre Bonus de Force Mentale."
+                "text": "Déplacement d'objet : Vous pouvez déplacer l'objet jusqu'à une distance en mètres égale à votre Bonus de Force Mentale",
+                "nombre": {
+                  "bonusOf": "force-mentale"
+                },
+                "perSL": {
+                  "every": 2,
+                  "formule": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "de": "option"
+                }
               }
             ]
           }
@@ -3580,7 +3682,10 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Pont : Vous créez un pont d'énergie magique, d'une longueur et d'une largeur maximales en mètres égales à votre Bonus de Force Mentale."
+                "text": "Pont : Vous créez un pont d'énergie magique, d'une longueur et d'une largeur maximales en mètres égales à votre Bonus de Force Mentale",
+                "nombre": {
+                  "bonusOf": "force-mentale"
+                }
               }
             ]
           }
@@ -3591,7 +3696,57 @@
       "book": "livre-de-base",
       "page": 244
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "longueur",
+            "label": "(Bonus de Force Mentale) mètres de longueur de plus",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Pont : vous pouvez augmenter la longueur",
+                    "nombre": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "largeur",
+            "label": "(Bonus de Force Mentale) mètres de largeur de plus",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Pont : la largeur d'un nombre de mètres égal à votre Bonus de Force Mentale",
+                    "nombre": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "poussee",
@@ -5272,10 +5427,33 @@
                 "id": {
                   "id": "a-terre"
                 }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20)."
               },
               {
                 "op": "narrative",
-                "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20). Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative."
+                "text": "Comète de Cassandora : Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative",
+                "nombre": {
+                  "bonusOf": "initiative"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Comète de Cassandora : Pour chaque -DR, le MJ déplacera le point cible dans une direction aléatoire d'un nombre de mètres égal au Bonus d'Initiative",
+                "nombre": {
+                  "bonusOf": "initiative"
+                }
               }
             ]
           }
@@ -13623,7 +13801,13 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Odieux messager : Les démons porteront un court message (environ vingt-cinq mots) à votre Cible."
+                "text": "Odieux messager : Les démons porteront un court message (environ vingt-cinq mots) à votre Cible",
+                "nombre": 25,
+                "perSL": {
+                  "every": 2,
+                  "formule": 25,
+                  "de": "option"
+                }
               }
             ]
           }
@@ -13634,7 +13818,8 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 81
     },
-    "family": "chaos"
+    "family": "chaos",
+    "maison": "Valeur maison : chaque tranche de +2 DR ajoute la longueur initiale du message, vingt-cinq mots (50 à +2 DR, 75 à +4 DR), comme la Surincantation ajoute la valeur initiale (LDB 47 l.15), #7548."
   },
   {
     "id": "pouvoir-du-chaos",
@@ -17291,7 +17476,17 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Invitation : L'un des systèmes de verrouillage d'une porte, une fenêtre ou d'une trappe ciblée cède : une serrure se déverrouille, un loquet se débloque, une corde se détache."
+                "text": "Invitation : L'un des systèmes de verrouillage d'une porte, une fenêtre ou d'une trappe ciblée cède",
+                "nombre": 1,
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Invitation : une serrure se déverrouille, un loquet se débloque, une corde se détache."
               }
             ]
           }
@@ -22866,7 +23061,18 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Crevasse : Dans un grondement, vous ouvrez une crevasse de 3 mètres de large, de long et de profondeur. Vous pouvez en augmenter la longueur et la profondeur d'1 mètre pour chaque +2 DR jusqu'à atteindre une profondeur maximale de 10 mètres."
+                "text": "Crevasse : Dans un grondement, vous ouvrez une crevasse de 3 mètres de large, de long et de profondeur."
+              },
+              {
+                "op": "narrative",
+                "text": "Crevasse : Vous pouvez en augmenter la longueur et la profondeur d'1 mètre pour chaque +2 DR jusqu'à atteindre une profondeur maximale de 10 mètres",
+                "nombre": 3,
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                },
+                "max": 10
               }
             ]
           }
@@ -23129,6 +23335,63 @@
           }
         },
         {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 4,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Édifice illuminé : avec +4 DR un château."
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 2,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Édifice illuminé : Si vous obtenez +2 DR vous pourrez faire de même pour une tour ou un grand manoir"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Édifice illuminé : Vous éclairez comme en plein jour l'intérieur d'une maison."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -23136,7 +23399,18 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Édifice illuminé : Pour entrer dans le bâtiment, les démons et les morts-vivants doivent réussir un Test de **Force Mentale Intermédiaire (+0)**. S'ils le réussissent et y entrent, ils subissent un nombre de Dégâts égal au total de vos DR lors du Test d'Incantation. Ces Dégâts ignorent leur Bonus d'Endurance et Points d'Armure. Les créatures ne disposant pas de Force Mentale ne peuvent pas entrer."
+                "text": "Édifice illuminé : Pour entrer dans le bâtiment, les démons et les morts-vivants doivent réussir un Test de **Force Mentale Intermédiaire (+0)**."
+              },
+              {
+                "op": "narrative",
+                "text": "Édifice illuminé : S'ils le réussissent et y entrent, ils subissent un nombre de Dégâts égal au total de vos DR lors du Test d'Incantation",
+                "nombre": {
+                  "sl": "incantation"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Édifice illuminé : Ces Dégâts ignorent leur Bonus d'Endurance et Points d'Armure. Les créatures ne disposant pas de Force Mentale ne peuvent pas entrer."
               }
             ]
           }
@@ -24404,7 +24678,13 @@
               },
               {
                 "op": "narrative",
-                "text": "Dénouer les nœuds : Le MJ doit vous donner un indice amenant à trouver la solution et peut vous en donner un supplémentaire pour chaque +2 DR."
+                "text": "Dénouer les nœuds : Le MJ doit vous donner un indice amenant à trouver la solution",
+                "nombre": 1,
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                }
               }
             ]
           }
@@ -24466,9 +24746,36 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Dévoiler l'inconnu : Vous apprenez les propriétés physiques d'un objet ou d'une créature : vous comprenez l'objet comme si vous l'aviez étudié de près pendant une journée ; vous connaissez la santé de la créature ainsi que son Attribut physique le plus élevé. Pour chaque +2 DR, vous pouvez apprendre un détail supplémentaire qui n'est pas clairement apparent (comme une propriété toxique ou thérapeutique, un Trait de créature, etc.)."
+                "text": "Dévoiler l'inconnu : Vous apprenez les propriétés physiques d'un objet ou d'une créature : vous comprenez l'objet comme si vous l'aviez étudié de près pendant une journée ; vous connaissez la santé de la créature ainsi que son Attribut physique le plus élevé."
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 2,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Dévoiler l'inconnu : vous pouvez apprendre un détail supplémentaire qui n'est pas clairement apparent (comme une propriété toxique ou thérapeutique, un Trait de créature, etc.)",
+                  "perSL": {
+                    "every": 2,
+                    "formule": 1,
+                    "de": "option"
+                  }
+                }
+              ]
+            }
           }
         },
         {
@@ -24694,17 +25001,44 @@
           "id": "graver",
           "label": "Graver la surface",
           "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Inscription : Vous gravez une surface en métal avec des mots ou des images en passant simplement votre main dessus."
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "Inscription : Vous gravez une surface en métal avec des mots ou des images en passant simplement votre main dessus."
+                    }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 2,
+                  "de": "option"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]
@@ -25228,11 +25562,35 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Reproduction de Levorg : Vous invoquez n'importe quel objet non magique et inanimé provenant de nulle part. L'Encombrement maximum de l'objet est de 4, mais pour chaque +2 DR vous pouvez ajouter 1 Point d'Encombrement supplémentaire. L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique. Lorsque le Sort prend fin, l'objet disparaît."
+                "text": "Reproduction de Levorg : Vous invoquez n'importe quel objet non magique et inanimé provenant de nulle part."
               },
               {
                 "op": "narrative",
-                "text": "Reproduction de Levorg : Au lieu d'un seul objet, vous pouvez invoquer 1d10 Couronnes et 1d10 Couronnes supplémentaires pour chaque +2 DR, mais cette formule est interdite par le Collège Doré."
+                "text": "Reproduction de Levorg : L'Encombrement maximum de l'objet est de 4, mais pour chaque +2 DR vous pouvez ajouter 1 Point d'Encombrement supplémentaire",
+                "nombre": 4,
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Reproduction de Levorg : L'objet fonctionne normalement, toutefois un artisan compétent peut reconnaître qu'il s'agit d'une réplique. Lorsque le Sort prend fin, l'objet disparaît."
+              },
+              {
+                "op": "narrative",
+                "text": "Reproduction de Levorg : Au lieu d'un seul objet, vous pouvez invoquer 1d10 Couronnes",
+                "nombre": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Reproduction de Levorg : cette formule est interdite par le Collège Doré."
               }
             ]
           }
@@ -25246,7 +25604,38 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "couronnes",
+            "label": "1d10 Couronnes de plus, à la place de l’objet",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Reproduction de Levorg : 1d10 Couronnes supplémentaires",
+                    "nombre": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "almanach",
@@ -25291,9 +25680,66 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Almanach : À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…), mais vous n'en connaissez pas les dates exactes."
+                "text": "Almanach : À la fin de la journée, vous pouvez prévoir les principaux évènements saisonniers et météorologiques de l'année à venir (comme la dernière gelée, une bonne ou une mauvaise récolte, une tempête importante…)"
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 4,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Almanach : avec +4 DR, ce sera au jour près."
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 2,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Almanach : Si votre résultat est de +2 DR, vous pourrez affiner vos prédictions à la semaine près"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Almanach : vous n'en connaissez pas les dates exactes."
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -25984,7 +26430,18 @@
               },
               {
                 "op": "narrative",
-                "text": "Escalier en colimaçon : Vous êtes immédiatement emporté dans les airs par un escalier brumeux en colimaçon, dont la hauteur est égale à votre Force Mentale en mètres. Celle-ci peut être augmentée de (Force Mentale) mètres pour chaque +2 DR, jusqu'à atteindre au maximum 200 mètres."
+                "text": "Escalier en colimaçon : Vous êtes immédiatement emporté dans les airs par un escalier brumeux en colimaçon, dont la hauteur est égale à votre Force Mentale en mètres",
+                "nombre": {
+                  "charOf": "force-mentale"
+                },
+                "perSL": {
+                  "every": 2,
+                  "formule": {
+                    "charOf": "force-mentale"
+                  },
+                  "de": "option"
+                },
+                "max": 200
               },
               {
                 "op": "narrative",
@@ -26577,182 +27034,33 @@
             }
           },
           "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTalent",
-                      "talent": {
-                        "id": "bon-marcheur",
-                        "spec": "regions-boisees"
-                      },
-                      "enPlus": 1
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 2,
-                  "de": "option"
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "bon-marcheur",
+                    "spec": "regions-boisees"
+                  },
+                  "enPlus": 1
                 },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "bon-marcheur",
-                          "spec": "regions-boisees"
-                        },
-                        "enPlus": 1
-                      }
-                    ]
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "bon-marcheur",
+                    "spec": "regions-boisees"
+                  },
+                  "enPlus": {
+                    "every": 2,
+                    "formule": 1,
+                    "de": "option"
                   }
                 }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 4,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "bon-marcheur",
-                          "spec": "regions-boisees"
-                        },
-                        "enPlus": 1
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 6,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "bon-marcheur",
-                          "spec": "regions-boisees"
-                        },
-                        "enPlus": 1
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 8,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "bon-marcheur",
-                          "spec": "regions-boisees"
-                        },
-                        "enPlus": 1
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 10,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "bon-marcheur",
-                          "spec": "regions-boisees"
-                        },
-                        "enPlus": 1
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 12,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "bon-marcheur",
-                          "spec": "regions-boisees"
-                        },
-                        "enPlus": 1
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
+              ]
+            }
           },
           "sinon": {
             "kind": "effet",
@@ -26766,28 +27074,6 @@
                     "id": "bon-marcheur",
                     "spec": "regions-boisees"
                   }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 4,
-            "de": "option"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "La Voie de Paranoth : votre groupe peut progresser sans laisser de trace, rendant impossible le suivi de vos déplacements."
                 }
               ]
             }
@@ -26808,6 +27094,30 @@
         }
       ]
     },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "sans-trace",
+            "label": "Votre groupe progresse sans laisser de trace",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "La Voie de Paranoth : votre groupe peut progresser sans laisser de trace, rendant impossible le suivi de vos déplacements."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
     "source": {
       "book": "vents-de-la-magie",
       "page": 89
@@ -26933,6 +27243,20 @@
               {
                 "op": "narrative",
                 "text": "Destin éclairci : Vous recueillez des informations sur les intentions ou l'avenir d'une cible."
+              },
+              {
+                "op": "narrative",
+                "text": "Destin éclairci : Vous pouvez poser au MJ une question fermée sur ses intentions au cours de la prochaine heure",
+                "nombre": 1,
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Destin éclairci : il ne peut y répondre que par oui ou non."
               },
               {
                 "op": "narrative",
@@ -29450,7 +29774,21 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Poches profondes : Vous déposez un objet dans une poche dimensionnelle, ce qui le rend très léger et invisible. Un récipient est considéré comme un objet même s'il est rempli. L'objet doit avoir un Encombrement de 0 ou 1, auquel vous pouvez ajouter 1 Point d'Encombrement pour chaque +2 DR lors de votre Test d'Incantation. Il est impossible de le trouver avec un Test de Perception et il peut être récupéré avec une Action. Si l'objet n'est pas retiré avant la fin du Sort, il est perdu."
+                "text": "Poches profondes : Vous déposez un objet dans une poche dimensionnelle, ce qui le rend très léger et invisible. Un récipient est considéré comme un objet même s'il est rempli."
+              },
+              {
+                "op": "narrative",
+                "text": "Poches profondes : L'objet doit avoir un Encombrement de 0 ou 1, auquel vous pouvez ajouter 1 Point d'Encombrement pour chaque +2 DR lors de votre Test d'Incantation",
+                "nombre": 1,
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Poches profondes : Il est impossible de le trouver avec un Test de Perception et il peut être récupéré avec une Action. Si l'objet n'est pas retiré avant la fin du Sort, il est perdu."
               }
             ]
           }
@@ -31344,8 +31682,11 @@
       "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "(Bonus de Force Mentale) minutes ou jours"
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
     },
     "descRef": {
       "book": "vents-de-la-magie",
@@ -31362,32 +31703,115 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que flétrir ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Membre flétri : Vous choisissez l'un des membres de votre cible et l'engourdissez. Il devient inutilisable pendant (Bonus de Force Mentale) minutes. Il est considéré comme amputé (**WFJDR**, page 180)."
-              }
-            ]
+          "id": "bras-gauche",
+          "label": "Le bras gauche",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "amputer",
+                  "sequels": [
+                    "main-bras-ampute"
+                  ],
+                  "loc": "brasG",
+                  "temporary": true
+                }
+              ]
+            }
           }
         },
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Membre flétri : Au lieu de cela, Membre flétri peut être lancé pour protéger une sépulture. La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu. La malédiction dure pendant (Bonus de Force Mentale) jours."
-              }
-            ]
+          "id": "bras-droit",
+          "label": "Le bras droit",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "amputer",
+                  "sequels": [
+                    "main-bras-ampute"
+                  ],
+                  "loc": "brasD",
+                  "temporary": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "jambe-gauche",
+          "label": "La jambe gauche",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "amputer",
+                  "sequels": [
+                    "membre-inferieur-ampute"
+                  ],
+                  "loc": "jambeG",
+                  "temporary": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "jambe-droite",
+          "label": "La jambe droite",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "amputer",
+                  "sequels": [
+                    "membre-inferieur-ampute"
+                  ],
+                  "loc": "jambeD",
+                  "temporary": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "sepulture",
+          "label": "Protéger une sépulture",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Membre flétri : La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Membre flétri : La malédiction dure pendant (Bonus de Force Mentale) jours",
+                  "nombre": {
+                    "bonusOf": "force-mentale"
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -31508,7 +31932,21 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Poids des années : Vous provoquez le vieillissement instantané d'un objet non magique et son effritement en poussière. L'Encombrement maximal de l'objet peut être de 2, plus 1 Point d'Encombrement pour chaque +2 DR obtenu lors de votre Test d'Incantation. Les objets avec l'Atout *Solide* ne s'effritent pas, mais perdent tous leurs Atouts."
+                "text": "Poids des années : Vous provoquez le vieillissement instantané d'un objet non magique et son effritement en poussière."
+              },
+              {
+                "op": "narrative",
+                "text": "Poids des années : L'Encombrement maximal de l'objet peut être de 2, plus 1 Point d'Encombrement pour chaque +2 DR obtenu lors de votre Test d'Incantation",
+                "nombre": 2,
+                "perSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Poids des années : Les objets avec l'Atout *Solide* ne s'effritent pas, mais perdent tous leurs Atouts."
               }
             ]
           }
@@ -31643,7 +32081,17 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Shyish à découvert : Vous prenez conscience de toutes les créatures mortes au cours du dernier mois dans la Zone d'Effet du Sort. Chaque +1 DR ajoute un mois à cet intervalle. Vous apprenez leur nombre, leur race et la date de leur mort, mais pas leur nom ni la manière dont elles sont décédées. Si vous connaissez le nom d'une personne morte dans la zone, vous pouvez lui poser une question pour chaque +2 DR supplémentaire. Elle doit pouvoir y répondre avec des coups. Par exemple, un coup pour *« oui »* et deux pour *« non »* ou plusieurs coups pour répondre à des questions numériques."
+                "text": "Shyish à découvert : Vous prenez conscience de toutes les créatures mortes au cours du dernier mois dans la Zone d'Effet du Sort. Chaque +1 DR ajoute un mois à cet intervalle",
+                "nombre": 1,
+                "perSL": {
+                  "every": 1,
+                  "formule": 1,
+                  "de": "option"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "Shyish à découvert : Vous apprenez leur nombre, leur race et la date de leur mort, mais pas leur nom ni la manière dont elles sont décédées."
               }
             ]
           }
@@ -31657,7 +32105,32 @@
     "domainId": {
       "id": "mort"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "question",
+            "label": "Poser une question à un mort dont vous connaissez le nom",
+            "dr": 2,
+            "chaque": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Shyish à découvert : Si vous connaissez le nom d'une personne morte dans la zone, vous pouvez lui poser une question pour chaque +2 DR supplémentaire. Elle doit pouvoir y répondre avec des coups. Par exemple, un coup pour *« oui »* et deux pour *« non »* ou plusieurs coups pour répondre à des questions numériques."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "telepathie",
@@ -35080,6 +35553,17 @@
                           "id": "grimpeur"
                         },
                         "enPlus": 1
+                      },
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "grimpeur"
+                        },
+                        "enPlus": {
+                          "every": 2,
+                          "formule": 1,
+                          "de": "option"
+                        }
                       }
                     ]
                   }
@@ -35101,6 +35585,63 @@
                 }
               },
               {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "caster",
+                  "what": "talent",
+                  "ref": {
+                    "id": "bon-marcheur",
+                    "choix": true
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "choix": true
+                        },
+                        "enPlus": 1
+                      },
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "choix": true
+                        },
+                        "enPlus": {
+                          "every": 2,
+                          "formule": 1,
+                          "de": "option"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "bon-marcheur",
+                          "choix": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -35109,17 +35650,6 @@
                     {
                       "op": "moveMod",
                       "mod": 1
-                    },
-                    {
-                      "op": "grantTalent",
-                      "talent": {
-                        "id": "bon-marcheur",
-                        "choix": true
-                      }
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Traversée rapide : Si vous possédez déjà ces Talents, vous pouvez ajouter +1 niveau temporaire"
                     },
                     {
                       "op": "narrative",
@@ -35140,75 +35670,7 @@
     "domainId": {
       "id": "bete"
     },
-    "family": "arcane",
-    "surincantation": [
-      {
-        "options": [
-          {
-            "id": "niveau",
-            "label": "+1 niveau temporaire aux Talents déjà possédés",
-            "dr": 2,
-            "chaque": true,
-            "effects": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "talent",
-                    "ref": {
-                      "id": "grimpeur"
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "grimpeur"
-                          },
-                          "enPlus": 1
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "talent",
-                    "ref": {
-                      "id": "bon-marcheur"
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "narrative",
-                          "text": "Traversée rapide : 1 niveau temporaire par tranche de +2 DR obtenus lors de votre Test d'Incantation."
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ]
+    "family": "arcane"
   },
   {
     "id": "vaporisation-de-musc",
@@ -35261,7 +35723,17 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
+                  "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR",
+                  "nombre": 1,
+                  "perSL": {
+                    "every": 2,
+                    "formule": 1,
+                    "de": "option"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Vaporisation de musc : rien ne permet de s'en débarrasser."
                 }
               ]
             }
@@ -35278,11 +35750,28 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Vaporisation de musc : Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer."
+                  "text": "Vaporisation de musc : Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire",
+                  "nombre": {
+                    "bonusOf": "force-mentale"
+                  }
                 },
                 {
                   "op": "narrative",
-                  "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser."
+                  "text": "Vaporisation de musc : Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR",
+                  "nombre": 1,
+                  "perSL": {
+                    "every": 2,
+                    "formule": 1,
+                    "de": "option"
+                  }
+                },
+                {
+                  "op": "narrative",
+                  "text": "Vaporisation de musc : rien ne permet de s'en débarrasser."
                 }
               ]
             }
@@ -35787,44 +36276,44 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Perturber la Magie : Si vous lancez avec succès *Perturber la Magie* avant que l'autre lanceur n'ait terminé, vous pouvez décider de faire un Test opposé de **Force Mentale** contre lui."
-              }
-            ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "characteristic": "force-mentale",
-            "opposed": {
-              "attacker": "force-mentale"
-            },
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Perturber la Magie : Si vous l'emportez, son sort échoue et il subit une Incantation Imparfaite Mineure."
+          "kind": "choix",
+          "invite": "Opposer votre Force Mentale à sa Focalisation ?",
+          "options": [
+            {
+              "id": "opposer",
+              "label": "Opposer la Force Mentale",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force-mentale",
+                  "opposed": {
+                    "attacker": "force-mentale"
+                  },
+                  "menace": "magie"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "interruptFocus"
+                      }
+                    ]
+                  }
                 }
-              ]
+              }
+            },
+            {
+              "id": "renoncer",
+              "label": "Renoncer"
             }
-          }
+          ]
         }
       ]
     },
@@ -45572,7 +46061,13 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "La cible peut peser +1 Encombrement pour chaque DR supplémentaire sur le Test d'**Incantation du Sort**."
+                "text": "La cible peut peser +1 Encombrement pour chaque DR supplémentaire sur le Test d'**Incantation du Sort**",
+                "nombre": 1,
+                "perSL": {
+                  "every": 1,
+                  "formule": 1,
+                  "de": "option"
+                }
               }
             ]
           }

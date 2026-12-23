@@ -133,6 +133,7 @@ import {
   plaieDAmputation,
   poserLesSequelles,
   type SequelleNeuve,
+  preterLesSequelles,
 } from './trauma';
 import { traitPassiveMods } from './traits/dispatch';
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
@@ -189,7 +190,7 @@ import { polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
-import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
+import { deitySkills, focaliseEncore, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
@@ -1345,7 +1346,7 @@ export type RaisonSansObjet =
   /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.519 */
   | { op: 'leverLEffetDurable'; effet: Extract<GameOp, { op: 'leverLEffetDurable'; effet: unknown }>['effet'] }
   | { op: 'leverLEffetDurable'; origine: string }
-  | { op: 'augmentWeapon' | 'damageArmour' | 'suppressPsych' | 'deitySkillMod' }
+  | { op: 'augmentWeapon' | 'damageArmour' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
   /** Le porteur suit déjà la Carrière, ou aucune des listées n'est de son édition. LSS 42 l.122-128 */
@@ -1542,6 +1543,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': return armeAEnchanter(c, o, cat) ? null : { op: 'augmentWeapon' };
     case 'damageArmour': return cuirAUser(c, cat) ? null : { op: 'damageArmour' };
+    case 'interruptFocus': return focaliseEncore(c) ? null : { op: 'interruptFocus' };
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
     case 'deitySkillMod': return deitySkills(ctx.divinite ?? priestCult(c, cat), cat).length ? null : { op: 'deitySkillMod' };
@@ -2210,6 +2212,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'amputer': {
         const loc = o.loc ?? ctx.location ?? 'corps';
+        if (o.temporary) {
+          const uids = preterLesSequelles(target, permanentAmputations(o.sequels, loc, 1, cat, ctx.critiqueId ? true : undefined));
+          if (!uids.length) break;
+          const duree = durationFromCtx(ctx);
+          (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sequellesPretees: uids });
+          if (target.items?.length) recomputeLoadout(target, cat);
+          appliquer({ op: o.op, sequels: o.sequels, loc, temporary: o.temporary }, duree);
+          break;
+        }
         // Quantité perdue par les séquelles CUMULATIVES : dé de la ligne (« 1d10 dents ») + échelle de DR
         // (« un orteil par DR en dessous de 0 ») — le dé est une QUANTITÉ, jamais un Test.
         const units = Math.max(1, (o.unites != null ? formuleDuCtx(o.unites, sujets, ctx) : 1) + slBonus(ctx, o.unitesPerSL));
@@ -2229,15 +2240,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'grantTalent': {
+        const { enPlus: niveaux, ...octroi } = o;
+        const enPlus = typeof niveaux === 'object' ? quantiteDuCtx(niveaux, sujets, ctx) : niveaux;
+        if (enPlus === 0) break;
         const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         // Octroi SANS échéance (VDM 02 l.238) : acquisition structurelle, `acquerirTalent` (engine/careerSlots.ts).
-        if (dur.scale === 'permanent' && !o.enPlus) {
+        if (dur.scale === 'permanent' && !enPlus) {
           const acquis = acquerirTalent(target, o.talent, cat);
-          if (acquis) appliquer(o);
+          if (acquis) appliquer(octroi);
           else lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
           break;
         }
-        const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(o.enPlus ? { enPlus: o.enPlus } : {}) };
+        const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(enPlus ? { enPlus } : {}) };
         target.activeEffects = target.activeEffects ?? [];
         if (dur.scale === 'permanent' && !ctx.lancement && target.activeEffects.some((e) => e.duration.scale === 'permanent' && e.grantedTalent && refKey(e.grantedTalent.talentId, e.grantedTalent.spec) === refKey(accorde.talentId, accorde.spec) && (e.grantedTalent.enPlus ?? 0) >= (accorde.enPlus ?? 0))) {
           lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
@@ -2248,7 +2262,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: dur,
           grantedTalent: accorde,
         });
-        appliquer(o, dur.scale === 'permanent' ? undefined : dur);
+        appliquer({ ...octroi, ...(enPlus ? { enPlus } : {}) }, dur.scale === 'permanent' ? undefined : dur);
         break;
       }
       case 'suppressTalents': {

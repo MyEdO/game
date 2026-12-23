@@ -296,7 +296,7 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
     case 'blessureCritique':
       return 4;
-    case 'castPenalty': case 'muet': case 'suffocate': case 'damageArmour': case 'damageWornGear':
+    case 'castPenalty': case 'muet': case 'interruptFocus': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
       return formulaExpectation(op.amount, caster, cat, subject) !== 0 ? 2.5 : 0;

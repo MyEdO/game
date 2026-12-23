@@ -45,22 +45,25 @@ export function auCombat(...autres: { id: string; x: number; kind?: Combatant['k
   return { banc, qui };
 }
 
-/** Incante `id`, Focalisé, sur `cible`, l'effet racine `effet` retenu : le jet tombe à `de` sous 85. Rend le surplus à dépenser. */
-export function tomber({ banc, qui }: ReturnType<typeof auCombat>, id: string, cible: string, de: number, effet?: string): number {
+/** Incante `id`, Focalisé, sur `cible`, l'`effet` au choix retenu : le jet tombe à `de` sous 85, 7 DR à 13. Rend le surplus à dépenser. */
+export function incanter({ banc, qui }: ReturnType<typeof auCombat>, id: string, cible = 'l', effet?: string, de = 13): number {
   const jeu = banc.getState;
   const cn = sort(id).cn;
   if (cn) qui('l').focus = { spell: id, dr: cn } as Combatant['focus'];
   jeu().incanterLeSort('l', id);
   if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, cible, { confirm: true });
-  if (effet) jeu().jetRegler('incantation', 'effetAuChoix', effet);
+  if (effet) {
+    jeu().jetRegler('incantation', 'effetAuChoix', effet);
+    expect(jeu().pendingCast?.effetAuChoix, `${id} : effet au choix`).toBe(effet);
+  }
   jeu().jetLancer('incantation');
   jeu().jetImposerLeResultat('incantation', de);
   return fenetreDIncantation(jeu())?.surincantation?.option?.surplus ?? 0;
 }
 
-/** `tomber` à 13, 7 DR. */
+/** `incanter` un Sort à options ou à échelle. */
 export function jeter(combat: ReturnType<typeof auCombat>, id: string, cible = 'l', effet?: string): number {
-  const surplus = tomber(combat, id, cible, 13, effet);
+  const surplus = incanter(combat, id, cible, effet);
   expect(surplus, `${id} : prémisse, des DR à dépenser`).toBeGreaterThanOrEqual(6);
   return surplus;
 }
