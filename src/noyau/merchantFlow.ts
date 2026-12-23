@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetALaTaille, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetDuDestinataire, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -235,7 +235,7 @@ export interface BrouillonDeTroc {
 export interface PrixPaye { facteur: number; taille?: SizeCategory }
 
 /** Une ligne de la répartition des achats payés, désignée par son `uid` : un objet né sans propriétaire, fait à la Taille
- *  de qui le reçoit à la remise (`objetALaTaille`), ou une unité. */
+ *  et au Domaine de qui le reçoit à la remise (`objetDuDestinataire`), ou une unité. */
 export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHeros } & ({ item: ItemInstance; prix: PrixPaye } | { unit: UniteVendue });
 
 /** Le nom d'une ligne de la répartition : son objet, ou l'unité de son catalogue. */
@@ -1176,7 +1176,7 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   set((s) => {
     const mm = s.merchant; if (!mm) return {};
     const byHero: Record<string, ItemInstance[]> = {};
-    for (const d of dist) { if ('item' in d) (byHero[d.heroId] ??= []).push(objetALaTaille(d.item, membreParId(s, d.heroId)?.size, resoudre, cat)); }
+    for (const d of dist) { if ('item' in d) (byHero[d.heroId] ??= []).push(objetDuDestinataire(d.item, contexteDeNaissanceDObjet(garanti(membreParId(s, d.heroId), d.heroId, 'destinataire de l’achat'), cat), resoudre, cat)); }
     const ecrit = ecrireActeur(s, Object.keys(byHero), (h) =>
       byHero[h.id]!.reduce((porteur, it) => avecObjet(porteur, { ...it, equipped: false }, cat), h)); // #204 : rangement par défaut
     return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };

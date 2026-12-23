@@ -1220,7 +1220,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   trappingId?: string;
   /** Spécialisation de CETTE possession : la précision imprimée entre parenthèses d'une dotation — `LDB 08` l.1130
    *  « outils de la profession (Maréchal-ferrant) » —, ou, d'un objet donné par `giveTrapping`, une entrée du pool que son
-   *  trapping déclare (`specsSource`), jugée au parse de l'op (`objetDonneSpecialisableSchema`). DONNÉE, pas affichage :
+   *  trapping déclare (`specsSource`), jugée au parse de l'op (`objetDonneSpecialisableSchema`), ou le Domaine d'une robe
+   *  de sorcier (`domaineDeLaRobe`, VDM 12 l.23). DONNÉE, pas affichage :
    *  elle vit sur l'OBJET parce que deux objets du même trapping doivent rester DISCERNABLES. Posée par la ref qui donne
    *  l'objet (`gabaritSpecialise`) ; rendue par `itemLabel` via `refLabel`. VDM 12 l.364 */
   spec?: string;

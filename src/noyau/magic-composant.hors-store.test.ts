@@ -184,7 +184,7 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     expect(composants(h).every((it) => !it.sortLie)).toBe(true);
     banc.setState({ party: [h] });
     const uid = composants(h)[0].uid;
-    banc.getState().designerLeComposant(uid, 'envol');
+    banc.getState().designerLObjet(uid, 'envol');
     expect(composants(banc.getState().party[0]).find((it) => it.uid === uid)?.sortLie).toBe('envol');
   });
 
@@ -197,7 +197,7 @@ describe('liaison par le joueur (arbitrage #4132 « Choisi à l’acquisition »
     a.sortLie = 'envol';
     expect(refusDeDesignation(h, a.uid, 'chute')).toEqual({ motif: 'componentAlreadyBound', objet: dataLabel(a.label), sort: { id: 'envol' } });
     banc.setState({ party: [h] });
-    banc.getState().designerLeComposant(a.uid, 'chute');
+    banc.getState().designerLObjet(a.uid, 'chute');
     expect(banc.getState().refus?.raison, 'le geste dit le refus de son verdict')
       .toEqual({ motif: 'componentAlreadyBound', objet: 'Composant d’incantation', sort: { id: 'envol' } });
   });

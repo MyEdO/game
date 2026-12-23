@@ -38,7 +38,7 @@ import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDuCoeurDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   bandesDe, estDotationDObjet, groupeDeLArme, groupeDeSiege, matiereDuGroupe, stratesDeLaBande,
   qualitesDesPiecesDuLivre, qualityInstance,
@@ -119,6 +119,7 @@ import {
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
 import { classesDeCarriere } from './groups';
+import { domainesPratiques, type PorteurDeTalents } from './talentsPossedes';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 
@@ -144,25 +145,35 @@ export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingR
   return !!objet && itemCapability(objet, 'disarmImmune');
 }
 
-/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, et le trajet où
- *  il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
- *  source de lieux (`SourceDeLieux`). EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 02 l.751 ; MyEdO/game#7023 ; #4091 */
+/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, le Domaine de la
+ *  robe de sorcier qui naît pour lui (`domaineDeLaRobe`), et le trajet où il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
+ *  source de lieux (`SourceDeLieux`). VDM 12 l.23 ; EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 02 l.751 ; MyEdO/game#7023 ; #4091 */
 export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
   taille?: SizeCategory;
+  domaine?: string;
   trajet?: { route: string; jour: number };
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global : sa Taille de naissance (`size`), jamais
- *  celle qu'une forme du moment lui prête. */
+ *  celle qu'une forme du moment lui prête ; le premier Domaine qu'il pratique (`domainesPratiques`). */
 export function contexteDeNaissanceDObjet(
-  porteur: Pick<Combatant, 'species' | 'career' | 'size'>,
+  porteur: Pick<Combatant, 'species' | 'career' | 'size'> & PorteurDeTalents,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContexteDeNaissanceDObjet {
   const [classe] = classesDeCarriere(porteur, undefined, cat);
-  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}) };
+  const [domaine] = domainesPratiques(porteur, cat);
+  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(domaine === undefined ? {} : { domaine }) };
 }
+
+/** La robe de sorcier `it` se lie-t-elle à un Domaine de Magie ? VDM 12 l.9-11, l.23 */
+export const seLieAUnDomaine = (it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): boolean =>
+  coeurDeLaPartie(cat) !== '5e' && it.trappingId !== undefined && entreeDe('trappings', it.trappingId, cat)?.specsSource === 'arcaneDomains';
+
+/** Le Domaine de Magie auquel la robe de sorcier `it` est liée (`ItemInstance.spec`), `undefined` sans lien. VDM 12 l.23 */
+export const domaineDeLaRobe = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): string | undefined =>
+  (seLieAUnDomaine(it, cat) ? it.spec : undefined);
 
 /** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
 function deciderALaNaissance<T extends GabaritDObjet>(
@@ -173,25 +184,29 @@ function deciderALaNaissance<T extends GabaritDObjet>(
   cat: Catalogue,
 ): T {
   const resoudre = resolveTrapping ?? trappingDuCoeurDuCatalogue(cat);
-  const sujet = sujetALaNaissance(objet, contexte, resoudre);
-  return deciderApparenceALaNaissance(contexte ? objetALaTaille(sujet, contexte.taille, resoudre, cat) : sujet, contexte, resoudre, auteur, cat);
+  return deciderApparenceALaNaissance(contexte ? objetDuDestinataire(objet, contexte, resoudre, cat) : objet, contexte, resoudre, auteur, cat);
 }
 
+/** Ce que son destinataire fixe de l'objet `objet`, à sa naissance chez lui ou à la remise d'un achat né sans propriétaire :
+ *  son sujet (`sujetALaNaissance`) et sa Taille (`objetALaTaille`). ADE II 02 l.751 ; VDM 12 l.23 ; #4091 */
+export const objetDuDestinataire = <T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet, resoudre: TrappingResolver, cat: Catalogue): T =>
+  objetALaTaille(sujetALaNaissance(objet, contexte, resoudre, cat), contexte.taille, resoudre, cat);
+
 /** L'objet `objet` sans Taille propre, fait pour un porteur de Taille `taille`, prend la Taille de sa version pour lui
- *  (`tailleALaNaissance`). SEULE décision de la Taille d'un objet : à sa naissance chez un destinataire connu, et à la
- *  remise d'un achat né sans propriétaire. ADE II 02 l.649, l.751 ; CRB 087 l.56 ; #4091 */
-export function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory | undefined, resoudre: TrappingResolver, cat: Catalogue): T {
+ *  (`tailleALaNaissance`). SEULE décision de la Taille d'un objet. ADE II 02 l.649, l.751 ; CRB 087 l.56 ; #4091 */
+function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory | undefined, resoudre: TrappingResolver, cat: Catalogue): T {
   const fiche = objet.sizeFor === undefined && objet.trappingId ? resoudre(objet.trappingId) : undefined;
   const sizeFor = fiche && tailleALaNaissance(versionnable(fiche), taille, cat);
   return sizeFor ? { ...objet, sizeFor } : objet;
 }
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
- *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux. EDOC 08 l.161 ;
- *  MDG 15 l.290 ; MyEdO/game#7023 */
-function sujetALaNaissance<T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet | undefined, resoudre: TrappingResolver): T {
-  const trajet = contexte?.trajet;
-  if (objet.spec !== undefined || !trajet || !objet.trappingId) return objet;
+ *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; la robe de sorcier
+ *  prend le Domaine de son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.23 ; MyEdO/game#7023 */
+function sujetALaNaissance<T extends GabaritDObjet>(objet: T, { trajet, domaine }: ContexteDeNaissanceDObjet, resoudre: TrappingResolver, cat: Catalogue): T {
+  if (objet.spec !== undefined || !objet.trappingId) return objet;
+  if (domaine !== undefined && seLieAUnDomaine(objet, cat)) return { ...objet, spec: domaine };
+  if (!trajet) return objet;
   return sourceDeLieux(resoudre(objet.trappingId)?.specsSource) ? { ...objet, spec: trajet.route, jourDuSujet: trajet.jour } : objet;
 }
 

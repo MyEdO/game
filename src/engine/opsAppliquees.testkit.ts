@@ -109,6 +109,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'suppressSymptom', ctx: { defaultUntilTime: 90 }, ops: [{ op: 'suppressSymptom', symptom: { id: 'bubons' } }], attendus: () => unique({ op: 'suppressSymptom', symptom: { id: 'bubons' } }, { minutes: 90 }) },
   { nom: 'suspendreLObjet', ctx: { defaultUntilTime: 90 }, ops: [{ op: 'suspendreLObjet', origine: { id: 'epee' } }], attendus: () => unique({ op: 'suspendreLObjet', origine: { id: 'epee' } }, { minutes: 90 }) },
   { nom: 'testDAgir', ops: [{ op: 'testDAgir', characteristic: 'force-mentale' }], attendus: () => unique({ op: 'testDAgir', characteristic: 'force-mentale' }) },
+  { nom: 'muet', ops: [{ op: 'muet', durationRounds: 2 }], attendus: () => unique({ op: 'muet' }, { rounds: 2 }) },
   { nom: 'noBreath', ops: [{ op: 'noBreath' }], attendus: () => unique({ op: 'noBreath' }) },
   { nom: 'weatherWard', ops: [{ op: 'weatherWard' }], attendus: () => unique({ op: 'weatherWard' }) },
   { nom: 'conditionWard', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'conditionWard', etats: ['en-flammes'] }], attendus: () => unique({ op: 'conditionWard', etats: ['en-flammes'] }, { rounds: 3 }) },

@@ -76,7 +76,8 @@ import { issueDeMarge } from './issueDeTest';
 import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
-import { paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
+import { domaineDeLaRobe, itemLabel, paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
+import { isHeld } from './weaponLoad';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
@@ -103,7 +104,7 @@ import {
   coeurDeLaPartie,
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
-import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
+import { domainesPratiques, matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
 import {
   auDomaineDuLancement,
   casterTalents,
@@ -117,6 +118,8 @@ import { spellOps, type Flow } from './flowCore';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
+import { manqueDAir } from './suffocation';
+import { passiveMods, passivePartLine } from './trauma';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
 export interface SpellLike {
@@ -220,13 +223,7 @@ function penaltyMatches(p: { skill: string }, skill: 'priere' | 'langue' | 'foca
   return p.skill === ALL_MAGIC || p.skill === skill;
 }
 
-/** `castPenalty` PASSIF (interdiction PERMANENTE, MDG 07 l.250 : « ne peut jamais utiliser les
- *  Compétences Langue (Magick) et Focalisation ») porté par le `passive: OpPassive[]` d'un Trait/mutation ou les `ops` d'une séquelle —
- *  MÊME vocabulaire `{op:'castPenalty', skill, blocked}` que le contrecoup temporisé (`applyOps`), sans
- *  `rounds`/`minutes`/`hours`/`days` → jamais purgé (dure tant que son porteur l'est). L'exception « sauf
- *  pour dissiper » (l.250) est satisfaite STRUCTURELLEMENT : la Dissipation (`dissiperLeSort`,
- *  `dispel.ts`) est une Action DISTINCTE de l'incantation qui ne consulte JAMAIS
- *  `castBlockedBy` — aucun champ d'exception à porter en donnée. */
+/** Les `castPenalty` passifs d'un Trait, d'une mutation ou d'une séquelle. MDG 07 l.250 */
 function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   const sources: { label: string; ops: import('./ops').GameOp[] }[] = [
     ...(c.traits ?? []).map((t) => {
@@ -234,7 +231,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
       return { label: trait?.label ?? t.id, ops: trait?.passive ?? [] };
     }),
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
-    ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })), // LDB 18 l.259 ; LDB 46 l.117
+    ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
   ];
   const out: CastPenalty[] = [];
   for (const { label, ops } of sources) {
@@ -269,6 +266,14 @@ export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focal
  *  PASSIVES durent tant que leur porteur l'est.) */
 export function castBlockedBy(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): string | null {
   return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? null;
+}
+
+/** Libellé de ce qui prive `c` de parole (op `muet`, ou le manque d'air `manqueDAir`), sinon null : ni Incantation, ni
+ *  Prière, ni Contre-sort, ni dissipation. LDB 46 l.117, l.156, l.160 ; LDB 40 l.17 ; LDB 48 l.25 */
+export function muetPar(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
+  const prive = passiveMods(c, cat).find((m) => m.op.op === 'muet');
+  if (prive) return passivePartLine(prive, 0, cat).label;
+  return manqueDAir(c, cat) ? t('suff.libelle') : null;
 }
 
 /** « Pensez à vos actes » (Colère, LDB 40) : tout Test de Prière réussi plafonné à 0 DR. */
@@ -838,10 +843,24 @@ export interface CastTestModsContext {
   niMods?: readonly CastingNumberMod[];
 }
 
+/** La robe que porte `c`, Sorcier de Collège, de village ou dissident (un Domaine arcanique qui n'est ni sombre ni celui
+ *  d'un peuple), liée à un Domaine qu'il ne pratique pas ; `undefined` sans elle. VDM 12 l.23 */
+function robeDUnAutreDomaine(c: Combatant, cat: Catalogue): ItemInstance | undefined {
+  const pratiques = domainesPratiques(c, cat);
+  const vise = pratiques.some((id) => {
+    const d = entreeDe('domains', id, cat);
+    return !!d?.arcane && !d.dark && !d.onlyGroups;
+  });
+  return vise ? c.items?.find((it) => {
+    const domaine = domaineDeLaRobe(it, cat);
+    return domaine !== undefined && !pratiques.includes(domaine) && isHeld(c, it);
+  }) : undefined;
+}
+
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
- *  l'écran montre. `toujours` : armure, mer, vent du Domaine et part du lieu sans condition ; `reussite` : Talents
+ *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`), mer, vent du Domaine et part du lieu sans condition ; `reussite` : Talents
  *  (`castTestTalentDR`) et part du lieu qui demande une réussite. LDB 46 l.22-24, l.130, l.150, l.156 ; LDB 10 l.19 ;
- *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 */
+ *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 12 l.23 ; VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 */
 export function lignesDuTestDeMagie(
   caster: Combatant, kind: CastTestKind, part: 'toujours' | 'reussite', ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
@@ -858,10 +877,12 @@ export function lignesDuTestDeMagie(
     ? domainSeaFocalisationDR(spell, !!ctx.sea?.atSea, cat)
     : domainSeaIncantationDR(spell, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
   const vent = spell && kind !== 'dissipation' ? domainWindDR(spell, kind, ctx.wind ?? {}, cat) : 0;
+  const robe = !spell || isPrayerFamily(spell.family) ? undefined : robeDUnAutreDomaine(caster, cat);
   const domaine = spell?.domainId && { category: 'domains', id: spell.domainId.id };
   const nomDuVent = ventDuDomaine(spell?.domainId?.id, cat) ?? '';
   return [
     ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
+    ...(robe ? [{ label: t('incantation.dr.robe', { robe: itemLabel(robe, cat) }), dr: -1, famille: 'jet' as const, ref: { category: 'trappings', id: robe.trappingId! } }] : []),
     ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
     ...lieu,
@@ -1406,7 +1427,7 @@ export function resolveFocus(
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   atSea = false,
   /** Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`) : modificateur de la
-   *  force des Vents CE Round, calculé par l'ÉTAT (`windsMagicModOf`, hors du moteur pur). */
+   *  force des Vents CE Round, calculé par l'ÉTAT (hors du moteur pur). */
   extraMod = 0,
   /** Rubrique de VENT du Domaine (`VDM 04 l.48-56` et ses 7 homologues) : circonstances du monde
    *  courant, fournies par l'appelant (état). */

@@ -257,7 +257,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 10 l.327 */
+ *  lier sert, le Domaine d'une robe de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 12 l.23 ; VDM 10 l.327 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -265,6 +265,7 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'creneau'; competence: RefDesignee }
     | { quoi: 'creneau'; talent: RefDesignee }
     | { quoi: 'composant'; objet: ObjetTenu; sort: { id: string } }
+    | { quoi: 'robe'; objet: ObjetTenu; domaine: { id: string } }
     | { quoi: 'personne'; personne: Designe }
     | { quoi: 'nom'; nom: PlayerText };
 }

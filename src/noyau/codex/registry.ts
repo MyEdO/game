@@ -1174,6 +1174,8 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
     }
+    case 'muet':
+      return { t: 'text', text: `${tr('codex.op.muet')}${o.durationRounds != null ? ` (${tr('codex.fiche.roundS', { v: miscastAmountLabel(o.durationRounds) })})` : ''}` };
     case 'suppressTalents':
       return { t: 'kv', k: tr('codex.fiche.talentsSuspendus'), v: tr('codex.fiche.jourS2', { v: (o.talents as { id: string }[]).map((x) => refLabelAuCatalogue('talents', x, undefined, cat)).join(', '), v2: miscastAmountLabel(o.durationDays) }) };
     case 'deitySkillMod': {

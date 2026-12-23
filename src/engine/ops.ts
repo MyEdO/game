@@ -171,6 +171,7 @@ import {
   prisesEntieres,
   retirerLesUnites,
   unitesDeLObjet,
+  domaineDeLaRobe,
   type ContexteDeNaissanceDObjet,
   type TrappingResolver,
 } from './items';
@@ -512,10 +513,13 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
     && (domaine === undefined || domaine === contexte.domaine)
     && (milieux === undefined || trouveDans(contexte.milieux ?? [], milieux, cat));
   // Objets POSSÉDÉS (Boussole, MDG 14 l.275), hors du port comme `lockpicks`/`isRations` ; un objet qui se porte
-  // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte.
+  // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte ;
+  // une robe de sorcier, pour son Domaine (VDM 12 l.9-11).
   const comptes = new Set<string>();
   const objets = (c.items ?? []).filter((it) => {
     if (!it.passive?.length || (isWearable(it, cat) && !isHeld(c, it))) return false;
+    const domaine = domaineDeLaRobe(it, cat);
+    if (domaine !== undefined && domaine !== (contexte.domaine ?? skill.spec)) return false;
     if (it.trappingId !== undefined && comptes.has(it.trappingId)) return false;
     if (it.trappingId !== undefined) comptes.add(it.trappingId);
     return true;
@@ -3214,6 +3218,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (ctx.onSpendAdvantage) ctx.onSpendAdvantage(target, o.amount ?? 'tout');
         else perdreLElan(target, o.amount ?? 'tout', 'contenu', cat);
         if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
+        break;
+      }
+      case 'muet': {
+        const duree = durationFromOp(o, ctx, sujets);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [sansDuree(o)] });
+        appliquer(sansDuree(o), duree);
         break;
       }
       case 'mouvementOuAction': {

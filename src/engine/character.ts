@@ -659,12 +659,12 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.714 ; LRCC 23 l.37).`);
 
   // 5) Possessions de Classe et des Niveaux 1 à `niveau` (LDB 05 l.552, l.572), emplacements résolus par
-  //    `opts.trappingChoices` avant `doterLePorteur`, nées à la Taille du héros (ADE II 02 l.751 ; #4091).
+  //    `opts.trappingChoices` avant `doterLePorteur`, nées à la Taille du héros (ADE II 02 l.751 ; #4091) et, sa robe, à son Domaine (VDM 12 l.23).
   const variante = opts.variante && garanti(poseDeLaVariante(garanti(opts.espece, opts.speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte');
   const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
   const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
   const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], opts.trappingChoices ?? {}, cat);
-  const porteur = { species: opts.speciesId, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], variante, cat) };
+  const porteur = { species: opts.speciesId, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], variante, cat), talents: heroSoFar.talents };
   const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
 
   const hero = assemblerLeHeros({

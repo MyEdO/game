@@ -811,7 +811,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'poserLApparence', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le
     // corps refusant une ligne absente (`cibleAEvaluer`).

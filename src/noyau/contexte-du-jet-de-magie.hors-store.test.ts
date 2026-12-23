@@ -10,7 +10,9 @@ import { refusDeFocalisation } from './actionRegistry';
 import { progresDeFocalisation, roundsDeFocalisationAttendus } from './progresEtendu';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
-import type { PendingCast } from './pendings';
+import type { CascadeStep, PendingCast } from './pendings';
+import { jetsEnVue } from './jetsEnVue';
+import { fixtureText } from '../i18n/fixtureText';
 import { MELEE } from './combatDeTest.testkit';
 import {
   castingValue, castLandProbability, focalisationValue, focusCriticalDR, incantationArcane, niSansFocalisation, resolveCasting, resolveFocus,
@@ -27,6 +29,7 @@ import type { ActiveEffect, Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { COND, projeterLesEtats } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const PRIERE = { ...SORT_COMMUN, id: 'priere-du-contexte', label: 'Prière de test', family: 'beni' as const };
 const PROJECTILE = { ...SORT_COMMUN, id: 'projectile-du-contexte', label: 'Projectile de test', missile: true, damage: 4, effects: undefined };
@@ -66,7 +69,7 @@ function lanceur(over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
 }
 
 /** `w` face à `h`, que protège l'aura de `p` ; `loin`, hors de l'aura. LDB 43 l.145 */
-function auCombat(w: Combatant, etat: { vents?: { revealed: boolean }; enMer?: boolean } = {}) {
+function auCombat(w: Combatant, etat: { vents?: { revealed: string[] }; enMer?: boolean } = {}) {
   const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 8, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
   const p = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
     activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
@@ -130,7 +133,7 @@ describe('l’aperçu annonce la cible du jet (#6825)', () => {
   });
 
   it('Vents Tourbillonnants tus : annoncés une fois le dé tombé seulement (LDB 46 l.179-190)', () => {
-    const { w } = auCombat(lanceur(), { vents: { revealed: false } });
+    const { w } = auCombat(lanceur(), { vents: { revealed: ['h'] } });
     const { avant, apres, jet } = apercuEtJet(w, SORT_A, {});
     expect(avant.target).toBe(nue + WARD);
     expect(jet).toBe(nue + WARD + VENTS);
@@ -138,7 +141,7 @@ describe('l’aperçu annonce la cible du jet (#6825)', () => {
   });
 
   it('Vents Tourbillonnants révélés : annoncés avant le dé', () => {
-    const { w } = auCombat(lanceur(), { vents: { revealed: true } });
+    const { w } = auCombat(lanceur(), { vents: { revealed: ['w'] } });
     const { avant, jet } = apercuEtJet(w, SORT_A, {});
     expect(avant.target).toBe(jet);
     expect(somme(avant)).toBe(jet);
@@ -162,7 +165,7 @@ describe('la valeur testée est celle de tout Test (#6648)', () => {
 
 describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 48 l.203, l.690)', () => {
   /** `w` En flammes sous sa propre aura, au milieu rural : +10 du Domaine, +5 du lieu, aucune aura (aucune cible). */
-  function auFeu(vents?: { revealed: boolean }) {
+  function auFeu(vents?: { revealed: string[] }) {
     const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
     projeterLesEtats(w, [{ id: COND.enFlammes, value: 1 }]);
     auCombat(w, { vents });
@@ -179,19 +182,27 @@ describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 
     expect(etape.target).toBe(nue + 15);
   });
 
-  it('les Vents révélés sont une ligne de plus, les Vents tus comptent au jet sans ligne (LDB 46 l.179-190)', () => {
-    const dits = auFeu({ revealed: true });
-    const etape = etapeDeFocalisation(g, dits.w, dits.sort)!;
-    expect(etape.mods!.map((m) => m.value)).toEqual([10, 5, VENTS]);
-    expect(etape.target).toBe(nue + 15 + VENTS);
-    const tus = auFeu({ revealed: false });
-    const muette = etapeDeFocalisation(g, tus.w, tus.sort)!;
-    expect(muette.mods!.map((m) => m.value)).toEqual([10, 5]);
-    expect(muette.target).toBe(nue + 15 + VENTS);
+  /** L'étape de Focalisation de `w`, lue à l'écran avant le dé puis une fois le dé tombé. MUTATION : `etapeAnnoncee` rend
+   *  `step` (`jetsEnVue.ts`) — rouge. */
+  it('les Vents se disent avant le dé au seul lanceur qui les a perçus, et comptent au jet de tous (LDB 46 l.179-190)', () => {
+    const lue = (revealed: string[]) => {
+      const { w, sort } = auFeu({ revealed });
+      const etape = etapeDeFocalisation(g, w, sort)!;
+      const vue = (result: CascadeStep['result']) => {
+        banc.setState({ pendingCascade: { title: fixtureText('Focalisation'), icon: 'objet/arme', purpose: 'combat', cursor: 0, seq: 1, participants: [{ ...etape, result }] } });
+        const l = garanti(jetsEnVue(g())[0], 'focalisation', 'jet en vue').lignes[0];
+        if (l.genre !== 'test') throw new Error(`ligne de Test attendue, lu ${l.genre}`);
+        return { cible: l.cible, vents: !!l.mods?.some((m) => m.ref?.category === 'ventsTourbillonnants') };
+      };
+      return { jet: etape.target, avant: vue(null), apres: vue({ roll: 20, target: etape.target!, sl: drFixe(5), success: verdictFixe(true) }) };
+    };
+    const jet = nue + 15 + VENTS;
+    expect(lue(['w'])).toEqual({ jet, avant: { cible: jet, vents: true }, apres: { cible: jet, vents: true } });
+    expect(lue(['h'])).toEqual({ jet, avant: { cible: nue + 15, vents: false }, apres: { cible: jet, vents: true } });
   });
 
   it('l’IA estime ses Rounds au même contexte, les Vents tus exceptés', () => {
-    const { w, sort } = auFeu({ revealed: false });
+    const { w, sort } = auFeu({ revealed: ['h'] });
     const rounds = (extraMod: number) => roundsDeFocalisationAttendus(w, sort, { extraMod, env: {} }, g().catalogue)!;
     expect(rounds(15), 'prémisse : le Domaine et le lieu changent l’estimation').not.toBe(rounds(0));
     expect(rounds(15), 'prémisse : les Vents tus la changeraient').not.toBe(rounds(15 + VENTS));
@@ -236,9 +247,9 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
 
   it('`buildAiInput` : les Vents tus restent inconnus, les Vents révélés comptent (LDB 46 l.179-190)', () => {
     const w = lanceur();
-    const tus = auTour(w, { vents: { revealed: false } });
+    const tus = auTour(w, { vents: { revealed: ['h'] } });
     expect(tus.sort.landProb(tus.loin)).toBe(frequence(w, 0));
-    const dits = auTour(w, { vents: { revealed: true } });
+    const dits = auTour(w, { vents: { revealed: ['w'] } });
     expect(dits.sort.landProb(dits.loin)).toBe(frequence(w, VENTS));
     expect(frequence(w, VENTS)).not.toBe(frequence(w, 0));
   });
@@ -309,20 +320,20 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
       const facile = { ...sortDe(SORT_A.id), cn: 0 };
       expect(resolveCasting(muet(), facile, deFixe(3), undefined, 0, undefined, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
       const { w, h } = auCombat(muet());
-      expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
+      expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'muet', par: 'Langue amputée' });
       castSpell(g, banc.setState, w, h, SORT_A.id);
       expect(g().pendingCast).toBeNull();
     });
 
-    it('la Prière et la Focalisation ne sont pas des Tests de Langue : aucun refus', () => {
+    it('la Prière se prononce aussi, la Focalisation non (LDB 40 l.17 ; CRB 065 l.17)', () => {
       const { w, h } = auCombat(muet());
-      expect(refusDuLancer(g(), w, h, sortDe(PRIERE.id))).toBeNull();
+      expect(refusDuLancer(g(), w, h, sortDe(PRIERE.id))).toMatchObject({ motif: 'muet', par: 'Langue amputée' });
       expect(refusDeFocalisation(w, sortDe(SORT_A.id), g().catalogue)).toBeNull();
     });
 
     it('l’IA n’a que les sorts qu’elle peut lancer', () => {
       const { w } = auCombat(muet());
-      expect(buildAiInput(w, g).spells.map((s) => s.id)).toEqual([PRIERE.id]);
+      expect(buildAiInput(w, g).spells.map((s) => s.id)).toEqual([]);
     });
   });
 }

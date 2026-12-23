@@ -107,6 +107,7 @@ import { tableTotale } from '../lib/tableTotale';
 import {
   isArcaneSpell,
   castBlockedBy,
+  muetPar,
   castInfoIsPrayer,
   focusSkillFor,
   incantationArcane,
@@ -539,10 +540,11 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`).
+/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`) et parler (`muetPar`).
  *  LDB 46 l.158-162 */
 function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, catalogueDuSelecteur(ctx)) ? dispellableSpellsOn(ctx.battle.combatants) : [];
+  const cat = catalogueDuSelecteur(ctx);
+  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !muetPar(ctx.active, cat) ? dispellableSpellsOn(ctx.battle.combatants) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */

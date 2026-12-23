@@ -237,6 +237,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'amputer': return { op: 'amputer', sequels: [] };
     case 'suppressPsych': return { op: 'suppressPsych' };
     case 'suffocate': return { op: 'suffocate' };
+    case 'muet': return { op: 'muet' };
     case 'noBreath': return { op: 'noBreath' };
     case 'noHunger': return { op: 'noHunger' };
     case 'subsisterAvecPeu': return { op: 'subsisterAvecPeu' };

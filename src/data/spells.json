@@ -4055,14 +4055,7 @@
                 "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
               },
               {
-                "op": "castPenalty",
-                "skill": {
-                  "id": "langue"
-                },
-                "blocked": true,
-                "minutes": {
-                  "bonusOf": "force-mentale"
-                }
+                "op": "muet"
               }
             ]
           }
@@ -4136,14 +4129,7 @@
                     "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
                   },
                   {
-                    "op": "castPenalty",
-                    "skill": {
-                      "id": "langue"
-                    },
-                    "blocked": true,
-                    "minutes": {
-                      "charOf": "force-mentale"
-                    }
+                    "op": "muet"
                   }
                 ]
               }
@@ -4275,14 +4261,7 @@
                 }
               },
               {
-                "op": "castPenalty",
-                "skill": {
-                  "id": "langue"
-                },
-                "blocked": true,
-                "rounds": {
-                  "bonusOf": "force-mentale"
-                }
+                "op": "muet"
               },
               {
                 "op": "narrative",
@@ -4444,14 +4423,7 @@
                 "mod": 20
               },
               {
-                "op": "castPenalty",
-                "skill": {
-                  "id": "langue"
-                },
-                "blocked": true,
-                "minutes": {
-                  "charOf": "force-mentale"
-                }
+                "op": "muet"
               },
               {
                 "op": "narrative",
@@ -9701,13 +9673,6 @@
               },
               {
                 "op": "suffocate"
-              },
-              {
-                "op": "castPenalty",
-                "blocked": true,
-                "rounds": {
-                  "bonusOf": "force-mentale"
-                }
               }
             ]
           }
@@ -23957,8 +23922,7 @@
                 "op": "noBreath"
               },
               {
-                "op": "narrative",
-                "text": "Chair de pierre : La cible affectée peut se déplacer et combattre, mais ne peut pas parler"
+                "op": "muet"
               }
             ]
           }
@@ -26540,6 +26504,9 @@
                   {
                     "op": "narrative",
                     "text": "Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler."
+                  },
+                  {
+                    "op": "muet"
                   }
                 ]
               }
