@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
@@ -196,11 +196,6 @@ describe('le DR d’un Talent à Condition juge le dé 5e et entre dans ses chan
     enCombat(heros(possede('d-equipage')), ennemi(), TEMOIN['5e']);
     const teste = { skill: { id: 'commandement' } } as const;
     expect([jeterLeDe({ porteur: 'h', teste }, 47, cible).sl, jeterLeDe({ porteur: 'h', teste, contexte: 'equipage' }, 47, cible).sl]).toEqual([0, 1]);
-  });
-
-  it('les Talents du livre : Cavalier émérite et Vigilance lisent l’Engagement, Commandant émérite l’équipage', () => {
-    const matchs = (id: string) => entreeDe('talents', id, JEU['5e'])!.test!.matches.map(({ when, contexte }) => when?.kind ?? contexte);
-    expect([matchs('cavalier-emerite'), matchs('commandant-emerite')]).toEqual([['engaged'], ['equipage']]);
   });
 });
 

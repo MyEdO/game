@@ -407,7 +407,7 @@
           "files": [
             "jauges.json"
           ],
-          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
+          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs, `cadence` de recalcul, `paliers` aux effets passifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
         },
         {
           "files": [
@@ -561,7 +561,7 @@
             "crew-test-types.json",
             "ship-stations.json"
           ],
-          "desc": "Rôles d'équipage · moral · types de Test d'équipage · stations à bord"
+          "desc": "Rôles d'équipage · paies et constats du bord qui déplacent la jauge du Moral · types de Test d'équipage · stations à bord"
         },
         {
           "files": [

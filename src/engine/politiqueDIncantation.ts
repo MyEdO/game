@@ -19,7 +19,6 @@ const LECTURES = {
   influenceCorruptrice: ['incantation', (r) => r.influenceCorruptrice],
   reserve: ['focalisation-etendue', (r) => r.reserve],
   etatInterrompt: ['interruption-de-focalisation', (r) => r.etatInterrompt],
-  tables: ['incantation-imparfaite', (r) => r.tables],
   drDeSonPropreSort: ['dissipation', (r) => r.drDeSonPropreSort],
 } as const satisfies { [K in keyof Regle]?: Lecture<K> };
 

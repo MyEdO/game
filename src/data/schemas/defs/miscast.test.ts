@@ -5,16 +5,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './miscast';
-import miscastJson from '../../miscast.json';
+import vivant from '../../miscast.json';
 import { versDisque } from '../grammaire/prose';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
+const miscastJson = versDisque(vivant);
 const SOURCE = { book: 'livre-de-base', page: 218, note: 'Tableau de la Colère des dieux, LDB 40 l.75' } as const;
 
-/** Un document-table minimal portant UNE rangée dont les `ops` sont celles qu'on éprouve. */
+/** Le document, sa table de Colère réduite à UNE rangée dont les `ops` sont celles qu'on éprouve et à sa borne haute. */
 const table = (ops: unknown[]) => ([{
-  id: 'miscast-colere', type: 'miscast', label: 'Colère des dieux', die: { n: 1, sides: 100 }, source: SOURCE,
+  id: 'miscast-colere', gravite: 'colere', type: 'miscast', label: 'Colère des dieux', die: { n: 1, sides: 100 }, source: SOURCE,
   entries: [
     { id: 'colere-eprouvee', min: 1, max: 5, label: 'Éprouvée', ops, source: SOURCE },
     {
@@ -22,7 +23,7 @@ const table = (ops: unknown[]) => ([{
       source: { ...SOURCE, note: 'Tableau de la Colère des dieux, LDB 40 l.89' },
     },
   ],
-}]);
+}, ...miscastJson.filter((t) => t.gravite !== 'colere')]);
 
 /** Premier message d'erreur rendu par le parse — le contrat se lit AU MESSAGE, pas au seul booléen. */
 const refus = (data: unknown): string => {
@@ -33,7 +34,7 @@ const refus = (data: unknown): string => {
 
 describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intrinsèque', () => {
   it('TÉMOIN : le dataset RÉEL est accepté', () => {
-    expect(parserSousCatalogue(schema, versDisque(miscastJson), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, miscastJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('`days` : la formule « 1d10 + (Points de Péché) » est ACCEPTÉE', () => {
@@ -67,9 +68,9 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
 
   it('un État PORTÉ tient sa durée de l’op ou de la rangée (`duree`) ; sans aucune, il est REFUSÉ (CRB 070 l.196)', () => {
     const portee = [{ op: 'condition', id: { id: 'aveugle' }, value: 1, carried: true }];
-    const [colere] = table(portee);
+    const [colere, ...lesAutres] = table(portee);
     const [eprouvee, ...autres] = colere.entries;
-    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duree: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }];
+    const avecDuree = [{ ...colere, entries: [{ ...eprouvee, duree: { durationHours: { dice: { n: 1, sides: 10 } } } }, ...autres] }, ...lesAutres];
     expect(parserSousCatalogue(schema, avecDuree, catalogueDuProcessus()).success).toBe(true);
     expect(refus([colere])).toContain('exige une durée');
     expect(refus([{ ...colere, entries: [{ ...eprouvee, ops: undefined, targetOps: portee }, ...autres] }])).toContain('exige une durée');
@@ -85,10 +86,10 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
 
   it('les ops d’échec d’un Test imbriqué sont la famille FERMÉE : le terme de Péché y est REFUSÉ', () => {
     const rangee = (onFail: unknown[]) => {
-      const [colere] = table([]);
+      const [colere, ...normales] = table([]);
       const [eprouvee, ...autres] = colere.entries;
       const test = { test: { characteristic: 'force-mentale', difficulty: 'accessible' }, onFail };
-      return [{ ...colere, entries: [{ ...eprouvee, ops: undefined, test }, ...autres] }];
+      return [{ ...colere, entries: [{ ...eprouvee, ops: undefined, test }, ...autres] }, ...normales];
     };
     expect(parserSousCatalogue(schema, rangee([{ op: 'condition', id: { id: 'sonne' }, value: 1 }]), catalogueDuProcessus()).success).toBe(true);
     expect(refus(rangee([{ op: 'condition', id: { id: 'sonne' }, value: { sum: [1, { sinPoints: true }] } }]))).not.toBe('');
@@ -97,5 +98,43 @@ describe('miscast.json — `days` formulaire et État RÉCURRENT à durée intri
   it('la payload est CLOSE : un champ que l’op ne déclare pas est REFUSÉ en le nommant', () => {
     const ops = [{ op: 'condition', id: { id: 'inconscient' }, value: 1, champInconnu: { dice: { n: 1, sides: 10 } } }];
     expect(refus(table(ops))).toContain('champInconnu');
+  });
+});
+
+describe('miscast.json — gravité, remplacement et relance d’une table', () => {
+  const VDM = { kind: 'regle', regle: { id: 'magie-vdm-incantation' }, valeur: true };
+  /** Le document, chaque table passée par `f` (`undefined` l'ôte). */
+  const modifie = (f: (t: Record<string, unknown> & { id: string; entries: unknown[] }) => unknown) => miscastJson.map((t) => f(t)).filter((t) => t !== undefined);
+
+  it('une gravité sans table normale, ou qui en a deux, est REFUSÉE', () => {
+    expect(refus(modifie((t) => t.id === 'miscast-majeure' ? { ...t, gravite: 'mineure' } : t))).toMatch(/« mineure » a 2 table.*« majeure » a 0 table/);
+  });
+
+  it('une table sans gravité ni remplacement est REFUSÉE', () => {
+    expect(refus([...miscastJson, { ...miscastJson[1], id: 'orpheline', gravite: undefined }])).toContain('elle ne se tire jamais');
+  });
+
+  it('un remplacement : cycle, table inconnue, Colère et Condition que le tirage ne nourrit pas sont REFUSÉS', () => {
+    const remplace = (tables: string[], quand: unknown = VDM) => refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables, quand } } : t));
+    expect(refus(modifie((t) => t.id === 'miscast-mineure-vdm' ? { ...t, remplace: { tables: ['miscast-mineure', 'miscast-majeure-vdm'], quand: VDM } }
+      : t.id === 'miscast-majeure-vdm' ? { ...t, remplace: { tables: ['miscast-majeure', 'miscast-mineure-vdm'], quand: VDM } } : t))).toContain('elle se remplace elle-même');
+    expect(remplace(['inconnue'])).toContain('tables d’Incantation Imparfaite');
+    expect(remplace(['miscast-colere'])).toContain('ne se remplace pas');
+    expect(remplace(['miscast-mineure'], { kind: 'flag', expr: 'x' })).toContain('n\'est pas évaluable au tirage');
+  });
+
+  it('deux remplaçantes d’une même table sans que l’une remplace l’autre sont REFUSÉES', () => {
+    const autre = (tables: string[]) => [...miscastJson, { ...miscastJson[0], id: 'autre', gravite: undefined, remplace: { tables, quand: VDM }, entries: miscastJson[0].entries.map((r) => ({ ...r, id: `autre-${r.id}` })) }];
+    expect(refus(autre(['miscast-mineure']))).toContain('l\'une des deux remplace l\'autre');
+    expect(parserSousCatalogue(schema, autre(['miscast-mineure', 'miscast-mineure-vdm']), catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it('un id que portent deux rangées de deux tables est REFUSÉ en le nommant', () => {
+    const { id } = miscastJson[0].entries[0];
+    expect(refus(modifie((t) => t.id === 'miscast-majeure' ? { ...t, entries: t.entries.map((r, i) => (i === 0 ? { ...(r as object), id } : r)) } : t))).toContain(`« ${id} » désigne plusieurs`);
+  });
+
+  it('une rangée à table du Domaine sans relance est REFUSÉE (VDM 02 l.238)', () => {
+    expect(refus(modifie((t) => ({ ...t, entries: t.entries.map((r) => 'domainTable' in (r as object) ? { ...(r as object), relance: undefined } : r) })))).toContain('porte la relance');
   });
 });

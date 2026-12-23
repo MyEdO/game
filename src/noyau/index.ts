@@ -113,7 +113,7 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export { stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
+export { opposedAttackerLabel, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
@@ -257,9 +257,11 @@ export {
   designationsDeCarriere,
   parcoursDe,
   parcoursRetouche,
+  refusDuParcours,
   talentsDuParcours,
   type ParcoursDeCarriere,
 } from '../engine/pnjDeCarriere';
+export { texteDeLaFaute } from '../engine/fauteDeDonnee';
 export { listesDeSorts, sortsImprimes } from '../engine/sortsDuPnj';
 export { choixOuvertsDuGabarit, choixParDefautDuGabarit, libelleDeLOption, quotasDesGabarits, refusDesGabarits } from '../engine/gabaritsDeCreature';
 export { BOURSE_TRAPPING_ID } from '../engine/bourse';
@@ -715,6 +717,7 @@ export {
   consequencesDeLEtape,
   faitsDeLEtape,
   jetsEnVue,
+  libelleDeLaLigne,
   lectureDuTotal,
   referenceDuSujet,
   type ConsequenceEnVue,
@@ -724,7 +727,10 @@ export {
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export { fenetreDuSoin } from './soin';
+export {
+  fenetreDuSoin,
+  infirmerieEnVue,
+} from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
 export {
@@ -746,10 +752,13 @@ export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
 export { gesteDeDetermination, gesteDIncantation, gestesDeRachat } from './combatSlice';
-export { autresCarrieres, buildAdvancementView, offresDeSort, type TalentDesigne } from './monde/advancement';
+export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  conditionsDuNiveau,
+  libelleDeLaCondition,
+  designationsOffertes,
   divinitesDeLaCarriere,
   equipementManquant,
   equiperDuPlan,
@@ -777,6 +786,7 @@ export {
   type AchatAuNoyau,
   type CanalDAchat,
   type CibleDuPas,
+  type ConditionDuNiveau,
   type EtapeDuPlan,
   type Exigence,
   type OffreDAchat,
@@ -819,8 +829,8 @@ export { accueilDeLArrivee, lieuEnVue, type GesteDuService } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
-export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
-export { escaleEnVue } from './escaleEnVue';
+export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
+export { escaleEnVue, type CompositionAQuai } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
 export { seanceEnVue } from './seanceEnVue';
 export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
@@ -834,7 +844,15 @@ export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voy
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
-export { interludeEnVue, libelleDuDepot, type InterludeEnVue } from './interludeEnVue';
+export {
+  forcesAPreparer,
+  interludeEnVue,
+  libelleDuDepot,
+  lieuDeLActivite,
+  banqueDInterlude,
+  type InterludeEnVue,
+  type LieuDInterlude,
+} from './interludeEnVue';
 export { RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
@@ -857,7 +875,7 @@ export { cleDuGeste, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
-export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from './reglagesDuJet';
+export { declarationDuReglageNomme, reglagesDuFlux, VERBE_DE_REGLAGE } from './reglagesDuJet';
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
@@ -893,6 +911,7 @@ export {
 } from './creation/engagement';
 export { creationDuSiege, refusDOuvrirLaCreation } from './creation/creationEnCours';
 export {
+  composantsOfferts,
   gesteDAchatDuSort,
   partieEnCours,
   refusDEngager,
@@ -908,6 +927,7 @@ export {
   refusDuBrouillon,
   ID_D_APERCU,
   buildHero,
+  carrieresOffertes,
   especesOffertes,
   newDraft,
   rangeesDuTirageDEspece,
@@ -1028,7 +1048,7 @@ export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
-export { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+export { entreesDeNiveau, levelsForCareer, ligneDuHeros, niveauxDeCompetence, niveauxProlonges, premierNiveau } from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
@@ -1042,4 +1062,5 @@ export { valeurDuCombattant } from './valeurDuCombattant';
 export { semainesDuConseil } from './shipCrew';
 
 export { taverneEnVue } from './tavernFlow';
+export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';

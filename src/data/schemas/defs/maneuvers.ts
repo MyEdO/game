@@ -12,7 +12,9 @@ import {
 } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
-import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique';
+import { mecaniqueDe, type triggeredEffectSchema } from '../grammaire/mecanique';
+import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
+import { estNomDOpDuWalkerDeCombat } from '../../../engine/faitsDOp';
 
 export const file = 'maneuvers.json';
 export const famille = 'entite';
@@ -71,7 +73,7 @@ const doc = document(
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
     damage: weaponDamageSpecSchema.optional(),
-    effects: z.array(effetDeclencheHorsSourcesSchema),
+    effects: z.array<typeof triggeredEffectSchema>(mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).triggeredEffect),
     /** ENJEU de l'ENTRÉE (#1117) — ce que la manœuvre met en jeu, COLLÉ à ses `effects` (éditable au
      *  Codex). Rendu par `resolveStake` et PRIORITAIRE sur le gabarit de l’enjeu `combat-manoeuvre-defense`. */
     stake: z.string().optional(),
@@ -116,7 +118,10 @@ const doc = document(
     nullables: ['trajet', 'rayonDeLaCible'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; desc?: string };
+        const e = v as { id: string; desc?: string; ciblage?: string; effects?: readonly { flow: Flow }[]; variants?: readonly { effects?: readonly { flow: Flow }[] }[] };
+        if (e.ciblage !== 'soi' && [e, ...(e.variants ?? [])].some((x) => x.effects?.some((eff) => flowPorteUneOp(eff.flow, (o) => estNomDOpDuWalkerDeCombat(o.op))))) {
+          ctx.addIssue({ code: 'custom', path: ['effects'], message: `${e.id} : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)` });
+        }
         if (e.desc !== undefined) {
           ctx.addIssue({
             code: 'custom',

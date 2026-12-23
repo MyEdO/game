@@ -317,7 +317,7 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
   function palier(seed: number) {
     const c = hero();
     const log = applyOps(c, opsDuPalier(), { catalogue: cat, auteurId: null,
-      idNeuf: idsDeTest, rng: makeRNG(seed), label: 'Purifier la chair', source: { kind: 'colereDesDieux', id: 'colere-purifier-la-chair' },
+      idNeuf: idsDeTest, rng: makeRNG(seed), label: 'Purifier la chair', source: { kind: 'imparfaite', id: 'colere-purifier-la-chair' },
     });
     const porteur = (c.activeEffects ?? []).find((e) => e.passive?.some((o) => o.op === 'condition' && o.id.id === 'inconscient'))!;
     const n = porteur.duration.scale === 'rounds' ? porteur.duration.left : 0;
@@ -329,9 +329,9 @@ describe('81-87 Purifier la chair — Inconscient pour 1d10 Rounds, porté par s
     expect(n).toBeGreaterThanOrEqual(1);
     expect(n).toBeLessThanOrEqual(10);
     expect(porteur.label, 'ce que le joueur lit dans ses effets actifs').toBe('Purifier la chair');
-    expect(faitsDe(log)).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, porte: { src: { category: 'colereDesDieux', id: 'colere-purifier-la-chair' } }, duree: { rounds: n } })]);
+    expect(faitsDe(log)).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, porte: { src: { category: 'imparfaiteRows', id: 'colere-purifier-la-chair' } }, duree: { rounds: n } })]);
     expect(c.conditions.find((x) => x.id === 'inconscient')?.value).toBe(1);
-    expect(c.conditions.find((x) => x.id === 'inconscient')?.derivedFrom?.src).toEqual({ category: 'colereDesDieux', id: 'colere-purifier-la-chair' });
+    expect(c.conditions.find((x) => x.id === 'inconscient')?.derivedFrom?.src).toEqual({ category: 'imparfaiteRows', id: 'colere-purifier-la-chair' });
   });
 
   it('au bout des Rounds tirés, l’État part avec son porteur', () => {
@@ -385,13 +385,13 @@ describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty
 });
 
 describe('enjeu du Test imbriqué d’une rangée tirée (#1667)', () => {
-  it('sous le jeu VDM, l’enjeu vise la catégorie que déclare la table tirée', () => {
+  it('sous le jeu VDM, l’enjeu vise la rangée tirée', () => {
     setRule('magie-vdm-incantation', true);
     try {
       const r = tirerAuDe('mineure', 53, catalogueDuProcessus());
       expect(r.tirage.rangee.id).toBe('mineure-vdm-visions-impies');
       const test = r.testFlow as Extract<Flow, { kind: 'test' }>;
-      expect(test.test.stake).toMatchObject({ key: { entryId: 'mineure-vdm-visions-impies', entryCategory: 'imparfaiteMineureVdm' } });
+      expect(test.test.stake).toMatchObject({ key: { entryId: 'mineure-vdm-visions-impies', entryCategory: 'imparfaiteRows' } });
     } finally {
       resetRule('magie-vdm-incantation');
     }

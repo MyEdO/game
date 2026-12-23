@@ -10,7 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
-import { membreParId, positionDuGroupe } from './compagnies';
+import { membreParId, navireAmarreAilleurs } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -126,7 +126,7 @@ function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, ves
  *  avec le groupe (`chargeHorsCale`). */
 function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
-  if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
+  if (!vessel || (navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat))) return undefined;
   return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 

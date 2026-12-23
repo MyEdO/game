@@ -41,12 +41,14 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['vomi-bileux', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
   ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combatFlow)'],
   ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combatFlow)'],
+  ['portail-vivant', 'Action sur soi — Test de Force Mentale puis `summon` de 1d10 (grantsManeuvers, selfManeuversOf) ; restent en desc le Test de Calme du Round blessé et la fermeture du portail pour la rencontre (EER 103 l.143)'],
+  ['declencheur-de-frenesie', 'attaque-Action de mêlée sans Dégâts, Test de Force Mentale de la cible → Frénésie (creatureAttacks.ts) ; restent en desc la première cible choisie et la fin à 1 Blessure (EERC 024 l.21)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
   ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops.ts:1576), moissonnée par `applyAttackResult` (combatFlow.ts:2124) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combatFlow.ts:5029) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 11 l.222)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
-  ['attaquant-immobile', 'psychImmune (parsePsychTraits) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
+  ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
   ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 15) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.
   ['s-accrocher-pour-se-nourrir', 'attache post-Morsure + drain 1 PB/Round — `effects` AUTHORÉ (condition empetre grapple onHit + wounds onRoundStart on grappled, fireTriggers)'],
@@ -90,22 +92,21 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['dresse-rapporteur', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
   ['dresse-revenir-a-la-maison', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
   ['dresse-trait', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (animal de trait, LDB 85 l.118)'],
-  // Disciplines de chasse (DSLF 126 l.45-59, DSLF 127 l.33-41) : apprises par leur propre procédure, hors `disciplineDeDressage`.
-  ['dresse-creuser', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (creuser sur ordre)'],
-  ['dresse-au-pied', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rappel au pied)'],
-  ['dresse-chasse', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (chasse (Effort de chasse))'],
-  ['dresse-arret', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (arrêt)'],
-  ['dresse-rabattre', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rabattre)'],
-  ['dresse-pistage', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (Pisteur octroyé : aucun `grantTrait` lu au passif d’un Trait)'],
-  ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (chasse (Effort de chasse))'],
-  ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (tournoyer)'],
-  ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au poing)'],
+  // Disciplines de chasse (DSLF 126 l.45-59, DSLF 127 l.33-41) : apprises par l’Activité Dressage à leur Difficulté (`disciplineDeChasse`, `ciblesDeDressage`, `voiesDuTest`).
+  ['dresse-creuser', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (creuser sur ordre)'],
+  ['dresse-au-pied', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (rappel au pied)'],
+  ['dresse-chasse', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (chasse (Effort de chasse))'],
+  ['dresse-arret', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (arrêt)'],
+  ['dresse-rabattre', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (rabattre)'],
+  ['dresse-pistage', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; confère Pisteur (`confereTrait`, `idsDesTraitsGagnes`)'],
+  ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (chasse (Effort de chasse))'],
+  ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (tournoyer)'],
+  ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (retour au poing)'],
 ]);
 
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)
 // est affichée à l'inspecteur ; rien d'inventé.
 const JOURNAL_MJ = new Map<string, string>([
-  ['arboricole', 'bonus Escalade/Discrétion en forêt — pas de biome forêt mécanisé'],
   ['limicole', 'pas de terrain marécageux à pénalité de Mouvement'],
   ['increvable', 'recousue/ressuscitée post-combat — arbitrage MJ'],
   // Traits des Horreurs de Tzeentch (EDO) — flavor de statbloc sans système support, desc verbatim.
@@ -140,7 +141,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
   ['impregne-de-mort', 'EERC 64 — aucun op ne porte +DR ou un malus à l’incantation d’un Domaine nommé dans un rayon en mètres : `aura` porte au Bonus d’une Caractéristique, `castWard` vise tout Sort'],
   ['fontaine-de-flammes', 'EERC 21 — aucun op n’ouvre une manœuvre sans son coût en Avantage : `gainAdvantage` donnerait l’Avantage lui-même'],
-  ['portail-vivant', 'EER 191 — `summon` nomme une créature fixe : le livre dit « démons mineurs appropriés à son dieu » sans en nommer un'],
   ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 
@@ -148,10 +148,11 @@ const JOURNAL_MJ = new Map<string, string>([
 // grantsManeuvers de la donnée). Tout trait de traits.json qui n'est NI ici NI dans les maps ci-dessus
 // échoue le test de couverture — on n'oublie aucun trait dans un trou.
 const DISPATCH = new Set<string>([
-  'a-sang-froid', 'affame', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
+  // Arboricole (LDB 85 l.29) : `passive` = `skillDRBonus{escalade, discretion}` borné à ses `milieux`. DISPATCH.
+  'a-sang-froid', 'affame', 'arboricole', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
   // Dressé (Guerre) : passive +10 CC (charMod) + marqueur du gate Nerveux (bruits). Dompté : suppression
   // GÉNÉRIQUE du Trait Bestial (suppressesCapabilities, lue par traitCapability ; +2d10 Soc = profil cuit
-  // à l'authoring). Garde : capability `territorial` (lue par isTerritorial). Tous DISPATCH (LDB 85 l.106/108/110).
+  // à l'authoring). Garde : confère Territorial (`confereTrait`, `idsDesTraitsGagnes`). Tous DISPATCH (LDB 85 l.106/108/110).
   // Dressé (Divertir) : passive +10 aux Tests de Divertissement/Musicien/Représentation (skillMod ×3,
   // LDB 85 l.104) — même canal passive que Dressé (Guerre) +10 CC. DISPATCH.
   'dresse-guerre', 'dresse-dompte', 'dresse-garde', 'dresse-divertir',
@@ -252,6 +253,8 @@ const DISPATCH = new Set<string>([
   // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart
   // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
   'facilement-confus',
+  // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.
+  'machoires-distensibles',
 ]);
 
 /** Livres fan dont un Trait propre sans champ de mécanique reste au catalogue par son seul texte : fiche

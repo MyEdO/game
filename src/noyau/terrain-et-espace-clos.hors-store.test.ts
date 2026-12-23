@@ -50,7 +50,7 @@ const plan = (...lignes: string[]): Scene => {
     layers: [{ z: 0, tiles: lignes.join('').split('').map((c) => sol[c]) }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 };
 const etat = (cat: Catalogue, combattants: Combatant[], sc: Scene) =>
-  (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime: MIDI, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
+  (() => ({ scene: sc, party: [], compagnies: [], detenus: [], battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime: MIDI, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
 const montants = (l: LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.value : 'dr' in x ? `DR ${x.dr}` : x.sens));
 /** Les lignes de la règle `regle` de l'attaque d'`attaquant` sur `cible`, de l'environnement au Test (`attackModifiers`). */
 const lignes = (regle: string, cat: Catalogue, sc: Scene, attaquant: Combatant, cible: Combatant, w: Weapon): LigneDeModificateur[] => {

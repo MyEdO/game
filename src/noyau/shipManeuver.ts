@@ -32,7 +32,14 @@ import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNa
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, jetDuRole, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
+import {
+  crewRoleValue,
+  crewRoleTestMods,
+  jetDuRole,
+  crewTalentDR,
+  capToSuccesMinime,
+  crewTestSuccess,
+} from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -142,9 +149,8 @@ export function forceCrewRole(
 }
 
 /** Total du Test d'équipage de MANŒUVRE (MDG 14 l.13) : Σ des DR des contributeurs, le rôle ESSENTIEL compté
- *  DOUBLE (l.19), + la bande de Moral (l.13 « bonus/pénalités… en masse »), + le **Manque de bras** global
- *  (`undercrew` : −2 DR/tranche de 10 % manquant + plafond Succès Minime, l.55), + `extraDR` (SABOTAGE,
- *  l.45-47 : −1..−5 DR imposés au Test d'équipage). Ce total tient lieu de DR de
+ *  DOUBLE (l.19), + le **Manque de bras** global (`undercrew` : −2 DR/tranche de 10 % manquant + plafond Succès Minime,
+ *  l.55), + `extraDR`, les DR plats du navire (`drPlatsDEquipage`). Ce total tient lieu de DR de
  *  Navigation que la manœuvre (ch.13) module ensuite par le Man du navire. PUR — pending MULTI de COMBAT
  *  (`ShipManeuverParticipant[]`, `roleId` matché à `essentialRoleId`, RollShell). Le même « essentiel ×2 »
  *  (l.19) est ré-implémenté sur une forme DISTINCTE par `aggregateBatchRolls` (`cascade.ts`, `BatchParticipant[]`
@@ -153,17 +159,15 @@ export function forceCrewRole(
 export function maneuverCrewTotal(
   participants: { roleId: string; result: CrewRoleRoll | null }[],
   essentialRoleId: string | undefined,
-  moraleScore: number,
   undercrew: { dr: number; capSuccesMinime: boolean } | undefined = undefined,
   extraDR = 0,
-  cat: Catalogue = catalogueDuProcessus(),
 ): number {
   let base = 0;
   for (const p of participants) {
     if (!p.result) continue;
     base += essentialRoleId && p.roleId === essentialRoleId ? p.result.sl * 2 : p.result.sl;
   }
-  let total = base + moraleBand(moraleScore, cat).crewTestDR + (undercrew?.dr ?? 0) + extraDR;
+  let total = base + (undercrew?.dr ?? 0) + extraDR;
   if (undercrew?.capSuccesMinime) total = capToSuccesMinime(total); // jamais mieux qu'un Succès Minime (l.55)
   return total;
 }

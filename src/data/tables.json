@@ -22461,6 +22461,294 @@
     ]
   },
   {
+    "id": "ronde-du-garde-chasse",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La ronde du garde-chasse",
+    "maison": "Le livre dit la partie qui se joue entre garde-chasse et braconnier sans la chiffrer. Personne ne passe sur la moitié du D10 ; sinon, Test opposé de Discrétion (Rurale) contre la Perception du garde-chasse, au profil du Patrouilleur rural, homme de loi des campagnes comme lui. Vu, le braconnier est pris : un délit Grave se paie à la peine du braconnier ; pour un délit Mineur, le garde-chasse le chasse des terres sans autre peine (DSLF 122 l.9). Un noble est relâché. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 139,
+      "note": "DSLF 131 l.81-85"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "ronde-personne",
+        "min": 1,
+        "max": 5,
+        "label": "Personne en vue",
+        "ops": []
+      },
+      {
+        "id": "ronde-garde-chasse",
+        "min": 6,
+        "max": 10,
+        "label": "Un garde-chasse approche",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "discretion",
+              "spec": "rurale"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "initiative",
+              "attackerSkill": "perception",
+              "adversaire": {
+                "id": "patrouilleur-rural"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "casier",
+                  "gravite": "grave"
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "talent",
+                    "id": "noblesse"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "peine-du-braconnier"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "peine-du-braconnier",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La peine du braconnier",
+    "maison": "Les quatre peines du livre : le doigt tranché, la plus courante, six parts sur dix ; le service au culte de Taal ou de Rhya, trente jours, deux parts ; les chiens lâchés et la nuit sans armes en forêt, une part chacun. Les deux dernières se jouent par un Test, Athlétisme opposé à un chien de chasse ou Survie en extérieur Difficile, dont l’échec coûte une Blessure critique ; la peine est purgée dans les deux cas. Le dernier vivant du groupe n’est pas retenu au service du culte. Valeurs maison révisables.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 141,
+      "note": "DSLF 132 l.87"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "braconnier-doigt",
+        "min": 1,
+        "max": 6,
+        "label": "Un doigt tranché",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "amputer",
+                "sequels": [
+                  "doigt-ampute"
+                ],
+                "partieDuBras": "main"
+              },
+              {
+                "op": "delitSolde",
+                "issue": "coupable"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "braconnier-culte",
+        "min": 7,
+        "max": 8,
+        "label": "Au service de Taal ou de Rhya",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "poste",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "delitSolde",
+                "issue": "coupable"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "braconnier-chiens",
+        "min": 9,
+        "max": 9,
+        "label": "Les chiens lâchés",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "agilite",
+                  "attackerSkill": "athletisme",
+                  "adversaire": {
+                    "id": "chien-de-chasse"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "blessureCritique",
+                      "lieu": "aleatoire"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "braconnier-nuit",
+        "min": 10,
+        "max": 10,
+        "label": "Une nuit sans armes en forêt",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "coupable"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "survie-en-exterieur"
+                },
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "blessureCritique",
+                      "lieu": "aleatoire"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "pris-par-la-patrouille",
     "type": "tables",
     "kind": "parValeur",
@@ -24306,6 +24594,3855 @@
             "text": "Altdorf en flammes. Le Personnage sent qu’il s’envole dans les airs et lévite au-dessus d’Altdorf. Des tentacules violets et roses se répandent dans la ville depuis la Grande Cathédrale de Sigmar."
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "obstacles-de-poursuite",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Obstacles d’une poursuite",
+    "maison": "Le livre donne ces Obstacles en exemples, sans Difficulté : chaque Test est Intermédiaire (+0). Chaque personnage du camp qu’un joueur tient tire le sien, dans l’ordre du groupe ; l’Avantage qu’offre une réussite Stupéfiante va au suivant. Une corde donne l’Avantage à l’Escalade, seul objet que le livre nomme. Le terrain compte au facteur du camp quand un milieu du lieu est dense pour des poursuivis, ou découvert, sans rien de dense, pour des poursuivants ; un lieu sans milieu connu ne compte pas. Quand un joueur tient un coureur de chaque camp, le seul Test opposé tranche.",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.108-114, l.128-141"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "poursuite-obstacle"
+      }
+    },
+    "entries": [
+      {
+        "id": "chariot-renverse",
+        "min": 1,
+        "max": 1,
+        "label": "Un chariot se renverse",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "esquive"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "garde-curieux",
+        "min": 2,
+        "max": 2,
+        "label": "Un garde trop curieux",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "charme"
+              }
+            },
+            {
+              "skill": {
+                "id": "intimidation"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "eau-profonde",
+        "min": 3,
+        "max": 3,
+        "label": "Une eau profonde",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "natation"
+              }
+            },
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "sur-le-passage",
+        "min": 4,
+        "max": 4,
+        "label": "Un importun ou une bête affolée",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "esquive"
+              }
+            },
+            {
+              "skill": {
+                "id": "corps-a-corps"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "bourbier-ou-foule",
+        "min": 5,
+        "max": 5,
+        "label": "Un bourbier ou une foule",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "resistance"
+              }
+            },
+            {
+              "skill": {
+                "id": "intimidation"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "terrain-decouvert",
+        "min": 6,
+        "max": 6,
+        "label": "Un terrain découvert",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "mouvementPar": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "mouvementPar": {
+                "id": "conduite-d-attelage"
+              }
+            },
+            {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "mouvementPar": {
+                "id": "chevaucher"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "sombre-couvert",
+        "min": 7,
+        "max": 7,
+        "label": "Une ruelle sombre ou un fourré",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "discretion"
+              },
+              "role": "fleeing"
+            },
+            {
+              "skill": {
+                "id": "pistage"
+              },
+              "role": "pursuing"
+            }
+          ]
+        }
+      },
+      {
+        "id": "mauvais-pas",
+        "min": 8,
+        "max": 8,
+        "label": "Un mauvais pas",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "resistance"
+              }
+            },
+            {
+              "skill": {
+                "id": "emprise-sur-les-animaux"
+              },
+              "mouvementPar": {
+                "id": "chevaucher"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "denivele",
+        "min": 9,
+        "max": 9,
+        "label": "Un brusque dénivelé",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "escalade"
+              },
+              "objet": {
+                "id": "corde"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "dedale",
+        "min": 10,
+        "max": 10,
+        "label": "Un dédale",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "perception"
+              }
+            },
+            {
+              "skill": {
+                "id": "orientation"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "evenements-de-karak",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements de karak",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 61,
+      "note": "LSS 41 l.5-133"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "remplace": {
+      "tables": [
+        "tableau-des-evenements",
+        "evenements-de-personnage",
+        "evenements-regionaux"
+      ],
+      "quand": {
+        "kind": "tenant",
+        "tenant": {
+          "faction": {
+            "id": "royaumes-nains"
+          }
+        }
+      }
+    },
+    "entries": [
+      {
+        "id": "karak-infestation",
+        "min": 1,
+        "max": 4,
+        "label": "Infestation",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-04-infestation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "83c773315857051c"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusObliges",
+            "classes": [
+              "guerriers"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "citadins",
+              "cotiers",
+              "courtisans",
+              "itinerants",
+              "lettres",
+              "riverains",
+              "roublards",
+              "ruraux"
+            ],
+            "horsActivites": [
+              "defendre-la-forteresse"
+            ],
+            "groupe": true
+          }
+        ],
+        "maison": "Infestation : le combat encore en cours à la prochaine aventure tient en une ligne de journal"
+      },
+      {
+        "id": "karak-eboulement",
+        "min": 5,
+        "max": 7,
+        "label": "Éboulement",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "05-07-cave-in",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "42a1acf1476d2ef0"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, son issue tient en une ligne de journal"
+      },
+      {
+        "id": "karak-trolls-au-garde-manger",
+        "min": 8,
+        "max": 10,
+        "label": "Des trolls dans le garde-manger",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "8-10-trolls-in-the-pantry",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "da53f9b8c8a05787"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "esquive"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "damageWornGear"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "activitesDIntermede",
+                      "delta": -1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "karak-honte-familiale",
+        "min": 11,
+        "max": 13,
+        "label": "La honte de la famille",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "11-13-family-shame",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "67f346738c3830d6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 2,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Laver l’honneur de votre parent (deux Activités) ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Family Shame : la réputation perdue tient en une ligne de journal"
+      },
+      {
+        "id": "karak-portes-closes",
+        "min": 14,
+        "max": 16,
+        "label": "Les portes sont closes",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "14-16-the-gates-are-shut",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "42fc3af6ce1c5b9b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": -50,
+            "classes": [
+              "itinerants",
+              "riverains",
+              "cotiers"
+            ],
+            "groupe": true
+          }
+        ]
+      },
+      {
+        "id": "karak-offense",
+        "min": 17,
+        "max": 20,
+        "label": "Une offense",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "17-20-offence-taken",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "098c755f1e376d0c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 2,
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Présenter vos excuses et réparer l’offense (deux Activités) ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDIntermede",
+                    "delta": -2
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "si",
+              "condition": {
+                "kind": "money",
+                "atLeast": {
+                  "brass": 2400
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Régler la rancune en or (1d10 couronnes) ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "factor": -240
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "money",
+              "atLeast": {
+                "brass": 2400
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Régler la rancune en or (1d10 couronnes) ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "factor": -240
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "maison": "Offence Taken : le dédommagement en or s’offre à qui peut en couvrir le plus haut montant ; l’animosité du Nain éconduit tient en une ligne de journal"
+      },
+      {
+        "id": "karak-mentalite-de-siege",
+        "min": 21,
+        "max": 23,
+        "label": "Mentalité de siège",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "21-23-siege-mentality",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "342f867400d24415"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusInterdits",
+            "classes": [
+              "ruraux"
+            ],
+            "horsCarrieres": [
+              "mineur",
+              "mineur-5e"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "modificateurDuMarche",
+            "prixDesAlimentsPct": 100
+          }
+        ]
+      },
+      {
+        "id": "karak-bagarre",
+        "min": 24,
+        "max": 26,
+        "label": "Bagarre d’ivrognes",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "24-26-rough-and-tumble",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4c1a27bb7e3e3492"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effet": "endolori",
+            "pourLaProchaineAventure": "pendant",
+            "effects": [
+              {
+                "trigger": "onHitTaken",
+                "on": "soi",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 3,
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          },
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "endolori"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "maison": "Rough and Tumble : les +3 Dégâts du premier coup reçu s’ajoutent en Blessures, le Bonus d’Endurance et l’armure étant déjà comptés par le coup"
+      },
+      {
+        "id": "karak-decret-royal",
+        "min": 27,
+        "max": 29,
+        "label": "Décret royal",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "27-29-king-s-decree",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6d9f89792e5b12ce"
+            }
+          ]
+        },
+        "ops": [],
+        "pourTous": true,
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "status",
+            "atLeast": {
+              "tier": "or",
+              "standing": 1
+            },
+            "who": "any"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Payer l’impôt du roi (1 couronne d’or par Standing) ?",
+            "prix": {
+              "montant": {
+                "brass": {
+                  "times": {
+                    "of": {
+                      "standing": true
+                    },
+                    "factor": 240
+                  }
+                }
+              },
+              "payeur": "heros"
+            },
+            "oui": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "importante",
+                    "sens": "due"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "argent",
+                "standing": 1
+              },
+              "who": "any"
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Payer l’impôt du roi (5 pistoles d’argent par Standing) ?",
+              "prix": {
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "standing": true
+                      },
+                      "factor": 60
+                    }
+                  }
+                },
+                "payeur": "heros"
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "majeure",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Payer l’impôt du roi (10 sous de cuivre par Standing) ?",
+              "prix": {
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "standing": true
+                      },
+                      "factor": 10
+                    }
+                  }
+                },
+                "payeur": "heros"
+              },
+              "oui": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "faveurAcquise",
+                      "level": "mineure",
+                      "sens": "due"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "maison": "King’s Decree : la Faveur due au monarque suit l’Échelon de l’impôt impayé, Mineure au Bronze, Majeure à l’Argent, Importante à l’Or"
+      },
+      {
+        "id": "karak-bete-malade",
+        "min": 30,
+        "max": 31,
+        "label": "Une bête malade",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "30-31-four-legged-frailty",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "513b4a55278b14ec"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "incidentDeBete",
+            "cible": "animal",
+            "skill": {
+              "id": "soin-aux-animaux"
+            },
+            "difficulty": "accessible",
+            "issue": "morte",
+            "convalescence": true
+          }
+        ]
+      },
+      {
+        "id": "karak-c-etait-mieux-avant",
+        "min": 32,
+        "max": 34,
+        "label": "C’était mieux avant",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "32-34-not-like-the-good-old-days",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "03b359c9c49e1c52"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-appel-aux-armes",
+        "min": 35,
+        "max": 38,
+        "label": "L’appel aux armes",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "35-38-call-to-arms",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "633b6e9e979bc5ff"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-serments-a-tenir",
+        "min": 39,
+        "max": 41,
+        "label": "Des serments à tenir",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "39-41-oaths-to-fulfil",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8158d2b13f2e5fac"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "faveurDue",
+            "niveaux": [
+              "importante"
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "activitesDuGroupe",
+              "atLeast": 3,
+              "who": "any"
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Acquitter la Faveur (3 Activités) ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "activitesDIntermede",
+                      "delta": -3
+                    },
+                    {
+                      "op": "faveurAcquittee",
+                      "niveaux": [
+                        "importante"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "choix",
+                "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                "oui": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "statusMod",
+                        "amount": -1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+              "oui": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "statusMod",
+                      "amount": -1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "faveurDue",
+              "niveaux": [
+                "majeure"
+              ]
+            },
+            "alors": {
+              "kind": "si",
+              "condition": {
+                "kind": "activitesDuGroupe",
+                "atLeast": 2,
+                "who": "any"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Acquitter la Faveur (2 Activités) ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -2
+                      },
+                      {
+                        "op": "faveurAcquittee",
+                        "niveaux": [
+                          "majeure"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "choix",
+                  "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                  "oui": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "non": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "statusMod",
+                          "amount": -1
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "sinon": {
+                "kind": "choix",
+                "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                "oui": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "statusMod",
+                        "amount": -1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "faveurDue",
+                "niveaux": [
+                  "mineure"
+                ]
+              },
+              "alors": {
+                "kind": "si",
+                "condition": {
+                  "kind": "activitesDuGroupe",
+                  "atLeast": 1,
+                  "who": "any"
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Acquitter la Faveur (1 Activité) ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "activitesDIntermede",
+                          "delta": -1
+                        },
+                        {
+                          "op": "faveurAcquittee",
+                          "niveaux": [
+                            "mineure"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "non": {
+                    "kind": "choix",
+                    "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                    "oui": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "non": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "statusMod",
+                            "amount": -1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "choix",
+                  "invite": "Promettre d’acquitter la Faveur pendant la prochaine aventure ? Refuser vous fait perdre du Standing.",
+                  "oui": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "non": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "statusMod",
+                          "amount": -1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "maison": "Oaths to Fulfil : la plus haute Faveur due est rappelée ; elle coûte une Activité si elle est Mineure, deux si elle est Majeure, trois si elle est Importante ; le refus fait perdre 1 au Standing"
+      },
+      {
+        "id": "karak-sombres-nouvelles",
+        "min": 42,
+        "max": 45,
+        "label": "Sombres nouvelles",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "42-45-grim-tidings",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3c57ec512b403bd4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "attrMod",
+            "attr": "fortune",
+            "mod": -1,
+            "pourLaProchaineAventure": "pendant"
+          }
+        ]
+      },
+      {
+        "id": "karak-jugement-rendu",
+        "min": 46,
+        "max": 48,
+        "label": "Le jugement est rendu",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "46-48-judgement-rendered",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e7179e60fe5606af"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Plaider la cause de votre clan (Test de Savoir (Loi)) ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "savoir",
+                "spec": "loi"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "px",
+                    "amount": 25
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 50,
+                    "ops": [
+                      {
+                        "op": "px",
+                        "amount": 25
+                      }
+                    ],
+                    "sinon": [
+                      {
+                        "op": "activitesDIntermede",
+                        "delta": -1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "parChance",
+                  "chance": 50,
+                  "ops": [
+                    {
+                      "op": "px",
+                      "amount": 25
+                    }
+                  ],
+                  "sinon": [
+                    {
+                      "op": "activitesDIntermede",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Judgement Rendered : le plaideur qui échoue garde la chance sur deux de celui qui se tait"
+      },
+      {
+        "id": "karak-pas-de-quoi-se-plaindre",
+        "min": 49,
+        "max": 51,
+        "label": "Pas de quoi se plaindre",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "49-51-not-much-to-complain-about",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7cd7ccd729265b7a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-une-rancune",
+        "min": 52,
+        "max": 55,
+        "label": "Une rancune à porter",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "52-55-a-grudge-to-bear",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6f20f369789190e0"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "A Grudge to Bear : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-jours-sombres",
+        "min": 56,
+        "max": 58,
+        "label": "Des jours bien sombres",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "56-58-dark-days",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "50351705eba0c3f6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "vision-nocturne"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "vision-nocturne"
+                  },
+                  "enPlus": 1,
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "vision-nocturne"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "karak-nouveaux-procedes",
+        "min": 59,
+        "max": 60,
+        "label": "De nouveaux procédés",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "59-60-new-tricks",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "914f8c7c5dc8217b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Défendre l’invention devant les anciens ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantReverseToken",
+                  "activite": {
+                    "id": "craft"
+                  },
+                  "illimite": true,
+                  "entreDeuxAventures": true
+                },
+                {
+                  "op": "grantReverseToken",
+                  "activite": {
+                    "id": "craft-5e"
+                  },
+                  "illimite": true,
+                  "entreDeuxAventures": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "New Tricks : l’invention est l’ouvrage que le héros fabrique cet intermède ; le respect perdu des anciens tient en une ligne de journal"
+      },
+      {
+        "id": "karak-respect-aux-anciens",
+        "min": 61,
+        "max": 63,
+        "label": "Respect aux anciens",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "61-63-respect-your-elders",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "cb853df05f414ed9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          },
+          {
+            "op": "freeReroll",
+            "competences": [
+              "savoir"
+            ],
+            "pourLaProchaineAventure": "jusquALaFin"
+          },
+          {
+            "op": "expertTrouve"
+          }
+        ]
+      },
+      {
+        "id": "karak-jeune-apprenti",
+        "min": 64,
+        "max": 66,
+        "label": "Un apprenti à la barbe courte",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "64-66-beardling-apprentice",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f5280f0ef708958d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          },
+          {
+            "op": "faveurAcquise",
+            "level": "mineure"
+          }
+        ],
+        "maison": "Beardling Apprentice : l’Assistance de l’apprenti tient en la Faveur qu’il doit"
+      },
+      {
+        "id": "karak-chasse-aux-gobelins",
+        "min": 67,
+        "max": 69,
+        "label": "La chasse aux gobelins",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "67-69-goblin-hunt",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c14f7131fe51f44a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "projectiles",
+              "spec": "arbalete"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "sum": [
+                        240,
+                        {
+                          "times": {
+                            "of": {
+                              "sl": true
+                            },
+                            "factor": 12
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "money",
+              "atLeast": {
+                "brass": 240
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -240
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "mineure",
+                    "sens": "due"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "karak-au-travail",
+        "min": 70,
+        "max": 73,
+        "label": "Le nez dans l’ouvrage",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "70-73-nose-to-the-grindstone",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0c8113f4c3e41cf1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 20
+          },
+          {
+            "op": "revenusDIntermede",
+            "pct": 30,
+            "competences": [
+              "resistance",
+              "metier"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "karak-filon-prometteur",
+        "min": 74,
+        "max": 76,
+        "label": "Un filon prometteur",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "74-76-promising-find",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0d1df15658f0796"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 100,
+            "carrieres": [
+              "mineur",
+              "mineur-5e"
+            ],
+            "groupe": true
+          },
+          {
+            "op": "modificateurDuMarche",
+            "prixDesMateriauxPct": -50
+          }
+        ]
+      },
+      {
+        "id": "karak-satisfaction-personnelle",
+        "min": 77,
+        "max": 80,
+        "label": "Satisfaction personnelle",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "77-80-personal-satisfaction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5d6b9522915aef27"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Personal Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-une-bonne-cuvee",
+        "min": 81,
+        "max": 83,
+        "label": "Une bonne cuvée",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "81-83-a-fine-batch",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5a16d93d6210cf5e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "karak-digne-d-un-nain",
+        "min": 84,
+        "max": 85,
+        "label": "Digne d’un Nain",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "84-85-fit-for-a-dwarf",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3fdfffdcf8b30ba3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "reparerUnObjet",
+            "qualite": {
+              "id": "solide",
+              "value": 1
+            }
+          }
+        ],
+        "maison": "Fit for a Dwarf : l’objet se choisit parmi les armes et les armures du héros ; l’Atout gagné par l’objet intact est Solide, et aucune rune n’est offerte"
+      },
+      {
+        "id": "karak-festin",
+        "min": 86,
+        "max": 88,
+        "label": "Boire, manger et festoyer",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "86-88-eat-drink-and-make-merry",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8c3223e99db85d64"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "activitesDIntermede",
+            "delta": -1
+          }
+        ],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Eat, Drink, and Make Merry : la rumeur apprise tient en une ligne de journal"
+      },
+      {
+        "id": "karak-nouveaux-tunnels",
+        "min": 89,
+        "max": 91,
+        "label": "De nouveaux tunnels",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "89-91-new-tunnels",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "57cf9e8cdcf9f0a5"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "New Tunnels : aucune expédition souterraine n’est jouée, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-runes-propices",
+        "min": 92,
+        "max": 94,
+        "label": "Des runes propices",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "92-94-auspicious-runes",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3f42cd9bb90445ee"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Auspicious Runes : aucune Activité Forger une rune n’est jouée, la rangée tient en une ligne de journal"
+      },
+      {
+        "id": "karak-vieux-mentor",
+        "min": 95,
+        "max": 97,
+        "label": "Un vieux mentor avisé",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-wise-old-mentor",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "35acff3ca8559b2d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "grantReverseToken",
+            "competenceDeGain": true,
+            "pourLaProchaineAventure": "jusquALaFin"
+          }
+        ]
+      },
+      {
+        "id": "karak-satisfaction-ancestrale",
+        "min": 98,
+        "max": 100,
+        "label": "Satisfaction ancestrale",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "41",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-100-ancestral-satisfaction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "458cd379c6f03b4e"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Ancestral Satisfaction : aucun registre des rancunes n’est tenu, la rangée tient en une ligne de journal"
+      }
+    ]
+  },
+  {
+    "id": "reaction-de-l-idole",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Réaction de l’idole sauvage",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 87,
+      "note": "LSS 55 l.49-59"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "reaction-de-l-idole"
+      }
+    },
+    "entries": [
+      {
+        "id": "idole-detruite",
+        "min": 1,
+        "max": 2,
+        "label": "Détruite",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "1–2",
+              "col": "Result",
+              "sum": "9da524f2f4893a93"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "banish",
+            "narration": "unravel"
+          }
+        ]
+      },
+      {
+        "id": "idole-effigie",
+        "min": 3,
+        "max": 4,
+        "label": "Idole de Gork (ou Mork)",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "3–4",
+              "col": "Result",
+              "sum": "4a9a2dc6f3f4a08d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "banish"
+          }
+        ],
+        "maison": "La moitié du NI d’un prochain Rituel tient en récit : aucune effigie n’est suivie d’un combat à l’autre."
+      },
+      {
+        "id": "idole-rage-passagere",
+        "min": 5,
+        "max": 6,
+        "label": "Rage passagère",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "5–6",
+              "col": "Result",
+              "sum": "a808b3c768f85710"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "L’Idole reste en scène : ses 1d10 jours de rage passent hors du combat."
+      },
+      {
+        "id": "idole-rage-durable",
+        "min": 7,
+        "max": 8,
+        "label": "Rage durable",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "7–8",
+              "col": "Result",
+              "sum": "1883edb97906689c"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "L’Idole reste en scène : ses 1d10 mois de rage passent hors du combat."
+      },
+      {
+        "id": "idole-possedee",
+        "min": 9,
+        "max": 10,
+        "label": "Possédée",
+        "descRef": {
+          "book": "lords-of-stone-and-steel",
+          "ch": "55",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rogue-idol-reaction-table",
+              "secOcc": 1,
+              "row": "9–10",
+              "col": "Result",
+              "sum": "b839bfb0ee8a9e6b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "copierCaracteristique",
+            "caracteristiques": [
+              "intelligence",
+              "force-mentale"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evenements-de-la-mine",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Événements de la mine",
+    "source": {
+      "book": "salzenmund",
+      "page": 127,
+      "note": "Salzenmund 65 l.93-151"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evenement"
+      }
+    },
+    "entries": [
+      {
+        "id": "mine-calme",
+        "min": 1,
+        "max": 50,
+        "label": "Mois calme",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "01-50-quiet-month",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8d8985599ca6cc5a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "id": "mine-epuisement",
+        "min": 51,
+        "max": 53,
+        "label": "Le filon s’épuise",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "51-53-petering-out",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "08f66d474ba17d0c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "niveauPerdu",
+                "sorte": {
+                  "id": "mine"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "mine-trouvaille",
+        "min": 54,
+        "max": 55,
+        "label": "Une trouvaille",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "54-55-new-find",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "377b2ac49fb6bf67"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "gestion"
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "alchimiste"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "parChance",
+                        "chance": 65,
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "indice-geologie"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire",
+                  "modificateurs": [
+                    {
+                      "when": {
+                        "kind": "effetDurable",
+                        "id": "indice-geologie"
+                      },
+                      "mod": 10,
+                      "label": "L’alchimiste et la géologie"
+                    }
+                  ]
+                },
+                "reussite": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 6
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marque": "veine",
+                          "compte": 20
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "marquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marque": "veine",
+                            "compte": 10
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 2
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "marquer",
+                              "sorte": {
+                                "id": "mine"
+                              },
+                              "marque": "veine",
+                              "compte": 5
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "marquer",
+                              "sorte": {
+                                "id": "mine"
+                              },
+                              "marque": "veine",
+                              "compte": 2
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs",
+                    "contremaitre",
+                    "ingenieur",
+                    "alchimiste",
+                    "avocat"
+                  ],
+                  "auHasard": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "New Find (Salzenmund 65 l.105-107) : la trouvaille ouvre autant de places que son DR à la table « Size of Strike » (l.55-62) ; l’alchimiste qui réussit à 65 en Savoir (Géologie) vaut le +1 DR de l’indice (l.43), en +10. Sans propriétaire à la barre, l’employé qui se met à son compte quitte le personnel."
+      },
+      {
+        "id": "mine-inondation",
+        "min": 56,
+        "max": 65,
+        "label": "Inondation",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "56-65-flooding",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "346839ae22bed733"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "pompes"
+              }
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "n": {
+                    "tire": "menaces",
+                    "de": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  },
+                  "chance": 50
+                },
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marque": "chomage"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Flooding (Salzenmund 65 l.109-111) : Natation 50 du mineur (Salzenmund 63 l.73-85), au d100. La mine fermée ne paie pas ses mineurs, dont le salaire se prend sur le minerai (l.76)."
+      },
+      {
+        "id": "mine-entrain",
+        "min": 66,
+        "max": 68,
+        "label": "Des mineurs pleins d’entrain",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "66-68-inspired-workforce",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bbf0b59e2dd90ff9"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "entrain"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "mine-attaque",
+        "min": 69,
+        "max": 74,
+        "label": "Attaque !",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "69-74-attack",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "30d28ae2be847959"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "fortification"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "marques": [
+                        "mineurs",
+                        "contremaitre",
+                        "ingenieur",
+                        "alchimiste",
+                        "avocat"
+                      ],
+                      "n": {
+                        "tire": "perdus",
+                        "de": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "mineurs"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "contremaitre"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "ingenieur"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "alchimiste"
+                            }
+                          },
+                          {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "mine"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "marque": {
+                              "id": "avocat"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "guilde"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "niveauPerdu",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "tous": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Attack! (Salzenmund 65 l.117-119) : les pertes frappent les mineurs d’abord, puis les spécialistes. Une mine déjà sans employé tombe de même. La guilde reprend la mine sans délai."
+      },
+      {
+        "id": "mine-proces",
+        "min": 75,
+        "max": 78,
+        "label": "Imbroglio juridique",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "75-78-legal-entanglements",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd323e7171cf8250"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "avocat"
+                  }
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "guilde"
+                  }
+                }
+              ]
+            }
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gisement-sous-licence"
+                  ],
+                  "min": 1
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "licence"
+                    }
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "niveauPerdu",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "tous": true
+                  },
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -4800
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "proces",
+                    "reste": {
+                      "tire": "mois",
+                      "de": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "titre-conteste"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Legal Entanglements (Salzenmund 65 l.121-123) : pendant le procès, ni travail ni salaire des mineurs ; il se juge à son terme (rangée « Jugement »). Sans licence là où il en faut une (l.25-27), la mine est confisquée et l’amende est de 20 CO."
+      },
+      {
+        "id": "mine-greve",
+        "min": 79,
+        "max": 83,
+        "label": "Grève",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "79-83-labour-strike",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "008e29659eaf0636"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "mineurs"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "guilde"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "contremaitre"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Laisser le contremaître parler aux mineurs ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "parChance",
+                          "chance": 30,
+                          "ops": [
+                            {
+                              "op": "marquer",
+                              "sorte": {
+                                "id": "mine"
+                              },
+                              "marque": "greve"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "non": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "commandement"
+                      },
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "marquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marque": "greve"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "commandement"
+                    },
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marque": "greve"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "greve"
+                  }
+                },
+                "alors": {
+                  "kind": "choix",
+                  "invite": "Accorder 6 sous de plus par semaine à chaque mineur ?",
+                  "oui": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marques": [
+                            "greve"
+                          ]
+                        },
+                        {
+                          "op": "marquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marque": "augmentation",
+                          "compte": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Labour Strike (Salzenmund 65 l.125-127) : le contremaître réussit à 70 (l.77), le d100 lu en échec. Une grève refusée dure jusqu’à l’augmentation ou au renvoi des mineurs, sans travail ni salaire. Chaque augmentation s’ajoute aux précédentes."
+      },
+      {
+        "id": "mine-vol",
+        "min": 84,
+        "max": 87,
+        "label": "Corruption",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "84-87-corruption",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "544f139d16125eb8"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mineurs"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "contremaitre"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "ingenieur"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "alchimiste"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "avocat"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "mine"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "voleur"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marque": "voleur"
+                },
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marque": "vol-recent"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Corruption (Salzenmund 65 l.129-131) : le voleur se cherche à la mine, par l’offre « Chercher qui vole le minerai », une fois le mois suivant écoulé ; le sort dit alors qui il est. Son butin manque aux comptes du propriétaire."
+      },
+      {
+        "id": "mine-mauvais-air",
+        "min": 88,
+        "max": 90,
+        "label": "Mauvais air",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "88-90-bad-air",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9fc81d221f350b4b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "canaris"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "chance": 65
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "chance": 35
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Bad Air (Salzenmund 65 l.133-135) : Résistance 45 du mineur (Salzenmund 63 l.73-85), au d100."
+      },
+      {
+        "id": "mine-suffocation",
+        "min": 91,
+        "max": 94,
+        "label": "Suffocation",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "91-94-suffocation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "77a2630493e39761"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "soufflets"
+              }
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs"
+                  ],
+                  "n": {
+                    "tire": "perdus",
+                    "de": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "mine-eboulement",
+        "min": 95,
+        "max": 97,
+        "label": "Éboulement",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "95-97-cave-in",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d3e253f5a400d09e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "deblaiement"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "ingenieur"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Confier l’étayage à l’ingénieur ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "parChance",
+                        "chance": 45,
+                        "ops": [
+                          {
+                            "op": "demarquer",
+                            "sorte": {
+                              "id": "mine"
+                            },
+                            "marques": [
+                              "mineurs"
+                            ],
+                            "n": {
+                              "tire": "ensevelis",
+                              "de": {
+                                "dice": {
+                                  "n": 2,
+                                  "sides": 10
+                                }
+                              }
+                            },
+                            "chance": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "metier",
+                      "spec": "ingenieur"
+                    },
+                    "difficulty": "complexe"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marques": [
+                            "mineurs"
+                          ],
+                          "n": {
+                            "tire": "ensevelis"
+                          },
+                          "chance": 30
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "sinon": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "ingenieur"
+                  },
+                  "difficulty": "complexe"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "mineurs"
+                        ],
+                        "n": {
+                          "tire": "ensevelis"
+                        },
+                        "chance": 30
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Cave In (Salzenmund 65 l.141-143) : la semaine de déblaiement est perdue dans les deux cas, ses salaires dus. L’ingénieur réussit à 55 (Métier (Ingénieur) 65, −10), le d100 lu en échec ; Escalade 40 du mineur (Salzenmund 63 l.73-85), −10, au d100."
+      },
+      {
+        "id": "mine-panne",
+        "min": 98,
+        "max": 99,
+        "label": "Panne d’équipement",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "98-99-equipment-malfunction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c2a46ceac26d7f0b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "soufflets"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "canaris"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "monte-charge"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "fortification"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "pompes"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "ingenieur"
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Confier la réparation à l’ingénieur ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "parChance",
+                      "chance": 55,
+                      "ops": [
+                        {
+                          "op": "demarquer",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "marques": [
+                            "soufflets",
+                            "canaris",
+                            "monte-charge",
+                            "fortification",
+                            "pompes"
+                          ],
+                          "auHasard": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "metier",
+                    "spec": "ingenieur"
+                  },
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "soufflets",
+                          "canaris",
+                          "monte-charge",
+                          "fortification",
+                          "pompes"
+                        ],
+                        "auHasard": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "metier",
+                  "spec": "ingenieur"
+                },
+                "difficulty": "difficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "marques": [
+                        "soufflets",
+                        "canaris",
+                        "monte-charge",
+                        "fortification",
+                        "pompes"
+                      ],
+                      "auHasard": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "maison": "Equipment Malfunction (Salzenmund 65 l.145-147) : l’ingénieur réussit à 45 (Métier (Ingénieur) 65, −20), le d100 lu en échec. L’adhésion à la guilde n’est pas une pièce d’équipement qui s’use."
+      },
+      {
+        "id": "mine-veine",
+        "min": 100,
+        "max": 100,
+        "label": "Nouvelle veine",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "00-new-seam",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3087d48cb606d53b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "veine",
+                "compte": 5
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "suites-de-la-mine",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Suites des événements de la mine",
+    "source": {
+      "book": "salzenmund",
+      "page": 127,
+      "note": "Salzenmund 65 l.121-123"
+    },
+    "entries": [
+      {
+        "id": "mine-jugement",
+        "min": 1,
+        "max": 1,
+        "label": "Jugement",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "65",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "75-78-legal-entanglements",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dd323e7171cf8250"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "proces"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "avocat"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "guilde"
+                      }
+                    }
+                  ]
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "sinon": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "charme"
+                    },
+                    "difficulty": "tresDifficile"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "niveauPerdu",
+                          "sorte": {
+                            "id": "mine"
+                          },
+                          "tous": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "mine"
+                      },
+                      "marques": [
+                        "titre-conteste"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       }
     ]
   }

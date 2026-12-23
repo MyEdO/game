@@ -18,7 +18,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
-import type { CascadeStep, SauvegardeSuite } from './pendings';
+import type { CascadeStep, PendingCascade, SauvegardeSuite } from './pendings';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
@@ -46,7 +46,7 @@ import {
   type SurfaceHorsPendingDef,
   type VerbesDeFenetre,
 } from './modalArbiter';
-import { fermetureHoteDeToutResoudre, maladresseCourante, stepInteraction } from './cascade';
+import { fermetureHoteDeToutResoudre, stepInteraction } from './cascade';
 import type { HostJet } from './slotsDeJet';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FlowVerbs } from './flowVerbs';
 import { aiDriven, decidingSeat, detientLAutoriteDuJeu, ownsLocal, seatInfluences, withActingSeat } from './netOwnership';
@@ -86,7 +86,6 @@ export const VERBES_DU_TEST_DE_SORTIE = ['depenserLaDetermination', 'ouvrirLeMed
 export const FENETRE_DU_JET: Record<NonNullable<CascadeStep['jet']>, { flux: FlowKey; rangees?: (s: Jeu) => readonly RangeeDeFenetre[] | undefined; reactives?: readonly FenetreReactive[]; verbes?: VerbesDeFenetre }> = {
   attaque: { flux: 'attaque' },
   defense: { flux: 'defense' },
-  maladresse: { flux: 'maladresse', rangees: (s) => { const m = maladresseCourante(s.pendingCascade); return m && [{ id: m.id, result: m.maladresse.result }]; } },
   incantation: {
     flux: 'incantation',
     reactives: [
@@ -148,7 +147,6 @@ export function jouerLaPaireDuJet(get: Get, jet: HostJet): void {
 export const JET_AUTO: Record<NonNullable<CascadeStep['jet']>, AutoPolicy> = {
   attaque: { mode: 'self', drive: paireDuJet('attaque') },
   defense: { mode: 'self', drive: paireDuJet('defense') },
-  maladresse: { mode: 'self', drive: paireDuJet('maladresse') },
   test: { mode: 'self', drive: paireDuJet('test') },
   incantation: { mode: 'choice', autoDrive: paireDuJet('incantation') }, // Rapide : le joueur décide (surincantation) ; Auto-combat : l'IA incante et surincante (`aiOvercastPlan`)
   desengagement: { mode: 'choice', autoDrive: paireDuJet('desengagement') }, // Rapide : le joueur choisit (Fuir / Esquiver / sacrifier) ; Auto-combat : la décision de l'IA l'a réglé
@@ -431,13 +429,16 @@ function driveSelf(get: Get, set: Set, siege: number, drive: readonly GesteDuJeu
   step();
 }
 
+/** Le BILAN de la cascade `pc` se ferme-t-il sans que le joueur le lise ? Celui du combat, et celui de toute séquence jouée
+ *  en plein combat (une manche de poursuite) ; en voyage, la nuit ou au Test, le RÉSUMÉ reste au joueur (« Terminer »). */
+const bilanSansLecteur = ({ battle }: Jeu, pc: PendingCascade): boolean => pc.purpose === 'combat' || (!!battle && !battle.over);
+
 /** Auto-résout la cascade active : jet de COMBAT bespoke (JET_AUTO) ou jet générique nuit/voyage. */
 function autoResolveCascade(get: Get, set: Set, siege: number): void {
   const pc = get().pendingCascade;
   if (!pc) return;
   if (pc.cursor >= pc.participants.length) {
-    // BILAN : combat → fermer ; voyage/nuit/test → laisser le RÉSUMÉ au joueur (« Terminer »).
-    if (pc.purpose === 'combat') jouerPourLeSiege(get(), siege, () => get().fenetreFermer('cascade'));
+    if (bilanSansLecteur(get(), pc)) jouerPourLeSiege(get(), siege, () => get().fenetreFermer('cascade'));
     return;
   }
   const cur = pc.participants[pc.cursor];
@@ -512,7 +513,7 @@ export function willAutoResolve(s: Jeu): boolean {
     case 'partial': {
       const pc = s.pendingCascade;
       if (!pc) return false;
-      if (pc.cursor >= pc.participants.length) return pc.purpose === 'combat'; // bilan : combat masqué ; voyage/nuit MONTRÉ
+      if (pc.cursor >= pc.participants.length) return bilanSansLecteur(s, pc);
       return stepAutoResolved(s, pc.participants[pc.cursor], siege);
     }
   }

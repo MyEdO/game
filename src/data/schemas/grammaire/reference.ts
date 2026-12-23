@@ -55,7 +55,7 @@ import {
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 
-import { RACINE_D_APPARENCE } from './sousListes';
+import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
@@ -172,15 +172,19 @@ export const qualityRefSchema = affinerAvecCatalogues(refIndicee('quality'), (li
 });
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
-/** L'animal qu'un chasseur vise et dépèce. DSLF 124 l.7-22, l.30-39 */
+/** L'animal qu'un chasseur vise et dépèce. DSLF 122 l.11 ; DSLF 124 l.7-22, l.30-39 ; MSRC 09 l.110 */
 export const gibierSchema = nommerChamps(z.strictObject({
   jours: z.int().min(1),
   difficulty: difficultySchema,
   depouille: ref('trapping').optional(),
+  peche: z.literal(true).optional(),
+  noble: z.literal(true).optional(),
 }), {
   jours: { label: 'Jours de nourriture', hint: 'Les rations d’un jour que rend l’animal dépecé' },
   difficulty: { label: 'Difficulté de chasse', hint: 'La Difficulté du Test de Survie en extérieur qui le vise' },
   depouille: { label: 'Dépouille', hint: 'Ce que le dépeçage laisse à garder ou à vendre, en plus de la viande' },
+  peche: { label: 'Se pêche', hint: 'Les bêtes de chasse n’aident pas à le prendre' },
+  noble: { label: 'Gibier noble', hint: 'Réservé aux seigneurs, il peuple leurs terres gardées' },
 });
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
@@ -428,6 +432,17 @@ export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictO
   aPied: { label: 'À pied seulement', hint: 'Ouvert seulement quand le porteur n’est pas monté' },
   mains: { label: 'Tenue à une main', hint: 'L’arme y est tenue à une main' },
 }), 'weapon');
+
+/** Ce que gagne une arme contre une cible de l'un des Groupes `onlyGroups` : `TrappingData.contre`, `QualityData.contre`,
+ *  repliés par `effectiveWeapon`. EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
+export const contreSchema = nommerChamps(z.strictObject({
+  onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
+  ...consequenceDeManiementSchema.pick({ qualites: true, damageBonus: true }).shape,
+}), {
+  onlyGroups: { label: 'Groupes visés', hint: 'La cible appartient à l’un d’eux' },
+  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
+  damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
+});
 
 /** LDB 73 */
 export const weaponSchema = nommerChamps(z.strictObject({

@@ -58,7 +58,6 @@ export const FLOW_VERBS = {
   // « Fuir » : MULTI hétérogène (coup dans le dos du frappeur + Test `fuite` du fuyard) — `imposerLeResultat`
   // sert le dé CHOISI du coup dans le dos (double 11 → Coup Critique, LDB 13 l.183).
   fuite:        { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'valider'] },
-  mainEnsanglantee: { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingHandGate', field: 'attackerId' } },
   // Contre-magie : `casterId` = le DISSIPEUR qui roule (le sort visé porte son propre `spellCasterId`,
   // qui ne dépense rien ici).
   // Soin / Chirurgie : le SOIGNEUR roule et dépense (le patient ne lance rien) — `targetId` ne porte
@@ -96,8 +95,6 @@ export const FLOW_VERBS = {
   // Dé d'une étape de cascade, sur une table ou nu (#942, #1508) : un tirage, pas un Test — ni influence ni clôture
   // propre, la cascade valide l'étape. `pid` = id d'ÉTAPE.
   cascadeTirage: { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'imposerLeResultat'] },
-  // Maladresse (LDB 14) : le tirage sur le Tableau des Oups ! de l'étape, puis son application. `pid` = id d'ÉTAPE.
-  maladresse:   { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'valider'] },
 } as const satisfies Record<string, FlowVerbs>;
 
 export type FlowKey = keyof typeof FLOW_VERBS;

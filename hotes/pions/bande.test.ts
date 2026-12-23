@@ -6,7 +6,14 @@ import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import type { Trauma } from '../../src/engine/types';
 import { formatMoney, totalDesBourses } from '../../src/noyau/index';
-import { ecranDeLaBande, type Membre } from './bande';
+import type { DessinsDeLHote } from '../kit/elements';
+import { monterLeGabarit } from '../kit/gabarits';
+import { zoneDeLaBande, type Membre } from './bande';
+
+const DESSINS: DessinsDeLHote = {
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-combattant="${id}"></i>`,
+  motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
+};
 
 /** Le catalogue de fixture qui porte la Bourse. */
 const CATALOGUE = catalogueDeTest({
@@ -29,7 +36,10 @@ function membre(id: string, label: string, sous: number, traumas: Trauma[] = [],
 /** La bande montrée dans un conteneur, la bourse écrite par le noyau. */
 function montrer(membres: Membre[]) {
   const hote = document.createElement('div');
-  hote.innerHTML = ecranDeLaBande({ membres, bourseDe: (c) => formatMoney(totalDesBourses([c])) });
+  hote.innerHTML = monterLeGabarit('bande', { 'groupe.heros': zoneDeLaBande(membres, (c) => formatMoney(totalDesBourses([c]))) }, DESSINS, { campement: {
+    onglets: [['partie', 'Campement'], ['bande', 'Bande']], onglet: 'bande', bataille: { id: 'bataille', libelle: 'Livrer', refus: null }, formation: [], deployee: false, gestes: [],
+    ouvrir: { type: 'bouton', id: 'recruter', libelle: 'Recruter', jeu: { creation: { geste: 'ouvrir', args: [] } }, presse: false, focus: false, detail: null, touche: null, refus: null },
+  } });
   return hote;
 }
 
@@ -45,7 +55,7 @@ describe('l’écran de la bande, au kit commun (#5205)', () => {
   it('sa composition : chaque membre, dans l’ordre, à son rang du kit, et leur nombre', () => {
     expect([...ecran.querySelectorAll('.membre')].map((m) => m.querySelector('[data-primitive="nom"]')?.textContent)).toEqual(['Ansgar', 'Brunhilde', 'Cuno']);
     expect(ecran.querySelector('[data-primitive="rubrique"]')?.textContent).toBe('Composition 3 membres');
-    expect(ecran.querySelector('[data-primitive="ruban"]')?.textContent).toBe('La bande');
+    expect(ecran.querySelector('.ecran-de-la-bande [data-primitive="ruban"]')?.textContent).toBe('La bande');
     expect(rangDe('c').classList.contains('hors')).toBe(true);
     expect(rangDe('a').classList.contains('hors')).toBe(false);
   });

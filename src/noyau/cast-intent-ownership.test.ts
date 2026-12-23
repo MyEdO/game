@@ -57,7 +57,6 @@ const INVENTORY: Record<string, readonly RollVerb[]> = {
   defense:    ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'valider'],
   incantation:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   desengagement:  ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
-  mainEnsanglantee:   ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   soins:       ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'],
   chirurgie:    ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'],
   corruption: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'],

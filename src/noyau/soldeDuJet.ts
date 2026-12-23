@@ -3,7 +3,10 @@ import { apportsDeLaFiche, type JetDUneFiche, type PartieDuPorteur } from '../en
 import { isEngaged } from '../engine/engagement';
 import { talentTestSLBonus } from '../engine/magic';
 import { charDRBonusOf, offTerrainTestDR, skillDRBonus } from '../engine/ops';
-import { evalCondition } from '../engine/flowCore';
+import {
+  evalCondition,
+  type ActiviteDuTest,
+} from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
@@ -13,6 +16,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { EtatDeJeu } from './etat';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
+import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import type { CascadeSecondRead } from './pendings';
@@ -20,11 +24,12 @@ import { sourcesDeMonture } from './mount';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s` et l'Engagement de son porteur. */
-export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>): JugeDesConditions {
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, l'Engagement de son porteur et
+ *  l'Activité `activiteDuTest` dont le Test est celui. */
+export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, activiteDuTest?: ActiviteDuTest): JugeDesConditions {
   const cat = catalogueDu(s);
   return (cond, porteur) => evalCondition(cond, {
-    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, engaged: !!s.battle && isEngaged(porteur, s.battle.combatants, cat),
+    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, engaged: !!s.battle && isEngaged(porteur, s.battle.combatants, cat), activiteDuTest,
   }, cat);
 }
 
@@ -37,10 +42,11 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
   [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
 
 /** Ce que la partie `s` dit du porteur `c` d'un jet neuf ; entre deux aventures tant qu'un intermède est ouvert. */
-function partieDuPorteur(s: PartieLue, c: Combatant): PartieDuPorteur {
+export function partieDuPorteur(s: PartieLue, c: Combatant, teste: TestDesigne): PartieDuPorteur {
   const activite = activiteJetee(s, c.id);
   return {
     monture: sourcesDeMonture(s, c, catalogueDu(s)), whenHolds: conditionsTenues(s),
+    milieux: () => milieuxDuTest(s, c.id, teste, s.pendingTest?.porteur?.heroId === c.id ? s.pendingTest.porteur.activiteDuTest : undefined),
     interlude: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) },
   };
 }
@@ -48,7 +54,7 @@ function partieDuPorteur(s: PartieLue, c: Combatant): PartieDuPorteur {
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` dans la partie `s` (`apportsDeLaFiche`), rien sans
  *  fiche. Lu par le dé (`modulerLeJet`) et par ses chances (`jetModule`). */
 export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean } {
-  return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false };
+  return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet.teste)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false };
 }
 
 type JetDuPorteur = JetDUneFiche & Pick<JetDeTest, 'porteur'>;
@@ -89,10 +95,10 @@ export function seuilDuJet(s: PartieLue, jet: JetDuPorteur, cible: Cible): numbe
  *  MDG 09 l.232) et par Caractéristique (`charDRBonusOf`, MDG 09 l.236), le −DR hors de son terrain
  *  (MDG 16 l.17), et le Niveau du Chef de guerre en vue (`drDuChefDeGuerreEnVue`, LDB 10 l.1085). Lu par le Test de scène,
  *  le soin et les deux lectures d'un Test combiné (`lecturesDuTestCombine`). */
-export function drDeReussiteDuTest(s: PartieLue, actor: Combatant, test: SujetDuJet): number {
+export function drDeReussiteDuTest(s: PartieLue, actor: Combatant, test: SujetDuJet, activiteDuTest?: ActiviteDuTest): number {
   const cat = catalogueDu(s);
-  return talentTestSLBonus(actor, test, conditionsTenues(s), cat)
-    + (test.skill ? skillDRBonus(actor, test.skill, undefined, cat) : 0)
+  return talentTestSLBonus(actor, test, conditionsTenues(s, activiteDuTest), cat)
+    + (test.skill ? skillDRBonus(actor, test.skill, { milieux: milieuxDuTest(s, actor.id, test, activiteDuTest) }, cat) : 0)
     + charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat)
     + offTerrainTestDR(actor, cat)
     + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, actor, test, cat) : 0);

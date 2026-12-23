@@ -19,7 +19,7 @@ it('un malus d’Agilité brute ne réduit ni la Compétence liée ni deux fois 
   ], { now, auteurId: null, label: 'Côtes', rng: deFixe(4), idNeuf: idsDeTest, catalogue });
   expect(sommeDesModificateursDR(drDesTestsBruts(h, { characteristic: 'agilite', skill: { id: 'esquive' } }))).toBe(0);
   expect(sommeDesModificateursDR(drDesTestsBruts(h, { characteristic: 'endurance' }))).toBe(0);
-  expect([charDRBonusOf(h, 'agilite', catalogue), sommeDesModificateursDR(drDesEffetsDuTest(h, {}, 'agilite', false, () => false, catalogue))]).toEqual([0, 2]);
+  expect([charDRBonusOf(h, 'agilite', catalogue), sommeDesModificateursDR(drDesEffetsDuTest(h, {}, 'agilite', false, () => false, () => [], catalogue))]).toEqual([0, 2]);
   const echu = now + 4 * 24 * 60;
   echoirLesEffets(h, echuAHorloge(echu - 1), [], catalogue);
   expect(sommeDesModificateursDR(drDesTestsBruts(h, { characteristic: 'agilite' }))).toBe(-1);

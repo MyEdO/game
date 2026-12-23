@@ -44,7 +44,9 @@ import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
+import { violationsDesLivres, violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
+// @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { materialiser } from '../../scripts/source/resoudre.mjs';
 import { livresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
@@ -450,7 +452,8 @@ function proseOf(node: unknown): string {
   return out;
 }
 
-/** Entrées dont une variante republie `desc` en laissant des `effects` périmés (cf. critère ci-dessus). */
+/** Entrées dont une variante republie `desc` en laissant des `effects` périmés (cf. critère ci-dessus). Une variante du cœur
+ *  5e porte la prose anglaise du CRB : les jetons, lus aux labels français, ne la comparent pas. */
 function staleFlowVariants(data: unknown): { id: string; tokens: string[] }[] {
   const out: { id: string; tokens: string[] }[] = [];
   for (const entry of (Array.isArray(data) ? data : []) as Record<string, unknown>[]) {
@@ -459,7 +462,7 @@ function staleFlowVariants(data: unknown): { id: string; tokens: string[] }[] {
     if (typeof anchorDesc !== 'string' || !anchorFlow || !Array.isArray(entry.variants)) continue;
     const families = new Set([...mechanicalTokens(proseOf(anchorFlow))].map((t) => t.split(':')[0]));
     for (const v of entry.variants as Record<string, unknown>[]) {
-      if (typeof v.desc !== 'string' || MECHANICAL_FLOW_FIELD in v) continue;
+      if (typeof v.desc !== 'string' || MECHANICAL_FLOW_FIELD in v || (v.when as { coeur?: string } | undefined)?.coeur === '5e') continue;
       const anchor = mechanicalTokens(anchorDesc);
       const variant = mechanicalTokens(v.desc);
       const drift = [...new Set([...anchor, ...variant])].filter((t) => anchor.has(t) !== variant.has(t));
@@ -487,7 +490,7 @@ describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)',
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {
-    const offenders = FLOW_FILES.flatMap((f) => staleFlowVariants(JSON.parse(readFileSync(join(DIR, f), 'utf8'))));
+    const offenders = violationsDuLecteur(({ lire }) => FLOW_FILES.flatMap((f) => staleFlowVariants(materialiser(JSON.parse(readFileSync(join(DIR, f), 'utf8')), { lecteur: lire }).racine)));
     expect(offenders).toEqual(A_TRAITER_880);
   });
 

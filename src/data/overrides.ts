@@ -110,6 +110,7 @@ import {
   disponibilite,
   riverNavigation,
   seaCargo,
+  crewMorale,
   landCargo,
   GRAPPLE,
   STAKES,
@@ -203,7 +204,7 @@ const crbCriticalsCorps = critiqueEntries('criticals-crb-corps');
 const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
-  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
+  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils'
   | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
   | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
   | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
@@ -216,8 +217,6 @@ function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): C
 const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
 const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
-const MORALE_FACTORS = collectionVivanteDeVoyage('crewMoraleFactors');
-const MORALE_BANDS = collectionVivanteDeVoyage('crewMoraleBands');
 const BOARD_EVENTS = collectionVivanteDeVoyage('seaBoardEvents');
 const PORT_EVENTS = collectionVivanteDeVoyage('seaPortEvents');
 const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
@@ -273,7 +272,7 @@ const ARRAYS = {
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
   // VUE, `noyau/codex/registry.ts`).
   cargoes: CARGO_ENTRIES, riverPerils: RIVER_PERILS,
-  crewMoraleFactors: MORALE_FACTORS, crewMoraleBands: MORALE_BANDS, steamBreakdowns: STEAM_BREAKDOWNS,
+  steamBreakdowns: STEAM_BREAKDOWNS,
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
@@ -309,15 +308,8 @@ const ARRAYS = {
   reactionAuStatut: rangeesDe<typeof reactionAuStatut>(reactionAuStatutJson),
   tableauCapricieux: rangeesDe<typeof capricieux>(capricieuxJson),
   encumbranceTiers: encumbranceTiersRawJson,
-  // Incantations Imparfaites Mineures/Majeures (LDB 46 ; VDM 02 l.218-263 ; CRB 070 l.161-209) + Colère des dieux (LDB 40)
-  // — les rangées des DOCUMENTS de `miscast.json`, adressées par leur id (#1467 L1b, #1667).
-  imparfaiteMineure: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure'),
-  imparfaiteMajeure: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure'),
-  imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
-  imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
-  imparfaiteMineureCrb: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-crb'),
-  imparfaiteMajeureCrb: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-crb'),
-  colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+  // Les tables d'Incantations Imparfaites et de Colère des dieux (`miscast.json`, tableau RACINE). LDB 46 ; VDM 02 l.218-263 ; LDB 40 ; CRB 070 l.161-209
+  imparfaites: datasetDe<typeof imparfaites>(miscastRawJson),
   citesTemples: rangeesDesSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
@@ -363,6 +355,8 @@ const OBJECTS = {
   riverNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
+  // Paies et constats du Moral d'équipage (MDG 14) — fiche de règle UNIQUE, même patron.
+  crewMorale,
   // #422 (FINAL) : Empoignade (LDB 14) — fiche de règle UNIQUE, même patron.
   grapple: GRAPPLE,
   // Barres par catégorie de Taille (mod de tir LDB 14, Enc à bord MDG 12, empreinte de grille MAISON) —

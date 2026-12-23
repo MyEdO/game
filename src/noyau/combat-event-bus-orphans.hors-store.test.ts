@@ -1,3 +1,4 @@
+import { draineCascade } from './cascade.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
@@ -111,6 +112,7 @@ describe('7bis — applyCoupCritiqueSec émet onCrit (Taillade sur Critique oppo
 
     const log: EntreeDuJournal[] = [];
     applyCoupCritiqueSec(banc.getState, banc.setState, H, 40, 'double', { attackerId: E.id, weapon: 'Hache de Taillade', weaponObj: taillade() }, log, E, instantaneAvantLeCoup(H));
+    draineCascade(banc.getState);
 
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(hasCondition(h, COND.hemorragique)).toBe(true); // onCrit émis par le bus → Taillade appliquée

@@ -1,14 +1,15 @@
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { type EntreeDuJournal } from '../engine/journal';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { applyCoupCritiqueSec, instantaneAvantLeCoup } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { seedBattleRng } from './battleRng';
+import { draineCascade, tirerLesLocalisations } from './cascade.testkit';
+import { critiquesDe } from '../engine/journal.testkit';
+import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { reverseRoll } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import { LOCALISATIONS_DE_COUP, type Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { emptyScene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -63,34 +64,36 @@ describe('#80 Projectile magique — Dégâts recalculés à la Localisation fou
   });
 });
 
-describe('#80 Critique de défense opposée — Localisation = 1d100 frais, décorrélée du jet (LDB 18 l.53)', () => {
-  it('même seed, jet opposé différent → MÊME Critique (la loc vient du seed, pas de l’inversion du jet)', () => {
-    seedBattleRng(7);
-    const v1 = mkTarget();
-    const log1: EntreeDuJournal[] = [];
-    applyCoupCritiqueSec(banc.getState, banc.setState, v1, 11, 'double', {}, log1, undefined, instantaneAvantLeCoup(v1));
+/** `h` seul en combat. */
+const poser = (h: Combatant): void => {
+  const battle = {
+    combatants: [h], order: [h.id], baseOrder: [h.id], turn: 0, round: 1, action: null,
+    selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  } as unknown as BattleState;
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 720, pendingCascade: null, pendingFateSave: null });
+};
 
-    const autreBanc = ouvrirLeBanc({ catalogue: banc.getState().catalogue });
-    seedBattleRng(7);
-    const v2 = mkTarget();
-    const log2: EntreeDuJournal[] = [];
-    applyCoupCritiqueSec(autreBanc.getState, autreBanc.setState, v2, 99, 'double', {}, log2, undefined, instantaneAvantLeCoup(v2));
-    expect(v1.criticalWounds).toBe(1); // un Critique a bien été appliqué
-    expect(v1.traumas).toEqual(v2.traumas); // jet 11 ≠ 99 → Critique IDENTIQUE : la loc ne dérive plus de l’inversion
-    expect(log1).toEqual(log2);
+describe('#80 Critique de défense opposée — Localisation = 1d100 frais, décorrélée du jet (LDB 18 l.53)', () => {
+  it('le d100 posé à la porte décide du lieu, quel que soit le jet opposé', () => {
+    for (const jet of [11, 99]) for (const lieu of LOCALISATIONS_DE_COUP) {
+      const h = mkTarget();
+      poser(h);
+      applyCoupCritiqueSec(banc.getState, banc.setState, h, jet, 'double', {}, [], undefined, instantaneAvantLeCoup(h));
+      const genres = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCritiqueSansTouche' ? deDeLaLocalisation(lieu) : 1));
+      expect(genres.filter((k) => k === 'localisationDuCritiqueSansTouche'), `${jet}, ${lieu}`).toHaveLength(1);
+      const { combatants, log } = banc.getState().battle!;
+      expect(combatants[0].criticalWounds).toBe(1);
+      expect(critiquesDe(log.map((l) => l.entree)).map((c) => c.localisation), `${jet}`).toEqual([lieu]);
+    }
   });
 });
 
 describe('#43.2 Critique de défense opposée — HÉROS blindé : étape de déviation (LDB 63 l.30)', () => {
   it('héros victime AVEC armure → pousse une étape `self` (choix Dévier/Subir), Critique différé', () => {
-    seedBattleRng(7);
     const h = mkTarget({ tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 }); // id 'T', kind 'heros'
-    const battle = {
-      combatants: [h], order: ['T'], baseOrder: ['T'], turn: 0, round: 1, action: null,
-      selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    } as unknown as BattleState;
-    banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 720, pendingCascade: null, pendingFateSave: null });
+    poser(h);
     applyCoupCritiqueSec(banc.getState, banc.setState, h, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(h));
+    tirerLesLocalisations(banc.getState);
     const dev = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'deviation')?.deviation;
     expect(dev?.mode).toBe('self'); // suspendu : choix Dévier/Subir
     expect(h.criticalWounds ?? 0).toBe(0); // Critique toujours différé à la résolution (non appliqué à ce stade)

@@ -754,6 +754,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "La table de Réaction au Statut détermine la réaction de l’interlocuteur. « Braver le Statut » annule le modificateur et « Réactions classiques » le conserve. « Opinions extrêmes » inverse le modificateur en Charme. En Commandement, Intimidation et Ragot, cette réaction donne +10 ou −10 selon l’avis de l’interlocuteur."
   },
   {
@@ -765,6 +766,7 @@
     "group": "Social",
     "kind": "mode",
     "default": "non-renseigne",
+    "coeur": "4e",
     "options": [
       "non-renseigne",
       "favorable",
@@ -789,7 +791,8 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
-    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage Bronze qui mendie auprès d’un Échelon Argent obtient +10 au lieu de −10 (Bronze → Argent uniquement)."
+    "coeur": "4e",
+    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage qui mendie auprès de l’Échelon juste supérieur au sien obtient +10 au lieu de −10."
   },
   {
     "id": "conserver-les-apparences",
@@ -814,6 +817,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Une différence de Standing compte aussi au Test de Charme entre deux personnes du même Échelon : +10 face à un Standing inférieur, −10 face à un Standing supérieur."
   },
   {
@@ -1260,6 +1264,43 @@
     "hint": "Un personnage elfe perd 1 Activité (interlude ≥ 3 semaines) pour son devoir envers les siens. Désactiver lève cette restriction."
   },
   {
+    "id": "interlude-tueur-sans-devoirs",
+    "type": "reglesOptionnelles",
+    "label": "Tueur sans devoirs de rang",
+    "ref": "LSS 50 l.29",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un Tueur de haut rang qui néglige ses Revenus pendant un interlude garde son niveau de carrière. Désactiver lui rend les devoirs de son rang, comme à toute carrière.",
+    "maison": "LSS 50 l.29 laisse la dispense au MJ (« at the GM’s discretion ») ; elle est active par défaut, un Tueur n’ayant « no real social status to lose anyway »."
+  },
+  {
+    "id": "interlude-serment-de-tueur-niveau",
+    "type": "reglesOptionnelles",
+    "label": "Serment de Tueur : Niveau d’entrée",
+    "ref": "LSS 42 l.128",
+    "group": "Activités",
+    "kind": "param",
+    "default": 1,
+    "min": 1,
+    "max": 4,
+    "step": 1,
+    "hint": "Le Niveau de la Carrière de Tueur où entre le Nain qui prononce le Serment. Au premier, l’entrée est gratuite ; au-delà, elle coûte 100 PX, et qui ne les a pas entre au premier.",
+    "maison": "LSS 42 l.128 laisse l’entrée à un Niveau supérieur au MJ (« If your GM permits you ») : elle se fait au premier par défaut."
+  },
+  {
+    "id": "interlude-hospitalite-naine",
+    "type": "reglesOptionnelles",
+    "label": "Hospitalité naine : exceptions",
+    "ref": "LSS 40 l.9",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Dans une forteresse naine, un héros d’un autre peuple peut s’entraîner au combat, fabriquer un ouvrage et consulter un expert. Désactivée, il n’y entreprend aucune Activité.",
+    "maison": "LSS 40 l.9 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
+  },
+  {
     "id": "argent-a-gaspiller",
     "type": "reglesOptionnelles",
     "label": "Argent à gaspiller",
@@ -1471,6 +1512,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend (MSRC 17 l.303). Désactivée, le MJ le dispense d’offrande."
+  },
+  {
+    "id": "vieillissement-au-nouvel-an",
+    "type": "reglesOptionnelles",
+    "label": "Vieillissement au Nouvel An",
+    "ref": "LDB 05 l.711",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, chaque personnage vivant vieillit d’un an à chaque Nouvel An. Désactivée, chacun garde l’âge de sa création.",
+    "maison": "Le livre tire un âge de départ, en années, et ne dit pas quand il augmente. Tous les personnages prennent un an le même jour, au Nouvel An du calendrier impérial : aucun livre ne donne de date de naissance (#7488)."
   },
   {
     "id": "mener-une-bande",

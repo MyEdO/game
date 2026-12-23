@@ -141,6 +141,14 @@ describe('skills — testValue / candidatsDuGroupe / skillCharKeyById', () => {
     const b = { ...mk({ dexterite: 40 }, [{ id: 'escamotage', advances: 10 }]), id: 'b' };
     expect(propose([a, b], { skill: { id: 'escamotage' } })!.support?.count).toBe(1);
   });
+  it('Soutien — un aidant dressé compte avant les autres, sous le même plafond, sans Augmentation (DSLF 126 l.61)', () => {
+    const lead = { ...mk({ dexterite: 20 }, [{ id: 'escamotage', advances: 30 }]), id: 'L' }; // 50, BDex 2
+    const helpers = [1, 2].map((n) => ({ ...mk({ dexterite: 10 }, [{ id: 'escamotage', advances: 1 }]), id: 'h' + n }));
+    const avec = (dresses: string[], sansSoutien = false) => propose([lead, ...helpers], { skill: { id: 'escamotage' } }, { dresses, sansSoutien })!;
+    expect([avec(['chien']).support?.ids, avec(['chien']).soutenue]).toEqual([['chien', 'h1'], 70]);
+    expect(avec(['a', 'b', 'c']).support?.ids).toEqual(['a', 'b']);
+    expect(avec(['chien'], true).support).toBeUndefined();
+  });
   it('skillCharKeyById : compétence inconnue → undefined', () => {
     expect(skillCharKeyById('competence-totalement-imaginaire', cat)).toBeUndefined();
   });

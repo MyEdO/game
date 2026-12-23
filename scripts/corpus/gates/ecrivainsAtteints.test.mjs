@@ -845,6 +845,10 @@ const ATTENDU = {
     // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `reparer`,
     // PURE, sur des textes en mémoire, l'arbre n'est jamais écrit.
     'scripts/raw/reparer-profils.mjs',
+    // +1 le 2026-12-23 (#7590) : la réparation des puces, ACQUISE par l'import de son banc — son unique `writeFileSync`
+    // vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que ses fonctions PURES
+    // (`sansPuce`, `estAtteste`, `reparer`) sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-puces.mjs',
     // +1 le 2026-12-22 (#7482) : les corrections à la main d'un livre, ACQUISES par l'import de leur banc — leur unique
     // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `corriger`,
     // PURE, sur un livre en mémoire, l'arbre n'est jamais écrit.
@@ -995,9 +999,6 @@ const ATTENDU = {
   // `dist/lustrie-recette/`, que git ignore et qu'aucune gate ne lit.
   'lustrie:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   'lustrie:recette': ['projets/lustrie/recette/lot.mjs'],
-  // #7007, ECRIT_LU (`scripts/gates/toutes.mjs`) : le banc de la tranche (`projets/lustrie/mesure.ts`) n'atteint aucun
-  // module écrivain ; la sauvegarde qu'il mesure va dans un `Stockage` en mémoire.
-  'lustrie:mesure': [],
   // #5584, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
   // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   'chroniques:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],

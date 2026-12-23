@@ -16,7 +16,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import { drFixe, issue } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { attackEnv, crochetDePoussee, doAttack, previewAttack } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { resolveManeuver } from './combatManeuvers';
@@ -86,7 +86,8 @@ const marcher = ({ banc }: Champ, x: number): void => banc.getState().cliquerLaC
 /** L'ennemi `e` frappe `h`, dont la défense s'ouvre. */
 function frappe(c: Champ, arme: Weapon = EPEE): void {
   auTourDe(c, 'e');
-  doAttack(c.banc.getState, c.banc.setState as never, c.ici('e'), c.ici('h'), undefined, arme.uid);
+  c.ici('e').weapons = [arme];
+  doAttack(c.banc.getState, c.banc.setState as never, c.ici('e'), c.ici('h'));
 }
 const GARDEE = { '4e': true, '5e': { cible: 'e' } } as const;
 const PERDUE_AU_5E = { '4e': true, '5e': false } as const;
@@ -311,7 +312,7 @@ describe('Renoncer à se défendre (CRB 036 l.187)', () => {
     const [a, d] = [C('ennemi', 'e', 6), C('heros', 'h', 5)];
     const jet = { roll: 95, target: 40, base: 40, ...issue(-5, false), isDouble: false };
     const coup = (portee: Parameters<typeof attaqueSansOpposition>[4]) =>
-      attaqueSansOpposition(a, d, portee === 'melee' ? EPEE : ARC, jet, portee, { rng: battleRng(), catalogue: CATALOGUES['5e'] });
+      attaqueSansOpposition(a, d, portee === 'melee' ? EPEE : ARC, jet, portee, { catalogue: CATALOGUES['5e'] });
     expect([coup('melee').hit, coup('bout-portant').hit, coup('distance').hit]).toEqual([true, true, false]);
     expect(coup('distance').attackerDetail?.roll).toBe(95);
   });

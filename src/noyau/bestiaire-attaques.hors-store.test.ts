@@ -168,7 +168,7 @@ describe('aura en DR sur les seuls vivants (CRB 115 l.96)', () => {
       combattant({ id: 'm', pos: { x: 6, y: 6 }, traits: [{ id: MORT.id }] }),
       combattant({ id: 'loin', pos: { x: 15, y: 15 } }),
     );
-    expect(vif('h').auraMods).toHaveLength(2);
+    expect(vif('h').passifsProjetes).toHaveLength(2);
     expect([dr('h'), dr('m'), dr('loin')]).toEqual([[-2], [], []]);
   });
 });

@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
+import { draineCascade } from './cascade.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
   catalogueDeTest,
@@ -66,6 +67,7 @@ const catalogue = catalogueDeTest({
   'skills.json': [{ id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', movement: true, source: SOURCE }],
   'stakes.json': [
     { id: 'course-test', type: 'stakes', cascade: 'flux', label: 'Course', template: 'Course de fixture.', form: 'descripteur', rule: { id: 'course', type: 'regle' }, source: SOURCE },
+    { id: 'critique-localisation', type: 'stakes', cascade: 'combat', label: 'Localisation', template: 'Localisation de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure', template: 'Critique de fixture.', form: 'descripteur', entryFromSource: true, source: SOURCE },
   ],
   'localisation.json': { ...LOCALISATION_DU_COMBAT, personnage: { shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } } },
@@ -252,6 +254,7 @@ describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l
     } as unknown as AttackResult;
     applyAttackResult(g, banc.setState, f, h, lame, res);
     banc.abandonner();
+    draineCascade(g);
     const journal = g().battle!.log.map((l) => l.entree);
     const i = journal.findIndex((e) => e.sorte === 'geste');
     expect(journal.slice(i)).toEqual([

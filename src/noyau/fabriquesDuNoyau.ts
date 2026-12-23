@@ -127,6 +127,7 @@ import type { FenetreDAttaque } from './fenetreDAttaque';
 import type { FenetreDeDefense } from './fenetreDeDefense';
 import type { RoleDAnimation } from './animation';
 import type { GenreDeCascade } from './tablesPosees';
+import type { CourseDObstacles } from './poursuiteParObstacles';
 import type { PursuitPayload } from './pursuitFlow';
 import type { EncounterDef } from './monde/scene';
 import type { CibleDEffetDeScene } from './combatEffects';
@@ -216,10 +217,10 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'encombrement' | 'endommage' | 'endommagee' | 'energie' | 'engage' | 'engages' | 'enjamber' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entrelace' | 'entree' | 'entreprise'
   | 'entretien' | 'epargne' | 'epreuve' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escalade' | 'escale' | 'escalier' | 'escarmouche' | 'espace'
   | 'espece' | 'esquive' | 'et' | 'etablissement' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evacuation' | 'evaluation' | 'evenement' | 'evenements'
-  | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
+  | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploitation' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
   | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'feinte' | 'fer' | 'fermer' | 'feu' | 'file' | 'fin' | 'financee' | 'financement' | 'financer' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'focus' | 'fois' | 'force'
   | 'forcee' | 'forcer' | 'forme' | 'fortune' | 'fouille' | 'foule' | 'fourniture' | 'fourrage' | 'fracture' | 'frappe' | 'frenesie' | 'fuir' | 'ailleurs' | 'etablir' | 'evolue' | 'evolution' | 'relation'
-  | 'fuite' | 'fumee' | 'g' | 'gagne' | 'gain' | 'galop' | 'gatees' | 'gates' | 'gauche' | 'generique' | 'gomme' | 'gratuite'
+  | 'fuite' | 'fumee' | 'fuyards' | 'g' | 'gagne' | 'gain' | 'galop' | 'gatees' | 'gates' | 'gauche' | 'generique' | 'gomme' | 'gratuite'
   | 'greement' | 'groupe' | 'guerison' | 'guidage' | 'gueule' | 'halle' | 'hasard' | 'haut' | 'hauteur' | 'hemorragie' | 'heros' | 'hors' | 'hostile' | 'hote'
   | 'hurlement' | 'hydrique' | 'ignoree' | 'ignorees' | 'ignorer' | 'illimite' | 'immobile' | 'immuniser' | 'impact' | 'imparfaite' | 'importe' | 'imposee'
   | 'incantation' | 'incident' | 'incision' | 'inconscient' | 'ineluctable' | 'infection' | 'infestation' | 'infirmerie' | 'information' | 'initiative'
@@ -228,19 +229,19 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'jeton' | 'jets' | 'jeu' | 'jeux' | 'joueur' | 'jour' | 'journal' | 'jungle' | 'jours' | 'jusqu' | 'jusqua' | 'l' | 'la' | 'lame' | 'lanceur'
   | 'langue' | 'le' | 'les' | 'levee' | 'liberation' | 'liberer' | 'liee' | 'lieu' | 'lieux' | 'ligne' | 'local' | 'localisation' | 'localisee' | 'longue' | 'lot' | 'lourds'
   | 'lumiere' | 'm' | 'magie' | 'magique' | 'main' | 'mains' | 'maison' | 'maj' | 'majeure' | 'majore' | 'mal' | 'maladie' | 'mandat'
-  | 'maladresse' | 'malgre' | 'malus' | 'manche' | 'manches' | 'manoeuvre' | 'marchand' | 'marchandage' | 'marche' | 'marin' | 'martyr'
+  | 'maladresse' | 'malgre' | 'malus' | 'manann' | 'manche' | 'manches' | 'manoeuvre' | 'marchand' | 'marchandage' | 'marche' | 'marin' | 'martyr'
   | 'masse' | 'materiaux' | 'max' | 'mecenat' | 'mecene' | 'medicale' | 'melee' | 'membre' | 'menace' | 'menu' | 'mer' | 'mes' | 'metal' | 'meteo' | 'metier' | 'mineure' | 'mise' | 'mod'
   | 'mode' | 'modificateur' | 'moitie' | 'momentum' | 'monde' | 'montant' | 'monte' | 'monture' | 'moral' | 'morsure' | 'mort' | 'morte' | 'mortelle' | 'mot' | 'motif'
   | 'motivation' | 'mouvement' | 'multiplie' | 'munition' | 'mur' | 'mutation' | 'narratif' | 'natation' | 'nature' | 'naturelle' | 'naufrage'
-  | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'objet' | 'objets' | 'obliges' | 'obstacle' | 'octroi' | 'offert' | 'offerte' | 'offre'
+  | 'navigation' | 'navire' | 'negatifs' | 'neglige' | 'neutre' | 'niveau' | 'nocturne' | 'nombre' | 'nommee' | 'non' | 'normal' | 'nourri' | 'nourrir' | 'objet' | 'objets' | 'obliges' | 'obstacle' | 'obstacles' | 'octroi' | 'offert' | 'offerte' | 'offre'
   | 'op' | 'operations' | 'oppose' | 'opposition' | 'ops' | 'option' | 'optionnel' | 'optionnelle' | 'options' | 'or' | 'orientation' | 'oter' | 'ou' | 'oui' | 'ouvert' | 'ouverte' | 'ouverture' | 'ouvrage' | 'p' | 'pa' | 'paie'
-  | 'panier' | 'panne' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'part' | 'participants' | 'pas' | 'passer' | 'oublier'
+  | 'panier' | 'panne' | 'panoplie' | 'panoramique' | 'par' | 'parade' | 'parametres' | 'part' | 'participants' | 'pas' | 'passer' | 'passif' | 'oublier'
   | 'patient' | 'pause' | 'pave' | 'payer' | 'payeur' | 'peche' | 'penalites' | 'pendant' | 'penurie' | 'perce' | 'perception' | 'perd' | 'perdants' | 'perdu'
   | 'perdue' | 'perdus' | 'peril' | 'permanente' | 'persistance' | 'persistante' | 'personne' | 'personnelle' | 'perte'
   | 'peur' | 'phare' | 'phase' | 'physique' | 'piece' | 'pied' | 'piege' | 'pietinement' | 'pillee' | 'pirates' | 'pire' | 'pires' | 'pitance'
   | 'pister' | 'pivot' | 'placarde' | 'place' | 'plaie' | 'plancher' | 'planque' | 'plateau' | 'plein' | 'plus' | 'pnj' | 'point' | 'polymorphie' | 'port'
   | 'porte' | 'portee' | 'porteur' | 'porteurs' | 'pose' | 'possession' | 'possible' | 'poste' | 'posture' | 'pot' | 'pour' | 'pourcentage' | 'poursuite' | 'pouvoir'
-  | 'poursuivre' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'privation' | 'prix'
+  | 'poursuivre' | 'poursuivants' | 'poussee' | 'pratiquer' | 'precedente' | 'precieux' | 'preparation' | 'presence' | 'present' | 'prevention' | 'priere' | 'prise' | 'privation' | 'prix'
   | 'prochain' | 'prochaine' | 'production' | 'profil' | 'progres' | 'progression' | 'prolonge' | 'promouvoir' | 'protecteur' | 'protection' | 'provisions' | 'provisoire'
   | 'psychologie' | 'psychologique' | 'puissance' | 'px' | 'qualite' | 'quantite' | 'quotidien' | 'r' | 'rabais' | 'rabaissee' | 'raccourci' | 'ragot'
   | 'qui' | 'rallier' | 'ramassage' | 'rang' | 'rangees' | 'rapide' | 'rassemblement' | 'rate' | 'rates' | 'rattrapee' | 'ration' | 'rations' | 'ravitaillement' | 'reaction' | 'reapparition'
@@ -251,7 +252,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ressource' | 'restreints' | 'resultat' | 'retablir' | 'retard' | 'retenir' | 'retire' | 'retour' | 'retrait' | 'retrouvee' | 'reussi' | 'reussie' | 'reussite' | 'revele' | 'reveler'
   | 'revenus' | 'rien' | 'riposte' | 'role' | 'roulade' | 'round' | 'route' | 'ruine' | 'rumeur' | 'rythme' | 'sacrifier' | 'saisie' | 'salissures' | 'sans'
   | 'saturation' | 'sauvegarde' | 'scene' | 'scorbut' | 'seance' | 'second' | 'secondaire' | 'seconde' | 'section' | 'selecteur' | 'selection'
-  | 'selle' | 'sequence' | 'sequelle' | 'service' | 'ses' | 'seuil' | 'si' | 'sinistre' | 'siege' | 'signe' | 'simple' | 'sinon' | 'site' | 'social' | 'soi' | 'soif' | 'soignant' | 'soigneur' | 'soin'
+  | 'selle' | 'sequence' | 'sequelle' | 'service' | 'ses' | 'seuil' | 'si' | 'sinistre' | 'siege' | 'siens' | 'signe' | 'simple' | 'sinon' | 'site' | 'social' | 'soi' | 'soif' | 'soignant' | 'soigneur' | 'soin'
   | 'soins' | 'sol' | 'solde' | 'solo' | 'sommation' | 'sort' | 'sorte' | 'sortie' | 'sorts' | 'souffle' | 'source' | 'sous' | 'soutenu'
   | 'spirituelle' | 'standing' | 'statut' | 'stock' | 'stupefiant' | 'subi' | 'subie' | 'subies' | 'subit' | 'subjectif' | 'suite' | 'suivant' | 'suivante' | 'supplement'
   | 'supplementaire' | 'supplementaires' | 'suppression' | 'sur' | 'surincantation' | 'surplus' | 'survie' | 'survitesse' | 'survivre'
@@ -342,7 +343,7 @@ const verrousDuLexique: [
   Verrou<Mots<Weapon['type'] | TypeDAttaque | NonNullable<GroupeDArme['combat']>>, MotDuLexique>,
   Verrou<Mots<Exclude<ItemKind, 'armor' | 'ammo' | 'misc'> | Exclude<TrappingTypeId, 'ammunition' | 'armor' | 'trapping'> | Exclude<PorteeDAssaut, 'all'>>, MotDuLexique>, // #3977
   Verrou<Mots<Combatant['kind'] | Camp | Relation | SpellAffinity>, MotDuLexique>,
-  Verrou<Mots<NonNullable<PursuitPayload['pris']>['laggard']['side'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
+  Verrou<Mots<PursuitPayload['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
   Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['kind'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<AdvantageCamp | NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977

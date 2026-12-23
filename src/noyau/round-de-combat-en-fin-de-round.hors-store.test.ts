@@ -14,7 +14,7 @@ import { battleRng } from './battleRng';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { retirerLEtat } from '../engine/conditions';
-import { miscastRowSource, miscastTableId } from '../engine/miscast';
+import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { TIME_COST } from '../engine/timeCost';
 import { testScene } from '../scenes/test-fixture';
@@ -81,7 +81,7 @@ describe.each(['4e', '5e'] as const)('en combat au cœur %s, l’État que seule
     const porte = () => (porteur().activeEffects ?? []).some((e) => e.effectId === effet);
     porteur().skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 30 });
     const { tirage, ops } = tirerAuDe('colere', de, catalogue, { peche });
-    applyOps(porteur(), ops, { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng(), source: miscastRowSource(miscastTableId('colere', catalogue), tirage.rangee.id), catalogue });
+    applyOps(porteur(), ops, { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng(), source: miscastRowSource(tirage.rangee.id), catalogue });
     finDuRound();
     expect([porte(), collectRoundEndTestSteps(banc.getState, porteur()).length]).toEqual([true, 1]);
     retirerLEtat(porteur(), id, 'tous', catalogue, undefined, 'verrouCompris');

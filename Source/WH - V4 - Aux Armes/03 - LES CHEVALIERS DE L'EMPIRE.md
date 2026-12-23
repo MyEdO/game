@@ -448,10 +448,10 @@ Presque tous les candidats au titre de Chevalier Panthère viennent de la nobles
 
 Avant l'initiation, un écuyer doit chasser et tuer seul un couguar ou un chat sauvage. Il doit placer la peau sous sa selle pour devenir un membre à part entière de l'ordre. Tous les membres de l'ordre, des serviteurs au grand maître, doivent respecter les édits suivants :
 
-- 0 Défendez l'intégrité de l'Empire et défiez ceux qui prêchent la division ou la sécession.
-- 0 Ne laissez jamais vivre quelqu'un qui porte la marque du Chaos.
-- 0 Servez vos supérieurs loyalement et de manière appropriée.
-- 0 Soyez honnête et loyal envers les alliés de l'ordre.
+- Défendez l'intégrité de l'Empire et défiez ceux qui prêchent la division ou la sécession.
+- Ne laissez jamais vivre quelqu'un qui porte la marque du Chaos.
+- Servez vos supérieurs loyalement et de manière appropriée.
+- Soyez honnête et loyal envers les alliés de l'ordre.
 
 À certaines époques et dans certains lieux, ces serments ont été modifiés pour refléter une situation particulière, l'exemple contemporain le plus célèbre étant la relation particulière (et singulière) de soutien mutuel que le chapitre de Middenheim a avec la famille régnante des Todbringer.
 

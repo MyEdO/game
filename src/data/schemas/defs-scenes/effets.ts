@@ -17,9 +17,8 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
 import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
-import { ROLES_DANS_LA_POURSUITE } from '../../../engine/pursuit';
 import { scenesSansRencontre } from '../../../engine/massBattle';
-import { avecApparenceDObjetDonne, favorLevelSchema, jourDuCalendrierSchema, objetDonneSchema } from '../grammaire/valeurs';
+import { avecApparenceDObjetDonne, favorLevelSchema, jourDuCalendrierSchema, objetDonneSchema, roleDansLaPoursuiteSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee, listeCle } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -53,6 +52,7 @@ import {
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
+import { graviteSchema } from '../grammaire/justice';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
   customStatblockSchema,
@@ -329,22 +329,24 @@ export const developperSchema = nommerChamps(z.strictObject({
   if (v.releve && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `releve` ne se pose qu’avec la `cible` que la prise remplit', path: ['releve'] });
 }), { type: { label: "type"  }, cible: { label: "établissement" }, sorte: { label: "sorte de l’établissement du héros" }, entreprise: { label: "Entreprise" }, releve: { label: "Source relevée" } });
 
-/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, avec sa Bénédiction
+/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau `niveau` (1 sans lui), avec sa Bénédiction
  *  `benediction` et sa divinité `dieu`, sur le prérequis de ce niveau, sans rien payer : la composition de l'interlude en a payé le coût
  *  (`prixDeLaComposition`). Une Activité l'écrit sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit
  *  sur la sorte, la Bénédiction et la divinité choisies, et les apports de l'Entreprise qu'il fonde (`entreprise`, `flowDeLActivite`) :
- *  exactement l'un des deux. Lustria 86 l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; #6733 */
+ *  exactement l'un des deux. Lustria 86 l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; #6733 ; Salzenmund 65 l.57-66 */
 export const batirSchema = nommerChamps(z.strictObject({
   type: z.literal('batir'),
   sortes: refs('serviceDeLieu', { min: 1 }).optional(),
   sorte: ref('serviceDeLieu').optional(),
+  niveau: z.number().int().min(1).optional(),
   benediction: ref('spell').optional(),
   dieu: ref('god').optional(),
   entreprise: entrepriseDeLEffetSchema.optional(),
 }).superRefine((v, ctx) => {
   if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
   if (v.entreprise && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `entreprise` ne se pose qu’avec la `sorte` que la composition choisit', path: ['entreprise'] });
-}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, entreprise: { label: "Entreprise" } });
+  if (v.niveau !== undefined && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `niveau` ne se pose qu’avec la `sorte`', path: ['niveau'] });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, niveau: { label: "niveau" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, entreprise: { label: "Entreprise" } });
 
 /** MSRC 04 l.57-70 */
 export const recolterSchema = nommerChamps(z.strictObject({
@@ -357,10 +359,18 @@ export const recolterSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, coutEnDR: { label: "coût en DR par Disponibilité" } });
 
 /** Le porteur du Flow enchaîne jusqu'à `tests` Tests de l'Activité `activite`, chacun sur le gibier qu'il choisit avant lui,
- *  et leurs prises s'ajoutent. DSLF 121 l.13-17 ; MyEdO/game#7466 */
+ *  et leurs prises s'ajoutent. `domaine` : la chasse se fait sur les terres gardées d'un seigneur ; elle n'offre que le petit
+ *  gibier et le gibier noble (`gibier.noble`), celui-ci plus facile de `crans`, chaque prise est un délit, et sa `ronde` se
+ *  tire après chaque Test tant que le chasseur en répond. DSLF 121 l.13-17 ; DSLF 132 l.87 ; MyEdO/game#7466 */
 export const chasserSchema = nommerChamps(z.strictObject({
   type: z.literal('chasser'), activite: ref('activity'), tests: z.int().min(1),
-}), { type: { label: "type" }, activite: { label: "Activité de chasse" }, tests: { label: "Tests au plus" } });
+  domaine: nommerChamps(z.strictObject({
+    crans: z.int().min(1), delit: graviteSchema, delitNoble: graviteSchema, ronde: ref('table', undefined, 'tiree'),
+  }), {
+    crans: { label: "crans de facilité du gibier noble" }, delit: { label: "délit au petit gibier" }, delitNoble: { label: "délit au gibier noble" },
+    ronde: { label: "table de la ronde", hint: "Elle solde le délit quand le chasseur est pris" },
+  }).optional(),
+}), { type: { label: "type" }, activite: { label: "Activité de chasse" }, tests: { label: "Tests au plus" }, domaine: { label: "terres gardées" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
@@ -450,11 +460,10 @@ export const exposureNightSchema = nommerChamps(z.strictObject({
 
 export const inflictTraumaSchema = nommerChamps(z.strictObject({
   type: z.literal('inflictTrauma'),
-  kind: z.enum(['dechirure', 'fracture', 'amputation']),
-  severity: z.enum(['mineur', 'majeur']).optional(),
+  trauma: ref('trauma'),
   location: hitLocationSchema,
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type"  }, severity: { label: "gravité"  }, location: { label: "localisation"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, trauma: { label: "séquelle" }, location: { label: "localisation"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Souffle de ZONE (Lot 3) centré sur une case : tous les combattants à `radius` cases (Chebyshev)
  *  — en combat par position, hors combat le groupe (à partyPos) — subissent les `ops` (vocabulaire
@@ -603,7 +612,7 @@ export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
 /** LDB 15 l.88-108 */
 export const startPursuitSchema = nommerChamps(z.strictObject({
   type: z.literal('startPursuit'),
-  partyRole: z.enum(ROLES_DANS_LA_POURSUITE).optional(),
+  partyRole: roleDansLaPoursuiteSchema.optional(),
   distance: z.number(),
   escapeAt: z.number().optional(),
   skill: refOuSpec('skill'),

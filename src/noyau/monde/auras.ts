@@ -29,7 +29,7 @@ function aurasEmises(c: Combatant, cat: Catalogue): { aura: AuraPortee; src: Cod
   ];
 }
 
-/** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. */
+/** Les `passifsProjetes` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. */
 export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const out = new Map<string, PassiveMod[]>();

@@ -16,7 +16,7 @@ import {
   type DessinDIcone,
 } from './kit';
 import { clouer } from './marques';
-import { defile, issue } from './pages';
+import { colonne, defile, issue, type PartsDeLaColonne } from './pages';
 import { calque } from './paysage';
 import { glose, releve } from './textes';
 
@@ -35,7 +35,7 @@ export const CADRES = {
   retour: [30, 592, 124, 94], coins: [1198, 579, 52, 118], 'action-de-coin': [1120, 603, 136, 89],
   /* le lieu et la route : le cartouche, le récit, les colonnes, la page, les écrans à ouvrir, le journal */
   cartouche: [24, 20, 372, 96], recit: [32, 136, 340, 112], 'colonne-gauche': [24, 136, 372, 304], note: [24, 456, 372, 100],
-  hotes: [412, 20, 340, 480], 'hotes-en-deux': [412, 20, 468, 480], page: [776, 20, 480, 480],
+  hotes: [412, 20, 340, 480], praticien: [400, 236, 340, 129], 'hotes-en-deux': [412, 20, 468, 480], page: [776, 20, 480, 480],
   'colonne-droite': [896, 20, 360, 420], vignette: [896, 20, 360, 180], 'colonne-droite-basse': [896, 220, 360, 220],
   'ouvrir-1': [1120, 460, 136, 44], 'ouvrir-2': [1120, 512, 136, 44], journal: [956, 316, 300, 132],
   regard: [823, 20, 433, 58], 'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44],
@@ -54,7 +54,7 @@ export const CADRES = {
   /* la gestion et l'ouverture */
   fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], 'avis-du-registre': [420, 12, 674, 42], signets: [1096, 66, 176, 626],
   affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
-  'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468],
+  'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468], salle: [420, 116, 520, 330],
   tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
   'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75], 'seance-du-chapitre': [24, 509, 1072, 203],
   /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
@@ -118,8 +118,8 @@ const PLAQUES_PAR_RANG = 6;
  *  d'autres seulement quand aucune page ne les porte ensemble.
  *  L'issue (`issueAuxPlaces`) : sous la bannière, ce que l'issue laisse, sur sa largeur ; la sortie.
  *  Le carton d'un arrêt : la vignette, le titre, le texte jusqu'au geste (de toute la largeur du titre sans sceau à
- *  droite : `texte-plein`), les cartes du choix (ou les paies et les parts qui les règlent) posées sur le bas du texte
- *  quand l'arrêt en ouvre un, le geste qui commet, ou les gestes centrés sur toute la largeur du carton (`fondDeCarton`). */
+ *  droite : `texte-plein`), les cartes du choix (ou les paies et les parts qui les règlent) sous le texte
+ *  (`texte-du-choix`) quand l'arrêt en ouvre un, le geste qui commet, ou les gestes centrés sur toute la largeur du carton (`fondDeCarton`). */
 export const PLACES: Readonly<Record<string, Rect>> = {
   ...prefixees('fenetre/reglage-', PLACES_DU_REGLAGE),
   ...prefixees('fenetre/issue-', PLACES_DE_L_ISSUE),
@@ -136,7 +136,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'fenetre/gestes': [20, 141, 902, 40], 'fenetre/reserve': [20, 140, 214, 42], 'fenetre/testeurs': [702, 141, 219, 40], 'fenetre/saisie': [702, 141, 219, 40],
   ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40] as Rect])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
-  'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154],
+  'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154], 'carton/texte-du-choix': [184, 60, 654, 70],
   'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
   'identite-du-heros/mesures': [19, 269, 244, 44], 'identite-du-heros/etats': [19, 321, 244, 58], 'identite-du-heros/profil': [19, 385, 244, 119],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections-du-heros/onglet-${k + 1}`, [8 + 164 * k, -18, 160, 32] as Rect])),
@@ -145,6 +145,15 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'choix/bascules': [19, 344, 428, 32], 'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
+  /* la grille des colonnes d'un lieu ou d'une route, et de la page d'un service (`colonneAuxPlaces`) : la tête, le corps,
+     ou le corps sur la bande de la tête quand le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide
+     (`corps-sans-geste`, `plein-sans-geste`), ce qui décide au pied du corps (`pied`, que le corps laisse dans tous les états), le geste au
+     pied, la note sous lui ; à gauche, le corps prend la hauteur que la note laisse au plein */
+  'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/plein': [14, 20, 314, 316], 'colonne-droite/geste': [14, 346, 314, 40],
+  'colonne-droite/onglet-1': [8, -18, 160, 32], 'colonne-droite/onglet-2': [174, -18, 160, 32],
+  'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/plein-sans-geste': [14, 16, 314, 180], 'colonne-droite-basse/geste': [14, 140, 314, 56],
+  'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232], 'colonne-gauche/note': [15, 258, 324, 17],
+  'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
   /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
   'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
@@ -183,7 +192,7 @@ export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: 
 
 /** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe ;
  *  `attrs`, ceux du cadre, qui le nomment. */
-export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string; attrs?: string }) =>
+export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string; attrs?: string; fin?: string }) =>
   `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ ...o, taille: 'titre' })}</div>`;
 
 /** Ce qu'un cadre porte à ses places, par nom de place ; une place sans contenu n'est pas posée. */
@@ -213,16 +222,29 @@ export const avisDeLaScene = (texte: string): string => {
 export const auxPlaces = (cadre: string, contenus: AuxPlaces, primitive: string, origine: readonly number[] = [0, 0]): string =>
   Object.entries(contenus).flatMap(([nom, html]) => (html ? [`<div class="place" ${aLaPlace(cadre, nom, primitive, origine)}>${html}</div>`] : [])).join('');
 
+/** La colonne `parts` (`colonne`) d'un panneau au rôle `cadre` : chaque part à sa place (`<cadre>/tete`, `corps`, `pied`,
+ *  `geste`, `note`) ; sans tête, le corps prend aussi sa bande (`<cadre>/plein`), et sans geste, la sienne là où le cadre
+ *  la prévoit (`<cadre>/corps-sans-geste`, `plein-sans-geste`). */
+export function colonneAuxPlaces(cadre: string, parts: PartsDeLaColonne): string {
+  const seul = (corps: string): string => (parts.geste || !PLACES[`${cadre}/${corps}-sans-geste`] ? corps : `${corps}-sans-geste`);
+  return colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom !== 'corps' ? nom : seul(parts.tete ? 'corps' : 'plein'), 'colonneAuxPlaces') });
+}
+
 /** La fenêtre du bas, posée au rôle `fenetre` à la place du socle : son `ruban`, ses `places` (`fenetre/<nom>`), puis la
  *  rangée des gestes de la fenêtre (`fenetre.gestes`), une place par plaque (`plaques`, la principale en premier) et la
  *  `reserve` qu'elles dépensent, posée seulement quand elle porte quelque chose, pour ne pas couvrir le bas des places ;
  *  `saisie`, le formulaire d'un geste au bout de la rangée ; `classe` : la variante de son fond. */
 export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly string[], { classe = '', reserve = '', saisie = '' } = {}): string => {
   const gestes = rectDeLaPlace('fenetre/gestes');
-  const rangee = auxPlaces('fenetre', { reserve, saisie, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${k + 1}`, p])) }, 'fenetreDuBas', gestes);
+  const { testeurs = '', ...reste } = places;
+  // Les testeurs, au bout de la rangée, y prennent la place des deux dernières plaques.
+  const parRang = PLAQUES_PAR_RANG - (testeurs ? 2 : 0);
+  const rangDe = (k: number) => k % parRang + PLAQUES_PAR_RANG * Math.floor(k / parRang) + 1;
+  const rangee = auxPlaces('fenetre', { reserve, saisie, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${rangDe(k)}`, p])) }, 'fenetreDuBas', gestes);
   return cadre(`
-  ${auxPlaces('fenetre', places, 'fenetreDuBas')}
-  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${plaques.length > PLAQUES_PAR_RANG ? defile(rangee) : rangee}</div>`}
+  ${auxPlaces('fenetre', reste, 'fenetreDuBas')}
+  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${plaques.length > parRang ? defile(rangee) : rangee}</div>`}
+  ${auxPlaces('fenetre', { testeurs }, 'fenetreDuBas')}
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 

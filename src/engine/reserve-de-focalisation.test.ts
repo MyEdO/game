@@ -62,12 +62,12 @@ describe('option désactivée — LDB 46 l.132, inchangé', () => {
 
   it('échec du jet → perte ; réussite sous un DR abaissé → pas de perte', () => {
     const c = wiz({ spell: PETIT.id, dr: 4 });
-    expect(incantationFocaliseeEchouee(evaluateCasting(c, PETIT, jet(-2, false), undefined, undefined, undefined, LDB), LDB)).toBe(true);
-    expect(incantationFocaliseeEchouee({ ...evaluateCasting(c, PETIT, jet(1), undefined, undefined, undefined, LDB), sl: drFixe(-1), cast: false }, LDB)).toBe(false);
+    expect(incantationFocaliseeEchouee(evaluateCasting(c, PETIT, jet(-2, false), undefined, {}, undefined, LDB), LDB)).toBe(true);
+    expect(incantationFocaliseeEchouee({ ...evaluateCasting(c, PETIT, jet(1), undefined, {}, undefined, LDB), sl: drFixe(-1), cast: false }, LDB)).toBe(false);
   });
 
   it('budget de Surincantation sur NI 0', () => {
-    const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 4 }), PETIT, jet(3), undefined, undefined, undefined, LDB);
+    const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 4 }), PETIT, jet(3), undefined, {}, undefined, LDB);
     expect(res.niRequired).toBe(0);
   });
 });
@@ -86,42 +86,42 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
   });
 
   it('une Prière ne consomme pas la réserve', () => {
-    expect(reserveDeFocalisation(wiz({ spell: PETIT.id, dr: 2 }, {}), PRIERE, VDM)).toBe(0);
+    expect(reserveDeFocalisation(wiz({ spell: PETIT.id, dr: 2 }, {}), PRIERE, {}, VDM)).toBe(0);
   });
 
   it('Surincantation : budget sur le NI réduit, la réserve jamais ajoutée au DR (l.137)', () => {
-    const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, undefined, undefined, VDM);
+    const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
     expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
   });
 
   it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
-    const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 12 }), GRAND, jet(7), undefined, undefined, undefined, VDM);
+    const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 12 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(0);
     expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(7);
   });
 
   it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (l.48, l.135)', () => {
     const c = wiz({ spell: PETIT.id, dr: 3 });
-    expect(incantationFocaliseeEchouee(evaluateCasting(c, GRAND, jet(-2, false), undefined, undefined, undefined, VDM), VDM)).toBe(true);
-    const sous = evaluateCasting(c, GRAND, jet(4), undefined, undefined, undefined, VDM);
+    expect(incantationFocaliseeEchouee(evaluateCasting(c, GRAND, jet(-2, false), undefined, {}, undefined, VDM), VDM)).toBe(true);
+    const sous = evaluateCasting(c, GRAND, jet(4), undefined, {}, undefined, VDM);
     expect(sous.cast).toBe(false);
     expect(incantationFocaliseeEchouee(sous, VDM)).toBe(true);
-    expect(incantationFocaliseeEchouee(evaluateCasting(c, GRAND, jet(5), undefined, undefined, undefined, VDM), VDM)).toBe(false);
+    expect(incantationFocaliseeEchouee(evaluateCasting(c, GRAND, jet(5), undefined, {}, undefined, VDM), VDM)).toBe(false);
   });
 
   it('rejeu Chance et probabilité relisent le NI réduit', () => {
     const c = wiz({ spell: PETIT.id, dr: 3 });
-    const cur: CastResult = evaluateCasting(c, GRAND, jet(4), undefined, undefined, undefined, VDM);
-    expect(rederiveCastSL(c, c, GRAND, cur, false, 1, VDM).cast).toBe(true);
-    expect(castLandProbability(c, GRAND, undefined, VDM)).toBeGreaterThan(castLandProbability(wiz(), GRAND, undefined, VDM));
+    const cur: CastResult = evaluateCasting(c, GRAND, jet(4), undefined, {}, undefined, VDM);
+    expect(rederiveCastSL(c, c, GRAND, cur, false, 1, {}, VDM).cast).toBe(true);
+    expect(castLandProbability(c, GRAND, { env: {} }, VDM)).toBeGreaterThan(castLandProbability(wiz(), GRAND, { env: {} }, VDM));
   });
 
   it('accumulation et dissipation : NI sans réserve ; aboutie contre ce NI', () => {
     const c = wiz({ spell: GRAND.id, dr: 8 });
-    expect(niSansFocalisation(GRAND, c, VDM)).toBe(8);
-    expect(focalisationAboutie(c, GRAND, VDM)).toBe(true);
+    expect(niSansFocalisation(GRAND, c, {}, VDM)).toBe(8);
+    expect(focalisationAboutie(c, GRAND, {}, VDM)).toBe(true);
     expect(castingNumberOf(GRAND, {}, [], c, VDM)).toBe(0);
   });
 });

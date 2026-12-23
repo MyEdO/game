@@ -372,6 +372,6 @@ describe('le Codex dit la période en français', () => {
     [{ semaines: 1 }, 'Au début de chaque semaine'], [{ semaines: 2 }, 'Toutes les 2 semaines'],
     [{ mois: 1 }, 'Au début de chaque mois'], [{ mois: 2 }, 'Tous les 2 mois'],
   ] as const)('%j', (periode, attendu) => {
-    expect(enteteDEffetDeclenche(cadence(periode, perte(1)))).toBe(`${attendu} — soi-même`);
+    expect(enteteDEffetDeclenche(cadence(periode, perte(1)), catalogueDuBanc())).toBe(`${attendu} — soi-même`);
   });
 });

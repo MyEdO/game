@@ -405,7 +405,7 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 - [MOMENTUM — gagner, perdre et dépenser le Momentum](#momentum--gagner-perdre-et-dépenser-le-momentum)
 - [Outnumbering — Outnumbering et Surrounded](#outnumbering--outnumbering-et-surrounded)
 - [Ranged Combat — opposition au tir, Weapon Groups et Reach](#ranged-combat--opposition-au-tir-weapon-groups-et-reach) — Melee Weapon Reach
-- fiche [`deplacement`](deplacement.md) — Pursuits (`CRB 032`)
+- aire `deplacement` ([`deplacement.md`](deplacement.md#pursuits--les-poursuites)) — Pursuits (`CRB 032 l.79-141`)
 - [Broken — brisé : fuite et ralliement](etats.md#broken--brisé--fuite-et-ralliement) (`CRB 042 l.65-69`)
 - [Terror (Rating) — la Terreur](psychologie.md#terror-rating--la-terreur) (`CRB 041 l.41-45`)
 

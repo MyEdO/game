@@ -29,6 +29,7 @@ import type {
   IdDeHeros,
   IdDeRangee,
   IdDObjet,
+  IdDOptionDeSurincantation,
   IdDOptionDEtape,
   IdDeVoie,
 } from './designations';
@@ -99,6 +100,8 @@ export interface ReglagesDuJet {
     surincantationDegats: number;
     /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 ; CRB 070 l.77 */
     surincantationOption: number;
+    /** Toutes les options à prix fixe prises. LDB 47 l.17 */
+    optionsDeSurincantation: readonly IdDOptionDeSurincantation[];
     /** LDB 47 */
     ciblesSupplementaires: readonly IdDeCombattant[];
     /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
@@ -245,7 +248,7 @@ export const REGLAGES_DU_JET = {
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
     surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres, surincantationOption: apres,
-    ciblesSupplementaires: apres,
+    optionsDeSurincantation: apres, ciblesSupplementaires: apres,
     carte: horsDuJet,
   },
   cascade: {

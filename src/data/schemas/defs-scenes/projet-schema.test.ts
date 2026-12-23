@@ -100,6 +100,17 @@ const fautesCodees = (valeur: unknown, schema: typeof projetSchema = projetSchem
   });
 };
 
+describe('état magique d’une scène', () => {
+  const [present, autre] = CAT['arcane-phenomena.json'].phenomena.map((p) => p.id);
+  const avec = (...ids: string[]) => projet({ scenes: [sceneMinimale({ magie: { phenomena: ids.map((id) => ({ id })) } })] });
+
+  it('des phénomènes du catalogue, chacun une fois, passent ; un inconnu ou un doublon est refusé à son lieu', () => {
+    expect(validateDocument(projetSchema, avec(present, autre), CAT)).toBeNull();
+    expect(fautes(avec(present, 'phenomene-inconnu'))).toEqual([expect.stringMatching(/phénomènes arcaniques « phenomene-inconnu » › identifiant :: /)]);
+    expect(fautes(avec(present, autre, present))).toEqual([expect.stringMatching(new RegExp(`phénomènes arcaniques « ${present} ».* :: `))]);
+  });
+});
+
 describe('apparence des objets de campagne', () => {
   type Surface = 'action' | 'op' | 'apparencesObjets';
   const objet = objetDeCampagne({ id: 'hache-du-projet', label: 'Hache du projet', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);

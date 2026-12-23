@@ -20,8 +20,8 @@ Les elfes sont souvent consultés au sujet de l'exploitation forestière. On sup
 
 ### VOLÉES DE BOIS VERT
 
-- 0 Les elfes persistent à trouver répugnante l'industrie forestière, et craignent que même ces pratiques durables ne suscitent la colère des esprits de la forêt. Cela entraîne certaines frictions entre les bûcherons humains et leurs conseillers elfiques, mais rien qui ne provoque un ralentissement de l'activité.
-- 0 Les elfes refusent catégoriquement tout projet d'abattage dans les bosquets de lornalims, situés dans les profondeurs de la Drakwald. Jusqu'à présent, personne n'a trahi cette confiance, et ces bosquets demeurent difficiles d'accès.
+- Les elfes persistent à trouver répugnante l'industrie forestière, et craignent que même ces pratiques durables ne suscitent la colère des esprits de la forêt. Cela entraîne certaines frictions entre les bûcherons humains et leurs conseillers elfiques, mais rien qui ne provoque un ralentissement de l'activité.
+- Les elfes refusent catégoriquement tout projet d'abattage dans les bosquets de lornalims, situés dans les profondeurs de la Drakwald. Jusqu'à présent, personne n'a trahi cette confiance, et ces bosquets demeurent difficiles d'accès.
 
 
 ### <span id="page-122-0" data-folio="120"></span>**L'agriculture dans le Grand-Duché**
@@ -32,7 +32,7 @@ La région ne compte que très peu de fermiers indépendants ; ils travaillent g
 
 ### PACTISER AVEC L'ENNEMI ?
 
-0 Les récoltes ont souffert ces dernières années, et les maladies ont détruit une grande partie de la récolte autour du Fauschlag. Les agents de la Couronne Rouge (voir p. 135) ont appris que des hommes-bêtes, sous la coupe du dieu Nurgle, ont établi des bases dans la Drakwald et qu'ils pourraient en être responsables. Cela pose un dilemme à la Couronne Rouge : elle souhaite s'attirer les faveurs des hommes-bêtes, mais elle a aussi besoin de manger.
+- Les récoltes ont souffert ces dernières années, et les maladies ont détruit une grande partie de la récolte autour du Fauschlag. Les agents de la Couronne Rouge (voir p. 135) ont appris que des hommes-bêtes, sous la coupe du dieu Nurgle, ont établi des bases dans la Drakwald et qu'ils pourraient en être responsables. Cela pose un dilemme à la Couronne Rouge : elle souhaite s'attirer les faveurs des hommes-bêtes, mais elle a aussi besoin de manger.
 
 ### **LA CONFIGURATION**
 
@@ -63,11 +63,11 @@ On pense que les ruines largement inexplorées de la Tour isolée et des Deux Do
 
 ### RUINE ÉTERNELLE
 
-0 De nombreux tueurs nains choisissent les Monts du Milieu comme destination dans leur quête d'un destin remarquable. On raconte même que, quelque part sur les pentes du Nordberg, se trouve un temple dédié à Grimnir occupé par une confrérie de prêtres tueurs. Les nains que l'on interroge au sujet de ces rumeurs rient à l'évocation de cette idée, la considérant comme malvenue et irréalisable.
+- De nombreux tueurs nains choisissent les Monts du Milieu comme destination dans leur quête d'un destin remarquable. On raconte même que, quelque part sur les pentes du Nordberg, se trouve un temple dédié à Grimnir occupé par une confrérie de prêtres tueurs. Les nains que l'on interroge au sujet de ces rumeurs rient à l'évocation de cette idée, la considérant comme malvenue et irréalisable.
 
 V
 
-0 Certains nains, Maîtres du savoir, pensent qu'avant la chute des forteresses naines des Monts du Milieu, une culture dynamique s'y était développée, qui différait de celles des nains des Montagnes du Bord du Monde. Ils se réfèrent à certains textes qui suggèrent que plusieurs runes désormais oubliées ont été gravées par les forgerons de runes de Karak Khazarak. Ils seraient prêts à financer des expéditions de groupes d'aventuriers dans la forteresse en ruines pour y rechercher des preuves supplémentaires.
+- Certains nains, Maîtres du savoir, pensent qu'avant la chute des forteresses naines des Monts du Milieu, une culture dynamique s'y était développée, qui différait de celles des nains des Montagnes du Bord du Monde. Ils se réfèrent à certains textes qui suggèrent que plusieurs runes désormais oubliées ont été gravées par les forgerons de runes de Karak Khazarak. Ils seraient prêts à financer des expéditions de groupes d'aventuriers dans la forteresse en ruines pour y rechercher des preuves supplémentaires.
 
 Bien que des rumeurs constantes soutiennent le contraire, les émissaires Éonirs affirment ne pas avoir de résidence permanente, ou même temporaire, dans la Drakwald autour de Middenheim. D'une année à l'autre, on rencontre toutefois de plus en plus d'Éonirs qui parcourent les routes du Grand-Duché ou visitent Middenheim pendant un certain temps. Lorsque l'on interroge les elfes sur ce qui motive leur inquiétude ces derniers temps, on reçoit parfois de vagues réponses évoquant l'intérêt de la Reine de la Laurelorn pour l'intensité changeante des vents de magie, et le fait que les elfes ont le sentiment que les humains du Nordland empiètent sur leurs territoires, et voudraient que ce problème soit résolu par une voie diplomatique plutôt que par la violence.
 
@@ -75,8 +75,8 @@ Consultez les **Archives de l'Empire Volume I** pour plus d'informations sur la 
 
 ### UN MAUVAIS PRÉSAGE
 
-- 0 La reine Marrisith de la Laurelorn a pressenti un potentiel cataclysme à venir, ayant trait à la destruction du monde par des forces magiques. Elle n'a fait part à personne de ses visions, mais a envoyé ses agents dans toute la partie nord de l'Empire pour surveiller les phénomènes magiques. Les Personnages capables d'utiliser la magie pourraient se retrouver sous surveillance elfique.
-- 0 La reine Marrisith s'intéresse particulièrement à ce qui alimente la Flamme éternelle de Middenheim. Elle recherche des Personnages disposant de connaissances sur le feu et ses secrets. Quiconque prévoit une expédition dans la cité souterraine de Middenheim découvre bien vite que des elfes talentueux, les espions de la reine, sont très enclins à y prendre part.
+- La reine Marrisith de la Laurelorn a pressenti un potentiel cataclysme à venir, ayant trait à la destruction du monde par des forces magiques. Elle n'a fait part à personne de ses visions, mais a envoyé ses agents dans toute la partie nord de l'Empire pour surveiller les phénomènes magiques. Les Personnages capables d'utiliser la magie pourraient se retrouver sous surveillance elfique.
+- La reine Marrisith s'intéresse particulièrement à ce qui alimente la Flamme éternelle de Middenheim. Elle recherche des Personnages disposant de connaissances sur le feu et ses secrets. Quiconque prévoit une expédition dans la cité souterraine de Middenheim découvre bien vite que des elfes talentueux, les espions de la reine, sont très enclins à y prendre part.
 
 
 ### **Les nains dans le Grand-Duché**
@@ -120,7 +120,7 @@ Le Grand-Duché contient remarquablement peu de sites liés à des habitations h
 
 ### LES SECRETS DES PIERRES
 
-0 Une entité morte-vivante ancienne est prisonnière sous chaque pierre : des fantômes des druides qui entretenaient le cercle de pierres il y a de cela des millénaires. Ces druides anciens ont été abattus lors de rituels de nécromancie barbares qui ont permis une manifestation précédente de Babrakkos. Si l'on venait enfin à leur offrir le repos ou à les détruire, cela contribuerait grandement à repousser les tentatives de
+- Une entité morte-vivante ancienne est prisonnière sous chaque pierre : des fantômes des druides qui entretenaient le cercle de pierres il y a de cela des millénaires. Ces druides anciens ont été abattus lors de rituels de nécromancie barbares qui ont permis une manifestation précédente de Babrakkos. Si l'on venait enfin à leur offrir le repos ou à les détruire, cela contribuerait grandement à repousser les tentatives de
 
 ### **Héritages oubliés**
 
@@ -155,8 +155,8 @@ Les guerres personnelles et les conflits frontaliers entre les seigneurs de Midd
 
 ### UN LIEU PAÏEN
 
-- 0 Tout le monde ne fait pas confiance à la Griffe Rouge. De nombreux fidèles d'Ulric admirent grandement leur dévouement acharné, mais beaucoup d'autres soupçonnent que leurs pratiques ont quelque chose de blasphématoire. Toutes sortes de parties intéressées pourraient parrainer une sorte de tentative d'espionnage pour découvrir en quoi leurs enseignements diffèrent de ceux du culte officiel.
-- 0 Matika Flenz est une membre de haut rang du culte de la Griffe Rouge. Cependant, elle est également une fervente adepte de Lupus, un dieu ancien qui fut jadis bien plus vénéré. Lupus était jadis considéré comme le dieu des loups, mais Ulric règne aujourd'hui sans partage sur ce domaine. Lupus est maintenant généralement considéré comme le dieu des prédateurs, à peine plus recommandable que le dieu pirate Stromfels. Le comportement de ses adeptes est à la limite de ce que les citoyens d'un empire moderne peuvent tolérer.
+- Tout le monde ne fait pas confiance à la Griffe Rouge. De nombreux fidèles d'Ulric admirent grandement leur dévouement acharné, mais beaucoup d'autres soupçonnent que leurs pratiques ont quelque chose de blasphématoire. Toutes sortes de parties intéressées pourraient parrainer une sorte de tentative d'espionnage pour découvrir en quoi leurs enseignements diffèrent de ceux du culte officiel.
+- Matika Flenz est une membre de haut rang du culte de la Griffe Rouge. Cependant, elle est également une fervente adepte de Lupus, un dieu ancien qui fut jadis bien plus vénéré. Lupus était jadis considéré comme le dieu des loups, mais Ulric règne aujourd'hui sans partage sur ce domaine. Lupus est maintenant généralement considéré comme le dieu des prédateurs, à peine plus recommandable que le dieu pirate Stromfels. Le comportement de ses adeptes est à la limite de ce que les citoyens d'un empire moderne peuvent tolérer.
 
 ### **Les terrains de la Compagnie Bleue**
 

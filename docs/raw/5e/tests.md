@@ -1243,8 +1243,8 @@ Ce que chaque exemple démontre :
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) — victoire d'au moins `+1 SL` (`CRB 025 l.32`)
 - aire `combat` ([`combat.md`](combat.md)) — Opposed Melee Test et dégâts (`CRB 036 l.9`, `l.15`, `l.40`), Fumble gagnant (`CRB 036 l.94-98`), Critical Hit en défense (`CRB 036 l.72-74`), Momentum (`CRB 037 l.11`, `l.17`), Initiative (`CRB 033 l.29`), embuscade (`CRB 033 l.39`), Grapple (`CRB 036 l.225`)
 - aire `etats` ([`etats.md`](etats.md)) — *Surprised* (`CRB 042 l.123`), *Entangled* (`CRB 042 l.75`)
-- fiche [`deplacement`](deplacement.md) — poursuites (`CRB 032 l.81-87`)
-- fiche [`magie`](magie.md) — dissipation (`CRB 070 l.149`), Touch Tests opposés (`CRB 070 l.35`, `CRB 067 l.13`)
+- aire `deplacement` ([`deplacement.md`](deplacement.md#pursuits--les-poursuites)) — poursuites (`CRB 032 l.81-87`)
+- aire `magie` ([`magie.md`](magie.md)) — dissipation (`CRB 070 l.149`), Touch Tests opposés (`CRB 070 l.35`, `CRB 067 l.13`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5eteststest-example-opposed-tests)
 

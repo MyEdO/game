@@ -439,7 +439,7 @@
     ],
     "run": "quitterLeCombat",
     "coutAction": "mouvement",
-    "maison": "un camp met fin au combat en fuyant, sans que le livre dise où sa fuite s’achève : au bord du plateau ou à un accès, libre de tout Engagement, pour le Mouvement du Tour. Le dernier héros sorti, le combat est fui : les alliés suivent, les héros tombés sont ramenés comme après une défaite, aucune poursuite ne s’ouvre et l’adversaire garde le terrain.",
+    "maison": "un camp met fin au combat en fuyant, sans que le livre dise où sa fuite s’achève : au bord du plateau ou à un accès, libre de tout Engagement, pour le Mouvement du Tour. Le dernier héros sorti, le combat est fui : les alliés suivent, les héros tombés sont ramenés comme après une défaite, et l’adversaire garde le terrain. Un adversaire en état de courir les poursuit d’abord : rattrapés, ils reprennent le même combat.",
     "rule": {
       "id": "fuite",
       "type": "regle"

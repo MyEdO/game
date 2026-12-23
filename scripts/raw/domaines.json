@@ -26,11 +26,13 @@
     { "cle": "entreprises", "titre": "Entreprises (Archives of the Empire III)" },
     { "cle": "lustrie", "titre": "Campagne en Lustrie (Lustria)" },
     { "cle": "crime-organise", "titre": "Crime organisé (Deft Steps, Light Fingers)" },
+    { "cle": "mine", "titre": "Mine (Salzenmund: City of Salt & Silver)" },
     { "cle": "chasse", "titre": "Chasse, chiens et faucons (Deft Steps, Light Fingers)" },
     { "cle": "contacts", "titre": "Contacts criminels (Deft Steps, Light Fingers)" },
     { "cle": "justice", "titre": "Justice (Guet, procès, peines, prison, pot-de-vin)" },
     { "cle": "hors-la-loi", "titre": "Hors-la-loi et chasseurs de primes (Deft Steps, Light Fingers)" },
-    { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" }
+    { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
+    { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

@@ -322,10 +322,12 @@ import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
 import seaCargoJson from './sea-cargo.json';
+import crewMoraleJson from './crew-morale.json';
 import landCargoJson from './land-cargo.json';
 import { CharKey, type HitLocation, VehicleData, StructureData } from '../engine/types';
 import type * as seaNavigationDef from './schemas/defs/sea-navigation';
 import type * as seaCargoDef from './schemas/defs/sea-cargo';
+import type * as crewMoraleDef from './schemas/defs/crew-morale';
 import type * as propsDef from './schemas/defs/props';
 import type * as reglesDef from './schemas/defs/regles';
 import type * as waterExposureDef from './schemas/defs/water-exposure';
@@ -335,7 +337,7 @@ import type * as seaEventsDef from './schemas/defs/sea-events';
 import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
 
-/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.sl = DR` par
+/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.issue` au DR par
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
 export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 
@@ -448,10 +450,14 @@ const STAKE_ENTRY_POOLS = {
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
+  // La RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux.
+  imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
+  // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
+  lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -932,6 +938,8 @@ export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigat
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
+/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-179 */
+export const crewMorale = datasetDe<typeof crewMoraleDef>(crewMoraleJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
 
 /** Vocabulaire des SERVICES de lieu (#343, `lieux-services.json`) — catalogue EXTENSIBLE désigné par
@@ -1282,7 +1290,7 @@ export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
-export function levelsForCareer(careerId: string): readonly CareerLevelData[] {
+export function levelsForCareer(careerId: string): readonly porteursSousCatalogue.NiveauDeCarriere[] {
   return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
 }
 export function skillIdByLabel(label: string, cat: Catalogue): string {

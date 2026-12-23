@@ -108,7 +108,7 @@ describe('Focalisation près d’une Influence corruptrice (LDB 46 l.89 ; VDM 02
 /** Les Points de Corruption reçus, chaque table tirée sur une rangée sans effet. */
 function corruptionGagnee(): number {
   draineCascade(g, 50, (e) => (e.incantationImparfaite && e.table
-    ? miscastTableRows(e.table.tableId, g().catalogue).find((r) => !r.ops?.length && !r.test && !r.reroll)!.min : undefined));
+    ? miscastTableRows(e.table.tableId, g().catalogue).find((r) => !r.ops?.length && !r.test && !r.relance)!.min : undefined));
   return w().corruption ?? 0;
 }
 

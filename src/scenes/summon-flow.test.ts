@@ -18,6 +18,7 @@ import { LIVRE_DES_EMPREINTES } from '../noyau/monde/sceneRulesCatalogue.testkit
 import { LIVRE_DU_PERSONNAGE, terrainDeTest } from '../noyau/monde/sceneCatalogue.testkit';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
+import { issueDeMarge } from '../engine/issueDeTest';
 
 const sol = 'sol-de-l-invocation';
 const passage = 'passage-de-l-invocation';
@@ -104,7 +105,7 @@ describe('applySummon', () => {
   it('Réanimation : invoque BFM + DR créatures alliées, placées et insérées dans l’ordre', () => {
     const c = caster(); // BFM = 4
     const h = harness(battle([c]));
-    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countPerSL: { every: 1, amount: 1 }, allyOfCaster: true, despawnIfCasterDown: true }, { rng: desDuTest, sl: 2, rounds: null, label: 'Réanimation', spellId: idSort });
+    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countPerSL: { every: 1, amount: 1 }, allyOfCaster: true, despawnIfCasterDown: true }, { rng: desDuTest, issue: issueDeMarge(2), rounds: null, label: 'Réanimation', spellId: idSort });
     const summons = h.state().battle.combatants.filter((x) => x.summon);
     expect(summons.length).toBe(4 + 2); // BFM(4) + DR(2)
     expect(summons.every((s) => s.kind === 'heros')).toBe(true); // camp du lanceur héros

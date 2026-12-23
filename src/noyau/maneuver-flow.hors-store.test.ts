@@ -102,6 +102,16 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect(etape('manoeuvre')).toMatchObject({ target: 70, meta: { attaque: ETREINTE.id } });
   });
 
+  it('une manœuvre de mêlée hors de contact, à deux ou cinq cases : refusée, rien n’est ouvert ni payé (LDB 85 l.138)', () => {
+    for (const x of [4, 7]) {
+      bataille(porte(ETREINTE), 3);
+      vif('e').pos = { x, y: 2 };
+      activer(ETREINTE);
+      expect(etape('manoeuvre'), `cible en x = ${x}`).toBeUndefined();
+      expect([elanDe(vif('h')), banc.getState().battle!.acted]).toEqual([3, false]);
+    }
+  });
+
   it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.215)', () => {
     bataille(porte(VOMI), 3);
     activer(VOMI);

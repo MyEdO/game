@@ -23,20 +23,21 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirChute } from './combatEffects';
 import type { CascadeStep } from './pendings';
 
+const DU_LDB = { book: 'livre-de-base', page: 237 } as const;
 const DU_CRB = { book: 'core-rulebook-5e', page: 236 } as const;
 type Table = NonNullable<LivreDeTest['miscast.json']>[number];
+const idDeTable = (gravite: 'mineure' | 'majeure', crb: boolean) => `miscast-${gravite}${crb ? '-crb' as const : '' as const}` as const;
 /** Vingt bandes de cinq, la première et la dernière ouvertes ; les deux dernières mineures relancent, la première majeure
  *  pousse et invoque. */
-const table = (id: string, pref: string, relances: boolean): Table => ({
-  id, type: 'miscast', label: `Table ${id}`, die: { n: 1, sides: 100 }, source: DU_CRB,
+const table = (gravite: 'mineure' | 'majeure', edition: Pick<Table, 'source' | 'aLaPlaceDe' | 'editionExclusive'> = { source: DU_LDB }): Table => ({
+  id: idDeTable(gravite, !!edition.aLaPlaceDe), type: 'miscast', label: `Table ${gravite}`, die: { n: 1, sides: 100 }, gravite, ...edition,
   entries: Array.from({ length: 20 }, (_, i) => ({
-    id: `${pref}-${i * 5 + 1}`, label: `${pref} ${i * 5 + 1}`, min: i === 0 ? null : i * 5 + 1, max: i === 19 ? null : i * 5 + 5,
-    ...(relances && i === 18 ? { reroll: 'mineure-x2' as const } : {}), ...(relances && i === 19 ? { reroll: 'majeure' as const } : {}),
-    ...(!relances && i === 0 ? { ops: [{ op: 'push' as const, meters: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, allyOfCaster: false }] } : {}),
+    id: `${gravite}-${i * 5 + 1}`, label: `${gravite} ${i * 5 + 1}`, min: i === 0 ? null : i * 5 + 1, max: i === 19 ? null : i * 5 + 5,
+    ...(gravite === 'mineure' && i === 18 ? { relance: { fois: 2, relancerDes: 91 } } : {}), ...(gravite === 'mineure' && i === 19 ? { relance: { gravite: 'majeure' as const } } : {}),
+    ...(gravite === 'majeure' && i === 0 ? { ops: [{ op: 'push' as const, meters: 3, direction: 'E' as const }, { op: 'summon' as const, creature: { id: 'rat-geant' }, count: 1, allyOfCaster: false }] } : {}),
   })),
 });
 type Regle = NonNullable<LivreDeTest['regles.json']>[number];
-const DU_LDB = { book: 'livre-de-base', page: 237 } as const;
 const testDe = (id: string, skill: 'calme' | 'resistance', difficulty: 'difficile' | 'accessible', source: typeof DU_CRB | typeof DU_LDB) =>
   ({ id, label: id, source, test: { skill: { id: skill }, difficulty } }) as const;
 const REGLES: Regle[] = [
@@ -57,7 +58,7 @@ function catalogue(fond: Catalogue, coeur: '4e' | '5e'): Catalogue {
   const refaites = new Set(REGLES.map((r) => r.id));
   return catalogueDeTest({
     ...livre, coeur,
-    'miscast.json': [table('miscast-mineure', 'mineure', true), table('miscast-majeure', 'majeure', false), table('miscast-mineure-crb', 'mineure', true), table('miscast-majeure-crb', 'majeure', false)],
+    'miscast.json': (['mineure', 'majeure'] as const).flatMap((g) => [table(g), table(g, { source: DU_CRB, aLaPlaceDe: { id: idDeTable(g, false) }, editionExclusive: true })]),
     'regles.json': [...(livre['regles.json'] ?? []).filter((r) => !refaites.has(r.id)), ...REGLES],
     'spells.json': [...(livre['spells.json'] ?? []), SORT_QUI_FRAPPE],
     'talents.json': [...(livre['talents.json'] ?? []), TALENT_ARCANE],

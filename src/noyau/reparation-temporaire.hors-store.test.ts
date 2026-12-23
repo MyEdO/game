@@ -41,6 +41,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 13 l.649-651 ; MSRC 7 l.115-117 */
 let banc: Banc;
@@ -97,7 +98,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null, pendingCascade: null,
       suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 30, max: 50 } },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), wounds: { current: 30, max: 50 } },
     } as never);
   });
 
@@ -230,7 +231,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     set({
       battle: { combatants: [ship(), helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' },
       pendingShipManeuver: null, pendingCascade: null, suspendedCascades: [], scene: null as never, travelPlan: null, worldMap: carteDuReik,
-      vessel: { uid: 'navire-1', vehicleId: 'bateau-de-patrouille', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 30, max: 40 }, ...(reparationTemporaire ? { reparationTemporaire: true } : {}) },
+      vessel: { uid: 'navire-1', vehicleId: 'bateau-de-patrouille', jauges: moralDeTest(), wounds: { current: 30, max: 40 }, ...(reparationTemporaire ? { reparationTemporaire: true } : {}) },
     } as never);
     lierLaCoqueDeCampagne(coqueDuCombat(), get().vessel!);
     synchroniserAvariesDuNavire(coqueDuCombat(), get().vessel!, get().catalogue);
@@ -416,7 +417,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
   });
 
   it('sur le navire de campagne, le marqueur vit au navire : une nouvelle descente joue encore le Test', () => {
-    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 10, max: 30 } } } as never);
+    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 10, max: 30 } } } as never);
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), route, 'barge-fluviale')!;
     set({ travelPlan: plan });
     poserSurLaCoqueDuTrajet(banc, 'voie-d-eau');
@@ -461,7 +462,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
         pendingCascade: null,
         suspendedCascades: [],
         party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
-        vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', jauges: moralDeTest(),
           wounds: { current: 40, max: 70 }, reparationTemporaire: true },
       });
       creditBourse(get, set, get().party[0].id, { gold: 50, silver: 0, brass: 0 });
@@ -499,7 +500,7 @@ describe('fleuve — la réparation à la cale sèche se refuse par la raison du
   beforeEach(() => set({
     ...avecLaPosition(get(), { lieu: escale }), pendingCascade: null, suspendedCascades: [],
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
-    vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 40, max: 70 }, reparationTemporaire: true },
+    vessel: { uid: 'navire-cale', escale, vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 40, max: 70 }, reparationTemporaire: true },
   }));
 
   it.each([

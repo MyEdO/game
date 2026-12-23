@@ -119,7 +119,7 @@ const SOUS_VDM = { rule: 'magie-vdm-incantation' } as const;
 const DE_VDM = { book: 'vents-de-la-magie', page: 20 } as const;
 const DU_CRB = { book: 'core-rulebook-5e', page: 235 } as const;
 
-/** L'incantation, la Surincantation, la Focalisation, la dissipation et les tables d'Imparfaite que lit tout lancer
+/** L'incantation, la Surincantation, la Focalisation et la dissipation que lit tout lancer
  *  (`politiqueDIncantation`, `overcast.ts`) : un livre dont la suite incante les déclare, avec `TABLES_DE_SURINCANTATION`.
  *  LDB 46-47 ; VDM 02 ; CRB 070 */
 export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
@@ -141,9 +141,6 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
     ] },
   { id: 'focalisation-etendue', type: 'regles', label: 'Focalisation', desc: 'Focalisation de fixture.', source: { book: 'livre-de-base', page: 237 }, reserve: 'parSort',
     variants: [{ when: SOUS_VDM, source: DE_VDM, reserve: 'parVentAuNi' }, { when: { coeur: '5e' }, source: DU_CRB, reserve: 'parVentAuDr', perteDeFocalisation: { de: { n: 1, sides: 10 }, modParDR: 10 } }] },
-  { id: 'incantation-imparfaite', type: 'regles', label: 'Incantation Imparfaite', desc: 'Imparfaite de fixture.', source: { book: 'livre-de-base', page: 236 },
-    tables: { mineure: { id: 'miscast-mineure' }, majeure: { id: 'miscast-majeure' } },
-    variants: [{ when: SOUS_VDM, source: DE_VDM, tables: { mineure: { id: 'miscast-mineure-vdm' }, majeure: { id: 'miscast-majeure-vdm' } } }, { when: { coeur: '5e' }, source: DU_CRB, tables: { mineure: { id: 'miscast-mineure-crb' }, majeure: { id: 'miscast-majeure-crb' } } }] },
   { id: 'dissipation', type: 'regles', label: 'Dissipation', desc: 'Dissipation de fixture.', source: { book: 'livre-de-base', page: 237 }, drDeSonPropreSort: 0,
     variants: [{ when: SOUS_VDM, source: DE_VDM, drDeSonPropreSort: 1 }, { when: { coeur: '5e' }, source: DU_CRB, drDeSonPropreSort: 1 }] },
 ];

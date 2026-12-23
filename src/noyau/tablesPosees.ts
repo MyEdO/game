@@ -33,6 +33,7 @@ import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
 import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
+import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as testsDeScene from './testsDeScene';
@@ -48,6 +49,8 @@ import type * as merchantFlow from './merchantFlow';
 import type * as massBattleFlow from './massBattleFlow';
 import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
+import type * as poursuiteDuCombat from './poursuiteDuCombat';
+import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as evasionFlow from './evasionFlow';
@@ -101,6 +104,7 @@ export type GenreDEtape =
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
+  | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
@@ -115,6 +119,8 @@ export type GenreDEtape =
   | (typeof massBattleFlow.GENRES_D_ETAPE)[number]
   | (typeof portFlow.GENRES_D_ETAPE)[number]
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]

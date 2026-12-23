@@ -8,82 +8,17 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
-import {
-  armourBypassSchema,
-  conditionSchema,
-  mecaniqueDe,
-  perSLSchema,
-  portesSansDuree,
-  refuserLesLecturesDuDR,
-  sujetDuJetSchema,
-} from '../grammaire/mecanique';
+import { enumNomme } from '../grammaire/valeurs';
+import { armourBypassSchema, conditionSchema, perSLSchema, portesSansDuree, sujetDuJetSchema } from '../grammaire/mecanique';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
-import { isEffectOp, isFlowNode, opsRetenues, walkFlow, type Flow } from '../../../engine/flowCore';
+import { opsRetenues } from '../../../engine/flowCore';
+import { ancreDeLaZdE } from '../../../engine/spellRange';
+import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
 
 export const file = 'spells.json';
 export const famille = 'entite';
-
-/** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
-const spellRangeSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
-  nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
-  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unit: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' } }, { label: 'Distance' }),
-  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
-]);
-
-/** Cible d'un Sort (`SpellTarget` en dérive, `engine/spellRange.ts`). `maison` : valeur maison ÉDITABLE portant sa
- *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
-const spellTargetSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
-  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema, maximum: z.literal(true).optional() }), { kind: { label: 'Type' }, n: { label: 'Nombre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
-  nommerChamps(z.strictObject({
-    kind: z.literal('area'),
-    /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
-     *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `meters` = largeur et longueur = portée
-     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `meters` = longueur et `largeur` requise (LRCC 23 l.191, l.195). */
-    span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
-    meters: formuleSansTirageSchema,
-    /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
-    largeur: formuleSansTirageSchema.optional(),
-    anchor: z.literal('target').optional(),
-    excludesCaster: z.boolean().optional(),
-    affects: conditionSchema.optional(),
-    choixDeCibles: z.literal(true).optional(),
-    maison: maisonSchema.optional(),
-  }).superRefine((t, ctx) => {
-    refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
-    const ligne = t.span === 'ligne-largeur' || t.span === 'ligne-longueur';
-    if ((t.span === 'ligne-longueur') !== (t.largeur !== undefined))
-      ctx.addIssue({ code: 'custom', path: ['largeur'], message: 'une ligne « ligne-longueur » porte sa largeur, et elle seule.' });
-    if (ligne && t.anchor !== undefined)
-      ctx.addIssue({ code: 'custom', path: ['anchor'], message: 'une ligne part du lanceur : sans « anchor ».' });
-  }), {
-    kind: { label: 'Type' },
-    span: { label: 'Envergure' },
-    meters: { label: 'Mètres' },
-    largeur: { label: 'Largeur en mètres' },
-    anchor: { label: 'Ancre sur la cible' },
-    excludesCaster: { label: 'Lanceur exclu' },
-    affects: { label: 'Cibles affectées' },
-    choixDeCibles: { label: 'Choix du camp' },
-    maison: { label: 'Arbitrage maison' },
-  }, { label: 'Zone' }),
-  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
-]);
-
-/** Marqueur « + » de fin de Durée. LDB 47 l.311 ; LRCC 23 l.107 */
-const plusDeDuree = { schema: z.literal(true).optional(), libelle: { label: 'Ajout' } };
-/** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). */
-const spellDurationSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
-  nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: formulaSchema, plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
-  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: formulaSchema, unit: z.enum(['minutes', 'hours', 'days']), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
-  nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
-  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
-]);
 
 /** VDM 02 l.377-393 */
 const ritualSchema = nommerChamps(z.strictObject({
@@ -127,26 +62,6 @@ const ritualSchema = nommerChamps(z.strictObject({
   sacrifices: { label: 'Sacrifices' },
   consequences: { label: 'Conséquences' },
 });
-
-/** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
- *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
- *  niveau, joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
-function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
-  const vues = { zone: 0, chain: 0 };
-  const nom = { zone: 'la zone', chain: 'le rebond' } as const;
-  walkFlow(flow, (noeud, chemin) => {
-    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
-    const feuille = noeud.effet;
-    const premierNiveau = chemin.length === 0 || (chemin.length === 2 && chemin[0] === 'etapes');
-    feuille.ops.forEach((o, i) => {
-      if (o.op !== 'zone' && o.op !== 'chain') return;
-      const path = [...chemin, 'effet', 'ops', i];
-      if (++vues[o.op] > 1) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
-      if (o.op === 'zone' && o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
-      if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: `${nom[o.op]} d’un sort se pose depuis une feuille « on: caster » de premier niveau.` });
-    });
-  });
-}
 
 // ── Champs d'où dérive SpellData (src/data/index.ts) ───────────────────────────────────────────────────────────────
 /** Champs PROPRES d'une entrée de `spells.json` — l'enveloppe (id/label/desc/source/alsoIn/variants)
@@ -196,28 +111,17 @@ const champs = {
   /** #3666 */
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
-  /** Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge (VDM 10 l.327-330) ; l'op
-   *  différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops des autres crochets du
-   *  walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
-  effects: mecaniqueDe({
-    'grantPsychTrait.envers': 'admis',
-    'grantPsychTrait.resistanceSiAmis': 'admis',
-    'grantPsychTrait.durationHours': 'admis',
-    'grantPsychTrait.durationWeeks': 'admis',
-    opsDifferees: 'admis',
-    zones: 'admis',
-    opsDuWalkerDeCombat: 'admis',
-    poussees: 'admis',
-    teleportations: 'admis',
-    rebonds: 'admis',
-    dureeDeLaSource: 'admis',
-  }).flow
-    .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); }).optional(),
+  effects: effetsDeSortSchema.optional(),
+  /** LDB 47 l.17 */
+  surincantation: surincantationSchema.optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'mainExigee', 'impactDiffere', 'breathAttack', 'effects'] as const;
+
+/** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
+const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
 
 const doc = document(
   'spells',
@@ -258,6 +162,7 @@ const doc = document(
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
+    surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
   },
   {
     codex: { keys: ['spells'] },
@@ -272,8 +177,11 @@ const doc = document(
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         type Duree = { duration?: { kind?: string } | null; effects?: unknown };
-        const e = v as Duree & { target?: z.output<typeof spellTargetSchema> | null; variants?: Duree[] };
-        if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: unknown }).breathAttack) {
+        const e = v as Duree & { isRitual?: boolean; surincantation?: z.output<typeof surincantationSchema>; variants?: Duree[] };
+        const options = (e.surincantation ?? []).flatMap((groupe, i) =>
+          (groupe.options ?? []).map((option, j) => ({ ...option, chemin: ['surincantation', i, 'options', j] })));
+        refuserLesPosesEnTrop(ctx, ['surincantation'], e.effects, options);
+        if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
         }
         // MyEdO/game#5868
@@ -281,28 +189,44 @@ const doc = document(
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }
-        if (e.target?.kind === 'area' && e.target.anchor === 'target' && e.target.choixDeCibles) {
-          ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'Le choix des cibles exige une Zone d’Effet centrée sur le lanceur ou sur un point.' });
-        }
         const { missile, damagePerSL } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema> };
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
+        }
+        const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
+        for (const { sort, chemin } of options) {
+          if (!sort) continue;
+          if (ancreDeLaZdE({ range: sort.range ?? range, target: sort.target ?? target }) !== ancreDeLaZdE({ range, target })) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone au lanceur, zone à la cible ou zone à un point.' });
+          }
+          if (sort.damage !== undefined && (!missile || breathAttack)) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
+          }
+          if (sort.duration && [e, ...(e.variants ?? [])].some((forme) => forme.duration !== undefined && ajoutDeDuree(forme.duration) !== ajoutDeDuree(sort.duration))) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
+          }
         }
         // LDB 47 l.15 ; #4202.
         if (!opsRetenues(e.effects, (n) => n.op === 'zone' && n.durationRounds !== undefined).next().done) {
           ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « zone » d’un sort : « durationRounds » interdit, la zone dure le temps du sort.' });
         }
         // LDB 47 l.340
-        if (!(v as { missile?: boolean }).missile && !opsRetenues(e.effects, (n) => n.op === 'chain').next().done) {
-          ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
+        for (const porteur of [{ effects: e.effects, chemin: [] }, ...options]) {
+          if (!(v as { missile?: boolean }).missile && !opsRetenues(porteur.effects, (n) => n.op === 'chain').next().done) {
+            ctx.addIssue({ code: 'custom', path: [...porteur.chemin, 'effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
+          }
         }
-        for (const forme of [{ ...e, chemin: [] }, ...(e.variants ?? []).map((variante, i) => ({ duration: e.duration, effects: e.effects, ...variante, chemin: ['variants', i] }))]) {
+        const formes = [{ ...e, chemin: [] as (string | number)[] }, ...(e.variants ?? []).map((variante, i) => ({ duration: e.duration, effects: e.effects, ...variante, chemin: ['variants', i] }))];
+        const sousOption = formes.flatMap((forme) => options.map(({ sort, remplace, effects, chemin }) => ({
+          duration: sort?.duration ?? forme.duration, effects: [sort?.duration && !remplace ? forme.effects : undefined, effects], chemin,
+        })));
+        for (const forme of [...formes, ...sousOption]) {
           if (forme.duration != null && forme.duration.kind !== 'instant' && forme.duration.kind !== 'special') continue;
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
           // #6043
           if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
-          // LRCC 23 l.245
-          if (!opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
+          // LRCC 23 l.245 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
+          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
         }
@@ -317,6 +241,9 @@ const doc = document(
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
             .filter((si) => clausesDOption({ effects: si.alors }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));
+          if (!clauses.length && (v as { surincantation?: { echelle?: true }[] }).surincantation?.some((g) => g.echelle)) {
+            ctx.addIssue({ code: 'custom', path: ['surincantation'], message: '« echelle » gouverne l’option « par +N DR » du sort : écrire sa clause (« de: option ») dans les effets, ou retirer « echelle ».' });
+          }
           const paliers = clauses.filter((c) => c.kind === 'slThreshold');
           if (intervalles.size + (paliers.some((p) => !premiersCrans.has(p)) ? 1 : 0) > 1) {
             ctx.addIssue({ code: 'custom', path: ['effects'], message: 'un Sort porte une seule clause d’option : des échelles de même intervalle, ou des paliers.' });

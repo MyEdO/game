@@ -12,8 +12,9 @@
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
+import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, perteDeFocalisationSchema, tablesDImparfaiteSchema, testDeContactSchema } from '../grammaire/incantation';
+import { composantSchema, perteDeFocalisationSchema, testDeContactSchema } from '../grammaire/incantation';
 import {
   castingNumberModSchema,
   difficultySchema,
@@ -27,9 +28,11 @@ import {
   sourceRefSchema,
   gainsDeCorruptionSchema,
 } from '../grammaire/valeurs';
+import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import {
+  conditionDuTestSchema,
   sensDuJetonSchema,
   testFixeSchema,
   porteurDeTestFixe,
@@ -48,7 +51,9 @@ export const famille = 'entite';
  *  (cibles, attaquants), `plafond` en est le plafond en facteur de la Portée d'une bande de tir, `plafondMetres` en
  *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes ; `engageeAvec` nomme les
  *  engagés de la cible qui font la circonstance ; `armeDuGroupe` borne la rangée aux attaques d'une arme de ce Groupe ;
- *  `exempteDesLAllonge` en exempte l'attaque d'une arme de cette Allonge ou plus longue. CRB 024 l.50-54, l.67-75 ;
+ *  `exempteDesLAllonge` en exempte l'attaque d'une arme de cette Allonge ou plus longue ; `skills`, `when` et `mendicite`
+ *  bornent la rangée aux Tests de ces Compétences, sous cette Condition jugée sur le testeur, et aux seuls Tests de
+ *  mendicité (`modificateursDeStatut`, `engine/skills.ts`). LDB 08 l.57-83 ; CRB 028 l.78-82 ; CRB 024 l.50-54, l.67-75 ;
  *  CRB 086 l.126 ; CRB 036 l.153-171, l.203, l.240-241 ; LDB 14 l.116 */
 const rangeeSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -68,6 +73,9 @@ const rangeeSchema = nommerChamps(z.strictObject({
   engageeAvec: enumNomme({ allie: 'Engagée avec un allié de l’attaquant', quiconque: 'Engagée' }).optional(),
   armeDuGroupe: ref('weaponGroup').optional(),
   exempteDesLAllonge: reachSchema.optional(),
+  skills: refs('skill', { min: 1 }).optional(),
+  when: conditionDuTestSchema.optional(),
+  mendicite: z.literal(true).optional(),
 }).superRefine((r, ctx) => {
   if ([r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length !== 1)
     ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`.` });
@@ -88,6 +96,9 @@ const rangeeSchema = nommerChamps(z.strictObject({
   engageeAvec: { label: 'Cible engagée avec', hint: 'Les engagés de la cible qui font la circonstance, et parmi lesquels le tir dévie' },
   armeDuGroupe: { label: 'Arme du Groupe', hint: 'Le Groupe d’arme de l’attaque que la rangée vise ; absent : toute arme' },
   exempteDesLAllonge: { label: 'Exempte dès l’Allonge', hint: 'L’Allonge à partir de laquelle l’arme de l’attaque échappe à la rangée' },
+  skills: { label: 'Compétences', hint: 'Les Compétences dont la rangée vise les Tests' },
+  when: { label: 'Condition', hint: 'Jugée sur le testeur ; pour une Compétence, la première rangée vraie compte' },
+  mendicite: { label: 'Mendicité', hint: 'La rangée ne vise qu’un Test de mendicité' },
 });
 
 /** Un Test que la règle NOMME, document embarqué : son libellé d'affichage, la ligne du livre qui le
@@ -116,9 +127,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'fourrage', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort',
-  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'testDeContact', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'tables', 'drDeSonPropreSort'] as const;
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'testDeContact', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
 
 const doc = document(
   'regles',
@@ -162,6 +173,8 @@ const doc = document(
     protegesDuSoin: quantiteDuTestSchema.optional(),
     /** CRB 039 l.201 */
     soinAuRepos: z.literal(true).optional(),
+    /** `null` : une variante qui n'en admet pas. LDB 08 l.46, l.59 */
+    opinionsExtremes: opinionsExtremesSchema.nullable().optional(),
     /** LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16 */
     puissanceTotale: enumNomme({ lance: 'Lance le Sort', lanceEtDizaines: 'Lance le Sort, dizaines du dé en Surincantation' }).optional(),
     /** LDB 46 l.32 ; VDM 02 l.56 ; CRB 070 l.17 */
@@ -198,12 +211,12 @@ const doc = document(
     perteDeFocalisation: perteDeFocalisationSchema.optional(),
     /** LDB 46 l.144 ; CRB 070 l.65 */
     etatInterrompt: z.boolean().optional(),
-    /** LDB 46 l.34-80 ; VDM 02 l.218-263 ; CRB 070 l.161-209 */
-    tables: tablesDImparfaiteSchema.optional(),
     /** VDM 02 l.186 ; CRB 070 l.155 */
     drDeSonPropreSort: z.number().int().nonnegative().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
+    obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
     /** CRB 035 l.9 */
@@ -240,6 +253,8 @@ const doc = document(
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
+    obstaclesDePoursuite: { label: 'Obstacles d’une poursuite', hint: 'La table où chaque personnage tire son Obstacle, après un seul Test opposé des deux camps ; absente : la poursuite court par manches de Distance' },
+    opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
     puissanceTotale: { label: 'Puissance totale', hint: 'Ce que donne cet effet d’une Incantation Critique' },
     forceIneluctableExigeLeNi: { label: 'Force inéluctable au NI', hint: 'Vrai : la Force inéluctable ne protège qu’un Sort dont le DR atteint le NI ; faux : le choix suffit' },
     magieMineureSimple: { label: 'Magie Mineure simple', hint: 'Vrai : un Sort de Magie Mineure n’a ni Incantation Critique ni Surincantation' },
@@ -256,7 +271,6 @@ const doc = document(
     reserve: { label: 'Réserve de Focalisation', hint: 'Ce que sert la réserve de Focalisation, et comment' },
     perteDeFocalisation: { label: 'Perte de Focalisation', hint: 'Ce que la Maladresse ou l’interruption retire de la réserve ; absente : l’interruption la vide, la Maladresse la laisse' },
     etatInterrompt: { label: 'Interruption par un État', hint: 'Vrai : subir un État interrompt la Focalisation comme subir des Dégâts' },
-    tables: { label: 'Tables d’Incantation Imparfaite', hint: 'Les tables mineure et majeure en vigueur' },
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
@@ -274,6 +288,14 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
+      const duStatut = (regle.variantOf ?? regle.id) === REGLE_DU_STATUT;
+      if (regle.opinionsExtremes && !duStatut) ctx.addIssue({ code: 'custom', path: ['opinionsExtremes'], message: `\`opinionsExtremes\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });
+      for (const [i, r] of ((regle.rangees ?? []) as readonly z.output<typeof rangeeSchema>[]).entries()) {
+        if (duStatut && !r.skills) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'skills'], message: `rangée « ${r.id} » : une rangée du Statut nomme ses Compétences.` });
+        for (const champ of duStatut ? [] : ['skills', 'when', 'mendicite'] as const)
+          if (r[champ] !== undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, champ], message: `rangée « ${r.id} » : \`${champ}\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });
+        if (regle.opinionsExtremes && r.valeur === undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'valeur'], message: `rangée « ${r.id} » : \`opinionsExtremes\` ne modifie qu’une \`valeur\`.` });
+      }
       if ((regle.exclusDeCorruption === undefined) === (regle.motifExclusionDeCorruption === undefined)) return;
       ctx.addIssue({
         code: 'custom',

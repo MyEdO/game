@@ -23,6 +23,7 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep, isDoubleRoll } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
 import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
@@ -492,7 +493,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
   const avant = comptePorteursDeSuite(get());
   const recu = attend ? undefined : patientDuSoin(get(), ph.targetId);
   if (recu) {
-    runConsumable(get, set, recu, item, preparation, noeud ? { success: ph.success, sl: ph.sl } : undefined);
+    runConsumable(get, set, recu, item, preparation, noeud ? issueDeTest({ ...ph, roll: garanti(ph.roll, ph.healerId, 'dé du remède') }, { requis: 0 }, st.catalogue) : undefined);
     const { battle } = get();
     if (battle) set({ battle: { ...battle, log: prolonger(get(), battle.log, drainPendingLog(get, set)) } });
   }

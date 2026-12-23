@@ -275,6 +275,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   sizeFor: true,
   requiresMastery: true,
   manieAussi: true,
+  contre: true,
   shield: true,
   unarmed: true,
   niPerGram: false,

@@ -91,8 +91,7 @@ describe('Codex — la mitigation affichée est celle de la DONNÉE', () => {
 
     const ecarts: string[] = [];
     const dits: Record<string, number> = {};
-    const FICHES_D_INCANTATION_IMPARFAITE = new Set(['imparfaiteMineure', 'imparfaiteMajeure', 'imparfaiteMineureVdm', 'imparfaiteMajeureVdm', 'imparfaiteMineureCrb', 'imparfaiteMajeureCrb', 'colereDesDieux']);
-    for (const cat of CODEX.filter((c) => FICHES_D_INCANTATION_IMPARFAITE.has(c.key))) {
+    for (const cat of CODEX.filter((c) => c.key === 'imparfaiteRows')) {
       for (const item of cat.items ?? []) {
         const rendu = (item.sections ?? []).flatMap((s) => s.rows.map((r) => JSON.stringify(r)));
         for (const m of MITIGATIONS) {

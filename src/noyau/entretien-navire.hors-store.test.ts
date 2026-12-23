@@ -5,9 +5,8 @@ import { schema as schemaActivites } from '../data/schemas/defs/activities';
 import type { ActivityDef } from '../engine/activities';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { makeRNG } from '../engine/dice';
 import { stacks } from '../engine/conditions';
-import { avarieDeVoile, reparationDeVoile, rollShipCritical } from '../engine/shipCritical';
+import { avarieDeVoile, reparationDeVoile } from '../engine/shipCritical';
 import { TIME_COST } from '../engine/timeCost';
 import { customTrapping, encDeLaCapacite } from '../engine/items';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -18,7 +17,8 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
 import { emptyScene } from './monde/scene';
-import { applyVesselCritical, buildSeaPlan, mDeCroisiere, voyageShip } from './seaVoyageFlow';
+import { subirLesCritiques } from './critiqueDeNavire.testkit';
+import { buildSeaPlan, mDeCroisiere, voyageShip } from './seaVoyageFlow';
 import { nomDe } from '../engine/nom';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
@@ -28,6 +28,7 @@ import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { poser } from './combatDeTest.testkit';
 import { surfaceTientLaMain } from './modalArbiter';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -121,7 +122,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
       scene: { ...emptyScene('port', 2, 2), layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       worldMap, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
       vessel: {
-        uid: 'navire-essai', vehicleId: NAVIRE, escale: lieuDeTest('A'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        uid: 'navire-essai', vehicleId: NAVIRE, escale: lieuDeTest('A'), jauges: moralDeTest(),
         wounds: { current: 42, max: 50 }, usure: 4,
         criticals: ['Avarie du gréement', 'Avarie du gréement', 'Fêlure de coque'],
         cargo: [lot(PIECES, 35), lot(BOIS, 30)], ...navire,
@@ -293,8 +294,8 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
   it('retire le seul effet de propulsion réparé par l’Entretien à bord et conserve les anciennes notes', () => {
     const ancienneNote = 'Avarie du gréement';
     const { getState: get, setState: set } = fixture('mer', { criticals: [ancienneNote] });
-    applyVesselCritical(get, set, rollShipCritical('greement', makeRNG(1), 2), true);
-    applyVesselCritical(get, set, rollShipCritical('coque', makeRNG(1), 8), true);
+    subirLesCritiques({ getState: get, setState: set }, { file: ['greement'], equipageEpargne: true }, { critique: 2 });
+    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'], equipageEpargne: true }, { critique: 8 });
     expect(mDeCroisiere(get().vessel!)).toBe(4);
     expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
 
@@ -326,9 +327,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const { getState: get, setState: set } = fixture('mer', {
       criticals: [], crew: [{ roleId: 'mousse', count: 15 }],
     }, [mousse]);
-    const matBrise = () => rollShipCritical('greement', makeRNG(1), 10);
-    applyVesselCritical(get, set, matBrise(), true);
-    applyVesselCritical(get, set, matBrise(), true);
+    subirLesCritiques({ getState: get, setState: set }, { file: ['greement', 'greement'], equipageEpargne: true }, { critique: 10 });
     const debut = get().gameTime;
     expect(mDeCroisiere(get().vessel!)).toBe(0);
     entretien(get);

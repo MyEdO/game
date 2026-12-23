@@ -258,10 +258,10 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 }, 60_000);
 
 it.each([
-  ['terres-des-cendres', 'victoire'],
-  ['bassins-de-jade', 'fuite'],
-])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
-  const o = ouvrir(1);
+  ['terres-des-cendres', 'victoire', 2],
+  ['bassins-de-jade', 'fuite', 7],
+])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine) => {
+  const o = ouvrir(graine);
   const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();

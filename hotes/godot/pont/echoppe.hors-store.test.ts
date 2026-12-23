@@ -110,7 +110,7 @@ describe('le Marchandage joué par le pont (LDB 59 l.43 ; maquettes `marchandage
     expect(soutien?.by?.map((b) => b.id), 'le Soutien du groupe, porté par les autres héros').toEqual(expect.arrayContaining([expect.any(String)]));
     expect(soutien?.by?.map((b) => b.id)).not.toContain(testeur.qui);
     expect(s.vue.zones['fenetre.corps'].filter((e) => e.type === 'jet'), 'le seuil du marchand caché avant le dé').toMatchObject([
-      { id: 'jets/0/reponse', combattant: testeur.qui, cible: '≤ ' + testeur.cible, resultat: null, modificateurs: expect.arrayContaining([expect.objectContaining({ libelle: soutien?.label })]) },
+      { id: 'jets/0/reponse', combattant: testeur.qui, cible: '≤ ' + testeur.cible, resultat: null, modificateurs: expect.arrayContaining([expect.objectContaining({ libelle: `${soutien?.label} (${soutien?.by?.map((b) => b.label).join(', ')})` })]) },
       { id: 'jets/0/fige', cible: null, resultat: 'jet caché' },
     ]);
     expect(boutonsDeLaFenetre(s), 'avant le dé : lancer, forcer la réussite, ou ne pas marchander').toEqual(['Lancer *', 'Résilience', 'Annuler']);

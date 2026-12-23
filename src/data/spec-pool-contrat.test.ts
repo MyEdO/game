@@ -113,7 +113,7 @@ describe('#1342 L3 — contrat `pool` des spécialisations', () => {
 
 describe('#1600 — spécialisations de Compétence au parse des Talents et des Activités', () => {
   it('Concocter désigne Savoir (Apothicaire) dans le LDB et Métier (Apothicaire ou Alchimiste) dans VDM', () => {
-    const [concocter] = jugerSousCatalogue(catalogueDuProcessus(), () => talentsSchema.parse([talentsJson.find((t) => t.id === 'concocter')]));
+    const [concocter] = jugerSousCatalogue(catalogueDuProcessus(), () => talentsSchema.parse([versDisque(talentsJson.find((t) => t.id === 'concocter'))]));
     expect(concocter.test?.matches.map((m) => m.skill)).toEqual([{ id: 'savoir', spec: 'apothicaire' }]);
     const vdm = concocter.variants?.find((v) => v.source?.book === 'vents-de-la-magie');
     expect(vdm?.test?.matches.map((m) => m.skill)).toEqual([

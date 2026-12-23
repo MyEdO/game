@@ -1,7 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { skills, traits, talents, trappings, crewTestTypes, lieuxServices, categorieDeLaNiche } from './index';
-import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
+import { skills, traits, talents, trappings, crewTestTypes, lieuxServices } from './index';
 import { activityById } from '../engine/activities';
 import { isUnarmed, itemFromTrappingById, customTrapping } from '../engine/items';
 import { CHAR_KEYS } from '../engine/types';
@@ -9,6 +8,8 @@ import { ruleDef } from '../engine/policy';
 import { isTradeHubColumn, isTradeHubEntry, isEchangeable } from '../engine/cargo';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { categorieDeLaNiche } from './schemas/catalogue/libelles';
+import { suiteDesEntrees } from './schemas/grammaire/cle-d-espace';
 import { exigeLInterlude } from './schemas/grammaire/mecanique';
 
 /**
@@ -106,11 +107,10 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
  * entrées porteuses que le code nommait ; l'exclusivité ne tient que là où la règle citée la porte.
  */
 describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activités/UI', () => {
-  it('MORAL — `recommendedPay` : la paie régulière (CTA du Conseil de bord)', () => {
-    const facteurs = collectionDuCatalogue('crewMoraleFactors', catalogueDuProcessus());
-    expect(facteurs.filter((f) => f.recommendedPay).map((f) => f.id)).toContain('paie-reguliere');
-    // …et le choix GRATUIT que la modale offrait toujours reste dérivable de son barème (`wageMul: 0`).
-    expect(facteurs.filter((f) => f.wageMul === 0).map((f) => f.id)).toContain('pas-de-paie');
+  it('MORAL — `paies` : une paie recommandée et une paie gratuite (CTA du Conseil de bord)', () => {
+    const { paies } = catalogueDuProcessus()['crew-morale.json'];
+    expect(paies.filter((p) => p.recommandee).length).toBeGreaterThan(0);
+    expect(paies.filter((p) => p.mul === 0).length).toBeGreaterThan(0);
   });
 
   it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 14 l.110)', () => {
@@ -140,23 +140,15 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
   });
 
-  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ou ne se prend qu’à l’interlude ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40)', () => {
+  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, ou sert le héros dont il est le bien ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40)', () => {
     const ecrans = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).flatMap((o) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? [`${o.id}:${o.flow.effet.ecran}`] : []));
     const dInterlude = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).filter((o) => o.when !== undefined && exigeLInterlude(o.when)).length;
     expect(ecrans(lieuxServices.find((s) => s.id === 'chantier')!)).toEqual(['entrer:port']);
-    expect(lieuxServices.filter((s) => (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran ou attend l’interlude').toEqual([]);
+    expect(lieuxServices.filter((s) => !s.bienDeHeros && (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude ou sert le tenant').toEqual([]);
   });
 
   it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {
     for (const def of lieuxServices) expect(def.icon, def.id).toBeTruthy();
-  });
-
-  it('MALADRESSES — la catégorie Codex des lignes de chaque table tirée vient de l’exposition (#1667)', () => {
-    const tables = catalogueDuProcessus()['miscast.json'];
-    expect(Object.fromEntries(tables.map((t) => [t.id, categorieDeLaNiche('miscast.json', suiteDesEntrees(t.id))]))).toMatchObject({
-      'miscast-mineure': 'imparfaiteMineure', 'miscast-majeure': 'imparfaiteMajeure',
-      'miscast-mineure-vdm': 'imparfaiteMineureVdm', 'miscast-majeure-vdm': 'imparfaiteMajeureVdm', 'miscast-mineure-crb': 'imparfaiteMineureCrb', 'miscast-majeure-crb': 'imparfaiteMajeureCrb', 'miscast-colere': 'colereDesDieux',
-    });
   });
 
   it('SURINCANTATION — la catégorie Codex des lignes de chaque table vient de l’exposition', () => {

@@ -14,7 +14,7 @@ import {
 import { tableTotale } from '../../../lib/tableTotale';
 
 import { idDe, ref, refs } from '../grammaire/ref';
-import { harmonieSchema } from '../grammaire/dressage';
+import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
@@ -245,6 +245,10 @@ const doc = document(
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),
+    /** DSLF 126 l.45 ; DSLF 127 l.33 */
+    disciplineDeChasse: disciplineDeChasseSchema.optional(),
+    /** LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 ; Lustria 69 l.46 */
+    confereTrait: ref('trait').optional(),
     /** LDB 85 l.106 ; CRB 115 l.338 */
     bonusDeCaracteristiqueAppris: z.partialRecord(charKeySchema, deDeTirageSchema).optional(),
     /** ADE3 70 l.7 */
@@ -302,6 +306,8 @@ const doc = document(
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     passive: { label: 'Effets passifs' },
     disciplineDeDressage: { label: 'Appris par le Dressage' },
+    disciplineDeChasse: { label: 'Discipline de chasse', hint: 'Bêtes qui l’apprennent, par Spécialisation de Dressage, et Difficulté de l’apprentissage' },
+    confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que confère celui-ci, inné ou appris' },
     bonusDeCaracteristiqueAppris: { label: 'Bonus de caractéristique appris' },
     harmonie: { label: 'Appris par l’harmonie', hint: 'Jours passés auprès de son propriétaire lanceur de Sorts qui apprennent ce Trait à une bête du groupe' },
     capabilities: {

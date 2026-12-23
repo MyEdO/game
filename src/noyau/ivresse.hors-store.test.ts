@@ -29,6 +29,7 @@ import { cibleDe, jeterLeDe } from '../engine/tests';
 import { jetDeLaRangee } from './cascade';
 import { isDrunk } from '../engine/drunkenness';
 import type { Combatant } from '../engine/types';
+import { issueDeMarge } from '../engine/issueDeTest';
 
 type Rangee = NonNullable<LivreDeTest['drunkenness.json']>['entries'][number];
 
@@ -108,9 +109,9 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     const h = buveur(30);
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
     const boire: GameOp[] = [{ op: 'intoxicate' }];
-    applyOps(h, boire, ctxDe(deFixe(1), { sl: -1, now: g().gameTime }));
+    applyOps(h, boire, ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
     g().avancerLeTemps(30);
-    applyOps(g().party[0], boire, ctxDe(deFixe(1), { sl: -1, now: g().gameTime }));
+    applyOps(g().party[0], boire, ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
     expect(isDrunk(g().party[0])).toBe(true);
     const entrees = capterLesEntrees(banc);
     g().avancerLeTemps(119);
@@ -125,7 +126,7 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
     const h = buveur(30);
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
-    for (let verre = 0; verre < 2; verre++) applyOps(h, [{ op: 'intoxicate' }], ctxDe(deFixe(1), { sl: -1, now: g().gameTime }));
+    for (let verre = 0; verre < 2; verre++) applyOps(h, [{ op: 'intoxicate' }], ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
     g().avancerLeTemps(120);
     return g().party[0];
   }
@@ -164,7 +165,7 @@ describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     const h = { ...buveur(), resolve: 3 };
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
-    applyOps(h, [GUEULE_4E], ctxDe(deFixe(1), { sl: 2, now: g().gameTime }));
+    applyOps(h, [GUEULE_4E], ctxDe(deFixe(1), { issue: issueDeMarge(2), now: g().gameTime }));
   }
   const determination = () => g().depenserLaDetermination('h1', 'retirerUnEtat', 'extenue');
 
@@ -201,8 +202,8 @@ describe('Ivre et Sonné pour –DR heures (CRB 031 l.89)', () => {
     banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
     banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [buveur(be * 10)], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
   }
-  const macher = (sl: number) => applyOps(g().party[0], RACINE, ctxDe(deFixe(1), { sl, now: g().gameTime }));
-  const verreRate = () => applyOps(g().party[0], [{ op: 'intoxicate' }], ctxDe(deFixe(1), { sl: -1, now: g().gameTime }));
+  const macher = (sl: number) => applyOps(g().party[0], RACINE, ctxDe(deFixe(1), { issue: issueDeMarge(sl), now: g().gameTime }));
+  const verreRate = () => applyOps(g().party[0], [{ op: 'intoxicate' }], ctxDe(deFixe(1), { issue: issueDeMarge(-1), now: g().gameTime }));
   const nb = (id: 'sonne' | 'inconscient') => stacks(g().party[0], id, g().catalogue);
   const etat = () => [isDrunk(g().party[0]), nb('sonne')];
 

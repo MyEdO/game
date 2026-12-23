@@ -1,10 +1,9 @@
-/** L'incantation d'un Sort, par cœur : son composant, ses tables d'Incantation Imparfaite, son tableau de Surincantation.
- *  LDB 46 l.34-113 ; VDM 02 l.198-263 ; CRB 070 l.45-91 */
+/** L'incantation d'un Sort, par cœur : son composant, son tableau de Surincantation.
+ *  LDB 46 l.113 ; VDM 02 l.198-215 ; CRB 070 l.45-91 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { castingKindSchema, diceSpecSchema, palierSchema } from './valeurs';
 import { sujetDuJetSchema } from './mecanique';
-import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Le composant d'un Sort : son prix en sous de cuivre quand le NI est 0, la part du NI qu'il coûte au-delà en pistoles
@@ -17,14 +16,6 @@ export const composantSchema = structureDuDomaine(nommerChamps(z.strictObject({
   partDuNi: { label: 'Part du NI', hint: 'Le prix en pistoles d’argent d’un Sort à NI, en part de ce NI' },
 }), {
   raison: 'le prix d’un composant de Sort, que seule la fiche d’incantation compose', ticket: 7377,
-});
-
-/** Les tables d'une Incantation Imparfaite, par gravité. LDB 46 l.34-80 ; VDM 02 l.218-263 */
-export const tablesDImparfaiteSchema = structureDuDomaine(nommerChamps(z.strictObject({ mineure: ref('tableDImparfaite'), majeure: ref('tableDImparfaite') }), {
-  mineure: { label: 'Table mineure' },
-  majeure: { label: 'Table majeure' },
-}), {
-  raison: 'les deux tables d’une Incantation Imparfaite, que seule sa fiche compose', ticket: 7377,
 });
 
 /** Les DR qu'une Focalisation perd, bornés à sa réserve, et ce que chaque DR perdu ajoute au jet d'Incantation Imparfaite. CRB 070 l.63 */

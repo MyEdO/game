@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
 import { hasCondition, stacks, COND } from '../engine/conditions';
 import { effectiveChar } from '../engine/characteristics';
-import { isBestial, isTerritorial } from '../engine/traits/dispatch';
+import { isBestial } from '../engine/traits/dispatch';
 import { creatureToCombatant } from './monde/spawn';
 import { findCreatureById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -91,17 +91,6 @@ describe('Dressé (Dompté) — ignore le Trait Bestial (suppression générique
   it('Bestial seul → isBestial true (la suppression vient de Dompté)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
     expect(isBestial(c.traits)).toBe(true);
-  });
-});
-
-describe('Dressé (Garde) — octroie le Trait Territorial (capability, LDB 85 l.108)', () => {
-  it('Garde → isTerritorial true sans lister Territorial à part', () => {
-    const c = mk({ traits: [{ id: 'dresse-garde' }] as never });
-    expect(isTerritorial(c.traits)).toBe(true);
-  });
-  it('sans Garde ni Territorial → isTerritorial false', () => {
-    const c = mk({ traits: [{ id: 'nerveux' }] as never });
-    expect(isTerritorial(c.traits)).toBe(false);
   });
 });
 

@@ -30,6 +30,7 @@ import { ficheDObjetPorte } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -46,9 +47,9 @@ import type { Get, Set as SetFn } from './flowTypes';
  *  silencieuse. Les branches d'un `test` ouvert sont reprises par `jetValider('test')`→`runFlow` : leurs
  *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). Toute suite confiée garde le
  *  buveur pour porteur (`PorteurDuFlow`) : ses `si` et ses Tests se jugent sur lui. */
-function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flow, label: string, source?: EffectSource, sl?: number): void {
+function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flow, label: string, source?: EffectSource, issue?: IssueDeTest): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
-  const duTest = sl === undefined ? {} : { sl };
+  const duTest = issue === undefined ? {} : { issue };
   const porteur = { heroId: hero.id };
   executerFlow<Effect, void>(flow, {
     conditions: () => ({ ...drinkerCtx(get(), hero), ...duTest }),
@@ -82,8 +83,8 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, sl, porteur)) {
-        jouerFlowEntier(runFlow(get, set, after, label, sl, porteur));
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, after, label, porteur, issue));
       }
       return fini;
     },
@@ -103,22 +104,22 @@ export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: It
 /** Exécute le Flow d'un consommable, sous sa préparation `preparation`, sur son buveur (durée résolue + bake, puis la voie du
  *  contexte) ; sous l'issue `soin` du Test de soin qui l'ouvre (`testDeSoinDe`), sa seule branche, au DR de ce Test. */
 export function runConsumable(
-  get: Get, set: SetFn, hero: Combatant, item: ItemInstance, preparation?: PreparationId, soin?: { success: boolean; sl: number },
+  get: Get, set: SetFn, hero: Combatant, item: ItemInstance, preparation?: PreparationId, soin?: IssueDeTest,
 ): void {
   const usage = flowDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation);
   const test = soin && usage && testDeSoinDe(usage);
-  const flow = test ? (soin.success ? test.reussite : test.echec) : usage;
+  const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
   const now = get().gameTime;
   const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
   const untilTime = consumableUntilTime(usageDe(fiche, preparation) ?? item, now, hero, battleRng(), get().catalogue);
-  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation), ...(soin ? { sl: soin.sl } : {}) });
+  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation), ...(soin ? { issue: soin } : {}) });
 }
 
 /** Joue sur `hero`, en combat comme hors combat, le Flow `flow` du produit `source` qu'il porte ou a bu, nommé `label` : ce
  *  qu'il pose tient jusqu'à `untilTime`. */
 function jouerSurSonPorteur(
-  get: Get, set: SetFn, hero: Combatant, flow: FlowDuMoteur, { untilTime, label, source, sl }: { untilTime: number | undefined; label: string; source: EffectSource | undefined; sl?: number },
+  get: Get, set: SetFn, hero: Combatant, flow: FlowDuMoteur, { untilTime, label, source, issue }: { untilTime: number | undefined; label: string; source: EffectSource | undefined; issue?: IssueDeTest },
 ): void {
   // PROVENANCE du produit, bakée sur chaque feuille : ce qu'il pose, et le poison dont il enduit la lame
   // (`augmentWeapon`), gardent SON identité (`stampSource`, engine/ops). #1262 V2 L6d ; #2967
@@ -126,10 +127,10 @@ function jouerSurSonPorteur(
   if (get().battle?.combatants.some((c) => c.id === hero.id)) {
     runCombatFlow({
       get, set, target: hero, caster: hero, label, groupe: drinkerCtx(get(), hero).party,
-      opsCtx: { now: get().gameTime, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label, ...(source ? { source } : {}), ...(sl !== undefined ? { sl } : {}) },
+      opsCtx: { now: get().gameTime, ...(untilTime != null ? { defaultUntilTime: untilTime } : {}), label, ...(source ? { source } : {}), ...(issue ? { issue } : {}) },
     }, baked);
   } else {
-    runSceneConsumableFlow(get, set, hero, baked, label, source, sl);
+    runSceneConsumableFlow(get, set, hero, baked, label, source, issue);
   }
 }
 

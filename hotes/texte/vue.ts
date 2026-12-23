@@ -7,9 +7,9 @@
 import {
   CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
+  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
+  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -113,8 +113,8 @@ type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
 export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTexte {
   const projection = projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION);
   const { fenetre } = projection;
-  const participants = fenetre && fenetreDesParticipants(etat)?.participants;
-  if (fenetre && participants) return { ...projection, fenetre: { ...fenetre, selection: participants } };
+  const selection = fenetre && (fenetreDesParticipants(etat)?.participants ?? fenetreDIncantation(etat)?.options);
+  if (fenetre && selection) return { ...projection, fenetre: { ...fenetre, selection } };
   if (fenetre?.etape?.genre !== 'personneChoisie') return projection;
   const cles = new Set(fenetre.etape.choix);
   const choixNommes = fenetreDuJeu(etat)?.etape?.options
@@ -235,7 +235,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
     case 'test': {
       const sujet = `${qui}${l.test}`;
       if (l.etat === 'masque') return `${sujet} ${t('ecran.jet.cache')}`;
-      const sources = (l.sources ?? []).map((s) => ` ${s.label} : ${montantAffiche(s)}`).join('');
+      const sources = [...(l.mods ?? []).filter((m) => m.by), ...(l.sources ?? [])].map((s) => ` ${libelleDeLaLigne(s)} : ${montantAffiche(s)}`).join('');
       if (!l.jet) return `${sujet} à jeter${l.cible === null ? '' : ` (cible ${l.cible})`}${sources}`;
       const dr = l.jet.dr === null ? '' : ` DR ${avecSigne(l.jet.dr)}`;
       const verdict = l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';

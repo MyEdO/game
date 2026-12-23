@@ -25,6 +25,9 @@ function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalog
   return max != null && typeof max === 'object' && 'parSpecialisation' in max ? Math.min(t.times, max.parSpecialisation) : t.times;
 }
 
+/** Un Talent octroyé ; `enPlus`, les niveaux ajoutés à celui que le porteur possède, sans l'octroyer. LSS 50 l.47 */
+type Octroi = RefDesignee & { enPlus?: number };
+
 /** Ce que les Talents `talents`, au niveau borné (`niveauBorne`), ajoutent au profil de leur porteur : la somme de leurs
  *  `charMod` et celle de leurs `moveMod` passifs. LDB 10 l.18 ; EDO 11 l.15 */
 export function apportsDesTalents(
@@ -63,12 +66,12 @@ function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | '
  *  `c.traits` (marche pour un PJ ou une créature, indépendant de `liveTraits`/spawn) — même lecture
  *  ciblée que `passiveCastPenalties` (magic.ts) pour un op STRUCTUREL, jamais un modificateur numérique
  *  foldé par `traitPassiveMods`/`passiveMods`. */
-export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
-  const out: RefDesignee[] = [];
+export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Catalogue = catalogueDuProcessus()): Octroi[] {
+  const out: Octroi[] = [];
   for (const tr of c.traits ?? []) {
     for (const op of entreeDe('traits', tr.id, cat)?.passive ?? []) {
       if (op.op !== 'grantTalent') continue;
-      out.push({ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) });
+      out.push({ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(op.enPlus ? { enPlus: op.enPlus } : {}) });
     }
   }
   return out;
@@ -80,12 +83,13 @@ export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Ca
  *  entrer dans `c.talents` (aucune acquisition, aucun coût en PX, rien à l'avancement). Un effet dont
  *  le compte de Rounds est épuisé ne compte plus (le retrait matériel se fait à la frontière de Round) ;
  *  les échelles `clock`/`adventure` sont purgées par leur horloge respective. */
-function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDesignee[] {
-  const out: RefDesignee[] = [];
+function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octroi[] {
+  const out: Octroi[] = [];
   for (const e of effetsAgissants(c)) {
     if (!e.grantedTalent) continue;
     if (e.duration.scale === 'rounds' && e.duration.left <= 0) continue;
-    out.push({ id: e.grantedTalent.talentId, ...(e.grantedTalent.spec ? { spec: e.grantedTalent.spec } : {}) });
+    const { talentId, ...octroi } = e.grantedTalent;
+    out.push({ id: talentId, ...octroi });
   }
   return out;
 }
@@ -100,24 +104,29 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
  *  `c.talents` brut reste la source d'ACQUISITION (achat PX, Maxi, avancement, création) : une
  *  suspension n'y touche pas, le Talent revient sans PX à l'échéance de l'effet. Dédoublonne par
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
- *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`). */
+ *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`) ; le plus haut
+ *  `enPlus` d'un Talent s'ajoute au Niveau borné. LSS 50 l.47 */
 export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
   const own = c.talents ?? [];
-  const granted: RefDesignee[] = [];
-  for (const g of [...traitGrantedTalents(c, cat), ...effectGrantedTalents(c)]) {
+  const granted: Octroi[] = [];
+  const octrois = [...traitGrantedTalents(c, cat), ...effectGrantedTalents(c)];
+  for (const g of octrois) {
+    if (g.enPlus) continue;
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
   }
   const parLesMaladies = talentsSuspendusParLesMaladies(c, cat);
+  const enPlus = octrois.filter((o) => o.enPlus);
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
     .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parLesMaladies.has(t.talentId))
     .map((t) => {
-      if (!('times' in t)) return t;
-      const times = niveauBorne(t, cat);
+      const n = Math.max(0, ...enPlus.filter((o) => o.id === t.talentId && memeSpecialisation(t.spec, o.spec)).map((o) => o.enPlus ?? 0));
+      if (!('times' in t)) return n ? { ...t, times: 1 + n } : t;
+      const times = niveauBorne(t, cat) + n;
       return times === t.times ? t : { ...t, times };
     });
 }

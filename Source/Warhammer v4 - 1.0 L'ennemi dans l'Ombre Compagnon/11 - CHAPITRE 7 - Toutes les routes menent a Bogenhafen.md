@@ -4,8 +4,8 @@
 
 Que vous débutiez la campagne de **L'Ennemi Intérieur** par les événements qui sont exposés dans **L'Ennemi dans l'Ombre**, que vous vous lanciez dans un voyage anarchique à bord d'une diligence volée ou que vous mettiez au point votre propre version, deux points essentiels de l'intrigue doivent être abordés :
 
-- 0 L'un des Personnages présente une ressemblance remarquable avec un membre éminent d'un culte du Chaos.
-- 0 Ils se dirigent tous (tôt ou tard) vers Bögenhafen.
+- L'un des Personnages présente une ressemblance remarquable avec un membre éminent d'un culte du Chaos.
+- Ils se dirigent tous (tôt ou tard) vers Bögenhafen.
 
 En tant que première aventure de l'une des plus célèbres campagnes de jeux de rôle, il est possible qu'un ou plusieurs de vos joueurs aient déjà entendu le titre « *Ombres sur Bögenhafen* ». Ils peuvent légitimement se demander pourquoi ils quitteraient Altdorf, cette merveilleuse capitale de l'Empire, pour une ville de commerce sur la Bögen (même si elle est importante).
 
