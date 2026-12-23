@@ -4233,7 +4233,7 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
     optional: z.boolean().optional(),
     /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État (`ConditionInstance.roundsDepuisLaPose`) et
      *  lue par `sourcesDEtats` (CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
-    tousLes: z.union([formuleSansTirageSchema, periodeDHorlogeSchema]).optional(),
+    tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;
     const enTemps = periodeDHorlogeSchema.safeParse(v.tousLes).success;
