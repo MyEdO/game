@@ -108,7 +108,7 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
     const { $, clic, conter, familier } = partieDuSorcier();
     conter({ type: 'ops', on: 'groupe', ops: [
       { op: 'changerDeFaction', faction: { id: 'gangs-du-baron' } },
-      { op: 'poserAttitude', faction: { id: 'gangs-du-baron' }, relation: { faction: { id: 'guet-d-ubersreik' }, attitude: 'guerre' } },
+      { op: 'poserAttitude', faction: { id: 'gangs-du-baron' }, relation: { faction: { id: 'chasseurs-de-primes' }, attitude: 'guerre' } },
     ] });
     clic('[data-tour]:enabled');
     vi.runAllTimers();
@@ -125,11 +125,12 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
         vi.runAllTimers();
       }
     };
-    presserJusqua(aSonTour);
+    const jouable = () => $('.combat .case.jouable[data-jeu]');
+    presserJusqua(() => aSonTour() && !!jouable());
     expect(aSonTour(), 'au plateau, à son tour').toBe(true);
     const place = () => [pion()!.dataset.px, pion()!.dataset.py];
     const avant = place();
-    const { cle } = $('.combat .case.jouable[data-jeu]')!.dataset;
+    const { cle } = jouable()!.dataset;
     // Le premier clic trace le chemin, le second le prend.
     for (let n = 0; n < 2; n++) {
       cliquer($(`.combat .case.jouable[data-cle="${cle}"]`)!);
