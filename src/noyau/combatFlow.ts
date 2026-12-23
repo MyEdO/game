@@ -162,6 +162,10 @@ import {
   defaultParryWeapon,
   defenseTestOf,
   advantageModLine,
+  jugerLaLocalisation,
+  localisationsAbsentes,
+  rateSurLocalisationAbsente,
+  toucheATrancher,
   toucheAvecPrise,
   toucheNonIgnoree,
   attackTestOf,
@@ -1331,10 +1335,10 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
 }
 
 /** La victime d'un tir manqué par la seule ligne `penalite` du tir dans la mêlée : l'un des engagés `engages` de la cible
- *  que vise sa rangée (`AttackEnv.inMelee`), au hasard ; `null` quand le tir n'aurait pas touché sans elle. LDB 14 l.116 ;
- *  CRB 036 l.203 */
+ *  que vise sa rangée (`AttackEnv.inMelee`), au hasard ; `null` quand le tir n'aurait pas touché sans elle, ou qu'il rate
+ *  sur une Localisation absente. LDB 14 l.116 ; CRB 036 l.203 ; EERC 030 l.39 */
 export function strayShotVictim(res: AttackResult, penalite: Parameters<typeof rejeuSansLaLigne>[1], engages: readonly Combatant[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant | null {
-  if (res.hit || !res.attackerDetail || !engages.length) return null;
+  if (res.hit || !res.attackerDetail || !engages.length || rateSurLocalisationAbsente(res)) return null;
   if (!rejeuSansLaLigne(res.attackerDetail, penalite, getTestPolicy(cat)).success) return null; // n'aurait pas touché même sans la pénalité
   return engages[rng.int(0, engages.length - 1)];
 }
@@ -1760,7 +1764,7 @@ export function resolveAttack(
     // LDB 14 l.106
     if (dansLeTas) {
       const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, undefined, mpt, withhold, modsDR, undefined, cat);
-      if (res.hit && crowd.length) {
+      if ((res.hit || rateSurLocalisationAbsente(res)) && crowd.length) { // la Localisation se juge sur la victime tirée
         const victim = crowd[battleRng().int(0, crowd.length - 1)]; // « appliqué au hasard parmi les cibles éligibles »
         const ad = res.attackerDetail!;
         const rescued = !!cm && !('sens' in cm) && !rejeuSansLaLigne(ad, cm, getTestPolicy(cat)).success; // aurait échoué sans le bonus → 0 DR (l.146)
@@ -3766,7 +3770,8 @@ const entameLArmure = (res: AttackResult, arme: Weapon, cat: Catalogue): boolean
  * Localisation, les Blessures que la cible perdra et l'armure qu'entame l'Atout Taille, lus du déroulé de ses Blessures
  * critiques (`deroulerLesCritiques`) sur une copie de la cible, les Blessures d'un tiers qui encaisse à sa place, puis
  * son Avantage (`avantagesAuJet`). Une Déviation qu'un humain tranche borne la touche à sa Localisation ; un dé de
- * sauvegarde ou une nouvelle Localisation à tirer, ou un Destin à trancher, la borne aussi, avec l'Avantage de la touche seul. Une mort automatique perd les Blessures
+ * sauvegarde ou une nouvelle Localisation à tirer, ou un Destin à trancher, la borne aussi, avec l'Avantage de la touche seul ;
+ * rien tant que la Localisation à tirer décide de la touche (`toucheATrancher`). Une mort automatique perd les Blessures
  * courantes. PUR. LDB 13 l.161 ; LDB 14 l.159 ; LDB 16 l.113 ; LDB 18 l.53 ; LDB 60 l.50 ; LDB 62 l.307 ;
  * LDB 63 l.30, l.32 ; LDB 85 l.98, l.278 ; LDB 43 l.107.
  */
@@ -3775,6 +3780,8 @@ export function faitsAuJet(
   grapple: boolean | undefined, differe: boolean,
 ): FaitApplique[] {
   const cat = catalogueDu(s);
+  if (toucheATrancher(jete, cible, cat)) return [];
+  jete = jugerLaLocalisation(jete, attaquant, cible, cat);
   const blessures = (c: Combatant, n: number): FaitApplique[] => (n > 0 ? [{ genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n }] : []);
   const localisation = (valeur: HitLocation): FaitApplique => ({ genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur });
   const touche = toucheAuJet(s, { attacker: attaquant, target: cible, weapon: arme, attaque: arme.type === 'melee' ? 'melee' : 'distance', res: jete, differe });
@@ -3994,6 +4001,8 @@ function encaisserLeCoupDuMarin(get: Get, set: SetFn, coup: CoupDuMarin, decides
   const battle = get().battle;
   const attaquant = garanti(inBattleId(battle, coup.attackerId), coup.attackerId, "auteur du coup qui porte le Critique d'Équipage");
   const marin = garanti(inBattleId(battle, coup.marinId), coup.marinId, "marin d'un Critique d'Équipage (MDG 13 l.584)");
+  if (coup.mode === 'melee') coup = { ...coup, res: jugerLaLocalisation(coup.res, attaquant, marin, get().catalogue) };
+  if (coup.mode === 'melee' && rateSurLocalisationAbsente(coup.res)) return [coupApplique(coup.res)]; // EERC 030 l.39
   const touche = coup.mode === 'melee'
     ? { hit: coup.res.hit, roll: coup.res.attackerRoll, arme: coup.weapon as Weapon | undefined, libelle: coup.weapon.label }
     : { hit: !!coup.touche.mres.hit, roll: coup.touche.mres.roll ?? 0, arme: undefined, libelle: coup.touche.spell.label };
@@ -4102,6 +4111,12 @@ function appliquerLaTouche(
   // toutes ses sorties écrivent la ligne de journal du geste, que le bandeau prend alors. Le réticule
   // d'intention de l'attaquant n'a donc plus lieu d'être ici, quel que soit le chemin qui a mené à l'application.
   clearActorAim(get, set, attacker.id);
+  // La touche se tranche à sa Localisation finale, avant tout modificateur : EERC 030 l.39 ; LDB 18 l.53, l.55.
+  if (toucheATrancher(res, target, get().catalogue)) {
+    pousserLaNouvelleLocalisation(get, set, target, 'localisationDuCoup', { coupALocaliser: { mode: 'melee', weapon, res, ...(suite ? { suite } : {}), attackerId: attacker.id, targetId: target.id } });
+    return null;
+  }
+  res = jugerLaLocalisation(res, attacker, target, get().catalogue);
   // Sauvegardes SYNCHRONES « après la touche » en registre ordonné (noyau/combat/hitModifiers) :
   // 5 réveil d'un dormeur → 8 Bouclier anti-flèches → 10 sauvegarde « 1d10 ≥ Indice », UNIQUE (traits
   // propres ET Trait octroyé par un Dôme, RNG) → 20 Destin avant les Dégâts → 40 Martyr → 50 mode de touche.
@@ -4196,8 +4211,12 @@ function appliquerLaTouche(
   const ctxCrit: DeviationCtx = {
     attackerId: attacker.id, attackerKind: attacker.kind, weapon: weapon?.label, critTwice: twice, coup: suspendu,
   };
-  const { compte, lieu, coupCritique } = coupCompte;
+  const { compte, lieu, lieuDuDouble, coupCritique } = coupCompte;
   const { relance, blessures } = compte;
+  // CRB 038 l.51-53 ; EDOC 12 l.102
+  if (lieuDuDouble && localisationsAbsentes(target, get().catalogue).has(lieuDuDouble)) {
+    critLog.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: lieuDuDouble, ...(target.bodyShape ? { forme: target.bodyShape } : {}) }));
+  }
   if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || coupCritique || plaieSurDegats(target, lieu, res))) {
     // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.656 ; MDG 12 l.232.
     if (relance) res.location = lieu;
@@ -4215,7 +4234,7 @@ function appliquerLaTouche(
     const ad = res.attackerDetail;
     const dd = res.defenderDetail;
     // (a) Attaquant : Critique au jet mais échange PERDU (pas de touche) → le défenseur subit un Critique sec.
-    if (ad && ad.success && isDoubleRoll(ad.roll) && !res.retenu && !res.hit && !isOutOfAction(target, get().catalogue)) {
+    if (ad && ad.success && isDoubleRoll(ad.roll) && !res.retenu && !res.hit && !rateSurLocalisationAbsente(res) && !isOutOfAction(target, get().catalogue)) {
       critLog.push(entreeDeGeste({ id: attacker.id, nom: nomDe(attacker) }, { verbe: 'placerUnCritique', cible: { id: target.id, nom: nomDe(target) }, circonstance: 'malgreLaDefaite' }));
       applyCoupCritiqueSec(get, set, target, ad.roll, 'double', { attackerId: attacker.id, weapon: weapon?.label, weaponObj: weapon }, critLog, attacker, avantLeCoup);
     }
@@ -4483,7 +4502,7 @@ function ecarterLEsquiveur(get: Get, set: SetFn, attaquant: Combatant, esquiveur
 /** L'après-coup d'une Esquive réussie de `target` contre `attacker` : l'écart (`ecartsDeLEsquive`) offert au joueur (étape
  *  `ecartDeLEsquive`), pris au plus loin par l'IA. `true` quand l'étape attend. CRB 021 l.616 */
 function proposerLEcart(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup): boolean {
-  if (q.res.hit || q.res.defenderDetail?.mode !== 'esquive' || !esquiveDegage(target, get().catalogue)) return false;
+  if (q.res.hit || rateSurLocalisationAbsente(q.res) || q.res.defenderDetail?.mode !== 'esquive' || !esquiveDegage(target, get().catalogue)) return false;
   const ecarts = ecartsDeLEsquive(get, attacker, target);
   if (!ecarts.length) return false;
   if (!tenuParUnHumain(get(), target.id)) {

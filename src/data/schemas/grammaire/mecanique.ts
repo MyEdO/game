@@ -844,6 +844,8 @@ const DECLARATIONS_D_OPS = {
   deathWard: nommerChamps(z.strictObject({ op: z.literal('deathWard') }), { op: { label: "opération" } }),
   /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
   conditionWard: nommerChamps(z.strictObject({ op: z.literal('conditionWard'), etats: refs('etat', { min: 1 }) }), { op: { label: "opération" }, etats: { label: "États refusés", texte: { regime: "technique" } } }),
+  /** Les Localisations que le porteur n'a pas : le coup d'arme qui y tombe rate (`localisationsAbsentes`). EERC 030 l.39 ; EDOC 12 l.102 */
+  localisationAbsente: nommerChamps(z.strictObject({ op: z.literal('localisationAbsente'), localisations: listeSansCle(z.array(hitLocationSchema).min(1)) }), { op: { label: "opération" }, localisations: { label: "Localisations absentes" } }),
 
   attackKeyword: nommerChamps(z.strictObject({
     op: z.literal('attackKeyword'),
@@ -3946,6 +3948,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   weatherWard: 'Immunité aux intempéries',
   deathWard: 'Suspendre la mort',
   conditionWard: 'Immunité à des États',
+  localisationAbsente: 'Localisations absentes',
   damageArmour: 'Pourrir le cuir (−1 PA)',
   damageWornGear: 'Endommager Armures et Armes portées (1 Dégât)',
   reduceToZero: 'Réduire les Blessures à 0',

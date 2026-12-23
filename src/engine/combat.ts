@@ -90,6 +90,7 @@ import {
   activeCharTestModParts,
   activeCharTestDRParts,
   effetActif,
+  opsPassivesDe,
   type EtatTestCtx,
 } from './conditions';
 import { armeSousLaConsequence, effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
@@ -1925,9 +1926,12 @@ export function apresDeviations(
 export function sansLeCoupCritiqueIgnore(
   compte: CompteDesCritiques, jet: number, cible: Combatant, lieu: HitLocation, cat: Catalogue = catalogueDuProcessus(),
 ): CompteDesCritiques {
-  if (jet % 2 !== 1 || !impenetrableAt(cible, lieu, cat)) return compte;
-  return { ...compte, critiques: compte.critiques.filter((c) => !estUnCoupCritique(c.origine)) };
+  return jet % 2 !== 1 || !impenetrableAt(cible, lieu, cat) ? compte : sansLeCoupCritique(compte);
 }
+
+/** Le compte sans son Coup Critique : ses autres Blessures critiques restent. */
+const sansLeCoupCritique = (compte: CompteDesCritiques): CompteDesCritiques =>
+  ({ ...compte, critiques: compte.critiques.filter((c) => !estUnCoupCritique(c.origine)) });
 
 /** Le coup touche AVEC PRISE (`sansPrise` absent) : seul un tel coup porte ses Blessures et son Critique.
  *  LDB 85 l.98, l.278 ; LDB 14 l.159 ; #1595 c.6221792068 Q2. */
@@ -1962,6 +1966,37 @@ export function lieuxDuCoup(location: HitLocation | undefined, relancee: HitLoca
   return { lieu: relancee ?? location ?? 'corps' };
 }
 
+/** Les Localisations que `cible` n'a pas (op passive `localisationAbsente`). EERC 030 l.39 ; EDOC 12 l.102 */
+export function localisationsAbsentes(cible: Combatant, cat: Catalogue): ReadonlySet<HitLocation> {
+  return new Set(opsPassivesDe(cible, cat).flatMap((op) => (op.op === 'localisationAbsente' ? op.localisations : [])));
+}
+
+/** Le coup a-t-il raté sur une Localisation absente, son Test réussi : ni échec au jet, ni défaite. EERC 030 l.39 */
+export function rateSurLocalisationAbsente(res: Pick<AttackResult, 'issue'>): boolean {
+  return 'lieu' in res.issue;
+}
+
+/** Touché ou raté, le coup attend-il sa nouvelle Localisation : elle reste à tirer, sur une cible à qui il en manque une ?
+ *  Jamais au cœur 5e, où le coup garde la sienne (`lieuxDuCoup`). LDB 18 l.53, l.55 ; CRB 038 l.51-53 */
+export function toucheATrancher(res: AttackResult, cible: Combatant, cat: Catalogue): boolean {
+  return localisationATirer(res) && jeuDeCritique(false, cat) !== 'crb' && localisationsAbsentes(cible, cat).size > 0;
+}
+
+/** Le coup `res` jugé à sa Localisation finale : il rate sur une Localisation absente de `cible`, sans Avantage pour
+ *  personne ; une Localisation encore à tirer ne le juge pas. EERC 030 l.39 ; EDOC 12 l.102 ; LDB 18 l.53 */
+export function jugerLaLocalisation(res: AttackResult, attaquant: Combatant, cible: Combatant, cat: Catalogue): AttackResult {
+  if (!res.hit || !res.location) return res;
+  const absentes = localisationsAbsentes(cible, cat);
+  if (!absentes.size || toucheATrancher(res, cible, cat)) return res;
+  const { lieu } = lieuxDuCoup(res.location, localisationRelanceeDe(res), cat);
+  if (!absentes.has(lieu)) return res;
+  return {
+    ...res, hit: false, netSL: 0, critical: false, damage: 0, woundsLost: 0, autoKill: false, cleave: false, sansPrise: undefined,
+    advantageTo: null, defenderDefeated: false,
+    issue: { id: 'localisationAbsente', attaquant: nomDe(attaquant), cible: nomDe(cible), lieu, ...(cible.bodyShape ? { forme: cible.bodyShape } : {}) },
+  };
+}
+
 /** Le compte d'une touche d'arme après `n` Déviations, au jet comme à l'application ; ne tire rien.
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ; AA 07 l.65 ;
  *  #1595 c.6221792068 Q3, c.6228496170 Q1. */
@@ -1990,6 +2025,10 @@ export function compteDuCoup(
   // CRB 038 l.57
   if (res.retenu && regimeDesBlessures(cat).regime === 'crb') {
     return { compte: { ...compte, critiques: [] }, ...lieux, coupCritique: false };
+  }
+  // CRB 038 l.51-53 ; EDOC 12 l.102
+  if (lieuDuDouble && localisationsAbsentes(cible, cat).has(lieuDuDouble)) {
+    return { compte: sansLeCoupCritique(compte), ...lieux, coupCritique: false };
   }
   const coupCritique = compte.critiques.some((c) => estUnCoupCritique(c.origine));
   return {
@@ -2071,10 +2110,11 @@ export interface ToucheDuCoup extends CampsDuCoup {
 /** L'issue d'un combat, lue au camp du groupe. LDB 13 l.19 ; CRB 033 l.19 */
 export type IssueDuGroupe = 'victoire' | 'defaite' | 'fuite';
 
-/** Ce que le coup a fait. LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
+/** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =
   | ToucheDuCoup
   | (CampsDuCoup & { id: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'coupBas' | 'sansDefense' })
+  | (CampsDuCoup & { id: 'localisationAbsente'; lieu: HitLocation; forme?: BodyShape })
   | (CampsDuCoup & { id: 'rateEtAvantage'; unite: UniteDElan; n: number })
   | (CampsDuCoup & { id: 'repoussement'; metres: number; bloque: boolean })
   | { id: 'horsDePortee'; attaquant: PlayerText };
@@ -2160,11 +2200,11 @@ function applyHit(
     ...(immunite ? { immunite } : {}),
   };
   if (incomingDamageNullified(defender, attacker, isMagicWeapon(weapon, cat), cat)) {
-    return {
+    return jugerLaLocalisation({
       hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc,
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
       issue: touche,
-    };
+    }, attacker, defender, cat);
   }
   // Charge montée (LDB 14 l.183) : DÉGÂTS calculés avec la Force (Bonus) et la Taille de la MONTURE.
   let sb = dmgProxy ? dmgProxy.sb : bonusDeForce(attacker, cat);
@@ -2211,7 +2251,7 @@ function applyHit(
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
   const coupCritique = causeDuCoupCritique({ critical: isCritical, attackerRoll: atkBd.roll, sansPrise });
   const relance = relanceLaLocalisation(defender, { coupCritique, prise: !sansPrise, current: defender.wounds.current }, undefined, cat);
-  return {
+  return jugerLaLocalisation({
     hit: true,
     attackerRoll: atkBd.roll,
     ...detailDuJet(atkBd),
@@ -2229,7 +2269,7 @@ function applyHit(
     advantageTo: 'attaquant',
     defenderDefeated: defeated,
     issue: touche,
-  };
+  }, attacker, defender, cat);
 }
 
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.

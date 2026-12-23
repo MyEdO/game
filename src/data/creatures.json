@@ -2145,7 +2145,8 @@
         "alsoIn": [
           {
             "book": "vents-de-la-magie",
-            "page": 179
+            "page": 179,
+            "quote": "Bête des marais"
           },
           {
             "book": "core-rulebook-5e",
@@ -104334,6 +104335,9 @@
       {
         "id": "corruption",
         "arg": "mineure"
+      },
+      {
+        "id": "coupee-en-deux"
       },
       {
         "id": "fabrique"

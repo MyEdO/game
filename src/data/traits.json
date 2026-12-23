@@ -9076,6 +9076,40 @@
     }
   },
   {
+    "id": "coupee-en-deux",
+    "type": "traits",
+    "label": "Coupée en deux",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "030",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carcasse-de-porc",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "893f77060bee7a3d"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.39"
+    },
+    "passive": [
+      {
+        "op": "localisationAbsente",
+        "localisations": [
+          "tete",
+          "brasG",
+          "jambeG"
+        ]
+      }
+    ]
+  },
+  {
     "id": "tintamarre",
     "type": "traits",
     "label": "Tintamarre",

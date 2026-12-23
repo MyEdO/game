@@ -838,6 +838,8 @@ function teteDuCoup(e: EntreeDuCoup): string {
   switch (i.id) {
     // CRB 025 l.25
     case 'manque': return i.sort ? t('touche.sortDejoue', { attaquant: i.attaquant, sort: refLabel('spells', i.sort), cible: i.cible }) : t('touche.manque', { attaquant: i.attaquant, cible: i.cible });
+    // EERC 030 l.39 ; EDOC 12 l.102
+    case 'localisationAbsente': return t('touche.localisationAbsente', { attaquant: i.attaquant, cible: i.cible, lieu: locationLabel(i.lieu, i.forme) });
     case 'echangeNeutre': return t('touche.echangeNeutre', { attaquant: i.attaquant, cible: i.cible });
     case 'rateEtAvantage': return t('touche.rateEtAvantage', { attaquant: i.attaquant, cible: i.cible, gain: libelleDeLUnite('fragmentDeGain', { n: i.n }, i.unite) });
     case 'horsDePortee': return t('touche.horsDePortee', { attaquant: i.attaquant });

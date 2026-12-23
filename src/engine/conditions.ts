@@ -52,7 +52,7 @@ import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { annulateurDeSequelles, causeDure, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
-import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
+import type { GameOp, OpPassive, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -748,15 +748,20 @@ export function purgerLesEtats(c: Combatant, pred: (x: ConditionInstance) => boo
   return [...faits.map((f) => entreeDeFait(c, { ...f, tous: true })), ...suites];
 }
 
-/** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses passifs (`passiveMods`), d'un de ses Traits, inhérent
- *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non. EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
-export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
+/** Les ops passives de `c` : ses passifs (`passiveMods`), ses Traits, inhérents compris (`passiveMods` ne lit que ceux
+ *  appliqués en direct), et les objets qu'il possède, portés ou non. EERC 008 l.41 */
+export function opsPassivesDe(c: Combatant, cat: Catalogue): OpPassive[] {
   return [
     ...passiveMods(c, cat).map((m) => m.op),
     ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
     ...(c.items ?? []).flatMap((it) => it.passive ?? []),
-  ]
-    .some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
+  ];
+}
+
+/** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses ops passives (`opsPassivesDe`). EERC 008 l.41 ;
+ *  ZI 13 l.572, l.686 ; AA 06 l.519 */
+export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
+  return opsPassivesDe(c, cat).some((op) => op.op === 'conditionWard' && op.etats.some((e) => e === id));
 }
 
 /** La pose de `n` pions de `id` sur `c` : son fait, l'élan que la pose fait perdre, puis ses suites, à la `source` de

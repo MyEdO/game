@@ -139,7 +139,7 @@ describe('resolveAttack — Allonge en mêlée (RAW-3, LDB 62 l.163/164)', () =>
 describe('strayShotVictim — tir dévié vers l’un des engagés de la cible (LDB 14 l.116)', () => {
   const PENALITE = ligneDeValeur('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee')!;
   const ally = { id: 'ALLY', kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant;
-  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { roll, target: t } }) as any;
+  const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { roll, target: t }, issue: { id: 'manque' } }) as any;
 
   it('le -20 a fait rater (jet ≤ cible+20) → l’engagé est la victime', () => {
     expect(strayShotVictim(miss(40, 30), PENALITE, [ally], makeRNG(1))?.id).toBe('ALLY'); // 40 ≤ 30+20
