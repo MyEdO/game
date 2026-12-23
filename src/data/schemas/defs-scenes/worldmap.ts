@@ -266,8 +266,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** La croissance du lieu (`croissanceDuLieu`), dont les paliers atteints relèvent sa Taille et sa Richesse. Lustria 86 l.64 */
   croissance: ref('croissance').optional(),
   site: siteDuLieuSchema.optional(),
-  /** Ce que le lieu ajoute à la présence du Guet : sa ville, son quartier, son mauvais renom ; absent : aucun délit ne s'y
-   *  commet. DSLF 082 l.9 ; DSLF 084 l.13-22 */
+  /** Ce que le lieu ajoute à la présence du Guet : sa ville, son quartier, son mauvais renom ; absent : aucun Guet n'y
+   *  veille. DSLF 082 l.9 ; DSLF 084 l.13-22 */
   presenceDuGuet: z.number().int().min(-5).max(3).optional(),
   /** La table tirée sur le porteur d'une cargaison illicite à l'entrée du lieu (`noyau/controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle: ref('table', undefined, 'tiree').optional(),

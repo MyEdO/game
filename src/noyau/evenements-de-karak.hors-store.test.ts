@@ -116,6 +116,8 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
     expect(exceptions.activites.filter((id) => refusees.some((a) => a.id === id))).toEqual([]);
     expect(refusDActivite(s, 'Humain')?.motif).toBe('activiteHorsAccueil');
     expect(refusDActivite(s, 'Humain', exceptions.activites[0])).toBeNull();
+    const inconscient = { ...s, party: s.party.map((h) => ({ ...h, conditions: [{ id: 'inconscient', value: 1 }] })) };
+    expect(refusDActivite(inconscient, 'Humain', exceptions.activites[0]), 'hors d’état d’agir (LDB 16 l.113)').toEqual({ motif: 'unableToAct' });
   });
 
   it('sous la règle des exceptions, l’humain construit son invention et garde la progression de sa Faveur (LDB 23 l.149)', () => {

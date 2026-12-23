@@ -735,7 +735,9 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'voies-de-deplacement.json · source',
     'croissances.json · source',
     'artefacts.json · source',
+    'astres.json · source',
     'contacts.json · source',
+    'motivations.json · source',
     'mutations.json · desc',
     'qualities.json · desc',
     'qualities.json · source',
@@ -812,12 +814,15 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'cargoes.json · source',
     'siege-engines.json · source',
     'jauges.json · source',
+    'sortesDAmbition.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
     // coques (#7491)
     'critiques-de-coque.json · source',
     'localisations-de-coque.json · source',
     'tables-de-coque.json · source',
+    // Chaque table d'Imparfaites cite son tableau (LDB 46 ; VDM 02 ; CRB 070).
+    'miscast.json · source',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

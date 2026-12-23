@@ -42,7 +42,7 @@ import {
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDeLEcriture } from './ecritureDeParchemin';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
-import { choixDeLaFinDeSeance, creerActionsDuGroupe, sortiesDuGroupe, validationsDuGroupe } from './partyFlow';
+import { creerActionsDuGroupe } from './partyFlow';
 import {
   choixDeLaCreation, creerActionsDeLaCreation, creerLaLevee, creerSuiteDesBrouillons, sortiesDeLaCreation, validationsDeLaCreation,
 } from './creation/creationEnCours';
@@ -60,6 +60,8 @@ import {
   type ModeDeMarche,
 } from './merchantFlow';
 import { creerActionsDuPlan } from './delegationDuPlan';
+import { creerActionsDeReparation } from './reparationFlow';
+import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
@@ -128,6 +130,7 @@ import type { FenetreDAttaque } from './fenetreDAttaque';
 import type { FenetreDeDefense } from './fenetreDeDefense';
 import type { RoleDAnimation } from './animation';
 import type { GenreDeCascade } from './tablesPosees';
+import type { CourseEnPoints } from './poursuiteComplexe';
 import type { CourseDObstacles } from './poursuiteParObstacles';
 import type { PursuitPayload } from './pursuitFlow';
 import type { EncounterDef } from './monde/scene';
@@ -149,9 +152,9 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
-  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
-  | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
-  | 'mener' | 'mettre' | 'monter' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
+  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
+  | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
+  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
@@ -306,6 +309,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'bete'
   | 'bien'
   | 'bilan'
+  | 'blesse'
   | 'blessure'
   | 'blessures'
   | 'bloque'
@@ -327,6 +331,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'butin'
   | 'cacher'
   | 'cadre'
+  | 'calme'
   | 'camera'
   | 'camp'
   | 'campagne'
@@ -427,6 +432,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'course'
   | 'courte'
   | 'cout'
+  | 'crans'
+  | 'crb'
   | 'creancier'
   | 'creation'
   | 'creature'
@@ -438,6 +445,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'd'
   | 'dans'
   | 'de'
+  | 'deblocage'
   | 'debout'
   | 'debris'
   | 'debut'
@@ -503,6 +511,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'distraire'
   | 'divin'
   | 'divinite'
+  | 'diviseur'
   | 'document'
   | 'domaine'
   | 'dome'
@@ -524,6 +533,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'echelle'
   | 'echelon'
   | 'echouage'
+  | 'ecouler'
   | 'ecran'
   | 'editeur'
   | 'effacement'
@@ -540,7 +550,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'empoigne'
   | 'empoigner'
   | 'empoisonneur'
+  | 'emprise'
   | 'emprisonner'
+  | 'emprunt'
   | 'en'
   | 'encaisse'
   | 'encombrement'
@@ -573,6 +585,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'espace'
   | 'espece'
   | 'esquive'
+  | 'essayage'
   | 'et'
   | 'etablir'
   | 'etablissement'
@@ -583,6 +596,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'etendu'
   | 'etendue'
   | 'etreinte'
+  | 'etrier'
   | 'evacuation'
   | 'evaluation'
   | 'evenement'
@@ -669,6 +683,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'hote'
   | 'hurlement'
   | 'hydrique'
+  | 'identite'
   | 'ignore'
   | 'ignoree'
   | 'ignorees'
@@ -693,6 +708,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ingredient'
   | 'initiative'
   | 'inspecter'
+  | 'inspiree'
   | 'instance'
   | 'intention'
   | 'interaction'
@@ -704,6 +720,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'intermede'
   | 'interrompue'
   | 'intimidation'
+  | 'introuvable'
   | 'inventee'
   | 'inverse'
   | 'inversion'
@@ -734,6 +751,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'l'
   | 'la'
   | 'lame'
+  | 'lancement'
   | 'lanceur'
   | 'langue'
   | 'le'
@@ -760,7 +778,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'magique'
   | 'main'
   | 'mains'
+  | 'maintenues'
   | 'maison'
+  | 'maitre'
   | 'maj'
   | 'majeure'
   | 'majore'
@@ -782,6 +802,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'masse'
   | 'materiaux'
   | 'max'
+  | 'mecanisme'
   | 'mecenat'
   | 'mecene'
   | 'medicale'
@@ -831,6 +852,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'neutre'
   | 'niveau'
   | 'nocturne'
+  | 'noir'
   | 'nom'
   | 'nombre'
   | 'nommee'
@@ -838,11 +860,13 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'normal'
   | 'nourri'
   | 'nourrir'
+  | 'noyade'
   | 'objet'
   | 'objets'
   | 'obliges'
   | 'obstacle'
   | 'obstacles'
+  | 'occupant'
   | 'octroi'
   | 'offert'
   | 'offerte'
@@ -850,6 +874,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'op'
   | 'operations'
   | 'oppose'
+  | 'opposee'
   | 'opposition'
   | 'ops'
   | 'option'
@@ -909,6 +934,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'phase'
   | 'physique'
   | 'piece'
+  | 'pieces'
   | 'pied'
   | 'piege'
   | 'pietinement'
@@ -986,6 +1012,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'r'
   | 'rabais'
   | 'rabaissee'
+  | 'rabaisser'
   | 'raccourci'
   | 'rachat'
   | 'rachetee'
@@ -1001,6 +1028,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rates'
   | 'ration'
   | 'rations'
+  | 'rattrapage'
   | 'rattrapee'
   | 'ravitaillement'
   | 'reaction'
@@ -1012,6 +1040,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rechargement'
   | 'recherche'
   | 'recit'
+  | 'reclames'
   | 'recolte'
   | 'recommencer'
   | 'reconnexion'
@@ -1035,6 +1064,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'relance'
   | 'relation'
   | 'relevement'
+  | 'relever'
   | 'rembourser'
   | 'remede'
   | 'remise'
@@ -1061,9 +1091,11 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'retard'
   | 'retarder'
   | 'retenir'
+  | 'retenu'
   | 'retire'
   | 'retour'
   | 'retrait'
+  | 'retraite'
   | 'retrouvee'
   | 'reussi'
   | 'reussie'
@@ -1080,6 +1112,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'route'
   | 'ruine'
   | 'rumeur'
+  | 'rupture'
   | 'rythme'
   | 'sacrifier'
   | 'saisie'
@@ -1098,6 +1131,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'selecteur'
   | 'selection'
   | 'selle'
+  | 'sens'
   | 'sentinelle'
   | 'sequelle'
   | 'sequence'
@@ -1215,6 +1249,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'troquer'
   | 'trot'
   | 'trouve'
+  | 'trouver'
   | 'tuteur'
   | 'un'
   | 'unanime'
@@ -1235,6 +1270,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vendu'
   | 'vent'
   | 'vente'
+  | 'vents'
   | 'victime'
   | 'victoire'
   | 'vider'
@@ -1243,15 +1279,19 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vin'
   | 'virage'
   | 'virement'
+  | 'vise'
   | 'visee'
   | 'viser'
+  | 'visiere'
   | 'vision'
   | 'vivres'
   | 'voie'
+  | 'voix'
   | 'vol'
   | 'volee'
   | 'volontaire'
   | 'volontaires'
+  | 'volonte'
   | 'vomi'
   | 'vote'
   | 'voyage'
@@ -1339,7 +1379,7 @@ const verrousDuLexique: [
   Verrou<Mots<Weapon['type'] | TypeDAttaque | NonNullable<GroupeDArme['combat']>>, MotDuLexique>,
   Verrou<Mots<Exclude<ItemKind, 'armor' | 'ammo' | 'misc'> | Exclude<TrappingTypeId, 'ammunition' | 'armor' | 'trapping'> | Exclude<PorteeDAssaut, 'all'>>, MotDuLexique>, // #3977
   Verrou<Mots<Combatant['kind'] | Camp | Relation | SpellAffinity>, MotDuLexique>,
-  Verrou<Mots<PursuitPayload['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
+  Verrou<Mots<PursuitPayload['phase'] | CourseEnPoints['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
   Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['kind'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<AdvantageCamp | NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977
@@ -1388,7 +1428,6 @@ function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
     ...choixDeLEquipage(get, set),
     ...choixDuVoyageEnMer(get, set),
     ...choixDeLaSemaineEnMer(get, set),
-    ...choixDeLaFinDeSeance(get, set),
     ...choixDeLaCreation(get, set),
     ...choixDuMarchand(get, set),
     ...choixDuButin(get, set),
@@ -1408,7 +1447,6 @@ function sortiesDeFenetre(get: Get, set: SetDesClesReservees): SortiesDeFenetre 
     ...sortiesDuChapitre(get, set),
     ...sortiesDeCampagne(get, set),
     ...sortiesDeBatailleDeMasse(get, set),
-    ...sortiesDuGroupe(get, set),
     ...sortiesDeLaCreation(get, set),
     ...sortiesDuMarchand(get, set),
     ...sortiesDeLaTaverne(get, set),
@@ -1434,7 +1472,6 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDuRepos(get, set),
     ...validationsDuVoyage(get, set),
     ...validationsDeLaSemaineEnMer(get, set),
-    ...validationsDuGroupe(get, set),
     ...validationsDeLaCreation(get, set),
     ...validationsDeBatailleDeMasse(get, set),
   } satisfies ValidationsDeFenetre;
@@ -1476,6 +1513,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuMarchand(get, set),
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
+    ...creerActionsDeReparation(get, set),
+    ...creerActionsDuMecanisme(get, set),
     ...creerActionsDeTaverne(get, set),
     ...creerActionsDesDes(get, set),
     ...creerActionsDIssueDeCombat(get, set),

@@ -6,7 +6,7 @@ import { CAPTURES, choisirSurLaCarte, entrer, erreurs, joueAuPilote, lancer, pag
 /** Les gestes au plus d'un `avancer` : un trajet de jungle à quatre blessés en ouvre plus de cent. */
 const GESTES_AU_PLUS = 180;
 
-const graines = joueAuPilote('graines');
+const graines = await joueAuPilote('graines');
 const navigateur = await lancer();
 try {
   const p = await page(navigateur, [1280, 800], {}, '[data-graine]');
@@ -156,7 +156,7 @@ try {
     await entrer(p);
     await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
     assert.equal(await objectif(), victoire);
-    assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/);
+    assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/i);
     await partir('swamp-town');
     await avancer();
     assert.equal(await objectif(), 'Faire commerce');

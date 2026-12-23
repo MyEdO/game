@@ -39,6 +39,7 @@ import {
   availabilitySchema,
   capaciteDObjetSchema,
   conservationSchema,
+  etatDeRecolteSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   harvestSizeSchema,
@@ -54,6 +55,7 @@ import { file as fichierEmpoignade } from '../../data/schemas/defs/grapple';
 import { file as fichierEnjeux } from '../../data/schemas/defs/stakes';
 import { file as fichierCompetences } from '../../data/schemas/defs/skills';
 import { baseDeCoutSchema } from '../../data/schemas/grammaire/creationDArtefact';
+import { porteeDeLaQualiteSchema } from '../../data/schemas/grammaire/objetMagique';
 import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
 import { file as fichierMutations } from '../../data/schemas/defs/mutations';
 import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
@@ -149,7 +151,13 @@ import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
 import { couvertDepuisDifficulte } from '../../engine/cover';
-import { AVAILABILITIES, COUVERT_DIFFICULTES, montantAffiche, type Difficulty } from '../../engine/types';
+import {
+  AVAILABILITIES,
+  COUVERT_DIFFICULTES,
+  montantAffiche,
+  type Difficulty,
+  DIFFICULTY_NAMES,
+} from '../../engine/types';
 import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
@@ -179,6 +187,7 @@ import { formatDice, formatEffetSigne, type DiceSpec } from '../../engine/dice';
 import { dureeEnJours } from '../../engine/clock';
 import { formatDiseaseTime, sujetDeContraction } from '../../engine/disease';
 import { costPerEnc } from '../../engine/harvest';
+import { harvestProfileFor } from '../recolteDeLaCreature';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { libelleDePeriode } from './triggerLabels';
 import { passiveSection, effectsSection, careerGrantSection, spellFlowSection, surincantationSection } from './describe';
@@ -1027,7 +1036,7 @@ function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | unde
 }
 
 /** La fiche d'une jauge : sa base, chacun de ses facteurs, son effet et ceux avec qui il ne se cumule pas, puis chacun de ses
- *  paliers et ses effets passifs. MDG 14 l.141-202 ; MDG 15 l.85 */
+ *  paliers et ses effets passifs, par tranche d'âge s'il en a, et ses effets déclenchés. MDG 14 l.141-202 ; MDG 15 l.85 */
 function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem {
   return depuisEnveloppe(j, {
     meta: facts(
@@ -1040,10 +1049,11 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
     }, ...(j.paliers ?? []).map((p): CodexSection => ({
       title: tr('codex.fiche.jaugePalier', { bande: fourchette(p.min, p.max), palier: p.label }), layout: 'list',
       rows: [
-        { t: 'text', text: p.desc }, ...opRows(p.passive ?? [], undefined, cat),
+        ...(p.desc ? [{ t: 'text' as const, text: p.desc }] : []), ...opRows(p.passive ?? [], undefined, cat),
+        ...(p.parAge ?? []).flatMap((a): CodexRow[] => [{ t: 'sub', label: tr('codex.fiche.jaugeAge', { bande: fourchette(a.min, a.max) }) }, ...opRows(a.passive, undefined, cat)]),
         ...(p.parRole ?? []).flatMap((r): CodexRow[] => [{ t: 'sub', label: refLabelAuCatalogue('crewRoles', r.role, undefined, cat) }, ...opRows(r.passive, undefined, cat)]),
       ],
-    })), ...reverseSections('jauges', j.id, bibliotheque, cat)),
+    })), effectsSection(j.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('jauges', j.id, bibliotheque, cat)),
   }, cat);
 }
 
@@ -1432,10 +1442,18 @@ const CODEX_SPECS = {
         sections: sections(
           table(tr('codex.fiche.recolteCoutParRarete'), harvestRaritySchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestRaritySchema, x), v: formatMoney(r.valeurParRarete[x]) }))),
           table(tr('codex.fiche.recolteDangerosite'), harvestDangerSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestDangerSchema, x), v: tr('codex.fiche.facteur', { n: r.facteurParDangerosite[x] }) }))),
+          table(tr('codex.fiche.recolteSeuils'), harvestDangerSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestDangerSchema, x), v: tr('codex.fiche.recolteSeuil', { n: r.seuilParDangerosite[x] }) }))),
           table(tr('codex.fiche.recolteQuantite'), harvestSizeSchema.options.map((x) => ({ t: 'kv', k: libelleDeValeur(harvestSizeSchema, x), v: tr('codex.fiche.enc', { n: r.quantiteParTaille[x] }) }))),
           table(tr('codex.fiche.recolteConservation'), conservationSchema.options.map((x) => ({
             t: 'kv', k: libelleDeValeur(conservationSchema, x),
             v: [tr('codex.fiche.facteur', { n: r.facteurParConservation[x] }), ...(r.raretesVendables[x] ? [r.raretesVendables[x].map((y) => libelleDeValeur(harvestRaritySchema, y)).join(', ')] : [])].join(' · '),
+          }))),
+          table(tr('codex.fiche.recolteEvolution'), (['nonConservees', 'conservees'] as const).flatMap((x) => r.evolution[x].map((p) => ({
+            t: 'kv' as const, k: tr(`codex.fiche.recolteEvolution.${x}`, { n: p.jours }), v: libelleDeValeur(etatDeRecolteSchema, p.etat),
+          })))),
+          chips(tr('codex.fiche.recolteMateriel'), r.conservation.materiel.map((id) => idRefRow('trappings', id, undefined, refLabelAuCatalogue('trappings', { id }, undefined, cat), cat))),
+          table(tr('codex.fiche.recolteTestsDeConservation'), r.conservation.tests.map((x) => ({
+            t: 'kv', k: skillInstanceLabel(x, cat), v: [DIFFICULTY_NAMES[x.difficulty], ...(x.trait ? [refLabelAuCatalogue('traits', x.trait, undefined, cat)] : []), ...(x.sauf ? [tr('codex.fiche.recolteSauf', { trait: refLabelAuCatalogue('traits', x.sauf, undefined, cat) })] : [])].join(' · '),
           }))),
           chips(tr('codex.fiche.recolteTests'), r.tests.map((x) => idRefRow('skills', x.id, x.spec, skillInstanceLabel(x, cat), cat))),
         ),
@@ -1724,6 +1742,54 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  motivations: {
+    label: 'codex.fiche.motivations', genre: 'codex.genre.motivations', group: 'personnage',
+    // Les actes où le jeu la reconnaît et ce que chacun rend (la règle `motivation`), puis ce qui la nomme. LDB 17 l.79-83
+    build: (bibliotheque, cat) => {
+      const regle = entreeDe('regles', 'motivation', cat)?.acteReconnu;
+      return collectionDuCatalogue('motivations', cat).map((m) => depuisEnveloppe(m, {
+        sections: sections({
+          title: tr('codex.fiche.actesReconnus'),
+          rows: regle ? [
+            ...m.reconnue.map((acte) => ({ t: 'kv' as const, k: acte.label, v: tr(acte.parLieu ? 'codex.fiche.acteReconnuParLieu' : 'codex.fiche.acteReconnu', { n: regle.determination }) })),
+            idRefRow('regles', 'motivation', undefined, undefined, cat),
+          ] : [],
+        }, ...reverseSections('motivations', m.id, bibliotheque, cat)),
+      }, cat));
+    },
+  },
+  sortesDAmbition: {
+    label: 'codex.fiche.sortesDAmbition', genre: 'codex.genre.sortesDAmbition', group: 'personnage',
+    // Qui la porte, sa place, son Trait et ce qu'elle rapporte sous le cœur de la partie. LDB 05 l.793-841 ;
+    // CRB 017 l.13-25, l.68-70 ; DPG 22 l.7-67
+    build: (bibliotheque, cat) => collectionDuCatalogue('sortesDAmbition', cat).map((s) => {
+      const c = s.coeurs[coeurDeLaPartie(cat)];
+      return depuisEnveloppe(s, {
+        meta: facts(
+          fact(tr('codex.fiche.ambition.porteur'), c?.when && humanizeCondition(c.when, ETATS_DU_CODEX, false, cat)),
+          fact(tr('codex.fiche.ambition.auDepart'), c?.places?.auDepart),
+          fact(tr('codex.fiche.ambition.parSeance'), c?.places?.parSeance),
+          fact(tr('codex.fiche.ambition.auDela'), c?.places?.auDela === undefined ? undefined : tr('carnet.cout.chance', { n: c.places.auDela, s: pluriel(c.places.auDela) })),
+          fact(tr('codex.fiche.ambition.retraite'), c?.retraite && tr('codex.fiche.ambition.retraite.valeur')),
+          fact(tr('codex.fiche.ambition.retenueAuDeces'), c?.retenueAuDeces === undefined ? undefined : tr('codex.fiche.ambition.retenueAuDeces.valeur', { px: c.retenueAuDeces })),
+        ),
+        sections: sections({
+          title: tr('codex.fiche.rapporte'),
+          rows: c ? [
+            ...(c.auProgres ? [{ t: 'sub' as const, label: tr('carnet.progres') }, ...opRows(c.auProgres, undefined, cat)] : []),
+            { t: 'sub' as const, label: tr('carnet.accomplissement') }, ...opRows(c.auSolde, undefined, cat),
+          ] : [],
+        }, {
+          title: tr('codex.fiche.ambition.tantQuElleCourt'),
+          rows: c ? [
+            ...(c.tantQuElleCourt ? [idRefRow('psychologies', c.tantQuElleCourt.trait.id, undefined, undefined, cat)] : []),
+            ...(c.aLaPlaceDe ? [{ t: 'sub' as const, label: tr('codex.fiche.aLaPlaceDe') }, idRefRow('sortesDAmbition', c.aLaPlaceDe.id, undefined, undefined, cat)] : []),
+            ...(c.exclusiveDe ? [{ t: 'sub' as const, label: tr('codex.fiche.ambition.jamaisAvec') }, ...c.exclusiveDe.map((id) => idRefRow('sortesDAmbition', id, undefined, undefined, cat))] : []),
+          ] : [],
+        }, ...reverseSections('sortesDAmbition', s.id, bibliotheque, cat)),
+      }, cat);
+    }),
+  },
   skills: {
     label: 'codex.fiche.competences', genre: 'codex.genre.competences', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
@@ -1838,6 +1904,14 @@ const CODEX_SPECS = {
       sections: sections(...reverseSections('artefacts', a.id, bibliotheque, cat)),
     }, cat)),
   },
+  astres: {
+    label: 'codex.fiche.astres', genre: 'codex.genre.astres', group: 'equipement',
+    // ADE II 04 l.167
+    build: (bibliotheque, cat) => collectionDuCatalogue('astres', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(fact(tr('codex.fiche.astreVisible'), tr(a.deNuit ? 'codex.fiche.astreVisible.nuit' : 'codex.fiche.astreVisible.jour'))),
+      sections: sections(...reverseSections('astres', a.id, bibliotheque, cat)),
+    }, cat)),
+  },
   qualities: {
     label: 'codex.fiche.qualites', genre: 'codex.genre.qualites', group: 'equipement',
     build: (bibliotheque, cat) => collectionDuCatalogue('qualities', cat).map((q) => {
@@ -1848,7 +1922,16 @@ const CODEX_SPECS = {
           q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
           traitArgSkeleton({ specsSource: q.specsSource }) ?? '',
         ),
-        meta: facts(q.auFourreau ? fact(tr('codex.fiche.agitAuFourreau'), tr('codex.fiche.oui')) : null),
+        meta: facts(
+          fact(tr('codex.fiche.agit'), q.agit ? libelleDeValeur(porteeDeLaQualiteSchema, q.agit) : null),
+          fact(tr('codex.fiche.magieSi'), q.magieSi ? humanizeCondition(q.magieSi, [], false, cat) : null),
+          fact(tr('codex.fiche.matiereDOuvrage'), q.matiere ? tr('codex.fiche.matiereDOuvrage.valeur', {
+            creatures: q.matiere.creatures.map((id) => refLabelAuCatalogue('creatures', { id }, undefined, cat)).join(', '),
+            prix: q.matiere.prixParEnc ? ` (${formatMoney(q.matiere.prixParEnc)})` : '',
+          }) : null),
+          fact(tr('codex.fiche.entretien'), q.entretien ? tr('codex.fiche.entretien.blessures', { n: q.entretien.blessures, reprise: q.entretien.reprise }) : null),
+          fact(tr('codex.fiche.grief'), q.grief ? tr(q.grief.sauf ? 'codex.fiche.grief.sauf' : 'codex.fiche.grief.peuple', { peuple: refLabelAuCatalogue('groups', q.grief.peuple, undefined, cat), visite: refLabelAuCatalogue('effectTables', q.grief.visite, undefined, cat), sauf: (q.grief.sauf ?? []).map((s) => refLabelAuCatalogue('qualities', { id: s }, undefined, cat)).join(', ') }) : null),
+        ),
         sections: sections(
           chips(tr('codex.fiche.qualitesConferees'), rangeesDeQualites(q.confere, cat)),
           passiveSection(q.passive, undefined, cat),
@@ -2087,34 +2170,37 @@ const CODEX_SPECS = {
   },
   creatures: {
     label: 'codex.fiche.creatures', genre: 'codex.genre.creatures', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('creatures', cat).map((c) => depuisEnveloppe(c, {
-      sub: c.title ?? undefined, group: c.folder ?? undefined,
-      statblock: creatureStatblock(c, cat),
-      meta: facts(
-        // pastille d'en-tête TOUJOURS visible : marque l'individu nommé (lu via `isNamed`, jamais via `title`).
-        isNamed(c) ? fact(tr('codex.fiche.type'), tr('codex.fiche.individuNomme')) : null,
-        c.harvest ? fact(tr('codex.fiche.recolte1Enc'), formatMoney(costPerEnc(c.harvest, cat))) : null,
-      ),
-      sections: sections(
-        chips(tr('codex.fiche.traitsOptionnels'), (c.optionals ?? []).map((e) => (isOptionalNote(e) ? { t: 'chip', label: e.label } as CodexRow : idRefRow('traits', e.id, undefined, traitLisible(e, undefined, cat), cat)))),
-        chips(tr('codex.fiche.competences'), competencesLuesSous(c.skills, cat).map((r) => idRefRow('skills', r.id, r.spec, skillRefLabel(r, cat), cat))),
-        chips(tr('codex.fiche.talents'), c.talents.map((r) => idRefRow('talents', r.id, r.spec, talentRefLabel(r, cat), cat))),
-        chips(tr('codex.fiche.sorts'), c.spells.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
-        trappingChips(tr('codex.fiche.possessions'), c.trappings, cat),
-        c.harvest
-          ? {
-              title: tr('codex.fiche.recoltePrecieusesEntrailles'),
-              layout: 'list',
-              rows: [
-                { t: 'kv', k: tr('codex.fiche.rarete'), v: libelleDeValeur(harvestRaritySchema, c.harvest.rarity) },
-                { t: 'kv', k: tr('codex.fiche.dangerosite'), v: libelleDeValeur(harvestDangerSchema, c.harvest.danger) },
-                { t: 'kv', k: tr('codex.fiche.valeur1EncConserve'), v: formatMoney(costPerEnc(c.harvest, cat)) },
-                { t: 'text', text: c.harvest.uses, porteur: { chemin: 'harvest.uses' } },
-              ],
-            }
-          : null,
-      ),
-    }, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('creatures', cat).map((c) => {
+      const recolte = harvestProfileFor(c.id, cat);
+      return depuisEnveloppe(c, {
+        sub: c.title ?? undefined, group: c.folder ?? undefined,
+        statblock: creatureStatblock(c, cat),
+        meta: facts(
+          // pastille d'en-tête TOUJOURS visible : marque l'individu nommé (lu via `isNamed`, jamais via `title`).
+          isNamed(c) ? fact(tr('codex.fiche.type'), tr('codex.fiche.individuNomme')) : null,
+          recolte ? fact(tr('codex.fiche.recolte1Enc'), formatMoney(costPerEnc(recolte, cat))) : null,
+        ),
+        sections: sections(
+          chips(tr('codex.fiche.traitsOptionnels'), (c.optionals ?? []).map((e) => (isOptionalNote(e) ? { t: 'chip', label: e.label } as CodexRow : idRefRow('traits', e.id, undefined, traitLisible(e, undefined, cat), cat)))),
+          chips(tr('codex.fiche.competences'), competencesLuesSous(c.skills, cat).map((r) => idRefRow('skills', r.id, r.spec, skillRefLabel(r, cat), cat))),
+          chips(tr('codex.fiche.talents'), c.talents.map((r) => idRefRow('talents', r.id, r.spec, talentRefLabel(r, cat), cat))),
+          chips(tr('codex.fiche.sorts'), c.spells.map((id) => idRefRow('spells', id, undefined, undefined, cat))),
+          trappingChips(tr('codex.fiche.possessions'), c.trappings, cat),
+          recolte
+            ? {
+                title: tr('codex.fiche.recoltePrecieusesEntrailles'),
+                layout: 'list',
+                rows: [
+                  { t: 'kv', k: tr('codex.fiche.rarete'), v: libelleDeValeur(harvestRaritySchema, recolte.rarity) },
+                  { t: 'kv', k: tr('codex.fiche.dangerosite'), v: libelleDeValeur(harvestDangerSchema, recolte.danger) },
+                  { t: 'kv', k: tr('codex.fiche.valeur1EncConserve'), v: formatMoney(costPerEnc(recolte, cat)) },
+                  ...(c.harvest?.uses ? [{ t: 'text' as const, text: c.harvest.uses, porteur: { chemin: 'harvest.uses' } }] : []),
+                ],
+              }
+            : null,
+        ),
+      }, cat);
+    }),
   },
   traits: {
     label: 'codex.fiche.traits', genre: 'codex.genre.traits', group: 'monde',
@@ -2406,7 +2492,7 @@ const CODEX_SPECS = {
       const actuelle = garanti(carriereActuelle({ carrieres: p.carrieres }), p.id, 'carrière actuelle du pré-tiré');
       return depuisEnveloppe(p, {
         sub: join(entreeDe('species', p.species.id, cat)?.label ?? p.species.id, careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
-        meta: facts(fact(tr('codex.fiche.motivation'), p.motivation)),
+        meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', { id: p.motivation }, undefined, cat))),
       }, cat);
     }),
   },
@@ -3336,6 +3422,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.bornes'), r.kind === 'param' ? tr('codex.fiche.deA', { min: r.min, max: r.max, v: r.step ? tr('codex.fiche.pasDe', { step: r.step }) : '' }) : null),
         fact(tr('codex.fiche.actionAttachee'), r.action ? tr('codex.fiche.si', { label: r.action.label, v: ruleValueLabel(r.action.when) }) : null),
       ),
+      sections: sections(effectsSection(r.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat)),
     }, cat)),
   },
   surincantation: {

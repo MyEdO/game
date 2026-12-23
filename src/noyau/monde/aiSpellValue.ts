@@ -11,6 +11,7 @@
  * ZÉRO `battleRng()`/`rollTest`/entropie : le planning doit rester déterministe (coop/tests
  * reproductibles). Les magnitudes de dés sont des MOYENNES (`formulaExpectation`), jamais tirées.
  */
+import { recoitLaCorruption } from '../../engine/corruption';
 import { blessuresDExposition } from '../../engine/passifsDePrivation';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -49,6 +50,7 @@ import { issueDeMarge } from '../../engine/issueDeTest';
 import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { groupMatch, groupesDe } from '../../engine/groups';
+import { testDuContact } from '../../engine/sortDeContact';
 import {
   evalCondition,
   issuesDuFlow,
@@ -236,6 +238,9 @@ export function spellTargetHarm(caster: Combatant, target: Combatant, spell: Spe
   return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, spellOps(spell.effects, 'target'), cat, undefined, drDOption);
 }
 
+/** Ce que l'IA compte, en Blessures-équivalent, d'une Corruption à qui la reçoit (`recoitLaCorruption`). */
+const MENACE_DE_LA_CORRUPTION = 2.5;
+
 /** MAL des ops `ops` de `caster` sur UNE cible (Blessures-équivalent) : leurs Dégâts et la menace de leur contrôle hostile ;
  *  `indice` : celui de la manœuvre qui les joue (`{indiceOf}`). Lu par `spellTargetHarm` et par l'estimation d'une touche
  *  de manœuvre. */
@@ -244,8 +249,15 @@ export function harmOfOps(caster: Combatant, target: Combatant, ops: readonly Ga
   for (const op of ops) {
     if (opIsDamage(op)) harm += damageOpOutput(op, caster, target, cat, drsAttendus({ drDOption, catalogue: cat }), indice);
     else if (opIsHostileControl(op, cat)) harm += opValue(op, caster, target, { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
+    else if (op.op === 'corruptionExposure' && op.easeSteps === undefined && recoitLaCorruption(target, cat)) harm += MENACE_DE_LA_CORRUPTION;
   }
   return harm;
+}
+
+/** Les Blessures qu'un soin des `ops` rendrait à `subject` au-delà de celles qui lui manquent. */
+export function soinPerdu(ops: readonly GameOp[], subject: Combatant, cat: Catalogue): number {
+  const rendues = ops.reduce((n, op) => n + (op.op === 'heal' ? finite(formulaExpectation(op.amount, subject, cat, subject), 0) : 0), 0);
+  return Math.max(0, rendues - missingWounds(subject));
 }
 
 /** Σ EV de la meilleure arme de `c` contre `foe` (réutilise `expectedDamage`). 0 sans arme. */
@@ -294,9 +306,16 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
 /**
  * Valeur (≥0, échelle « Blessures-équivalent ») d'UNE op pour le camp du lanceur, `subject` = la cible
  * effective de l'op (un ennemi pour les dégâts/contrôle, un allié/soi pour soin/buff). EXHAUSTIF par
- * classification ; aucun défaut faux silencieux (longue traîne → `opIsBeneficial`/`opIsHostileControl`).
+ * classification : ce que l'op chiffre (`opChiffree`), sinon un forfait signé de sa polarité
+ * (`opIsBeneficial`/`opIsHostileControl`), jamais un défaut faux silencieux.
  */
 export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number {
+  const cat = catalogueDu(ctx);
+  return opChiffree(op, caster, subject, ctx) ?? (opIsBeneficial(op, cat) || opIsHostileControl(op, cat) ? 2 : 0);
+}
+
+/** Ce que l'op chiffre d'elle-même (`opValue`) ; `null` pour la longue traîne, dont rien ici ne mesure l'effet. */
+export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number | null {
   const cat = catalogueDu(ctx);
   const drs = drsAttendus(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
@@ -331,7 +350,7 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
-      return formulaExpectation(op.amount, caster, cat, subject) !== 0 ? 2.5 : 0;
+      return recoitLaCorruption(subject, cat) && formulaExpectation(op.amount, caster, cat, subject) !== 0 ? MENACE_DE_LA_CORRUPTION : 0;
     // BÉNÉFICE allié NON-combat.
     case 'removeCondition': case 'endPsych': case 'suppressPsych': case 'ignoreStatePenalties':
       return 2;
@@ -350,9 +369,8 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
       return marginalBuff(subject, op, ctx, cat) + op.ops.filter((o) => o.op === 'grantTrait').length * 2;
     case 'endTransform':
       return 0;
-    // DÉFAUT signé (longue traîne) — jamais de défaut faux silencieux.
     default:
-      return opIsBeneficial(op, cat) ? 2 : opIsHostileControl(op, cat) ? 2 : 0;
+      return null;
   }
 }
 
@@ -361,7 +379,7 @@ const chanceOpposee = (sienne: number, adverse: number): number =>
   (Number.isFinite(sienne) && Number.isFinite(adverse) ? Math.max(0.1, Math.min(0.95, 0.5 + (sienne - adverse) / 200)) : 0.5);
 
 /** La chance approchée qu'un coup de `auteur` passe la meilleure défense de `cible`. LDB 46 l.103-105 */
-const chanceDeToucher = (auteur: Combatant, cible: Combatant, cat: Catalogue): number =>
+const chanceEnMelee = (auteur: Combatant, cible: Combatant, cat: Catalogue): number =>
   chanceOpposee(effectiveChar(auteur, 'capacite-de-combat', cat), Math.max(effectiveChar(cible, 'capacite-de-combat', cat), effectiveChar(cible, 'agilite', cat)));
 
 /** La chance que le Test `ft` de `jeteur`, sous l'auteur du Flow, soit réussi : au DR exigé (`probabiliteDeReussite`), ou, opposé
@@ -462,7 +480,7 @@ export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles:
  *  et chaque touche à celle de passer la défense qu'elle rencontre. */
 function attenduDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles: readonly Combatant[], elan: number, ctx: OpEvalCtx, mesure: (o: OpAttendue) => number): number {
   const cat = catalogueDu(ctx);
-  return cibles.reduce((total, cible) => total + (def.defense && def.stat ? chanceDeToucher(auteur, cible, cat) : 1)
+  return cibles.reduce((total, cible) => total + (def.defense && def.stat ? chanceEnMelee(auteur, cible, cat) : 1)
     * issuesDeLaManoeuvre(def, auteur, cible, elan, cat, ctx.combatants).reduce((n, { poids, ops }) => n + poids * ops.reduce((m, o) => m + mesure(o), 0), 0), 0);
 }
 
@@ -482,17 +500,22 @@ function valeurDeLElan(c: Combatant, avantage: number, ctx: OpEvalCtx, cat: Cata
   return ctx.horizon * Math.max(0, bestAttackEV(c, ctx.refEnemy, cat) - bestAttackEV(sans, ctx.refEnemy, cat));
 }
 
-/** Escompte d'OPPOSITION (RAW Sorts de Contact/résistés, LDB 46 l.103-105), déterministe : un Sort de
- *  Contact frappe via un Test opposé (CC lanceur vs meilleure défense de la cible) ; un Sort résisté
- *  réussit ~½ ; un sort non opposé, ou dont la garde `opposed.garde` est fermée pour (lanceur, cible), passe
- *  à coup sûr (×1), comme à `openCastOpposition`. #6035 */
+/** La probabilité, déterministe, que le Sort `spell` de `caster` passe les Tests que sa cible lui oppose : celui de Contact
+ *  (`testDuContact`), la Capacité de Combat du lanceur contre la meilleure de la CC et de l'Agilité de la cible, ou seule
+ *  quand il est simple ; et la résistance de la cible (`opposed`), une chance sur deux tant que sa garde est ouverte, comme à
+ *  `openCastOpposition`. LDB 46 l.103-105 ; #6035 */
 export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
-  const opp = spell.opposed;
-  if (!opp) return 1;
-  if (opp.garde && target && !evalCondition(opp.garde, combatConditionCtx(target, { caster, catalogue: cat }), cat)) return 1;
-  if (opp.kind === 'resist') return 0.5;
-  if (!target) return 0.5;
-  return chanceDeToucher(caster, target, cat);
+  return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat) ? 0.5 : 1);
+}
+
+function resisteAuSort({ opposed }: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): boolean {
+  return !!opposed && (!opposed.garde || !target || evalCondition(opposed.garde, combatConditionCtx(target, { caster, catalogue: cat }), cat));
+}
+
+function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
+  const test = target && testDuContact(caster, target, spell, cat);
+  if (!test) return 1;
+  return test === 'simple' ? Math.max(0.1, Math.min(0.95, effectiveChar(caster, 'capacite-de-combat', cat) / 100)) : chanceEnMelee(caster, target, cat);
 }
 
 /**

@@ -178,19 +178,19 @@ export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R
 export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skill?: undefined; readonly characteristic?: undefined };
 
 /** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche), ce qu'il teste, son contexte et, sous le
- *  contexte `psych`, le Trait Psychologique résisté, et la menace à laquelle il résiste. LDB 09 l.126 ; CRB 028 l.220 ;
- *  CRB 021 l.105 ; `malus`, les modificateurs négatifs que nomme sa ligne, quand elle est connue. CRB 021 l.652 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly menace?: MenaceId; readonly malus?: MalusDuJet }
+ *  contexte `psych`, le Trait Psychologique résisté, sous le contexte `incantation`, le Domaine du lancement, et la menace à
+ *  laquelle il résiste. LDB 09 l.126 ; CRB 028 l.220 ; HEPG 16 l.42 ; CRB 021 l.105 ; `malus`, les modificateurs négatifs que nomme sa ligne, quand elle est connue. CRB 021 l.652 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly menace?: MenaceId; readonly malus?: MalusDuJet }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
  *  `difficulte`, ce que sa Difficulté ôte à la valeur. CRB 021 l.652 ; CRB 024 l.58-63 */
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
-/** Le contexte, le Trait Psychologique résisté et la menace que porte `p` (étape, rangée, Test de donnée, pending), pour
- *  son jet. */
-export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'menace'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+/** Le contexte, le Trait Psychologique résisté, le Domaine du lancement et la menace que porte `p` (étape, rangée, Test de
+ *  donnée, pending), pour son jet. */
+export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}) };
 }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */

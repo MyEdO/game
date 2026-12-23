@@ -4,6 +4,7 @@
  * son emprise, son côté et son rôle ; `flush` (`city.js`, `flush` et `masonry`) range les faces des pièces en lots par
  * tranche de 56 m et par matière, normales de `normals` (`maconnerie.js`).
  */
+import type { ModeleDePortail } from '../../../data/schemas/grammaire/bati';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 
 export type PointDeBati = [number, number, number];
@@ -37,7 +38,7 @@ export interface PieceDeBati {
   faces: FaceDeBati[];
   versant?: true;
   usure?: UsureDuBati;
-  seuil?: { centre: PointDeBati; largeur: number; hauteur: number; naissance?: number; maconnerie?: true; deuxVantaux?: true; teinte?: number; ouverteAuDepart?: true };
+  seuil?: { centre: PointDeBati; largeur: number; hauteur: number; naissance?: number; maconnerie?: true; deuxVantaux?: true; teinte?: number; modele?: ModeleDePortail; ouverteAuDepart?: true };
   vantail?: true;
   ornement?: true;
 }
@@ -61,7 +62,7 @@ export interface AtelierDeBati {
   rattacher(emprise: string, cote: number | null, role: RoleDePiece, versant?: true): void;
   base(x: number, z: number, a?: number): void;
   pt(x: number, y: number, z: number): PointDeBati;
-  marquerSeuil(x: number, z: number, largeur: number, hauteur: number, debut?: number, profil?: { naissance: number } | { maconnerie: true } | { deuxVantaux: true; teinte: number; ouverteAuDepart?: true }): void;
+  marquerSeuil(x: number, z: number, largeur: number, hauteur: number, debut?: number, profil?: { naissance: number } | { maconnerie: true } | { deuxVantaux: true; teinte: number; modele?: ModeleDePortail; ouverteAuDepart?: true }): void;
   face(mat: string, c: number, points: readonly PointDeBati[], u?: number, v?: number, s?: number, t?: number, uv?: readonly UvDeBati[] | null, modeUv?: 'exacts'): void;
   box(x: number, y: number, z: number, w: number, h: number, d: number, m?: string, c?: number, scale?: number): void;
   cyl(x: number, y: number, z: number, r: number, h: number, m: string, c: number, top?: number, n?: number): void;

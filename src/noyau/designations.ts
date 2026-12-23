@@ -16,19 +16,27 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
-import { ficheDObjetPorte, itemLabel } from '../engine/items';
-import { preparationsDe } from '../engine/consumables';
+import { itemLabel } from '../engine/items';
+import { usagesAuChoix, type UsageVise } from '../engine/consumables';
+import { libelleDeLUsage } from './verdictDeConsommation';
 import { rachatsPortes } from '../engine/rachat';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/actions';
-import { cleDEntrainement, entrainementOptions, libelleDEntrainement } from '../engine/activities';
-import { capacitesMagiques, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
+import {
+  cleDEntrainement,
+  cleDuTalentAApprendre,
+  entrainementOptions,
+  libelleDEntrainement,
+  specsAApprendre,
+} from '../engine/activities';
+import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
@@ -155,7 +163,7 @@ export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
 /** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
-export type IdDePreparation = PreparationId;
+export type IdDUsage = UsageVise;
 /** Un set d'armes d'un combattant (`WeaponLoadout.id`). */
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
@@ -177,10 +185,14 @@ export type IdDObjetDuCatalogue = string;
 /** Une sorte d'établissement du catalogue (`lieux-services.json`). */
 export type IdDeSorteDEtablissement = string;
 export type IdDeSorteDeContact = string;
+/** Un Niveau de Carrière du catalogue (`careerLevels.json`). */
+export type IdDeNiveauDeCarriere = string;
 /** La clé du nœud d'un établissement (`cleDuNoeud`), que son seul id ne désigne que dans son lieu. */
 export type CleDEtablissement = string;
 /** Une possession que le catalogue décrit : une créature (`creatures.json`) ou un véhicule (`vehicles.json`). */
 export type IdDePossessionDuCatalogue = string;
+/** Une Motivation du catalogue (`motivations.json`). LDB 05 l.431-443 */
+export type IdDeMotivation = string;
 /** Un dieu du catalogue (`gods.json`). */
 export type IdDeDieu = string;
 /** Un Groupe du catalogue (`groups.json`). */
@@ -191,7 +203,7 @@ export type IdDeCreancier = string;
 export type IdDeCompetenceDAtelier = string;
 /** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSourceDeRevenu = string;
-/** Un Atout, un Défaut (`qualitesDArtisanat`) ou une capacité magique (`capacitesMagiques`) qu'un ouvrage d'Artisanat peut viser. */
+/** Un Atout, un Défaut (`qualitesDArtisanat`) une capacité magique (`capacitesMagiques`) ou une matière (`matieresDOuvrage`) qu'un ouvrage d'Artisanat peut viser. */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
@@ -212,6 +224,11 @@ export type IdDeCompetenceOuDeTalent = string;
 /** Une Compétence ou une Caractéristique qu'un héros du groupe peut s'entraîner à acquérir (`entrainementOptions`), par sa
  *  clé (`cleDEntrainement`). */
 export type IdDEntrainement = string;
+/** La clé d'un Talent à apprendre hors carrière et de sa spécialisation (`cleDuTalentAApprendre`). LDB 23 l.68 */
+export type IdDeTalentAApprendre = string;
+/** Un travail sur un objet porté : le réparer, ou l'ajuster à son porteur, par sa clé (`cleDuTravail`, `engine/repair.ts`).
+ *  ADE3 22 l.27 */
+export type IdDeTravail = string;
 /** Une voie du Test de groupe de l'étape courante de la séquence ouverte (`CascadeStep.voies`), par sa clé (`cleDuTeste`).
  *  LDB 12 l.195 ; EDOC 08 l.27 */
 export type IdDeVoie = string;
@@ -304,7 +321,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'groups'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'groups'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -401,10 +418,10 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
-  IdDePreparation: {
-    mot: 'id de préparation',
-    lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => preparationsDe(ficheDObjetPorte(i, objetDe)))); },
-    nom: (_s) => (id) => libelleDeValeur(preparationSchema, id),
+  IdDUsage: {
+    mot: 'id d’usage',
+    lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
+    nom: (s) => { const cat = catalogueDu(s); return (id) => libelleDeLUsage(id, cat); },
   },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
@@ -519,11 +536,13 @@ export const DESIGNATIONS = {
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDeSorteDeContact: { mot: 'id de sorte de Contact', ...designationDeCollection('contacts') },
+  IdDeNiveauDeCarriere: { mot: 'id de Niveau de Carrière', ...designationDeCollection('careerLevels') },
   IdDePossessionDuCatalogue: {
     mot: 'id de possession du catalogue',
     lire: (s) => [...ids(collectionDuCatalogue('creatures', catalogueDu(s))), ...ids(collectionDuCatalogue('vehicles', catalogueDu(s)))],
     nom: (s) => { const cat = catalogueDu(s); return (id) => (entreeDe('creatures', id, cat) ?? entreeDe('vehicles', id, cat))?.label ?? null; },
   },
+  IdDeMotivation: { mot: 'id de Motivation', ...designationDeCollection('motivations') },
   IdDeDieu: { mot: 'id de dieu', ...designationDeCollection('gods') },
   IdDeGroupe: { mot: 'id de groupe', ...designationDeCollection('groups') },
   IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },
@@ -545,7 +564,7 @@ export const DESIGNATIONS = {
     mot: 'id de qualité d’Artisanat',
     lire: (s) => {
       const { atouts, defauts } = qualitesDArtisanat(catalogueDu(s));
-      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s))];
+      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s))];
     },
     nom: (_s) => sansNom,
   },
@@ -576,12 +595,35 @@ export const DESIGNATIONS = {
       return (id) => competence(id) ?? talent(id);
     },
   },
+  IdDeTalentAApprendre: {
+    mot: 'Talent à apprendre',
+    lire: (s) => {
+      const cat = catalogueDu(s);
+      return collectionDuCatalogue('talents', cat).flatMap((t) => specsAApprendre(t, cat).map((spec) => cleDuTalentAApprendre({ id: t.id, spec })));
+    },
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => refLabel('talents', parseRefKey(cle), undefined, cat);
+    },
+  },
   IdDEntrainement: {
     mot: 'id d’Entraînement',
     lire: (s) => sansDoublon(lesEntrainements(s).map(cleDEntrainement)),
     nom: (s) => {
       const cat = catalogueDu(s);
       return (cle) => libelleDEntrainement(parseRefKey(cle), cat);
+    },
+  },
+  IdDeTravail: {
+    mot: 'id de travail',
+    lire: (s) => lesObjets(s).flatMap((i) => [cleDuTravail(i.uid, false), ...(i.kind === 'armor' ? [cleDuTravail(i.uid, true)] : [])]),
+    nom: (s) => {
+      const objet = indexe(lesObjets(s), (i) => i.uid, itemLabel);
+      return (cle) => {
+        const { id, spec } = parseRefKey(cle);
+        const nom = objet(id);
+        return nom === null || spec === undefined ? nom : t('ajustement.titre', { objet: nom });
+      };
     },
   },
   IdDeVoie: {

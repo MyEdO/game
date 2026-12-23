@@ -16,7 +16,9 @@ import { ouvrirLeBanc, partieDuBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { herosDeLEngagement } from './creation/engagement';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
+import { fichesDeLaCourse } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
+import { ouvrirLaPoursuite } from './pursuitFlow';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composerLeJeu } from '../hote/catalogue';
@@ -41,14 +43,34 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
   });
 
-  it('un heaume transmis à qui porte une armure lourde s’y fond et coche heaume et plastron (`ecrireLesPorteurs`)', () => {
+  it('un heaume repris à sa mule par qui porte une armure lourde s’y fond et coche heaume et plastron (`ecrireLesPorteurs`)', () => {
     const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
     const heaume = objet('heaume', false);
-    banc.setState({ party: [heros('a', [objet('armure-lourde')]), heros('b', [heaume])] });
+    banc.setState({ party: [heros('a', [objet('armure-lourde')])], possessions: [mule([heaume])] });
     banc.getState().transmettreLObjet(heaume.uid, 'a');
     const a = herosDe(banc, 'a');
     expect(armures(a.items)).toEqual(['armure-lourde']);
     expect(a.casesDeCarriere?.soldat?.[1]?.dotations).toEqual(['heaume', 'plastron']);
+  });
+
+  it('un heaume qu’un compagnon transmet, fait pour lui, ne se fond pas dans l’armure du receveur (ADE3 22 l.11)', () => {
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
+    const heaume = objet('heaume', false);
+    banc.setState({ party: [heros('a', [objet('armure-lourde')]), heros('b', [heaume])] });
+    banc.getState().transmettreLObjet(heaume.uid, 'a');
+    expect(herosDe(banc, 'a').items!.filter((i) => i.kind === 'armor').map((i) => [i.trappingId, i.equipped, i.mesures?.pour?.id]))
+      .toEqual([['armure-lourde', true, undefined], ['armure-lourde', false, 'b']]);
+  });
+
+  it('une armure prêtée puis rendue sans que personne l’ait essayée fond de nouveau avec les pièces de son porteur (ADE3 22 l.11)', () => {
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { [REGLE]: true } }) });
+    const [armure, heaume] = [objet('armure-lourde', false), objet('heaume', false)];
+    banc.setState({ party: [heros('a'), heros('b', [armure])], possessions: [{ ...mule([heaume]), ownerId: 'b' }] });
+    banc.getState().transmettreLObjet(armure.uid, 'a');
+    expect(herosDe(banc, 'a').items!.map((i) => i.mesures)).toEqual([{ pour: { id: 'b', taille: 'moyenne' }, essais: {} }]);
+    banc.getState().transmettreLObjet(armure.uid, 'b');
+    banc.getState().transmettreLObjet(heaume.uid, 'b');
+    expect(herosDe(banc, 'b').items!.map((i) => [i.trappingId, i.uid, i.mesures])).toEqual([['armure-lourde', armure.uid, undefined]]);
   });
 
   it('un heaume transmis à une possession devient une armure lourde (`ecrireLesPorteurs`)', () => {
@@ -69,6 +91,14 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
     expect(armures(banc.getState().possessions[0].items)).toEqual(['armure-moyenne']);
     expect(remettreUneRegleMaison(null, reglees!, partieDuBanc(banc), REGLE)).toEqual({});
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
+  });
+
+  it('la bascule convertit l’adversaire que la poursuite en cours héberge (`fichesDeLaCourse`)', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ party: [heros('a')] });
+    ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }], poursuivants: [{ id: 'x' }], fiches: [heros('x', [objet('heaume'), objet('plastron')])], distance: 5 });
+    reglerUneRegleMaison(null, {}, partieDuBanc(banc), REGLE, true);
+    expect(fichesDeLaCourse(banc.getState()).map((f) => armures(f.items))).toEqual([['armure-lourde']]);
   });
 
   it('le chargement convertit le groupe et les possessions', () => {

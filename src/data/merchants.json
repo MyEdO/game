@@ -12,7 +12,10 @@
       ]
     },
     "resaleRate": 0.5,
-    "bargainSkill": 45
+    "bargainSkill": 45,
+    "unitKinds": [
+      "engin"
+    ]
   },
   {
     "id": "avitailleur",

@@ -9,9 +9,9 @@ import { resoudreTrait, type PorteurDeTraits, type PoseTiree, type TraitInstance
 import { caracDeProfil } from './characteristics';
 import { indiceSurLeProfil } from './formule';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { passifsDesObjetsPortes } from './passifsDObjet';
+import { passifsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
 import { sourceSuspended, effetsAgissants } from './suspension';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
 import { DIFFICULTY_LADDER } from './tests';
@@ -62,18 +62,20 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   diseases?: readonly Disease[];
 }
 
-/** Talents qu'un symptôme déclaré suspend tant qu'il dure (`suppressTalents` passif, lu par `diseasePassiveOps`) :
- *  lecture ciblée d'un passif STRUCTUREL, comme `talentsOctroyes`. CRB 039 l.187 */
-function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, cat: Catalogue): Set<string> {
-  return new Set(diseasePassiveOps(c, cat).flatMap(({ op }) => (op.op === 'suppressTalents' ? op.talents.map((t) => t.id) : [])));
+/** Talents qu'un symptôme déclaré suspend tant qu'il dure (`diseasePassiveOps`), ou qu'un des passifs `desObjets` portés ou
+ *  tenus suspend, par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
+ *  `talentsOctroyes`. CRB 039 l.187 ; ZI 13 l.907 */
+function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, desObjets: readonly PassifsDObjet[], cat: Catalogue): Set<string> {
+  const ops = [...diseasePassiveOps(c, cat).map(({ op }) => op), ...desObjets.flatMap((p) => p.ops)];
+  return new Set(ops.flatMap((op) => (op.op === 'suppressTalents' ? op.talents.map((t) => t.id) : [])));
 }
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
  *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): Octroi[] {
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus(), desObjets = passifsDesObjetsPortes(c, cat)): Octroi[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...passifsDesObjetsPortes(c, cat).map((p) => p.ops),
+    ...desObjets.map((p) => p.ops),
   ];
   return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent'
     ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : [])));
@@ -99,8 +101,8 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté ou
  *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
  *  octroyés par un effet ACTIF (`effectGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
- *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré
- *  suspend (`suppressTalents` passif, CRB 039 l.187) —
+ *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré ou
+ *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 13 l.907) —
  *  PORTE UNIQUE de la POSSESSION effective : tout lecteur qui demande « le porteur a-t-il ce Talent, à
  *  quel niveau ? » (capacités de combat, +DR, passifs, Groupes, Conditions `has`, fiche) passe par elle.
  *  `c.talents` brut reste la source d'ACQUISITION (achat PX, Maxi, avancement, création) : une
@@ -114,23 +116,37 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
 ): (T | TalentInstance)[] {
   const own = c.talents ?? [];
   const granted: Octroi[] = [];
-  const octrois = [...talentsOctroyes(c, cat), ...effectGrantedTalents(c)];
+  const desObjets = passifsDesObjetsPortes(c, cat);
+  const octrois = [...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c)];
   for (const g of octrois) {
     if (g.enPlus) continue;
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
   }
-  const parLesMaladies = talentsSuspendusParLesMaladies(c, cat);
+  const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);
   const enPlus = octrois.filter((o) => o.enPlus);
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
-    .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parLesMaladies.has(t.talentId))
+    .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parUnPassif.has(t.talentId))
     .map((t) => {
       const n = Math.max(0, ...enPlus.filter((o) => o.id === t.talentId && memeSpecialisation(t.spec, o.spec)).map((o) => o.enPlus ?? 0));
       if (!('times' in t)) return n ? { ...t, times: 1 + n } : t;
       const times = niveauBorne(t, cat) + n;
       return times === t.times ? t : { ...t, times };
     });
+}
+
+/** Le Test visé `m` couvre-t-il le Test joué `q` ? `voulue` : la spécialisation demandée, celle que `m` nomme par défaut.
+ *  CRB 021 l.105, l.366, l.612 */
+export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, voulue: string | undefined = m.skill?.spec): boolean {
+  if (m.skill) {
+    if (m.skill.id !== q.skill?.id) return false;
+    const meme = voulue === q.skill.spec;
+    if (m.sauf ? meme : voulue != null && !meme) return false;
+  }
+  if (m.characteristic && m.characteristic !== q.characteristic) return false;
+  if (m.menace && m.menace !== q.menace) return false;
+  return !m.contexte || m.contexte === q.contexte;
 }
 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
@@ -143,16 +159,8 @@ export function matchApplies(
 ): boolean {
   if (m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
-  if (m.skill) {
-    if (m.skill.id !== q.skill?.id) return false;
-    const voulue = m.specFromInstance ? t.spec : m.skill.spec;
-    const meme = voulue === q.skill.spec;
-    if (m.sauf ? meme : voulue != null && !meme) return false;
-  }
-  if (m.characteristic && m.characteristic !== q.characteristic) return false;
-  if (m.menace && m.menace !== q.menace) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
-  if (m.contexte && m.contexte !== q.contexte) return false;
+  if (!viseLeTest(m, q, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
   return m.when ? whenHolds(m.when) : true;
 }
 

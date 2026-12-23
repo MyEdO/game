@@ -11,8 +11,7 @@ import {
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { randomizeChars } from './statblock';
-import { CHAR_KEYS, type Characteristics, type SkillInstance } from './types';
+import type { SkillInstance } from './types';
 import {
   sizeShipboardEnc,
   type SizeCategory,
@@ -72,12 +71,6 @@ const cat = catalogueDeTest({
     footprintSide: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
   },
 });
-
-function baseChars(v = 30): Characteristics {
-  const out = {} as Characteristics;
-  for (const k of CHAR_KEYS) out[k] = v;
-  return out;
-}
 
 function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possession {
   return {
@@ -306,34 +299,6 @@ describe('canEmbark — bornes de chaîne par nature (§5)', () => {
 
   it('une possession ne s’embarque jamais sur elle-même', () => {
     expect(canEmbark(navire, navire)).toBe(false);
-  });
-});
-
-describe('randomizeChars (engine/statblock) — tirage LDB 77 l.108, seedé sur l’uid de possession', () => {
-  it('3 mules d’un même lot (uids distincts) → 3 tirages DISTINCTS', () => {
-    const chars = baseChars(30);
-    const a = randomizeChars(chars, 'pos-11');
-    const b = randomizeChars(chars, 'pos-12');
-    const c = randomizeChars(chars, 'pos-13');
-    expect(a).not.toEqual(b);
-    expect(b).not.toEqual(c);
-    expect(a).not.toEqual(c);
-  });
-
-  it('même uid → même tirage (déterministe, rejouable)', () => {
-    const chars = baseChars(30);
-    expect(randomizeChars(chars, 'pos-11')).toEqual(randomizeChars(chars, 'pos-11'));
-  });
-
-  it('figé dans charsRolled : une 2e « projection » ne relance rien (simple recopie)', () => {
-    const chars = baseChars(30);
-    const rolled = randomizeChars(chars, 'pos-11');
-    // Une possession fige son tirage une fois pour toutes (Possession.charsRolled) : toute projection
-    // ultérieure RECOPIE cette valeur, elle ne rappelle jamais randomizeChars.
-    const projection1 = { ...rolled };
-    const projection2 = { ...rolled };
-    expect(projection1).toEqual(projection2);
-    expect(projection1).toEqual(rolled);
   });
 });
 

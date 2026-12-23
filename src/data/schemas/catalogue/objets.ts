@@ -48,6 +48,18 @@ export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): Quali
     .filter((q) => estQualiteMagique(q) && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
+/** Les matières d'ouvrage du catalogue. ZI 13 l.763-773, l.808-818 */
+export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
+  collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
+
+/** Les matières que peut recevoir l'objet `t`. ZI 13 l.763-773, l.808-818 */
+export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
+  (t ? matieresDOuvrage(cat).filter((id) => {
+    const m = entreeDe('qualities', id, cat)?.matiere;
+    const groupe = groupeDeLArme(t, cat);
+    return !!m && (m.type === undefined || m.type === t.categorie) && (!m.groupes || m.groupes.some((g) => g === groupe)) && (m.matiere === undefined || m.matiere === t.matiere);
+  }) : []);
+
 /** LDB 60 l.11, l.26 */
 export const DEFAULT_FABRICATION_ATOUT = 'raffine';
 
@@ -121,6 +133,10 @@ export function bandesDe(trappingId: string, cat: Catalogue): readonly TrappingD
   return bandesActives(cat).filter((b) => types.every((t) => (b.remplace as readonly string[]).includes(t))).sort((a, b) => a.remplace!.length - b.remplace!.length);
 }
 
+/** Les Qualités qu'imprime la fiche `fiche`, toutes variantes comprises. ADE3 26 l.5-33 */
+export const qualitesImprimees = (fiche: Pick<TrappingData, 'qualities' | 'variants'>): ReadonlySet<string> =>
+  new Set([fiche, ...(fiche.variants ?? [])].flatMap((f) => (f.qualities ?? []).map((q) => q.id)));
+
 const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
   const parLivreEtType = new Map<string, Set<string>>();
   for (const entree of collectionDuCatalogue('trappings', cat)) {
@@ -128,7 +144,7 @@ const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
     if (piece?.categorie !== 'armor' || piece.remplace || !piece.subType) continue;
     const cle = `${piece.source.book}:${piece.subType.id}`;
     const qualites = parLivreEtType.get(cle) ?? new Set<string>();
-    for (const q of piece.qualities ?? []) qualites.add(q.id);
+    for (const q of qualitesImprimees(piece)) qualites.add(q);
     parLivreEtType.set(cle, qualites);
   }
   return parLivreEtType;
