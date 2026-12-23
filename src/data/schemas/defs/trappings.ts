@@ -16,8 +16,7 @@ import {
   availabilitySchema,
   consumableDurationSchema,
   periodeDeDoseSchema,
-  preparationSchema,
-  type PreparationId,
+  rechargeSchema,
   contenantSchema,
   entrainementDeProtheseSchema,
   enumNomme,
@@ -31,9 +30,16 @@ import {
   specsSourceDObjetSchema,
   weaponDamageSpecSchema,
   weaponRangeSpecSchema,
+  preparationSchema,
+  type PreparationId,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
-import { flowHasFreeAttack, flowHasTest } from '../../../engine/flowCore';
+import {
+  ARG_TEMPLATE,
+  flowHasFreeAttack,
+  flowHasTest,
+  litLArgumentDeLInstance,
+} from '../../../engine/flowCore';
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import {
@@ -46,6 +52,8 @@ import {
   type OpPassive,
   portesSansDuree,
   preparationDObjetSchema,
+  ecritureDeSortSchema,
+  lectureDeSortSchema,
 } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
@@ -66,6 +74,7 @@ import {
   dansLaSousListe,
   type LecturesDuRaffinement,
 } from '../grammaire/ref';
+import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
 
 
@@ -150,14 +159,8 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
 });
 
 /** #2967 */
-const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche, site) => {
-  const refus = refusDeLObjetHorsInventaire(branche.parent?.valeur);
-  if (refus) return refus;
-  const chemin = site.chemin.slice(branche.chemin.length);
-  const feuille = chemin.indexOf('effet');
-  if (feuille >= 0 && chemin.slice(0, feuille).includes('oui'))
-    return 'La branche Oui d’un choix de consommation ne se joue pas hors combat.';
-});
+const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche) =>
+  refusDeLObjetHorsInventaire(branche.parent?.valeur));
 
 export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   hands: z.union([z.literal(1), z.literal(2)]).optional(),
@@ -207,6 +210,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   subType: { id: string } | null;
   shape?: { id: string };
   gatedByRule?: { id: string };
+  specsSource?: string;
   remplace?: readonly string[];
   passive?: readonly OpPassive[];
   gibier?: unknown;
@@ -215,6 +219,8 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   consumableDuration?: unknown;
   preparation?: PreparationId;
   preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
+  lecture?: object;
+  ecriture?: object;
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
@@ -318,6 +324,10 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
+    /** ADE II 04 l.465-468 */
+    recharge: rechargeSchema.optional(),
+    /** ADE II 04 l.442 */
+    enMainPrincipale: z.literal(true).optional(),
     /** LDB 67 l.13 ; CRB 091 l.9 */
     roundsDeTraitement: z.number().int().min(2).optional(),
     container: contenantSchema.optional(),
@@ -336,6 +346,8 @@ const doc = document(
     aliment: z.literal(true).optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
+    /** ADE II 04 l.34-36 */
+    artefact: ref('artefact').optional(),
     /** LDB 63 l.95-103 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** LDB 63 l.97 ; #4208 */
@@ -351,8 +363,13 @@ const doc = document(
     saisons: z.array(saisonSchema).min(1).optional(),
     /** VDM 12 l.149 */
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
-    /** VDM 12 l.364 */
+    /** VDM 12 l.364 ; LDB 69 l.5-30 */
     specsSource: specsSourceDObjetSchema.optional(),
+    /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
+    lecture: lectureDeSortSchema.optional(),
+    ecriture: ecritureDeSortSchema.optional(),
+    /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
+    outillage: outillageSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -428,6 +445,8 @@ const doc = document(
     preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
+    enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
+    recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
     roundsDeTraitement: { label: 'Durée du traitement (Rounds)', hint: 'Le Test de soin se joue au dernier de ces Rounds, chacun coûtant l’Action du soigneur ; absent : un Round' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {
@@ -454,6 +473,7 @@ const doc = document(
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
+    artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
@@ -462,6 +482,9 @@ const doc = document(
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
+    lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
+    ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
+    outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
@@ -503,9 +526,15 @@ const doc = document(
             const refus = subType === null ? 'aucun type d’armure' : refusDeLEntree('armour', subType);
             if (refus !== null) ctx.addIssue({ code: 'custom', path: [...chemin, 'subType'], message: `${e.id} : une armure porte un type d'armure — ${refus}` });
           }
+          if (!e.specsSource && litLArgumentDeLInstance(v))
+            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `${e.id} : un effet lit la spécialisation de l’exemplaire (${ARG_TEMPLATE}) ; l’objet déclare sa « specsSource ».` });
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
+          if (e.lecture && ('sort' in e.lecture && e.lecture.sort ? e.specsSource !== undefined : e.specsSource !== 'sorts'))
+            ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.sort\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
+          if (e.ecriture && !e.lecture)
+            ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
           affinerLesQualites(e, e, ctx);
           e.passive?.forEach((o, i) => {
             if (o.op === 'grantTrait' && porteUneFourchette(o.trait)) ctx.addIssue({ code: 'custom', path: ['passive', i, 'trait'], message: `${e.id} : le Trait d'un objet se relit à chaque lecture — un Indice, jamais une fourchette (\`plage\`)` });

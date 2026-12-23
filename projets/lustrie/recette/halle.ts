@@ -2,6 +2,7 @@
  * charge la cogue par la halle. L'avance et le butin sont réservés à ces parties de démonstration. #6506, #6509 */
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { joursParSemaine } from '../../../src/engine/clock';
 import { effetDArgentDuGroupe, fenetreDuJeu, flowFromEffects, marcheEnVue } from '../../../src/noyau';
 import { garder, ouvrir } from '../partie';
 import { pilote } from '../pilote.testkit';
@@ -18,7 +19,7 @@ function sauvegarde(o: PartieDeLHote): Record<string, string> {
 }
 
 function halle() {
-  const o = ouvrir(8);
+  const o = ouvrir(1);
   const etat = o.partie.etat;
   const { passer, choisir, agir, decider } = pilote(o);
   const jusqua = (cle: string) => () => fenetreDuJeu(etat())?.cle === cle;
@@ -36,17 +37,26 @@ function halle() {
     const achat = sauvegarde(o);
     decider(true);
     decider('acheter');
-    passer(jusqua('marcheDeTerre'));
-    const lots = marcheEnVue(etat(), etat().catalogue)?.cargaison.flatMap((c) => c.lots);
+    // Une semaine sur place, puis jusqu'au jour où la halle offre aussi une cargaison. MSRC 13 l.143
+    let marche = marcheEnVue(etat(), etat().catalogue);
+    for (let days = joursParSemaine(etat().catalogue); days > 0; days = marche?.offres.length ? 0 : 1) {
+      passer();
+      agir(o.partie.jouerLeFlowDeScene({ label: 'Séjour à Swamp Town', flow: flowFromEffects([{ type: 'rest', days }]) }));
+      choisir(NOM_DE_VERBE.ouvrirLeMarche);
+      passer(jusqua('marcheDeTerre'));
+      marche = marcheEnVue(etat(), etat().catalogue);
+    }
+    const lots = marche?.cargaison.flatMap((c) => c.lots);
     if (!lots?.some((l) => l.cargo === offre.id && l.enc === 20 && !l.vendre.refus)) throw new Error('Lot de bois non vendable.');
     const vente = sauvegarde(o);
     return { achat, vente };
   } finally { o.partie.fermer(); }
 }
 
-/** L'échoppe de Swamp Town ouverte à une compagnie qui rapporte les ornements d'une pyramide, le lot à 7 CO. Lustria 84 l.45 */
+/** L'échoppe de Swamp Town ouverte à une compagnie qui rapporte les ornements d'une pyramide, le lot à 7 CO, au
+ *  premier héros, que l'échoppe montre d'abord. Lustria 84 l.45 */
 function butin() {
-  const o = ouvrir(8);
+  const o = ouvrir(1);
   const { passer, choisir, agir } = pilote(o);
   try {
     choisir('swamp-town');

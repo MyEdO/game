@@ -380,6 +380,42 @@
     }
   },
   {
+    "id": "ecrits-defendus",
+    "type": "cargoes",
+    "label": "Écrits défendus",
+    "voie": "terre",
+    "maison": "Le livre laisse ce prix au MJ : le nôtre passe celui des produits de luxe (#7473, 2026-12-23).",
+    "price": {
+      "printemps": 60,
+      "ete": 60,
+      "automne": 60,
+      "hiver": 60
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.81"
+    }
+  },
+  {
+    "id": "ingredients-impies",
+    "type": "cargoes",
+    "label": "Ingrédients impies",
+    "voie": "terre",
+    "maison": "Le livre laisse ce prix au MJ : le nôtre passe celui des produits de luxe (#7473, 2026-12-23).",
+    "price": {
+      "printemps": 100,
+      "ete": 100,
+      "automne": 100,
+      "hiver": 100
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.81"
+    }
+  },
+  {
     "id": "commerce-terre",
     "type": "cargoes",
     "label": "Commerce",

@@ -51,6 +51,7 @@ const CLES: Record<string, string> = {
   "advancementCosts": '865800cac699c951',
   "airNavigation": 'c36032d40e3c6576',
   "disponibilite": 'be7be9a901f0f010',
+  "recolte": 'be7be9a901f0f010',
   "sizes": '8617635e65741ec9',
   "drivingMishap": 'ed935a21da6026cc',
   "dispersion": 'cc7975018f78a439',
@@ -65,6 +66,7 @@ const CLES: Record<string, string> = {
   "imparfaites": '73266016a0d1fdd2',
   "imparfaiteRows": '2123a6c29724b16b',
   "contacts": 'a7ad957d8671f158',
+  "contrebande": '752abe9d64b8ec06',
   "creatureTemplates": '16a2a4ae7d202222',
   "stakes": '9e9c15efbfa983e1',
   "especes": '3443b3259a574e4a',
@@ -85,7 +87,7 @@ const CLES: Record<string, string> = {
   "trappings": 'd9e8aa7d2011471d',
   "siegeEngines": '5837eb6693a3d9e3',
   "weaponGroups": '15b1ab79bf407e8a',
-  "qualities": 'a7ad957d8671f158',
+  "qualities": '5837eb6693a3d9e3',
   "etats": '57a6bfb12a966af1',
   "maladies": '5837eb6693a3d9e3',
   "symptoms": '57a6bfb12a966af1',
@@ -113,6 +115,7 @@ const CLES: Record<string, string> = {
   "profilsDeVoyage": 'be7be9a901f0f010',
   "propulsions": 'de209928012422c0',
   "voiesDeDeplacement": 'c36032d40e3c6576',
+  "generateurs": '752abe9d64b8ec06',
   "lisieres": '8617635e65741ec9',
   "croissances": 'be7be9a901f0f010',
   "plansDeCarriere": 'ccbd49ae53a50267',
@@ -166,16 +169,10 @@ const CLES: Record<string, string> = {
   "crbCriticalsJambe": '5837eb6693a3d9e3',
   "incidentsMonture": '20d8142ce38abdbf',
   "problemesVehicule": 'e83749b93a6c7796',
-  "shipCriticalsCargaison": 'a51735b3d8064fc7',
-  "shipCriticalsGreement": 'a51735b3d8064fc7',
-  "shipCriticalsCoque": 'a51735b3d8064fc7',
-  "shipCriticalsAvirons": 'a51735b3d8064fc7',
-  "shipCriticalsEquipements": 'a51735b3d8064fc7',
-  "riverCriticalsGreement": 'a51735b3d8064fc7',
-  "riverCriticalsAvirons": 'a51735b3d8064fc7',
-  "riverCriticalsGouvernail": 'a51735b3d8064fc7',
-  "riverCriticalsCoque": 'a51735b3d8064fc7',
-  "riverCriticalsSuperstructure": 'a51735b3d8064fc7',
+  "critiquesDeCoque": 'c36032d40e3c6576',
+  "localisationsDeCoque": 'be7be9a901f0f010',
+  "rangeesDeCritiqueDeCoque": 'bbc92b778bdff0c9',
+  "tablesDeCoque": 'de209928012422c0',
   "jauges": 'd1af6a0d9745d934',
   "seaBoardEvents": 'a7ad957d8671f158',
   "seaPortEvents": 'a7ad957d8671f158',
@@ -196,6 +193,7 @@ const CLES: Record<string, string> = {
   "reglesOptionnelles": '1c5ecb5575a73f57',
   "surincantation": '865800cac699c951',
   "structureCriticals": 'ed935a21da6026cc',
+  "artefacts": 'de209928012422c0',
   "artilleryMisfire": 'ed935a21da6026cc',
   "riverPerils": '8d0caf6fd088004a',
   "crewMorale": 'be7be9a901f0f010',
@@ -210,6 +208,7 @@ const FORME: Record<string, string> = {
   "advancementCosts": 'id label meta source sub',
   "airNavigation": 'id label meta sections source',
   "disponibilite": 'id label sections source',
+  "recolte": 'id label sections source',
   "sizes": 'id label sections',
   "drivingMishap": 'desc id label meta sub',
   "dispersion": 'id label meta sub',
@@ -224,6 +223,7 @@ const FORME: Record<string, string> = {
   "imparfaites": 'id label meta sections source sub',
   "imparfaiteRows": 'group id label meta sections source sub',
   "contacts": 'desc id label maison sections source sub',
+  "contrebande": 'id label maison sections source',
   "creatureTemplates": 'desc id label source',
   "stakes": 'desc group id label maison sections source',
   "especes": 'desc group id label maison meta source tabs',
@@ -244,7 +244,7 @@ const FORME: Record<string, string> = {
   "trappings": 'desc id label maison meta sections source sub',
   "siegeEngines": 'desc id label maison meta sections source sub',
   "weaponGroups": 'id label sections source sub',
-  "qualities": 'desc id label maison sections source sub',
+  "qualities": 'desc id label maison meta sections source sub',
   "etats": 'desc id label maison sections source',
   "maladies": 'desc id label maison meta sections source sub',
   "symptoms": 'desc id label maison sections source',
@@ -272,6 +272,7 @@ const FORME: Record<string, string> = {
   "profilsDeVoyage": 'id label sections source',
   "propulsions": 'id label maison meta sections source',
   "voiesDeDeplacement": 'id label meta sections source',
+  "generateurs": 'id label maison sections source',
   "lisieres": 'id label sections',
   "croissances": 'id label sections source',
   "plansDeCarriere": 'id label maison meta sections',
@@ -325,16 +326,10 @@ const FORME: Record<string, string> = {
   "crbCriticalsJambe": 'desc id label maison meta sections source sub',
   "incidentsMonture": 'desc id label sub',
   "problemesVehicule": 'desc id label sections sub',
-  "shipCriticalsCargaison": 'desc id label meta sections sub',
-  "shipCriticalsGreement": 'desc id label meta sections sub',
-  "shipCriticalsCoque": 'desc id label meta sections sub',
-  "shipCriticalsAvirons": 'desc id label meta sections sub',
-  "shipCriticalsEquipements": 'desc id label meta sections sub',
-  "riverCriticalsGreement": 'desc id label meta sections sub',
-  "riverCriticalsAvirons": 'desc id label meta sections sub',
-  "riverCriticalsGouvernail": 'desc id label meta sections sub',
-  "riverCriticalsCoque": 'desc id label meta sections sub',
-  "riverCriticalsSuperstructure": 'desc id label meta sections sub',
+  "critiquesDeCoque": 'id label meta sections source',
+  "localisationsDeCoque": 'id label sections source',
+  "rangeesDeCritiqueDeCoque": 'desc group id label meta sections source sub',
+  "tablesDeCoque": 'id label maison meta sections source',
   "jauges": 'id label maison meta sections source',
   "seaBoardEvents": 'desc id label maison sections source sub',
   "seaPortEvents": 'desc id label maison sections source sub',
@@ -355,6 +350,7 @@ const FORME: Record<string, string> = {
   "reglesOptionnelles": 'desc id label maison meta source sub',
   "surincantation": 'id label meta source sub',
   "structureCriticals": 'desc id label meta sub',
+  "artefacts": 'id label maison meta sections source',
   "artilleryMisfire": 'desc id label meta sub',
   "riverPerils": 'id label source sub',
   "crewMorale": 'id label sections source',
@@ -392,6 +388,8 @@ const MUETS: Record<string, number> = {};
  *  app-owned croît légitimement, et un cardinal gelé ferait payer un recalage à chaque ajout (#1812). */
 const PARTIELS: string[] = [
   "cargoes.json#0",
+  // Les statuts tirés (#7473) : la fiche unique de la contrebande les expose, une autre catégorie porte l'id de l'un d'eux.
+  "contrebande.json#1",
   "merchants.json#0",
   "river-navigation.json#0",
   "sea-perils.json#0",
@@ -405,6 +403,9 @@ const PARTIELS: string[] = [
  *  rendu, tables nichées exposées autrement). Gelé au même titre que `PARTIELS` — le tableau,
  *  jamais son cardinal. */
 const ORPHELINS: string[] = [
+  // Les natures et les rumeurs de la contrebande (#7473), exposées par sa fiche unique.
+  "contrebande.json#0",
+  "contrebande.json#2",
   // Les DOCUMENTS-tables de `criticals.json` (#1657 B2a) — même angle mort que `miscast.json#0` :
   // ce que le Codex expose, ce sont leurs RANGÉES, jamais le document porteur. Un document sans item
   // Codex propre n'est donc pas un manque, c'est la charge qui compte.
@@ -419,10 +420,6 @@ const ORPHELINS: string[] = [
   "sea-navigation.json#1",
   "sea-weather.json#0",
   "sea-weather.json#1",
-  // La table « Tomber du gréement » (#1657 B3-2b-c, MDG 13 l.684) : un document-table de PLUS, même
-  // angle mort que `criticals.json#0` — ce que le Codex expose, ce sont les RANGÉES de Critiques qui
-  // s'y réfèrent (l'op `fall` de leur échec), jamais la table de hauteurs elle-même.
-  "ship-criticals.json#0",
 ];
 
 /** Un fichier qui déclare sa catégorie (`CATEGORIE_CODEX_DU_FICHIER`) ne se compare qu'à elle : un id

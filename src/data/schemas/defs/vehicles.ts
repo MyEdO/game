@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { profilDePropulsionSchema, savoirDuPiloteSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
-import { affinerAvecCatalogues } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
@@ -103,6 +103,8 @@ const doc = document(
     voies: z.array(voieDuVehiculeSchema).min(1),
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 */
     propulsions: z.array(profilDePropulsionSchema).min(1).optional(),
+    /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
+    tableDeCoque: ref('tableDeCoque').optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
@@ -157,6 +159,7 @@ const doc = document(
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement, équipage minimum, Spécialisation', inverseCodex: true },
+    tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
       label: 'Facette Coque',
@@ -205,10 +208,14 @@ const doc = document(
           if (stations.findIndex((w) => w.station.id === station.id) !== i) ctx.addIssue({ code: 'custom', path: ['stations', i, 'station'], message: `${id} : la station « ${station.id} » est répétée` });
         });
       }), (lire) => {
-        const cat = lire.catalogueLu('propulsion');
+        const cat = lire.catalogueLu('propulsion', 'voieDeDeplacement', 'tableDeCoque');
         const competences = lire.specialisations('skill');
         return (v, ctx) => {
-          const { id, propulsions } = v as { id: string; propulsions?: { propulsion: { id: string }; spec?: string }[] };
+          const { id, propulsions, voies, tableDeCoque } = v as { id: string; propulsions?: { propulsion: { id: string }; spec?: string }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
+          const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');
+          if (aColonnes !== undefined && !propulsions?.some(({ propulsion }) => entreeDe('propulsions', propulsion.id, cat())?.colonne))
+            ctx.addIssue({ code: 'custom', path: [tableDeCoque ? 'tableDeCoque' : 'voies'], message: `${id} : la table de coque « ${aColonnes} » se lit selon la propulsion, et aucune des siennes n'a de colonne` });
           propulsions?.forEach(({ propulsion, spec }, i) => {
             if (propulsions.findIndex((p) => p.propulsion.id === propulsion.id) !== i) ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » est répétée` });
             // MDG 13 l.18 ; LDB 09 l.571

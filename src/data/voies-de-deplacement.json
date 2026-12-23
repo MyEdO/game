@@ -33,8 +33,9 @@
       "note": "MSRC 07 l.11-17, l.48-58, l.72-94"
     },
     "procedure": "fleuve",
-    "locationTable": "navire-fluvial",
-    "criticalTable": "river-criticals",
+    "tableDeCoque": {
+      "id": "navire-fluvial"
+    },
     "decor": {
       "relief": [
         "relief-fleuve",
@@ -54,8 +55,9 @@
       "note": "MDG 13 l.13, l.568-582, l.656-699"
     },
     "procedure": "mer",
-    "locationTable": "navire",
-    "criticalTable": "ship-criticals",
+    "tableDeCoque": {
+      "id": "navire"
+    },
     "decor": {
       "relief": [
         "relief-mer",

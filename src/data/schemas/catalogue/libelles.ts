@@ -9,7 +9,7 @@ import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
-import { cleNichee, libelleDeLElement, lireCleDEspace, suivreLeChemin } from '../grammaire/cle-d-espace';
+import { cleNichee, libelleDeLElement, lireCleDEspace, pasParId, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
@@ -18,6 +18,7 @@ import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeu
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { rangeesNommees } from './effectTables';
+import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
 
@@ -148,12 +149,12 @@ type EntreeNommable = Readonly<Record<string, unknown>> & { readonly id: string 
 const entreeDeCollection = (collection: unknown, id: string, cat: Catalogue): EntreeNommable | undefined =>
   Array.isArray(collection) ? entreeDeLaCollection<EntreeNommable>(collection, id, cat) : undefined;
 
-/** L'entrée de l'univers au catalogue de la source `source` que nomme `id` ; aucune pour une source de lieux. */
+/** L'entrée de l'univers au catalogue de la source `source` que nomme `id`, niche comprise ; aucune pour une source de lieux. */
 export function entreeDeSpecSource(source: SpecsSource, id: string, cat: Catalogue): EntreeNommable | undefined {
   if (!sourceAuCatalogue(source)) return undefined;
-  const { fichier } = lireCleDEspace(SOURCES_DE_SPECS[source].univers);
+  const { fichier, niche } = lireCleDEspace(SOURCES_DE_SPECS[source].univers);
   const d = DATASET_DE_L_ESPACE[fichier];
-  return d && entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), d.chemin), id, cat);
+  return d && entreeDeCollection(suivreLeChemin(Reflect.get(cat, d.fichier), [...d.chemin, ...pasParId(niche ?? '')]), id, cat);
 }
 
 /** Libellé d'un id de la source de spécialisation : dans son univers au catalogue, ou, pour une source de lieux, le nom
@@ -195,6 +196,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
+    case 'rangeesDeCritiqueDeCoque': return rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id)?.rangee;
     case 'imparfaiteRows': {
       const rangee = collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries).find((r) => r.id === id);
       return rangee && { id, label: rangee.label };
@@ -237,9 +239,9 @@ export function ouListe(options: readonly string[]): PlayerText {
   return dataLabel(options.join(` ${t('ref.ou')} `));
 }
 
-/** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 */
+/** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 ; ADE II 04 l.118-133 */
 export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText {
-  const base = refLabel('qualities', q, undefined, cat);
+  const base = refLabel('qualities', { id: q.id, spec: q.arg }, undefined, cat);
   if (q.majoration != null) return dataLabel(base + ' +' + q.majoration);
   if (q.value == null) return base;
   const unite = entreeDe('qualities', q.id, cat)?.indice?.unite;

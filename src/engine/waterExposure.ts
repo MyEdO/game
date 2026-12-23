@@ -2,8 +2,6 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from './types';
 import type { WaterExposureMode, WaterExposureModifier } from '../data';
-import { deDeLaTableTiree, facesDuDe, findTableEntry } from './tables';
-import { rollDice, type RNG } from './dice';
 
 /** MSRC 16 l.13/25/37/49-63 */
 export function waterExposureDe(cat: Catalogue) {
@@ -47,22 +45,6 @@ export function sourceExposureMod(sourceId: string | undefined, cat: Catalogue):
   return m ? { label: m.label, mod: m.mod } : null;
 }
 
-/** MSRC 16 l.49/53-63 */
-export function drawWaterDisease(negativeSL: number, wounded: boolean, rng: RNG, cat: Catalogue): { roll: number; modified: number; disease: string; rerolled: number } {
-  const exposure = waterExposureDe(cat);
-  const mod = exposure.rollModPerNegativeSL * Math.max(0, negativeSL);
-  const { entries } = exposure.diseases;
-  const de = deDeLaTableTiree(exposure.diseases);
-  let rerolled = 0;
-  for (;;) {
-    const roll = rollDice(de, rng);
-    const modified = Math.min(facesDuDe(de), roll + mod);
-    const entry = findTableEntry(entries, modified);
-    if (!entry.rerollUnlessWounded || wounded) return { roll, modified, disease: entry.disease, rerolled };
-    rerolled++;
-    if (rerolled >= 20) {
-      const fallback = entries.find((e) => !e.rerollUnlessWounded) ?? entry;
-      return { roll, modified, disease: fallback.disease, rerolled };
-    }
-  }
-}
+/** La maladie `maladie` tirée par `c` se retire-t-elle ? MSRC 16 l.63 */
+export const seRetire = (c: Combatant, maladie: string, cat: Catalogue): boolean =>
+  !isWounded(c) && !!waterExposureDe(cat).diseases.entries.find((e) => e.disease === maladie)?.rerollUnlessWounded;

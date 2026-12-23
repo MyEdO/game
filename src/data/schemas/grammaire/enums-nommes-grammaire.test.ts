@@ -41,22 +41,22 @@ import { SPEC_SOURCES } from '../../index';
 const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['skills|talents|traits.specsSource', specsSourceSchema, {
     weaponGroupsMelee: 'Groupes d’arme (mêlée)', weaponGroupsRanged: 'Groupes d’arme (distance)',
-    winds: 'Vents de magie', arcaneDomains: 'Domaines arcaniques', cultBlessings: 'Bénédictions (dieux)',
+    winds: 'Vents de magie', cultBlessings: 'Bénédictions (dieux)',
     cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin',
     ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
-    groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
+    diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
-    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde',
+    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', astres: 'Astres (soleil et lunes)', arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', creatures: 'Créatures à dépecer',
   }],
-  ['trappings.specsSource', specsSourceDObjetSchema, { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde' }],
+  ['trappings.specsSource', specsSourceDObjetSchema, { arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', creatures: 'Créatures à dépecer' }],
   ['maladies.symptoms[].severity + ops aggravateSymptom/grantSymptom', symptomSeveritySchema, {
     moderee: 'Modérée', grave: 'Grave',
   }],
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur' }],
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
-    armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', age: 'Âge',
+    armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge',
   }],
   ['Condition has.what', hasWhatSchema, {
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', arme: 'l’arme tenue', objet: 'l’effet de l’objet',
@@ -74,14 +74,15 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition startleCause.is', startleCauseSchema, { noise: 'Bruits forts', magic: 'Magie' }],
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
     soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
-    empoigne: 'la victime empoignée (absorbée)', invocation: 'les créatures que le même sort a invoquées',
+    empoigne: 'la victime empoignée (absorbée)', temoins: 'les adversaires qui le voient',
+    invocation: 'les créatures que le même sort a invoquées',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onWoundLoss: 'En perdant des PB',
     onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onRoundStart: 'Au début du Round',
     onStartled: 'Surpris (magie / bruit)', onKill: 'En tuant un adversaire',
     onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onHitTaken: 'Quand touché', onAttacked: 'Quand attaqué',
-    onGainCondition: 'En gagnant un État', onCombatStart: 'Au début du combat',
+    onGainCondition: 'En gagnant un État', onCombatStart: 'Au début du combat', onDegaine: 'En dégainant',
     onCombatEnd: 'À la fin du combat', onRoundEnd: 'À la fin du Round', onTurnStart: 'Au début de son tour',
     onTurnEnd: 'À la fin de son tour', onHorloge: 'À intervalle régulier', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
@@ -99,7 +100,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['scene.entities[].facing + props.places[].facing (Dir8)', dir8Schema, {
     N: 'Nord', NE: 'Nord-Est', E: 'Est', SE: 'Sud-Est', S: 'Sud', SO: 'Sud-Ouest', O: 'Ouest', NO: 'Nord-Ouest',
   }],
-  ['ship-construction.size + sea-perils.min|maxSize + ship-criticals.tailles[]', shipSizeSchema, {
+  ['ship-construction.size + sea-perils.min|maxSize + tables-de-coque.tailles[]', shipSizeSchema, {
     minuscule: 'Minuscule', 'tres-petite': 'Très petite', petite: 'Petite', moyenne: 'Moyenne',
     grande: 'Grande', enorme: 'Énorme', monstrueuse: 'Monstrueuse',
   }],

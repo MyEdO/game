@@ -3,7 +3,9 @@ import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from '.
 import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
 import { installCost, rigDuNavire } from '../engine/shipBuild';
-import { shipCritSet, shipCritSetIds } from './shipCriticals';
+import { critiquesDeLaTable } from './schemas/catalogue/shipCriticals';
+import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -91,20 +93,34 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
   });
 });
 
-describe('Tables d’une COQUE — celles de sa voie, vocabulaire fermé, résolution fail-fast', () => {
-  it('chaque voie à coque nomme une table de Localisation et un jeu de Critiques connus (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94)', () => {
-    expect(shipCritSetIds()).toEqual(['ship-criticals', 'river-criticals']);
-    const tables = voiesDeDeplacement.map((v) => [v.id, v.locationTable, v.criticalTable]);
-    expect(tables).toEqual([['terrestre', undefined, undefined], ['fluvial', 'navire-fluvial', 'river-criticals'], ['maritime', 'navire', 'ship-criticals'], ['aerien', undefined, undefined]]);
-    for (const [id, localisation, critiques] of tables) {
-      expect(Object.keys(catalogueDuProcessus()['localisation.json']), id).toContain(localisation ?? 'navire');
-      expect(() => shipCritSet(critiques), id).not.toThrow();
-    }
-    expect(shipCritSet(undefined).id).toBe('ship-criticals');
+describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisation tirée a ses Critiques', () => {
+  const cat = catalogueDuProcessus();
+  const tables = collectionDuCatalogue('tablesDeCoque', cat);
+  /** Les localisations que `table` tire. */
+  const tirees = ({ tirage }: (typeof tables)[number]): string[] => (tirage
+    ? [...new Set(tirage.selon === 'aucun' ? tirage.entries.map((r) => r.localisation.id) : tirage.entries.flatMap((r) => [r.avirons.id, r.voile.id, r.mixte.id]))]
+    : []);
+  const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
+
+  it('la voie de mer et la voie fluviale citent leur table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94)', () => {
+    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', undefined], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', undefined]]);
   });
 
-  it('un id de jeu INCONNU LÈVE au lieu de retomber en silence sur les tables maritimes', () => {
-    expect(() => shipCritSet('critiques-fluviaux')).toThrow(/critiques-fluviaux/);
+  it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.584)', () => {
+    const sansDocument = tables.flatMap((table) => tirees(table).filter((l) => !critiquesDeLaTable(table.id, l, cat)).map((l) => [table.id, l, frappeEquipage(l)]));
+    expect(sansDocument).toEqual([['navire', 'equipage', true], ['navire-fluvial', 'equipage', true]]);
+  });
+
+  it('un véhicule sans propulsion à colonne ne cite pas une table lue selon la propulsion (MDG 13 l.573-582)', () => {
+    const { desc: _prose, ...diligence } = garanti(findVehicleById('diligence'), 'diligence', 'véhicule');
+    const sous = (table?: string) => parserSousCatalogue(schemaDesVehicules, [{ ...diligence, ...(table ? { tableDeCoque: { id: table } } : {}) }], cat);
+    expect(sous().success).toBe(true);
+    expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
+  });
+
+  it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70)', () => {
+    expect(tables.map((table) => [table.id, critiquesDeLaTable(table.id, table.parDefaut?.id ?? '', cat)?.document.id]))
+      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque']]);
   });
 });
 

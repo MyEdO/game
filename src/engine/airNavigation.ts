@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { dawnMinute, duskMinute, minutesUntilNext, MINUTES_PER_DAY } from './clock';
 import { premiereVoie, procedureDeLaVoie } from './coque';
 import type { DiceSpec } from './dice';
-import { cranVoisin } from './forceDuVent';
+import { basculesDeForce } from './forceDuVent';
 import { riverForces } from './riverNavigation';
 import type { CargoOverload } from './seaVoyage';
 import type { PropulsionDuNavire } from './shipBuild';
@@ -41,7 +41,7 @@ export const prochaineRevueDuVent = (minute: number, cat: Catalogue = catalogueD
   minute + Math.min(...[dawnMinute(cat), MIDI, duskMinute(cat), MINUIT].map((heure) => minutesUntilNext(minute, heure) || MINUTES_PER_DAY));
 
 /** La force du vent qui change d'un cran, `forcit` ou non. EER 014 l.13 ; MSRC 07 l.21. PUR. */
-export const forceApresLaBascule = (force: string, forcit: boolean, cat: Catalogue): string => cranVoisin(riverForces(cat), force, forcit);
+export const forceApresLaBascule = (force: string, forcit: boolean, cat: Catalogue): string => basculesDeForce(riverForces(cat), force, [forcit]);
 
 /** Le vent de force `force` peut-il aller dans les deux sens ? MSRC 07 l.21. PUR. */
 export const deuxSensPossibles = (force: string, cat: Catalogue): boolean =>

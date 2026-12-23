@@ -21,6 +21,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'critiqueDeCoque', champ: /\.crewHit\.test[.[]/ },
   { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
+  { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?\.effects[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|onHitEffects)\[\d+\]\.flow[.[]/ },
@@ -32,8 +33,11 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.evenements\[\d+\]\.consequence[.[]/, fichier: 'lieux-services.json' },
   { racine: 'consequenceDeRangee', champ: /^\.orientation[.[]/, fichier: 'profils-de-voyage.json' },
   { racine: 'consequenceDeRangee', champ: /^\.temperatures\[\d+\]\.consequence[.[]/, fichier: 'weather.json' },
+  { racine: 'consequenceDeRangee', champ: /^\.outcomes\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^\.flow[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^\.offres\[\d+\]\.flow[.[]/, fichier: 'lieux-services.json' },
+  { racine: 'offre', champ: /^\.sortie\.offres\[\d+\]\.flow[.[]/, fichier: 'generateurs.json' },
+  { racine: 'offre', champ: /^\.avantLesRevenus[.[]/, fichier: 'careers.json' },
   { racine: 'offre', champ: /^\.suiteDesRevenus[.[]/, fichier: 'careers.json' },
 ];
 

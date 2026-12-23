@@ -20,11 +20,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
+import { avanceJusquAuGenre } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import { buildStageSteps, buildWeatherResistanceSteps } from './travelPostes';
 import { startCascade } from './cascade';
 import { COND, poserLEtat } from '../engine/conditions';
@@ -41,6 +42,7 @@ import { setCadence, resetCadence, cadenceAuto } from '../engine/cadence';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap, MapRouteTrace } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -101,10 +103,10 @@ describe('#1262 V2 — la journée en MER se possède (classe #1268)', () => {
     banc.setState({ party: get().party.map((h, i) => (i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', characteristic: 'agilite' as const, advances: 10 }] } : h)) });
     const equipage = get().party;
     deuxSieges(equipage[0].id, equipage[1].id, equipage[2].id); // TOUT l'équipage est à l'invité
-    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
     runSeaDay(get, set);
 
-    const choix = parKind('merProgressionChoix')!;
+    const choix = avanceJusquAuGenre(get, 'merProgressionChoix');
     expect(choix, 'la journée s’ouvre sur le choix de Progression').toBeTruthy();
     expect(choix.actorId, 'le choix a un PORTEUR : le barreur que la voie Navigation ferait jouer').toBeTruthy();
     expect(seatOwns(get(), 1, modalOwnerOf(get()) as string), 'la fenêtre est au siège qui tient ce barreur').toBe(true);

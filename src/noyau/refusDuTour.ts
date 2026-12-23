@@ -11,7 +11,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
 import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
@@ -93,7 +93,7 @@ export function refusABord(roster: readonly Combatant[], c: Combatant, cat: Cata
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
  *  (`refusDeLaMontureEmportee`). */
 export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): RaisonDuRefus | null {
-  return mountMovement(battle, c, sceneMetresPerTile(scene)) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c);
+  return mountMovement(battle, c, echelleDe(scene)) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c);
 }
 
 /** La monture du cavalier `c`, qui joue son propre tour (`isControlledMount`), est sous un État qui lui impose de fuir
@@ -106,7 +106,7 @@ export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>
 /** Le porteur ne peut pas marcher maintenant : à bord (`refusABord`), emporté par sa monture (`refusDeLaMontureEmportee`), ou
  *  sans Mouvement à prendre (`refusDuMouvement`). */
 export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  const mouvement = refusDuMouvement(battle, c, sceneMetresPerTile(scene));
+  const mouvement = refusDuMouvement(battle, c, echelleDe(scene));
   return refusABord(battle.combatants, c, cat) ?? refusDeLaMontureEmportee(battle, c, cat)
     ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
 }

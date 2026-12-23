@@ -37,6 +37,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { NavalTraitRef, VehicleData } from './types';
 import type { ShipRig } from './combat';
 import { navalTraitsDe } from './navalTraits';
+import { voieEnVigueur, type CoqueEnVoie, type TrajetEnVoie } from './coque';
 import { dureeEnJours } from './clock';
 
 export { hullShipSize, shipSizeOfLength } from './coque';
@@ -55,7 +56,7 @@ export interface PropulsionDuNavire {
   propulsion: EntreeDuDataset<'propulsions'>;
   m: number;
   competence: RefDesignee;
-  rig: ShipRig;
+  rig: ShipRig | null;
   /** MDG 12 l.41 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
   crew: number;
   /** EER 014 l.43 ; DPG 29 l.52, l.66 */
@@ -63,10 +64,23 @@ export interface PropulsionDuNavire {
 }
 
 /** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.568-582) ; `null` =
- *  aucune propulsion. PUR. */
+ *  aucune propulsion à colonne. PUR. */
 export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Catalogue = catalogueDuProcessus()): ShipRig | null {
   const colonnes = new Set((vehicule.propulsions ?? []).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat)?.colonne ?? []));
   return colonnes.size > 1 ? 'mixte' : [...colonnes][0] ?? null;
+}
+
+/** La table de coque d'un véhicule : la sienne, sinon celle de la voie du trajet quand il sait la lire, sinon celle de sa
+ *  voie. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756. PUR. */
+export function tableDeLaCoque(
+  coque: CoqueEnVoie, trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuDataset<'tablesDeCoque'> | undefined {
+  const vehicule = entreeDe('vehicles', coque.creatureId, cat);
+  if (vehicule?.tableDeCoque) return entreeDe('tablesDeCoque', vehicule.tableDeCoque.id, cat);
+  const deLaVoie = (voie: string | undefined) => entreeDe('tablesDeCoque', entreeDe('voiesDeDeplacement', voie, cat)?.tableDeCoque?.id, cat);
+  const duTrajet = deLaVoie(trajet?.vehicle?.voie);
+  const lisible = duTrajet?.tirage?.selon !== 'propulsion' || (!!vehicule && rigDuNavire(vehicule, cat) !== null);
+  return (lisible ? duTrajet : undefined) ?? deLaVoie(voieEnVigueur(coque, undefined, cat));
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
@@ -76,8 +90,8 @@ export function propulsionsDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): PropulsionDuNavire[] {
   const vehicule = entreeDe('vehicles', vehicleId, cat);
-  const rig = vehicule && rigDuNavire(vehicule, cat);
-  if (!vehicule?.propulsions || !rig) return [];
+  if (!vehicule?.propulsions) return [];
+  const rig = rigDuNavire(vehicule, cat);
   const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
   const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec, carburant }): PropulsionDuNavire => {
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');

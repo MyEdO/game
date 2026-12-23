@@ -1,21 +1,18 @@
-import { describe, it, expect, vi } from 'vitest';
-import type { RNG } from './dice';
+import { describe, it, expect } from 'vitest';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { strandingPenalty } from './seaPerils';
 import {
-  rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, drDuSavoirFluvial,
+  riverForces, riverForceLabel, drDuSavoirFluvial,
   riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
-  resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
+  echouageDamage, findRiverPeril,
 } from './riverNavigation';
-import { lireCritiqueDeNavire } from './shipCritical';
-import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { critiqueLu, documentDeCritiques } from './shipCritical.testkit';
 import { EMPTY_FLOW } from './flowCore';
-import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-fluvial-de-test', page: 1 };
 const de = { n: 1, sides: 10 };
@@ -35,7 +32,7 @@ const catVent = catalogueDeTest({
     ] },
     windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
-    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, source },
+    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
     horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 12, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
     temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source, maison: 'Durée du témoin' },
@@ -59,52 +56,11 @@ const catPerils = catalogueDeTest({
   },
 });
 
-const hi: RNG = deMax;
-const lo: RNG = deMin;
-
-describe('Table des vents (MSRC 7 l.21-33)', () => {
-  it('force + direction tirées sur 1d10 chacun (bandes VERBATIM)', () => {
-    expect(rollRiverWind(lo, catVent)).toEqual({ force: 'calme', dir: 'arriere' });
-    expect(rollRiverWind(hi, catVent)).toEqual({ force: 'tres-fort', dir: 'contraire' });
-  });
-
-  it('force et direction se tirent au `die` VIVANT de leur table (l.25, l.27 ; #1667)', () => {
-    const doc = catVent['river-navigation.json'];
-    const cat = catalogueDeTest({
-      ...livreDe(catVent),
-      'river-navigation.json': {
-        ...doc, windForces: { ...doc.windForces, die: { n: 1, sides: 2 } }, windDirections: { ...doc.windDirections, die: { n: 1, sides: 3 } },
-      },
-    });
-    const int = vi.fn(deMax.int);
-    expect(rollRiverWind({ int }, cat)).toEqual({ force: 'calme', dir: 'arriere' });
-    expect(int.mock.calls).toEqual([[1, 2], [1, 3]]);
-  });
-
-  it('la force change d\'un cran sur un 1 (bornes : Calme→Léger, Très fort→Fort)', () => {
-    expect(tickRiverWind('modere', hi, catVent)).toBe('modere');
-    expect(tickRiverWind('calme', lo, catVent)).toBe('leger');
-    expect(tickRiverWind('tres-fort', lo, catVent)).toBe('fort');
-  });
-
-  it('un seul moment puis quatre moments consomment les dés de leur durée', () => {
-    const un = vi.fn(desEnSuite([1, 6]).int);
-    expect(tickRiverWind('modere', { int: un }, catVent)).toBe('leger');
-    expect(un).toHaveBeenCalledTimes(2);
-    const jour = vi.fn(desEnSuite([5, 1, 2, 4, 8]).int);
-    expect(tickRiverWindDay('modere', { int: jour }, catVent)).toBe('fort');
-    expect(jour).toHaveBeenCalledTimes(5);
-  });
-
-  it('nomme le document absent avant le tirage, et la force inconnue sous le document présent', () => {
-    const vide = catalogueDeTest({});
-    expect(() => rollRiverWind(aucunDe, vide)).toThrow('document river-navigation.json');
-    expect(() => riverForces(vide)).toThrow('document river-navigation.json');
-    expect(() => riverForceLabel('inconnu', vide)).toThrow('document river-navigation.json');
-    expect(() => tickRiverWind('modere', aucunDe, vide)).toThrow('document river-navigation.json');
-    expect(() => tickRiverWindDay('modere', aucunDe, vide)).toThrow('document river-navigation.json');
-    expect(() => riverForceLabel('inconnu', catVent)).toThrow('[force du vent fluvial] « inconnu »');
-  });
+it('nomme le document absent, et la force inconnue sous le document présent (MSRC 7 l.21-33)', () => {
+  const vide = catalogueDeTest({});
+  expect(() => riverForces(vide)).toThrow('document river-navigation.json');
+  expect(() => riverForceLabel('inconnu', vide)).toThrow('document river-navigation.json');
+  expect(() => riverForceLabel('inconnu', catVent)).toThrow('[force du vent fluvial] « inconnu »');
 });
 
 describe('Navigation & rame (l.11-17)', () => {
@@ -153,41 +109,31 @@ describe('Chavirage & naufrage (note 4 l.40 ; l.101-103)', () => {
 });
 
 describe('Critiques de bateau (l.72-94)', () => {
-  const rang = { min: 1, max: 10, note: 'Rangée de critique du témoin.' };
+  const note = 'Rangée de critique du témoin.';
+  const fluvial = documentDeCritiques.bind(null, 'navire-fluvial');
   const derive = { op: 'condition', id: { id: 'derive' }, value: 1 } as const;
   const test = { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as const;
   const cat = catalogueDeTest({
-    'river-criticals.json': {
-      id: 'river-criticals', type: 'river-criticals', label: 'Critiques du témoin', source,
-      replisSansExpose: { cible: 'coque' },
-      tables: {
-        greement: [{ ...rang, id: 'greement-fluvial', label: 'Gréement', ops: [derive], crewHit: { crewTarget: { stations: ['pont'] }, test } }],
-        avirons: [{ ...rang, id: 'rames-fluvial', label: 'Rames', ops: [derive] }],
-        gouvernail: [{ ...rang, id: 'gouvernail-fluvial', label: 'Gouvernail', ops: [{ op: 'condition', id: { id: 'gouvernail-brise' }, value: 1 }] }],
-        coque: [{ ...rang, id: 'coque-fluvial', label: 'Coque', ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }] }],
-        superstructure: [{ ...rang, id: 'superstructure-fluvial', label: 'Superstructure', crewHit: { crewTarget: { stations: ['cale'] }, test } }],
-      },
-    },
+    'critiques-de-coque.json': [
+      fluvial('greement', [{ note, id: 'greement-fluvial', label: 'Gréement', ops: [derive], crewHit: { crewTarget: { stations: ['pont'] }, test } }]),
+      fluvial('coque', [{ note, id: 'coque-fluvial', label: 'Coque', ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }] }]),
+    ],
     'stakes.json': [{ type: 'stakes', cascade: 'combat', id: 'bateau-coup-equipage', label: 'Coup à l’équipage', rule: { type: 'regle', id: 'critiques-de-bateau' }, source }],
   });
-  const critique = (location: ShipCritKey) => lireCritiqueDeNavire(location, null, jeuDesCritiquesFluviales(cat), cat);
   it('le même critique projette les effets de la rangée du catalogue reçu', () => {
-    const doc = cat['river-criticals.json'];
-    const coque = doc.tables.coque[0];
+    const [greement, coque] = cat['critiques-de-coque.json'];
     const variante = catalogueDeTest({
       'stakes.json': cat['stakes.json'],
-      'river-criticals.json': { ...doc, tables: { ...doc.tables, coque: [{
-        ...coque, ops: [{ op: 'condition', id: { id: 'derive' }, value: 1 }],
-      }] } },
+      'critiques-de-coque.json': [greement, { ...coque, entries: [{ ...coque.entries[0], ops: [derive] }] }],
     });
-    for (const [catalogue, attendu] of [[cat, coque.ops], [variante, [derive]], [cat, coque.ops]] as const) {
-      const result = lireCritiqueDeNavire('coque', null, jeuDesCritiquesFluviales(catalogue), catalogue);
+    for (const [catalogue, attendu] of [[cat, coque.entries[0].ops], [variante, [derive]], [cat, coque.entries[0].ops]] as const) {
+      const result = critiqueLu('navire-fluvial', 'coque', null, catalogue);
       expect(result.ops).toEqual(attendu);
     }
   });
 
   it('le coup à l’équipage reste un nœud de la donnée, lu par le résolveur unique (MSRC 07 l.78)', () => {
-    expect(critique('greement').crewHit?.test?.test.characteristic).toBe('initiative');
+    expect(critiqueLu('navire-fluvial', 'greement', null, cat).crewHit?.test?.test.characteristic).toBe('initiative');
   });
 });
 
@@ -198,16 +144,7 @@ describe('Dangers de rivière (l.119-166)', () => {
     expect(findRiverPeril('debris', catVent)).toBeUndefined();
   });
 
-  it('impact sur rochers (l.140) : +15 Dégâts, 50 % percée, 20 % échouage', () => {
-    const onHit = findRiverPeril('rochers', catPerils)!.onHit!;
-    expect(resolveRiverImpact(onHit, lo)).toEqual({ hullDamage: 15, holed: true, echoue: true }); // d100=1 ≤ 50 et ≤ 20
-    expect(resolveRiverImpact(onHit, hi)).toEqual({ hullDamage: 15, holed: false, echoue: false }); // d100=100
-  });
-
-  it('barrage : Endurance 1d10 × 10, 2d10 Blessures (l.128) ; échouage = 12 Dégâts (l.99)', () => {
-    const obs = findRiverPeril('barrage', catPerils)!.obstacle!;
-    expect(rollBarrage(obs, lo)).toEqual({ endurance: 10, wounds: 2 });
-    expect(rollBarrage(obs, hi)).toEqual({ endurance: 100, wounds: 20 });
+  it('échouage = 12 Dégâts (l.99)', () => {
     expect(echouageDamage(catVent)).toBe(12);
   });
 });

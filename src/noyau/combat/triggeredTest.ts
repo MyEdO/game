@@ -34,10 +34,18 @@ import {
   contexteDuJet,
 } from '../../engine/tests';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
-import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
+import { applyZeroWounds, combatTestPenalty, isOutOfAction, type FaitsDeLaPose } from '../../engine/conditions';
 import { chanceInterdite, cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
-import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
-import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
+import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs';
+import {
+  auteurDeLEffet,
+  auteurDuFlow,
+  type ContexteDOps,
+  type GameOp,
+  type OpsCtx,
+  incomingTestLines,
+} from '../../engine/ops';
+import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -72,8 +80,24 @@ import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture } from '../pendings';
 import { battleRng } from '../battleRng';
-import { openSkillTest, applyLeafOps, voiesDuTestDeFlux, drainPendingLog, enfilerAuJournal,
-  confierLaSuite, desDeLaGrappe, groupeDe, porterOpsCtx, ctxRepris, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from '../combatEffects';
+import {
+  openSkillTest,
+  applyLeafOps,
+  voiesDuTestDeFlux,
+  drainPendingLog,
+  enfilerAuJournal,
+  jouerLesClotures,
+  confierLaSuite,
+  porterOpsCtx,
+  ctxRepris,
+  comptePorteursDeSuite,
+  lierLaSuite,
+  MAIN_RENDUE,
+  type SignalDeSuite,
+  desDeLaGrappe,
+  groupeDe,
+  apresLesOpsDuMonde,
+} from '../combatEffects';
 import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
 import {
@@ -123,6 +147,12 @@ import { ciblePsyLue } from '../../engine/psych/ciblage';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
+import { adversairesEngages } from './surnombre';
+import { distanceDeContact } from '../monde/footprint';
+import { vehiculeDeBord } from '../monde/shipPostes';
+import { sceneMetresPerTile } from '../../geometry/grid';
+import { reachTiles } from '../../engine/engagement';
+import { valeurSansTirage } from '../../engine/formule';
 import { t } from '../../i18n';
 import { libelleDuCout } from '../codex/humanize';
 import { depenserLaChance } from '../rollFlowFactory';
@@ -130,7 +160,7 @@ import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { formatMoney } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
+import { aAgiCeRound, accorderLAttaqueGratuite, activeCombatant, applyFocusInterruption, applyBladeTrap, poursuivreLesFrappes } from '../combatFlow';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SujetDuCamp } from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
@@ -163,8 +193,9 @@ export interface ExecCtx {
    *  de `target`/`caster` qui sont le porteur), + le plafond /Round (`cap` = niveau du talent) et la `key`
    *  d'imputation (`freeAttacksThisRound`). Threadé par `resolveFreeAttacks` ; `accorderLAttaqueGratuite`
    *  (couche combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `grantFreeAttack`. Tout
-   *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel). */
-  freeAttack?: FreeAttackFreeze;
+   *  est sérialisable (ids/nombres) → mirroir dans `meta.freeAttack` pour la voie cascade (héros manuel).
+   *  Sans `targetId`, celle d'une manœuvre : ses frappes entrent en file à sa `key` (`mettreLesFrappesEnFile`). #7491 */
+  freeAttack?: FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'>;
   /** Contexte de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) : l'attaquant désarmé,
    *  la lame visée et le régime de la Qualité — le hook `piegeALame` (couche
    *  combatFlow) l'emploie quand `runCombatFlow` rencontre un `effet` portant `breakBlade`. Tout est sérialisable
@@ -413,7 +444,7 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  * (l'applier `testDeclencheEnBande` rejoue la branche `onSuccess`/`onFail` par rangée, la branche
  * pouvant appendre à la cascade le second Test du SEUL défenseur concerné). Ligne montée par le MONTEUR
  * CANONIQUE (`rollSeam.rollStep`) HORS canal combat, comme la voie MONO opposée : la valeur testée est
- * `testValue`. GÉNÉRIQUE : aucune entité nommée ; défenseurs, `FlowTest` et branches viennent du
+ * `testValue`, modifiée par ce qu'impose l'attaquant sous l'environnement `milieu` (`incomingTestLines`). GÉNÉRIQUE : aucune entité nommée ; défenseurs, `FlowTest` et branches viennent du
  * producteur. Les défenseurs dont la gate du Test est fermée sont écartés (même décision que
  * `resolveFlowTest`) ; `undefined` s'il ne reste personne.
  *
@@ -424,7 +455,7 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  */
 export function frozenOpposedBatchStep(
   defenders: Combatant[], ft: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
-  attacker: Combatant, aT: TestResult, whenHolds: WhenHolds, cat: Catalogue = catalogueDuProcessus(),
+  attacker: Combatant, aT: TestResult, whenHolds: WhenHolds, cat: Catalogue = catalogueDuProcessus(), milieu?: EnvironnementDeScene,
 ): BuiltCascadeStep | undefined {
   const opp = ft.opposed;
   if (!opp) throw new Error('frozenOpposedBatchStep : le FlowTest doit déclarer son opposition (`opposed`).');
@@ -441,7 +472,7 @@ export function frozenOpposedBatchStep(
     const { difficulty } = decision;
     participants.push({
       id: c.id, interactive: true, result: null, difficulty,
-      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds }, cat),
+      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, surLaCible: incomingTestLines(attacker, decision.sujet, milieu, cat) }, cat),
       ...(ft.menace ? { menace: ft.menace } : {}),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
@@ -565,25 +596,84 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
   return drainPendingLog(get, set).map((e) => e.entree);
 }
 
+/** Dit, à l'appel, si la main a été rendue depuis ce relevé : une étape qui attend, ou une fenêtre de défense, s'est ouverte. */
+function releverLaMain(get: Get): () => boolean {
+  const [porteurs, defense] = [comptePorteursDeSuite(get()), get().pendingDefense];
+  return () => comptePorteursDeSuite(get()) > porteurs || (!!get().pendingDefense && get().pendingDefense !== defense);
+}
+
 /** Rejoue la CONTINUATION `after` d'un `test` (le reste du `sequence`) sur `c` EN COMBAT (peut ré-appender
- *  une étape `testDeclenche` à la cascade). No-op pour un `after` vide (Test top-level = Mâchoires). */
-function playAfter(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, label: string, oc: ExecCtx['opsCtx'] = {}): void {
+ *  une étape `testDeclenche` à la cascade), ou la confie quand la branche a rendu la main (`rendue`). No-op pour un
+ *  `after` vide (Test top-level = Mâchoires). */
+function playAfter(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, label: string, oc: ExecCtx['opsCtx'] = {}, freeAttack: ExecCtx['freeAttack'] = undefined, rendue = false): void {
   // Le contexte d'ops du Flow suit sa continuation, porteur compris : un `test` resté dans le `sequence` dérive
   // son enjeu de la même entité que celui qui vient d'être joué (#1262 V2 L6d).
-  if (after && after !== EMPTY_FLOW) runCombatFlow({ get, set, target: c, caster: oc.caster ?? c, label, opsCtx: oc }, after);
+  if (!after || after === EMPTY_FLOW) return;
+  const ctx: ExecCtx = { get, set, target: c, caster: oc.caster ?? c, label, opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
+  if (rendue) confierLaSuite(set, [suiteDeCombat(ctx, c, { idNeuf: get().forgerUnId, rng: battleRng(), ...oc, auteurId: auteurDuFlow(oc, oc.caster) }, after)]);
+  else runCombatFlow(ctx, after);
 }
 
 /** `playAfter` d'un applier de cascade, puis le drain de la file différée (`drainPendingLog`,
  *  `combatEffects.ts`) : les entrées rendues rejoignent l'`applique` de l'étape, que `commitStep`
  *  (`cascade.ts`) journalise après l'applier. */
-function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, label: string, oc?: ExecCtx['opsCtx']): EntreeDuJournal[] {
-  playAfter(get, set, c, after, label, oc);
+function suiteDEtape(get: Get, set: SetFn, c: Combatant, after: Flow | undefined, label: string, oc?: ExecCtx['opsCtx'], freeAttack?: ExecCtx['freeAttack'], rendue?: boolean): EntreeDuJournal[] {
+  playAfter(get, set, c, after, label, oc, freeAttack, rendue);
   return drainPendingLog(get, set).map((e) => e.entree);
 }
 
 /** Le reste d'une pile de combat, en clôture (#2689) : sa cible en id, le contexte de la pile porté. */
 function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Extract<Cloture, { verbe: 'reprendreFlowDeCombat' }> {
-  return { verbe: 'reprendreFlowDeCombat', flow, cibleId: (ctx.target ?? porteur).id, ctx: porterOpsCtx(oc), label: ctx.label };
+  return { verbe: 'reprendreFlowDeCombat', flow, cibleId: (ctx.target ?? porteur).id, ctx: porterOpsCtx(oc), label: ctx.label, ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}) };
+}
+
+/** Le véhicule de `c` parmi `combatants` (`vehiculeDeBord`) et ceux qui y tiennent une station, `c` compris. SWC 05 */
+function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): { vehicule: Combatant; gens: Combatant[] } | undefined {
+  const vehicule = vehiculeDeBord(combatants, c, cat);
+  return vehicule && { vehicule, gens: combatants.filter((x) => vehiculeDeBord(combatants, x, cat)?.id === vehicule.id) };
+}
+
+/**
+ * LES FRAPPES QU'ACCORDE UNE MANŒUVRE, mises en file (`poursuivreLesFrappes`), ce qui suit la feuille devenant la suite de la
+ * file. L'unité du `on` de la feuille frappe l'autre pôle, ou, `frappeurs`, ceux du bord de l'auteur frappent la cible,
+ * `sansAction` écartant ceux qui ont eu leur Action ce Round ; `contre` offre à la riposte les corps du bord de l'auteur. Une feuille
+ * à plusieurs ops se scinde, pour que chacune se joue à son rang. SWC 05 ; HEP 30 ; TOS 29 ; #7491
+ */
+function mettreLesFrappesEnFile(ctx: ExecCtx, cle: string, unit: Combatant, effet: EffectOp, oc: OpsCtx, reste: Flow[]): PasDeFlow<Effect, void> {
+  const { battle, catalogue: cat } = ctx.get();
+  const rang = effet.ops.findIndex((o) => o.op === 'grantFreeAttack');
+  if (effet.ops.length > 1) {
+    const etapes = [effet.ops.slice(0, rang), [effet.ops[rang]], effet.ops.slice(rang + 1)].filter((ops) => ops.length)
+      .map((ops): Flow => ({ kind: 'effet', effet: { ...effet, ops } }));
+    return { kind: 'sequence', etapes };
+  }
+  const op = effet.ops[rang];
+  const { caster: auteur, target: cible } = ctx;
+  if (op.op !== 'grantFreeAttack' || !battle || !auteur || !cible) return undefined;
+  const pertes: Applique = [];
+  if (cible.wounds.current <= 0) applyZeroWounds(cible, auteur.id, pertes, cat);
+  enfilerAuJournal(ctx.get, ctx.set, pertes, cible.id);
+  journaliser(ctx.get, ctx.set, [], 'information', { extra: drainPendingLog(ctx.get, ctx.set) });
+  const bord = op.frappeurs || op.contre ? bordDe(battle.combatants, auteur, cat) : undefined;
+  const aAgi = (c: Combatant): boolean => aAgiCeRound(battle, c.id) || (battle.acted && activeCombatant(battle)?.id === c.id);
+  const frappeurs = (op.frappeurs ? bord?.gens ?? [] : [unit]).filter((c) => !op.sansAction || !aAgi(c));
+  const vises = op.contre ? (bord ? [bord.vehicule, ...bord.gens] : []) : [op.frappeurs || unit.id === auteur.id ? cible : auteur];
+  const { frappeurs: _f, sansAction: _s, contre: _c, bonusDegats, ...frappe } = op;
+  const figee: GameOp = { ...frappe, ...(bonusDegats === undefined ? {} : { bonusDegats: valeurSansTirage(bonusDegats, auteur, cat) }) };
+  poursuivreLesFrappes(ctx.get, ctx.set, {
+    frappes: frappeurs.map((c) => ({
+      frappeurId: c.id, cibles: vises.map((v) => v.id), cle, label: ctx.label,
+      flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [figee] } }, ...(oc.jetDeLAuteur ? { jetDeLAuteur: oc.jetDeLAuteur } : {}),
+    })),
+    fin: reste.length ? [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: reste })] : [],
+  });
+  return FIN_DU_FLOW;
+}
+
+/** `foe` est-il à portée d'une arme de mêlée que `c` tient ? HEP 30 */
+function aPorteeDeSonArme(ctx: ExecCtx, c: Combatant, foe: Combatant): boolean {
+  const { scene, catalogue: cat } = ctx.get();
+  return c.weapons.some((w) => w.type === 'melee' && distanceDeContact(scene, c, foe, cat) <= reachTiles(w, sceneMetresPerTile(scene)));
 }
 
 /**
@@ -608,7 +698,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     conditions: () => conditionsDuFlow(vivant, catalogue),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
-      const unit = node.effet.on === 'caster' ? ctx.caster : ctx.target;
+      const unit = node.effet.on === 'caster' ? vivant.caster : vivant.target;
       if (!unit) return undefined;
       // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
@@ -616,9 +706,11 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
       // laisse inertes → on les passe quand même (no-op) pour garder le journal des autres ops.
       // Gratuite terminale : `refuserLaGratuiteNonTerminale` (data/schemas/grammaire/mecanique.ts, #4011).
-      if (ctx.freeAttack) for (const op of node.effet.ops) {
-        if (op.op !== 'grantFreeAttack') continue;
-        if (accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack, oc.source)) break;
+      if (ctx.freeAttack && node.effet.ops.some((op) => op.op === 'grantFreeAttack')) {
+        if (!('targetId' in ctx.freeAttack)) return mettreLesFrappesEnFile(ctx, ctx.freeAttack.key, unit, node.effet, oc, [...seuils, ...reste().etapes]);
+        for (const op of node.effet.ops) {
+          if (op.op === 'grantFreeAttack' && accorderLAttaqueGratuite(ctx.get, ctx.set, unit, op, ctx.freeAttack, oc)) break;
+        }
       }
       // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combatFlow) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
@@ -638,6 +730,9 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // `applyLeafOps` = SOURCE UNIQUE d'application d'une feuille : contexte de FEUILLE
       // (untilTime/label bakés — consommable) + programmation des ops IMPURES `delayed`.
       const lines = applyLeafOps(ctx.get, ctx.set, unit, node.effet, oc);
+      vivant.target = apresLesOpsDuMonde(ctx.get, vivant.target, node.effet.ops);
+      oc.caster = apresLesOpsDuMonde(ctx.get, oc.caster, node.effet.ops);
+      vivant.caster = apresLesOpsDuMonde(ctx.get, vivant.caster, node.effet.ops);
       // Feuille partie à la PORTE (#1508) : le reste de la pile est SA continuation — MÊME geste
       // que le `test` ci-dessous, et pour la même raison. Poursuivre ici appliquerait les
       // nœuds suivants AVANT la conséquence qui attend son dé, inversant l'ordre de l'auteur.
@@ -659,6 +754,19 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     },
     choix: (node, reste) => {
       resolveFlowChoice(vivant, node, reste());
+      return FIN_DU_FLOW;
+    },
+    // Un sous-Flow par adversaire Engagé avec l'auteur, l'un après l'autre, puis la suite. HEP 30
+    pourChaque: (node, reste) => {
+      const { battle } = ctx.get();
+      const auteur = ctx.caster;
+      const engages = battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
+      const vises = node.aPortee && auteur ? engages.filter((c) => aPorteeDeSonArme(ctx, auteur, c)) : engages;
+      const etapes = [...seuils, ...reste().etapes];
+      jouerLesClotures(ctx.get, ctx.set, [
+        ...vises.map((c) => suiteDeCombat({ ...ctx, target: c }, c, oc, node.faire)),
+        ...(etapes.length ? [suiteDeCombat(ctx, garanti(ctx.target ?? auteur, node.kind, 'porteur du Flow'), oc, { kind: 'sequence', etapes })] : []),
+      ]);
       return FIN_DU_FLOW;
     },
     fin: () => undefined,
@@ -705,7 +813,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const surface = surfaceOf(ctx.get, c.id);
   const ft = surface ? declare : surLaVoieRetenue(c, declare, cc, whenHolds, cat);
   const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
-  if (!decision.joue) { playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc); return; }
+  if (!decision.joue) { playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack); return; }
   const opp = ft.opposed;
   // Valeur TESTÉE du jet INLINE (le squelette d'étape, lui, vient du monteur canonique) — pénalité d'État
   // comptée UNE seule fois (RAW : −10 d'Empoisonné/Sonné/… au Test, LDB 16, pas deux) :
@@ -715,16 +823,18 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const label = dataLabel(ft.label, skillLabel);
-  // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : 0
-  // (l'op `opposedTest` jetait `testValue` brut des deux côtés ; `testValue` porte déjà la pénalité d'État).
-  const penalty = opp ? 0 : combatTestPenalty(c, { characteristic: effectiveSkillCharKey(c, ft, undefined, cat) }, cat);
+  // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : ce qu'impose
+  // l'adversaire (`incomingTestLines`), `testValue` portant déjà la pénalité d'État.
+  const milieu = ctx.get().scene?.environment;
+  const contreLePorteur = opp && ctx.caster ? incomingTestLines(ctx.caster, decision.sujet, milieu, cat) : [];
+  const penalty = opp ? contreLePorteur.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, { skill: ft.skill?.id, characteristic: effectiveSkillCharKey(c, ft, undefined, cat), contexte: ft.contexte }, cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const aT: TestResult | undefined = opp && attacker
-    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc, opp) ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, whenHolds, opp.attackerBonusSL, cat))
+    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc, opp) ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, whenHolds, opp.attackerBonusSL, cat, { surLaCible: incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat) }))
     : undefined;
   if (surface) {
     // Porteur SURFACÉ (un siège humain QUELCONQUE le tient, cadence manuelle) : étape INFLUENÇABLE,
@@ -742,7 +852,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const step = aT && attacker
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
-        actor: c, ligne: { test: decision.sujet, whenHolds }, label, difficulty,
+        actor: c, ligne: { test: decision.sujet, whenHolds, surLaCible: contreLePorteur }, label, difficulty,
         stake: ft.stake,
         meta: { onSuccess: node.reussite, onFail: node.echec, after, opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp!), difficulty: decision.declaree, ...(ft.bonusSL ? { bonusSL: ft.bonusSL } : {}), ...(opp!.defenderMustWin ? { defenderMustWin: true } : {}) }, ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),
@@ -779,24 +889,28 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const gel = { aT, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), ...(bonusSL ? { bonusSL } : {}) };
     const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t);
     enfilerAuJournal(ctx.get, ctx.set, [entreeDOppositionFigee(gel, defenseur, o.winner, cat)], c.id);
+    const main = releverLaMain(ctx.get);
     const lines = applyTriggeredTestBranch(cible, issueDeTest(o.defender, { gagne: branchSuccess, net: o.defender.sl - o.attacker.sl }, cat), { onSuccess: node.reussite, onFail: node.echec }, exec);
+    const rendue = main();
     // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test OPPOSÉ PERDU par le porteur). Une
     // égalité parfaite n'est pas un échec (statu quo) : le trigger ne part que si l'attaquant l'emporte.
     if (o.winner === 'attaquant' && !oc.noReentryOwnTestFailed) lines.push(...fireOwnTestFailed(ctx.get, c, { rng: battleRng(), sl: t.sl }));
     ctx.set(touchActors(ctx.get()));
     enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
-    playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc);
+    playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack, rendue);
     return;
   }
   enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)], c.id);
   const issue = issueDeTest(t, { requis: ft.requireSL ?? 0 }, cat);
+  const main = releverLaMain(ctx.get);
   const lines = applyTriggeredTestBranch(cible, issue, { onSuccess: node.reussite, onFail: node.echec },
     ft.jeteur ? { ...exec, opsCtx: { ...oc, jetDeLAuteur: { ...t, success: issue.reussi, base: skillBaseValue(c, ft, cat) } } } : exec);
+  const rendue = main();
   // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test SIMPLE raté par le porteur).
   if (!t.success && !oc.noReentryOwnTestFailed) lines.push(...fireOwnTestFailed(ctx.get, c, { rng: battleRng(), sl: t.sl }));
   ctx.set(touchActors(ctx.get())); // les combattants ont muté (États retirés)
   enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
-  playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc); // continuation APRÈS la branche (ordre du journal)
+  playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack, rendue); // continuation APRÈS la branche (ordre du journal)
 }
 
 /** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : la Chance qu'un effet lui ferme
@@ -844,8 +958,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
   const cat = ctx.get().catalogue;
   const testNonJoue = node.oui.kind === 'test' && !!ctx.target && !resoudreFlowTest(node.oui.test, { cc: conditionsDuFlow(ctx, cat), sujet: jeteurDuTest(node.oui.test, ctx.target, ctx.caster), catalogue: cat }).joue;
   if (testNonJoue || (cout && (!chiffre || horsCombat)) || (prix && refusDuPrix(ctx.get(), prix))) {
-    runCombatFlow({ ...ctx }, node.non ?? EMPTY_FLOW);
-    if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
+    runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [node.non ?? EMPTY_FLOW, after] });
     return;
   }
   if (decider && surfaceOf(ctx.get, decider.id)) {
@@ -882,8 +995,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
   // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
   const yes = (!chiffre || (!!decider && seChoisitDOffice(chiffre) && !refusDuCout(ctx.get, decider, chiffre))) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
   if (yes && chiffre && decider) payerLeCout(ctx.get, ctx.set, decider, chiffre);
-  runCombatFlow({ ...ctx }, yes ? node.oui : (node.non ?? EMPTY_FLOW));
-  if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
+  runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [yes ? node.oui : (node.non ?? EMPTY_FLOW), after] });
 }
 
 /**
@@ -918,7 +1030,7 @@ function designerLaPersonne(ctx: ExecCtx, cible: Combatant, effet: EffectOp, oc:
   }
   const auto = surface ? undefined : tenuParUnHumain(etat, decideur.id)
     ? personneConnueParDefaut(etat, cible, personnesConnues(etat, cible))
-    : personneDuDecideurAuto(cible, personnesCandidates(etat, cible));
+    : personneDuDecideurAuto(etat.scene, cible, personnesCandidates(etat, cible));
   enfilerAuJournal(ctx.get, ctx.set, [ligneDeDesignation(cible, auto, oc)], cible.id);
   return fluxDEnvers(effet, auto, !!auto && sontAmis(cible, auto));
 }
@@ -1128,7 +1240,7 @@ export const TABLES = {
       const { rng: _rng, ...oc } = repris;
       const exec = {
         get, set, opsCtx: oc,
-        ...(fa && typeof fa === 'object' && 'targetId' in fa ? { freeAttack: fa } : {}),
+        ...(fa ? { freeAttack: fa } : {}),
         ...(bt && typeof bt === 'object' && 'attackerId' in bt ? { piegeALame: bt } : {}),
       };
       // Le Test de l'auteur joue ses branches et sa suite sur la cible que porte l'étape (`choiceTargetId`). #7491
@@ -1136,14 +1248,16 @@ export const TABLES = {
       const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) : hero;
       if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const issue = issueDeLEtape(step, step.result, get().catalogue);
+      const main = releverLaMain(get);
       const journal = applyTriggeredTestBranch(cible, issue, { onSuccess, onFail },
         cibleId === undefined || !estJete(step.result) ? exec : { ...exec, opsCtx: { ...oc, jetDeLAuteur: hydrateTR({ ...step.result, success: issue.reussi, base: step.base }, get().catalogue) } });
+      const rendue = main();
       // (SEAM `onOwnTestFailed` d'une étape de cascade : centralisé dans `commitStep` — jamais ici, sinon
       //  double-émission ; l'étampe `meta.noOwnTestFailed` y garde la ré-entrance du FM de palier 2.)
       set(touchActors(get())); // refléter la mutation du héros (États) dans party/battle
       // Continuation `after` (le reste du `sequence` qui suivait le `test`) — peut ré-appender une étape
       // `testDeclenche` à la MÊME cascade (commitStep `liveMerge` repart des participants courants).
-      return { applique: [...journal, ...suiteDEtape(get, set, cible, step.meta?.after, nomDeSource(step), oc)] };
+      return { applique: [...journal, ...suiteDEtape(get, set, cible, step.meta?.after, nomDeSource(step), oc, fa, rendue)] };
     },
     /**
      * Étape de cascade GÉNÉRIQUE `choixDeclenche` — UN applier pour TOUTE décision opt-in (zéro applier par
@@ -1159,8 +1273,7 @@ export const TABLES = {
       const cout = step.meta?.cout;
       const yesFlow = step.meta?.choiceYes;
       const noFlow = step.meta?.choiceNo;
-      const fa = step.meta?.freeAttack;
-      const freeAttack = fa && typeof fa === 'object' && 'targetId' in fa ? fa : undefined;
+      const freeAttack = step.meta?.freeAttack;
       const prix = yes ? prixDeLEtape(get(), step.meta, hero.id) : undefined;
       const prixRefuse = prix && !refusDuCout(get, hero, cout) ? payerLePrix(get, set, prix, { libelle: dataLabel(step.label) }) : null;
       const can = yes && !prixRefuse && !refusDuCout(get, hero, cout);

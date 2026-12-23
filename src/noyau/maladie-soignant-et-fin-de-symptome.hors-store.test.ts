@@ -1,3 +1,4 @@
+import { maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Le soignant et la fin d'un symptôme sur le chemin réel de l'horloge (`avancerLeTemps`) : l'entretien du jour veillé
  * diffère le Test du soignant, dont la réussite protège ce jour-là ; la guérison naturelle d'une maladie dont un
@@ -15,7 +16,7 @@ import {
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { contractDisease, protegerDeLaMaladie } from '../engine/disease';
+import { protegerDeLaMaladie } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { cureDiseases } from '../engine/rest';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
@@ -27,7 +28,7 @@ import type { SceneEntity } from './monde/scene';
 import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { openSequence } from './rollSeam';
-import { bandesDeContagion } from './contagion';
+import { etapesDeContagion } from './contagion';
 import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
@@ -85,7 +86,7 @@ const livre: Livre = {
   ],
   'localisation.json': {
     ...garanti(bibliotheque['localisation.json'], 'localisation', 'table du banc'),
-    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] } },
+    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] },
   },
 };
 const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });
@@ -101,7 +102,7 @@ const soignant = (id: string) => heros(id, 60, [{ id: 'guerison', advances: 10, 
 
 function bancDe(coeur: Coeur, party: Combatant[], malade: { id: string; maladie: string }): Banc {
   const catalogue = sous(coeur);
-  garanti(party.find((h) => h.id === malade.id), malade.id, 'malade du banc').diseases = [contractDisease(malade.maladie, desDuTest, { incubation: 0 }, catalogue)!];
+  garanti(party.find((h) => h.id === malade.id), malade.id, 'malade du banc').diseases = [maladieAuxDes(malade.maladie, desDuTest, { incubation: 0 }, catalogue)!];
   return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party } });
 }
 
@@ -146,7 +147,7 @@ describe('le jour veillé et ceux qui sont auprès du patient (LDB 09 l.265 ; CR
     const exposition = calculerLesTestsDExposition(banc.getState, banc.setState, 60, groupe());
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
     const { steps } = preparerLEntretienQuotidien(banc.getState, banc.setState, MINUTES_PER_DAY);
-    openSequence(banc.getState, banc.setState, { title: 'Nuit', purpose: 'upkeep', steps: [...steps, ...bandesDeContagion(banc.getState, banc.setState, exposition)] });
+    openSequence(banc.getState, banc.setState, { title: 'Nuit', purpose: 'upkeep', steps: [...steps, ...etapesDeContagion(banc.getState, banc.setState, exposition)] });
     etapeOuverte(banc, 'protection-du-soignant');
     avanceEtapeCascade(banc.getState, () => 70);
     etapeOuverte(banc, 'contagion');
@@ -210,7 +211,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
   it('protégé après la construction de sa rangée, B la rate sans contracter : sans objet `protege`', () => {
     const banc = bancDe('4e', [heros('a'), heros('b')], { id: 'a', maladie: 'toux-du-banc' });
     const jour = dayIndex(banc.getState().gameTime);
-    openSequence(banc.getState, banc.setState, { title: 'Contagion', purpose: 'upkeep', steps: bandesDeContagion(banc.getState, banc.setState, [
+    openSequence(banc.getState, banc.setState, { title: 'Contagion', purpose: 'upkeep', steps: etapesDeContagion(banc.getState, banc.setState, [
       { porteurId: 'b', diseaseName: 'toux-du-banc', difficulty: 'intermediaire', nombre: 1, jour },
     ]) });
     protegerDeLaMaladie(vif(banc, 'b'), ['toux-du-banc'], jour);
@@ -224,7 +225,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
 describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () => {
   it('une Vérole guérie pendant son incubation ne doit aucun Test de fin : ses Pustules n’ont jamais paru', () => {
     const h = heros('h');
-    h.diseases = [contractDisease('verole-du-banc', desDuTest, { incubation: 1 }, sous('4e'))!];
+    h.diseases = [maladieAuxDes('verole-du-banc', desDuTest, { incubation: 1 }, sous('4e'))!];
     cureDiseases(h, 1, undefined, undefined, sous('4e'));
     expect([h.diseases, h.finsDeSymptome]).toEqual([[], undefined]);
   });

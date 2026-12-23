@@ -1,3 +1,6 @@
+import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -7,8 +10,6 @@ import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { bandeTriggeredTest } from './combat/triggeredTest';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
-import { SHIP_CRIT_SET, findFallTable } from '../data/shipCriticals';
 import { t } from '../i18n';
 import { hullShipSize } from '../engine/shipBuild';
 import { hasCondition } from '../engine/conditions';
@@ -60,7 +61,7 @@ const lu = (): string[] => [...(get().battle?.log ?? []).map((e) => texteRedige(
 const chutesLues = () => faitsDe([...(get().battle?.log ?? []).map((e) => e.entree), ...get().journal]).flatMap((f) => (f.genre === 'chute' ? [f] : []));
 
 /** Le nœud RÉEL de « Mât brisé » (MDG 13 l.718) — jamais un littéral. */
-const noeudMatBrise = () => lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET).crewHit!.test!;
+const noeudMatBrise = () => critiqueLu('navire', 'greement', 10).crewHit!.test!;
 
 function aBord(party: Combatant[], coque: Combatant): void {
   banc.setState({
@@ -113,7 +114,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     expect(pourLe(gabier.id).map((s) => s.de!.spec), 'gréement d’une coque Moyenne = 2d10 m (l.686), puis les Dégâts')
       .toEqual([{ n: 2, sides: 10 }]);
     expect(pourLe(gabier.id).map((s) => s.label), 'le dé de hauteur nomme sa table (MDG 13 l.684)')
-      .toEqual([t('op.chute.deHauteur', { table: garanti(findFallTable('tomberDuGreement'), 'tomberDuGreement', 'table').label })]);
+      .toEqual([t('op.chute.deHauteur', { table: garanti(findFallTable('tomberDuGreement', catalogueDuProcessus()), 'tomberDuGreement', 'table').label })]);
     expect(pourLe(vigie.id).map((s) => s.de!.spec), 'nid-de-pie : hauteur FIXE (25 m, l.687) — seuls les Dégâts se tirent')
       .toEqual([{ n: 1, sides: 10 }]);
     for (const h of get().party) expect(h.wounds.current, `${h.id} a encaissé AVANT ses dés`).toBe(pvAvant.get(h.id));

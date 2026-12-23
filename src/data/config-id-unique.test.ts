@@ -65,15 +65,16 @@ const FLIPPES_V_FLIP_CONFIG = [
   'air-navigation', 'river-navigation', 'river-perils', 'sea-cargo', 'sea-events',
   'sea-navigation', 'sea-perils', 'sea-weather', 'ship-construction', 'sizes', 'water-exposure',
   'weather',
-  // #1467 L1b V-FLIP-TABLE (2026-08-28) — 12 racines-objet UNIQUES : l'instrument de mesure les classe
+  // #1467 L1b V-FLIP-TABLE (2026-08-28) — 10 racines-objet UNIQUES : l'instrument de mesure les classe
   // `config`, la famille déclarée les suit.
   'artillery-misfire', 'driving-mishap', 'drunkenness', 'incidents-monture',
-  'naval-progression', 'obsessions', 'problemes-vehicule', 'river-criticals',
-  'ship-criticals', 'structure-criticals', 'surincantation', 'vents-tourbillonnants',
+  'naval-progression', 'obsessions', 'problemes-vehicule', 'structure-criticals', 'surincantation', 'vents-tourbillonnants',
   // #1667 lot C-e
   'dispersion',
   // #1667 lot C-g
   'reaction-au-statut', 'tableau-capricieux',
+  // #738
+  'recolte',
 ];
 
 /** TOUTE racine-objet à enveloppe de `src/data` (`id` + `label`) : l'espace d'unicité est celui des

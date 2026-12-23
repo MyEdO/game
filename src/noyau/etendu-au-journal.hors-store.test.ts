@@ -32,7 +32,7 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { openRitualFocus, type PendingActivity } from './interludeFlow';
 import { preJetDActivite } from './verdictsDInterlude';
 import { activityById } from '../engine/activities';
@@ -41,7 +41,7 @@ import { buildStageSteps } from './travelPostes';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
-import { cleDuCritiqueDeNavire } from '../engine/shipCritical';
+import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -224,7 +224,7 @@ describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son 
     const bib = bibliothequeDe(catalogueDuBanc());
     banc = ouvrirLeBanc({ catalogue: composer({ ...bib, 'spells.json': [...(bib['spells.json'] as readonly unknown[]), DOME] as never }, { regles }) });
     g().ensemencerLeTirage(21);
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Ilyanwe la Voilée', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Ilyanwe la Voilée', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = [DOME.id];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     w.characteristics['force-mentale'] = 35;
@@ -281,7 +281,7 @@ function interlude(fixtures: Partial<Record<'trappings.json' | 'spells.json', re
   const cat = composer({ ...bib, ...livre } as never, { regles: {}, ...(coeur ? { coeur } : {}) });
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'artisan', label: 'Forgeron', seed: 1602, ...(coeur ? { progression: coeur } : {}) }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
   h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
-  banc = ouvrirLeBanc({ catalogue: cat, graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude' } });
+  banc = ouvrirLeBanc({ catalogue: cat, graine: 7, desFixes: false, etat: { party: [outiller(h)], screen: 'interlude' } });
   g().ouvrirLInterlude(1);
   tirerSansEffet(g);
   const itl = g().interlude!;
@@ -569,7 +569,7 @@ describe('C3-e — chaque Round de la voile improvisée dit son cumul, son achè
   function voileEnCours(ouvrageDR: number, dr: number, coeur?: '5e'): CascadeStep {
     const base = coeur ? catalogueDuJeu5e() : catalogueDuBanc();
     const bib = bibliothequeDe(base);
-    const critiques = base['ship-criticals.json'];
+    const critiques = base['critiques-de-coque.json'];
     const mat = { min: 10, max: 10, id: MAT, label: 'Mât de test', note: 'Témoin', reparationDeVoile: { testType: { id: 'entretien' }, difficulty: 'difficile', dr: 80, facteur: 0.25 } };
     const entretien = {
       id: ENTRETIEN, type: 'activities', label: 'Entretien de test', icon: 'voyage/reparer', contexts: ['mer'], source: SOURCE_MDG,
@@ -577,16 +577,15 @@ describe('C3-e — chaque Round de la voile improvisée dit son cumul, son achè
     };
     const cat = composer({
       ...bib, 'activities.json': [...base['activities.json'], entretien],
-      'ship-criticals.json': { ...critiques, tables: { ...critiques.tables, greement: [...critiques.tables.greement, mat] } },
+      'critiques-de-coque.json': [...critiques.filter((d) => d.id !== 'navire-greement'), { ...documentDeCritiques('navire', 'greement', []), entries: [mat] }],
     } as never, base.composition);
     banc = ouvrirLeBanc({ catalogue: cat });
-    const cle = cleDuCritiqueDeNavire({ critique: { localisation: 'greement', rangee: { id: MAT } } } as never, undefined, cat);
     const h = combattantDeTest({ id: 'mousse', label: 'Mousse', kind: 'heros' });
-    banc.setState({ party: [h], vessel: { uid: 'navire', vehicleId: 'navire-de-test', label: 'La Mouette de test', criticals: [cle] } as never });
+    banc.setState({ party: [h], vessel: { uid: 'navire', vehicleId: 'navire-de-test', label: 'La Mouette de test', criticals: [MAT] } as never });
     return {
       id: 'voile', kind: 'merEntretienCritique', label: fixtureText('voile'), actorId: h.id, extendedDrTarget: 80,
       result: { roll: 0, target: 0, sl: drFixe(dr), success: verdictFixe(dr >= 0) },
-      meta: { activityId: ENTRETIEN, equipageVoileImprovisee: true, ouvrageDR, herosEntretien: h.id, indexCritique: 0, critiques: [cle] },
+      meta: { activityId: ENTRETIEN, equipageVoileImprovisee: true, ouvrageDR, herosEntretien: h.id, indexCritique: 0, critiques: [MAT] },
     };
   }
   const appliquer = (step: CascadeStep) => applierDe('merEntretienCritique')!(g, banc.setState, step, undefined, { steps: [], index: 0 });

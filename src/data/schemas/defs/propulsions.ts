@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { rythmeForceSchema } from '../grammaire/deplacement';
-import { refOuSpec } from '../grammaire/ref';
-import { enumNomme, shipLocationSchema } from '../grammaire/valeurs';
+import { refOuSpec, refs } from '../grammaire/ref';
+import { enumNomme } from '../grammaire/valeurs';
 
 export const file = 'propulsions.json';
 export const famille = 'entite';
@@ -18,9 +18,9 @@ const doc = document(
     /** MDG 13 l.274-286 ; MSRC 12 l.255 */
     vent: enumNomme({ voiles: 'Colonne des voiles', autres: 'Colonne des autres propulsions' }).optional(),
     /** MDG 13 l.568-582 */
-    colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }),
+    colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }).optional(),
     /** MDG 13 l.700-756 */
-    localisations: z.array(shipLocationSchema),
+    localisations: refs('localisationDeCoque'),
     /** MDG 13 l.95-107 */
     forcerLeRythme: z.array(rythmeForceSchema).min(1).optional(),
     /** MDG 13 l.62 */
@@ -29,8 +29,8 @@ const doc = document(
   {
     competence: { label: 'Compétence', hint: 'La Compétence des Tests de Navigation du véhicule qu’elle meut' },
     vent: { label: 'Prise au vent', hint: 'La colonne du tableau d’effet du vent ; vide : le vent ne change rien' },
-    colonne: { label: 'Colonne de Localisation', hint: 'La colonne du tableau de Localisation des coups sur un bateau' },
-    localisations: { label: 'Localisations', hint: 'Les Localisations dont une Blessure critique l’abîme' },
+    colonne: { label: 'Colonne de Localisation', hint: 'La colonne du tirage des localisations de coque ; vide : aucune' },
+    localisations: { label: 'Localisations', hint: 'Les localisations de coque dont une Blessure critique l’abîme' },
     forcerLeRythme: { label: 'Forcer le rythme', hint: 'Difficulté du Test qui gagne chaque bonus de Mouvement ; vide : impossible' },
     periodeDeTravail: { label: 'Période de travail (heures)', hint: 'Durée de travail avant l’Épuisement ; vide : elle n’épuise personne' },
   },

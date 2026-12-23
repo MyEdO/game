@@ -47,7 +47,7 @@ import { evalCondition, type ActorView, type Condition, type ConditionCtx, type 
 import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
-import { coteDesStatuts, statutAuTest, type IssueDeReaction } from './social';
+import { coteDesStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
 import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
@@ -125,7 +125,7 @@ export function testValue(
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
-  const passive = passiveSkillSum(c, skill, cat) + passiveTestMod(c, ck, cat);
+  const passive = passiveSkillSum(c, ref, cat) + passiveTestMod(c, ck, cat);
   // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
   // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
@@ -205,7 +205,7 @@ export function testValueParts(
   const out: ModLine[] = [];
   out.push(...testStatePenaltyParts(c, skill, { sense, disease, contexte, characteristic: ck }, cat)); // LDB 16 l.13, l.105
   for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
-  for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  for (const m of passiveSkillParts(c, ref, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
@@ -268,14 +268,14 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee, ca
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
  *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Un effet `competenceDeBase` la rend de Base au
- *  porteur : Lustria 86 l.82. */
+ *  porteur : Lustria 86 l.82. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
   if (specIsolee(ref.id, ref.spec, cat)) return augmentee;
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || deBaseParEffet(c, ref.id) || augmentee || soeurAugmentee;
+  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || deBaseParEffet(c, ref.id) || augmentee || soeurAugmentee;
 }
 
 /** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
@@ -364,7 +364,8 @@ type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'begg
 export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (!test.vsStatus || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
-  const statut = (devant: readonly string[]) => statutAuTest(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, cat, devant);
+  const { vsStatus } = test;
+  const statut = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, vsStatus, cat, devant);
   const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
   const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
     && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);

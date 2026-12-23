@@ -120,8 +120,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    // Sous le cœur 4e, un point de Destin met son héros hors de la rencontre : le combat finit. LDB 17 l.31
-    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 1, '4e');
+    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 15);
     gagnerEnRoute(e, 40);
     const [perdu, ...autres] = idsDuGroupe;
     for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 3;
@@ -143,14 +142,14 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       for (const sansDestin of [true, false]) {
         const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine, '4e');
         jusquAuDernier(groupe());
-        const [premier, ...autres] = idsDuGroupe;
+        const [premier] = idsDuGroupe;
         if (sansDestin) e.heros(premier)!.c.fate = 0;
         const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
         const r = avancerEnAuto(e)!;
         expect(r.fin).toBe('defaite');
         const { destinDepense, sorties } = r.combat!;
         const survivants = groupe();
-        expect(idsDesHeros(survivants).sort()).toEqual([...(sansDestin ? autres : idsDuGroupe)].sort());
+        expect(idsDesHeros(survivants).sort()).toEqual(idsDuGroupe.filter((id) => avant.get(id)! > 0).sort());
         for (const h of survivants) {
           const sorti = sorties[h.c.id] === 'destin';
           cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');
@@ -176,7 +175,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('un groupe qui fuit le combat rentre sans le gain de l’expédition : qui a fui ne fait pas face à la mort et garde son Destin', () => {
-    const { e, groupe } = enRoute(SUBMERGE);
+    const { e, groupe } = enRoute(SUBMERGE, 5);
     gagnerEnRoute(e, 40);
     const depart = sous(groupe()) - 40 * PA_PER_CO;
     const destin = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));

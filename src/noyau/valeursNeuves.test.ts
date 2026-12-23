@@ -5,6 +5,7 @@ import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
@@ -44,6 +45,8 @@ const CAT = catalogueDeTest({
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
   }],
   'classes.json': [CLASSE_DE_L_ATELIER],
+  'generateurs.json': [AFFAIRE],
+  'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
   'traumas.json': [{ id: 'sequelle-de-l-atelier', type: 'traumas', label: 'Séquelle de l’atelier', desc: 'Séquelle de test.', source }],
@@ -71,6 +74,7 @@ const CAT = catalogueDeTest({
   'skills.json': [
     { id: 'athletisme', type: 'skills', label: 'Athlétisme du banc', acces: 'base', characteristic: 'agilite', source },
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
+    { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
@@ -100,7 +104,7 @@ const CAT = catalogueDeTest({
     windTickThreshold: 1, windTicksPerDay: 1,
     roseDesVents: { die: DE, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
     effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
-    affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
+    affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
     encalmine: { currentM: 0, towM: 0, towManDR: 0 },
   },
   'sea-perils.json': {
@@ -130,13 +134,11 @@ const CAT = catalogueDeTest({
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
   },
-  'ship-criticals.json': {
-    id: 'critiques-de-l-atelier', type: 'ship-criticals', label: 'Critiques de l’atelier',
-    die: DE, shrapnelHit: [], replisSansExpose: { cible: 'coque' },
+  'tables-de-coque.json': [{
+    id: 'navire', type: 'tables-de-coque', label: 'Table de coque de l’atelier', source, critiqueAZero: 'toutCoup',
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
-    tables: { avirons: [], cargaison: [], coque: [], equipements: [], greement: [] },
-  },
-  'tables.json': [{
+  }],
+  'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, {
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
   }],

@@ -50,7 +50,8 @@ const CHEMINS = [
   { fichier: 'water-exposure.json', chemin: ['test'], forme: 'emboitee' },
 ];
 
-const FICHIERS = [...new Set(CHEMINS.map((c) => c.fichier))].sort();
+const FICHIERS = [...new Set(CHEMINS.map((c) => c.fichier))].sort()
+  .filter((f) => fs.existsSync(path.join(ROOT, 'src/data', f)));
 
 /** Visite les nœuds situés au bout de `chemin`, et rend ceux qui portent encore `skillId`. */
 function* auChemin(noeud, chemin) {
@@ -137,7 +138,7 @@ if (anomalies.length) {
 }
 
 const comptes = new Map();
-for (const c of CHEMINS) {
+for (const c of CHEMINS.filter((c) => documents.has(c.fichier))) {
   const { data } = documents.get(c.fichier);
   // Le porteur est REMPLACÉ dans son parent : on repasse par le parent pour poser l'objet réécrit.
   for (const parent of parents(data, c.chemin)) {

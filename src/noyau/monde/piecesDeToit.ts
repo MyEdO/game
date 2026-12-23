@@ -17,6 +17,7 @@ import type { Pt } from './path';
 import type { Face, GP } from './volume/types';
 import { type SceneDesToits } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { reculAuNoeud } from '../../geometry/contour';
 import { pansDesNappes, resolveNappes } from './volume/toits';
 import { roofMaterial } from './volume/matieres';
 import { blocDeLaCase } from './volume/volume';
@@ -257,11 +258,6 @@ function prolongeSurLeDebord(arete: ArreteDeToit, demi: number): ArreteDeToit {
   const k = pan.debord / grand - reculAuNoeud(Math.atan2(petit, grand), demi);
   return { ...arete, a: { x: a.x - ux * k, y: a.y - uy * k, h: a.h - ((b.h - a.h) / L) * k } };
 }
-
-/** Le recul (cases, en plan) d'une arête à un nœud, quand elle y fait l'angle `angle` (radians, en plan) avec la plus
- *  proche des lignes de toit qui y aboutissent : ce dont sa pose, large de `demi` de chaque côté, y déborderait sur le
- *  pan de la voisine ; nul passé l'angle droit. */
-export const reculAuNoeud = (angle: number, demi: number): number => (angle >= Math.PI / 2 - EPS ? 0 : demi / Math.tan(angle));
 
 /** Les arêtes `aretes` coupées et reculées à leurs NŒUDS, les points où une arête rencontre une autre ligne de toit (son
  *  bout, ou un point de son tracé, qui s'y coupe) : chaque bout qui touche un nœud recule de `reculAuNoeud`, à l'angle

@@ -1270,6 +1270,27 @@ test('lireEnLot : un seul `cat-file --batch` rend le texte de chaque chemin, mul
   }
 })
 
+test('lireEnLot : un dépôt à `blobs` ne relit pas le texte d’un blob déjà lu, d’un arbre à l’autre, et lit d’avance les chemins retenus ; un chemin absent y reste `null`', () => {
+  const { racine, sha } = instanceDeDepot({ fichiers: { 'src/a.ts': 'un', 'src/b.ts': 'deux', 'src/c.ts': 'autre' }, message: 'un' })
+  try {
+    writeFileSync(join(racine, 'src/b.ts'), 'trois')
+    gitDe(racine)('commit', '-qam', 'deux')
+    const second = gitDe(racine)('rev-parse', 'HEAD').trim()
+    const lots = []
+    const d = depotDe(racine, {
+      env: envDeDepotForge(), blobs: (chemin) => chemin !== 'src/a.ts' && chemin.endsWith('.ts'),
+      spawn: (commande, args, opts) => { if (args.includes('cat-file')) lots.push(opts.input.trim().split('\n').length); return spawnSync(commande, args, opts) },
+    })
+    const rels = ['src/a.ts', 'src/absent.ts', 'src/b.ts']
+    assert.deepEqual([...lireEnLot(d, sha, rels)], [['src/a.ts', 'un'], ['src/absent.ts', null], ['src/b.ts', 'deux']])
+    assert.deepEqual([...lireEnLot(d, second, rels)], [['src/a.ts', 'un'], ['src/absent.ts', null], ['src/b.ts', 'trois']])
+    assert.deepEqual([...lireEnLot(d, sha, rels)].map(([, t]) => t), ['un', null, 'deux'])
+    assert.deepEqual(lots, [2, 1, 1], 'les chemins retenus à l’ouverture, puis l’autre ; le second arbre ne lit que son blob neuf, le premier relu ne lit rien')
+  } finally {
+    jeter(racine)
+  }
+})
+
 test('lireEnLot : une sortie de `cat-file` dont le bloc ne finit pas à sa taille LÈVE en nommant le chemin', () => {
   const rendant = (stdout) => depotFeint(tmpdir(), () => ({ status: 0, stdout, stderr: '' }))
   assert.throws(() => lireEnLot(rendant('abc blob 3\nabcX'), 'HEAD', ['src/a.ts']), /illisible à HEAD:src\/a\.ts : « abc blob 3 »/)

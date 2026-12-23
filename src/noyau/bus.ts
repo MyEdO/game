@@ -5,6 +5,7 @@ import type { AttackKind } from '../engine/creatureAttacks';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
 import type { ReferenceDeJet } from './jetsEnVue';
+import type { PartDeZone } from './monde/zones';
 import type { EntreeDuCoup, EntreeDuJournal } from '../engine/journal';
 import type { ActionId } from '../data/index';
 
@@ -82,7 +83,7 @@ export type ChargeDAttaque =
 /** La charge d'`ANIM_AOE` (#3783) : la zone d'effet que `de` pose sur `tiles` autour de `centre`, celle du sort d'id
  *  `sort`, ou celle de la manœuvre de rendu `rendu` ; ni l'un ni l'autre pour une zone qu'un déclencheur pose hors d'un
  *  sort. */
-export interface ChargeDeZone { de: string; centre: Case; tiles: Case[]; sort?: string; rendu?: string }
+export interface ChargeDeZone { de: string; centre: Case; tiles: PartDeZone[]; sort?: string; rendu?: string }
 
 /** La charge d'`ANIM_MOVE` : le combattant `id` parcourt `path` ; `allure`, l'action (`actions.json`) que résout le site
  *  qui le déplace, absente d'un déplacement qu'aucune action ne nomme ; `emportePar`, le combattant qui l'emporte dans

@@ -92,7 +92,7 @@ describe('la rencontre, salle à choix', () => {
     const declares = [...intimider.consequence.adversaires].sort();
     const issues = new Set<boolean>();
     // Graines mesurées : le premier Test raté, puis le premier réussi, de 1 à 60.
-    for (const g of [1, 46]) {
+    for (const g of [1, 14]) {
       const e = devant('rencontre', g);
       const choisi = e.engages[0].c.id;
       const r = recit(agirDansLaSalle(e, 'intimider', choisi));

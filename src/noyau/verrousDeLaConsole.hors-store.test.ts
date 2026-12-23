@@ -85,6 +85,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'manoeuvre-sur-soi': { brise: true, sonne: true },
   'attaque-zone': { brise: true, sonne: true },
   incantation: { brise: true, sonne: true },
+  'lecture-de-parchemin': { brise: true, sonne: true },
   'manoeuvre-du-navire': { brise: true, sonne: true },
   'attaque-trait': { brise: true, sonne: true },
   'pied-a-terre': { brise: true, sonne: false },
