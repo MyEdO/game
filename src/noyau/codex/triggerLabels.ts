@@ -2,7 +2,7 @@ import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
 import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
-import { t } from '../../i18n';
+import { pluriel, t } from '../../i18n';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
  *  (`{near, radiusMeters, radiusInnerMeters?, centreCompris?}`) ou sélection limitée d'un adversaire engagé (`{pick, sizeAtMost, max}`) :
@@ -10,7 +10,7 @@ import { t } from '../../i18n';
 export const onLabel = (on: TriggeredEffect['on']): string =>
   typeof on === 'object'
     ? 'pick' in on
-      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max })
+      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max, s: pluriel(on.max) })
       : t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: on.radiusMeters })
         + (on.radiusInnerMeters !== undefined ? t('codex.on.auDela', { m: on.radiusInnerMeters }) : '')
         + (on.centreCompris ? t(on.near === 'soi' ? 'codex.on.soiCompris' : 'codex.on.victimeComprise') : '')

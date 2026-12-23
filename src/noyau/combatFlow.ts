@@ -7075,7 +7075,7 @@ export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolea
   if (pc && groupe) set({ pendingCast: { ...pc, support: groupe.propose.support } });
   const step = hostStep(get, { ...hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')), ...(groupe ? { candidats: groupe.candidats } : {}) });
   if (!step) return false;
-  openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
+  openSequence(get, set, { title: tr(pc?.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
   return true;
 }
 
@@ -7466,8 +7466,8 @@ export function overcastTargetCandidates(
 
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : la branche de son effet racine `choix`
  *  qu'il retient (`effetAuChoix`, `oui` par défaut ; VDM 09 l.311), le cap de ses poussées au choix (`directionDePoussee`,
- *  à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel (`RituelEnCours.domaine` ; VDM 12
- *  l.48), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
+ *  à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel (`RituelEnCours.domaine` ;
+ *  VDM 12 l.48), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
 function choixDuLanceur<S extends Pick<SortJoue, 'effects'>>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}): S {
   const e = spell.effects;
   const retenu = e?.kind === 'choix' ? (choix.effetAuChoix === false ? e.non : e.oui) : e;

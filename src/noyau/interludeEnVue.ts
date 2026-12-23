@@ -25,7 +25,6 @@ import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } fr
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
@@ -94,7 +93,7 @@ function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
   const r = reglageDuChoixDeFenetre(s, 'interlude', axe, h.id);
   const couts = COUTS_DE_L_INTERLUDE[axe]?.(s, h.id);
   return {
-    axe, libelle: libelleDuChoix('interlude', axe),
+    axe, libelle: garanti(r.libelle, axe, 'libellé du choix'),
     ...(r.bornes && typeof r.courant === 'number' ? {
       quantite: { valeur: r.courant, min: r.bornes.min, max: r.bornes.max, pas: r.bornes.pas ?? 1 },
     } : {}),

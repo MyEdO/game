@@ -65,7 +65,7 @@
 .interlude .ville:has(.enseignes-colonie) { height:auto !important; max-height:calc(100% - 200px); }
 
 /* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
-:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
+:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette,.niche) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
 :is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .socle { display:none; }
 
 /* Le dossier reste lisible pendant le choix. Les boutons de validation viennent en dernier. */

@@ -11,6 +11,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { careersForSpecies } from './schemas/catalogue/carrieresAleatoires';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe } from './schemas/catalogue/catalogue';
 import { levelsForCareer } from './schemas/catalogue/porteurs';
+import { refCouvre } from './schemas/grammaire/ref';
 
 const cat = catalogueDuProcessus();
 const COMBAT = 'familier-de-combat';
@@ -65,8 +66,7 @@ function comble(refChar: keyof typeof CARRIERES, niveau: number) {
   const carriere = CARRIERES[refChar];
   const niveaux = levelsForCareer(carriere, cat);
   const permis = (quoi: 'skills' | 'talents', cle: string) => {
-    const { id, spec } = parseRefKey(cle);
-    return !(espece.interdits?.[quoi] ?? []).some((r) => r.id === id && (r.spec === undefined || r.spec === spec));
+    return !(espece.interdits?.[quoi] ?? []).some((r) => refCouvre(r, parseRefKey(cle)));
   };
   const c: Combatant = combattantDeTest({ species: espece.id, career: carriere, careerLevel: niveau, skills: [], talents: [] });
   const avances = careerCompletionAdvances(niveau);

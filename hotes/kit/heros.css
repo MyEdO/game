@@ -20,7 +20,7 @@
 /* les possessions */
 .sections>.fond{display:flex;flex-direction:column}
 .panneau-de-pieces .tenue{min-width:0}
-.panneau-de-pieces .tenue .aide+.sets{margin-top:8px}
+.panneau-de-pieces .tenue :is(.aide+.sets,form,form>.plaque){margin-top:8px}
 .panneau-de-pieces .sets{display:flex;flex-direction:column;gap:8px}
 .panneau-de-pieces .set{position:relative;flex:none;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
 .panneau-de-pieces .set.en-main{border:2px solid var(--laiton);background:var(--choisi);box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}

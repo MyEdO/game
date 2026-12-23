@@ -87,6 +87,28 @@ describe('le dossier d’une possession', () => {
     expect(jeuDuClic(page.querySelector('[data-piece="fermer"]'))).toEqual(fiche());
   });
 
+  it('dessine la bête que l’hôte sait dessiner, au portrait et en pied, jamais la silhouette de sa forme (#7465)', () => {
+    const portraits: DessinsDeLHote = { ...dessins, portrait: (id, taille) => `<div class="portrait" data-porteur="${id}" data-taille="${taille}"></div>` };
+    const chien = (gestes: Element[], d = portraits) => {
+      const page = document.createElement('main');
+      page.innerHTML = dossier({ 'fiche.objet': [entite('dossier/rex', 'Chien', [entite('identite', 'Chien', [figure('bete'), puce('nature', 'Bête', null), puce('modele', 'Modèle', 'Chien'), puce('proprietaire', 'Propriétaire', 'Bjorn')]), entite('gestes', 'Chien', gestes)])] }, d);
+      const niche = cadre(page, 'figure').querySelector('.niche')!;
+      return { portrait: { ...page.querySelector<HTMLElement>('#identite [data-porteur]')?.dataset }, pion: niche.querySelector<HTMLElement>('[data-personnage]')?.dataset.personnage, silhouette: !!niche.querySelector('path') };
+    };
+    const ouvrir = bouton('fiche/rex', 'Fiche', { fiche: { porteur: 'rex' } });
+    expect(chien([ouvrir])).toEqual({ portrait: { porteur: 'rex', taille: 'affiche' }, pion: 'rex', silhouette: false });
+    expect(chien([]), 'une bête hors de vue').toEqual({ portrait: {}, pion: undefined, silhouette: true });
+    expect(chien([ouvrir], { ...portraits, figurine: undefined }), 'un hôte sans figurine').toMatchObject({ pion: undefined, silhouette: true });
+  });
+
+  it('n’écrit pas le modèle d’une bête qui répète son nom, garde celui d’un véhicule (#7465)', () => {
+    const lignes = (nom: string, forme: string, gestes: Element[]) => textes(cadre(poser(entite('dossier/rex', nom, [entite('identite', nom, [figure(forme), puce('nature', 'Nature', null), puce('modele', 'Modèle', 'Chien'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('prix', 'Prix', '2 CO')]), entite('gestes', nom, gestes)])), 'identite'), '.l');
+    const ouvrir = bouton('fiche/rex', 'Fiche', { fiche: { porteur: 'rex' } });
+    expect(lignes('Chien', 'bete', [ouvrir])).toEqual(['Nature de Bjorn', '2 CO']);
+    expect(lignes('Rex', 'bete', [ouvrir])).toEqual(['Chien', 'Nature de Bjorn', '2 CO']);
+    expect(lignes('Chien', 'vehicule', [])).toEqual(['Chien', 'Nature de Bjorn', '2 CO']);
+  });
+
   it('écrit « – » dans la case du profil d’une Caractéristique sans valeur', () => {
     expect(textes(cadre(poser(sterne('etat', [])), 'profil'), '.c')).toEqual(['M5', 'CT–']);
   });

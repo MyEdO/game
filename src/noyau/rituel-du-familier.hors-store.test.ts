@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { fenetreADessiner } from '../hote/gestes';
 import { t } from '../i18n';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -136,6 +137,32 @@ describe('du lancement à la bête née (VDM 02 l.497-533)', () => {
     expect(ne).toMatchObject({ ref: { id: categorie }, ownerId: mage(b).id, learnedTraits: ['vol'], valeursDesTraitsAppris: { vol: 20 } });
     expect(ne.corps!.talents!.map((x) => x.talentId)).toContain('empreint-d-aqshy');
     expect([echecs(b), mage(b).focus, b.getState().pendingCast]).toEqual([0, undefined, null]);
+  });
+});
+
+describe('le titre de la fenêtre', () => {
+  it('« Rituel » du premier choix à l’Incantation, puis la naissance sous le sien, dont chaque choix d’arme', () => {
+    const b = ouvrir();
+    const titre = () => fenetreADessiner(b.getState())?.titre;
+    lancer(b);
+    expect(titre()).toBe('Rituel');
+    choisir(b, COMBAT);
+    commencer(b, DESTIN);
+    expect(titre()).toBe('Rituel');
+    for (let n = Math.ceil(niDit(b) / DR); n > 0; n--) { jouer(b, 'focaliser'); expect(titre()).toBe('Rituel'); jouer(b); }
+    jouer(b, 'incanter');
+    expect([b.getState().pendingCast !== null, titre()]).toEqual([true, 'Rituel']);
+    b.actions.jetLancer('incantation');
+    b.actions.jetImposerLeResultat('incantation', REUSSI);
+    b.actions.jetValider('incantation');
+    const naissance = 'Naissance de Familier de combat';
+    expect([genre(b), titre()]).toEqual(['cederAuFamilier', naissance]);
+    jouer(b, 'rien');
+    jouer(b, 'choisir');
+    let choix = 0;
+    for (; genre(b) === 'choixDeNaissance'; choix++) { expect(titre()).toBe(naissance); jouer(b, etape(b)!.defaultChoice!); }
+    expect(choix).toBeGreaterThan(3);
+    expect([b.getState().pendingCascade, b.getState().suspendedCascades]).toEqual([null, []]);
   });
 });
 
