@@ -189,7 +189,7 @@ describe('#5698 — une table référencée ne se tire que d’un conteneur qui 
 
 describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que dans une table du navire', () => {
   const NAVIRE = { op: 'equipage', delta: 1 };
-  const table = (...rangees: unknown[][]) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: rangees.map((ops, i) => ({ min: i + 1, max: i + 1, ops })) });
+  const table = (...rangees: unknown[][]) => ({ op: 'rollTable', die: { n: 1, sides: rangees.length }, entries: rangees.map((ops, i) => ({ min: i + 1, max: i + 1, ops })) });
   const MESSAGE = '« delayed » d’une rangée ne se programme que dans une table du navire, sous une feuille « on: navire ».';
 
   it('table du navire, sous une feuille du navire : admis', () => {

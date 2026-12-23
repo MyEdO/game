@@ -77,6 +77,7 @@ import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
+import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
@@ -94,6 +95,7 @@ import {
   refusSansMouvement,
   refusSetDejaChange,
 } from './refusDuTour';
+import { actionDePlusOfferte } from './endTurnGuard';
 import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
@@ -262,6 +264,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'peut-agir': peutAgir,
   'peut-agir-hors-empoignade': peutAgirHorsEmpoignade,
   'action-libre': actionLibre,
+  'action-de-plus-offerte': (ctx) => (actionDePlusOfferte(ctx.active, ctx.battle, catalogueDu(ctx)) ? ok : no({ motif: 'noExtraAction' })),
   'action-libre-hors-frenesie': (ctx) =>
     isFrenzied(ctx.active) ? no({ motif: 'frenzyOnly' }) : actionLibre(ctx),
   'action-libre-hors-frenesie-fantassin': (ctx) =>
@@ -594,6 +597,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     const cat = catalogueDuSelecteur(ctx);
     return [...sortsDisponibles(ctx.active, cat), ...sortsDuGrimoire(ctx.active, cat)];
   },
+  parchemins: (ctx) => parcheminsDe(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de
    *  Détermination est le verdict d'offre (`determination-en-reserve`), qui dit son refus. LDB 17 l.61 ; LDB 85 */
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
@@ -712,6 +716,11 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const id = c as string;
     return { porteurId: id, args: { spellId: id }, label: garanti(entreeDe('spells', id, cat), id, 'sort du héros').label };
   }),
+  /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 04 l.420 */
+  parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
+    const { item, sort } = c as ParcheminPorte;
+    return { porteurId: item.uid, args: { spellId: sort, itemUid: item.uid }, label: itemLabel(item, cat) };
+  }),
   /** Une ARME à distance : son `uid` porte le candidat (l'alvéole de recharge en est paramétrée). */
   'armes-a-distance': porteurDArme,
   'armes-a-recharge': porteurDArme,
@@ -791,11 +800,12 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
 
 
 /** L'offre de `def` sur `args` est-elle armée ? Son intention est celle que vise le siège (`localIntent`), ou le mode
- *  qu'elle arme (`armed`, son `mode`) est celui du combat, sur le sort élu (`selectedSpellId`) quand elle en désigne un. */
+ *  qu'elle arme (`armed`, son `mode`) est celui du combat, sur le sort élu (`selectedSpellId`) et l'objet où il se lit
+ *  (`selectedSupportUid`) quand elle en désigne un. */
 export function offreArmee(etat: Pick<Jeu, 'battle' | 'localIntent'>, def: ActionDef, args: ContexteDOffre = {}): boolean {
   const b = etat.battle;
   if (def.intent && etat.localIntent?.actionId === def.id) return true;
-  return !!def.armed && !!b && b.action === def.mode && (!args.spellId || b.selectedSpellId === args.spellId);
+  return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid));
 }
 
 /** Ce que l'acte prend dans l'économie du tour, en toutes lettres — la donnée `cost` du registre, dite
@@ -903,6 +913,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
   aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
   prendreLaDefensive: {},
+  prendreLActionDePlus: {},
   rompreLEngagement: {},
   quitterLeCombat: {},
   gagnerLAvantage: { args: [{ cle: 'skillId' }], requis: ['skillId'] },
@@ -1005,7 +1016,9 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   ramasserLObjet: duTour((o) => (o.args.entityId && o.args.pickKey ? geste('ramasserLObjet', o.args.entityId, o.args.pickKey) : null)),
   /** L'alvéole d'un sort ARME le mode d'incantation sur CE sort (`armed`, son `mode`) : le re-clic le désarme (`desarmerLeMode`),
    *  comme toute case à mode armé — annulation gratuite, rien n'est engagé avant le clic-cible. */
-  incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterLeSort', idDeLActif(o), sort))),
+  incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => (o.args.itemUid === undefined
+    ? geste('incanterLeSort', idDeLActif(o), sort)
+    : geste('incanterLeSort', idDeLActif(o), sort, idDeLActif(o), o.args.itemUid)))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
   quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
   /** L'affliction est l'État que l'ENTRÉE déclare, ou l'effet porté que sa case désigne (`candidates`). */

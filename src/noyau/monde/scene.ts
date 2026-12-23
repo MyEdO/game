@@ -7,7 +7,13 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
-import type { ambianceSchema, EnvironnementDeScene, QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
+import type {
+  QualiteDeRepos,
+  RectDeCases,
+  RoleAmbiant,
+  ambianceSchema,
+  EnvironnementDeScene,
+} from '../../data/schemas/grammaire/valeurs';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
@@ -338,9 +344,7 @@ export interface Scene {
   zoneJouable?: RectDeCases;
   /** Le décor du dehors qu'elle sème hors de sa zone jouable (`sceneEnJeu`), id de `lisieres.json`. MyEdO/game#6459 */
   lisiere?: { id: Id<'lisiere'> };
-  /** Classification écologique de la Scène (éditable) — lue par les attributs de Domaine liés à
-   *  l'environnement (LDB 48 l.690 : la Vie/Ghyran gagne +10 à Incanter/Focaliser en zone rurale ou
-   *  sauvage). Absent = non spécifié (aucun bonus d'environnement). */
+  /** Son environnement (`environnementDeSceneSchema`) ; absent = non spécifié. */
   environment?: EnvironnementDeScene;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };

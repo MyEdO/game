@@ -737,7 +737,7 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     const article = (nom: string, prix: string) => t('ecran.aCout', { nom, prix });
     expect(choixDuHeros(banc.getState(), id)('order'), 'chaque Commande et son prix').toEqual(orderCatalog().map((o) => article(o.label, formatMoney(fromBrass(o.priceBrass)))));
     banc.actions.fenetreChoisir('interlude', 'activite', 'craft', id);
-    expect(choixDuHeros(banc.getState(), id)('ouvrage'), 'chaque ouvrage et ses matériaux').toEqual(craftCatalog().map((o) => article(o.label, formatMoney(fromBrass(o.materialsBrass)))));
+    expect(choixDuHeros(banc.getState(), id)('ouvrage'), 'chaque ouvrage et ses matériaux').toEqual(craftCatalog().map((o) => (o.materialsBrass === null ? o.label : article(o.label, formatMoney(fromBrass(o.materialsBrass))))));
     banc.actions.fenetreChoisir('interlude', 'activite', 'learn', id);
     const talents = learnableTalents(banc.getState().party[0]);
     expect(choixDuHeros(banc.getState(), id)('talent'), 'chaque Talent et ses PX').toEqual(talents.map((o) => article(o.label, t('ecran.px', { px: o.xpCost }))));

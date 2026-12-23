@@ -4,6 +4,7 @@
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
 import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { impossibleHorsDeSaTaille } from '../engine/size';
 import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
 import { actorStatus, statutTenu } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -247,10 +248,12 @@ function herosPorteur(get: Get, set: Set, uid: string): string | undefined {
 }
 
 /** Pourquoi le héros `c` ne peut pas porter son objet `uid` : un gantelet verrouillé quand l'un de ses sets tient déjà
- *  un gantelet dans chaque main (`ganteletsAuxMains`). AA 08 l.234 */
+ *  un gantelet dans chaque main (`ganteletsAuxMains`), une pièce impossible hors de sa Taille (`impossibleHorsDeSaTaille`).
+ *  AA 08 l.234 ; ADE II 04 l.306 */
 export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const it = c.items?.find((i) => i.uid === uid);
   if (it && peutSeSangler(it, cat) && !maniementAvecSangle(c, it, cat)) return { motif: 'sangleIncompatible' };
+  if (it && impossibleHorsDeSaTaille(it, c.size, cat)) return { motif: 'armureHorsDeSaTaille', qui: nomDe(c) };
   return it && estUnGanteletVerrouille(it) && ganteletsAuxMains(c, it, cat).tenus >= MAINS.length
     ? { motif: 'mainsGantelees', qui: nomDe(c) } : null;
 }
@@ -762,7 +765,7 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'composant' });
   set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId }, cat)));
   const source = { entite: { kind: 'sort', id: spellId } } as const;
-  get().ecrireAuJournal([entreeDeFait(hero, faitDArgent(hero, -toBrass(cost)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source)]);
+  get().ecrireAuJournal([entreeDeFait(hero, faitDArgent(hero, -toBrass(cost)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet, cat), unitesDeLObjet(objet)), source)]);
 }
 
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */

@@ -1,0 +1,47 @@
+/**
+ * Les ops PASSIVES des objets portés ou tenus d'un porteur, par la fiche de l'objet ou par ses Qualités : SEULE lecture,
+ * que partagent les collecteurs de modificateurs (`passiveMods`), de Talents (`talentsOctroyes`) et de Traits
+ * (`synchroniserLesTraitsDesObjets`). ADE II 04 l.216-228
+ */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refKey } from './careerSlots';
+import type { OpPassive } from './ops';
+import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { passifsDeLInstance, type ResolvedQuality } from './qualities/dispatch';
+import type { EffectSource, ItemInstance } from './types';
+import { isHeld } from './weaponLoad';
+
+/** `it` agit-il sur son porteur : porté ou tenu, ou tenu en main principale quand sa fiche l'exige (`enMainPrincipale`).
+ *  ADE II 04 l.442 */
+export const objetAgissant = (c: PorteurDObjets, it: Pick<ItemInstance, 'uid' | 'equipped' | 'enMainPrincipale'>): boolean =>
+  (it.enMainPrincipale ? (c.weapons ?? []).some((w) => w.uid === it.uid && w.hand === 'main') : isHeld(c, it));
+
+/** Les ops passives d'une source d'un objet : `objet` est l'objet donneur, `src` sa fiche ou sa Qualité. */
+export interface PassifsDObjet {
+  objet: ItemInstance;
+  src: EffectSource & { kind: 'objet' | 'qualite' };
+  ops: readonly OpPassive[];
+}
+
+/** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
+ *  spécialisation. ADE II 04 l.468 */
+export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
+  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && objetAgissant(c, objet)
+    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? objet.passive : passifsDeLInstance(objet.passive, { arg: objet.spec }) }] : []));
+
+/** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
+ *  argument. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
+export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
+  const vues = new Set<OpPassive | string>();
+  const cle = (op: OpPassive, { id, instance: { arg } }: ResolvedQuality) => (arg === undefined ? op : `${refKey(id, arg)}|${JSON.stringify(op)}`);
+  return (c.items ?? []).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => {
+    const ops = q.passive.filter((op) => !vues.has(cle(op, q)));
+    ops.forEach((op) => vues.add(cle(op, q)));
+    return ops.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops }] : [];
+  }));
+}
+
+/** Les passifs de fiche et de Qualité des objets portés ou tenus de `c`. */
+export const passifsDesObjetsPortes = (c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] =>
+  [...passifsDeFicheDesObjets(c), ...passifsDesQualitesPortees(c, cat)];
