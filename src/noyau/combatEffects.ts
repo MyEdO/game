@@ -49,7 +49,7 @@ import {
 import { petitePriereAnswered } from '../engine/prayer';
 import { appliquerLesOps, applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
-import { estUnDelai, TEMPS_DU_DIFFERE } from '../engine/faitsDOp';
+import { estUnDelai, poserLesDes, TEMPS_DU_DIFFERE } from '../engine/faitsDOp';
 import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
 import {
   entreeDeFait,
@@ -297,7 +297,7 @@ import {
   porteursDeLaCompagnie,
   rencontreEngagee,
 } from './monde/combatants';
-import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
+import { appliquerAuNavire, coqueVisee, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
@@ -744,19 +744,19 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 
 /** Programme les ops d'une op IMPURE `delayed` (ext. #50-D) dans la file `scheduledEffects` — même
  *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days` résolus
- *  MAINTENANT contre la cible, sur les dés de la porte que rend `de`. `forMinutes/Hours/Days` :
+ *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
  *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). MDG 15 l.258 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<import('../engine/ops').GameOp, { op: 'delayed' }>,
-  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; de?: (champ: string) => number | undefined },
+  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const cat = base.catalogue ?? get().catalogue;
   const [delayMin, forMin] = [true, false].map((delai) => TEMPS_DU_DIFFERE.filter(({ champ }) => estUnDelai(champ) === delai)
-    .reduce((n, { champ, minutes }) => n + valeurAuxDes(op[champ] ?? 0, target, (spec) => base.de?.(champ) ?? rollDice(spec, battleRng()), cat) * minutes, 0));
+    .reduce((n, { champ, minutes }) => n + valeurAuxDes(op[champ] ?? 0, target, (spec) => rollDice(spec, battleRng()), cat) * minutes, 0));
   const executeAt = base.now + Math.max(0, delayMin);
   const flow: Flow = {
     kind: 'effet',
@@ -860,7 +860,7 @@ export function applyLeafOps(get: Get, set: SetFn, c: Combatant, feuille: Effect
   // (`operationsDe`), avec les valeurs tombées. Aucune demande ⇒ chemin inchangé, au même point du rng.
   const demandes = demandesDeDes(maintenant, c, ctx);
   if (demandes.length) {
-    ouvrirDesDOps(set, c, maintenant, ctx, demandes[0]);
+    ouvrirDesDOps(get, set, c, maintenant, ctx, demandes[0]);
     return MAIN_RENDUE;
   }
   programmerLesDifferees(get, set, c, maintenant, ctx);
@@ -903,17 +903,18 @@ function refuserSiNonRebatissable(ctx: OpsCtx): void {
 }
 
 /** OUVRE à la porte UN dé demandé par les ops de `cible`, au porteur qui le jette : l'auteur de l'effet pour un dé posé
- *  (`DemandeDe.posee`), la cible sinon. #1508 ; `.claude/rules/moteur-et-flux.md` */
-function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
+ *  (`DemandeDe.posee`), la cible sinon, le monde pour la coque du navire de campagne. #1508 ; `.claude/rules/moteur-et-flux.md` */
+function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
   const porteur = demande.posee ? ctx.caster ?? cible : cible;
+  const duMonde = !porteurParId(get(), porteur.id);
   const spec = {
     id: `operationsDe-${cible.id}-${demande.cle}`,
     kind: 'operationsDe',
     label: demande.libelle,
-    actorId: porteur.id,
+    ...(duMonde ? { worldOwner: true as const } : { actorId: porteur.id }),
     meta: {
       differeLaSuite: true,
-      ...(porteur.id !== cible.id ? { choiceTargetId: cible.id } : {}),
+      ...(duMonde || porteur.id !== cible.id ? { choiceTargetId: cible.id } : {}),
       operationsDe: ops,
       opsDeCle: demande.cle,
       ...(groupe ? { opsDeGroupe: groupe } : {}),
@@ -1036,9 +1037,11 @@ export function opsDeLEtape(step: CascadeStep): GameOp[] | null {
 
 /** Programme chaque op `delayed` d'`ops` sur `cible`, aux dés que la porte a posés (`ctx.des`). */
 function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: readonly GameOp[], ctx: OpsCtx): void {
-  ops.forEach((o, rang) => {
-    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, de: (champ) => ctx.des?.get(cleDeDe(rang, champ)) });
-  });
+  const posees = structuredClone(ops);
+  if (ctx.des) poserLesDes(posees, ctx.des);
+  for (const o of posees) {
+    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue });
+  }
 }
 
 function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
@@ -1047,6 +1050,11 @@ function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
   set(touchActors(get()));
   return { applique: journal };
 }
+
+/** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`) écrite par les ops reprises :
+ *  les nœuds suivants du Flow la lisent, comme au marcheur (`applyLeafOps`). */
+const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues }: OpsCtx): Suite => suite.map((c) =>
+  (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues } } } : c));
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
@@ -3912,17 +3920,23 @@ export const TABLES = {
     operationsDe: (get, set, step, porteur, sctx) => {
       const ops = opsDeLEtape(step);
       if (!ops || (!step.de?.result && !step.table?.result)) return;
-      const hero = step.meta?.choiceTargetId ? porteurParId(get(), step.meta.choiceTargetId) : porteur;
+      const cibleId = step.meta?.choiceTargetId;
+      const membre = cibleId ? porteurParId(get(), cibleId) : porteur;
+      const visee = membre ? null : coqueVisee(get, set);
+      const cible = membre ?? (visee?.coque.id === cibleId ? visee?.coque : undefined);
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
-      if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const des = desDeLaGrappe(step, sctx);
-      const reste = demandesDeDes(ops, hero, ctx).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirDesDOps(set, hero, ops, ctx, reste[0], groupeDe(step)); return; }
+      const reste = demandesDeDes(ops, cible, ctx).filter((d) => !des.has(d.cle));
+      if (reste.length) { ouvrirDesDOps(get, set, cible, ops, ctx, reste[0], groupeDe(step)); return; }
       // La suite confiée à cette étape est rejouée par le GOULOT (`cascade.commitStep`), une fois cette
       // conséquence journalisée (`jouerLesClotures`).
-      return appliquerLesOpsReprises(get, set, hero, ops, { ...ctx, des });
+      const repris: OpsCtx = { ...ctx, des };
+      const { applique } = appliquerLesOpsReprises(get, set, cible, ops, repris);
+      visee?.persister(applique);
+      return { applique, suite: suiteALaTouche(step.meta?.apresSuite ?? [], repris) };
     },
     /** APPLIER du dé d'une op du MONDE (`ouvrirLeDeDuMonde`) : les dés de la grappe relus sur les étapes sœurs, le
      *  suivant ouvert s'il en reste, sinon l'op rejouée avec eux. CRB 046 l.9 */

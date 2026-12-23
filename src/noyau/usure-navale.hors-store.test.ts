@@ -12,6 +12,7 @@ import { appliquerAuNavire } from './navireOps';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
 
 const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   id: 'voilier-dessai',
@@ -63,6 +64,8 @@ function jouerUnJourDUsure(current: number) {
   const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'jourParJour' })!;
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: USURE.id } } });
   runSeaDay(get, set);
+  avanceJusquAuGenre(get, 'operationsDe');
+  avanceEtapeCascade(get, () => 7);
   return { get, set };
 }
 
@@ -77,10 +80,8 @@ describe('Usure du voyage (MDG 15 l.200)', () => {
     const courantAvantUsure = 35;
     const { get, set } = jouerUnJourDUsure(courantAvantUsure);
     const apres = get().vessel!;
-    const perte = courantAvantUsure - apres.wounds!.current;
-    expect(perte).toBeGreaterThanOrEqual(1);
-    expect(perte).toBeLessThanOrEqual(10);
-    expect(apres.usure).toBe(perte);
+    const perte = 7;
+    expect(apres).toMatchObject({ usure: perte, wounds: { current: courantAvantUsure - perte, max: 50 } });
 
     const courantApresSoin = 50 - perte;
     setVesselHull(get, set, courantApresSoin, 50);

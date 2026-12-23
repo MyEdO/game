@@ -1630,7 +1630,12 @@ export type Cloture =
   | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
-  | { verbe: 'apresCoup'; queue: QueueDuCoup };
+  | { verbe: 'apresCoup'; queue: QueueDuCoup }
+  /** Fin de la touche d'une manœuvre dont un dé fait attendre les effets, `avant` : les Blessures et l'État Empêtré de la
+   *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
+  | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
+  /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`seaVoyageFlow.ts`). MDG 15 l.200 */
+  | { verbe: 'compterLUsure'; avant: number };
 
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`combatEffects.lierLaSuite`), libellée. */
 export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' }> & { label: string };
@@ -2468,8 +2473,9 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   travelHalt?: boolean;
   /** Reprend le passage au combattant suivant à la clôture des Tests de fin de Tour. */
   turnBoundary?: boolean;
-  /** Le début de l'entretien a déjà joué. Reprendre au jet de mortalité après les Résistances. CRB 042 l.53-55 */
-  mortaliteDuRound?: { round: number; lignes: EntreeDuJournal[] };
+  /** La fin du Round `round` attend les dés ou les Tests qu'un crochet a ouverts, et reprend après lui (`apres`), les
+   *  lignes des héros déjà dites gardées pour la révélation. CRB 042 l.53-55 */
+  repriseDuRound?: { round: number; lignes: EntreeDuJournal[]; apres?: string };
   /** Phase d'Initiative du cœur 5e : à sa clôture, l'ordre se calcule et l'ouverture du combat reprend, la Surprise
    *  `surprise` comprise (`combatSlice.reprendreLOuverture`). CRB 033 l.29 */
   ouvertureDuCombat?: { surprise?: 'groupe' | 'ennemis' };

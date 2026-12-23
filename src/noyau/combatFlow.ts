@@ -890,7 +890,7 @@ import {
   type SignalDeSuite,
 } from './combatEffects';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
-import { collectHeroRoundEndUpkeep, ORDRE_MORTALITE, tirerLesVents } from './combat/roundHooks';
+import { collectHeroRoundEndUpkeep, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { appliquerLaRecuperation, resolveRecoverTest } from './combat/recover';
@@ -899,7 +899,6 @@ import {
   fireTurnStartTriggers,
   fireTurnEndTriggers,
   ouvrirLeTestDePerteDeSang,
-  ouvrirLesTestsDuRound,
   resolveActGates,
 } from './combat/turnHooks';
 // usage interne (applyCast : exécuteur de Flow de sort EN COMBAT, after-aware → canal de journal unique ; Surprise : opposition figée + bande de guetteurs)
@@ -972,6 +971,7 @@ import {
   denouerLaRangee,
   traceDeLaRangee,
   bornerLaSequenceOuverte,
+  confierLaBorne,
   oppositionDeLEtape,
   libererLesPnjsHeberges,
   ouvrirAuSlotLibre,
@@ -2819,7 +2819,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
     if ([get().pendingFateSave, ...get().fateSaveQueue].some((p) => p?.heroId === c.id)) continue;
     // CRB 042 l.55. Le d10 et le Destin de la fin de Round ont leur propre reprise.
     if ((c.fate ?? 0) > 0 && hemorragieImmediate(c, get().catalogue)) {
-      if (!get().pendingFateSave && !get().pendingCascade?.mortaliteDuRound) {
+      if (!get().pendingFateSave && !get().pendingCascade?.repriseDuRound) {
         ouvrirLaFenetreDuDestin(get, set, { heroId: c.id, source: 'immediate', cause: { genre: 'hemorragie' } });
       }
       continue;
@@ -5917,7 +5917,7 @@ export function fermerLEnchainement(get: Get, set: SetFn, libere: Pick<PatchDeFl
  */
 function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, suite?: SuiteDeCoup): boolean {
   const touche = res.sauvegarde?.sauve ? toucheSauvee(res) : res;
-  if (suite?.manoeuvre) applyFreeAttackEffects(get, attacker, target, suite.manoeuvre.kind, touche);
+  if (suite?.manoeuvre) applyFreeAttackEffects(get, set, attacker, target, suite.manoeuvre.kind, touche);
   if (suite?.lacherLaCible) journaliser(get, set, lacherLaCible(get, set, attacker, target), 'etat', { actorId: attacker.id });
   const enAction = !isOutOfAction(attacker, get().catalogue);
   // LDB 10 l.767-773 ; patron de la chaîne de balayage sans cible restante (`maybeHeroCleave`).
@@ -6149,13 +6149,13 @@ export function creatureAttackKind(weapon: { attackKind?: string }): string | un
  *  une touche non ignorée (`toucheNonIgnoree`) : la condition que pose le livre est une Condition de l'effet
  *  (`woundsDealt` ← `res.woundsLost`), jamais une sortie de cette fonction. LDB 85 l.47 ; LDB 85 l.405 ;
  *  LDB 85 l.98 */
-export function applyFreeAttackEffects(get: Get, attacker: Combatant, target: Combatant, kind: string, res: AttackResult): void {
+export function applyFreeAttackEffects(get: Get, set: SetFn, attacker: Combatant, target: Combatant, kind: string, res: AttackResult): void {
   if (!toucheNonIgnoree(res)) return;
   // (Constricteur = `effects` onHit du trait, appliqué par le `fireTriggers('onHit')` d'`applyAttackResult`
   //  — atteint aussi les attaques gratuites.)
   // SCOPED à cette manœuvre (≠ l'onHit générique des traits/atouts), via le MÊME exécuteur de Flow.
   const mEffects = maneuverEffectsOf(attacker, kind, get().catalogue);
-  if (mEffects.length) applyTriggeredEffects(get, attacker, mEffects, 'onHit', { victim: target, woundsDealt: res.woundsLost, attackKind: kind, rng: battleRng() }).forEach((e) => get().ecrireAuJournal(e));
+  if (mEffects.length) applyTriggeredEffects(get, attacker, mEffects, 'onHit', { victim: target, woundsDealt: res.woundsLost, attackKind: kind, rng: battleRng(), set }).forEach((e) => get().ecrireAuJournal(e));
   // (Vampirique = `effects` onHit du trait `vampirique`, gaté par la Condition Flow `attackKind: 'morsure'` →
   //  Vol de vie ; appliqué par le `fireTriggers('onHit')` d'`applyAttackResult` — atteint aussi les attaques gratuites.)
   // (Venin = `effects` du trait `Venin`, appliqué par le `fireTriggers('onHit')` d'`applyAttackResult`.)
@@ -9761,9 +9761,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
         battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
       }
       for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'agirEnDernier' }, OUPS)]); }
-      const reprise = { round, lignes: [] as EntreeDuJournal[] };
-      jouerLesCrochetsDuRound(get, set, reprise.lignes, { avant: ORDRE_MORTALITE });
-      if (!ouvrirLesTestsDuRound(get, set, reprise)) reprendreLaMortaliteDuRound(get, set, reprise);
+      jouerLaFinDuRound(get, set, { round, lignes: [] });
       return;
     }
     const next = inBattleId(battle, battle.order[turn]);
@@ -9777,23 +9775,34 @@ export function franchirLeTour(get: Get, set: SetFn): void {
   maybeRunEnemyTurn(get, set);
 }
 
-/** La révélation regroupe les lignes des héros des deux parties de l'entretien. */
-function jouerLesCrochetsDuRound(get: Get, set: SetFn, lignes: EntreeDuJournal[], ordreDuRound: { avant: number } | { depuis: number }): void {
+/** Joue les crochets de fin de Round à partir de `apres`, puis la révélation de ses lignes de héros et la frontière. Un
+ *  crochet qui ouvre un dé ou un Test tient la main : la suite se joue à la clôture de sa séquence (`repriseDuRound`).
+ *  CRB 042 l.53-55 */
+export function jouerLaFinDuRound(get: Get, set: SetFn, { round, lignes: dites, apres }: NonNullable<PendingCascade['repriseDuRound']>): void {
   const battle = get().battle;
-  if (!battle || battle.over) return;
-  emitCombatEvent('onRoundEnd', {
-    triggerCtx: { rng: battleRng() }, get, set, battle, ordreDuRound,
-    sink: (entree, c) => {
-      const b = get().battle;
-      if (b) b.log = prolonger(get(), b.log, [ev('etat', entree, c?.id)]);
-      if (c?.kind === 'heros') lignes.push(entree);
-    },
-  });
-}
-
-/** Reprise unique après les Tests de Résistance, avant les offres de Destin. CRB 042 l.53-55 */
-export function reprendreLaMortaliteDuRound(get: Get, set: SetFn, { round, lignes }: NonNullable<PendingCascade['mortaliteDuRound']>): void {
-  jouerLesCrochetsDuRound(get, set, lignes, { depuis: ORDRE_MORTALITE });
+  const lignes = [...dites];
+  let porteurs = comptePorteursDeSuite(get());
+  let suspendu = false;
+  if (battle && !battle.over) {
+    emitCombatEvent('onRoundEnd', {
+      triggerCtx: { rng: battleRng() }, get, set, battle,
+      reprise: {
+        apres,
+        suspend: (id) => {
+          const avant = porteurs;
+          porteurs = comptePorteursDeSuite(get());
+          suspendu = porteurs > avant && confierLaBorne(get, set, { repriseDuRound: { round, lignes, apres: id } });
+          return suspendu;
+        },
+      },
+      sink: (entree, c) => {
+        const b = get().battle;
+        if (b) b.log = prolonger(get(), b.log, [ev('etat', entree, c?.id)]);
+        if (c?.kind === 'heros') lignes.push(entree);
+      },
+    });
+  }
+  if (suspendu) return;
   if (lignes.length) pushReveal(get, set, { kind: 'round', title: tr('cf.titreDeFinDeRound', { n: round - 1 }), lines: lignes });
   publierLaTransition(set, { kind: 'round', round });
   resolveRoundBoundary(get, set);
@@ -12210,7 +12219,7 @@ export const TABLES = {
       return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: dz.distance, direction: Number(step.chosen) }) };
     },
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ) : la série s'ouvre sur le héros de l'étape ou
-     *  le membre de l'équipage de son `meta` (`ouvrirLaSerieSubie`) et garde la suite de l'étape (`suiteGardee`). Héros
+     *  le membre de l'équipage de son `meta` (`ouvrirLaSerieSubie`) et garde la suite de l'étape. Héros
      *  introuvable = conséquence PERDUE : elle se DIT (patron `chuteDe`). */
     nombreDAttaquesSubies: (get, set, step, heros) => {
       const op = step.meta?.attaquesSubies?.[0];
@@ -12219,7 +12228,7 @@ export const TABLES = {
       const cible: CibleDeLaSerie | undefined = poste ? { poste } : heros && { heros };
       if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       jouerFlowEntier(ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite));
-      return { applique: [], suiteGardee: true };
+      return { applique: [], suite: [] };
     },
     /** Applier UNIQUE de l'étape « Blessure critique » (#1426) : le Critique est celui que le PLI post-dé a
      *  posé (ou celui du mint quand aucune table n'est déclarée). L'étape offrait-elle ses voies ?

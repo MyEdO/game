@@ -161,10 +161,9 @@ import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
  * que son dé a DÉCIDÉ avant ce que la continuation en FAIT ; le goulot, qui journalise après l'applier,
  * arriverait derrière. Sépare « affiché sur l'étape » de « journalisé », sans second canal de texte.
  *
- * `suiteGardee` : l'applier a REMIS la suite de l'étape (`meta.apresSuite`) à un porteur qui la jouera lui-même, et le
- * goulot ne la joue pas (il la retire du méta comme toujours). Un seul cas réel : `nombreDAttaquesSubies`, qui la remet
- * à la série qu'il ouvre (`SerieSubie.apresSuite`, jouée par `fermerLaSerieSubie`) : jouée ici, elle passerait devant
- * les attaques de la série, dont aucun dé ne porte de suite.
+ * `suite` : la suite que le goulot joue À LA PLACE de celle de l'étape (`meta.apresSuite`). `nombreDAttaquesSubies` rend
+ * une suite vide : il a remis la sienne à la série qu'il ouvre (`SerieSubie.apresSuite`, jouée par `fermerLaSerieSubie`),
+ * dont aucun dé ne porte de suite. `operationsDe` rend la sienne au fait de la touche que ses ops ont écrite.
  *
  * `faitsDesEtapesValidees` : les faits que l'application de l'étape a produits pour des étapes DÉJÀ validées de la
  * séquence, par id ; chacune les reçoit au commit. Un seul cas réel : la reprise d'une fenêtre de Blessure critique
@@ -177,7 +176,7 @@ export type CascadeApplier = (
   hero: Combatant | undefined,
   ctx: { steps: CascadeStep[]; index: number },
 ) => {
-  applique?: Applique; dejaDites?: true; insert?: readonly BuiltCascadeStep[]; stopSequence?: true; suiteGardee?: true;
+  applique?: Applique; dejaDites?: true; insert?: readonly BuiltCascadeStep[]; stopSequence?: true; suite?: Suite;
   faitsDesEtapesValidees?: Readonly<Record<string, FaitApplique[]>>;
 } | void;
 
@@ -1103,12 +1102,12 @@ let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]
  * s'ADDITIONNENT (`||`), le `restNights` déjà en place l'emporte (`??`), les suites de séquence
  * (`apresSequence`) se CONCATÈNENT, celle en place d'abord.
  */
-type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'mortaliteDuRound' | 'ouvertureDuCombat' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
+type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'repriseDuRound' | 'ouvertureDuCombat' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
 
 function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>): BornesDuFragment {
   const travelHalt = cur.travelHalt || f.travelHalt;
   const turnBoundary = cur.turnBoundary || f.turnBoundary;
-  const mortaliteDuRound = cur.mortaliteDuRound ?? f.mortaliteDuRound;
+  const repriseDuRound = cur.repriseDuRound ?? f.repriseDuRound;
   const ouvertureDuCombat = cur.ouvertureDuCombat ?? f.ouvertureDuCombat;
   const roundBoundary = cur.roundBoundary || f.roundBoundary;
   const combatEndBoundary = cur.combatEndBoundary || f.combatEndBoundary;
@@ -1117,7 +1116,7 @@ function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>)
   return {
     ...(travelHalt !== undefined ? { travelHalt } : {}),
     ...(turnBoundary !== undefined ? { turnBoundary } : {}),
-    ...(mortaliteDuRound ? { mortaliteDuRound } : {}),
+    ...(repriseDuRound ? { repriseDuRound } : {}),
     ...(ouvertureDuCombat ? { ouvertureDuCombat } : {}),
     ...(roundBoundary !== undefined ? { roundBoundary } : {}),
     ...(combatEndBoundary !== undefined ? { combatEndBoundary } : {}),
@@ -1139,23 +1138,25 @@ function collecterSousFenetre(f: NonNullable<typeof fenetreInsertion>, steps: re
 }
 
 /**
- * LA HALTE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167) : la halte de voyage (`travelHalt`) d'une nuit close hors de
- * sa propre séquence rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et la
- * route reprend à sa clôture (`dispatchCascadeDone`). Rend `false` quand aucune séquence ne tient la main : l'appelant
- * reprend la route sur place.
+ * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`) ou la reprise du
+ * Round (`repriseDuRound`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
+ * joue à sa clôture (`dispatchCascadeDone`). Rend `false` quand aucune séquence ne tient la main : l'appelant poursuit sur
+ * place.
  */
-export function confierLaHalte(get: Get, set: Set): boolean {
+export function confierLaBorne(get: Get, set: Set, borne: Pick<BornesDuFragment, 'travelHalt' | 'repriseDuRound'>): boolean {
   if (fenetreInsertion) {
-    fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, { travelHalt: true });
+    fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, borne);
     return true;
   }
-  return bornerLaSequenceOuverte(get, set, 'travelHalt');
+  const ouverte = get().pendingCascade;
+  if (ouverte) set({ pendingCascade: { ...ouverte, ...fusionnerLesBornes(ouverte, borne) } });
+  return !!ouverte;
 }
 
 /** La BORNE de dénouement porte sur la séquence RÉELLEMENT ouverte, quels que soient son `purpose` et le site
  *  qui l'a ouverte (`startCascade` renonce sur `steps` vide, une révélation a pu l'ouvrir seule). Rend `false` quand
  *  aucune séquence n'est ouverte. */
-export function bornerLaSequenceOuverte(get: Get, set: Set, borne: 'combatEndBoundary' | 'roundBoundary' | 'travelHalt'): boolean {
+export function bornerLaSequenceOuverte(get: Get, set: Set, borne: 'combatEndBoundary' | 'roundBoundary'): boolean {
   const ouverte = get().pendingCascade;
   if (ouverte && !ouverte[borne]) set({ pendingCascade: { ...ouverte, [borne]: true } });
   return !!ouverte;
@@ -1545,9 +1546,8 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // Rejouée ICI, au goulot, et pas dans l'applier : un applier qui rejouerait lui-même sa suite le
     // ferait avant ce journal, et toute grandeur lue par différence après coup (les Blessures d'une
     // chute) serait faussée par ce que la suite a déjà changé. Un applier qui a poussé une étape qui attend
-    // (`differeLaSuite`) la lui CONFIE (`cloturer`) : elle se joue à sa fermeture (#4011). Une suite que
-    // l'applier a remise à un autre porteur (`suiteGardee`) n'est plus la sienne.
-    cloturer(get, set, differe, [...echecsDeLEtape(step), ...(out?.suiteGardee ? [] : step.meta?.apresSuite ?? [])]);
+    // (`differeLaSuite`) la lui CONFIE (`cloturer`) : elle se joue à sa fermeture (#4011).
+    cloturer(get, set, differe, [...echecsDeLEtape(step), ...(out?.suite ?? step.meta?.apresSuite ?? [])]);
   } finally {
     insereesParLApplier = fenetreInsertion?.inseres ?? [];
     retires = fenetreInsertion?.retires ?? [];

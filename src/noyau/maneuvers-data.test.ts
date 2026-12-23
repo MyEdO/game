@@ -16,6 +16,8 @@ import { setDataset } from '../data/overrides';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { makeRNG } from '../engine/dice';
+import { spellOps } from '../engine/flowCore';
+import { applyOps, cleDeDe } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildWeapon, emptyArmour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { armourPhysiqueAt, sourceDuTraitA } from '../engine/armourBypass';
@@ -55,9 +57,9 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 70, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 }, // BE 7
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 9, jambeG: 0, jambeD: 0 }, // PA 9
     });
-    const before = tank.wounds.current;
-    fire('etreinte-glaciale', tank, 0, 4); // marge 4 → +4 DR
-    expect(before - tank.wounds.current).toBeGreaterThanOrEqual(5); // ≥ 1d10(≥1) + 4, NON réduit par BE 7 + PA 9
+    const { flow } = findManeuverById('etreinte-glaciale')!.effects![0];
+    applyOps(tank, spellOps(flow, 'target'), { auteurId: 'a', idNeuf: idsDeTest, rng: makeRNG(2), sl: 4, des: new Map([[cleDeDe(0, 'amount'), 6]]) });
+    expect(tank.wounds.current).toBe(30 - (6 + 4)); // BE 7, PA 9
   });
 
   it('vomissement (LDB 85 l.447) : UN Dégât d’Arme de BE +4, BE et PA de la cible déduits une seule fois', () => {

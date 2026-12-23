@@ -200,7 +200,6 @@ import {
 } from '../engine/shipCritical';
 import {
   jouerFlowEntier,
-  nePeutPasDifferer,
   runFlow,
   indiceDeMembreDuBord,
   comptePorteursDeSuite, MAIN_RENDUE,
@@ -2694,14 +2693,16 @@ function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: Cascad
     jouerFlowEntier(runFlow(get, set, event.consequence, event.label));
     return;
   }
-  // MDG 15 l.200
-  const courant = blessuresDeCoqueARestaurer(vessel, get().catalogue).current;
-  nePeutPasDifferer(runFlow(get, set, event.consequence, event.label), event.label);
-  const apres = get().vessel;
-  if (apres) {
-    const perte = courant - blessuresDeCoqueARestaurer(apres, get().catalogue).current;
-    if (perte > 0) set({ vessel: { ...apres, usure: (apres.usure ?? 0) + perte } });
-  }
+  const avant = blessuresDeCoqueARestaurer(vessel, get().catalogue).current;
+  cloturer(get, set, runFlow(get, set, event.consequence, event.label), [{ verbe: 'compterLUsure', avant }]);
+}
+
+/** Les Blessures que la coque du navire de campagne a perdues depuis `avant` comptent comme Usure. MDG 15 l.200 */
+function compterLUsure(get: Get, set: Set, avant: number): void {
+  const vessel = get().vessel;
+  if (!vessel) return;
+  const perte = avant - blessuresDeCoqueARestaurer(vessel, get().catalogue).current;
+  if (perte > 0) set({ vessel: { ...vessel, usure: (vessel.usure ?? 0) + perte } });
 }
 
 /** Le navire HEURTE le péril `hazardId` (op `perilDeMer`) : Dégâts = Indice de Collision du péril + M du
@@ -3400,6 +3401,7 @@ export const INTERRUPTIONS_DE_PERIL = [SEA_PERIL_INTERRUPT] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
+    compterLUsure: (get, set, { avant }) => compterLUsure(get, set, avant),
     evenementDePort: (get, set, { verbe: _verbe, ...evenement }) => jouerLEvenementDePort(get, set, evenement),
     acheverLeVoyageRapide: (get, set) => acheverLeVoyageRapide(get, set),
     cloreLaPanne: (get, set, { panneId }) => {

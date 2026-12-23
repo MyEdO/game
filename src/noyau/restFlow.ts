@@ -79,7 +79,7 @@ import {
 } from '../engine/exposure';
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
+import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
@@ -1277,7 +1277,7 @@ export function openRestNight(
     // `buildNightCascade` a DÉJÀ journalisé le titre + tout ce qui suit l'entretien (#216) — rien à
     // influencer cette nuit-ci (PB pleins, pas de campement) → enchaîne directement la suivante.
     openRestNight(get, set, prochainRepos, remaining, []);
-  } else if (p.travelHalt && !confierLaHalte(get, set)) {
+  } else if (p.travelHalt && !confierLaBorne(get, set, { travelHalt: true })) {
     continueTravelAfterNight(get, set);
   }
 }

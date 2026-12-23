@@ -2049,9 +2049,9 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | { mortaliteDuRound: NonNullable<PendingCascade['mortaliteDuRound']> }
+  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary'
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
-  mortaliteDuRound?: never;
+  repriseDuRound?: never;
   ouvertureDuCombat?: never;
   travelHalt?: never;
   restNights?: never;
