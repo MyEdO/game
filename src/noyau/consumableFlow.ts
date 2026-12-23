@@ -22,6 +22,8 @@ import {
   bakeConsumableFlow,
   pouvoirDeLObjet,
   prendreLaDose,
+  ficheDUsage,
+  usageBrutDe,
   usageConsommeLObjet,
   usageDe,
 } from '../engine/consumables';
@@ -31,7 +33,7 @@ import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
-import { ficheDObjetPorte, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -122,15 +124,15 @@ export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: It
 }
 
 /** PAIE l'usage de `item` par `hero` sous sa préparation `preparation`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
- *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), son pouvoir entre en recharge et la dose de cet usage se
+ *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
- *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 */
+ *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 ; ZI 13 l.459-462 */
 export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, preparation?: PreparationId): { perdu: Applique; suites: EntreeDuJournal[] } {
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
   if (usageConsommeLObjet(item, resoudre)) {
-    retirerLesUnites(hero, { [item.uid]: unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
+    retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s))?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
@@ -149,9 +151,9 @@ export function runConsumable(
   const flow = test ? (soin.success ? test.reussite : test.echec) : usage;
   if (!flow) return;
   const now = get().gameTime;
-  const fiche = ficheDObjetPorte(item, objetDuNarratif(get().campaignNarratif, get().catalogue));
+  const fiche = ficheDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
   const untilTime = consumableUntilTime(usageDe(fiche, preparation) ?? item, now, hero, battleRng(), get().catalogue);
-  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation), ...(soin ? { sl: soin.sl } : {}) });
+  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation, get().catalogue), ...(soin ? { sl: soin.sl } : {}) });
 }
 
 /** Joue sur `hero`, en combat comme hors combat, le Flow `flow` du produit `source` qu'il porte ou a bu, nommé `label` : ce
@@ -173,11 +175,13 @@ function jouerSurSonPorteur(
 }
 
 /** `hero` joue le rachat `rachat` (`refusDeRachat` l'admet) : ce que son Test pose tient ses minutes, sans survivre à l'effet
- *  dont il se remet, et son résultat, quel qu'il soit, le ferme d'autant (op `fermerLeRachat`). MSRC 04 l.211 */
+ *  dont il se remet, et son résultat, quel qu'il soit, le ferme d'autant (op `fermerLeRachat`) ; sans minutes, il se rejoue aussitôt.
+ *  MSRC 04 l.211 ; ZI 13 l.972 */
 export function jouerLeRachat(get: Get, set: SetFn, hero: Combatant, { effet, until }: RachatPorte): void {
-  const untilTime = Math.min(get().gameTime + effet.rachat.minutes, until);
-  const test = effet.rachat.flow;
+  const { flow: test, minutes } = effet.rachat;
   if (test.kind !== 'test') throw new Error('jouerLeRachat : le rachat ne s’ouvre pas par un Test');
+  if (minutes === undefined) return jouerSurSonPorteur(get, set, hero, test, { untilTime: undefined, label: effet.label, source: effet.source });
+  const untilTime = Math.min(get().gameTime + minutes, until);
   const resolu = (suite: FlowDuMoteur): FlowDuMoteur => ({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'fermerLeRachat' }] } }, suite] });
   jouerSurSonPorteur(get, set, hero, { ...test, reussite: resolu(test.reussite), echec: resolu(test.echec) }, { untilTime, label: effet.label, source: effet.source });
 }

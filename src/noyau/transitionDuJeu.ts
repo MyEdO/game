@@ -1,6 +1,7 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
 import { blessuresReconciliees } from '../engine/characteristics';
+import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLEtat';
 import { isIndoor } from './monde/scene';
@@ -20,7 +21,7 @@ import { siegeDuHeros } from './sieges';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose neuf
- * observations de la même écriture : la magie des objets portés (`magieSuivie`), les Blessures des combattants touchés
+ * observations de la même écriture : l'état des objets portés (`objetsSuivis`), les Blessures des combattants touchés
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
@@ -29,9 +30,9 @@ import { siegeDuHeros } from './sieges';
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
-  const magie = magieSuivie(prev, s);
+  const objets = objetsSuivis(prev, s);
   const scene = chaisesLevees(prev, s);
-  const ecriture = { ...magie, ...blessuresSuivies(prev, { ...s, ...magie }), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
+  const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, aurasSuivies(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
@@ -40,19 +41,20 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 }
 
 /**
- * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293) : une écriture qui change l'heure,
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
- * jugement (`synchroniserLaMagieDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
+ * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
  * seul le champ qui le porte est rendu, copié en surface. Rejouée sans changement, l'observation ne rend rien.
  */
-function magieSuivie(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   const ou = circonstancesDuGroupe(s);
   const avant = circonstancesDuGroupe(prev);
   const cat = catalogueDu(s);
   const touches = new Set<ChampAuxCombattants>();
   combattantsReecrits(s, (c, champ) => {
-    if (synchroniserLaMagieDesObjets(c, ou, cat)) touches.add(champ);
+    const recoltees = synchroniserLesPiecesRecoltees(c, ou.gameTime, cat);
+    if (synchroniserLaMagieDesObjets(c, ou, cat) || recoltees) touches.add(champ);
     return c;
   }, ou.gameTime === avant.gameTime && ou.pleinAir === avant.pleinAir ? prev : undefined);
   return Object.fromEntries([...touches].map((champ) => {

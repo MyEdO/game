@@ -37,6 +37,7 @@ import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
 import type { CibleDAugmentation } from './advancement';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { Coeur } from './modeleDeProgression';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
@@ -562,6 +563,7 @@ export type RaisonDuRefus =
   | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
   /** MSRC 04 l.81, l.85, l.89 */
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
+  | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }

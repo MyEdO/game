@@ -1256,6 +1256,10 @@
               {
                 "op": "narrative",
                 "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+              },
+              {
+                "op": "piecesMaintenues",
+                "enc": 2
               }
             ]
           }
@@ -1266,7 +1270,8 @@
       "book": "livre-de-base",
       "page": 240
     },
-    "family": "mineure"
+    "family": "mineure",
+    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
   },
   {
     "id": "coup-de-vent",

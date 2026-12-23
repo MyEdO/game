@@ -475,6 +475,7 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return { motif: 'etatVerrouille' };
   const acte = acteQuiLeve(inst);
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
+  if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 13 l.972
   const type = entreeDe('etats', inst.id, cat);
   if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter

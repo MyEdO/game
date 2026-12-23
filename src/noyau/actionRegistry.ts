@@ -52,11 +52,10 @@ import {
   isUnarmed,
   itemLabel,
   loadoutLabel,
-  ficheDObjetPorte,
 } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
-import { consommableDe, isConsumable, preparationsDe, usageDe } from '../engine/consumables';
+import { consommableDe, ficheDUsage, isConsumable, preparationsDe, usageDe } from '../engine/consumables';
 import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { refusDeConsommer } from './verdictDeConsommation';
@@ -373,7 +372,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const objet = active.items?.find((i) => i.uid === args?.itemUid);
     if (!state || !objet) return ok;
     const resoudre = objetDuNarratif(state.campaignNarratif, catalogueDu(state));
-    const usage = usageDe(ficheDObjetPorte(objet, resoudre), args?.preparation);
+    const usage = usageDe(ficheDUsage(objet, resoudre, catalogueDu(state)), args?.preparation);
     const flow = usage && consommableDe(objet, resoudre, catalogueDu(state), usage.preparation);
     return flow ? verdict(refusDeConsommer(state, active, objet, flow, usage.preparation)) : ok;
   },
@@ -605,8 +604,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'rachats-portes': ({ active }) => rachatsPortes(active),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
-    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((objet): UsageOffert[] => {
-      const preparations = preparationsDe(ficheDObjetPorte(objet, resolveTrapping));
+    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
+      const preparations = preparationsDe(ficheDUsage(objet, resolveTrapping, catalogueDuSelecteur(ctx)));
       return preparations.length ? preparations.map((preparation) => ({ objet, preparation })) : [{ objet }];
     });
   },

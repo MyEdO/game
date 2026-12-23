@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { provenanceDeValeurSchema } from '../grammaire/route';
-import { testDeRecolteSchema } from '../grammaire/testDeRecolte';
+import { evolutionSchema, gesteDeConservationSchema, testDeRecolteSchema } from '../grammaire/testDeRecolte';
 import { conservationSchema, harvestDangerSchema, harvestRaritySchema, harvestSizeSchema, moneySchema } from '../grammaire/valeurs';
 
 export const file = 'recolte.json';
@@ -31,6 +31,9 @@ const doc = document(
     raretesVendables: z.partialRecord(conservationSchema, z.array(harvestRaritySchema).min(1)),
     /** ZI 13 l.316 */
     tests: z.array(testDeRecolteSchema).min(1),
+    evolution: evolutionSchema,
+    conservation: gesteDeConservationSchema,
+    provenanceDeLaConservation: provenanceDeValeurSchema,
   },
   {
     piece: { label: 'Possession récoltée', hint: 'La Possession que reçoit le récolteur, spécialisée à la créature dépecée' },
@@ -42,6 +45,9 @@ const doc = document(
     facteurParConservation: { label: 'Modificateur de conservation', hint: 'Ce que multiplie le prix, selon l’état des pièces' },
     raretesVendables: { label: 'Raretés encore vendables', hint: 'Par état des pièces : les seules raretés qui gardent de la valeur ; un état absent les garde toutes' },
     tests: { label: 'Tests admis', hint: 'Les Compétences qui reconnaissent les pièces ; avec un Trait, seulement sur une créature qui le porte' },
+    evolution: { label: 'Évolution des pièces', hint: 'L’état que prend une pièce, selon les jours passés depuis sa récolte' },
+    conservation: { label: 'Conserver des pièces' },
+    provenanceDeLaConservation: { label: 'Provenance de la conservation' },
   },
   { codex: { keys: ['recolte'] }, edit: { object: 'unique' } },
   { exiges: ['source'] },

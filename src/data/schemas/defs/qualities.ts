@@ -1,4 +1,5 @@
 import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
+import { matiereDOuvrageSchema } from '../grammaire/fabrication';
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
@@ -244,6 +245,7 @@ const doc = document(
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
     grief: griefDeQualiteSchema.optional(),
+    matiere: matiereDOuvrageSchema.optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
@@ -265,6 +267,7 @@ const doc = document(
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
+    matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
   },
   {
     codex: { keys: ['qualities'] },

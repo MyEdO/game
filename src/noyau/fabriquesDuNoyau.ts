@@ -244,7 +244,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'prochain' | 'prochaine' | 'production' | 'profil' | 'progres' | 'progression' | 'prolonge' | 'promouvoir' | 'protecteur' | 'protection' | 'provisions' | 'provisoire'
   | 'psy' | 'psychologie' | 'psychologique' | 'puissance' | 'px' | 'qualite' | 'quantite' | 'quotidien' | 'r' | 'rabais' | 'rabaissee' | 'raccourci' | 'ragot'
   | 'qui' | 'rallier' | 'ramassage' | 'rang' | 'rangees' | 'rapide' | 'rassemblement' | 'rate' | 'rates' | 'ration' | 'rations' | 'ravitaillement' | 'reaction' | 'reapparition'
-  | 'reassigne' | 'recentrer' | 'recevoir' | 'rachetee' | 'recharge' | 'rechargement' | 'recit' | 'recolte' | 'reconnexion' | 'recu' | 'recuperation' | 'privation' | 'rattrapee' | 'rachat'
+  | 'reassigne' | 'recentrer' | 'recevoir' | 'rachetee' | 'recharge' | 'rechargement' | 'recit' | 'recolte' | 'reconnexion' | 'recu' | 'recuperation' | 'privation' | 'rattrapee' | 'rachat' | 'inspiree' | 'opposee' | 'retenu' | 'voix' | 'volonte' | 'pieces' | 'maintenues'
   | 'redemarrage' | 'redressement' | 'reduction' | 'reduit' | 'reduite' | 'reeducation' | 'refus' | 'refuser' | 'refute' | 'regard' | 'region' | 'regional' | 'regle' | 'reglement' | 'relache'
   | 'relance' | 'relevement' | 'rembourser' | 'remede' | 'remise' | 'rencontre' | 'rendu' | 'renier' | 'renoncement' | 'reparation' | 'repartition'
   | 'repas' | 'repli' | 'reponse' | 'repos' | 'repousse' | 'repousser' | 'requise' | 'resistance' | 'resoudre'

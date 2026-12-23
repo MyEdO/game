@@ -296,7 +296,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
 
   it('le dépeçage donne une Possession du catalogue qui garde sa créature, sa quantité, sa valeur, et ne pèse rien de plus', () => {
     const banc = chantier([chasseur('A')], [['griffon', 'A']]);
-    expect(pieces(banc, 'A')).toMatchObject([{ spec: 'griffon', qty: 8, valeurDeMarche: { gold: 16, silver: 0, brass: 0 } }]);
+    expect(pieces(banc, 'A')).toMatchObject([{ spec: 'griffon', qty: 8, valeurDeMarche: { gold: 8, silver: 0, brass: 0 }, recolte: { etat: 'frais' } }]);
     const sans = { ...heros(banc, 'A'), items: heros(banc, 'A').items!.filter((i) => i.trappingId !== PIECES) };
     expect(totalEncumbrance(heros(banc, 'A'))).toBe(totalEncumbrance(sans));
   });
@@ -317,7 +317,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
     const [piece] = pieces(banc, 'A');
     const ecrites = capterLesEntrees(banc);
     pratiquer(banc.getState, 'A', ARTISANAT, { ingredient: piece.uid });
-    expect(pieces(banc, 'A')).toMatchObject([{ qty: 7, valeurDeMarche: { gold: 14, silver: 0, brass: 0 } }]);
+    expect(pieces(banc, 'A')).toMatchObject([{ qty: 7, valeurDeMarche: { gold: 7, silver: 0, brass: 0 } }]);
     expect(faitsDe(ecrites)).toContainEqual(expect.objectContaining({ genre: 'possession', cible: 'A', valeur: -1, objet: { trapping: PIECES, nom: 'Pièces de créature (Griffon)' } }));
     draineCascade(banc.getState, 50, poser([98, 98]));
     expect(pieces(banc, 'A')[0].qty).toBe(7);
@@ -372,7 +372,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
     const [piece] = pieces(banc, 'A');
     banc.setState({ interlude: null, screen: 'campaign', merchant: { entityId: 'm', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false, sellCart: [] } });
     const { valeurs } = reglageDuChoixDeFenetre(banc.getState(), 'marchand', 'ajouterALaVente', 'A');
-    expect(valeurs!.find((v) => v.valeur === piece.uid)).toMatchObject({ libelle: 'Pièces de créature (Griffon)', refus: null });
+    expect(valeurs!.find((v) => v.valeur === piece.uid)).toMatchObject({ libelle: 'Pièces de créature (Griffon), état : Frais', refus: null });
     const avant = toBrass(bourseOf(heros(banc, 'A')));
     banc.actions.fenetreChoisir('marchand', 'ajouterALaVente', piece.uid);
     banc.actions.fenetreChoisir('marchand', 'vendre', true);

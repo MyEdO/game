@@ -13,7 +13,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { acteDeDeverrouillageSchema, availabilitySchema } from '../../data/schemas/grammaire/valeurs';
+import { acteDeDeverrouillageSchema, availabilitySchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 import { humanizeSansObjet, libelleDeLEvenement } from './humanize';
@@ -143,6 +143,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),
     };
+    case 'preparationPerimee': return { objet: r.objet, preparation: libelleDeValeur(preparationSchema, r.preparation) };
     case 'preparationSansCompetence': return { objet: r.objet, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'talentOutOfCareer': case 'talentNonApprenable': case 'talentManquant': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
     case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereAbsent': case 'talentCarriereSansSpec':

@@ -110,6 +110,7 @@ import {
   type TestResult,
   contexteDuJet,
 } from '../engine/tests';
+import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
 import { laisserPartirLesDamnes, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
@@ -620,7 +621,7 @@ export function issueEntiere<P extends { second?: CascadeSecondRead; result?: Ca
  * `cascade`, rangée d'une étape BATCH) : `resolveOpposed` est le SEUL juge (LDB 12 l.160) et
  * `opposedBranchSuccess` la SEULE lecture de branche (statu quo à l'égalité parfaite). `bonusSL`
  * s'ajoute au DR du défenseur AVANT l'opposition (Piège-lame, LDB 62 l.280) sans entrer dans le `sl`
- * reporté ; `statuQuo` marque l'égalité parfaite — rien ne s'est passé, ce n'est pas un Test raté.
+ * reporté ; `selonLaTaille` impose l'issue d'un Test opposé de Force (LDB 85 l.378) ; `statuQuo` marque l'égalité parfaite — rien ne s'est passé, ce n'est pas un Test raté.
  *
  * `defBase` = le Niveau de Compétence NU du défenseur, quand l'émetteur l'a posé : il n'entre QUE
  * dans l'opposition. Absent ⇒ les deux camps retombent sur leurs cibles (tout-ou-rien d'`openValues`) :
@@ -629,7 +630,8 @@ export function issueEntiere<P extends { second?: CascadeSecondRead; result?: Ca
  */
 export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFreeze, defBase?: number) {
   const initiateur = opp.sansInitiateur ? null : opp.defenderMustWin ? 'defenseur' : 'attaquant';
-  return resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, initiateur);
+  const issue = resolveOpposed(opp.aT, { ...bumpSL(def, opp.bonusSL ?? 0), base: defBase }, undefined, initiateur);
+  return opp.selonLaTaille ? trancherParLaTaille(issue, opp.selonLaTaille) : issue;
 }
 
 /** L'opposition d'une étape mono jetée `jet` contre le jet figé de son `meta.opposed` (`resoudreOppositionDeCascade`) ;
@@ -805,6 +807,7 @@ export function stepOpposedFreeze(step: Pick<CascadeStep, 'meta'> | undefined): 
     ...(opp.bonusSL != null ? { bonusSL: opp.bonusSL } : {}),
     ...(opp.defenderMustWin ? { defenderMustWin: true } : {}),
     ...(opp.sansInitiateur ? { sansInitiateur: true } : {}),
+    ...(opp.selonLaTaille ? { selonLaTaille: opp.selonLaTaille } : {}),
   };
 }
 

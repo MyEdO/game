@@ -4,9 +4,10 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
-import { cleDeDose, doseDejaPrise, refusDUsage, seDepece, usageDe, type PeriodeDeDose } from '../engine/consumables';
+import { cleDeDose, doseDejaPrise, refusDUsage, seDepece, ficheDUsage, usageBrutDe, usageDe, type PeriodeDeDose } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
-import { ficheDObjetPorte } from '../engine/items';
+import { ficheDObjetPorte, unitesDeLObjet } from '../engine/items';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -17,7 +18,8 @@ import { buildActorView } from '../engine/actorView';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { dayIndex } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { formeDePreparation } from '../engine/activities';
 import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
 
@@ -50,15 +52,27 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
  *  héros en jeu (`acteursEnJeu`). */
 export type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
 
-/** La provenance de ce que pose l'usage `preparation` de l'objet `item`, `undefined` hors catalogue. MSRC 04 l.77-93 */
-export const sourceDeLUsage = (item: ItemInstance, preparation: PreparationId | undefined): EffectSource | undefined =>
-  item.trappingId ? { kind: 'objet', id: item.trappingId, ...(preparation ? { preparation } : {}) } : undefined;
+/** L'objet et la préparation dont `item` donne l'usage : les siens, ou ceux qu'une pièce récoltée donne telle quelle
+ *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 04 l.77-93 ; ZI 13 l.459-462 */
+function objetDeLUsage(item: ItemInstance, preparation: PreparationId | undefined, cat: Catalogue): { trappingId: string; spec?: string; preparation?: PreparationId } | undefined {
+  const brut = usageBrutDe(item, cat);
+  if (brut) return { trappingId: brut.produit, preparation: brut.preparation };
+  return item.trappingId ? { trappingId: item.trappingId, ...(item.spec !== undefined ? { spec: item.spec } : {}), ...(preparation ? { preparation } : {}) } : undefined;
+}
+
+/** La provenance de ce que pose l'usage `preparation` de l'objet `item` (`objetDeLUsage`), `undefined` hors catalogue. MSRC 04 l.77-93 */
+export function sourceDeLUsage(item: ItemInstance, preparation: PreparationId | undefined, cat: Catalogue): EffectSource | undefined {
+  const objet = objetDeLUsage(item, preparation, cat);
+  return objet && { kind: 'objet', id: objet.trappingId, ...(objet.preparation ? { preparation: objet.preparation } : {}) };
+}
 
 /** Clé (`cleDeDose`), période de la Dose de l'usage `preparation` de `item` et jour de jeu qui la date, lus de sa fiche
  *  courante (`usageDe`) ; `null` sans Dose. */
 export function doseDe(s: EtatDeConsommation, item: ItemInstance, preparation: PreparationId | undefined): { cle: string; periode: PeriodeDeDose; jour: number } | null {
-  const periode = usageDe(ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s))), preparation)?.dose;
-  return periode && item.trappingId ? { cle: cleDeDose({ ...item, trappingId: item.trappingId }, preparation), periode, jour: dayIndex(s.gameTime) } : null;
+  const cat = catalogueDu(s);
+  const periode = usageDe(ficheDUsage(item, objetDuNarratif(s.campaignNarratif, cat), cat), preparation)?.dose;
+  const objet = objetDeLUsage(item, preparation, cat);
+  return periode && objet ? { cle: cleDeDose(objet, objet.preparation), periode, jour: dayIndex(s.gameTime) } : null;
 }
 
 /** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la
@@ -91,17 +105,32 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
   const joue = (test: FlowTest): boolean => resoudreFlowTest(test, { cc, sujet: patient, catalogue: catalogueDu(s) }).joue;
   if (opsAtteintes(flow, cc, 'toutes', joue)?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
   const ops = opsAtteintes(flow, cc, 'reussite', joue);
-  const source = sourceDeLUsage(item, preparation);
+  const source = sourceDeLUsage(item, preparation, catalogueDu(s));
   const sansObjet = ops ? reussiteSansObjet(patient, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
   return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(patient), objet: dataLabel(item.label), sansObjet };
 }
 
-/** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), un gibier à dépecer en plein combat (`seDepece`),
- *  un objet ni porté, ni tenu, ni chargé (`refusDUsage`), ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
+/** Refus de prendre `item` sous sa forme `preparation`, sinon la première de sa fiche : une forme que l'état de son
+ *  composant ne donne pas, ou qui s'est gardée trop longtemps ; de `item` qu'aucun composant ne date, celle qu'aucun Métier
+ *  ne prépare. ZI 13 l.447-466 */
+function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, preparation: PreparationId | undefined): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const fiche = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, cat));
+  const forme = preparation ?? fiche?.preparation;
+  const regle = forme && fiche?.fabrication?.composant ? formeDePreparation(forme, cat) : undefined;
+  if (!forme || !regle) return null;
+  const garde = item.preparee ? (regle.jours[item.preparee.etat] ?? 0) * MINUTES_PER_DAY > s.gameTime - item.preparee.le : regle.voies !== undefined;
+  return garde ? null : { motif: 'preparationPerimee', objet: dataLabel(item.label), preparation: forme };
+}
+
+/** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), un gibier à dépecer en plein combat (`seDepece`), trop peu de pièces récoltées (`usageBrutDe`),
+ *  un objet ni porté, ni tenu, ni chargé (`refusDUsage`), une préparation périmée (`refusDeLaForme`), ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
 export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   if (s.battle && seDepece(item, resoudre)) return { motif: 'depecageEnCombat' };
-  return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDUsageSur(s, hero, item, flow, preparation);
+  const brut = usageBrutDe(item, catalogueDu(s));
+  if (brut && item.spec && unitesDeLObjet(item) < brut.unites) return { motif: 'composantManquant', qui: nomDe(hero), objet: { id: brut.produit }, creatures: [item.spec], unites: brut.unites };
+  return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDeLaForme(s, item, preparation) ?? refusDUsageSur(s, hero, item, flow, preparation);
 }

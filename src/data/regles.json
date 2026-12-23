@@ -9276,42 +9276,83 @@
     "source": {
       "book": "zoo-imperial",
       "page": 103,
-      "note": "ZI 13 l.447, l.457, l.468"
+      "note": "ZI 13 l.447-468"
     },
-    "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3610) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur.",
+    "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3610) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur. Les durées se comptent au calendrier impérial : une année de 400 jours, un mois de 33, une semaine de 8. Une préparation crue se garde deux jours, le plus long que donne le livre. Un objet acheté tout fait ne porte pas de date.",
     "preparations": {
-      "potion": [
-        {
-          "metier": "alchimiste"
-        },
-        {
-          "metier": "apothicaire",
-          "mod": -20
+      "potion": {
+        "voies": [
+          {
+            "metier": "alchimiste"
+          },
+          {
+            "metier": "apothicaire",
+            "mod": -20
+          },
+          {
+            "metier": "empoisonneur",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "poisons",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "apothicaire",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          }
+        ],
+        "jours": {
+          "frais": 400,
+          "conserve": 200,
+          "faisande": 33
         }
-      ],
-      "onguent": [
-        {
-          "metier": "alchimiste"
-        },
-        {
-          "metier": "herboriste",
-          "mod": -20
+      },
+      "onguent": {
+        "voies": [
+          {
+            "metier": "alchimiste"
+          },
+          {
+            "metier": "herboriste",
+            "mod": -20
+          },
+          {
+            "metier": "empoisonneur",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "poisons",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          },
+          {
+            "metier": "apothicaire",
+            "subType": {
+              "id": "drogues-et-poisons"
+            }
+          }
+        ],
+        "jours": {
+          "frais": 33,
+          "conserve": 33,
+          "faisande": 8
         }
-      ],
-      "poison": [
-        {
-          "metier": "empoisonneur"
-        },
-        {
-          "metier": "poisons"
-        },
-        {
-          "metier": "alchimiste"
-        },
-        {
-          "metier": "apothicaire"
+      },
+      "cru": {
+        "jours": {
+          "frais": 2
         }
-      ]
+      }
     }
   },
   {

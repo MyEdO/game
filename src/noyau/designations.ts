@@ -27,7 +27,7 @@ import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement } from '../engine/activities';
-import { capacitesMagiques, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
+import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
@@ -187,7 +187,7 @@ export type IdDeCreancier = string;
 export type IdDeCompetenceDAtelier = string;
 /** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSourceDeRevenu = string;
-/** Un Atout, un Défaut (`qualitesDArtisanat`) ou une capacité magique (`capacitesMagiques`) qu'un ouvrage d'Artisanat peut viser. */
+/** Un Atout, un Défaut (`qualitesDArtisanat`) une capacité magique (`capacitesMagiques`) ou une matière (`matieresDOuvrage`) qu'un ouvrage d'Artisanat peut viser. */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
@@ -534,7 +534,7 @@ export const DESIGNATIONS = {
     mot: 'id de qualité d’Artisanat',
     lire: (s) => {
       const { atouts, defauts } = qualitesDArtisanat(catalogueDu(s));
-      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s))];
+      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s))];
     },
     nom: (_s) => sansNom,
   },

@@ -115,6 +115,7 @@ import {
   rollMeleeAttacker,
   rollDisengageAttack,
   rollGrappleForce,
+  issuesSelonLaTaille,
   GRAPPLE_TEST_CTX,
   assertAttackWeapon,
   locationLabel,
@@ -2474,11 +2475,12 @@ const GRAPPLE_SOURCE = { kind: 'regle', id: 'empoignade' } as const;
 function etapeDEmpoignade(get: Get, actor: Combatant, foe: Combatant, membre: string | undefined): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const aT = rollGrappleForce(foe, battleRng(), cat);
+  const selonLaTaille = issuesSelonLaTaille(foe, actor, cat);
   return monoStep({
     id: idDansLaSequence(get, 'empoignade'), kind: 'empoignade', label: tr('fenetre.empoignade'), actor,
     ligne: { test: { characteristic: 'force' }, valeur: effectiveChar(actor, 'force', cat), valeurEtrangere: true, surLaCible: baseTestModLines(actor, 'force', GRAPPLE_TEST_CTX, cat) },
     difficulty: 'intermediaire', stake: derivedStake(GRAPPLE_SOURCE, cat),
-    meta: { source: GRAPPLE_SOURCE, opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: { characteristic: 'force' }, difficulty: 'intermediaire', defenderMustWin: true }, ...(membre ? { membre } : {}) },
+    meta: { source: GRAPPLE_SOURCE, opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: { characteristic: 'force' }, difficulty: 'intermediaire', defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) }, ...(membre ? { membre } : {}) },
     annulable: {},
   }, cat);
 }

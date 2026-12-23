@@ -20272,9 +20272,9 @@
           "kind": "blocs",
           "sec": "baiser-de-la-vouivre",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "01fd3f067ecb9b2b"
+          "sum": "5b7dc89a8e3ceebb"
         }
       ]
     },
@@ -20352,19 +20352,15 @@
         ]
       }
     },
-    "preparation": "onguent",
     "maison": "ZI 13 l.474 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "preparation": "onguent",
     "fabrication": {
       "composant": {
         "creatures": [
           "vouivre"
         ],
         "unites": 2
-      },
-      "formes": [
-        "onguent",
-        "poison"
-      ]
+      }
     }
   },
   {
@@ -20395,9 +20391,9 @@
           "kind": "blocs",
           "sec": "boursoufleur",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 4,
-          "sum": "3929e78a92d9dea5"
+          "sum": "64cf1a82ece15159"
         }
       ]
     },
@@ -20441,6 +20437,7 @@
         }
       }
     },
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "preparations": [
       {
@@ -20509,21 +20506,18 @@
         "consumableDuration": {
           "hours": 1
         }
+      },
+      {
+        "id": "cru"
       }
     ],
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "fabrication": {
       "composant": {
         "creatures": [
           "arachnarok"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "onguent",
-        "poison"
-      ]
+      }
     }
   },
   {
@@ -20554,9 +20548,9 @@
           "kind": "blocs",
           "sec": "long-sommeil",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "8bd46ee5ac5f871a"
+          "sum": "2fad9232abe4d6e5"
         },
         {
           "kind": "blocs",
@@ -20637,19 +20631,15 @@
     "consumableDuration": {
       "hours": 8
     },
-    "preparation": "potion",
     "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "mangeuse-d-hommes-de-la-drakwald-araignee-geante"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "poison"
-      ]
+      }
     }
   },
   {
@@ -20680,9 +20670,9 @@
           "kind": "blocs",
           "sec": "sibilance",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 3,
-          "sum": "3a8411c9ae5de440"
+          "sum": "498dcbf7f18cd142"
         }
       ]
     },
@@ -21059,19 +21049,15 @@
         }
       }
     },
-    "preparation": "potion",
     "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "rhinox"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "poison"
-      ]
+      }
     }
   },
   {
@@ -21102,9 +21088,9 @@
           "kind": "blocs",
           "sec": "potion-a-deux-tetes",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 1,
           "b1": 2,
-          "sum": "0d8903b7433f745e"
+          "sum": "51d0a70c8cd7435b"
         }
       ]
     },
@@ -21112,17 +21098,22 @@
     "shape": {
       "id": "fiole"
     },
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
     "fabrication": {
       "composant": {
         "creatures": [
           "amphisbaena"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "onguent"
-      ]
+      }
     }
   },
   {
@@ -21153,13 +21144,14 @@
           "kind": "blocs",
           "sec": "remede-de-lurek",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 3,
-          "sum": "022f61d6c713395d"
+          "sum": "65d968efa0403f46"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
@@ -21167,10 +21159,7 @@
           "loup"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21277,17 +21266,13 @@
           "kind": "blocs",
           "sec": "solvant-a-bezoard",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 4,
-          "sum": "836b2d153f10aea0"
+          "sum": "fd20eb5605894895"
         }
       ]
     },
-    "fabrication": {
-      "formes": [
-        "potion"
-      ]
-    }
+    "preparation": "potion"
   },
   {
     "id": "acide-de-troll",
@@ -21317,23 +21302,26 @@
           "kind": "blocs",
           "sec": "acide-de-troll",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 1,
           "b1": 2,
-          "sum": "9d343cc31ac70820"
+          "sum": "602ec7cdc80e3fac"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "cru"
+      }
+    ],
     "fabrication": {
       "composant": {
         "creatures": [
           "troll"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21364,23 +21352,21 @@
           "kind": "blocs",
           "sec": "bouclier-de-la-forge",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "227abd0f76a840fc"
+          "sum": "6286e3e48fbfafe7"
         }
       ]
     },
     "qualities": [],
+    "preparation": "onguent",
     "fabrication": {
       "composant": {
         "creatures": [
           "gueule-d-effroi"
         ],
         "unites": 1
-      },
-      "formes": [
-        "onguent"
-      ]
+      }
     }
   },
   {
@@ -21411,23 +21397,21 @@
           "kind": "blocs",
           "sec": "camouflarbre",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 4,
-          "sum": "8114fa32b522b045"
+          "sum": "a9e30278ec6414a7"
         }
       ]
     },
     "qualities": [],
+    "preparation": "onguent",
     "fabrication": {
       "composant": {
         "creatures": [
           "sangsue-cameleon"
         ],
         "unites": 2
-      },
-      "formes": [
-        "onguent"
-      ]
+      }
     }
   },
   {
@@ -21458,23 +21442,21 @@
           "kind": "blocs",
           "sec": "dernier-souffle",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "253349eecbf72f61"
+          "sum": "4c635d9e38fe4101"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "chevalier-mort-vivant-revenant"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21505,23 +21487,21 @@
           "kind": "blocs",
           "sec": "esprit-clair-preparation-potion",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 1,
           "b1": 2,
-          "sum": "32e8af02fdda9819"
+          "sum": "f3424c09af2c591a"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "cornu"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21552,23 +21532,21 @@
           "kind": "blocs",
           "sec": "feu-de-carroburg",
           "secOcc": 1,
-          "b0": 2,
+          "b0": 3,
           "b1": 6,
-          "sum": "86de9a4b532baa52"
+          "sum": "326aa1f7adf5a026"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "amibe"
         ],
         "unites": 2
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21599,23 +21577,21 @@
           "kind": "blocs",
           "sec": "feu-liquide",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "5f2fe77297318601"
+          "sum": "871f804e734530bd"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "grand-taurus"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21646,23 +21622,21 @@
           "kind": "blocs",
           "sec": "fleau-de-la-sorciere",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 4,
-          "sum": "b882f59f654a97b2"
+          "sum": "e156a759c87c7762"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "gueule-d-effroi"
         ],
         "unites": 2
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21693,24 +21667,29 @@
           "kind": "blocs",
           "sec": "fleau-de-la-sorciere",
           "secOcc": 1,
-          "b0": 6,
+          "b0": 7,
           "b1": 7,
-          "sum": "efde6fb97cbfe14c"
+          "sum": "978d1cdb084167b2"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
     "fabrication": {
       "composant": {
         "creatures": [
           "preyton"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "onguent"
-      ]
+      }
     }
   },
   {
@@ -21741,24 +21720,29 @@
           "kind": "blocs",
           "sec": "liqueur-de-serpent-du-prophete",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 1,
           "b1": 1,
-          "sum": "0da9c00acd1bf285"
+          "sum": "ec666f6a482db821"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      },
+      {
+        "id": "cru"
+      }
+    ],
     "fabrication": {
       "composant": {
         "creatures": [
           "amphisbaena"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "onguent"
-      ]
+      }
     }
   },
   {
@@ -21789,23 +21773,21 @@
           "kind": "blocs",
           "sec": "malveillance",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "66dfae485a6365a1"
+          "sum": "7c8b4d444253a253"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "chimere"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -21899,6 +21881,20 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-de-veine",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "99a7197d13ef6d28"
         }
       ]
     },
@@ -22002,31 +21998,13 @@
         }
       }
     ],
-    "descRef": {
-      "book": "zoo-imperial",
-      "ch": "13",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "poudre-de-veine",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
-          "sum": "99a7197d13ef6d28"
-        }
-      ]
-    },
     "fabrication": {
       "composant": {
         "creatures": [
           "volee-de-noctecorbes"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "onguent"
-      ]
+      }
     }
   },
   {
@@ -22057,23 +22035,21 @@
           "kind": "blocs",
           "sec": "protection-du-cerf",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 3,
-          "sum": "20bec684b32d6505"
+          "sum": "7681c9606abc8bb1"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "grand-cerf"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -22104,24 +22080,26 @@
           "kind": "blocs",
           "sec": "razorflamme",
           "secOcc": 1,
-          "b0": 1,
+          "b0": 3,
           "b1": 5,
-          "sum": "ad8dd8981116b619"
+          "sum": "7045d5e7238ad56c"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent"
+      }
+    ],
     "fabrication": {
       "composant": {
         "creatures": [
           "razorgor"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion",
-        "onguent"
-      ]
+      }
     }
   },
   {
@@ -22152,23 +22130,26 @@
           "kind": "blocs",
           "sec": "sang-douleur",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 1,
           "b1": 2,
-          "sum": "9210b6f26ac18537"
+          "sum": "13422780d4253ea3"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "cru"
+      }
+    ],
     "fabrication": {
       "composant": {
         "creatures": [
           "squig-des-cavernes"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -22199,23 +22180,21 @@
           "kind": "blocs",
           "sec": "sang-de-la-mer-preparation-potion",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 1,
           "b1": 1,
-          "sum": "be893d75a1d440a2"
+          "sum": "525a55cb9fbc4544"
         }
       ]
     },
     "qualities": [],
+    "preparation": "potion",
     "fabrication": {
       "composant": {
         "creatures": [
           "wyrm-des-mers"
         ],
         "unites": 1
-      },
-      "formes": [
-        "potion"
-      ]
+      }
     }
   },
   {
@@ -22245,9 +22224,9 @@
           "kind": "blocs",
           "sec": "dague-funeste",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 3,
-          "sum": "3917ab9800296e87"
+          "sum": "9959a03c8c435f59"
         }
       ]
     },
@@ -22278,39 +22257,6 @@
     }
   },
   {
-    "id": "armure-de-plates-du-leviathan",
-    "type": "trappings",
-    "label": "Armure de Plates du Léviathan",
-    "accord": "feminin",
-    "categorie": "armor",
-    "subType": {
-      "id": "plate"
-    },
-    "availability": "rare",
-    "price": null,
-    "source": {
-      "book": "zoo-imperial",
-      "page": 112
-    },
-    "desc": "Armure de plates forgée à partir des écailles ou de la carapace d'un léviathan. Très volumineuse mais étonnamment légère : elle pèse 1 point d'Encombrement de moins que l'armure de plates en métal classique. Fonctionne comme une armure de plates pour le reste.",
-    "reach": null,
-    "loc": "Bras, Corps, Jambes",
-    "pa": 2,
-    "damage": null,
-    "qualities": [
-      {
-        "id": "impenetrable"
-      },
-      {
-        "id": "points-faibles"
-      }
-    ],
-    "enc": 8,
-    "shape": {
-      "id": "armure-complete"
-    }
-  },
-  {
     "id": "lame-a-poignee-en-bois-de-cerf",
     "type": "trappings",
     "label": "Lame à poignée en bois de cerf",
@@ -22337,9 +22283,9 @@
           "kind": "blocs",
           "sec": "lame-a-poignee-en-bois-de-cerf",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 4,
-          "sum": "0b8b31fc333e56c7"
+          "sum": "6cbed61233b26cb1"
         }
       ]
     },
@@ -22350,7 +22296,11 @@
       "plusBF": true,
       "flat": 4
     },
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "incassable"
+      }
+    ],
     "enc": 1,
     "shape": {
       "id": "lame_bois_cerf"
@@ -22365,31 +22315,13 @@
         "creatures": [
           "grand-cerf"
         ],
-        "unites": 1
+        "unites": 1,
+        "prisDeForce": [
+          "ramure-prise-de-force"
+        ]
       }
-    }
-  },
-  {
-    "id": "trempe-au-sang-de-dragon",
-    "type": "trappings",
-    "label": "Trempe au Sang de Dragon",
-    "accord": "feminin",
-    "categorie": "trapping",
-    "subType": {
-      "id": "possessions-diverses"
     },
-    "availability": "exotique",
-    "price": {
-      "gold": 20,
-      "silver": 0,
-      "brass": 0
-    },
-    "source": {
-      "book": "zoo-imperial",
-      "page": 113
-    },
-    "desc": "Non une arme, mais du sang de dragon (1 Enc par point d'Enc de l'arme ; 20 CO/Enc) utilisé pour tremper une arme en métal pendant sa fabrication. L'arme gagne alors l'Atout Solide sans nécessiter de DR additionnel pendant sa création, car sa lame ne perdra jamais son tranchant.",
-    "qualities": []
+    "maison": "ZI 13 l.802 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -22418,9 +22350,9 @@
           "kind": "blocs",
           "sec": "surin-de-l-aigle",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "ce120172c9821a53"
+          "sum": "4a8b8d006e95e815"
         }
       ]
     },
@@ -22478,9 +22410,9 @@
           "kind": "blocs",
           "sec": "seve-de-tregara",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "204747a0aa2410c1"
+          "sum": "500e7c53026178d6"
         }
       ]
     },
@@ -22534,9 +22466,9 @@
           "kind": "blocs",
           "sec": "empennage-de-griffon",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "4d10757e37edc6d5"
+          "sum": "80d2e2976a646b62"
         }
       ]
     },
@@ -22599,9 +22531,9 @@
           "kind": "blocs",
           "sec": "pointes-barbelees",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 2,
           "b1": 2,
-          "sum": "22169685efd5940c"
+          "sum": "fa1d3563afdf9056"
         }
       ]
     },
@@ -22682,6 +22614,65 @@
     "rangement": {
       "id": "dos"
     },
+    "effects": [
+      {
+        "trigger": "onKill",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 10
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "vivant"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    }
+                  },
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
     "artefact": {
       "id": "arme"
     },
@@ -22751,6 +22742,38 @@
     },
     "bladed": true,
     "matiere": "metal",
+    "passive": [
+      {
+        "op": "sansVoix"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "sansVoix",
+                  "finDeRencontre": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "artefact": {
       "id": "arme"
     },
@@ -22759,14 +22782,17 @@
         "creatures": [
           "sirene"
         ],
-        "unites": 1
+        "unites": 1,
+        "prisDeForce": [
+          "meche-prise-de-force"
+        ]
       },
       "dr": 15,
       "modele": {
         "id": "arme-simple"
       }
     },
-    "maison": "ZI 13 l.897 : une épée ou une dague ; la fiche est une épée."
+    "maison": "ZI 13 l.897 : une épée ou une dague ; la fiche est une épée. ZI 13 l.905 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
   },
   {
     "id": "vision-de-vie",
@@ -22827,6 +22853,17 @@
     "rangement": {
       "id": "dos"
     },
+    "passive": [
+      {
+        "op": "immunitePsy",
+        "psych": [
+          "peur"
+        ],
+        "groupe": {
+          "id": "mort-vivant"
+        }
+      }
+    ],
     "artefact": {
       "id": "bouclier"
     },
@@ -22841,7 +22878,8 @@
       "modele": {
         "id": "bouclier"
       }
-    }
+    },
+    "maison": "ZI 13 l.915 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
   },
   {
     "id": "cape-du-loup",
@@ -22866,13 +22904,26 @@
           "kind": "blocs",
           "sec": "cape-du-loup",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 3,
           "b1": 4,
-          "sum": "46702234bc94d9b1"
+          "sum": "520ce00c40deadc1"
         }
       ]
     },
     "qualities": [],
+    "passive": [
+      {
+        "op": "peurInspiree",
+        "indice": 2,
+        "creatures": [
+          "loup",
+          "loup-geant",
+          "loup-funeste",
+          "lion-de-guerre-de-chrace",
+          "chimere"
+        ]
+      }
+    ],
     "artefact": {
       "id": "objet-insolite"
     },
@@ -22887,7 +22938,8 @@
       "modele": {
         "id": "cape"
       }
-    }
+    },
+    "maison": "ZI 13 l.933 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
   },
   {
     "id": "gants-de-l-etrangleur",
@@ -22912,13 +22964,19 @@
           "kind": "blocs",
           "sec": "gants-de-l-etrangleur",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 3,
           "b1": 3,
-          "sum": "9cc7d20450887f25"
+          "sum": "e85056e07fcbc7fd"
         }
       ]
     },
     "qualities": [],
+    "passive": [
+      {
+        "op": "tailleEnForceOpposee",
+        "crans": 1
+      }
+    ],
     "artefact": {
       "id": "objet-insolite"
     },
@@ -22958,13 +23016,28 @@
           "kind": "blocs",
           "sec": "derniere-gorgee",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 4,
           "b1": 5,
-          "sum": "68d8bcfbd6f3a2c8"
+          "sum": "0a3688a454b34e4f"
         }
       ]
     },
     "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "parmi-les-esprits",
+            "durationMinutes": 1
+          }
+        ]
+      }
+    },
+    "reutilisable": true,
     "artefact": {
       "id": "objet-insolite"
     },
@@ -23004,13 +23077,107 @@
           "kind": "blocs",
           "sec": "pierre-assoiffee",
           "secOcc": 1,
-          "b0": 0,
+          "b0": 3,
           "b1": 3,
-          "sum": "a8b3606fe803cfa0"
+          "sum": "d06732eced0fcdd5"
         }
       ]
     },
     "qualities": [],
+    "effects": [
+      {
+        "trigger": "onGainCondition",
+        "condition": "hemorragique",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "etatRetenu",
+                  "etat": {
+                    "id": "hemorragique"
+                  }
+                },
+                {
+                  "op": "rachat",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "force",
+                      "difficulty": "accessible"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "origine": {
+                              "id": "pierre-assoiffee"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 1,
+            "ignoreTB": true,
+            "ignoreAP": true
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "protection",
+              "value": 9
+            },
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      }
+    },
+    "reutilisable": true,
     "artefact": {
       "id": "objet-insolite"
     },
@@ -23025,7 +23192,8 @@
       "modele": {
         "id": "amulette"
       }
-    }
+    },
+    "maison": "ZI 13 l.972 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
   },
   {
     "id": "carreau-de-baliste",

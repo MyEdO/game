@@ -32,7 +32,7 @@ import {
   type ObjetPossede,
   type ObjetTenu,
 } from '../engine/faits';
-import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
+import { matieresEmployees, prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -61,6 +61,7 @@ import { difficultySchema, settlementSchema, type Settlement } from '../data/sch
 import { AVAILABILITIES, type Availability } from '../engine/types';
 import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
+import { valeurDInstance } from '../engine/harvest';
 import { priceToMoney, add as moneyAdd, fromBrass, toBrass, statusBudgetBrass, type Money } from '../engine/money';
 import {
   payWithAllocation,
@@ -1215,14 +1216,16 @@ function refusDeLaCotationAlimentaire(trapping: TrappingData | undefined, prix: 
  * Lustria 85 l.7, l.15-21 — le butin est coté au prix que paie le premier acheteur.
  * Une estimation propre à l'instance prime sur cette cote.
  */
-function valeurNette(item: ItemInstance, fiche: TrappingData | undefined): Money | null {
-  return item.valeurDeMarche ?? (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
+function valeurNette(item: ItemInstance, fiche: TrappingData | undefined, cat: Catalogue): Money | null {
+  const propre = valeurDInstance(item, cat);
+  if (propre) return toBrass(propre) > 0 ? propre : null;
+  return (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
 }
 
 /** Le prix d'un objet du catalogue à sa qualité et à sa version de Taille, au facteur `facteur`, en sous de cuivre. */
 const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, facteur: number, cat: Catalogue): number => {
   const prix = fiche && prixDeLaFiche({ price: prixDeFicheDeLObjet(item, fiche, cat), qualities: item.qualities }, facteur * facteurDePrixDeLObjet(item, cat), cat);
-  return prix ? toBrass(prix) : 0;
+  return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteur) : 0;
 };
 
 /** Ce que le receleur du héros `heroId` (`receleurDuHeros`) écoule de ses objets `objets`, dans leur ordre, à l'étal de la
@@ -1238,7 +1241,7 @@ function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly
   let { reste } = trouve;
   for (const item of objets) {
     const fiche = ficheDObjetPorte(item, resolveTrapping);
-    if (!fiche || valeurNette(item, fiche) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
+    if (!fiche || valeurNette(item, fiche, cat) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
     const valeur = prixDeLObjetPorte(item, fiche, facteurDuBien(fiche, { s, m }), cat);
     if (valeur <= 0 || valeur > reste) continue;
     valeurs.set(item.uid, valeur);
@@ -1274,9 +1277,9 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // LDB 59 l.60
   const halve = (b: number) => priceAfterHalvings(b, m.sellHalvings?.[item.uid] ?? 0);
   // Objet PRÉ-VALUÉ (pièces de monstre récoltées, ZI Précieuses Entrailles) : sa valeur de marché est
-  // déjà nette (rareté × dangerosité × Taille × Conservation) → revendu en DIRECT, sans le taux de revente
+  // déjà nette (rareté × dangerosité × Taille, à l'état de la pièce) → revendu en DIRECT, sans le taux de revente
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
-  const valeur = valeurNette(item, t);
+  const valeur = valeurNette(item, t, cat);
   if (valeur) return fromBrass(halve(Math.round(toBrass(valeur) * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
   return fromBrass(halve(prixDeLObjetPorte(item, t, facteurRegional * m.resaleRate * sellFactor, cat)));
 }
@@ -1290,7 +1293,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const t = ficheDObjetPorte(item, resolveTrapping);
   if (!t) return null;
-  if (!valeurNette(item, t) && !isTradable(t.availability)) return outOfTradeReason(t.label);
+  if (!valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
   if (!visite || !t.aliment) return null;
   const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, visite);

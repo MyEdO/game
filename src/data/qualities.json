@@ -6923,6 +6923,199 @@
     }
   },
   {
+    "id": "trempe-au-sang-de-dragon",
+    "type": "qualities",
+    "label": "Trempe au sang de dragon",
+    "polarite": "atout",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trempe-au-sang-de-dragon",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "0a192007e8576a76"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 113,
+      "note": "ZI 13 l.808-818, l.855"
+    },
+    "confere": [
+      {
+        "id": "solide",
+        "value": 1
+      }
+    ],
+    "matiere": {
+      "type": "melee",
+      "matiere": "metal",
+      "creatures": [
+        "dragon"
+      ],
+      "prixParEnc": {
+        "gold": 20,
+        "silver": 0,
+        "brass": 0
+      }
+    },
+    "maison": "ZI 13 l.812, l.855 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+  },
+  {
+    "id": "ecailles-de-leviathan",
+    "type": "qualities",
+    "label": "Écailles de léviathan",
+    "polarite": "atout",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armure-de-plates-du-leviathan",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "cc17de4ad7153e11"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 112,
+      "note": "ZI 13 l.763-773"
+    },
+    "capabilities": {
+      "encDelta": -1
+    },
+    "matiere": {
+      "groupes": [
+        "plate"
+      ],
+      "creatures": [
+        "leviathan",
+        "leviathan-phare",
+        "leviathan-noir",
+        "tortues-dragon",
+        "crabe-prometheen"
+      ]
+    },
+    "maison": "ZI 13 l.773 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+  },
+  {
+    "id": "meche-prise-de-force",
+    "type": "qualities",
+    "label": "Mèche prise de force",
+    "polarite": "defaut",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "silence",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "4fbe4fae89261bc1"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 116,
+      "note": "ZI 13 l.907"
+    },
+    "passive": [
+      {
+        "op": "suppressTalents",
+        "talents": [
+          {
+            "id": "chanceux"
+          }
+        ]
+      }
+    ],
+    "agit": "fourreau",
+    "maison": "ZI 13 l.907 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
+  },
+  {
+    "id": "ramure-prise-de-force",
+    "type": "qualities",
+    "label": "Ramure prise de force",
+    "polarite": "defaut",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lame-a-poignee-en-bois-de-cerf",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d348916c13abc267"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 113,
+      "note": "ZI 13 l.800-804"
+    },
+    "effects": [
+      {
+        "trigger": "onCrit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "hemorragique"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "hemorragique"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "ZI 13 l.804 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+  },
+  {
     "id": "brise-tibias",
     "type": "qualities",
     "label": "Brise-tibias",

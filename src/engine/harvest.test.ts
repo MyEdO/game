@@ -64,7 +64,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
   // ZI 13 l.304-310
   it('produit la quantité exploitable selon la Taille', () => {
     expect((['inf-moyenne', 'moyenne', 'grande', 'enorme', 'monstrueuse'] as const)
-      .map((taille) => harvestYield(exotique, taille, 0).enc)).toEqual([1, 2, 4, 8, 16]);
+      .map((taille) => harvestYield(exotique, taille, 0, 'conserve').enc)).toEqual([1, 2, 4, 8, 16]);
   });
 
   // ZI 13 l.316
@@ -74,7 +74,7 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect(harvestYield(exotique, 'grande', -2, 'conserve').enc).toBe(1);
     expect(harvestYield(exotique, 'grande', -3, 'conserve').enc).toBe(0);
     expect(harvestYield(exotique, 'grande', -5, 'conserve')).toMatchObject({ enc: 0, total: { gold: 0, silver: 0, brass: 0 } });
-    expect(harvestYield(exotique, 'enorme', -2).enc, 'exemple du livre').toBe(2);
+    expect(harvestYield(exotique, 'enorme', -2, 'conserve').enc, 'exemple du livre').toBe(2);
   });
 
   // ZI 13 l.306-310
