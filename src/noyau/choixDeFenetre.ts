@@ -5,6 +5,7 @@
  * ouvre vivent dans la table totale `OUVERTS_DU_CHOIX`, que lisent le refus du verbe (`refusDuChoix`) et les hôtes du
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
+import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -14,7 +15,8 @@ import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, me
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
-import { findMoraleFactor, payChoices } from '../engine/crewMorale';
+import { jaugeDuMoral, payChoices } from '../engine/crewMorale';
+import { facteurDeLaJauge } from '../engine/jauges';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -337,7 +339,7 @@ const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Comb
 /** LDB 23 l.132-136 */
 const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, entrainementOptions(h, cat), cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 ; ADE3 11 l.19 */
-const OUVRAGE = aCout({ lue: aEngager, liste: (h, activite, s, c, cat) => craftCatalog(cat, h.size, { ...c, sort: sortDeLOuvrage(c, cat) }, (id) => materiauxOfferts({ ...s, catalogue: cat }, h, activite, id)), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.materialsBrass === null ? null : { prix: fromBrass(o.materialsBrass) }) });
+const OUVRAGE = aCout({ lue: aEngager, liste: (h, activite, s, c, cat) => craftCatalog(cat, h.size, { ...c, sort: sortDeLOuvrage(c, cat) }, (id) => materiauxOfferts({ ...s, catalogue: cat }, h, activite, id)).map((o) => ({ ...o, materialsBrass: o.materialsBrass && coutDesMateriaux(s, o.materialsBrass) })), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.materialsBrass === null ? null : { prix: fromBrass(o.materialsBrass) }) });
 /** Les Possessions qu'un genre d'artefact couvre, au prix de leur commande. ADE II 04 l.25-36, l.79 */
 const COMMANDE = aCout({
   lue: aCommander,
@@ -547,7 +549,7 @@ export const OUVERTS_DU_CHOIX = {
   },
   conseil: {
     paie: reglage('conseil', 'paie', (s, _pid, cat) => (s.pendingCouncil?.phase === 'choix'
-      ? payChoices(cat).map(({ factorId }) => ouverte(factorId, garanti(findMoraleFactor(factorId, cat), factorId, 'choix de paie').label, refusDeChoixDePaie(s, factorId)))
+      ? payChoices(cat).map(({ factorId }) => ouverte(factorId, facteurDeLaJauge(jaugeDuMoral(cat), factorId).label, refusDeChoixDePaie(s, factorId)))
       : [])),
   },
   relacheATerre: { accorder: reglage('relacheATerre', 'accorder', ouiNon((s) => !!s.pendingShoreLeave)) },

@@ -67,7 +67,7 @@ function groupesAEgalite(get: Get, ids: readonly string[]): string[][] {
   const groupes: Combatant[][] = [];
   for (const id of ids) {
     const c = garanti(inBattleId(battle, id), id, 'combattant du départage d’Initiative');
-    const groupe = groupes.find((g) => comparerEn5e(g[0], c) === 0);
+    const groupe = groupes.find((g) => comparerEn5e(g[0], c, get().catalogue) === 0);
     if (groupe) groupe.push(c);
     else groupes.push([c]);
   }

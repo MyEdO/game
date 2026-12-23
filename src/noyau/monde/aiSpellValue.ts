@@ -34,13 +34,14 @@ import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
-import { makeRNG } from '../../engine/dice';
+import { makeRNG, type RNG } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible } from '../../engine/tests';
+import { issueDeMarge } from '../../engine/issueDeTest';
 import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { evalCondition, spellOps } from '../../engine/flowCore';
-import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl } from '../../engine/polariteDesOps';
+import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatConditionCtx } from '../combat/flowEval';
 import { etatExige } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
@@ -52,7 +53,10 @@ type SpellData = EntreeDuDataset<'spells'>;
 const AVG_DR = 1;
 /** DR MÉDIAN supposé pour l'échelle « +N DR » d'une op de sort scorée hors jet (PerSL), quel que soit le Test qu'elle lit. */
 const MED_DR = 2;
-const DRS_MEDIANS: DrsDuCtx = { sl: MED_DR, drDIncantation: MED_DR, drDOption: MED_DR };
+const DRS_MEDIANS: DrsDuCtx = { issue: issueDeMarge(MED_DR), drDIncantation: MED_DR, drDOption: MED_DR };
+/** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
+ *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
+const FRIENDLY_FIRE_AVERSION = 2;
 /** Graine du RNG de `cloneSousLesOps`, semé à neuf à chaque clone : le score d'un buff ne dépend ni de
  *  l'ordre des évaluations, ni des dés de la partie. */
 const GRAINE_DU_CLONE = 1;
@@ -124,8 +128,11 @@ export function isNeutralized(h: Combatant): boolean {
 
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
-/** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue }
+/** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
+ *  alloués à l'échelle du Sort, `MED_DR` sans lui. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number }
+/** Les DR que lisent les échelles sous `ctx`. */
+const drsAttendus = ({ drDOption = MED_DR }: Pick<OpEvalCtx, 'drDOption'>): DrsDuCtx => ({ ...DRS_MEDIANS, drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Endroit où le sort est lancé : sur soi, sur une unité, ou en ZdE couvrant `covered`. */
@@ -141,11 +148,11 @@ const missingWounds = (c: Combatant): number => Math.max(0, c.wounds.max - c.wou
 
 /** Composante de Projectile magique (flag `missile`, hors `GameOp`) : `Dégâts + BFM + DR moyen + option`, mitigée
  *  BE/PA selon `ignoreBE/ignorePA` (LDB 46 l.99-101), plancher 0. 0 si non-missile (ou pas de cible). */
-function missileComponent(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue): number {
+function missileComponent(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx): number {
   const md = missileDamage(spell);
   if (!md) return 0;
   const bfm = finite(bonus(effectiveChar(caster, 'force-mentale', cat)), 0);
-  let dmg = md.damage + bfm + AVG_DR + slBonus(DRS_MEDIANS, spell.damagePerSL);
+  let dmg = md.damage + bfm + AVG_DR + slBonus(drs, spell.damagePerSL);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + (md.ignorePA ? 0 : bodyPA(target, cat));
   return Math.max(0, dmg);
 }
@@ -153,10 +160,10 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 /** Sortie BRUTE (Blessures, sans escompte de réussite) d'UNE op de DÉGÂTS (`wounds`/`reduceToZero`/
  *  `banish`) sur `target` ; 0 pour toute autre op. Gates de Groupe (`onlyGroups`) honorés ; `indice` : celui de la
  *  manœuvre qui joue l'op (`{indiceOf}`). */
-function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, indice: number | undefined = undefined): number {
+function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
-    let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice), 0) + slBonus(DRS_MEDIANS, op.perSL);
+    let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice), 0) + slBonus(drs, op.perSL);
     // `wounds` d'`applyOps` (`engine/ops.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false ? bodyPA(target, cat) : 0);
     return Math.max(op.min ?? 0, dmg);
@@ -175,9 +182,9 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
  * (flag) + Σ des ops de dégâts à la cible. Réutilisé par `spellActionValue` (ZdE) et la sentinelle
  * « sort invisible ». `target` null = pas de mitigation (estimation prudente).
  */
-export function expectedSpellOutput(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue): number {
-  let total = missileComponent(caster, target, spell, cat);
-  for (const op of spellOps(spell.effects, 'target')) total += damageOpOutput(op, caster, target, cat);
+export function expectedSpellOutput(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = DRS_MEDIANS): number {
+  let total = missileComponent(caster, target, spell, cat, drs);
+  for (const op of spellOps(spell.effects, 'target')) total += damageOpOutput(op, caster, target, cat, drs);
   return total;
 }
 
@@ -188,18 +195,18 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * comptait QUE les dégâts, donc une ZdE de CONTRÔLE/débuff n'avait aucune pénalité d'ami (l'IA KO ses alliés).
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
-export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): number {
-  return missileComponent(caster, target, spell, cat) + harmOfOps(caster, target, spellOps(spell.effects, 'target'), cat);
+export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
+  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, spellOps(spell.effects, 'target'), cat, undefined, drDOption);
 }
 
 /** MAL des ops `ops` de `caster` sur UNE cible (Blessures-équivalent) : leurs Dégâts et la menace de leur contrôle hostile ;
  *  `indice` : celui de la manœuvre qui les joue (`{indiceOf}`). Lu par `spellTargetHarm` et par l'estimation d'une touche
  *  de manœuvre. */
-export function harmOfOps(caster: Combatant, target: Combatant, ops: readonly GameOp[], cat: Catalogue, indice: number | undefined = undefined): number {
+export function harmOfOps(caster: Combatant, target: Combatant, ops: readonly GameOp[], cat: Catalogue, indice: number | undefined = undefined, drDOption: number = MED_DR): number {
   let harm = 0;
   for (const op of ops) {
-    if (opIsDamage(op)) harm += damageOpOutput(op, caster, target, cat, indice);
-    else if (opIsHostileControl(op, cat)) harm += opValue(op, caster, target, { refEnemy: null, horizon: 1, catalogue: cat });
+    if (opIsDamage(op)) harm += damageOpOutput(op, caster, target, cat, drsAttendus({ drDOption }), indice);
+    else if (opIsHostileControl(op, cat)) harm += opValue(op, caster, target, { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
   }
   return harm;
 }
@@ -218,10 +225,10 @@ function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): numb
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe (RNG semé à neuf,
  *  `GRAINE_DU_CLONE`). Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre ; `drs` : les DR que
- *  lisent ses échelles. */
-export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx = {}): Combatant {
+ *  lisent ses échelles ; `rng` : ses dés. */
+export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx = {}, rng: RNG = makeRNG(GRAINE_DU_CLONE)): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE), source, catalogue: cat, ...drs });
+  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng, source, catalogue: cat, ...drs });
   return clone;
 }
 
@@ -229,7 +236,7 @@ export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: Ef
  *  Δ(meilleure EV d'attaque AVEC l'op − SANS)`. Un buff qui n'améliore pas le combat → ≈0 → non lancé. */
 function marginalBuff(subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): number {
   const before = bestAttackEV(subject, ctx.refEnemy, cat);
-  const after = bestAttackEV(cloneSousLesOps(subject, [op], undefined, cat, DRS_MEDIANS), ctx.refEnemy, cat);
+  const after = bestAttackEV(cloneSousLesOps(subject, [op], undefined, cat, drsAttendus(ctx)), ctx.refEnemy, cat);
   return ctx.horizon * Math.max(0, after - before);
 }
 
@@ -254,15 +261,16 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
  */
 export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
+  const drs = drsAttendus(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
-  if (opSansObjet(subject, op, { ...DRS_MEDIANS, catalogue: cat })) return 0;
+  if (opSansObjet(subject, op, { ...drs, catalogue: cat })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':
-      return damageOpOutput(op, caster, subject, cat);
+      return damageOpOutput(op, caster, subject, cat, drs);
     // SOIN — sur un allié/soi (plafonné aux PB manquants) ; `perSL` estimé à `MED_DR`, comme les dégâts.
     case 'heal':
-      return Math.min(finite(formulaExpectation(op.amount, caster, cat, subject), 0) + slBonus(DRS_MEDIANS, op.perSL), op.perdues ? blessuresDExposition(subject, op.perdues) : missingWounds(subject));
+      return Math.min(finite(formulaExpectation(op.amount, caster, cat, subject), 0) + slBonus(drs, op.perSL), op.perdues ? blessuresDExposition(subject, op.perdues) : missingWounds(subject));
     case 'healCaster':
       return Math.min(finite(formulaExpectation(op.amount, caster, cat, subject), 0), missingWounds(subject));
     case 'cureCriticalWound':
@@ -334,7 +342,7 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
-  const opCtx: OpEvalCtx = { refEnemy: ctx.refEnemy, horizon: ctx.horizon, catalogue: cat };
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;
@@ -345,7 +353,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   // de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035
   for (const s of targetSubjects) {
     const sonCamp = !effectivelyHostile(caster, s);
-    if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat);
+    if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat, drsAttendus(ctx));
     for (const op of tgtOps) {
       if (opIsDamage(op) || (sonCamp && opIsHostileControl(op, cat))) continue; // dégâts : déjà comptés par expectedSpellOutput
       raw += opValue(op, caster, s, opCtx);
@@ -358,4 +366,14 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   }
   const primary = targetSubjects[0] ?? null;
   return raw * ctx.landProb * oppositionDiscount(spell, caster, primary, cat);
+}
+
+/** Valeur NETTE d'une ZdE qui couvre `adverses` et `siens`, le lanceur compris : un Sort offensif vaut ce qu'il fait aux
+ *  premiers, moins le mal fait aux seconds (`spellTargetHarm`, `FRIENDLY_FIRE_AVERSION`) ; un Sort bénéfique vaut ce qu'il
+ *  fait aux siens. */
+export function valeurNetteDeZone(caster: Combatant, spell: SpellData, adverses: Combatant[], siens: Combatant[], ctx: SpellEvalCtx): number {
+  const cat = catalogueDu(ctx);
+  if (!spellIsOffensive(spell, cat)) return spellActionValue(caster, spell, { kind: 'area', covered: siens }, ctx);
+  const tirAmi = siens.reduce((n, a) => n + ctx.landProb * finite(spellTargetHarm(caster, a, spell, cat, ctx.drDOption), 0), 0);
+  return spellActionValue(caster, spell, { kind: 'area', covered: adverses }, ctx) - FRIENDLY_FIRE_AVERSION * tirAmi;
 }

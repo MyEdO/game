@@ -19,7 +19,9 @@ import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/st
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
-import { ajusterLaScene, cadreA, CADRES, ecran as ecranDuKit } from '../kit/ecran';
+import type { VueDeLAnnonce } from '../kit/annonce';
+import { ajusterLaScene } from '../kit/ecran';
+import { monterLeGabarit } from '../kit/gabarits';
 import { esc, jauge, plaque } from '../kit/kit';
 import { glose } from '../kit/textes';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -244,17 +246,14 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     ecran.redessiner({ anime: true });
   };
   const dessins = dessinsDeLaPage(() => { throw new Error('écran titre : aucune partie'); });
-  /** Ce que la page dit hors de la partie, `texte` et ses `gestes`, dans un cadre devant le paysage du titre. */
-  const dire = (dans: HTMLElement, texte: string, gestes: readonly string[], role: 'alert' | 'status' | null) => {
-    dans.innerHTML = `<div${role ? ` role="${role}"` : ''}>${ecranDuKit({
-      nom: titre, classe: 'lieu', decor: dessins.paysage(PAYSAGE_DU_SOIR),
-      cadres: cadreA(CADRES.issue, glose({ texte: esc(texte), variante: role === 'alert' ? 'avertissement' : 'courante' }) + (gestes.length ? `<div class="gestes">${gestes.join('')}</div>` : ''),
-        { ruban: esc(titre), classe: 'annonce-de-campagne' }),
-    })}</div>`;
+  /** L'annonce `vue` hors de la partie, dans le conteneur `dans`. */
+  const dire = (dans: HTMLElement, vue: Omit<VueDeLAnnonce, 'titre'>) => {
+    dans.innerHTML = monterLeGabarit('annonce', { titre, ...vue }, dessins);
     ajusterLaScene(720);
   };
-  const attendre = (echec: boolean) => dire(racine, echec ? 'La campagne n’a pas pu démarrer.' : 'Ouverture de la campagne…',
-    echec ? [plaque('Réessayer', 'data-recommencer', { armee: true })] : [], echec ? 'alert' : 'status');
+  const attendre = (echec: boolean) => dire(racine, echec
+    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }] }
+    : { role: 'status', texte: 'Ouverture de la campagne…', reponses: [] });
   const interrompre = () => {
     interrompue = true;
     racine.removeAttribute('aria-busy');
@@ -289,8 +288,8 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
-  const demanderAuTitre = (texte: string, gestes: readonly string[]) =>
-    dire(seuil.querySelector<HTMLElement>('.vue')!, texte, [...gestes, plaque(t('verbe.annuler'), 'data-accueil')], null);
+  const demanderAuTitre = (texte: string, gestes: VueDeLAnnonce['reponses']) =>
+    dire(seuil.querySelector<HTMLElement>('.vue')!, { texte, reponses: [...gestes, { nom: t('verbe.annuler'), attrs: 'data-accueil' }] });
   /** Une section neuve de la page pour la partie du groupe, l'écran `derriere` caché ; `fermer` la retire. */
   const sectionDuGroupe = (derriere: HTMLElement) => {
     const section = document.createElement('section');
@@ -311,11 +310,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     if ('accueil' in jeu) {
       if (jeu.accueil === 'observer') {
         return lireLaSauvegarde(stockage, joueur, AUTO_SLOT) ? demanderAuTitre(t('ecran.accueil.observer.reprise'), [
-          plaque(t('ecran.accueil.observer.reprendre'), 'data-observation="reprendre"', { armee: true }), plaque(t('ecran.accueil.observer.nouvelle'), 'data-observation="nouvelle"'),
+          { nom: t('ecran.accueil.observer.reprendre'), attrs: 'data-observation="reprendre"' }, { nom: t('ecran.accueil.observer.nouvelle'), attrs: 'data-observation="nouvelle"' },
         ]) : ouvrir({ ouvrir: titre });
       }
       const avis = avisDeRemplacement(duGroupe.garde, duGroupe.jeu);
-      return avis ? demanderAuTitre(avis.texte, [plaque(esc(avis.remplacer), 'data-remplacer', { armee: true })]) : mener(null);
+      return avis ? demanderAuTitre(avis.texte, [{ nom: avis.remplacer, attrs: 'data-remplacer' }]) : mener(null);
     }
     const save = 'charger' in jeu && lireLaSauvegarde(duGroupe.garde, duGroupe.jeu, jeu.charger);
     if (save) mener(save);

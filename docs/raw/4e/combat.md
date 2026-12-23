@@ -1773,6 +1773,10 @@ Un participant dont la **Caractéristique de Mouvement (M)** est supérieure gag
 
 *(LDB 15 l.106 ; l'exemple de Perdita l.146 montre une monture M 8 contre des montures adverses M 7 → DR +1 pour elle, et M 9 → DR +2 pour le second Bandit, le Bandit M 7 servant de référence à M 0 d'écart.)*
 
+### Au sortir d'un combat
+
+Arbitrages maison (#511) : quand le dernier combattant d'un camp a fui par une issue du plateau, ou que sa bande est en déroute, ses adversaires debout, libres de courir et non Brisés, peuvent le poursuivre. L'adversaire poursuit toujours ; le camp des personnages choisit de poursuivre ou de laisser partir ; entre deux camps qu'aucun joueur ne tient, il n'y a pas de poursuite. La Distance de départ est l'écart du plateau en Marches du poursuivant le mieux placé, de 1 à 8 (`LDB 15 l.90`), sauf l'avance que donne une rupture du combat (`AA 10 l.422-434`) ; l'adversaire que tient un joueur, et devant qui fuit le dernier de l'autre camp vers une issue, choisit de frapper ou de renoncer à son coup pour courir de plus près (`AA 10 l.434`). Hors d'un combat, un coureur est en selle quand sa monture est avec lui (`LDB 15 l.92`). Une poursuite qui atteint la limite de manches du jeu est tenue pour réussie par la proie. Rejoints, les fuyards rentrent dans le même combat, près de leur sortie, et leur bande ne teste plus sa déroute ; semant leurs poursuivants, ils ont quitté le combat.
+
 ### Exemples canon
 
 - **À pied (l.137-141)** : Eichengard et Sigrid poursuivent trois cultistes (Distance de départ **2**), Test d'**Athlétisme**. Sigrid DR 3, Eichengard DR 2 ; cultistes DR 0, DR 2, DR 2. Comparaison : plus petit DR poursuivi (0) vs plus haut DR poursuivant (Sigrid, 3) → écart 3 en faveur des poursuivants → Distance 2 − 3 = **−1** → rattrapés. Les cultistes **sacrifient le plus lent** ; Sigrid s'arrête pour lui. Au Round suivant, Distance = **1** (différence entre le prochain cultiste le plus lent et Sigrid au Round précédent) ; Eichengard n'a plus qu'à les battre de 1 DR pour rattraper.

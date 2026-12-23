@@ -46,11 +46,13 @@ import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
+import { caracDeProfil } from '../engine/characteristics';
+import { determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -220,7 +222,7 @@ describe('simulerAchatsDeProgression', () => {
       expect(simule.heros.xp).toBe(775);
       expect(simule.heros.wounds.max).toBeGreaterThan(initial.wounds.max);
       expect(simule.heros.wounds.max - simule.heros.wounds.current).toBe(2);
-      expect(baseWithTalents(simule.heros, 'capacite-de-combat')).toBe(baseWithTalents(initial, 'capacite-de-combat') + 5);
+      expect(caracDeProfil(simule.heros, 'capacite-de-combat')).toBe(caracDeProfil(initial, 'capacite-de-combat') + 5);
       expect(casesDuNiveau(simule.heros, 'soldat-5e', 3)).toBe(2);
       for (const geste of achats) jouer(partie, geste);
       const apres = partie.etat();
@@ -547,7 +549,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     };
     banc.setState({ party });
     banc.getState().chargerLeProjet({ scenes: [place, { ...hospice, entities: [...hospice.entities, soeur(true)] }], entryId: entree, worldMap: carte, projet: null });
-    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, waterLitres: 1000 } });
+    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), waterLitres: 1000 } });
     const duree = () => banc.getState().party.find((h) => h.id === 'malade')!.diseases![0].minutesLeft;
     const unJour = () => { banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY); draineCascade(banc.getState); };
     return { banc, duree, unJour };

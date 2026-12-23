@@ -29,7 +29,9 @@ const ANNOTATIONS = [{ annotation_level: 'warning', message: 'sans rapport' }, {
 const JOBS_ANNULES = [{ id: 501, name: 'suite 1/3', status: 'completed', conclusion: 'cancelled' }, { id: 502, name: 'docs', status: 'completed', conclusion: 'success' }]
 const VIEILLE = Date.parse(CI.updated_at) + DELAI_RELANCE_MS
 const event = { workflow_run: CI }
-function banc({ prs = [PR], courses = [CI], relectures = [], ci = CI,
+/** La course de `suite.yml` sur la même tête, verte (#5041). */
+const SUITE_VERTE = { ...CI, id: 8, name: 'Suite', event: 'pull_request' }
+function banc({ prs = [PR], courses = [CI], suites = [SUITE_VERTE], relectures = [], ci = CI,
   commentaires = [], commits = [], refusPage = null, totalCommits = commits.length, identites = [], compte = COMPTE,
   coursesGroupe = capture('absence'),
   jobs = JOBS_ANNULES, totalJobs = jobs.length, annotations = ANNOTATIONS, relance = { ok: true, stdout: '' } } = {}) {
@@ -58,6 +60,7 @@ function banc({ prs = [PR], courses = [CI], relectures = [], ci = CI,
     if (chemin.includes('/commits')) return json(tranche(commits))
     if (chemin.includes('event=merge_group')) return coursesGroupe.ok === false ? coursesGroupe
       : json({ ...coursesGroupe, workflow_runs: tranche(coursesGroupe.workflow_runs) })
+    if (chemin.includes('/actions/workflows/suite.yml/')) return json({ total_count: suites.length, workflow_runs: tranche(suites) })
     if (chemin.includes('/actions/workflows/')) return json({ total_count: courses.length, workflow_runs: tranche(courses) })
     if (/\/attempts\/\d+\/jobs\?per_page=100$/.test(chemin)) return json({ total_count: totalJobs, jobs })
     if (/\/check-runs\/\d+\/annotations$/.test(chemin)) return json(annotations)
@@ -291,6 +294,22 @@ test('la reprise ignore une relance verte qui change l’essai pendant la relect
   assert.equal(b.appels.some((c) => c.args.includes('graphql')), false)
 })
 
+for (const [nom, suites] of [['absente', []], ['en vol', [{ ...SUITE_VERTE, status: 'in_progress', conclusion: null }]],
+  ['sautée, la PR sort à peine du brouillon', [{ ...SUITE_VERTE, conclusion: 'skipped' }]],
+  ['rouge', [{ ...SUITE_VERTE, conclusion: 'failure' }]]])
+  test(`#5041 course de branche verte, suite de la tête ${nom} : la PR n’est pas à enfiler`, async () => {
+    const b = banc({ suites, jobs: [{ id: 501, name: 'suite 1/3', status: 'completed', conclusion: 'failure' }] })
+    assert.deepEqual(await b.jouer({ maintenant: () => VIEILLE }), [])
+    assert.equal(b.poses.size, 0)
+    assert.equal(b.relances().length, 0)
+  })
+
+test('#5041 suite de la tête ANNULÉE par le runner : elle se relance, comme la course de branche', async () => {
+  const b = banc({ suites: [{ ...SUITE_VERTE, conclusion: 'cancelled' }] })
+  const [vu] = await b.jouer({ maintenant: () => VIEILLE })
+  assert.deepEqual([vu.statut, vu.run], ['relancee', SUITE_VERTE.id])
+})
+
 test('la reprise exige l’identité de l’essai, même sur une course verte', async () => {
   const b = banc({ courses: [{ ...CI, run_attempt: undefined }] })
   await assert.rejects(b.jouer(), /run_attempt invalide/)
@@ -375,7 +394,7 @@ function verifierCheckoutMain(yaml) {
 test('garde positive reprise serveur : main seul, bornes, signal, pas de code PR', () => {
   const yaml = readFileSync(new URL('../../.github/workflows/reprise-file.yml', import.meta.url), 'utf8')
   assert.deepEqual(mesurerEtat('reprise-file.yml', yaml).autosignale, true)
-  assert.match(yaml, /workflow_run:\n {4}workflows: \[CI\]\n {4}types: \[completed\]/)
+  assert.match(yaml, /workflow_run:\n {4}workflows: \[CI, Suite\]\n {4}types: \[completed\]/)
   assert.match(yaml, /cron: '\*\/10 \* \* \* \*'/)
   verifierCheckoutMain(yaml)
   assert.match(yaml, /contents: read/)

@@ -467,11 +467,11 @@ Même les alchimistes ordinaires ont davantage en commun avec les sorciers qu'av
 
 L'Augure est une Compétence Avancée et la capacité à glaner des informations sur le futur. Il existe de nombreuses méthodes pour utiliser cette Compétence, mais les plus
 
-- 0 L'interprétation des rêves ou les visions prophétiques reçues par les Prêtres de Morr ou les Sœurs de Sigmar.
-- 0 La lecture du futur dans les étoiles par les sorciers Célestes.
-- 0 Les outils divinatoires, comme des cartes ou des dés, dont se servent les Mystiques.
-- 0 La consultation du Thaumodivinator à Altdorf.
-- 0 Les pactes passés avec des démons tels que Kairos le Tisseur de Destins ou un Gardien des Secrets.
+- L'interprétation des rêves ou les visions prophétiques reçues par les Prêtres de Morr ou les Sœurs de Sigmar.
+- La lecture du futur dans les étoiles par les sorciers Célestes.
+- Les outils divinatoires, comme des cartes ou des dés, dont se servent les Mystiques.
+- La consultation du Thaumodivinator à Altdorf.
+- Les pactes passés avec des démons tels que Kairos le Tisseur de Destins ou un Gardien des Secrets.
 
 Un Personnage ne peut effectuer qu'un seul Test d'Augure par jour. Il peut également faire des Tests d'Augure au nom d'autres Personnages, mais transmettre des visions prophétiques de façon pertinente s'avère compliqué. Ces Tests sont alors des Tests d'**Augure Complexes (−10)**.
 
@@ -562,11 +562,11 @@ La liqueur de rêve est un vin noir de dessert sirupeux, soi-disant cultivé dan
 
 <span id="page-50-0" data-folio="47"></span>La liqueur de rêve peut être utilisée en suivant les règles de la Compétence Augure de la manière suivante :
 
-- 0 Le buveur doit d'abord faire un Test de **Résistance à l'alcool Intermédiaire (+0).** S'il le réussit, il n'y a pas d'effet, mais s'il échoue, il pourra avoir des visions.
-- 0 Les pénalités habituelles d'échec à un Test de Résistance à l'alcool s'appliquent toujours (**WFJDR**, page 129).
-- 0 Tant qu'il est sous les effets de la liqueur de rêve, le buveur bénéficie des Talents *Sixième sens* et *Perception de la magie* et gagne un bonus de +2 DR à tous les Tests d'Intuition.
-- 0 Le buveur choisit soit un Point de Chance supplémentaire (qu'il doit dépenser au cours de la session), soit un lancer sur le Tableau d'Augure en utilisant son Intelligence plutôt que la Compétence Augure.
-- 0 Que le buveur réussisse ou non le Test de Résistance à l'alcool, il doit effectuer un Test pour une Exposition Modérée à la Corruption (**WFJDR**, page 182). Il doit également réussir un Test de **Calme Accessible (+20)** ou « entendre l'appel ». Il peut l'entendre un nombre de fois égal à son Bonus de Force Mentale. Au-delà, il doit dépenser un Point de Destin ou bien renoncer à sa vie pour partir en quête des vignobles des Montagnes Grises où le vin est produit.
+- Le buveur doit d'abord faire un Test de **Résistance à l'alcool Intermédiaire (+0).** S'il le réussit, il n'y a pas d'effet, mais s'il échoue, il pourra avoir des visions.
+- Les pénalités habituelles d'échec à un Test de Résistance à l'alcool s'appliquent toujours (**WFJDR**, page 129).
+- Tant qu'il est sous les effets de la liqueur de rêve, le buveur bénéficie des Talents *Sixième sens* et *Perception de la magie* et gagne un bonus de +2 DR à tous les Tests d'Intuition.
+- Le buveur choisit soit un Point de Chance supplémentaire (qu'il doit dépenser au cours de la session), soit un lancer sur le Tableau d'Augure en utilisant son Intelligence plutôt que la Compétence Augure.
+- Que le buveur réussisse ou non le Test de Résistance à l'alcool, il doit effectuer un Test pour une Exposition Modérée à la Corruption (**WFJDR**, page 182). Il doit également réussir un Test de **Calme Accessible (+20)** ou « entendre l'appel ». Il peut l'entendre un nombre de fois égal à son Bonus de Force Mentale. Au-delà, il doit dépenser un Point de Destin ou bien renoncer à sa vie pour partir en quête des vignobles des Montagnes Grises où le vin est produit.
 
 La liqueur de rêve est considérée comme hautement dangereuse ; sa vente et sa consommation sont interdites dans l'Empire.
 
@@ -599,14 +599,14 @@ La divination exige un effort mental et physique considérable. Chaque fois qu'u
 
 Pour représenter cette difficulté, un Personnage peut prendre la Compétence Psychométrie à la création de son Personnage s'il abandonne l'un de ses Talents aléatoires. De plus, avant qu'il ne puisse dépenser des Points d'Expérience pour l'augmenter, le Personnage devrait entamer l'une des Carrières suivantes :
 
-- 0 Mystique
-- 0 Sorcier de village
-- 0 Nonne
-- 0 Prêtre
-- 0 Devin
-- 0 Prêtre guerrier
-- 0 Sorcier dissident
-- 0 Sorcier (celui du **Livre des Règles de WFJDR** ou ceux de ce livre).
+- Mystique
+- Sorcier de village
+- Nonne
+- Prêtre
+- Devin
+- Prêtre guerrier
+- Sorcier dissident
+- Sorcier (celui du **Livre des Règles de WFJDR** ou ceux de ce livre).
 
 Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. Seuls les Personnages humains peuvent choisir cette Compétence.
 
@@ -715,8 +715,8 @@ L'alchimie peut engendrer de nombreux prodiges et le terme désigne souvent n'im
 
 **Poudre noire améliorée :** elle est produite en transformant le mélange initial en une pâte effritée en gros grains. Les armes chargées avec cette poudre suivent les règles suivantes :
 
-- 0 **Temps de Recharge :** le temps de Recharge est réduit de 1, jusqu'à un minimum de 1.
-- 0 **Incident de tir :** si l'arme devait avoir un raté d'allumage, le tireur peut effectuer un Test de **Projectiles (Poudre noire ou Ingénierie) Intermédiaire (+0)** pour en ignorer les effets.
+- **Temps de Recharge :** le temps de Recharge est réduit de 1, jusqu'à un minimum de 1.
+- **Incident de tir :** si l'arme devait avoir un raté d'allumage, le tireur peut effectuer un Test de **Projectiles (Poudre noire ou Ingénierie) Intermédiaire (+0)** pour en ignorer les effets.
 
 
 <span id="page-55-0" data-folio="52"></span>**Boussole :** les boussoles ont une petite aiguille magnétisée pour indiquer le nord. Lorsqu'il est intéressant de savoir dans quelle direction il se trouve, les Tests d'Orientation réalisés avec une boussole bénéficient de +2 DR.

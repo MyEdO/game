@@ -14,14 +14,16 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { ref, refOuSpec } from '../grammaire/ref';
-import { charKeySchema, enumNomme } from '../grammaire/valeurs';
+import { affinerAvecCatalogues, ref, refOuSpec } from '../grammaire/ref';
+import { levelsForCareer } from '../catalogue/porteurs';
+import { nommerNoeud } from '../grammaire/meta';
+import { charKeySchema } from '../grammaire/valeurs';
 
 export const file = 'plans-de-carriere.json';
 export const famille = 'entite';
 
-const niveauSchema = enumNomme({ '1': 'Niveau 1', '2': 'Niveau 2', '3': 'Niveau 3', '4': 'Niveau 4' });
-const parNiveau = <T extends z.ZodType>(pas: T) => z.partialRecord(niveauSchema, z.array(pas).min(1));
+const PAR_NIVEAU = ['talents', 'sorts', 'competences', 'caracteristiques', 'equipement'] as const;
+const parNiveau = <T extends z.ZodType>(pas: T) => z.record(z.string(), nommerNoeud(z.array(pas).min(1), { nom: 'niveau' }));
 
 const doc = document(
   'plans-de-carriere',
@@ -49,7 +51,17 @@ const doc = document(
   {
     provenanceExclusive: true,
     affinerEntree: (entree) =>
-      entree.refine(
+      affinerAvecCatalogues(entree, (lire) => {
+        const cat = lire.catalogueLu('careerLevel');
+        return (v, ctx) => {
+          const plan = v as { carriere: { id: string } } & Partial<Record<(typeof PAR_NIVEAU)[number], object>>;
+          const declares = levelsForCareer(plan.carriere.id, cat()).map((n) => String(n.level));
+          for (const champ of PAR_NIVEAU)
+            for (const niveau of Object.keys(plan[champ] ?? {}))
+              if (!declares.includes(niveau))
+                ctx.addIssue({ code: 'custom', path: [champ, niveau], message: `la carrière « ${plan.carriere.id} » n’a pas de niveau ${niveau} — ses niveaux : ${declares.join(', ')}.` });
+        };
+      }).refine(
         (v) => ['talents', 'competences', 'caracteristiques'].some((k) => Object.keys(v[k] as object).length > 0),
         { message: 'plans-de-carriere.json : un plan vise au moins un pas (Talent, Compétence ou Caractéristique).' },
       ),

@@ -53,7 +53,8 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
+import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree, type TestResult } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,
@@ -143,6 +144,10 @@ export interface MassBattleCombatScene {
   hitters: string[];
 }
 
+/** Le Test de Puissance d'une armée au Test spectaculaire d'un Round : sa `puissance` et le `bonus` du Test, le dé, ses
+ *  DR, sa réussite, et la Puissance qu'il ôte à l'adversaire. ADE II 08 l.120 */
+export interface ChocDUneArmee { puissance: number; bonus: number; jet: number; dr: number; reussi: boolean; ote: number }
+
 /** État runtime d'une bataille de masse. */
 export interface MassBattleState {
   allie: MassBattleArmy;
@@ -197,6 +202,8 @@ export interface MassBattleState {
   ralliedHeroes: string[];
   /** Post-clash : en attente du Rassemblement / passage au Round suivant. */
   awaitingNext?: boolean;
+  /** Le Test spectaculaire joué CE Round, gardé jusqu'au suivant. ADE II 08 l.120 */
+  choc?: Readonly<Record<'allie' | 'ennemi', ChocDUneArmee>>;
   /** Issue finale (phase 'over'). */
   outcome?: IssueDeLaBataille;
   /** Scène de combat tactique en attente de reprise (lancerLeCombat). */
@@ -542,6 +549,15 @@ export function openMassBattleActivity(get: Get, set: Set, heroId: string, activ
 /** Les PJ vivants qui n'ont pas encore agi ce Round. ADE II 8 l.116-118 */
 export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): Combatant[] => party.filter((h) => !h.dead && !mb.actedHeroes.includes(h.id));
 
+/** Le Test que `hero` ferait posté à la Scène `def` : celle de ses voies qu'il réussit le mieux et la cible de son dé, la
+ *  Menace comptée ; `null` : il n'en tente aucune. ADE II 08 l.116-118, l.219 */
+export function testDuPoste(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue): { test: string; cible: number } | null {
+  const tests = testsDeLActivite(def), choisi = meilleurTestDe(hero, tests, undefined, cat);
+  if (!choisi) return null;
+  const ligne = rollStep({ actor: hero, test: choisi.test, difficulty: battleActivityDifficulty(def, mb, tests, choisi.test), surLaCible: activityModLines(massBattleThreatPenalty(mb, cat), t('mbf.modThreat')) }, cat);
+  return { test: libelleDuTeste(choisi.test, cat), cible: ligne.target };
+}
+
 /** Raison du refus d'engager la Scène `sceneId`, ou `null` — verdict UNIQUE du choix `batailleDeMasse.scene` et
  *  de ce qu'un hôte montre : une Scène de la situation du Round, ni déjà résolue, ni après le Test spectaculaire ; une
  *  Scène de combat engage tout le groupe ; une autre attend un PJ libre qui puisse la tenter, et une position
@@ -588,7 +604,7 @@ function openMassBattleScene(get: Get, set: Set, sceneId: string): void {
 // ── Rassemblement (ADE II 08 l.122) ──────────────────────────────────────────────────────────────
 
 /** Le prochain PJ du Rassemblement : vivant, qui ne l'a pas tenté ce Round. ADE II 08 l.122 */
-function heroDuRassemblement(mb: MassBattleState, party: readonly Combatant[]): Combatant | undefined {
+export function heroDuRassemblement(mb: MassBattleState, party: readonly Combatant[]): Combatant | undefined {
   return party.find((h) => !h.dead && !mb.ralliedHeroes.includes(h.id));
 }
 
@@ -637,11 +653,11 @@ function applyBattleOutcome(mb: MassBattleState, o: BattleOutcome, amount: numbe
 }
 
 /** ADE II 08 l.208, l.217 */
-function testResolution(success: boolean, sl: number, roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
+function testResolution(issue: BattleResolution['issue'], roll: number, def: Pick<ActivityDef, 'generalDownOn'>, cat: Catalogue): BattleResolution {
   const generalDown = def.generalDownOn === 'stupefying'
-    ? isAstoundingSuccess(success, sl, getTestPolicy(cat).paliers)
-    : success && def.generalDownOn === 'success';
-  return { success, sl, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
+    ? isAstoundingSuccess(issue.reussi, issue.sl, getTestPolicy(cat).paliers)
+    : issue.reussi && def.generalDownOn === 'success';
+  return { issue, roll, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 
 /** Applique les bandes d'issue de bataille d'une résolution (deltas `battle` + enchaînements `chains`),
@@ -666,7 +682,7 @@ function applyBattleBands(
   const ref = { category: 'activities', id: def.id } as const;
   const lines: EntreeDuJournal[] = [entreeDeCompte({
     flux: 'batailleDeMasse', quoi: 'resolution', ...(isScene ? { scene: ref } : { activite: ref }),
-    ...(effets.length ? { effets: [effets[0], ...effets.slice(1)] as const } : { effets: [] as const, reussie: res.success }),
+    ...(effets.length ? { effets: [effets[0], ...effets.slice(1)] as const } : { effets: [] as const, reussie: res.issue.reussi }),
     enchaine: uniq(chains).map((id) => ({ category: 'activities', id })),
   })];
   next = {
@@ -676,7 +692,7 @@ function applyBattleBands(
       actedHeroes: uniq([...next.actedHeroes, ...heroes]),
       imposed: uniq([...next.imposed, ...chains]),
       // ADE II 08 l.219-221
-      activeThreats: def.sceneKind === 'threat' && res.success ? next.activeThreats.filter((id) => id !== def.id) : next.activeThreats,
+      activeThreats: def.sceneKind === 'threat' && res.issue.reussi ? next.activeThreats.filter((id) => id !== def.id) : next.activeThreats,
     } : {}),
   };
   return { mb: next, lines };
@@ -694,7 +710,7 @@ function applyHoldResolution(
   let next: MassBattleState = { ...mb, sceneState: { ...mb.sceneState, [scene.id]: r.next } };
   if (r.held) {
     // ADE II 08 l.163
-    const tenue = testResolution(true, jet.sl, jet.roll, scene, cat);
+    const tenue = testResolution({ reussi: true, sl: jet.sl }, jet.roll, scene, cat);
     const effets: EffetDeBataille[] = [];
     for (const b of matchBattleOutcomes(scene, tenue, cat)) {
       for (const o of (b.battle ?? [])) {
@@ -729,9 +745,9 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
   const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
-  const { success, sl } = issueEntiere(step); // ADE II 08 l.75, l.102
-  const applied = applyBattleBands(mb, def, testResolution(success, sl, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
-  const next = success && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
+  const issue = issueDeTest(issueEntiere(step), { requis: 0 }, cat); // ADE II 08 l.75, l.102
+  const applied = applyBattleBands(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
+  const next = issue.reussi && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
   const meneur = String(step.meta?.heroId);
   depenserDesActivites(get, set, meneur);
@@ -747,7 +763,7 @@ function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: Casc
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
   const r = issueEntiere(step);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(r.success, r.sl, r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
+  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issueDeTest(r, { requis: 0 }, cat), r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   set({ massBattle: applied.mb });
   return applied.lines;
 }
@@ -821,8 +837,8 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
   if (scene) {
     const res: BattleResolution = outcome === 'victoire'
       // Victoire : le général (la rencontre) est neutralisé ; intervention si > 1 frappeur (Duel l.225).
-      ? { success: true, sl: 0, roll: null, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
-      : { success: false, sl: 0, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
+      ? { issue: { reussi: true, sl: 0 }, roll: null, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
+      : { issue: { reussi: false, sl: 0 }, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
     const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
     next = applied.mb;
     lines.push(entreeDeJalon({
@@ -896,7 +912,10 @@ function jouerLeTestSpectaculaire(get: Get, set: Set): void {
   const lines: EntreeDuJournal[] = [
     entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: mb.round, pertes: { allie: clash.allyLoss, ennemi: clash.enemyLoss } }),
   ];
-  let next: MassBattleState = { ...mb, allie: ally, ennemi: enemy };
+  const joue = ({ roll, sl, success }: TestResult, armee: MassBattleArmy, bonusDuTest: number, ote: number): ChocDUneArmee => ({ puissance: armyMight(armee), bonus: bonusDuTest, jet: roll, dr: sl, reussi: success, ote });
+  let next: MassBattleState = {
+    ...mb, allie: ally, ennemi: enemy, choc: { allie: joue(clash.allyTest, mb.allie, allyMod, clash.enemyLoss), ennemi: joue(clash.enemyTest, mb.ennemi, 0, clash.allyLoss) },
+  };
   const destroyed = isDestroyed(armyMight(ally)) || isDestroyed(armyMight(enemy));
   if (destroyed || mb.round >= mb.plannedRounds) {
     const outcome = battleOutcome(armyMight(ally), armyMight(enemy));
@@ -931,7 +950,7 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
     ...advanced,
     situation, activeThreats, imposed,
     resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [],
-    hazard: undefined, awaitingNext: false,
+    hazard: undefined, awaitingNext: false, choc: undefined,
   };
   set({ massBattle: next });
 }

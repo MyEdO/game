@@ -17,17 +17,20 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { factionDeTest } from '../engine/factionsDeTest.testkit';
+import { setCadence } from '../engine/cadence';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
+import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { poserLesDes } from '../engine/desDesTests.testkit';
 import { garanti } from '../lib/garanti';
-import { draineCascade } from './cascade.testkit';
-import { chasserLeTour, remplirAuCombat } from './chasse';
+import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
+import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { avecLaPosition, compagnieParId, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { contratsOuverts, lieuxDesContrats, refusDeLOffreDuService } from './lieuFlow';
+import { pursuitOf } from './pursuitFlow';
 import { rangDuMois } from '../engine/clock';
 import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts, offresDesMandats } from './mandats';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -301,6 +304,92 @@ describe('la sommation', () => {
   });
 });
 
+describe('la poursuite du recherché qui fuit (DSLF 104 l.17-19 ; LDB 15 l.88-108 ; #511)', () => {
+  /** Le groupe `g1`, `g2` en A et la compagnie `r1` ou `l1` de l'IA : le groupe la chasse, ou `g1` en est chassé. */
+  function traqueDuGroupe(chasse: 'groupe' | 'limiers') {
+    const { banc, ids: [ia] } = ouvrir(carteAPanneaux(B), chasse === 'groupe' ? [LARRONS, A, 'r1'] : [LIMIERS, B, 'l1']);
+    for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
+    placer(banc, ID_DE_LA_COMPAGNIE_DU_GROUPE, A);
+    const cible = chasse === 'groupe' ? 'r1' : 'g1';
+    const chasseur = chasse === 'groupe' ? ID_DE_LA_COMPAGNIE_DU_GROUPE : ia;
+    jouer(banc, cible, { op: 'delit', gravite: 'modere' }, { op: 'mandat', vivant: { brass: PRIME } });
+    prendre(banc, chasseur, B, cible);
+    placer(banc, chasseur, A);
+    const entrees = capterLesEntrees(banc);
+    const issues = () => entrees.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'chasse' ? [e.fait.issue] : []));
+    return { banc, chasseur, issues };
+  }
+  const jouerJusqua = (banc: Banc, choix: string) => {
+    chasserLeTour(banc.getState, banc.setState);
+    draineCascade(banc.getState, 200, undefined, () => choix);
+  };
+
+  it('s’ouvre entre les chasseurs debout et la cible, à l’avance confortable', () => {
+    const { banc } = traqueDuGroupe('groupe');
+    setCadence('manuel');
+    poserLesDes({ intimidation: [99], calme: [1] });
+    chasserLeTour(banc.getState, banc.setState);
+    avanceJusquAuGenre(banc.getState, 'mouvementDePoursuite');
+    expect(pursuitOf(banc.getState())).toMatchObject({ fuyards: [{ id: 'r1' }], poursuivants: [{ id: 'g1' }, { id: 'g2' }], distance: 4, skill: 'athletisme' });
+  });
+
+  it('le chasseur qui porte une arme d’entraves y court à Projectiles (Entraves) quand il y vaut mieux', () => {
+    for (const [athletisme, entraves] of [[60, 0], [0, 60]]) {
+      const { banc } = traqueDuGroupe('groupe');
+      banc.setState((s) => ecrireActeur(s, 'g1', (h) => ({ ...h, weapons: [armeDeTest('lasso')], skills: [
+        { id: 'athletisme', characteristic: 'agilite', advances: athletisme }, { id: 'projectiles', spec: 'entraves', characteristic: 'capacite-de-tir', advances: entraves },
+      ] })));
+      poserLesDes({ intimidation: [99], calme: [1] });
+      setCadence('manuel');
+      chasserLeTour(banc.getState, banc.setState);
+      avanceJusquAuGenre(banc.getState, 'mouvementDePoursuite');
+      expect(pursuitOf(banc.getState())!.poursuivants.map((c) => c.teste?.skill?.spec)).toEqual([entraves ? 'entraves' : undefined, undefined]);
+    }
+  });
+
+  it('gagnée par le groupe, la cible de l’IA se bat ; semée, elle gagne un lieu voisin', () => {
+    for (const [athletisme, issue] of [[[99, 1, 1], 'refus'], [[1, 99, 99], 'fuite']] as const) {
+      const { banc, issues } = traqueDuGroupe('groupe');
+      poserLesDes({ intimidation: [99], calme: [1], athletisme: Array.from({ length: 8 }, () => athletisme).flat() });
+      jouerJusqua(banc, 'oui');
+      expect(issues()).toEqual([issue]);
+    }
+  });
+
+  it('rejoint, le héros d’un joueur se rend ou se bat, à son choix', () => {
+    for (const [choix, issue] of [['seRendre', 'pris'], ['seBattre', 'refus']] as const) {
+      const { banc, issues } = traqueDuGroupe('limiers');
+      poserLesDes({ intimidation: [99], calme: [1], athletisme: Array.from({ length: 8 }, () => [99, 1]).flat() });
+      jouerJusqua(banc, choix);
+      expect(issues()).toEqual([issue]);
+    }
+  });
+
+  it('semé, chaque chasseur qui a continué seul a une occasion de le prendre (CRB 032 l.126)', () => {
+    for (const [athletisme, issue] of [[[1, 99], 'pris'], [[99, 1, 1, 99], 'pris'], [[99, 1, 99, 1], 'fuite']] as const) {
+      const { banc, chasseur, issues } = traqueDuGroupe('groupe');
+      const objectif = banc.getState().objectives.find((o) => o.mandat?.cible === 'r1')!.id;
+      poserLesDes({ athletisme: [...athletisme] });
+      const verdict = { rejoints: false, fuyards: [], poursuivants: [], abandonnes: [{ id: 'r1', face: 'g1' }, { id: 'r1', face: 'g2' }] };
+      jugerLaTraque(banc.getState, banc.setState, { verbe: 'jugerLaTraque', chasseur, objectif, verdict }, () => undefined);
+      draineCascade(banc.getState, 200);
+      expect(issues()).toEqual([issue]);
+    }
+  });
+
+  it('retient les chasses suivantes du tour jusqu’à son issue', () => {
+    const { banc, issues } = traqueDuGroupe('groupe');
+    banc.getState().creerLaCompagnie(LIMIERS, 'troupe');
+    const { id } = banc.getState().compagnies.slice(-1)[0];
+    banc.getState().recruterLeHeros(engage('l1'), id);
+    prendre(banc, id, B, 'r1');
+    placer(banc, id, A);
+    poserLesDes({ intimidation: [99, 1], calme: [1, 99], athletisme: Array.from({ length: 8 }, () => [99, 1, 1]).flat() });
+    jouerJusqua(banc, 'oui');
+    expect(issues()).toEqual(['refus', 'pris']);
+  });
+});
+
 describe('le recherché caché', () => {
   const cacher = (banc: Banc, id: IdDeCompagnie) => banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, cachee: true as const } : c)) }));
   /** La traque d'un `r1` caché en A, son mandat affiché en B, où attendent les limiers. */
@@ -477,8 +566,8 @@ describe('au tour de campagne', () => {
     });
   });
 
-  it('battu, il est pris ; qui fuit le combat debout ne l’est pas : il est sommé de nouveau', () => {
-    for (const [issue, attendu] of [['defaite', ['refus', 'pris']], ['fuite', ['refus', 'refus']]] as const) {
+  it('battu, il est pris ; qui fuit le combat debout, ou dont le camp est battu après sa fuite, ne l’est pas : il est sommé de nouveau', () => {
+    for (const [issue, enfuis, attendu] of [['defaite', [], ['refus', 'pris']], ['defaite', ['r1'], ['refus', 'refus']], ['fuite', [], ['refus', 'refus']]] as const) {
       surLaPartie('jouees', { gravite: 'odieux', cible: B, depart: B }, (o, larrons, limiers) => {
         poserLesDes({ intimidation: [99], calme: [1] });
         for (let n = 0; n < 4 && !issues(o).length; n++) tour(o);
@@ -486,9 +575,9 @@ describe('au tour de campagne', () => {
         const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
         expect('camps' in rencontre && rencontre.camps).toEqual([[larrons], [limiers]]);
         poserLesDes({ intimidation: [99], calme: [1] });
-        expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), journal: [] }).issue).toBe('appliquee');
+        expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), enfuis, journal: [] }).issue).toBe('appliquee');
         expect(issues(o)).toEqual(attendu);
-        expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(issue === 'fuite');
+        expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(attendu[1] === 'refus');
       });
     }
   });

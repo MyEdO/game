@@ -4,6 +4,8 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
 import { EYE_H } from '../iso';
 import type { Emprise } from '../scene';
+import { jugerSousCatalogue } from '../../../data/schemas/catalogue/references';
+import { empriseSchema } from '../../../data/schemas/grammaire/bati';
 import { obstaclesDesDecors } from '../volume/partsDesCases';
 import { posesDesDecors } from '../volume/volume';
 import { atelierDeBati } from './atelier';
@@ -176,5 +178,45 @@ describe('modifierContour', () => {
     expect(retoucher([debordante], rectangle(0, 0, 10, 6)).ajouts).toEqual([debordante]);
     expect(retoucher([debordante], rectangle(0, 0, 10.2, 8)).ajouts).toEqual([debordante]);
     expect(() => retoucher([debordante], rectangle(0, 0, 9.9, 8))).toThrow('Le mur est trop court');
+  });
+});
+
+describe('l’apparence d’une maison', () => {
+  type Maison = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
+  const habillee = (id: string, x: number, champs: Partial<Maison>) => {
+    const e = maison(id, rectangle(x, 4, x + 9, 16), []);
+    return { ...e, batisseur: { ...(e.batisseur as Maison), h: 6.4, rise: 5.4, ...champs } };
+  };
+  const admise = (e: Emprise) => jugerSousCatalogue(cat, () => empriseSchema.safeParse(e).success);
+  const toits = (e: Emprise) => batir(40, [e]).lots.filter((l) => l.mat === 'roof').reduce((n, l) => n + l.indices.length, 0);
+  const bois = (e: Emprise) => batir(40, [e]).lots.filter((l) => l.mat === 'oak').reduce((n, l) => n + l.indices.length, 0);
+
+  it('noircit de suie le dehors de la maison qui la porte, plus haut que bas, et rien d’autre', () => {
+    const suies = (champs: Partial<Maison>) => {
+      const par = new Map<number, number>(), { lots } = batir(40, [habillee('usee', 4, champs), habillee('propre', 26, {})]);
+      for (const { positions, usures } of lots) if (usures) for (let i = 0; i < usures.length / 2; i++) {
+        if (positions[3 * i] > 20) expect([usures[2 * i], usures[2 * i + 1]]).toEqual([0, 0]);
+        else par.set(Math.round(positions[3 * i + 1]), Math.max(par.get(Math.round(positions[3 * i + 1])) ?? 0, usures[2 * i]));
+      }
+      return par;
+    };
+    const forte = suies({ suie: 'forte' }), legere = suies({ suie: 'legere' });
+    expect(forte.get(6)).toBeGreaterThan(2 * forte.get(0)!);
+    expect(forte.get(6)).toBeGreaterThan(legere.get(6)!);
+    expect(suies({}).size).toBe(0);
+  });
+
+  it('croise son ossature du motif choisi, et refuse le motif sans ossature', () => {
+    const montants = habillee('m', 4, { ossatureBois: 'mortar' }), croix = habillee('m', 4, { ossatureBois: 'mortar', motifDOssature: 'croixDeSaintAndre' });
+    expect(bois(croix)).toBeGreaterThan(bois(montants));
+    expect(admise(croix)).toBe(true);
+    expect(admise(habillee('m', 4, { motifDOssature: 'croixDeSaintAndre' }))).toBe(false);
+  });
+
+  it('porte des lucarnes hautes sur chaque pan qui s’y prête, quel que soit le tirage, et les refuse sans fenêtres', () => {
+    const e = (champs: Partial<Maison>) => ({ ...habillee('l', 4, champs), graine: 4 });
+    expect(toits(e({ lucarnes: 'hautesPointues' }))).toBeGreaterThan(toits(e({})));
+    expect(admise(e({ lucarnes: 'hautesPointues' }))).toBe(true);
+    expect(admise(e({ lucarnes: 'hautesPointues', sansFenetres: true }))).toBe(false);
   });
 });

@@ -4613,7 +4613,7 @@ async function parcoursCompendium() {
   noter(`les talents choisis à la liste de leur famille, « ${premiere.libelle} » montré à la fiche`)
   await capturer('compendium-fiche')
   await cliquerBouton({ element: 'bouton/modifier' })
-  await waitFor(session, `(globalThis.wfrpEcran?.compendium?.zones['compendium.atelier'] ?? []).some((el) => el.id === 'valeur/label')`)
+  await waitFor(session, `((atelier) => atelier.some((el) => el.id === 'valeur/label') && !atelier.some((el) => el.texte === 'Chargement du chapitre…'))(globalThis.wfrpEcran?.compendium?.zones['compendium.atelier'] ?? [])`)
   const LIBELLE = 'Compendium'
   const champ = 'saisieTexte/valeur/label/valeur'
   const [e, saisie] = await attendreALEcran((e) => e.saisies.find((x) => x.element === champ))

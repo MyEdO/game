@@ -6,7 +6,7 @@
  * jusqu'au lieu qu'elle vise, fléché ; les rencontres marquées à leur lieu ou au milieu de leur route. Chaque marque
  * garde sa taille à l'écran : sa taille au plan divisée par le zoom du niveau, comme le symbole d'un lieu.
  */
-import { ecu, poseDeLEmbleme, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
+import { ecu, poseDeLEmbleme, styleDeLaTeinte, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
 import { HERALDIQUE_DE_LA_CARTE, LARGEUR_DU_PION, piedsDesPions, pointDuLieuDuPlan, teintesDesFactions } from '../../src/hote/projection';
 import { pointeDeFleche } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
@@ -31,7 +31,7 @@ export const emblemeDeLaCompagnie = (c: CompagnieAMontrer, emblemes: DessinsDeLa
 /** L'écu seul, en `<svg>` complet de `taille` pixels, à la teinte `teinte`, marqué de l'emblème `embleme` (document SVG,
  *  absent sans lui) : le portrait d'une compagnie. */
 export const ecuDeLaCompagnie = (teinte: string, effectif: number, taille = 56, embleme?: string): string =>
-  `<svg class="ecu-de-compagnie ${teinte}" width="${taille}" height="${taille}" viewBox="-12 -26 24 28" aria-hidden="true">${contenuDeLEcu(20, effectif, embleme)}</svg>`;
+  `<svg class="ecu-de-compagnie"${styleDeLaTeinte(teinte)} width="${taille}" height="${taille}" viewBox="-12 -26 24 28" aria-hidden="true">${contenuDeLEcu(20, effectif, embleme)}</svg>`;
 
 /** Ce que les marques des compagnies disent d'elles et des rencontres : l'aperçu de chaque compagnie et la compagnie
  *  choisie, les rencontres et l'aperçu de chacune, et le document SVG de chaque emblème par son id
@@ -80,13 +80,13 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
     const pointe = pointeDeFleche(bx, by, ux, uy, f);
     const choisie = c.id === m.choisie ? ' choisie' : '';
     const trait = `x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}"`;
-    return [`<g class="trajet ${teinte(c.faction)}${choisie}" data-trajet="${esc(c.id)}"><line class="sous-trait" ${trait}/><line ${trait} stroke-dasharray="${cote * 0.11} ${cote * 0.07}"/><path d="${pointe}"/></g>`];
+    return [`<g class="trajet${choisie}"${styleDeLaTeinte(teinte(c.faction))} data-trajet="${esc(c.id)}"><line class="sous-trait" ${trait}/><line ${trait} stroke-dasharray="${cote * 0.11} ${cote * 0.07}"/><path d="${pointe}"/></g>`];
   });
   const largeur = cote * LARGEUR_DU_PION;
   const pions = monde.compagnies.map((c) => {
     const p = pieds.get(c.id)!;
     const choisie = c.id === m.choisie;
-    return `<g class="pion-de-compagnie ${teinte(c.faction)}${choisie ? ' choisie' : ''}" data-compagnie="${esc(c.id)}" transform="translate(${p.x} ${p.y})" role="button" tabindex="-1"${apercuDe(m.apercu(c))}>`
+    return `<g class="pion-de-compagnie${choisie ? ' choisie' : ''}"${styleDeLaTeinte(teinte(c.faction))} data-compagnie="${esc(c.id)}" transform="translate(${p.x} ${p.y})" role="button" tabindex="-1"${apercuDe(m.apercu(c))}>`
       + (choisie ? `<ellipse class="anneau" cx="0" cy="0" rx="${largeur * 0.75}" ry="${largeur * 0.3}"/>` : '')
       + `${contenuDeLEcu(largeur, c.membres.length, emblemeDeLaCompagnie(c, m.emblemes))}</g>`;
   });

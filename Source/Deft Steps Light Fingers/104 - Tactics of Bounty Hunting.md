@@ -6,11 +6,11 @@
 
 Locating an outlaw's camp or residence is the first step to making an arrest. Bounty Hunters often use bribery to secure this information from local citizens. Next, the Bounty Hunter must observe their target for a while, to ensure it's the right person.
 
-0 **Rules:** The Bribery rules given on page 98 can be used to work out if local people are willing to reveal information. If outlaws are particularly beloved by the locals, or if they are particularly cruel and intimidating, it may effect whether or not people are willing to talk. if a bribe is offered subsequent Gossip Tests benefit from +2 SL.
+- **Rules:** The Bribery rules given on page 98 can be used to work out if local people are willing to reveal information. If outlaws are particularly beloved by the locals, or if they are particularly cruel and intimidating, it may effect whether or not people are willing to talk. if a bribe is offered subsequent Gossip Tests benefit from +2 SL.
 
 Bounty Hunters who've successfully identified their mark can sometimes collect a reward simply by reporting the outlaw to authorities. Those with capture-or-kill contracts must instead begin planning the arrest.
 
-0 **Rules:** Finding an outlaw's trail often requires **Gossip** Tests to begin with, then **Track** Tests to determine their exact whereabouts.
+- **Rules:** Finding an outlaw's trail often requires **Gossip** Tests to begin with, then **Track** Tests to determine their exact whereabouts.
 
 ## **Capture**
 

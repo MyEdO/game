@@ -56,7 +56,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition.who (acteur désigné)', actorRefSchema, { target: 'la cible', caster: 'le lanceur' }],
   ['Condition compare.subject.field', actorFieldSchema, {
     woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche',
-    armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger',
+    armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', age: 'Âge',
   }],
   ['Condition has.what', hasWhatSchema, {
     group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', objet: 'l’effet de l’objet',
@@ -74,8 +74,8 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition startleCause.is', startleCauseSchema, { noise: 'Bruits forts', magic: 'Magie' }],
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
     soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
-    empoigne: 'la victime empoignée (absorbée)',
-    temoins: 'les adversaires qui le voient',
+    empoigne: 'la victime empoignée (absorbée)', temoins: 'les adversaires qui le voient',
+    invocation: 'les créatures que le même sort a invoquées',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
     onHit: 'À la touche', onCrit: 'Sur un Critique', onWoundLoss: 'En perdant des PB',

@@ -7,7 +7,7 @@ import { CONDITIONS_RESERVEES, conditionSchema, hasConditionSchema, hasWhatSchem
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
-import { CIBLE_D_APPARTENANCE } from './sousListes';
+import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from './sousListes';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 
 const tousLesRegimes = Object.fromEntries(CONDITIONS_RESERVEES.map((kind) => [`condition.${kind}`, 'admis'] as const));
@@ -51,6 +51,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
       return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } })));
     }
+    case 'interlocuteur': return [{ ...condition, groupes: [...idsDeLaSousListe('groupe', DECLARABLE_PAR_UN_PORTEUR, catalogueDuProcessus())].slice(0, 1) as typeof condition.groupes }];
     default: return [condition];
   }
 }

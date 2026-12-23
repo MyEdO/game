@@ -48,7 +48,7 @@ import {
   sourcesDAvantage,
 } from '../engine/conditions';
 import type { Condition } from '../engine/flowCore';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest } from '../engine/tests';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest, type MalusDuJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
 
@@ -75,6 +75,28 @@ export function sujetDeLaVoie(teste: TestDesigne | undefined, sujet: SujetDuJet)
 export function drDeLaDifficulte(difficulty: Difficulty | undefined, cat: Catalogue): LigneDeDR[] {
   const dr = difficulty && getTestPolicy(cat).echelle === 'dr' ? modificateurDeDifficulte(difficulty, coeurDeLaPartie(cat)) : 0;
   return difficulty && dr ? [{ label: DIFFICULTY_NAMES[difficulty], dr, famille: 'circonstance', ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }] : [];
+}
+
+/** Les modificateurs négatifs que porte la cible d'une ligne, tels qu'elle les nomme : ceux de sa valeur, de son DR et de sa
+ *  Difficulté dans la colonne de son cœur ; `undefined` quand elle ne nomme ni Difficulté ni modificateur.
+ *  CRB 021 l.652 ; CRB 024 l.58-63 */
+export function malusDeLaLigne(
+  l: Partial<Pick<RollLineParts, 'mods' | 'modsDR' | 'difficulty' | 'difficultyParts' | 'difficultyCombined'>>, cat: Catalogue = catalogueDuProcessus(),
+): MalusDuJet | undefined {
+  if (!l.mods && !l.modsDR && !l.difficulty) return undefined;
+  const circonstances = (l.difficultyParts ?? []).filter((m) => m.ref?.id !== RULE_REF['combiner-les-difficultes'].id);
+  const enValeur = l.difficulty && !l.difficultyParts && getTestPolicy(cat).echelle === 'valeur' ? modificateurDeDifficulte(l.difficulty, coeurDeLaPartie(cat)) : 0;
+  return {
+    ...(l.mods ? { valeur: l.mods.reduce((n, m) => n + Math.min(0, m.value), 0) } : {}),
+    difficulte: circonstances.length ? combineMods(circonstances, cat) - combineMods(circonstances.filter((m) => m.value > 0), cat) : Math.min(0, enValeur),
+    dr: [...(l.modsDR ?? []), ...drDeLaDifficulte(l.difficulty, cat)].reduce((n, m) => n + Math.min(0, m.dr), 0),
+  };
+}
+
+/** Les malus d'une ligne de combat, dont les DR se comptent après le dé. CRB 021 l.652 ; CRB 024 l.58-75 */
+export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], cat: Catalogue): MalusDuJet | undefined {
+  const m = malusDeLaLigne(l, cat);
+  return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
 /** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade

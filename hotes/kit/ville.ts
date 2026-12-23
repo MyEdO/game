@@ -54,12 +54,14 @@ function dessinerLeBourg(): string {
   dessin.push(`<path d="${pont}" stroke="#e6d5ad" stroke-width="11"/>`,
     `<path d="${pont}M441,${riviere(452) - 20}L459,${riviere(470) + 28}M463,${riviere(452) - 28}L481,${riviere(470) + 20}" stroke="${ENCRE}" stroke-width="1.6"/>`);
   dessin.push(`<g transform="translate(70,500)" stroke="${ENCRE}" fill="none" stroke-width="1" opacity="0.7"><circle r="16"/><path d="M0,-26L5,0L0,26L-5,0ZM-26,0L0,-5L26,0L0,5Z"/></g>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 844 572" preserveAspectRatio="none" data-primitive="planDeVille" aria-hidden="true">${dessin.join('')}</svg>`;
+  return dessin.join('');
 }
 
 let dessinDuBourg: string | undefined;
 
-/** Le dessin du plan est commun à toutes les sélections et tous les écrans. */
-export function planDeVille(): string {
-  return dessinDuBourg ??= dessinerLeBourg();
+/** Le plan du bourg, ses `epingles` (cercles SVG dans son repère, 844 × 572) plantées par-dessus ; son dessin est commun à
+ *  toutes les sélections et tous les écrans. */
+export function planDeVille(epingles = ''): string {
+  dessinDuBourg ??= dessinerLeBourg();
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 844 572" preserveAspectRatio="none" data-primitive="planDeVille" aria-hidden="true">${dessinDuBourg}<g class="epingles">${epingles}</g></svg>`;
 }

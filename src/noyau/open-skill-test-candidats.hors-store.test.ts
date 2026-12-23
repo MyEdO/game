@@ -78,7 +78,7 @@ describe('Test « de X ou de Y » imposé à son porteur — seules ses voies te
     const savant = porteur('savant', [{ id: 'savoir', spec: 'reikland', advances: 40 }]);
     banc.setState({ battle: null, pendingTest: null, pendingCascade: null, travelPlan: null, scene: null, flags: {}, party: [guide, savant] });
     const test = { ...premiere, ou, difficulty: 'intermediaire' as const, requireSL: 0 };
-    runFlow(banc.getState, banc.setState, testFlow(test, EMPTY_FLOW, flowFromEffects([{ type: 'setFlag', flag: 'echoue', value: true }])), 'imposé', undefined, { heroId: guide.id });
+    runFlow(banc.getState, banc.setState, testFlow(test, EMPTY_FLOW, flowFromEffects([{ type: 'setFlag', flag: 'echoue', value: true }])), 'imposé', { heroId: guide.id });
   };
   const options = () => fenetreDesParticipants(banc.getState())?.voie?.options.map((o) => o.valeur);
 

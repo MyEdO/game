@@ -81,7 +81,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
       ...careerLevels.flatMap((l) => [l.skills, l.talents]),
     ];
     for (const list of advLists) for (const a of list) expect(isObj(a)).toBe(true);
-    for (const l of careerLevels) for (const k of l.characteristics) expect(CHAR_KEYS as readonly string[]).toContain(k);
+    for (const l of careerLevels) for (const k of l.characteristics ?? []) expect(CHAR_KEYS as readonly string[]).toContain(k);
   });
 
   it('etats et maladies portent un id', () => {

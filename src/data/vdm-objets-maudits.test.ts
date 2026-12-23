@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { trappings, type TrappingData } from './index';
-import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
+import type { DescRef } from './schemas/source/decoupe';
 
 /**
  * Objets maudits (VDM 12 l.790-926) — chacun porte un Bienfait, un Méfait et un Déclencheur.
@@ -144,18 +144,9 @@ describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 12 l.729-
     ['vitaellum', 'Ghyran', 'Jade'],
   ];
 
-  /** Les pierres dont la `desc` n'est le segment CONTIGU d'aucun chapitre du livre que cite leur `source.book`, lues
-   *  par la porte du Source (`violationsDesLivres`, #5573) ; la porte attache le livre. */
-  const pierres = PIERRES.map(([id]) => ({ id, desc: byId(id).desc ?? '', book: byId(id).source.book }));
-  const nonContigues = (): string[] =>
-    violationsDesLivres(
-      (chapitres, deLivre) =>
-        deLivre.filter((p) => !chapitres.some((c) => c.texte.includes(p.desc))).map((p) => p.id),
-      { cites: pierres },
-    ).map(({ violation }) => violation);
-
-  it('chaque desc de pierre est un segment CONTIGU du livre cité (règle 5 : copié/collé verbatim)', () => {
-    expect(nonContigues()).toEqual([]);
+  it('chaque pierre adresse UN passage du livre cité (règle 5 : la prose vit au livre)', () => {
+    const pierres = PIERRES.map(([id]) => byId(id) as TrappingData & { descRef?: DescRef });
+    expect(pierres.filter((p) => p.descRef?.book !== p.source.book || p.descRef.parts.length !== 1).map((p) => p.id)).toEqual([]);
   });
 
   for (const [id, vent, college] of PIERRES) {

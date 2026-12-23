@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { RULE_REF } from '../../engine/ruleRefs';
+import { refDeRegle } from '../../engine/reglesChiffrees';
 import { psychologies } from '../../data';
 import { codexLookupById } from './registry';
 
@@ -21,7 +22,7 @@ describe('les fiches citées par les lignes sociales RÉSOLVENT au Codex (#1153 
   });
 
   it('la fiche de la règle de Statut (LDB 08) s’ouvre aussi — même porte', () => {
-    expect(codexLookupById(RULE_REF.statut.category, RULE_REF.statut.id)).toBeTruthy();
+    expect(codexLookupById(refDeRegle('statut').category, refDeRegle('statut').id)).toBeTruthy();
     expect(codexLookupById(RULE_REF['meteo-maritime'].category, RULE_REF['meteo-maritime'].id)).toBeTruthy();
     expect(codexLookupById(RULE_REF['exposition-hydrique'].category, RULE_REF['exposition-hydrique'].id)).toBeTruthy();
   });

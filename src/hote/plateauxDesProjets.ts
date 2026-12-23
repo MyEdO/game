@@ -34,7 +34,7 @@ export function plateauxDesProjets(paquets: readonly PaquetLu[]): ProjetDesPlate
       libelle: label,
       plateaux: scenes.map((scene) => ({
         scene,
-        lieux: worldMap?.places.filter((p) => p.scene?.id === scene.id).map((p) => p.label) ?? [],
+        lieux: worldMap?.places.filter((p) => p.scene?.id === scene.id || p.assaut?.id === scene.id).map((p) => p.label) ?? [],
         routes: worldMap?.routes.filter((r) => r.ambush?.scene.id === scene.id).map((r) => nomDeLaRoute(worldMap, r)) ?? [],
       })),
     };

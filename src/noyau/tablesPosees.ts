@@ -51,6 +51,8 @@ import type * as merchantFlow from './merchantFlow';
 import type * as massBattleFlow from './massBattleFlow';
 import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
+import type * as poursuiteDuCombat from './poursuiteDuCombat';
+import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as evasionFlow from './evasionFlow';
@@ -122,6 +124,8 @@ export type GenreDEtape =
   | (typeof massBattleFlow.GENRES_D_ETAPE)[number]
   | (typeof portFlow.GENRES_D_ETAPE)[number]
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]

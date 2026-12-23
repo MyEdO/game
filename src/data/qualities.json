@@ -49,7 +49,20 @@
     "label": "À Poudre noire",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les coups de feu suivis de volutes de fumée et de confusion peuvent être terrifiants. Si vous êtes ciblé par une arme à Poudre noire, vous devez réussir un Test de Calme Accessible (+20) ou gagner un État Brisé, même si le tir vous rate.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-poudre-noire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c87ab953452ee7fa"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297
@@ -208,7 +221,20 @@
     "label": "À Répétition",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Votre arme contient Indice munitions, automatiquement rechargées après chaque coup que vous tirez. Lorsque vous avez utilisé toutes vos munitions, vous devez recharger entièrement l'arme en utilisant les règles normales.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-repetition-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3ba8c94b5efaaf18"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 297
@@ -235,7 +261,20 @@
     "label": "Assommante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Assommantes sont particulièrement efficaces pour forcer les ennemis à se soumettre. Si vous touchez la Tête avec une arme Assommante, tentez un Test opposé Force/ Résistance contre la cible frappée. Si vous remportez le Test, votre adversaire gagne un État Sonné.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "assommante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b0239ffba555d806"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onHit",
@@ -611,7 +650,20 @@
     "label": "À Explosion",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Tous les Personnages situés à Indice mètres du point cible frappé subissent DR + Dégâts d'arme et gagnent tous les États infligés par l'arme.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "explosion-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ee8a21dd155effa4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -662,7 +714,20 @@
     "label": "Immobilisante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Votre arme s'enroule autour de vos adversaires, les entravant. N'importe quel adversaire touché avec succès par votre arme gagne un État Empêtré avec une Force égale à votre Caractéristique de Force. Quand vous Entravez un adversaire, vous ne pouvez par ailleurs pas utiliser l'arme pour toucher. Vous pouvez y mettre un terme quand vous le souhaitez.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "immobilisante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "83d7c7748e57de85"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -686,9 +751,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeStrength": {
                       "charOf": "force"
                     }
@@ -723,37 +785,7 @@
           "book": "core-rulebook-5e",
           "page": 304,
           "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
-        },
-        "effects": [
-          {
-            "trigger": "onHit",
-            "on": "victime",
-            "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "value": 1,
-                        "escapeStrength": {
-                          "charOf": "force"
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
+        }
       }
     ]
   },
@@ -763,7 +795,20 @@
     "label": "Immobilisante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Quand vous effectuez un Test pour savoir si un adversaire s'empêtre dans un filet lesté, le filet a une Force de 55.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-parade",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "ec4d9e481877d4c1"
+        }
+      ]
+    },
     "indice": {
       "label": "Force"
     },
@@ -797,9 +842,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeStrength": "$indice"
                   }
                 ]
@@ -832,35 +874,7 @@
           "book": "core-rulebook-5e",
           "page": 304,
           "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
-        },
-        "effects": [
-          {
-            "trigger": "onHit",
-            "on": "victime",
-            "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "value": 1,
-                        "escapeStrength": "$indice"
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
+        }
       }
     ]
   },
@@ -870,7 +884,20 @@
     "label": "Filet",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les filets font partie du groupe d'armes à Entraves. Si un gobelin réussit une attaque avec son filet, sa cible gagne un État Empêtré. Pour s'en débarrasser, elle doit effectuer un Test de Force Intermédiaire (+0) et obtenir un nombre de DR égal à l'Indice du filet. Les DR ne sont pas cumulatifs ; si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "filets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fb7271ac26c9b0fb"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 29
@@ -894,9 +921,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeThreshold": 3,
                     "entangleOnFail": true
                   }
@@ -951,9 +975,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeThreshold": 3,
                     "entangleOnFail": true,
                     "struggleDamage": 1
@@ -1385,7 +1406,20 @@
     "label": "Piège-lame",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Certaines armes sont conçues pour piéger d'autres armes, et parfois même les briser. Si vous obtenez un Critique quand vous vous défendez contre une attaque provenant d'une arme possédant une lame, vous pouvez choisir de la piéger plutôt que de causer un Coup Critique.\n\nSi vous choisissez cela, effectuez un Test opposé de Force, en ajoutant votre DR obtenu au précédent Test de Corps à corps. Si vous l'emportez, votre adversaire laisse tomber la lame qui lui est arrachée. Si vous obtenez un Succès Stupéfiant, vous ne désarmez pas seulement votre adversaire, mais la force de votre manœuvre brise la lame à moins qu'elle ne possède l'Atout Incassable. Si vous échouez au Test, votre adversaire libère sa lame et peut combattre normalement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "piege-lame",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8893d8ebfe80b89c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1605,7 +1639,20 @@
     "label": "Protectrice",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Si vous utilisez cette arme pour opposer une attaque, vous êtes considéré comme ayant Indice PA à tous les endroits de votre corps. Si votre arme possède un Indice Protectrice de 2 ou plus (donc : Protectrice 2 ou Protectrice 3), vous pouvez aussi opposer des projectiles tirés dans votre Ligne de Vue.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protectrice-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c0461be5977ef4ce"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 298
@@ -1720,7 +1767,20 @@
     "label": "Déstabilisante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes Déstabilisantes sont conçues pour s'accrocher à la jambe de l'adversaire ou pour le faire tomber de toute autre manière. Après avoir touché votre opposant, vous pouvez dépenser 2 Avantages et effectuer un Test opposé de Force/Athlétisme.\n\nSi vous l'emportez, votre adversaire subit l'État À Terre (s'il est monté, il fait une chute de 2 mètres puis subit l'État À Terre). Si vous perdez, rien ne se passe en dehors des effets standards du résultat de l'opposition.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "c578d9a0f86cd73b"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onHit",
@@ -1777,7 +1837,20 @@
     "label": "Taillade",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes de *Taillade* concentrent leur puissance tranchante de manière à ouvrir des blessures béantes. Si vous infligez une Blessure Critique avec cette arme, la cible subit un État *Hémorragique* en plus de tous les autres effets du Coup Critique. Vous pouvez dépenser X Avantages pour que votre opposant subisse 1 État *Hémorragique* supplémentaire.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "436f0bae927b5e87"
+        }
+      ]
+    },
     "indice": {
       "label": "Indice",
       "unite": "A"
@@ -1841,7 +1914,20 @@
     "label": "Tir de zone",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Les armes possédant l'Atout Tir de zone tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. Les armes dotées de cet Atout se comportent un peu différemment en fonction de la portée à laquelle se trouve la cible.\n\n**Bout portant :** le tir cible un seul individu. Ajoutez l'Indice aux Dégâts de l'arme.\n\n**Portée Courte à Longue :** le tir cible un individu, mais aussi les (Indice) créatures visibles les plus proches si elles ne se trouvent pas à plus de (Indice) mètres de distance.\n\n**Portée Extrême :** comme pour Portée Courte à Longue, mais réduit les Dégâts de l'arme de (Indice).",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "f6104f4bd4853cb2"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 89
@@ -1862,7 +1948,20 @@
     "label": "Salve",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Une arme dotée de l'Atout Salve peut projeter des munitions soit une par une, soit par volées. Le nombre de fois où un personnage peut tirer avec l'arme est indiqué par l'Indice de Salve. Chaque fois que quelqu'un tire avec l'arme, réduisez de 1 l'Indice de Salve. L'arme n'a besoin d'être rechargée que lorsqu'elle tombe à Salve 0.\n\nUne arme dotée de Salve peut tirer plusieurs fois par Round, mais chaque fois que quelqu'un tire avec l'arme après la première, imposez une pénalité cumulative de -10 à la Compétence Projectiles utilisée pour tirer avec.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "salve",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d231d9336d72f446"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 126
@@ -1923,7 +2022,20 @@
     "label": "Déséquilibrée",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Le poids de certaines armes est concentré dans leur tête, ce qui les rend inefficaces pour parer. Quand cette arme est utilisée pour s'opposer à une attaque, elle subit une pénalité de -1 DR sur cette attaque.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "485664fa5b1ce0b3"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 89
@@ -1988,7 +2100,20 @@
     "label": "Dangereuse",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Certaines armes sont presque aussi susceptibles de vous blesser que votre adversaire. Tout Test raté incluant un 9 sur le dé des dizaines ou des unités entraîne une Maladresse (voir Chapitre 5 : Règles pour plus d'informations sur les Maladresses).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dangereuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "48887271ee13afe6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -2223,7 +2348,20 @@
     "label": "Recharge",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "L'arme est longue à recharger. Une arme déchargée possédant ce défaut nécessite un Test étendu de Projectiles approprié au Groupe d'armes correspondant et nécessite également d'obtenir Indice DR pour être rechargée. Si vous êtes interrompu pendant que vous rechargez, vous devez recommencer à zéro.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recharge-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cde3f1923432a8f5"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 299
@@ -4371,7 +4509,20 @@
     "label": "Brise-coque",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Cette munition est conçue pour traverser les structures en bois en y laissant de gros trous. Quand elle touche une structure en bois, par exemple un bateau, elle inflige +2 Dégâts et gagne l'atout Dévastatrice.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "munitions-pour-les-pieces-d-artillerie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "409838fe4ec4b889"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 44,
@@ -4565,7 +4716,20 @@
     "label": "Équipe",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Une Équipe est un groupe d'individus entraînés requis pour faire fonctionner une machine de guerre correctement. Les armes sans Équipe complète peuvent être utilisées avec une pénalité de –20. Elles ne peuvent être utilisées avec moins de la moitié de l'Équipe nécessaire.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "machines-de-guerre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fec2683d76e63bfe"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88
@@ -4577,7 +4741,20 @@
     "label": "Poudre imprégnée d'Aqshy",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Tout Test raté incluant un 8 ou un 9 sur le dé des dizaines ou celui des unités est considéré comme une Maladresse quand vous utilisez cette poudre.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions-a-poudre-noire",
+          "secOcc": 1,
+          "b0": 12,
+          "b1": 12,
+          "sum": "cb91418006cb4d51"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 104
@@ -4649,6 +4826,16 @@
     "label": "Rune de Tuegobelin",
     "polarite": "atout",
     "subType": "arme",
+    "contre": {
+      "onlyGroups": [
+        "peau-verte"
+      ],
+      "qualites": [
+        {
+          "id": "percutante"
+        }
+      ]
+    },
     "descRef": {
       "book": "empire-en-ruine",
       "ch": "010",
@@ -4806,6 +4993,66 @@
       "page": 160,
       "note": "EER 084 l.447"
     }
+  },
+  {
+    "id": "incident-sur-double-pair",
+    "type": "qualities",
+    "label": "Incident sur double pair",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "32290f1e9724d9fd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 100,
+      "note": "DPG 27 l.58"
+    },
+    "capabilities": {
+      "incidentSurDoublePair": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.58) : le nom est maison."
+  },
+  {
+    "id": "sans-penalite-de-portee",
+    "type": "qualities",
+    "label": "Portée sans pénalité",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bronzebeard-cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e254def5aa050992"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 50,
+      "note": "LSS 32 l.43"
+    },
+    "capabilities": {
+      "sansPenaliteDePortee": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (LSS 32 l.43) : le nom est maison."
   },
   {
     "id": "rites-miraculeux",

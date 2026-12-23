@@ -18,12 +18,15 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
   spec: z.string().optional(),
   /** Lustria 79 l.105 */
   localisation: critTableSchema.optional(),
+  /** LSS 61 l.109 */
+  epargne: hasConditionSchema.optional(),
 }), {
   symptomId: { label: 'symptôme' },
   severity: { label: 'gravité' },
   difficulty: { label: 'difficulté' },
   spec: { label: 'spécialisation' },
   localisation: { label: 'Localisation imposée' },
+  epargne: { label: 'Épargne', hint: 'Le porteur qui répond à cette Condition ne subit pas ce symptôme' },
 });
 
 type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };
@@ -136,4 +139,4 @@ export const cles = doc.cles;
 export type DiseaseTime = z.infer<typeof delaiDeMaladieSchema>;
 export type DureeDeMaladie = z.infer<typeof dureeDeMaladieSchema>;
 /** Instance de symptôme, par `z.input` : l'état d'une maladie portée (`Disease.symptoms`) porte des ids nus. */
-export type DiseaseSymptom = z.input<typeof diseaseSymptomSchema>;
+export type DiseaseSymptom = Omit<z.input<typeof diseaseSymptomSchema>, 'epargne'>;
