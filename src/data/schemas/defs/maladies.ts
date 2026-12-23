@@ -5,9 +5,8 @@ import { document } from '../grammaire/document';
 import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
 import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
-import { difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
+import { critTableSchema, difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
 import { delaiDeMaladieSchema, dureeDeMaladieSchema, epreuveTireeSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
-import { critTableSchema } from './criticals';
 
 export const file = 'maladies.json';
 export const famille = 'entite';

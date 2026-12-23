@@ -1896,23 +1896,27 @@ export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue =
  * SOURCE UNIQUE du « donner un objet à un combattant » : `it` rejoint son inventaire PERSONNEL, rangé
  * (`autoStowNewItem`), ses armures fondues (`armuresRapides`), son équipement actif re-dérivé, et la case de carrière
  * d'une dotation du niveau suivant cochée (`cocherLesDotationsRecues`). Mute `c` ; l'appelant crée l'instance UNE fois
- * (`itemFromTrappingById`, `itemFromGive`). CRB 018 l.25 ; #4208
+ * (`itemFromTrappingById`, `itemFromGive`). Rend l'objet où `it` se trouve : lui-même, ou l'armure d'une pièce qui l'a
+ * fondu. CRB 018 l.25 ; #4208
  */
-export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
+export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ItemInstance {
   c.items = [...(c.items ?? []), it];
   autoStowNewItem(c, it, cat);
   c.items = armuresRapides(c.items, cat);
   recomputeLoadout(c, cat);
   cocherLesDotationsRecues(c, [it], cat);
+  const recu = c.items.find((i) => i.uid === it.uid) ?? c.items.find((i) => i.trappingId === armureQuiAFondu(c, it.trappingId, cat)?.id);
+  return garanti(recu, it.uid, 'objet reçu');
 }
+
+/** La plus grande armure d'une pièce que possède `c` et qui peut absorber la pièce `id` (`bandesDe`). #4208 */
+const armureQuiAFondu = (c: Pick<Combatant, 'items'>, id: string | undefined, cat: Catalogue): TrappingData | undefined =>
+  (id ? bandesDe(id, cat) : []).filter((b) => c.items?.some((i) => i.trappingId === b.id)).pop();
 
 /** Coche la dotation de carrière de chaque objet de `recus` (`cocherLaDotation`), lu dans la plus grande armure d'une
  *  pièce possédée qui peut l'absorber (`bandesDe`), celle où la fonte l'a rangé. CRB 018 l.25 ; #4208 */
 export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): void {
-  for (const it of recus) {
-    const possedees = it.trappingId ? bandesDe(it.trappingId, cat).filter((b) => c.items?.some((i) => i.trappingId === b.id)) : [];
-    cocherLaDotation(c, possedees.length ? possedees[possedees.length - 1].id : it.trappingId, cat);
-  }
+  for (const it of recus) cocherLaDotation(c, armureQuiAFondu(c, it.trappingId, cat)?.id ?? it.trappingId, cat);
 }
 
 /** La main libre du set actif de `c` qui peut tenir `it`, la principale d'abord ; `undefined` sans set ni main libre.

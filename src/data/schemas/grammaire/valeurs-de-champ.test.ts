@@ -419,7 +419,7 @@ const NOMMES = [
   // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
   'melee|distance|all',
   'action|movement',
-  'all|metal|nonMagic|nonMetal',
+  'all|metal|nonMagic|nonMetal|pointsFaibles',
   // `matiereDArmureSchema` (#1463) : la matière d'une armure, Groupe d'une pièce (`weaponGroups.matiere`) et Trait Armure posé.
   'metal|leather|chaos|peau',
   'disc|wall',

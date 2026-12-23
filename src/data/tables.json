@@ -24978,6 +24978,7 @@
         "max": 19,
         "id": "gobelins-et-snotlings",
         "label": "Gobelins et snotlings",
+        "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 04 l.124).",
         "ops": []
       },
       {
@@ -29700,6 +29701,407 @@
             "op": "rollTable",
             "table": {
               "id": "histoires-d-arme-magique"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "artefacts-magiques",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Trouver un artefact magique",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 51,
+      "note": "ADE II 04 l.23-36, l.154"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 43,
+        "id": "artefact-trouve-arme",
+        "label": "Une arme magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût de l'arme) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "57f973ca16076169"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "armes-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "histoires-d-arme-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 44,
+        "max": 45,
+        "id": "artefact-trouve-fleche",
+        "label": "Une flèche magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût des flèches) × 30",
+              "col": "Résultat",
+              "sum": "a0a3c8437940fa18"
+            }
+          ]
+        },
+        "maison": "Le livre ne dit pas combien de flèches on trouve : six, le lot qu’il fabrique (ADE II 04 l.28).",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "fleche"
+            },
+            "qty": 6,
+            "identified": false
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-de-munition-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 51,
+        "id": "artefact-trouve-armure",
+        "label": "Une armure magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût de l'armure) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "56765f0b5581ad70"
+            }
+          ]
+        },
+        "maison": "Les pièces trouvées ensemble sont un seul ouvrage : même taille, même capacité, même Particularité (ADE II 04 l.314-317, l.353).",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "armures-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "especes-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "tailles-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-armure-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 52,
+        "max": 55,
+        "id": "artefact-trouve-bouclier",
+        "label": "Un bouclier magique",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "(Coût du bouclier) × 50 (par capacité)",
+              "col": "Résultat",
+              "sum": "5123ffbbab509caa"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "boucliers-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-de-bouclier-magique"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 56,
+        "max": 60,
+        "id": "artefact-trouve-parchemin",
+        "label": "Un parchemin",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 10",
+              "col": "Résultat",
+              "sum": "70a427905a65210b"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "parchemins-magiques"
+            },
+            "nonIdentifie": true
+          }
+        ]
+      },
+      {
+        "min": 61,
+        "max": 65,
+        "id": "artefact-trouve-baguette",
+        "label": "Une baguette",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 50",
+              "col": "Résultat",
+              "sum": "f98df30bc1a780b8"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "baguettes-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 70,
+        "id": "artefact-trouve-baton",
+        "label": "Un bâton",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "66–70",
+              "col": "Résultat",
+              "sum": "e146b57ceb2b850f"
+            }
+          ]
+        },
+        "maison": "« La plupart des bâtons ne sont pas maudits » (ADE II 04 l.154) : seul un bâton de magie noire, de sorcellerie ou du Chaos tire une Particularité, sur sa propre table.",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "batons-magiques"
+            },
+            "nonIdentifie": true
+          }
+        ]
+      },
+      {
+        "min": 71,
+        "max": 89,
+        "id": "artefact-trouve-anneau",
+        "label": "Un anneau",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "NI de sort × 200",
+              "col": "Résultat",
+              "sum": "eea1aa77ac90dc06"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "anneaux-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 90,
+        "max": 97,
+        "id": "artefact-trouve-talisman",
+        "label": "Un talisman",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "8 semaines",
+              "col": "Résultat",
+              "sum": "8a96f2f8820ebb9d"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "talismans-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
+            }
+          }
+        ]
+      },
+      {
+        "min": 98,
+        "max": 100,
+        "id": "artefact-trouve-insolite",
+        "label": "Un objet insolite",
+        "descRef": {
+          "book": "archives-de-l-empire-2",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-de-generation-d-artefact-magique",
+              "secOcc": 1,
+              "row": "98–00",
+              "col": "Résultat",
+              "sum": "d14862da03507223"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "objets-insolites-magiques"
+            },
+            "nonIdentifie": true
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "particularites-et-maledictions"
             }
           }
         ]

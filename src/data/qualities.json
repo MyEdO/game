@@ -6776,5 +6776,122 @@
       "page": 60,
       "note": "ADE II 04 l.272"
     }
+  },
+  {
+    "id": "brise-tibias",
+    "type": "qualities",
+    "label": "Brise-tibias",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "massue-brise-tibias",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff3d60f2358e495b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.147"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "severiteDesCritiques": {
+        "valeur": 20,
+        "localisations": [
+          "jambe"
+        ]
+      }
+    }
+  },
+  {
+    "id": "maille-silencieuse",
+    "type": "qualities",
+    "label": "Maille silencieuse",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "penalitesDePortLevees": [
+        "discretion"
+      ]
+    },
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "coiffe-chuchotante",
+    "type": "qualities",
+    "label": "Coiffe chuchotante",
+    "polarite": "defaut",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "maison": "Qui ne peut que chuchoter a la voix inhibée (LDB 46 l.117) et prie à voix basse (LDB 40 l.42) : ses Tests de Langue et de Prière sont d’un cran plus durs.",
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "cran",
+        "skills": [
+          {
+            "id": "langue"
+          },
+          {
+            "id": "priere"
+          }
+        ]
+      }
+    ]
   }
 ]

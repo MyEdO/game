@@ -35660,5 +35660,327 @@
       "note": "ZI 13 l.276-316"
     },
     "specsSource": "creatures"
+  },
+  {
+    "id": "egorgeuse",
+    "type": "trappings",
+    "label": "Égorgeuse",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "escrime"
+    },
+    "artefact": {
+      "id": "arme"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.139) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.139"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artefacts-magiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "05108ab53ff3ff18"
+        }
+      ]
+    },
+    "shape": {
+      "id": "rapiere"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "passifDArme": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "pointsFaibles"
+      }
+    ]
+  },
+  {
+    "id": "massue-brise-tibias",
+    "type": "trappings",
+    "label": "Massue brise-tibias",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "artefact": {
+      "id": "arme"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "brise-tibias"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.147) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.147"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "massue-brise-tibias",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff3d60f2358e495b"
+        }
+      ]
+    },
+    "shape": {
+      "id": "masse"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 301,
+          "note": "CRB 086 l.62"
+        },
+        "qualities": [
+          {
+            "id": "desequilibree"
+          },
+          {
+            "id": "brise-tibias"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chausses-de-maille-silencieuse",
+    "type": "trappings",
+    "label": "Chausses de maille silencieuse",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "artefact": {
+      "id": "armure"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "maille-silencieuse"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "shape": {
+      "id": "jambieres"
+    }
+  },
+  {
+    "id": "cotte-de-maille-silencieuse",
+    "type": "trappings",
+    "label": "Cotte de maille silencieuse",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "artefact": {
+      "id": "armure"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": null,
+    "loc": "Bras, Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "maille-silencieuse"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "shape": {
+      "id": "veste"
+    }
+  },
+  {
+    "id": "coiffe-de-maille-silencieuse",
+    "type": "trappings",
+    "label": "Coiffe de maille silencieuse",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "artefact": {
+      "id": "armure"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "maille-silencieuse"
+      },
+      {
+        "id": "coiffe-chuchotante"
+      }
+    ],
+    "price": null,
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "shape": {
+      "id": "coiffe"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.74"
+        },
+        "enc": 1,
+        "penalitesDePort": []
+      }
+    ]
   }
 ]

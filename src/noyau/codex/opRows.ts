@@ -165,9 +165,11 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'giveTrapping': {
       if (!o.objet) return textRow(o, cat);
-      const label = giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat));
+      const { qty, ...unite } = o;
+      const label = giveTrappingLabel(unite, (id) => entreeDe('trappings', id, cat));
       const { compte, echelle } = quantiteRemise(o, cat);
-      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: compte || echelle ? `×${compte || 1}${echelle}` : undefined };
+      const badge = [compte || echelle ? `×${compte || 1}${echelle}` : '', qty ? `×${qty}` : ''].filter(Boolean).join(' ');
+      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: badge || undefined };
     }
     case 'contractDisease': {
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);

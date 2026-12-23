@@ -24,6 +24,7 @@ import {
   clauseDObjetDe,
   donsDeLaQualite,
   LIBELLES_DES_DONS,
+  severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
@@ -90,6 +91,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   protectriceMajoree: protectriceMajoreeSchema.optional(),
   /** LDB 60 l.22, l.58 ; CRB 084 l.27, l.51 */
   penalitesDePort: enumNomme({ reduitesDUnNiveau: 'réduites d’un niveau', doublees: 'doublées' }).optional(),
+  /** ADE II 04 l.143 */
+  penalitesDePortLevees: refs('skill', { min: 1 }).optional(),
+  /** ADE II 04 l.147 */
+  severiteDesCritiques: severiteDesCritiquesSchema.optional(),
   /** Léger −1 / Volumineux +1 Encombrement. LDB 60 */
   encDelta: z.number().optional(),
   /** ADE II 04 l.343 */
@@ -168,6 +173,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusDOpposition: { label: 'DR en opposant', hint: 'Arme tenue : bonus de DR au Test de Corps à corps qui oppose une attaque, le meilleur seul' },
   protectriceMajoree: { label: 'Protectrice majorée', hint: 'S’ajoute à l’Indice de Protectrice de l’objet' },
   penalitesDePort: { label: 'Pénalités de port de l’armure' },
+  penalitesDePortLevees: { label: 'Pénalités de port levées', hint: 'La pièce n’impose aucune pénalité de port à ces Compétences' },
+  severiteDesCritiques: { label: 'Sévérité des critiques infligées', hint: 'S’ajoute au jet du Tableau des Critiques à ces Localisations' },
   encDelta: { label: 'Variation d’Encombrement' },
   paDelta: { label: 'Variation des PA' },
   critiquesIgnores: { label: 'Blessures critiques ignorées', hint: 'Celles d’un coup qui frappe où la pièce est portée' },

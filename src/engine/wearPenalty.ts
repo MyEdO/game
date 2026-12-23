@@ -49,8 +49,11 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
   const out: PenaliteEnVigueur[] = [];
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor') continue;
-    const modulations = resolveQualities(piece, cat).flatMap((r) => (r.caps?.penalitesDePort ? [r.caps.penalitesDePort] : []));
+    const caps = resolveQualities(piece, cat).flatMap((r) => r.caps ?? []);
+    const modulations = caps.flatMap((c) => c.penalitesDePort ?? []);
+    const levees = new Set<string>(caps.flatMap((c) => c.penalitesDePortLevees ?? []));
     const comptees = [...(piece.penalitesDePort ?? []), ...penalitesDuType(piece, cat)].filter((p) => {
+      if (levees.has(p.competence.id)) return false; // ADE II 04 l.143
       if (!p.parType) return true;
       const cle = `${piece.subType}|${p.competence.id}`;
       if (typesComptes.has(cle)) return false;

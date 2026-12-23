@@ -7,7 +7,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { passifsDe } from './mecanique';
 import { refs } from './ref';
 import { qualityRefSchema } from './reference';
-import { diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
+import { critTableSchema, diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
 
 const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
@@ -32,6 +32,15 @@ export const sauvegardeDObjetSchema = structureDuDomaine(nommerChamps(z.strictOb
   indice: { label: 'Indice' },
   contre: { label: 'Contre', hint: 'Vide, contre toute attaque qui touche où la pièce est portée' },
 }), admission('le dé qui fait ignorer un coup : seule la capacité d’une Qualité le déclare'));
+
+/** ADE II 04 l.147 */
+export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  valeur: z.number(),
+  localisations: z.array(critTableSchema).min(1),
+}), {
+  valeur: { label: 'Modificateur' },
+  localisations: { label: 'Localisations' },
+}), admission('ce qu’une arme ajoute au jet du Tableau des Critiques : seule la capacité d’une Qualité le déclare', 738));
 
 /** ADE II 04 l.287 */
 export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({

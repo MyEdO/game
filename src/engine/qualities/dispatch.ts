@@ -17,6 +17,7 @@ import type { QualityDef } from './types';
 import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
@@ -392,6 +393,11 @@ export function qualiteACapacite(
   const qualite = resolveQualities(w, cat).find((x) => x.caps?.[cap]);
   return qualite && { qualite, indice: qualite.indice ?? 1 };
 }
+
+/** Ce que les Qualités de l'arme `w` ajoutent au jet du Tableau des Critiques de la Blessure critique qu'elle inflige à
+ *  `lieu` (`severiteDesCritiques`). ADE II 04 l.147 */
+export const severiteDesCritiquesDe = (w: QualityCarrier | undefined, lieu: HitLocation, cat: Catalogue): number =>
+  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.valeur : 0), 0);
 
 /** Indice de Protectrice de `w` contre `attaque`, majorations comprises (`protectriceMajoree`), 0 si la qualité `cap` est
  *  absente. LDB 62 l.296 ; CRB 087 l.32-40 ; ADE II 04 l.393-394 */
