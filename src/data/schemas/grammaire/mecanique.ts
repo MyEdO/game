@@ -66,6 +66,7 @@ import {
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
+  flowJeteParLAuteur,
   isEffectOp,
   isFlowNode,
   participantsHorsDeLeurTest,
@@ -255,7 +256,7 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
 
 /** `PerSL` (`src/engine/ops.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional(), de: enumNomme({ incantation: "du Test d'Incantation" }).optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" } });
+export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional(), de: enumNomme({ incantation: "du Test d'Incantation", auteur: "du Test de l'auteur" }).optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" } });
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
  *  CRB 039 l.201 */
@@ -2199,10 +2200,11 @@ type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
 type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
 type OpDiffereeAuteur = Extract<GameOpDeToutesLesCharges, { op: 'delayed' }>;
 type FeuilleDeConsommableAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur | OpDiffereeAuteur>>>>;
+type FlowDeManoeuvreAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestAJeteurSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
 type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.output<typeof flowTestAVoiesSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
 type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDeSceneAuteur>>>>;
 /** Le Test de flux d'une famille du monde ou de la scène, la sortie la plus large de l'arbre (`arbreDeFlow`). */
-type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & { opposed?: Opposition };
+type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur'> & { opposed?: Opposition };
 type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
 type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
@@ -2331,7 +2333,9 @@ type RegimeDuPassif = typeof SUSPENSIONS_PASSIVES;
 /** Régime d'un Flow dont le Test porte des voies au choix (`flowTestAVoiesSchema`) : celui d'un consommable, que le combat
  *  (`resolveFlowTest`) et la scène (`openSkillTest`) jouent sur la voie retenue. CRB 040 l.5 */
 const VOIES_DU_TEST = 'voiesDuTest';
-type RegimeDuTest = typeof VOIES_DU_TEST;
+/** Régime d'un Flow dont l'auteur peut jeter le Test (`flowTestAJeteurSchema`) : celui d'une manœuvre. #7491 */
+const JETEUR_DU_TEST = 'jeteurDuTest';
+type RegimeDuTest = typeof VOIES_DU_TEST | typeof JETEUR_DU_TEST;
 
 /** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé, une Condition réservée,
  *  une classe d'ops à chemin restreint, un régime du passif ou celui du Test absents sont REFUSÉS, une formule absente est générale. */
@@ -2436,7 +2440,7 @@ export const partySelectorSchema = z.union([
 export const startleCauseSchema = enumNomme({ noise: 'Bruits forts', magic: 'Magie' });
 
 /** Nature de l'appartenance testée par la Condition `has`. */
-export const hasWhatSchema = enumNomme({ group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité' });
+export const hasWhatSchema = enumNomme({ group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', arme: 'l’arme tenue' });
 
 /** Le `what` d'une branche de la Condition `has`, NOMMÉ par `hasWhatSchema`. */
 const whatDeHas = <W extends z.output<typeof hasWhatSchema>>(what: W) =>
@@ -2452,6 +2456,7 @@ export const hasConditionSchema = z.discriminatedUnion('what', [
   nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('trait'), ref: ref('trait') }), metaDeHas),
   nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('psych'), ref: ref('psychology') }), metaDeHas),
   nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('immunity'), ref: ref('damageType') }), metaDeHas),
+  nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('arme'), ref: ref('trapping') }), metaDeHas),
 ]);
 
 const charRefSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" } });
@@ -2947,6 +2952,7 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
       borneLesVoies(v, ctx);
       regardeALaVue(v, ctx);
       tranchePlutotQueSeuil(v, ctx);
+      jetteSansOpposition(v, ctx);
     }),
     { stake: { label: "enjeu" }, ...metaDuTestAvantLaDecision, ...metaDeLAjout, ...metaDuTestApresLaDecision, opposed: { label: "opposition" } },
   ), 'testDeDonnee', 'test');
@@ -2998,6 +3004,11 @@ function tranchePlutotQueSeuil(v: Readonly<Record<string, unknown>>, ctx: z.Refi
   if (v.opposed !== undefined && v.requireSL !== undefined) ctx.addIssue({ code: 'custom', path: ['requireSL'], message: '`requireSL` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
 }
 
+/** Le jeteur (`jeteur`) : celui d'un Test simple, jamais d'un Test opposé, que le visé jette contre son auteur. #7491 */
+function jetteSansOpposition(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
+  if (v.opposed !== undefined && v.jeteur !== undefined) ctx.addIssue({ code: 'custom', path: ['jeteur'], message: '`jeteur` : un Test opposé se jette par le visé contre l’auteur (`opposed`), jamais par l’auteur seul.' });
+}
+
 /** Les cases regardées (`regarde`) : celles d'un Test à la vue (`sense: 'vue'`). CRB 024 l.31 */
 function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.regarde !== undefined && v.sense !== 'vue') ctx.addIssue({ code: 'custom', path: ['regarde'], message: '`regarde` : les cases regardées sont celles d’un Test à la vue (`sense: \'vue\'`).' });
@@ -3026,6 +3037,13 @@ const flowTestDuMondeSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, me
 /** Le Test de flux à voies au choix (régime `voiesDuTest`). CRB 040 l.5 */
 const flowTestAVoiesSchema = testDeDonnee(
   stakeRefSchema, { ...ajoutDuTestDeFlux, ...champsDesVoies }, { ...metaDeLAjoutDuTestDeFlux, ...metaDesVoies }, opposeSchema,
+);
+
+/** Le Test de flux que son auteur peut jeter (régime `jeteurDuTest`). #7491 */
+const flowTestAJeteurSchema = testDeDonnee(
+  stakeRefSchema,
+  { ...ajoutDuTestDeFlux, jeteur: enumNomme({ auteur: 'l’auteur de la manœuvre' }).optional() },
+  { ...metaDeLAjoutDuTestDeFlux, jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' } }, opposeSchema,
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, ou chacun pour soi, sa
@@ -3916,6 +3934,10 @@ export function arbreDeFlow<E, T, C, D>(
   return flow;
 }
 
+/** Le ciblage `on` rend-il au plus une cible ? */
+const viseAuPlusUn = (on: z.output<typeof effectTargetingSchema>): boolean =>
+  (typeof on === 'string' ? on === 'soi' || on === 'victime' : 'pick' in on && on.max === 1);
+
 /** Effet DÉCLENCHÉ authoré (`TriggeredEffect`, `engine/flowCore.ts`) : un Flow d'ops appliqué à `on` quand
  *  `trigger` se produit, porté indifféremment par un Trait, un Atout, un talent, un État… Même vocabulaire
  *  que les sorts (`runPureFlowLines`/`applyOps`), jamais un handler en dur. */
@@ -3951,6 +3973,8 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F) {
       ctx.addIssue({ code: 'custom', path: ['tousLes'], message: `période « tousLes » au déclencheur « ${trigger} » : elle ne compte que des fins de Round (« onRoundEnd »).` });
     const arbre: unknown = (v as { flow?: unknown }).flow;
     if (!isFlowNode(arbre)) return;
+    if (flowJeteParLAuteur(arbre) && !viseAuPlusUn(v.on))
+      ctx.addIssue({ code: 'custom', path: ['on'], message: '`jeteur` : l’auteur jette un Test contre une seule cible, jamais sous un `on` qui en rend plusieurs.' });
     if (flowHasFreeAttack(arbre) && !(DECLENCHEURS_D_ATTAQUE_GRATUITE as readonly string[]).includes(trigger))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `« ${d} »`).join(' ou ')}.` });
     // `runPureFlowLines` (`noyau/combat/flowEval.ts`) joue l'effet tiré sans store, zone comprise. #5676 #5699
@@ -4026,7 +4050,8 @@ function construire<R extends Regimes>(regimes: R) {
   // l'arbre est la plus large.
   const testDeFlux: z.ZodType<TestDeFluxLePlusLarge> = estDeLaFamille(regimes, REGIMES_DE_SCENE) ? flowTestDeSceneSchema
     : estDeLaFamille(regimes, REGIMES_DU_MONDE) ? flowTestDuMondeSchema
-      : regimes[VOIES_DU_TEST] === 'admis' ? flowTestAVoiesSchema : flowTestSchema;
+      : regimes[VOIES_DU_TEST] === 'admis' ? flowTestAVoiesSchema
+        : regimes[JETEUR_DU_TEST] === 'admis' ? flowTestAJeteurSchema : flowTestSchema;
   const flow = arbreDeFlow(effectOp, condition, ouReserve(z.number(), INDICE_TEMPLATE), testDeFlux);
 
   const triggeredEffect = effetDeclencheSur(flow);
@@ -4102,7 +4127,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);
@@ -4213,7 +4238,9 @@ export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecan
 export const effectOpDeSceneSchema = DE_SCENE.effectOp;
 /** L'effet déclenché d'une source énumérée par `effectSourcesOf` (`REGIMES_DES_EFFETS_DECLENCHES`). #5676 */
 export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).triggeredEffect;
-/** L'effet déclenché d'une manœuvre ou d'un Domaine, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
+/** L'effet déclenché d'une manœuvre (`effetDeclencheHorsSourcesSchema`), dont l'auteur peut jeter le Test. #7491 */
+export const effetDeclencheDeManoeuvreSchema: ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeManoeuvreAuteur>>> = mecaniqueDe({ jeteurDuTest: 'admis' }).triggeredEffect;
+/** L'effet déclenché d'un Domaine, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
  *  ni attaque gratuite. #5676 */
 export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheAuteur = FERMEE.triggeredEffect;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;

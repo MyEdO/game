@@ -1,10 +1,19 @@
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 85. */
 import { z } from 'zod';
-import { attackKindSchema, charKeySchema, enumNomme, sizeCategorySchema, stakeFormSchema, weaponDamageSpecSchema } from '../grammaire/valeurs';
+import {
+  attackKindSchema,
+  charKeySchema,
+  difficultySchema,
+  enumNomme,
+  sizeCategorySchema,
+  stakeFormSchema,
+  weaponDamageSpecSchema,
+} from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
+import { flowJeteParLAuteur, isFlowNode } from '../../../engine/flowCore';
 import { document } from '../grammaire/document';
-import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique';
+import { conditionSurLaVue, effetDeclencheDeManoeuvreSchema } from '../grammaire/mecanique';
 
 export const file = 'maneuvers.json';
 export const famille = 'entite';
@@ -25,17 +34,23 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'ouverte', 'difficulty'] as const;
+
+/** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`). #7491 */
+const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour'];
 
 const doc = document(
   'maneuvers',
   famille,
   {
     kind: attackKindSchema,
+    ouverte: conditionSurLaVue('Ouverture de la manœuvre').optional(),
     activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge' }),
     coutEnAvantage: z.number(),
     modeDAvantage: enumNomme({ fixe: 'Coût fixe', variable: 'Au choix (+1 DR/Av)', tout: 'Tout l’Avantage' }).optional(),
     stat: enumNomme({ 'capacite-de-combat': 'CC (mêlée)', 'capacite-de-tir': 'CT (distance)' }).optional(),
+    /** LDB 85 l.445 ; CRB 115 l.374 */
+    difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
     ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', soi: 'Sur soi' }),
     range: maneuverMeasure.optional(),
@@ -51,7 +66,7 @@ const doc = document(
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
     damage: weaponDamageSpecSchema.optional(),
-    effects: z.array(effetDeclencheHorsSourcesSchema),
+    effects: z.array(effetDeclencheDeManoeuvreSchema),
     /** ENJEU de l'ENTRÉE (#1117) — ce que la manœuvre met en jeu, COLLÉ à ses `effects` (éditable au
      *  Codex). Rendu par `resolveStake` et PRIORITAIRE sur le gabarit de l’enjeu `combat-manoeuvre-defense`. */
     stake: z.string().optional(),
@@ -59,11 +74,13 @@ const doc = document(
     rendu: ref('rendu').nullable(),
   },
   {
-    kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, fixe la Difficulté du jet d’attaquant et la file des attaques gratuites de l’IA' },
+    kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, et range la file des attaques gratuites de l’IA' },
+    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
     activation: { label: 'Activation', hint: 'Action / gratuite / charge' },
     coutEnAvantage: { label: 'Coût en Avantage' },
     modeDAvantage: { label: 'Mode de coût', hint: 'Fixe / variable / tout l’Avantage' },
     stat: { label: 'Caractéristique de test' },
+    difficulty: { label: 'Difficulté', hint: 'Difficulté du Test de l’attaquant, à défaut Intermédiaire' },
     defense: { label: 'Défense opposée' },
     ciblage: { label: 'Ciblage' },
     range: { label: 'Portée' },
@@ -89,7 +106,7 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; desc?: string };
+        const e = v as { id: string; desc?: string; ciblage?: unknown; effects?: unknown; variants?: readonly { effects?: unknown }[] };
         if (e.desc !== undefined) {
           ctx.addIssue({
             code: 'custom',
@@ -97,6 +114,10 @@ const doc = document(
             message: `${e.id} : une manœuvre ne porte AUCUNE prose (#1226) — le verbatim vit sur le Trait qui la projette`,
           });
         }
+        if (!CIBLAGES_A_PLUSIEURS.includes(e.ciblage)) return;
+        for (const [path, effects] of [[['effects'], e.effects], ...(e.variants ?? []).map((x, i) => [['variants', i, 'effects'], x.effects] as const)] as const)
+          if (Array.isArray(effects) && effects.some((x: { flow?: unknown }) => isFlowNode(x.flow) && flowJeteParLAuteur(x.flow)))
+            ctx.addIssue({ code: 'custom', path: [...path], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(e.ciblage)} ».` });
       }),
   },
 );

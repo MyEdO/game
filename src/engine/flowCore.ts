@@ -174,6 +174,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
+  armes?: string[];
   conditions: Record<string, number>;
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
    *  lus par `has what:'psych'` (gate « porteur en Frénésie » du Contrôle de la Frénésie, LDB 10). */
@@ -566,6 +568,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
+      if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
@@ -611,6 +614,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
+  /** L'auteur du Flow jette le Test ; sans lui, sa cible. #7491 */
+  jeteur?: 'auteur';
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
   regarde?: z.output<typeof testDeSceneSchema>['regarde'];
 }
@@ -852,6 +857,30 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
   });
   return lu;
 }
+
+/** Un nœud à branches d'un Flow, et une branche qu'on en ouvre, à son poids. `defavorable` : celle qui dessert l'auteur. */
+export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' }>;
+export interface BrancheOuverte { flow: Flow | undefined; poids: number; defavorable?: boolean }
+/** Une issue d'un Flow : son poids et les feuilles d'ops qu'elle joue, dans l'ordre. */
+export interface IssueDeFlow { poids: number; feuilles: readonly { effet: EffectOp; defavorable: boolean }[] }
+
+/** Les issues de `flow`, chaque nœud à branches ouvrant celles que `ouvrir` lui rend (au moins une) : sans contexte, tous
+ *  ses chemins ; à la chance d'un combat, ce que l'IA en attend. PURE. #7491 */
+export function issuesDuFlow(flow: Flow | undefined, ouvrir: (noeud: NoeudABranches) => readonly BrancheOuverte[], defavorable = false): IssueDeFlow[] {
+  if (!flow) return [{ poids: 1, feuilles: [] }];
+  if (flow.kind === 'effet') return [{ poids: 1, feuilles: isEffectOp(flow.effet) ? [{ effet: flow.effet, defavorable }] : [] }];
+  if (flow.kind === 'sequence') {
+    return flow.etapes.reduce<IssueDeFlow[]>((debuts, etape) => {
+      const suites = issuesDuFlow(etape, ouvrir, defavorable);
+      return debuts.flatMap((d) => suites.map((s) => ({ poids: d.poids * s.poids, feuilles: [...d.feuilles, ...s.feuilles] })));
+    }, [{ poids: 1, feuilles: [] }]);
+  }
+  return ouvrir(flow).filter((b) => b.poids > 0)
+    .flatMap((b) => issuesDuFlow(b.flow, ouvrir, b.defavorable ?? defavorable).map((i) => ({ ...i, poids: i.poids * b.poids })));
+}
+
+/** Le Flow porte-t-il un Test que jette son auteur (`FlowTest.jeteur`) ? #7491 */
+export const flowJeteParLAuteur = <E = EffectOp>(flow: Flow<E>): boolean => !walkFlow(flow, (n) => (n.kind === 'test' && n.test.jeteur ? 'stop' : undefined));
 
 /** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son
  *  exécution doit passer par l'exécuteur interactif (`runFlow`/`runCombatFlow`), pas un aplatissage. */

@@ -27,7 +27,6 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
-import type { AttackKind } from '../engine/creatureAttacks';
 import type {
   IdDAttaque, IdDeCombattant, IdDeCompetence, IdDeCondition, IdDeManoeuvre, IdDEntiteDeScene, IdDeSort, IdDePanoplie, IdDObjet,
   IdDObjetRamassable, IdDePoste,
@@ -49,7 +48,7 @@ import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { isConsumable } from '../engine/consumables';
 import {
-  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
+  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { possesses } from '../engine/skills';
@@ -79,7 +78,7 @@ import {
   refusSansMouvement,
   refusSetDejaChange,
 } from './refusDuTour';
-import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
+import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour, traitsEnJeu } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -281,7 +280,15 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'attaque-libre-frenesie': (ctx) =>
     hasFreeWeaponAttack(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noFreeWeaponAttack' }),
   'pietinement-gratuit': (ctx) =>
-    availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((o) => o.freeKind === 'pietinement') ? ok : no({ motif: 'noTrample' }),
+    availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((o) => o.kind === 'pietinement' && !o.refus) ? ok : no({ motif: 'noTrample' }),
+  /** La manœuvre de la case est ouverte (`refusDeLaManoeuvre`, porté par l'offre d'une attaque). */
+  'manoeuvre-ouverte': (ctx) => {
+    const cat = catalogueDu(ctx);
+    const { attackId, maneuverId } = ctx.args ?? {};
+    const def = entreeDe('maneuvers', maneuverId, cat);
+    const attaque = attackId ? availableAttacks(ctx.scene, ctx.active, ctx.battle, cat).find((o) => o.id === attackId) : undefined;
+    return verdict(attaque?.refus ?? (def ? refusDeLaManoeuvre(ctx.active, def, cat) : null));
+  },
   'set-commutable': ({ active, battle }) => ((active.loadouts?.length ?? 0) < 2 ? no({ motif: 'singleLoadout' }) : verdict(refusSetDejaChange(battle))),
   /** PERTINENCE d'un remède : le porteur a l'État que l'entrée déclare. */
   [GATE_ETAT_PORTE]: (ctx) => (instanceDeLEtat(ctx) ? ok : no({ motif: 'etatNonPorte' })),
@@ -505,7 +512,7 @@ function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
 const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activation: ManeuverDef['activation'], cat: Catalogue): ManeuverDef[] =>
-  selfManeuversOf(active, cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
+  selfManeuversOf(traitsEnJeu(battle.combatants, active, cat), cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
  *  fonctions déjà écrites. */
@@ -721,10 +728,10 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const etat = c as { id: IdDeCondition };
     return { porteurId: etat.id, args: { conditionId: etat.id }, label: entreeDe('etats', etat.id, cat)?.label };
   }),
-  /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `kind`. */
-  'attaques-de-zone': declarerPorteur(['attackKind'], (c) => {
+  /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `id`. */
+  'attaques-de-zone': declarerPorteur(['attackId'], (c) => {
     const a = c as AttackOption;
-    return { porteurId: a.id, args: { attackKind: a.kind }, label: a.label };
+    return { porteurId: a.id, args: { attackId: a.id }, label: a.label };
   }),
 };
 
@@ -757,7 +764,6 @@ export interface ContexteDOffre {
   conditionId?: IdDeCondition;
   maneuverId?: IdDeManoeuvre;
   attackId?: IdDAttaque;
-  attackKind?: AttackKind;
   entityId?: IdDEntiteDeScene;
   pickKey?: IdDObjetRamassable;
   /** COQUE visée (`hullId`) — bordée, chant, rechargement de pièce. */
@@ -827,7 +833,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   armerLIntention: { args: [{ entree: (def) => def.id }] },
   armerLeMode: { args: [{ entree: (def) => def.mode }] },
   armerLAttaque: { args: [{ cle: 'attackId', defaut: () => 'arme' }] },
-  lancerLAttaqueDeZone: { args: [{ cle: 'attackKind' }], requis: ['attackKind'] },
+  lancerLAttaqueDeZone: { args: [{ cle: 'attackId' }], requis: ['attackId'] },
   prendreLaVisee: {},
   rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
   mettreFinALEntrave: { args: [{ cle: 'weaponUid' }], requis: ['weaponUid'] },

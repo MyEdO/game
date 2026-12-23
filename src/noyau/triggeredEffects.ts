@@ -57,7 +57,6 @@ import { tileSeenByFoe } from './monde/lineOfSight';
 import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
-import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
 import { auDRRequis, difficulteDeLArg, rollTest } from '../engine/tests';
@@ -607,7 +606,7 @@ export function applyTriggeredEffects(
  * (symptômes actifs ; `mutations.json` résolu au registre) — énumérés par `effectSourcesOf` comme
  * les autres, sans chemin dédié. Ajouter une source =
  * l'AJOUTER ICI, jamais un nouveau chemin de dispatch. (Effets propres à une MANŒUVRE = scoped à son
- * profil via `maneuverEffectsOf`.)
+ * profil via `applyFreeAttackEffects`.)
  */
 export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   const etat = get();
@@ -727,21 +726,9 @@ export function firePsychEffects(get: Get, c: Combatant, trigger: EffectTrigger,
 }
 
 /** Effets AUTHORÉS d'une MANŒUVRE, tagués de leur manœuvre source (`withSource`) — SOURCE UNIQUE des
- *  deux entrées : le chemin de mêlée FREE (`maneuverEffectsOf`, par `kind`) et la résolution de manœuvre
+ *  deux entrées : le chemin de mêlée FREE (`applyFreeAttackEffects`) et la résolution de manœuvre
  *  (`applyManeuverEffects`, qui tient déjà la `def`). L'identité de l'entité voyage donc dans l'`OpsCtx`
  *  jusqu'aux `ActiveEffect` posés ET jusqu'à l'enjeu d'un Test qu'elle exige (#1262 V2 L6d). */
 export function maneuverEffects(def: { id: string; effects?: TriggeredEffect[] }): TriggeredEffect[] {
   return withSource(def.effects ?? [], { kind: 'manoeuvre', id: def.id });
-}
-
-/** Effets onHit AUTHORÉS de la manœuvre `kind` de `actor` (Caudale → À Terre, Tentacules → Empêtré…) —
- *  lus de la DÉFINITION que porte la liste unique `attaquesNaturelles` (manœuvres de ses traits, et
- *  d'écart de Taille, ouvertes sans trait). Vide si `actor` n'a pas cette manœuvre. Sert le chemin de mêlée FREE
- *  (`freeKind` → arme + onHit) : la touche est résolue comme un coup d'arme, mais les États propres à
- *  la manœuvre (À Terre/Empêtré) viennent de SA donnée éditable. TAGUÉS de leur manœuvre source
- *  (`withSource`, comme toute autre source du dispatcher) : la pastille d'effet ouvre sa fiche, et un
- *  Test qu'elle exige en dérive son enjeu (#1262 V2 L6d). */
-export function maneuverEffectsOf(actor: Combatant, kind: string, cat: Catalogue = catalogueDuProcessus()): TriggeredEffect[] {
-  const def = attaqueNaturelle(actor.traits ?? [], kind, cat)?.def;
-  return def ? maneuverEffects(def) : [];
 }

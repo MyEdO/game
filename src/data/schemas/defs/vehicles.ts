@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { voieDuVehiculeSchema } from '../grammaire/deplacement';
-import { affinerAvecCatalogues } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
@@ -103,6 +103,7 @@ const doc = document(
     voies: z.array(voieDuVehiculeSchema).min(1),
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 */
     propulsions: z.array(profilDePropulsionSchema).min(1).optional(),
+    confereTrait: ref('trait').optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -150,6 +151,7 @@ const doc = document(
       label: 'Chargement',
       hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
     },
+    confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que le véhicule confère à qui est à son bord' },
     purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },

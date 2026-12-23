@@ -185,7 +185,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const cat = catalogueDu(s);
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa, cat);
-  const armeTenue = !pa.freeKind;
+  const armeTenue = !pa.freeManeuverId;
   const intitule = armeTenue ? libelleDuJet('attaque') : arme.label;
   const res = pa.result;
   const jete = !!res;

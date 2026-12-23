@@ -2,6 +2,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
+import type { Condition } from './flowCore';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
@@ -336,6 +337,7 @@ export type RaisonDuRefus =
   | { motif: 'nonTentable'; qui: NomDeDonnee | null; quoi: QuoiRefuse }
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
+  | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }

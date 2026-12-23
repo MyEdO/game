@@ -406,12 +406,12 @@ function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPol
   return { success, sl: success ? Math.max(policy.paliers.stupefiant, issue) : Math.min(-policy.paliers.stupefiant, issue) };
 }
 
-/** La probabilité de réussir un Test de cible `cible` (avant bornage) : la part des cent jets que `evaluateTest`
- *  réussit, bandes automatiques comprises (LDB 12 l.28). */
-export function probabiliteDeReussite(cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+/** La probabilité de réussir un Test de cible `cible` (avant bornage) au DR exigé `requis` (`auDRRequis`) : la part des cent
+ *  jets que `evaluateTest` réussit, bandes automatiques comprises (LDB 12 l.28). */
+export function probabiliteDeReussite(cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), requis = 0): number {
   const p = policy ?? getTestPolicy(cat);
   let reussis = 0;
-  for (let r = 1; r <= 100; r++) if (evaluateTest(r, cible, undefined, p, cat).success) reussis++;
+  for (let r = 1; r <= 100; r++) if (auDRRequis(evaluateTest(r, cible, undefined, p, cat), requis)) reussis++;
   return reussis / 100;
 }
 

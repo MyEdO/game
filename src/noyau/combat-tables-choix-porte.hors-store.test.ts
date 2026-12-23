@@ -351,7 +351,7 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     banc.getState().armerLAttaque('pietinement');
     cliquerSurLeCombattant(banc.getState, cible.id, { confirm: true });
 
-    expect(banc.getState().pendingAttack?.freeKind, 'la donnée que la fenêtre rend').toBe('pietinement');
+    expect(banc.getState().pendingAttack?.freeManeuverId, 'la donnée que la fenêtre rend').toBe('pietinement');
     const st = steps().find((s) => s.jet === 'attaque')!;
     expect(st.kind).toBe('jetDAttaque');
     expect(st.actorId).toBe(hero.id);

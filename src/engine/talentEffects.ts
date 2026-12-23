@@ -43,7 +43,7 @@ export {
   effectiveTalents,
   talentPassiveMods,
   traitGrantedTalents,
-  traitsConferes,
+  traitsPortes,
 } from './talentsPossedes';
 
 /**
