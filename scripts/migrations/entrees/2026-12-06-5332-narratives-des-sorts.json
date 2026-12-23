@@ -1619,10 +1619,6 @@
                 {
                   "op": "castPenalty",
                   "mod": 10
-                },
-                {
-                  "op": "narrative",
-                  "text": "Couronne de Flammes : Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre."
                 }
               ]
             }
@@ -4798,16 +4794,27 @@
             "id": "action",
             "label": "Une Action",
             "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
-                  }
-                ]
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "mort-vivant"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
+                    }
+                  ]
+                }
               }
             }
           },
@@ -4815,16 +4822,27 @@
             "id": "mouvement",
             "label": "Un Mouvement",
             "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
-                  }
-                ]
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "mort-vivant"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "L'appel de Vanhel : Un nombre de cibles équivalent à votre Bonus d'Intelligence qui possèdent le Trait de créature Mort-vivant gagnent une Action ou un Mouvement gratuits – vous choisissez l'un ou l'autre, qui sera appliqué à toutes les cibles – au moment de lancer le Sort."
+                    }
+                  ]
+                }
               }
             }
           }
@@ -4843,15 +4861,11 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
                   "op": "narrative",
                   "text": "Réanimation : Ils entrent en jeu avec l'État À Terre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Réanimation : Pour chaque +2 DR obtenu, vous pouvez réanimer Bonus de Force Mentale + DR squelettes ou zombies supplémentaires."
                 }
               ]
             }
@@ -4896,15 +4910,11 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
                   "op": "narrative",
                   "text": "Relever les morts : Ils entrent tous en jeu avec l'État *À Terre*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Relever les morts : Pour chaque DR+2 que vous obtenez, vous pouvez invoquer DR Squelettes supplémentaires."
                 }
               ]
             }
@@ -4980,10 +4990,6 @@
                 {
                   "op": "narrative",
                   "text": "Déchirer l'Aethyr : À la fin de chaque round, un démon mineur traverse le portail depuis les Royaumes du Chaos."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Déchirer l'Aethyr : Pour chaque +5 DR de Surincantation, vous pouvez augmenter le rythme d’arrivée des démons de +1."
                 },
                 {
                   "op": "narrative",
@@ -5916,10 +5922,6 @@
                 {
                   "op": "narrative",
                   "text": "Anéantir les morts-vivants : Tout mort-vivant détruit par ce Miracle ne peut jamais être relevé par Nécromancie dans des conditions normales."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Anéantir les morts-vivants : Pour chaque +2 DR, vous pouvez augmenter la zone d'effet de +(Bonus de Sociabilité) mètres."
                 }
               ]
             }
@@ -6724,7 +6726,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Abri de Rhya : Le coin est protégé de toutes les pluies et vents naturels et dure aussi longtemps que vous campez là. L'abri est suffisamment grand pour une personne. Pour chaque +2 DR, il autorise un individu supplémentaire."
+                  "text": "Abri de Rhya : Le coin est protégé de toutes les pluies et vents naturels et dure aussi longtemps que vous campez là. L'abri est suffisamment grand pour une personne."
                 }
               ]
             }
@@ -6790,10 +6792,6 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Caresse de Rhya : Pour chaque +2 DR, vous pouvez choisir un autre effet, ou le même de façon répétée."
-                },
-                {
-                  "op": "narrative",
                   "text": "Caresse de Rhya : Ce Miracle est lent, et les résultats mettent au moins 10 minutes à se manifester. S'il est interrompu, le Miracle devra être invoqué de nouveau."
                 }
               ]
@@ -6815,11 +6813,11 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Enfants de Rhya : Vous ressentez la présence et le passage de toutes les créatures conscientes dans un rayon de (Sociabilité) mètres. Chaque +2 DR étend la zone d'effet de +(Sociabilité) mètres."
+                  "text": "Enfants de Rhya : Vous ressentez la présence et le passage de toutes les créatures conscientes dans un rayon de (Sociabilité) mètres."
                 }
               ]
             }
@@ -6893,89 +6891,134 @@
               {
                 "id": "poison",
                 "label": "Un poison",
+                "quand": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "empoisonne"
+                  },
+                  "op": ">=",
+                  "value": 1
+                },
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "removeCondition",
-                        "id": {
-                          "id": "empoisonne"
-                        },
-                        "all": true
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "removeCondition",
+                            "id": {
+                              "id": "empoisonne"
+                            },
+                            "all": true
+                          }
+                        ]
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "minimum": 0,
+                              "of": {
+                                "sum": [
+                                  {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  },
+                                  {
+                                    "times": {
+                                      "of": {
+                                        "bonusOf": "sociabilite"
+                                      },
+                                      "factor": -1
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               },
               {
                 "id": "maladie",
                 "label": "Une maladie",
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "cureDisease",
-                        "count": 1
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "count": 1
+                          }
+                        ]
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "minimum": 0,
+                              "of": {
+                                "sum": [
+                                  {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  },
+                                  {
+                                    "times": {
+                                      "of": {
+                                        "bonusOf": "sociabilite"
+                                      },
+                                      "factor": -1
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
+              },
+              {
+                "id": "aucune",
+                "label": "Ne rien purger"
               }
             ]
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": {
-                    "minimum": 0,
-                    "of": {
-                      "sum": [
-                        {
-                          "dice": {
-                            "n": 1,
-                            "sides": 10
-                          }
-                        },
-                        {
-                          "times": {
-                            "of": {
-                              "bonusOf": "sociabilite"
-                            },
-                            "factor": -1
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "ignoreTB": true,
-                  "ignoreAP": true
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Amère catharsis : Pour chaque +2 DR, vous pouvez purger un autre poison ou maladie."
-                }
-              ]
-            }
           }
         ]
       }
@@ -7169,44 +7212,6 @@
                 }
               ]
             }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 0,
-                  "perSL": {
-                    "every": 2,
-                    "amount": 2,
-                    "de": "option"
-                  },
-                  "onlyGroups": [
-                    "peau-verte",
-                    "mort-vivant",
-                    "chaos"
-                  ],
-                  "ignoreTB": true,
-                  "ignoreAP": true
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Feu de l'âme : Pour chaque +2 DR, vous pouvez étendre la zone d'effet de +(Bonus de Sociabilité) mètres"
-                }
-              ]
-            }
           }
         ]
       },
@@ -7308,18 +7313,9 @@
                     "id": "empetre"
                   },
                   "value": 1,
-                  "valuePerSL": {
-                    "every": 2,
-                    "amount": 1,
-                    "de": "option"
-                  },
                   "escapeStrength": {
                     "charOf": "force-mentale"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Enchevêtrement : Pour chaque +2 DR, vous pouvez augmenter la zone d'effet d'un nombre de mètres égal à votre Bonus de Sociabilité"
                 }
               ]
             }
@@ -8550,69 +8546,6 @@
                   },
                   "durationRounds": {
                     "bonusOf": "force-mentale"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 1,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "choix",
-              "invite": "Que faire de chaque +1 DR ?",
-              "options": [
-                {
-                  "id": "empetre",
-                  "label": "Ajouter un État Empêtré à la cible",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "condition",
-                          "id": {
-                            "id": "empetre"
-                          },
-                          "value": 0,
-                          "valuePerSL": {
-                            "every": 1,
-                            "amount": 1,
-                            "de": "option"
-                          },
-                          "escapeStrength": {
-                            "charOf": "force-mentale"
-                          },
-                          "durationRounds": {
-                            "bonusOf": "force-mentale"
-                          }
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "lever",
-                  "label": "Faire léviter la cible de 2 mètres de plus, jusqu'à 10 mètres",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "caster",
-                      "ops": [
-                        {
-                          "op": "narrative",
-                          "text": "Collet d'Abulla : Pour chaque +1 DR que vous obtenez, vous pouvez ajouter un État *Empêtré* à la cible ou la faire léviter de 2 mètres de plus en hauteur (jusqu'à atteindre 10 mètres)."
-                        }
-                      ]
-                    }
                   }
                 }
               ]

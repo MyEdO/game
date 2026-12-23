@@ -50,7 +50,7 @@ describe('désambiguïsation et classification', () => {
     const cauteriser = findSpellById('cauteriser')!;
     expect(spellSupportOf(cauteriser)).toBe('partiel');
     const couronne = findSpellById('couronne-de-flammes')!;
-    expect(spellSupportOf(couronne)).toBe('partiel');
+    expect(spellSupportOf(couronne)).toBe('mecanique');
   });
 });
 

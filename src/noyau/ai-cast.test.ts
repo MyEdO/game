@@ -344,10 +344,10 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
   });
 
   it('Miracle de Contact : aucun pas Portée, les alliés hors contact ne sont pas retenus (LDB 42 l.9)', () => {
-    const caresse = findSpellById('caresse-de-rhya')!; // Contact, Cible 1
-    const plan = planDe(caresse, 4, [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 3)]);
-    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 0, targets: 1, damage: 0, option: 0 });
-    expect(plan.extraTargetIds).toEqual(['a2']);
+    const grace = findSpellById('grace-de-ranald')!; // Contact, Cible 1, Rounds
+    const plan = planDe(grace, 6, [pose('a1', 'heros', 1), pose('a2', 'heros', 1, 1), pose('a3', 'heros', 3)]);
+    expect(plan.overcast).toEqual({ range: 0, zone: 0, duration: 1, targets: 2, damage: 0, option: 0 });
+    expect(plan.extraTargetIds).toEqual(['p', 'a2']);
   });
 
   it('Bénédiction en Rounds sans cible en plus → le reliquat va à la Durée (LDB 41 l.25)', () => {

@@ -7505,12 +7505,12 @@ export function overcastReset(): Partial<PendingCast> {
   return { overcast: undefined, optionsDeSurincantation: undefined, extraTargetIds: undefined, chosenTableRolls: undefined };
 }
 
-/** Les cibles supplémentaires que `pas` pas de Cible ouvrent à `spell`, et celles qu'une option ajoute à sa Cible imprimée.
+/** Les cibles au-delà de la première : celles de la Cible de `spell` sous ses options, et celles que `pas` pas de Cible ouvrent.
  *  LDB 47 l.15-17 */
 export function capaciteDeCibles(spell: SortJoue, pas: number, caster: Combatant, cat: Catalogue): number {
   const imprimee = spellTargetCount(spell, caster, cat);
-  const deLOption = spellTargetCount({ target: spell.target }, caster, cat) - imprimee;
-  return Math.max(0, extraTargetCapacity(overcastSourceOf(spell), pas, imprimee, cat) + deLOption);
+  const sousOptions = spellTargetCount({ target: spell.target }, caster, cat);
+  return extraTargetCapacity(overcastSourceOf(spell), pas, imprimee, cat) + sousOptions - 1;
 }
 
 /** L'allocation de `pc` après un geste, ramenée à ce que son Sort permet : un axe fermé ou un cran perdu rend ses DR, les
