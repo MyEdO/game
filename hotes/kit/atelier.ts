@@ -63,8 +63,8 @@ export type ZoneDeLAtelier = ZonesDe<(typeof ATELIER)['cadres'][number]>;
 const geste = ({ a, k, libelle, armee, fermee, titre: bulle }: GesteDeLAtelier, icone?: DessinDIcone): string =>
   plaque(esc(libelle), `data-a="${esc(a)}"${k === undefined ? '' : ` data-k="${esc(k)}"`}`, { armee, fermee, titre: esc(bulle ?? ''), icone });
 const gestes = (liste: readonly GesteDeLAtelier[] = []): string => liste.map((g) => geste(g)).join('');
-const reglage = (r: ReglageDePage): string => rubrique({ texte: esc(r.nom) }) + valeursDuReglage(r);
-const menu = (m?: MenuDeLAtelier): string => (m ? menuDeGestes(esc(m.nom), gestes(m.gestes) + (m.reglage ? reglage(m.reglage) : '')) : '');
+const reglage = (r: ReglageDePage, d: DessinsDeLAtelier): string => rubrique({ texte: esc(r.nom) }) + valeursDuReglage(r, d);
+const menu = (m: MenuDeLAtelier | undefined, d: DessinsDeLAtelier): string => (m ? menuDeGestes(esc(m.nom), gestes(m.gestes) + (m.reglage ? reglage(m.reglage, d) : '')) : '');
 const rang = (liste: readonly OngletDeLAtelier[], joue: string): string =>
   onglets(liste.map(({ id, nom: n, compte }) => [esc(id), esc(n), compte]), esc(liste.find((o) => o.ouvert)?.id ?? ''), { geste: joue });
 
@@ -72,11 +72,11 @@ const rang = (liste: readonly OngletDeLAtelier[], joue: string): string =>
 const zonesDe = ({ titre: t, lieux, fichiers, gauche: { tete, corps }, droite }: VueDeLAtelier, d: DessinsDeLAtelier): Record<ZoneDeLAtelier, string | CorpsDeLAtelier> => ({
   'barre-d-outils/titre': titre({ texte: esc(t), ecran: true }),
   'barre-d-outils/lieux': rang(lieux, 'lieu'),
-  'barre-d-outils/fichiers': menu(fichiers),
+  'barre-d-outils/fichiers': menu(fichiers, d),
   'atelier-gauche/tete': tete ? `${geste(tete.retour, d.icone('interface/chevron-gauche'))}${nom({ texte: esc(tete.titre) })}${tete.geste ? geste(tete.geste) : ''}` : '',
   'atelier-gauche/onglets': tete?.onglets ? rang(tete.onglets, 'onglet') : '',
   'atelier-gauche/corps': corps,
-  'atelier-droite/gestes': `${droite.retour ? `<div class="retour-a-la-gauche">${geste(droite.retour, d.icone('interface/chevron-gauche'))}</div>` : ''}${gestes(droite.gestes)}${menu(droite.menu)}`,
+  'atelier-droite/gestes': `${droite.retour ? `<div class="retour-a-la-gauche">${geste(droite.retour, d.icone('interface/chevron-gauche'))}</div>` : ''}${gestes(droite.gestes)}${menu(droite.menu, d)}`,
   'atelier-droite/corps': droite.corps,
   'atelier-droite/pied': droite.pied ? `${droite.pied.texte ? glose({ texte: esc(droite.pied.texte) }) : ''}${gestes(droite.pied.gestes)}` : '',
 });

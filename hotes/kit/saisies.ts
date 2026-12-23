@@ -10,12 +10,22 @@ import { ligneDeListe, puce } from './listes';
 export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
 
+/** Un choix parmi des valeurs trop nombreuses pour des segments, sur une ligne : la valeur tenue (`lue`) entre les pas
+ *  vers celles d'`avant` et d'`apres`, chacun ses attributs, fermé sans eux ; `attrs`, ceux du choix. */
+export const pasAPas = (lue: string, { avant, apres, attrs = '' }: { avant?: string; apres?: string; attrs?: string }, d: { icone: (id: string) => DessinDIcone }): string => {
+  const pas = (joue: string | undefined, icone: string) => `<button type="button" class="pas" ${joue ?? 'disabled'}>${picto(d.icone(icone), 15, 'currentColor', 2)}</button>`;
+  return `<span class="pas-a-pas choix"${attrs && ` ${attrs}`} data-primitive="pasAPas">${pas(avant, 'interface/precedent')}<b class="rubrique">${lue}</b>${pas(apres, 'interface/suivant')}</span>`;
+};
+
 /** Un réglage de la page elle-même : son nom, le geste `a` que joue chaque valeur (`[clé, nom]`), sa clé en `data-k`, et
  *  la valeur tenue. */
 export interface ReglageDePage { nom: string; a: string; valeurs: readonly (readonly [string, string])[]; tenue: string }
-/** Les valeurs du réglage `r`. */
-export const valeursDuReglage = ({ a, valeurs, tenue }: ReglageDePage): string =>
-  segments(valeurs.map(([k, n]) => [k, esc(n)] as const), tenue, `data-a="${esc(a)}"`);
+/** Les valeurs d'un réglage, pas à pas. */
+export function valeursDuReglage({ a, valeurs, tenue }: ReglageDePage, d: { icone: (id: string) => DessinDIcone }): string {
+  const rang = valeurs.findIndex(([k]) => k === tenue);
+  const pas = (v: readonly [string, string] | undefined) => v && `data-a="${esc(a)}" data-k="${esc(v[0])}" aria-label="${esc(v[1])}"`;
+  return pasAPas(esc(valeurs[rang]?.[1] ?? ''), { avant: pas(valeurs[rang - 1]), apres: pas(valeurs[rang + 1]) }, d);
+}
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
  *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent

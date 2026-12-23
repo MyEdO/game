@@ -41,7 +41,7 @@
 .paliers-apercu .prochain .cout b { font-size: 1.3em; }
 .apercu .paliers-apercu .prochain td.prix.manque .cout { color: var(--braise-6); }
 @media (max-width: 700px) { .apercu .paliers-apercu td.offre { white-space: normal; } }
-.pastille-progres { position: absolute; right: 18px; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, var(--or-eclat) 45%, var(--or-moyen)); box-shadow: 0 0 0 1px var(--contour), 0 0 10px var(--halo-vif); animation: pouls 1.6s ease-in-out infinite; pointer-events: none; }
+.pastille-progres { position: absolute; right: 18px; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, var(--dorure-eclat) 45%, var(--dorure)); box-shadow: 0 0 0 1px var(--contour), 0 0 10px var(--halo-vif); animation: pouls 1.6s ease-in-out infinite; pointer-events: none; }
 .socle-compagnie .rang-heros.serre .ligne-etat.visee { display: block; }
 .rang .sous-titre svg { vertical-align: -2px; margin-right: 4px; }
 .sejour { display: block; min-width: 0; padding: 4px 6px; border: 0; border-radius: 3px; background: none; text-align: left; color: inherit; }

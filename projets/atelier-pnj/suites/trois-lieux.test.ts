@@ -57,10 +57,13 @@ describe('le thème', () => {
     const racine = pageSansPersonnage();
     const pose = () => document.documentElement.dataset.themeDuKit;
     expect(pose()).toBe('clair');
-    presser(racine, 'theme', 'bois');
-    expect(pose()).toBe('bois');
+    const menu = () => $(racine, '.menu-de-gestes:has([data-a="theme"])') as HTMLDetailsElement;
+    menu().open = true;
+    presser(racine, 'theme', 'sombre');
+    expect(pose()).toBe('sombre');
+    expect(menu().open, 'un pas laisse le menu ouvert').toBe(true);
     const relue = recharger();
-    expect([pose(), $(relue, '[data-a="theme"][aria-pressed="true"]')?.dataset.k]).toEqual(['bois', 'bois']);
+    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'bois']);
   });
 });
 

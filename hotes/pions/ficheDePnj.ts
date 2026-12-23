@@ -50,7 +50,7 @@ function lignesDe(liste: readonly Entree[], c: Complements, d: Descriptions): st
 }
 
 /** Le papier de l'encadré, aux teintes de l'imprimé, que lit `ficheDePnj.css`. */
-const TEINTES = `--encre:${PAPIER.encre};--papier:${PAPIER.fond};--bord:${PAPIER.bord};--filet-fiche:${PAPIER.filet};--bandeau-fiche:${PAPIER.bandeau}`;
+const TEINTES = `--imprime-encre:${PAPIER.encre};--imprime-fond:${PAPIER.fond};--imprime-bord:${PAPIER.bord};--imprime-filet:${PAPIER.filet};--imprime-bandeau:${PAPIER.bandeau}`;
 
 /** La fiche `f` en HTML, sur son papier : son nom, le sous-titre, l'apparence et la description de l'habillage `h`,
  *  son profil, sa bourse si `h.bourse`, chaque section non vide, ses notes, la source de son profil ; `c` : ce qu'elle

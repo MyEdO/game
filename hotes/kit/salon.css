@@ -1,5 +1,5 @@
 .feuillet-du-salon .fond{padding:34px 24px 22px;display:flex;flex-direction:column;gap:16px}
-.feuillet-du-salon p{margin:0;font-size:14.5px;line-height:20px;color:#3a2a18}
+.feuillet-du-salon p{margin:0;font-size:14.5px;line-height:20px;color:var(--encre-5)}
 .feuillet-du-salon .indice{font-style:italic;font-size:13.5px;color:var(--encre-3);margin-top:-9px}
 .feuillet-du-salon .plaque{flex:none}
 .feuillet-du-salon .refus{flex:none;display:flex;align-items:center;gap:9px;font-style:italic;font-size:14px;color:var(--cire-encre)}

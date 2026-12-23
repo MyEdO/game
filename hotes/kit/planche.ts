@@ -59,7 +59,7 @@ import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { cartesPaginees, colonne, defile, issue, pasDePage, prose } from './pages';
 import { marqueDeScene, hote, poste } from './scene';
-import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, segments, tableauDeSaisie } from './saisies';
+import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, pasAPas, segments, tableauDeSaisie } from './saisies';
 import { installerLesSurvols } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
@@ -93,6 +93,7 @@ const scene = (hauteur: number, html: string, largeur = 0) => `<div class="scene
 const feuille = (titreDeFeuille: string, fond: 'bois' | 'parchemin', ...rangs: string[]) => cadre(rangs.join(''), { ruban: titreDeFeuille, fond, classe: 'feuille' });
 
 const TAILLES = ['menu', 'petit', 'moyen', 'grand', 'maitre'] as const;
+const pas = (D: Dessins) => ({ icone: (id: string) => (id === ICONES.precedent ? D.precedent : D.suivant) });
 const reglage = (D: Dessins, moins = true, plus = true): Reglage => ({ dessins: { moins: D.precedent, plus: D.suivant }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins, plus });
 const mesure = (libelle: string, valeur: string, part: number) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous: jauge(part, { taille: 'forte' }) });
 
@@ -183,7 +184,9 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     piece("{ nature: 'lignes' }", large(260, champ('Prédiction', '', { valeur: 'Le loup hurle trois fois.\nLa porte cède.', nature: 'lignes' })))),
   suite(piece("segments(options, 'bois', attrs)", segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir']], 'bois', 'data-a="matiere"')),
     piece('{ egaux }', segments([['non', 'Non'], ['oui', 'Oui']], 'oui', 'data-a="oui-non"', { egaux: true })),
-    piece('valeur refusée', segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir', 'Aucun cuir en réserve']], 'fer', 'data-a="matiere"'))),
+    piece('valeur refusée', segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir', 'Aucun cuir en réserve']], 'fer', 'data-a="matiere"')),
+    piece('pasAPas(lue, { avant, apres }, d)', pasAPas('Bois', { avant: 'data-a="matiere" data-k="fer" aria-label="Fer"', apres: 'data-a="matiere" data-k="cuir" aria-label="Cuir"' }, pas(D))),
+    piece('au bout', pasAPas('Cuir', { avant: 'data-a="matiere" data-k="bois" aria-label="Bois"' }, pas(D)))),
   suite(piece("listeAChoisir(arbre, 'reiklander', attrs, { libelle, coche })", large(300, listeAChoisir({ groupes: [
     { nom: 'Humains', groupes: [{ nom: 'Empire', entrees: [{ cle: 'reiklander', nom: 'Reiklander', precision: 'Humains (Reikland)' }, { cle: 'middenlander', nom: 'Middenlander' }] }] },
     { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }] }, 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),

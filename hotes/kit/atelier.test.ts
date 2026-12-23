@@ -39,9 +39,10 @@ describe('le gabarit d’atelier', () => {
   });
 
   it('un menu porte son réglage sous ses gestes, la valeur tenue marquée', () => {
-    poser({ ...VUE, fichiers: { nom: 'Fichiers', gestes: [], reglage: { nom: 'Thème', a: 'theme', valeurs: [['clair', 'Clair'], ['bois', 'Bois']], tenue: 'bois' } } });
-    const valeurs = [...zone('barre-d-outils/fichiers').querySelectorAll<HTMLElement>('details [data-a="theme"]')];
-    expect(valeurs.map((v) => [v.dataset.k, v.textContent, v.getAttribute('aria-pressed')])).toEqual([['clair', 'Clair', 'false'], ['bois', 'Bois', 'true']]);
+    poser({ ...VUE, fichiers: { nom: 'Fichiers', gestes: [], reglage: { nom: 'Thème', a: 'theme', valeurs: [['clair', 'Clair'], ['sombre', 'Sombre'], ['bois', 'Bois']], tenue: 'sombre' } } });
+    const choix = zone('barre-d-outils/fichiers').querySelector<HTMLElement>('details .choix')!;
+    expect(choix.textContent).toBe('Sombre');
+    expect([...choix.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((v) => [v.dataset.k, v.ariaLabel])).toEqual([['clair', 'Clair'], ['bois', 'Bois']]);
   });
 
   it('les réglages ont leur tête et leurs onglets ; la fiche, son retour, ses gestes, son menu et son pied', () => {

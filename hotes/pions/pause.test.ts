@@ -15,8 +15,9 @@ function options(tenues: OptionsTenues = { rangs: [0] }) {
   let rendu = tenues;
   place.addEventListener('click', (ev) => { rendu = clicAuxOptions(tenues, ev) ?? { rangs: [] }; });
   poserLesOptions(place, menu, tenues, dessins, () => undefined);
-  const valeurs = () => [...place.querySelectorAll<HTMLButtonElement>('[data-id="theme"] button')];
-  return { valeurs, choisir: (nom: string) => { valeurs().find((b) => b.textContent === nom)!.click(); return rendu; } };
+  const pas = (sens: 0 | 1) => place.querySelectorAll<HTMLButtonElement>('[data-id="theme"] button')[sens];
+  const lu = () => [pas(0).ariaLabel, place.querySelector('[data-id="theme"] .choix b')!.textContent, pas(1).ariaLabel];
+  return { pas, lu, passer: (sens: 0 | 1) => { pas(sens).click(); return rendu; } };
 }
 
 describe('le thème du kit aux options d’une page (#7617)', () => {
@@ -24,23 +25,25 @@ describe('le thème du kit aux options d’une page (#7617)', () => {
 
   it('se lit sous les préférences, celui de la page tenu', () => {
     installerLaPage();
-    expect(options().valeurs().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([['Clair', 'false'], ['Bois et parchemin', 'true']]);
+    const { lu, pas } = options();
+    expect(lu()).toEqual(['Sombre', 'Bois', null]);
+    expect(pas(1).disabled).toBe(true);
   });
 
   it('se pose au clic sans tourner la page du registre, et vaut pour chaque page installée ensuite', () => {
     installerLaPage();
     const tenues = { domaine: 'combat', rangs: [0, 6] };
-    expect(options(tenues).choisir('Clair')).toBe(tenues);
-    expect(pose()).toBe('clair');
+    expect(options(tenues).passer(0)).toBe(tenues);
+    expect(pose()).toBe('sombre');
     installerLaPage('bois');
-    expect(pose()).toBe('clair');
-    expect(options().valeurs().find((b) => b.getAttribute('aria-pressed') === 'true')!.textContent).toBe('Clair');
+    expect(pose()).toBe('sombre');
+    expect(options().lu()).toEqual(['Clair', 'Sombre', 'Bois']);
   });
 
   it('une page sans choix gardé prend le sien', () => {
     installerLaPage('clair');
     expect(pose()).toBe('clair');
     installerLaPage();
-    expect(pose()).toBe('bois');
+    expect(pose()).toBeUndefined();
   });
 });

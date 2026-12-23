@@ -79,7 +79,7 @@ ${corps}
   }
 </script>
 `;
-  return construire({ racine, sortie, facade, entree }, html, 'pions.css', [...THEMES[theme], 'themes/clair.css'].map((f) => join(KIT, f)), [habillageDuKit]);
+  return construire({ racine, sortie, facade, entree }, html, 'pions.css', [...THEMES[theme], 'themes/uni.css'].map((f) => join(KIT, f)), [habillageDuKit]);
 }
 
 /** Les planches de l'hôte et l'accueil du site fournissent leur propre document. */

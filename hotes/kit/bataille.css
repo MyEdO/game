@@ -26,8 +26,8 @@
 .ost{display:flex;align-items:center;gap:14px;height:108px}
 .ost.droite{flex-direction:row-reverse;text-align:right}
 .ost :is(.nom-propre,.sous-titre){white-space:nowrap}
-.ost .vaut{margin-top:5px;font-size:13px;color:var(--sang);white-space:nowrap}
-.ost .vaut.reussite{color:#2f5a26}
+.ost .vaut{margin-top:5px;font-size:13px;color:var(--encre-rouge);white-space:nowrap}
+.ost .vaut.reussite{color:var(--encre-verte-2)}
 .ost .vaut b{font-family:"Fell SC";font-weight:400;letter-spacing:1px}
 #epreuve .milieu{text-align:center;padding:0 14px;border-inline:1px solid rgba(60,40,20,.4);height:108px}
 #epreuve .milieu .mot{font-weight:600;font-size:24px;line-height:32px;color:var(--sepia)}

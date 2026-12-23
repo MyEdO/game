@@ -53,10 +53,10 @@ function retenir(racine: HTMLElement, refaire: () => void, forcer?: OptionsDePos
   return true;
 }
 
-/** Ferme chaque menu ⋮ (`menuDeGestes`) que `cible` quitte ou dont elle joue un geste ; son bouton reprend le focus qu'il tenait. */
+/** Ferme chaque menu ⋮ (`menuDeGestes`) que `cible` quitte ou dont elle joue un geste, hors un pas de réglage (`pasAPas`) ; son bouton reprend le focus qu'il tenait. */
 function fermerLesMenus(cible?: Element): void {
   for (const menu of document.querySelectorAll<HTMLElement>('.menu-de-gestes[open]')) {
-    if (cible && menu.contains(cible) && !cible.closest('button')) continue;
+    if (cible && menu.contains(cible) && !cible.closest('button:not(.pas)')) continue;
     if (menu.contains(document.activeElement)) menu.querySelector('summary')!.focus({ preventScroll: true });
     menu.removeAttribute('open');
   }

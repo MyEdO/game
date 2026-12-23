@@ -13,7 +13,7 @@ import { cadre, croix, esc, picto, plaque, rond, signets } from './kit';
 import { auxSeparateurs, filet } from './listes';
 import { reglette, sceau } from './marques';
 import { defile } from './pages';
-import { segments, valeursDuReglage, type ReglageDePage } from './saisies';
+import { pasAPas, segments, valeursDuReglage, type ReglageDePage } from './saisies';
 import { etiquette, glose, releve, sousTitre, titre } from './textes';
 
 /** Le gabarit des options : au cartouche, l'entité qui nomme l'écran ; les préférences par volet ; les domaines des
@@ -54,8 +54,8 @@ function valeurDu(c: Controle, d: DessinsDeLHote, largeur: number, texte: string
   }
   const tenue = c.valeurs.findIndex((v) => v.presse);
   if (c.type === 'liste') {
-    const pas = (v: Bouton | undefined, icone: string) => `<button type="button" class="pas"${v && !v.refus ? ` ${gesteDuBouton(v)} aria-label="${esc(v.libelle)}"` : ' disabled'}>${picto(d.icone(icone), 15, '#5a4530', 2)}</button>`;
-    return `<span class="pas-a-pas" ${designe(c.type, c.id, c.ton, c.refus)}>${pas(c.valeurs[tenue - 1], 'interface/precedent')}<b class="rubrique">${esc(c.valeurs[tenue]?.libelle ?? '')}</b>${pas(c.valeurs[tenue + 1], 'interface/suivant')}</span>`;
+    const pas = (v: Bouton | undefined) => (v && !v.refus ? `${gesteDuBouton(v)} aria-label="${esc(v.libelle)}"` : undefined);
+    return pasAPas(esc(c.valeurs[tenue]?.libelle ?? ''), { avant: pas(c.valeurs[tenue - 1]), apres: pas(c.valeurs[tenue + 1]), attrs: designe(c.type, c.id, c.ton, c.refus) }, d);
   }
   const parCle = new Map(c.valeurs.map((v) => [v.id, v]));
   return segments(c.valeurs.map((v) => [v.id, esc(v.libelle), v.refus === null ? null : esc(v.refus)] as const), c.valeurs[tenue]?.id ?? '', (k) => gesteDuBouton(parCle.get(k)!),
@@ -71,8 +71,8 @@ const volet = (v: Entite, d: DessinsDeLHote): string =>
   v.elements.flatMap((x, k) => (estUnControle(x) ? [preference(x, v.elements[k + 1], d)] : [])).join('');
 
 /** Le réglage `r` de la page, en préférence. */
-const preferenceDePage = (r: ReglageDePage): string =>
-  `<div class="pref" data-id="${esc(r.a)}"><div class="l"><b>${esc(r.nom)}</b>${valeursDuReglage(r)}</div></div>`;
+const preferenceDePage = (r: ReglageDePage, d: DessinsDeLHote): string =>
+  `<div class="pref" data-id="${esc(r.a)}"><div class="l"><b>${esc(r.nom)}</b>${valeursDuReglage(r, d)}</div></div>`;
 
 /** Une règle maison `r` : son nom, la justification d'une valeur maison ; « Défaut » quand elle est surchargée, puis
  *  sa valeur ; son aide et la raison qui la ferme, lues quand elle est pointée ; son action. */
@@ -139,7 +139,7 @@ export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesRe
   const fermer = z['reglages.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
     nomme ? cartoucheAuTitre({ icone: d.icone(OPTIONS.titre.icone), nom: esc(nomme.nom), sous: ouvert ? esc(ligneDe(nomme, 'sous')?.texte ?? '') : '', cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }) : '',
-    cadre([...(z['reglages.volets'] ?? []).map((v) => volet(v, d)), ...(o.page ? [preferenceDePage(o.page)] : [])].join(filet()), { fond: OPTIONS.cadres[0].fond, ruban: OPTIONS.cadres[0].ruban, classe: 'preferences', attrs: `data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
+    cadre([...(z['reglages.volets'] ?? []).map((v) => volet(v, d)), ...(o.page ? [preferenceDePage(o.page, d)] : [])].join(filet()), { fond: OPTIONS.cadres[0].fond, ruban: OPTIONS.cadres[0].ruban, classe: 'preferences', attrs: `data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
     signets(domaines.map(({ e, feuillets }) => ({ id: esc(feuillets[0].id), nom: esc(e.nom), compte: Number(ligneDe(e, 'nombre')?.texte), marque: e.elements.some((x) => x.type === 'icone') })),
       ouvert ? esc(ouvert.feuillets[0].id) : '', { attrs: `data-piece="signets" ${place(CADRES.signets)}` }),
     avis.length ? `<div class="avis-des-regles ombre" data-piece="avis" ${place(CADRES['avis-du-registre'])}${releve('avis')}>${defile(avis.map((l) => `<div>${esc(l.texte)}</div>`).join(''))}</div>` : '',

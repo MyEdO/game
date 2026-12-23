@@ -39,12 +39,12 @@
 .camp>.place>.issue{white-space:nowrap;font-size:14px;line-height:16px;color:var(--encre);font-weight:600}
 .camp.droite>.place>.issue{text-align:right}
 .camp>.place>.issue b{font-family:"Fell SC";font-weight:400;font-size:15px;letter-spacing:1px;margin-right:4px}
-.camp>.place>.issue.reussite{color:#3d5a26}
-.camp>.place>.issue.echec{color:var(--sang)}
-.camp>.place>.issue.critique{color:#3d5a26}
+.camp>.place>.issue.reussite{color:var(--encre-verte)}
+.camp>.place>.issue.echec{color:var(--encre-rouge)}
+.camp>.place>.issue.critique{color:var(--encre-verte)}
 .camp>.place>.issue .etiquette{margin-right:4px}
 /* l'issue posée dans la rangée des dés (le tirage d'une table, les Blessures perdues) : deux lignes, le mot en rouge sang */
-.camp .des .issue b{display:block;font-family:"Fell SC";font-weight:400;font-size:15px;letter-spacing:1px;color:var(--sang)}
+.camp .des .issue b{display:block;font-family:"Fell SC";font-weight:400;font-size:15px;letter-spacing:1px;color:var(--encre-rouge)}
 .camp .des .issue span{font-size:14px;color:var(--encre);font-weight:600}
 .camp>.place>.sous-titre{max-height:28px;overflow:hidden}
 #verdict{text-align:center;padding:2px 4px 0;border-left:1px solid rgba(60,40,20,.4);border-right:1px solid rgba(60,40,20,.4);height:104px}
@@ -57,15 +57,15 @@
 #verdict.grille{height:112px}
 #jet :is([data-place="fenetre/issue-sous"],[data-place="fenetre/reglage-sous"])>.sous-titre{height:14px;white-space:nowrap;overflow-x:clip;text-overflow:ellipsis;text-align:center}
 #jet .mot-du-jet{height:38px;line-height:38px;text-align:center;font-size:27px;white-space:nowrap;color:var(--sepia)}
-#jet .mot-du-jet.reussite{color:#3d5a26}
-#jet .mot-du-jet.echec{color:var(--sang)}
-#jet .mot-du-jet.critique{color:#3d5a26}
-#jet .mot-du-jet.critique span{padding:0 8px;border-radius:2px;color:var(--encre);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen));box-shadow:inset 0 0 0 1px var(--or-sombre)}
+#jet .mot-du-jet.reussite{color:var(--encre-verte)}
+#jet .mot-du-jet.echec{color:var(--encre-rouge)}
+#jet .mot-du-jet.critique{color:var(--encre-verte)}
+#jet .mot-du-jet.critique span{padding:0 8px;border-radius:2px;color:var(--sur-dorure);background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure));box-shadow:inset 0 0 0 1px var(--or-sombre)}
 #jet .consequences{height:22px;display:flex;justify-content:center;align-items:center;gap:14px;color:var(--encre)}
 #jet .consequence{position:relative;display:flex;align-items:center;gap:4px;font-size:15px;line-height:22px;white-space:nowrap}
 #jet .consequence b{font-family:"Fell SC";font-weight:400}
-#jet .consequence.gain{color:#3d5a26}
-#jet .consequence.perte{color:var(--sang)}
+#jet .consequence.gain{color:var(--encre-verte)}
+#jet .consequence.perte{color:var(--encre-rouge)}
 #jet .consequence[data-sans-icone] .nom{font-family:"Fell SC";font-size:14px;padding:0 4px;border:1px dashed currentColor;border-radius:2px;line-height:18px}
 #jet .dr-du-jet{height:14px;line-height:14px;font-size:12px;letter-spacing:.6px;color:var(--encre-3);display:flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
 #jet .dr-du-jet b{font-weight:400;font-size:12px;color:var(--encre)}
@@ -98,12 +98,12 @@
 .des.regles .moins-plus{gap:0;margin-top:-3px}
 /* la silhouette des localisations (`silhouette`) */
 .silhouette{flex:none;display:block}
-.silhouette .zone{fill:rgba(74,52,32,.3);stroke:#3a2815;stroke-width:1.3;stroke-linejoin:round}
+.silhouette .zone{fill:var(--zone);stroke:var(--zone-trait);stroke-width:1.3;stroke-linejoin:round}
 .silhouette .zone.choisie{fill:#dcb85c;stroke:#2a1a08;stroke-width:1.5}
 .silhouette .zone.touchee{fill:var(--cire);stroke:#4a0f08;stroke-width:1.5}
 /* une partie qui se joue, au clavier comme au clic */
 .silhouette .zone[role="button"]{outline:none}
-.silhouette .zone[data-jeu]:is(:hover,:focus-visible){stroke:var(--sang);stroke-width:3}
+.silhouette .zone[data-jeu]:is(:hover,:focus-visible){stroke:var(--encre-rouge);stroke-width:3}
 .silhouette .zone[aria-disabled="true"]{opacity:.45}
 /* la surincantation : le sort, les pas à répartir par axe, les cibles désignées */
 #verdict.surinc{display:grid;grid-template-columns:minmax(0,1fr) 192px;column-gap:12px;height:auto;padding:0 6px 0 10px;text-align:left}
@@ -135,7 +135,7 @@
 #verdict.tests .lanceur>span{display:flex;flex-direction:column;min-width:0}
 #verdict.tests .lanceur b{font-size:17px;line-height:20px}
 #verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap}
-#verdict.tests .lanceur.courant :is(b,i){color:var(--sang)}
+#verdict.tests .lanceur.courant :is(b,i){color:var(--encre-rouge)}
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
 #jet .place>#critique>.defile{flex:1}
 #jet #critique .defile p{margin-top:3px}
