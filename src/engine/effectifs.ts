@@ -4,6 +4,7 @@
  */
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import type { Season } from './travelStages';
 
 /** Le poste d'un homme de l'effectif d'un lieu. */
@@ -58,7 +59,7 @@ export function apresLesPertes(e: EffectifDuLieu, pertes: number): EffectifDuLie
 
 /** L'effectif `e` réduit à ses postes `postes`. */
 export const auxPostes = (e: EffectifDuLieu, postes: readonly PosteDuLieu[]): EffectifDuLieu =>
-  Object.fromEntries(POSTES_DU_LIEU.filter((p) => e[p] !== undefined && postes.includes(p)).map((p) => [p, e[p]]));
+  tableTotale(POSTES_DU_LIEU.filter((p) => e[p] !== undefined && postes.includes(p)), (p) => e[p]);
 
 /** Ce qu'une lecture du Guet lit d'un lieu. */
 export interface LieuAGuet {
