@@ -152,9 +152,9 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     expect(banc.getState().refus?.raison).toEqual({ motif: 'surincantationEpuisee' });
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
     banc.getState().jetRegler('incantation', 'surincantationDuree', 2);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0 });
+    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0, option: 0 });
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1); // rend un pas
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 1, targets: 0, damage: 0 });
+    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 });
   });
 
   it('les Bénédictions surincantent sur le DR ENTIER (LDB 41 « Degrés de Réussite ») : +4 DR → 2 allocations', () => {
@@ -165,7 +165,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     banc.getState().jetRegler('incantation', 'surincantationCibles', 2);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'surincantationEpuisee' });
     banc.getState().jetRegler('incantation', 'surincantationCibles', 1);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 1, targets: 1, damage: 0 });
+    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 1, targets: 1, damage: 0, option: 0 });
     banc.getState().jetRegler('incantation', 'surincantationZone', 1);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'axeFerme' });
     expect(banc.getState().pendingCast!.overcast!.zone).toBe(0);

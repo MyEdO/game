@@ -3303,7 +3303,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "N",
             "impact": {
@@ -3342,7 +3343,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "NE",
             "impact": {
@@ -3381,7 +3383,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "E",
             "impact": {
@@ -3428,7 +3431,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "SE",
             "impact": {
@@ -3467,7 +3471,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "S",
             "impact": {
@@ -3506,7 +3511,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "SO",
             "impact": {
@@ -3545,7 +3551,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "O",
             "impact": {
@@ -3584,7 +3591,8 @@
               "every": 2,
               "metersFormula": {
                 "bonusOf": "force-mentale"
-              }
+              },
+              "de": "option"
             },
             "direction": "NO",
             "impact": {

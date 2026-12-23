@@ -394,7 +394,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'slThreshold': {
       const v = c.value;
       const valeur = typeof v === 'number' ? v : `${v.factor !== undefined && v.factor !== 1 ? `${v.factor} × ` : ''}${subjectNoun(v, cat)}`;
-      return t('codex.c.slThreshold', { op: opWord(c.op, neg), valeur });
+      return t(c.de ? `codex.c.slThreshold.${c.de}` : 'codex.c.slThreshold', { op: opWord(c.op, neg), valeur });
     }
     case 'maladresse': return t(neg ? 'codex.c.maladresse.non' : 'codex.c.maladresse');
     case 'activitesDuGroupe':
@@ -539,7 +539,7 @@ const armourBypassCatLabel = (b: ArmourBypass | undefined): string | undefined =
 /** Libellé joueur de l'échelle `PerSL` avant la résolution du jet. LDB 21 l.54 */
 export function humanizePerSL(p: PerSL): string {
   const pas = p.every > 1 ? `${p.every} DR` : 'DR';
-  return t(p.onFailure ? 'codex.parDR.echec' : p.de === 'incantation' ? 'codex.parDR.incantation' : 'codex.parDR', { n: avecSigne(p.amount), pas });
+  return t(p.onFailure ? 'codex.parDR.echec' : p.de ? `codex.parDR.${p.de}` : 'codex.parDR', { n: avecSigne(p.amount), pas });
 }
 
 /** Le compte que remet l'op `o`, vide d'un objet seul, et son échelle entre parenthèses : par DR (`perSL`), par tranche (`parTranche`). */
@@ -551,7 +551,7 @@ export function quantiteRemise(o: Extract<GameOp, { op: 'giveTrapping' }>, cat: 
 /** Les mètres qu'une poussée ou une téléportation gagne par DR (`perSL`), ou rien. */
 function distanceParDR(o: Extract<GameOp, { op: 'push' | 'teleport' }>, cat: Catalogue): string {
   if (!o.perSL) return '';
-  return t('codex.op.distanceParDR', { m: humanizeFormula(o.perSL.metersFormula, cat), pas: o.perSL.every > 1 ? `${o.perSL.every} DR` : 'DR' });
+  return t(o.perSL.de ? `codex.op.distanceParDR.${o.perSL.de}` : 'codex.op.distanceParDR', { m: humanizeFormula(o.perSL.metersFormula, cat), pas: o.perSL.every > 1 ? `${o.perSL.every} DR` : 'DR' });
 }
 
 /**

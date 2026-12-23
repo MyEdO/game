@@ -8,10 +8,22 @@ import type {
   CascadeStep,
 } from './pendings';
 import type { PendingActivity } from './interludeFlow';
-import { cibleDe, estJete, extendedTestStep, extendedTestSteps, isDoubleRoll, type Cible } from '../engine/tests';
+import {
+  cibleDe,
+  cibleDuTest,
+  evaluateTest,
+  extendedTestStep,
+  extendedTestSteps,
+  isDoubleRoll,
+  type Cible,
+  estJete,
+} from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
-import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } from '../engine/magic';
+import {
+  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focusCriticalDR, focusDROf, focusValueOf, niSansFocalisation,
+  type CastTestModsContext, type FocusResult, type SpellLike,
+} from '../engine/magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -94,4 +106,62 @@ export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogue
 export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl' | 'roll'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
   const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
   return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0, isDouble: isDoubleRoll(res.roll) }, ni, getTestPolicy(cat));
+}
+
+/** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
+ *  jet : les cent dés de chaque Round (`focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
+ *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
+ *  réserve atteinte ne mène jamais au NI. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
+export function roundsDeFocalisationAttendus(
+  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'> = {}, cat: Catalogue = catalogueDuProcessus(),
+): number | null {
+  const valeur = focusValueOf(lanceur, sort, cat);
+  if (valeur == null) return null;
+  const policy = getTestPolicy(cat);
+  const cible = cibleDuTest(valeur, ctx.difficulty, ctx.extraMod, policy);
+  const ni = niSansFocalisation(sort, lanceur, cat);
+  const atSea = !!ctx.sea?.atSea;
+  // Les cent dés, groupés par ce que le pas en lit.
+  const issues = new Map<string, { res: Parameters<typeof progresDeFocalisation>[1]; critique: boolean; poids: number }>();
+  for (let roll = 1; roll <= 100; roll++) {
+    const { adj, dr } = focusDROf(lanceur, sort, evaluateTest(roll, cible, undefined, policy), atSea, ctx.wind ?? {}, ctx.env ?? {}, cat);
+    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, sort, atSea, cat);
+    const cle = [adj.success, dr, adj.sl, adj.isDouble, isCritical].join();
+    const issue = issues.get(cle) ?? { res: { success: adj.success, dr, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
+    issue.poids += 1 / 100;
+    issues.set(cle, issue);
+  }
+  // La chaîne des réserves atteintes : `versReserve[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
+  // Au `fond`, loin sous 0 (CRB 076 l.113), un Critique seul remonte : la durée y a sa valeur limite.
+  const fond = -30;
+  const porteurs: Combatant[] = [lanceur];
+  const rangs = new Map<number, number>();
+  const versReserve: number[][] = [];
+  for (let i = 0; i < porteurs.length; i++) {
+    const chances: number[] = [];
+    for (const { res, critique, poids } of issues.values()) {
+      const { total } = progresDeFocalisation(sort, res, porteurs[i], ni, cat);
+      const dr = critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
+      if (dr >= ni) continue;
+      const reserve = porteurs[i].focus?.dr === fond && !critique ? fond : Math.max(dr, fond);
+      const rang = rangs.get(reserve) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, dr: reserve } }) - 1;
+      rangs.set(reserve, rang);
+      chances[rang] = (chances[rang] ?? 0) + poids;
+    }
+    versReserve.push(chances);
+  }
+  // Durée moyenne d'absorption : chaque réserve éliminée reporte ses Rounds et ses chances sur celles qui y mènent.
+  const rounds = porteurs.map(() => 1);
+  for (let k = porteurs.length - 1; k >= 0; k--) {
+    const sortie = 1 - (versReserve[k][k] ?? 0);
+    if (sortie < 1e-9) return null;
+    rounds[k] /= sortie;
+    for (let i = 0; i < k; i++) {
+      const passage = versReserve[i][k] ?? 0;
+      if (!passage) continue;
+      rounds[i] += passage * rounds[k];
+      for (let j = 0; j < k; j++) versReserve[i][j] = (versReserve[i][j] ?? 0) + passage * (versReserve[k][j] ?? 0) / sortie;
+    }
+  }
+  return rounds[0];
 }

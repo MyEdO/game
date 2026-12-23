@@ -53,7 +53,7 @@ const sort = (id: string, breathType?: string) => ({
   range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
   effects: rien, missile: true, breathAttack: true, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
-const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
+const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
@@ -111,9 +111,9 @@ function combat(kind: Combatant['kind'], victimes: Combatant[], over: Partial<Co
 }
 
 const lance = (sl: number, niRequired?: number): CastResult => ({ cast: true, roll: 30, target: 70, sl: drFixe(sl), isCritical: false, isFumble: false, ...(niRequired !== undefined ? { niRequired } : {}) });
-/** `lanceur` incante `id` sur `ancre` au DR `sl`, au NI `ni`, `degats` pas de Surincantation aux Dégâts. */
-const incanter = (lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0) =>
-  applyCast(get, banc.setState, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats });
+/** `lanceur` incante `id` sur `ancre` au DR `sl`, au NI `ni`, `degats` pas de Surincantation aux Dégâts, `drDOption` DR à son option. */
+const incanter = (lanceur: Combatant, id: string, ancre: Combatant, sl: number, ni?: number, degats = 0, drDOption = 0) =>
+  applyCast(get, banc.setState, lanceur, [ancre], entreeDe('spells', id, get().catalogue)!, lance(sl, ni), false, undefined, { overcastDamageSteps: degats, drDOption });
 const perdues = (id: string, avant = 40) => avant - relu(id).wounds.current;
 
 /** Les Tests de Résistance joués et leur issue : au puits du journal (victime silencieuse) et au journal du combat
@@ -145,6 +145,11 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   it('Sort Souffle au Type du Domaine : les Dégâts du Projectile aussi', () => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-de-test', relu('t1'), 3);
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
+  });
+
+  it.each([[0, 0], [2, 2], [4, 4]])('%i DR alloués à l’option : +%i Dégâts à la touche (LDB 51 l.17)', (dr, degats) => {
+    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'flot-a-option', relu('t1'), 4, undefined, 0, dr);
+    expect(perdues('t1')).toBe(6 + 4 + 4 - 3 + degats);
   });
 
   it('castSpell : le Projectile d’un Sort Souffle ne touche pas par l’Incantation', () => {
