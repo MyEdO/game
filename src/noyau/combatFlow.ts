@@ -997,10 +997,18 @@ import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
-  arriveeOccupee, moveEnv, inRect, occupied,
+  arriveeOccupee, moveEnv, inRect, occupied, seChevauchent,
   combatantsWithinRadius, isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
-import { caseLibreAutourDe, degageDeSonChemin, displaceSmaller, empiete, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
+import {
+  caseLibreAutourDe,
+  degageDeSonChemin,
+  displaceSmaller,
+  garderLesFichesDesPnj,
+  removeEntities,
+  applyZoneCrossings,
+  ancreSurLaCaseLiberee,
+} from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
 import { combatAdvanceBlocked } from './combatGate';
@@ -6378,11 +6386,15 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
   return false;
 }
 
-/** Recalage du balayage, y compris le corps qui porte le cavalier. LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
+/** Recalage du balayage, y compris le corps qui porte le cavalier, d'où son empreinte tient (`ancreSurLaCaseLiberee`).
+ *  LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
 function placerSurLaCaseLiberee(get: Get, attacker: Combatant, pos: Pt): void {
-  const { battle, scene } = get();
-  placerLeCouple(battle, scene, attacker, pos, get().catalogue);
-  displaceSmaller(get, (battle && mountOf(battle, attacker)) ?? attacker);
+  const { battle, scene, catalogue: cat } = get();
+  const corps = (battle && mountOf(battle, attacker)) ?? attacker;
+  const ancre = battle && scene && ancreSurLaCaseLiberee(scene, battle, corps, pos, cat);
+  if (!ancre) return;
+  placerLeCouple(battle, scene, attacker, ancre, cat);
+  displaceSmaller(get, corps);
 }
 
 /** REPREND une chaîne de balayage que le coup portait dans sa suite (`enchainement: 'chaine'`), une fois
@@ -9979,7 +9991,7 @@ function faireArriver(get: Get, set: SetFn, t: Teleportation, pt: Pt): void {
   if (!battle || !scene || !c) return;
   const geom = mountOf(battle, c) ?? c;
   const couple = corpsDuCouple(battle, c);
-  const occupes = battle.combatants.filter((o) => o.pos && !couple.includes(o) && !isOutOfAction(o, cat) && empiete(scene, { ...geom, pos: positionPosee(scene, pt, cat) }, o, cat));
+  const occupes = battle.combatants.filter((o) => o.pos && !couple.includes(o) && !isOutOfAction(o, cat) && seChevauchent(scene, { ...geom, pos: positionPosee(scene, pt, cat) }, o, cat));
   const depart = c.pos && { ...c.pos };
   const { surLOccupant, surLesEngages } = t.op;
   const la = !surLOccupant && occupes.some((o) => !degageDeSonChemin(geom, o, cat)) ? caseLibreAutourDe(scene, battle, geom, pt, cat) ?? pt : pt;
@@ -10034,7 +10046,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
   const { surLOccupant, surLesEngages } = op;
   const menace = (etats: OpEtats): number => etats.reduce((n, id) => n + (entreeDe('etats', id, cat)?.aiThreat ?? 0), 0);
   const auContact = hostilesAuContactDe(scene, battle, c, p, cat);
-  const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && empiete(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
+  const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
   return (surLesEngages?.depart ? menace(surLesEngages.etats) * hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat)).length : 0)
     + (surLesEngages?.arrivee ? menace(surLesEngages.etats) * auContact.length : 0)
     + (occupant ? menace(surLOccupant.etats) * (effectivelyHostile(c, occupant) ? 1 : -FRIENDLY_FIRE_AVERSION) : 0)

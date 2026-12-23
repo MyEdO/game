@@ -7,18 +7,21 @@ import { entreeDeSansObjet } from '../engine/journal';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import { Scene, isWalkable, sansLesEntites } from './monde/scene';
+import { Scene, sansLesEntites } from './monde/scene';
 import {
   Pt,
   pushAway,
   sensDepuis,
-  tileKey,
   footFits,
+  pointDeCase,
 } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import { distanceEntre } from '../engine/grid';
-import { EN_DECA_M, footprintTiles, footprintN, footprintsOverlap, rayonDuCorps } from './monde/footprint';
-import { memeNiveau } from './monde/espaceDeLaScene';
+import { chebyshev } from '../engine/grid';
+import {
+  footprintTiles,
+  footprintN,
+  rayonDuCorps,
+} from './monde/footprint';
 import { actorIn, corpsDuCouple } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
@@ -37,6 +40,7 @@ import {
   corpsEnPlace,
   moveEnv,
   placesEnCercles,
+  seChevauchent,
 } from './monde/combatGeometry';
 import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -59,25 +63,8 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
   const target = battle && (mountOf(battle, cible) ?? cible);
   if (!scene || !battle || !attacker.pos || !target?.pos || tiles <= 0) return null;
-  if (scene.deplacement === 'libre') {
-    const { dest, pushed } = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelleDe(scene)), target.pos, tiles, moveEnv(scene, battle, target, cat), cat);
-    return pushed ? { pos: dest, moved: pushed } : null;
-  }
-  let pos: Pt = target.pos;
-  const dx = Math.sign(pos.x - attacker.pos.x);
-  const dy = Math.sign(pos.y - attacker.pos.y);
-  if (!dx && !dy) return null;
-  const blocked = occupied(scene, battle, target, cat);
-  let moved = 0;
-  const tz = target.pos.z ?? 0; // la poussée glisse au même étage que la cible (clé z-aware ; z=0 → « x,y »)
-  for (let i = 0; i < tiles; i++) {
-    const next = tz ? { x: pos.x + dx, y: pos.y + dy, z: tz } : { x: pos.x + dx, y: pos.y + dy };
-    const foot = footprintTiles(next, footprintN(target));
-    if (!foot.every((t) => isWalkable(scene, t.x, t.y, tz) && !blocked.has(tileKey(t.x, t.y, tz)))) break;
-    pos = next;
-    moved++;
-  }
-  return moved ? { pos, moved } : null;
+  const { dest, pushed } = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelleDe(scene)), target.pos, tiles, moveEnv(scene, battle, target, cat), cat);
+  return pushed ? { pos: dest, moved: pushed } : null;
 }
 
 /** Pose `target` et l'autre corps de son couple (`placerLeCouple`) à la case de son recul (`reculPerturbant`), repoussés
@@ -91,13 +78,6 @@ export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatan
 const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
 /** `mover` dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
 export const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
-
-/** Le corps de `a` empiète-t-il sur celui de `b`, au même étage ? Au déplacement libre, l'en-deçà d'un arrêt (`EN_DECA_M`)
- *  admis. */
-export const empiete = (scene: Scene, a: Combatant, b: Combatant, cat: Catalogue): boolean =>
-  !!a.pos && !!b.pos && memeNiveau(scene, a.pos, b.pos, cat) && (scene.deplacement === 'libre'
-    ? distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) < rayonDe(scene, a, cat) + rayonDe(scene, b, cat) - EN_DECA_M
-    : footprintsOverlap(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat)));
 
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
@@ -113,7 +93,7 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   let moved = false;
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
-    if (!degageDeSonChemin(mover, c, cat) || !empiete(scene, mover, c, cat)) continue;
+    if (!degageDeSonChemin(mover, c, cat) || !seChevauchent(scene, mover, c, cat)) continue;
     const free = caseLibreAutourDe(scene, battle, c, c.pos, cat); // co-occupation tolérée sans case libre
     if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
   }
@@ -127,7 +107,22 @@ export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatan
   const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const z = centre.z ?? 0;
   const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => footFits(scene, x, y, z, footprintN(c, cat), blocked, cat));
-  return p && (z ? { ...p, z } : p);
+  return p && pointDeCase(p.x, p.y, z);
+}
+
+/** L'ancre (coin NO) la plus proche de `corps` d'où son empreinte entière tient (`footFits`, sous `moveEnv`) en couvrant
+ *  la case `libere`, au déplacement libre `placesEnCercles` ; `undefined` si aucune : un grand corps ne sort pas du plateau en prenant la case d'une cible tuée.
+ *  LDB 14 l.9 ; LDB 15 l.12 */
+export function ancreSurLaCaseLiberee(scene: Scene, battle: BattleState, corps: Combatant, libere: Pt, cat: Catalogue): Pt | undefined {
+  const { blocked, foot = 1, swim, corps: autres = [] } = moveEnv(scene, battle, corps, cat);
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, libere, [rayonDe(scene, corps, cat)], autres, cat)[0];
+  const z = libere.z ?? 0;
+  const depart = corps.pos ?? libere;
+  const ecart = (p: Pt) => chebyshev(p, depart);
+  return footprintTiles({ x: 0, y: 0 }, foot)
+    .map((d) => pointDeCase(libere.x - d.x, libere.y - d.y, z))
+    .filter((p) => footFits(scene, p.x, p.y, z, foot, blocked, cat, swim))
+    .reduce<Pt | undefined>((proche, p) => (proche && ecart(proche) <= ecart(p) ? proche : p), undefined);
 }
 
 /** L'OUBLI des fiches gardées (`fichesDesPnj`) des entités `ids` de la scène `sceneId` : leur fiche se relit de l'entité
