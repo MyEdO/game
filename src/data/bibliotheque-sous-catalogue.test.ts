@@ -28,15 +28,17 @@ describe('parserSousCatalogue — chaque document de la bibliothèque, en sa for
   });
 });
 
-/** `document` dont le repère `r` vaut `id`, sur une copie : la valeur au `path`, ou la clé d'un record. */
-function avecLId(document: unknown, r: RepereDeMesure, id: string): unknown {
+/** `document` dont chaque repère de `reperes` vaut `id`, sur une copie : la valeur au `path`, ou la clé d'un record. */
+function avecLId(document: unknown, reperes: readonly RepereDeMesure[], id: string): unknown {
   const copie = structuredClone(document);
-  const parent = auChemin(copie, r.path.slice(0, -1)) as Record<PropertyKey, unknown>;
-  const cle = r.path[r.path.length - 1];
-  if (r.parCle) {
-    parent[id] = parent[cle];
-    delete parent[cle];
-  } else parent[cle] = id;
+  for (const r of reperes) {
+    const parent = auChemin(copie, r.path.slice(0, -1)) as Record<PropertyKey, unknown>;
+    const cle = r.path[r.path.length - 1];
+    if (r.parCle) {
+      parent[id] = parent[cle];
+      delete parent[cle];
+    } else parent[cle] = id;
+  }
   return copie;
 }
 
@@ -44,7 +46,7 @@ function avecLId(document: unknown, r: RepereDeMesure, id: string): unknown {
 const formeDu = (r: RepereDeMesure): string => `${String(r.type)}|${r.parCle}|${r.path.map((s) => (typeof s === 'number' ? '*' : String(s))).join('.')}`;
 
 describe('une référence morte — chaque forme de repère de chaque document', () => {
-  it('est refusée', { timeout: 120_000 }, () => {
+  it('est refusée', { timeout: 60_000 }, () => {
     const cat = catalogueDuProcessus();
     const documents = [
       ...SCHEMA_DEFS.map(({ file, schema }) => ({ file, schema: schema as z.ZodType, document: disqueDu(file) })),
@@ -52,14 +54,15 @@ describe('une référence morte — chaque forme de repère de chaque document',
     ];
     let cas = 0;
     const ecarts = documents.flatMap(({ file, schema, document }) => {
-      const vues = new Set<string>();
-      return jugerSousCatalogue(cat, () => reperesDuParse(schema, document)).flatMap((r) => {
-        const forme = formeDu(r);
-        if (vues.has(forme)) return [];
-        vues.add(forme);
-        cas++;
-        return parserSousCatalogue(schema, avecLId(document, r, ID_MORT), cat).success ? [`${file} ${forme}`] : [];
-      });
+      const parForme = new Map<string, RepereDeMesure>();
+      for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema, document))) if (!parForme.has(formeDu(r))) parForme.set(formeDu(r), r);
+      cas += parForme.size;
+      // Une lecture refuse d'un coup chaque valeur morte, nommée à son propre chemin ; celle qu'elle n'y nomme pas (clé de record,
+      // branche d'union) se juge seule.
+      const ensemble = parserSousCatalogue(schema, avecLId(document, [...parForme.values()].filter((r) => !r.parCle), ID_MORT), cat);
+      const refusees = new Set((ensemble.success ? [] : ensemble.error.issues).filter((i) => i.message.includes(ID_MORT)).map((i) => i.path.join('.')));
+      return [...parForme].flatMap(([forme, r]) => ((!r.parCle && refusees.has(r.path.join('.')))
+        || !parserSousCatalogue(schema, avecLId(document, [r], ID_MORT), cat).success ? [] : [`${file} ${forme}`]));
     });
     expect(ecarts, `${ecarts.length} forme(s) admise(s) sur ${cas}`).toEqual([]);
   });
