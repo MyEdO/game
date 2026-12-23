@@ -370,7 +370,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
   /** Une bête liée au seuil de Corruption ; `auxLimites` : à une mutation de la damnation (LDB 19 l.87). */
   const naitre = (maitre: Combatant, location: Possession['location'], resilience: number, auxLimites: boolean): Bete => {
     const cat = g().catalogue;
-    const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance)!;
+    const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
     const nee = naitreEnPersonnage(
       { uid: 'pos-a', nature: 'bete', ownerId: maitre.id, items: [], ref: { id: fiche.id }, learnedTraits: ['dresse-dompte', 'dresse-magie', lienDeCorruption()], location },
       choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), deMax, cat);

@@ -484,7 +484,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   CareerData: ['coeur'],
   CreatureData: ['milieux', 'provenanceDeLAjustement', 'provenanceDesMilieux'],
   DetailRecipe: ['courses', 'timber'],
-  DomainData: ['grantGroups'],
+  DomainData: ['empreinte', 'familiers', 'grantGroups'],
   EtatData: ['severity'],
   GodData: ['grantGroups'],
   LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix', 'taille'],
@@ -498,6 +498,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   SecondaryRef: ['quote'],
   SkillData: ['provenanceDeLaValeur', 'specsOpen'],
   SourceRef: ['note'],
+  SpeciesData: ['interdits'], // lecteur : lot C5 du #7465
   StructureData: ['enc', 'encLimit'],
   TalentData: ['codexOnly', 'editionExclusive', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],

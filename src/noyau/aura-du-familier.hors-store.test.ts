@@ -43,7 +43,7 @@ const heros = (label: string, seed: number, talents: Combatant['talents'] = []):
   ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed }, cat()), talents });
 const lien = () => collectionDuCatalogue('traits', cat()).find((t) => t.capabilities?.lienDeVie)!.id;
 const familier = (ownerId: string, plus: Partial<Bete> = {}): Bete => {
-  const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance)!;
+  const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const bete: Bete = { uid: 'pos-a', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien(), 'compagnon-resilience'], ...plus };
   return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat());
 };

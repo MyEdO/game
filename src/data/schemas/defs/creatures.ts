@@ -176,7 +176,7 @@ const doc = document(
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité à l’achat (montures)' },
     embauche: { label: 'Facette Embauche', hint: 'Coût quotidien et hebdomadaire de ce profil embauché comme mercenaire' },
     specialisationDeDressage: { label: 'Spécialisation du dresseur' },
-    especeDeNaissance: { label: 'Espèce de naissance', hint: 'L’espèce du Personnage que devient cet animal à son lien' },
+    especeDeNaissance: { label: 'Espèce de naissance', hint: 'L’espèce du Personnage que devient ce familier à sa naissance' },
     ajustement: { label: 'Ajustement de la valeur', hint: 'PX ajoutés à la valeur du profil, avec leur provenance' },
     provenanceDeLAjustement: { label: 'Provenance de l’ajustement' },
     milieux: { label: 'Milieux', inverseCodex: true, hint: 'Milieux où la créature se rencontre ; absents, elle ne se rencontre pas au hasard' },

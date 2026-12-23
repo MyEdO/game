@@ -116,7 +116,7 @@ type NiveauCite = { id: string; level: number; skills: RefASpecialisation[]; gai
 /** Les entrées de la ligne des Compétences (`**Skills:**`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
  *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
  *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
- *  hors parenthèses ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
+ *  hors parenthèses, une entrée « (Deux au choix) » valant ses deux emplacements (VDM 13 l.575) ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
 function competencesDuSource(lignes: readonly string[], ligne: number): string[] | null {
   const ENTETE = /^\s*\*\*(Compétences|Skills)\s*:\s*\*\*/;
   const i = lignes.findIndex((l, k) => k >= ligne - 1 && ENTETE.test(l));
@@ -145,7 +145,7 @@ function competencesDuSource(lignes: readonly string[], ligne: number): string[]
     if (c === ')') profondeur--;
     courante += c;
   }
-  return [...entrees, courante.trim()].filter(Boolean);
+  return [...entrees, courante.trim()].filter(Boolean).flatMap((e) => (/\(Deux au choix\)$/.test(e) ? [e, e] : [e]));
 }
 
 /** Clé de comparaison d'un libellé : casse, accents, traits d'union, apostrophes et pluriels effacés. */

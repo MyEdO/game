@@ -46,7 +46,7 @@ const g = () => banc.getState();
 const cat = () => g().catalogue;
 const heros = (label: string, seed: number) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed }, cat());
 const lien = () => collectionDuCatalogue('traits', cat()).find((t) => t.capabilities?.corruptionPartagee)!.id;
-const fiche = () => collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance)!;
+const fiche = () => collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
 
 /** Un animal doué né en Personnage, lié à `ownerId` ; `traits: []` : sans lien. */
 const familier = (uid: string, ownerId: string, plus: Partial<Bete> = {}): Bete => {

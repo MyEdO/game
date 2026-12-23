@@ -1,6 +1,6 @@
 /**
  * Un animal lié naît en Personnage (`naitreEnPersonnage`) et le reste d'une projection à l'autre (`projeterLaBete`,
- * `ecrireLeCorpsDeLaBete`), sauvegarde comprise. Joué sur toute créature à espèce de naissance. ADE3 68 l.5-41, l.89-94 ; #7465
+ * `ecrireLeCorpsDeLaBete`), sauvegarde comprise. Joué sur tout animal à espèce de naissance. ADE3 68 l.5-41, l.89-94 ; #7465
  */
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -35,7 +35,7 @@ const cat = catalogueDuBanc();
 /** Le Trait du lien, qui ajoute le BFM aux Blessures. ADE3 68 l.9 */
 const LIEN = collectionDuCatalogue('traits', cat).find((t) => t.capabilities?.bonusWoundsBFM)!.id;
 
-const FICHES = collectionDuCatalogue('creatures', cat).flatMap((fiche) => {
+const FICHES = collectionDuCatalogue('creatures', cat).filter((c) => c.specialisationDeDressage).flatMap((fiche) => {
   const espece = entreeDe('species', fiche.especeDeNaissance?.id, cat);
   return espece ? [{ id: fiche.id, fiche, espece }] : [];
 });

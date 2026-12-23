@@ -75,7 +75,7 @@ function proposerLaNaissance(set: Set, bete: Bete, trait: string, cat: Catalogue
 function choisirOuLier(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours): EntreeDuJournal[] {
   const cat = get().catalogue;
   const suivant = emplacementDeNaissance(bete, naissance.pris, cat);
-  if (!suivant) return lier(get, set, bete, naissance.trait, choixDesEmplacements(naissance.pris));
+  if (!suivant) return lier(get, set, bete, naissance.trait, choixDesEmplacements(bete, naissance.pris, cat));
   const { emplacement, options, defaut } = suivant;
   const libelle = (cle: string): string => (emplacement === 'taille' ? SIZE_LABEL[cle as SizeCategory]
     : refLabel(emplacement === 'talents' ? 'talents' : 'skills', parseRefKey(cle), undefined, cat));
