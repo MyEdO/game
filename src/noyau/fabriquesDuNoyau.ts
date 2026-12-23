@@ -128,6 +128,7 @@ import type { FenetreDAttaque } from './fenetreDAttaque';
 import type { FenetreDeDefense } from './fenetreDeDefense';
 import type { RoleDAnimation } from './animation';
 import type { GenreDeCascade } from './tablesPosees';
+import type { CourseEnPoints } from './poursuiteComplexe';
 import type { CourseDObstacles } from './poursuiteParObstacles';
 import type { PursuitPayload } from './pursuitFlow';
 import type { EncounterDef } from './monde/scene';
@@ -326,6 +327,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'butin'
   | 'cacher'
   | 'cadre'
+  | 'calme'
   | 'camera'
   | 'camp'
   | 'campagne'
@@ -358,6 +360,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'chavirage'
   | 'chef'
   | 'chemin'
+  | 'chercher'
   | 'chirurgie'
   | 'choisie'
   | 'choix'
@@ -582,6 +585,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'etendu'
   | 'etendue'
   | 'etreinte'
+  | 'etrier'
   | 'evacuation'
   | 'evaluation'
   | 'evenement'
@@ -839,6 +843,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'normal'
   | 'nourri'
   | 'nourrir'
+  | 'noyade'
   | 'objet'
   | 'objets'
   | 'obliges'
@@ -1003,6 +1008,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rates'
   | 'ration'
   | 'rations'
+  | 'rattrapage'
   | 'rattrapee'
   | 'ravitaillement'
   | 'reaction'
@@ -1083,6 +1089,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'route'
   | 'ruine'
   | 'rumeur'
+  | 'rupture'
   | 'rythme'
   | 'sacrifier'
   | 'saisie'
@@ -1217,6 +1224,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'troquer'
   | 'trot'
   | 'trouve'
+  | 'trouver'
   | 'tuteur'
   | 'un'
   | 'unanime'
@@ -1342,7 +1350,7 @@ const verrousDuLexique: [
   Verrou<Mots<Weapon['type'] | TypeDAttaque | NonNullable<GroupeDArme['combat']>>, MotDuLexique>,
   Verrou<Mots<Exclude<ItemKind, 'armor' | 'ammo' | 'misc'> | Exclude<TrappingTypeId, 'ammunition' | 'armor' | 'trapping'> | Exclude<PorteeDAssaut, 'all'>>, MotDuLexique>, // #3977
   Verrou<Mots<Combatant['kind'] | Camp | Relation | SpellAffinity>, MotDuLexique>,
-  Verrou<Mots<PursuitPayload['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
+  Verrou<Mots<PursuitPayload['phase'] | CourseEnPoints['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
   Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['kind'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<AdvantageCamp | NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977

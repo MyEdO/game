@@ -186,8 +186,8 @@ function champsQuiSortent(c: Combatant): Partial<Combatant> {
   return out as Partial<Combatant>;
 }
 
-/** `h` sous les champs `champs`, ses armes re-dérivées de ses objets (`recomputeLoadout`) ou de son profil. */
-function sousLesChamps(h: Combatant, champs: Partial<Combatant>, cat: Catalogue): Combatant {
+/** `h` sous les champs `champs` (`carryOverState`), ses armes re-dérivées de ses objets (`recomputeLoadout`) ou de son profil. */
+export function sousLesChamps(h: Combatant, champs: Partial<Combatant>, cat: Catalogue): Combatant {
   const sorti = { ...h, ...champs };
   if (sorti.loadouts?.length || sorti.items?.length || h.loadouts?.length || h.items?.length) recomputeLoadout(sorti, cat);
   else synchroniserArmesDuProfil(sorti, h.traits, cat);

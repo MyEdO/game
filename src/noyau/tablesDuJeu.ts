@@ -30,6 +30,7 @@ import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
+import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
@@ -127,6 +128,7 @@ function assembler() {
     merchantFlow.appliers,
     paieDesAmbitions.appliers,
     portFlow.appliers,
+    poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
     poursuiteParObstacles.appliers,
     pursuitFlow.appliers,
@@ -206,7 +208,7 @@ function assembler() {
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
-    sequences: disjointes('sequences', tavernFlow.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],
+    sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],
     scoresDeSequence: sequenceCore.scoresDeSequence,
     departages: sequenceCore.departages,
     effetsDePot: sequenceCore.effetsDePot,

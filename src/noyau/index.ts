@@ -768,7 +768,8 @@ export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
-export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
+export { devisDeTrajet } from './travelFlow';
+export { vehiculeAuPas } from './problemeDeVehicule';
 export { gesteDeDetermination, gesteDIncantation, gestesDeRachat } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
@@ -1086,3 +1087,4 @@ export { semainesDuConseil } from './shipCrew';
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
+export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';

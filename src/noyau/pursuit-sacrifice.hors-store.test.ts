@@ -6,29 +6,26 @@
  *  (c) le retardataire qui n'est pas une cible prioritaire peut être purement et simplement IGNORÉ ;
  *  (d) la Distance se RECALCULE sans le sacrifié (l'étape 3 se rejoue sur la Distance d'AVANT la manche).
  *
- * L'INVARIANT DU RECALCUL, mesuré sans connaître le jet adverse (roulé au RNG semé) : retirer le
+ * L'INVARIANT DU RECALCUL : retirer le
  * retardataire décale la variation de Distance d'EXACTEMENT (DR du deuxième plus lent − DR du plus
  * lent). Les deux comptes du journal (manche, puis recalcul) le donnent à l'unité près.
  */
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { pursuitOf, PURSUIT_POLICY_DEFAUT } from './pursuitFlow';
-import { figurantsDe, poursuiteEnCours } from './pursuit.testkit';
+import { REGLE_DE_LA_POURSUITE, REGLES_DE_LA_POURSUITE, fichesDe, mancheCourue, poursuiteEnCours } from './pursuit.testkit';
 import { closeSequenceRound } from './sequenceCore';
-import type { MancheClose } from './sequenceContract';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
 import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
 const source = { book: 'livre-de-base', page: 166 } as const;
 const catalogue = catalogueDeTest({
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
-  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [REGLE_DE_LA_POURSUITE],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_DE_LA_POURSUITE],
   'skills.json': [{ type: 'skills', id: 'athletisme', label: 'Athlétisme', acces: 'base', characteristic: 'agilite', source }],
   'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }],
 });
@@ -45,18 +42,6 @@ function heroes(): Combatant[] {
   ];
   banc.setState({ party });
   return party;
-}
-
-/** Manche FIGÉE : une rangée par coureur, DR imposé (le jet adverse, lui, tombe au RNG semé). */
-function doneRound(rows: { id: string; sl: number }[]): MancheClose {
-  const participants: CascadeStep[] = [{
-    id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
-    participants: rows.map((r) => ({
-      id: r.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
-      result: { roll: 40, target: 40, sl: drFixe(r.sl), success: verdictFixe(r.sl >= 0) },
-    })),
-  }];
-  return { participants };
 }
 
 /** L'entrée du compte `compte`. */
@@ -81,27 +66,24 @@ function deltas(): { manche: number; recalcul: number } {
  *   derrière eux le plus lent d'entre eux […], et Sigrid s'arrête pour s'occuper de cette anormalité.
  *   Au début du Round suivant, les cultistes ont Distance 1 […], et Eichengard n'a besoin que de les
  *   battre de 1 DR pour les rattraper à nouveau. »
- * Les DR des cultistes tombent du RNG SEMÉ (graine 340 → d100 41/21/20 contre une valeur de 40 → DR
- * 0/2/2) : les jets sont réels, pas des valeurs posées à la main dans l'état.
  */
 describe('Poursuite — l’exemple canonique du Source (LDB 15 l.98-102)', () => {
   beforeEach(() => banc.setState({ battle: null, party: [], journal: [], pendingCascade: null, sequence: null }));
 
   it('Distance 2, cultistes DR 0/2/2 contre Sigrid DR 3 → rattrapés, sacrifice, Distance 1, Sigrid sortie', () => {
-    banc.getState().ensemencerLeTirage(340);
     const [sigrid, eichengard] = heroes();
     banc.setState({ party: [sigrid, eichengard] });
     banc.setState({
       sequence: poursuiteEnCours(banc.getState(), {
         role: 'pursuing', distance: 2,
         foes: [
-          { label: fixtureText('Cultiste 1'), movement: 4, skill: 40 },
-          { label: fixtureText('Cultiste 2'), movement: 4, skill: 40 },
-          { label: fixtureText('Cultiste 3'), movement: 4, skill: 40 },
+          { label: 'Cultiste 1' },
+          { label: 'Cultiste 2' },
+          { label: 'Cultiste 3' },
         ],
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: sigrid.id, sl: drFixe(3) }, { id: eichengard.id, sl: drFixe(2) }]));
+    closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [sigrid.id]: 3, [eichengard.id]: 2, 'foe-1': 0, 'foe-2': 2, 'foe-3': 2 }));
 
     // Étape 3 : 0 − 3 = −3 → Distance −1, les Personnages rattrapent (l.100).
     expect(banc.getState().journal).toContainEqual(C({ flux: 'poursuite', quoi: 'manche', manche: 1, ecart: -3, distance: -1, evasion: 10 }));
@@ -121,7 +103,7 @@ describe('Poursuite — l’exemple canonique du Source (LDB 15 l.98-102)', () =
     expect(p.distance, '« Au début du Round suivant, les cultistes ont Distance 1 »').toBe(1);
     expect(p.abandonnes, '« Sigrid s’arrête pour s’occuper de cette anormalité »').toEqual([{ id: 'foe-1', face: sigrid.id }]);
     expect(p.poursuivants).toEqual([{ id: eichengard.id }]);
-    expect(figurantsDe(p.fuyards).map((f) => f.label), 'le sacrifié quitte le pool des fuyards').toEqual(['Cultiste 2', 'Cultiste 3']);
+    expect(fichesDe(p, p.fuyards).map((f) => f.label), 'le sacrifié quitte le pool des fuyards').toEqual(['Cultiste 2', 'Cultiste 3']);
     // « Eichengard n'a besoin que de les battre de 1 DR » : la course continue, lui seul en chasse.
     expect(p.phase).toBe('course');
   });
@@ -131,20 +113,18 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
   beforeEach(() => banc.setState({ battle: null, party: [], journal: [], pendingCascade: null, sequence: null }));
 
   it('(a) le camp du GROUPE poursuivi choisit — la voie « sacrifier » nomme le plus lent', () => {
-    banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
-    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
+    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { distance: 1, foes: [{ label: 'Cavalier' }] }) });
+    closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [a.id]: -6, [b.id]: 2, [c.id]: 3, 'foe-1': 0 }));
     const choix = banc.getState().pendingCascade!.participants[0];
     expect(choix.options?.find((o) => o.key === 'laisser:alix')?.label).toBe('Abandonner Alix'); // DR le plus bas
     expect(choix.actorId, 'jamais l’abandonné qui décide de son sort').not.toBe(a.id);
   });
 
   it('(a)+(d) sacrifier : le plus lent sort de la course et la Distance se RECALCULE sans lui', () => {
-    banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
-    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }, { label: fixtureText('Second'), movement: 4, skill: 1 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
+    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { distance: 1, foes: [{ label: 'Cavalier' }, { label: 'Second' }] }) });
+    closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [a.id]: -6, [b.id]: 2, [c.id]: 3, 'foe-1': 0, 'foe-2': -4 }));
     const choix = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetRegler('cascade', 'choix', 'laisser:alix', choix.id);
     banc.getState().jetValider('cascade');
@@ -159,10 +139,9 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
   });
 
   it('(a)+(b) le journal après le choix : la voie du groupe, celle du poursuivant, le recalcul, puis les fuyards semés, une seule voix chacune (C17)', () => {
-    banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
-    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
+    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { distance: 1, foes: [{ label: 'Cavalier' }] }) });
+    closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [a.id]: -6, [b.id]: 2, [c.id]: 3, 'foe-1': 0 }));
     const n = banc.getState().journal.length;
     banc.getState().jetRegler('cascade', 'choix', 'laisser:alix', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
@@ -176,35 +155,33 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
   });
 
   it('(b) camp PNJ poursuivant : le plus lent des poursuivants s’arrête, les autres continuent', () => {
-    banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
     banc.setState({
       // `escapeAt` haut : la manche recalculée ne peut pas SEMER les poursuivants, elle continue.
-      sequence: poursuiteEnCours(banc.getState(), { distance: 1, escapeAt: 30, foes: [{ label: fixtureText('Cavalier vif'), movement: 6, skill: 60 }, { label: fixtureText('Trainard'), movement: 4, skill: 60 }] }),
+      sequence: poursuiteEnCours(banc.getState(), { distance: 1, escapeAt: 30, foes: [{ label: 'Cavalier vif', movement: 6 }, { label: 'Trainard' }] }),
     });
     // Les deux coureurs restants sont rapides : le recalcul (d) laisse la poursuite OUVERTE, ce qui rend
     // le retrait du poursuivant arrêté observable dans l'état.
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(12) }, { id: c.id, sl: drFixe(13) }]));
+    closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [a.id]: -6, [b.id]: 12, [c.id]: 13, 'foe-1': 0, 'foe-2': 0 }));
     banc.getState().jetRegler('cascade', 'choix', 'laisser:alix', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
     const p = pursuitOf(banc.getState())!;
-    expect(figurantsDe(p.poursuivants).map((f) => f.label), 'le poursuivant le plus lent quitte la chasse').toEqual(['Cavalier vif']);
+    expect(fichesDe(p, p.poursuivants).map((f) => f.label), 'le poursuivant le plus lent quitte la chasse').toEqual(['Cavalier vif']);
     expect(banc.getState().journal).toContainEqual({
       sorte: 'geste', acteur: { id: 'foe-2', nom: 'Trainard' }, geste: { verbe: 'poursuite', choix: 'affronter', camp: 'adversaires', retardataire: { id: a.id, nom: 'Alix' } },
     });
   });
 
   it('(c) le retardataire qui n’est PAS une cible prioritaire est purement et simplement IGNORÉ', () => {
-    banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
     banc.setState({
       sequence: poursuiteEnCours(banc.getState(), {
         distance: 1,
-        foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 60 }],
+        foes: [{ label: 'Cavalier' }],
         policy: { ...PURSUIT_POLICY_DEFAUT, prioritaires: [b.id] }, // la scène ne veut QUE Brun
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
+    closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [a.id]: -6, [b.id]: 2, [c.id]: 3, 'foe-1': 0 }));
     banc.getState().jetRegler('cascade', 'choix', 'laisser:alix', banc.getState().pendingCascade!.participants[0].id);
     banc.getState().jetValider('cascade');
     const p = pursuitOf(banc.getState())!;
@@ -216,17 +193,16 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
   });
 
   it('(b)+(c) quand c’est le GROUPE qui poursuit, la décision est une FENÊTRE : qui s’arrête, ou ignorer', () => {
-    banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
     banc.setState({
       sequence: poursuiteEnCours(banc.getState(), {
         role: 'pursuing', distance: 6,
         // Deux fuyards PNJ : le second est un poids mort (M 3 contre M 5, et il court mal) — la
         // politique du camp le sacrifie ; le premier garde assez d'avance pour que la course continue.
-        foes: [{ label: fixtureText('Voleur agile'), movement: 5, skill: 90 }, { label: fixtureText('Gros Jean'), movement: 3, skill: 1 }],
+        foes: [{ label: 'Voleur agile', movement: 5 }, { label: 'Gros Jean', movement: 3 }],
       }),
     });
-    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(3) }, { id: b.id, sl: drFixe(3) }, { id: c.id, sl: drFixe(3) }]));
+    closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [a.id]: 3, [b.id]: 3, [c.id]: 3, 'foe-1': 2, 'foe-2': -4 }));
     const p = pursuitOf(banc.getState())!;
     expect(p.phase).toBe('choix-poursuivants');
     const choix = banc.getState().pendingCascade!.participants[0];
@@ -235,6 +211,6 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     banc.getState().jetValider('cascade');
     const apres = pursuitOf(banc.getState())!;
     expect(apres.poursuivants, 'le héros qui s’arrête quitte la course').toEqual([{ id: a.id }, { id: c.id }]);
-    expect(figurantsDe(apres.fuyards).map((f) => f.label), 'le sacrifié quitte le pool des fuyards').toEqual(['Voleur agile']);
+    expect(fichesDe(apres, apres.fuyards).map((f) => f.label), 'le sacrifié quitte le pool des fuyards').toEqual(['Voleur agile']);
   });
 });

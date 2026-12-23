@@ -221,7 +221,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'suivre-le-fumet', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'telepathie', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'tendre-l-oreille', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'toilette', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'topez-la', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'tourbillon', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'trahison-de-tzeentch', occurrence: 1 },

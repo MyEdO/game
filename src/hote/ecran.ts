@@ -73,7 +73,7 @@ import {
   catalogueDu,
   RYTHME_DES_ACTIVITES,
   type Catalogue,
-  pursuitOf, enCourse, roleDansLaPoursuite,
+  pursuitOf, enCourse, roleDansLaPoursuite, courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints,
   taverneEnVue,
   fromBrass,
   totalDesBourses,
@@ -681,6 +681,25 @@ function surLesCartes(etat: Jeu & { readonly catalogue?: Catalogue }, p: Project
   return { restants, parHeros };
 }
 
+/** Les noms d'un camp, chaque homonyme compté une fois. */
+const nomsRegroupes = (noms: readonly string[]): string => noms.flatMap((n, k) => {
+  const memes = noms.filter((m) => m === n).length;
+  return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
+}).join(', ');
+
+/** L'écart de chaque poursuivi d'une poursuite complexe à ceux qui le chassent encore. AA 10 l.310, l.346 */
+function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
+  const fuit = roleDansLaPoursuite(etat, course) === 'fleeing';
+  const chasseurs = enCourse(etat, course, 'pursuing');
+  return enCourse(etat, course, 'fleeing').map(({ id, label }) => ({
+    ...jauge(`poursuite/terre/${id}`, label, [Math.max(0, Math.min(course.evasion, ecartAuPlusProche(course, id))), course.evasion]),
+    course: {
+      role: t('pursuit.poursuivant'), nom: nomsRegroupes(chasseurs.filter((c) => !course.depasses[c.id]?.includes(id)).map((c) => c.label)),
+      issues: fuit ? [t('pursuit.rattrapes'), t('pursuit.semes')] as const : [t('pursuit.rejointe'), t('pursuit.echappee')] as const,
+    },
+  }));
+}
+
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
 function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (cle !== 'cascade' && cle !== 'voyage') return [];
@@ -688,15 +707,13 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (mer?.kind === 'poursuite') {
     return [{ ...jauge('poursuite/mer', mer.label, [mer.distance, mer.escapeAt]), course: { role: t('pursuit.poursuivant'), nom: mer.label, issues: [t('pursuit.abordage'), t('pursuit.semes')] } }];
   }
+  const enPoints = courseEnPointsOf(etat);
+  if (enPoints) return ecartsDesPoursuivis(etat, enPoints);
   const course = pursuitOf(etat);
   if (!course) return [];
   const role = roleDansLaPoursuite(etat, course);
   const fuit = role === 'fleeing';
-  const noms = enCourse(etat, fuit ? course.poursuivants : course.fuyards, fuit ? 'pursuing' : 'fleeing', course.skill).map((c) => c.label);
-  const nom = noms.flatMap((n, k) => {
-    const memes = noms.filter((m) => m === n).length;
-    return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
-  }).join(', ');
+  const nom = nomsRegroupes(enCourse(etat, course, fuit ? 'pursuing' : 'fleeing').map((c) => c.label));
   return [{
     ...jauge('poursuite/terre', t('step.manche', { n: String(course.manche), quoi: t(fuit ? 'pursuit.openFleeing' : 'pursuit.openPursuing') }), [course.distance, course.escapeAt]),
     course: { role: t(fuit ? 'pursuit.poursuivant' : 'pursuit.proie'), nom, issues: fuit ? [t('pursuit.rattrapes'), t('pursuit.semes')] : [t('pursuit.rejointe'), t('pursuit.echappee')] },
