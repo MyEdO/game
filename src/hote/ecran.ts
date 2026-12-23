@@ -66,6 +66,7 @@ import {
   employeurDuGroupe,
   herosDuGroupeEmployes,
   lieuEnVue,
+  type VisiteurEnVue,
   type GesteDuService,
   MINUTES_PER_DAY,
   avecLeMontant,
@@ -900,10 +901,15 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
   return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, boutonDeGeste('prendre', t('lieu.prendre'), g.geste, refus)] };
 }
 
+/** Ce qui vaut son accueil au héros de `v` : son écart, l'étiquette qui lui manque, et la source de la règle. GMB 33 l.23-25 */
+export const detailDeLAccueil = (v: VisiteurEnVue): string => [
+  t('ecran.lieu.ecart', { n: v.ecart, s: pluriel(v.ecart) }), ...(v.etiquette === null ? [] : [t('ecran.lieu.sansEtiquette', { etiquette: v.etiquette })]), ...(v.source === null ? [] : [v.source]),
+].join(' · ');
+
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa
  *  description (`lieu/description`), quand il en a une ; le plan de la carte vu d'ici (`lieu/plan`, `planDeLaCarte`, rien sous ses lieux) et le bouton
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
- *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
+ *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, l'accueil réservé à chaque héros (`accueil/<héros>`, `detailDeLAccueil`), et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
  *  compagnie que le groupe rejoint ou quitte (`compagnie/<id>`), ce qu'elle fait (`but`) et le geste ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
@@ -925,6 +931,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
         { type: 'icone', id: 'icone', icone: svc.icone },
         ...(svc.accueil ? [ligne('accueil', svc.accueil)] : []),
         ...svc.vues.map((v) => puce(`vue/${v.etape}`, v.libelle, v.rangee, v.texte)),
+        ...svc.visiteurs.map((v) => puce(`accueil/${v.id}`, v.nom, v.traits.join(' · '), detailDeLAccueil(v))),
         ...svc.gestes.map((g) => gesteDuServiceEnElement(g, cat)),
       ],
     })),

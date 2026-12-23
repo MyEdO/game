@@ -1682,6 +1682,8 @@ export const fr = {
   'ecran.bataille.choisirAlea': 'Choisir un facteur',
   'ecran.carte.reprendre': 'Reprendre le voyage',
   'ecran.lieu.services': 'Ce qu’on peut faire ici',
+  'ecran.lieu.ecart': '{n} cran{s} d’écart',
+  'ecran.lieu.sansEtiquette': 'sans {etiquette}',
   'ecran.lieu.trajets': 'Partir',
   'ecran.lieu.compagnies': 'Compagnies au lieu',
   'ecran.lieu.site': 'Site',

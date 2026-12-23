@@ -2105,7 +2105,7 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
 
 /** Les `participants` jettent le Test de groupe de l'étape `etape`, au rang `i` de la cascade `pc` : le jet qu'ils
  *  composent (`composerLeJet`) parmi ses candidats remplace l'étape et la ligne du Test qu'elle héberge (`pendingTest`,
- *  `pendingExtendedTest`), son sujet et son libellé compris, et le curseur se re-pose sur le nouveau porteur par la porte
+ *  `pendingExtendedTest`), son sujet, son libellé et le jet figé qui lui fait face (`OpposedFreeze.selonLeJeteur`) compris, et le curseur se re-pose sur le nouveau porteur par la porte
  *  du pilote (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et
  *  l'étape l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
 function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingCascade; i: number; etape: CascadeStep }, participants: readonly string[]): void {
@@ -2117,7 +2117,10 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
   const { id } = jet;
   const { pendingTest: pt, pendingExtendedTest: pet } = get();
   const teste = jet.teste ? { teste: jet.teste, rollLabel: libelleDuTeste(jet.teste, get().catalogue) } : {};
-  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste } as typeof etape, jet) : { ...etape, actorId: id };
+  const opposed = etape.meta?.opposed;
+  const aT = opposed?.selonLeJeteur?.[id];
+  const face = opposed && aT ? { meta: { ...etape.meta, opposed: { ...opposed, aT } } } : {};
+  const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste, ...face } as typeof etape, jet) : { ...etape, actorId: id };
   set({
     pendingCascade: curseurPose(get, { ...pc, participants: pc.participants.map((st, k) => (k === i ? recible : st)) }, pc.cursor),
     ...(etape.jet === 'test' && pt ? {

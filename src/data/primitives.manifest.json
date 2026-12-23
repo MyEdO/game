@@ -1559,10 +1559,10 @@
   {
     "id": "accueilDuGroupe",
     "type": "primitives.manifest",
-    "label": "accueilDuGroupe/haisDuPnj/refusDInteragir/haisDeLInterlocuteur",
+    "label": "accueilDuGroupe/visiteursEnVue/haisDuPnj/refusDInteragir/haisDeLInterlocuteur",
     "fichier": "src/noyau/accueil.ts",
-    "concept": "l’accueil du groupe dans l’établissement à Échelon de sa scène : ses visiteurs, leur étiquette manquante et la table d’accueil du lieu (`accueilDuGroupe`), que la fiche d’un personnage de la scène reçoit en Traits dérivés à chaque lecture (`poserLAccueil`, `monde/accueil.ts`) ; les héros que ce personnage refuse (`haisDuPnj`), le refus de parler ou de commercer quand il les refuse tous (`refusDInteragir`), et ceux qu’un Test du dialogue écarte (`haisDeLInterlocuteur`)",
-    "perimetre": "la fiche du PNJ de scène (`monde/sceneNpc.ts`), le Calme des gens à l’entrée (`encounterPsychFlow.ts`), les Tests du dialogue (`combatEffects.ts`), la boutique et son Marchandage (`merchantFlow.ts`), les offres d’un personnage (`interactionsDExploration.ts`)",
+    "concept": "l’accueil du groupe dans l’établissement à Échelon de sa scène : ses visiteurs, leur étiquette manquante, leurs identités d’emprunt et la table d’accueil du lieu (`accueilDuGroupe`), que la fiche d’un personnage de la scène reçoit en Traits dérivés à chaque lecture (`poserLAccueil`, `monde/accueil.ts`) ; le même accueil lu avant d’entrer, par établissement du lieu du groupe (`visiteursEnVue`) ; les héros que ce personnage refuse (`haisDuPnj`), le refus de parler ou de commercer quand il les refuse tous (`refusDInteragir`), et ceux qu’un Test du dialogue écarte (`haisDeLInterlocuteur`)",
+    "perimetre": "la fiche du PNJ de scène (`monde/sceneNpc.ts`), le Calme des gens à l’entrée (`encounterPsychFlow.ts`), la fiche du lieu (`lieuEnVue.ts`, `hotes/texte/vue.ts`), les Tests du dialogue (`combatEffects.ts`), la boutique et son Marchandage (`merchantFlow.ts`), les offres d’un personnage (`interactionsDExploration.ts`)",
     "verrou": "src/noyau/accueil.hors-store.test.ts"
   },
   {

@@ -319,6 +319,19 @@ export function rejeuSansLaLigne(
   return horsCible ? bumpSL(r, horsCible, policy) : r;
 }
 
+/** Le dé naturel du jet posé `t` relu contre `cible`, à la valeur nue `base` : l'Avantage et le Désavantage des sources de
+ *  la cible y rejouent (`moduleParLeSolde`), sans porteur relu ni jet observé. CRB 024 l.50-54 */
+export function relireContre(t: JetPose, cible: Cible, base: number, cat: Catalogue): TestResult {
+  const policy = getTestPolicy(cat);
+  const de = t.deNaturel ?? t.roll;
+  const solde = soldeDesSources(cible.sources);
+  const m = moduleParLeSolde(de, cible, solde, policy);
+  return {
+    ...evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.sources), base, policy, cat),
+    ...(m.dr ? { drDAvantage: enDR(m.dr) } : {}), ...(m.roll !== de ? { deNaturel: de } : {}), ...(solde ? { soldeDAvantage: solde } : {}),
+  };
+}
+
 /** Le d100 jeté pour `jet` contre `cible` (LDB 12 l.7-13). */
 export function jeterLeTest(
   jet: JetDeTest, cible: Cible, rng: RNG, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),

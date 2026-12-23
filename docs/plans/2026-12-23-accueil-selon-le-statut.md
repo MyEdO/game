@@ -86,5 +86,5 @@ son écart et ce qui le réduirait (l'étiquette manquante).
 
 1. **Moteur et noyau** : schémas et table, écart, accueil, dérivation à la fiche, source visée des Tests sociaux, Calme des PNJ à l'entrée, refus.
    Tests : combat puis sortie puis retour, Statut changé après un combat, PNJ hébergé, 4e et 5e.
-2. **Vu et joué** : fiche de l'établissement, Atlas, scénario de test (un établissement d'Or à étiquette, trois héros), un lieu de campagne dont le
-   livre dit le rang, documentation d'auteur.
+2. **Vu et joué** : fiche de l'établissement, Atlas, scénario de test (un établissement d'Or à étiquette, trois héros), documentation d'auteur.
+   Aucun établissement des projets n'a de scène à personnages (mesuré sur les neuf `*-projet.json`) : aucun lieu de campagne n'y porte l'Échelon.
