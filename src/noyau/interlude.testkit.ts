@@ -5,6 +5,8 @@
  * pratiquer. Le premier choix refusé se dit, et rien ne se joue après lui ; le dé du prix d'un tuteur se pose
  * (`Composee.tuteur`). Puis le banc d'un interlude ouvert (`bancDeLInterlude`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
@@ -108,6 +110,14 @@ export function bancDeLInterlude(carriere = 'artisan') {
  *  l'option « Dés fixés » allumée le temps du tirage puis rendue à son état. */
 export function tirerSansEffet(get: () => Jeu): void {
   sousDesFixes(() => draineCascade(get, 200, poseSansEffet));
+}
+
+/** Un interlude de `semaines` semaines au lieu `ici`, ses Événements tirés sans effet, ses achats clos. */
+export function interludeAuLieu(banc: Banc, ici: IdDeLieu, semaines: number): void {
+  banc.setState((s) => ({ ...avecLaPosition(s, { lieu: ici }), screen: 'interlude' }));
+  banc.actions.ouvrirLInterlude(semaines);
+  tirerSansEffet(banc.getState);
+  if (banc.getState().interlude!.phase === 'achats') banc.actions.fenetreValider('interlude');
 }
 
 /** Joue `geste` l'option « Dés fixés » allumée, puis la rend à son état. */

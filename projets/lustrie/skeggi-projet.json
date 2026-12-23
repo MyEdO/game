@@ -39447,7 +39447,8 @@
      "book": "lustria",
      "page": 48,
      "note": "Lustria 21 l.59, l.61"
-    }
+    },
+    "presenceDuGuet": -3
    },
    {
     "id": "stockade",
@@ -39578,7 +39579,8 @@
      "book": "lustria",
      "page": 48,
      "note": "Lustria 21 l.49"
-    }
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "tour-d-eriksson",
@@ -39660,6 +39662,19 @@
         "exclusif": true
        }
       ]
+     },
+     {
+      "id": "jakkers-du-sterk",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Les jakkers du sterk",
+      "niveau": 2,
+      "tenant": {
+       "faction": {
+        "id": "bande-du-sterk"
+       }
+      }
      }
     ],
     "compagnies": [
@@ -39686,7 +39701,8 @@
      "book": "lustria",
      "page": 49,
      "note": "Lustria 21 l.79"
-    }
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "cast-away",
@@ -39743,7 +39759,8 @@
     ],
     "region": {
      "id": "territoire-de-pahuax"
-    }
+    },
+    "presenceDuGuet": -3
    },
    {
     "id": "pahuax",
@@ -40009,7 +40026,8 @@
     },
     "region": {
      "id": "skeggi"
-    }
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "quartier-des-explorateurs",
@@ -40029,7 +40047,8 @@
     },
     "region": {
      "id": "skeggi"
-    }
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "kings-hill",
@@ -40078,7 +40097,8 @@
      "book": "lustria",
      "page": 50,
      "note": "Lustria 21 l.97, l.99"
-    }
+    },
+    "presenceDuGuet": 2
    },
    {
     "id": "scarp",
@@ -40124,7 +40144,8 @@
     },
     "region": {
      "id": "skeggi"
-    }
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "chain-rock",
@@ -40150,7 +40171,17 @@
      "book": "lustria",
      "page": 50,
      "note": "Lustria 21 l.91, l.93"
-    }
+    },
+    "services": [
+     {
+      "id": "chaines",
+      "kind": {
+       "id": "poste-du-guet"
+      },
+      "label": "Les chaînes de Chain Rock"
+     }
+    ],
+    "presenceDuGuet": 1
    },
    {
     "id": "district-raudur",
@@ -40176,7 +40207,8 @@
      "book": "lustria",
      "page": 50,
      "note": "Lustria 21 l.87"
-    }
+    },
+    "presenceDuGuet": 0
    },
    {
     "id": "taudis",
@@ -40196,7 +40228,8 @@
     },
     "region": {
      "id": "skeggi"
-    }
+    },
+    "presenceDuGuet": -1
    },
    {
     "id": "quartier-des-marchands",
@@ -40216,7 +40249,8 @@
     },
     "region": {
      "id": "skeggi"
-    }
+    },
+    "presenceDuGuet": 1
    },
    {
     "id": "fermes",
@@ -40236,7 +40270,8 @@
     },
     "region": {
      "id": "skeggi"
-    }
+    },
+    "presenceDuGuet": -1
    }
   ],
   "routes": [

@@ -43521,6 +43521,32 @@
       "evasion": {
        "id": "evasion-du-donjon-mundsen"
       }
+     },
+     {
+      "id": "crochets",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Les Crochets",
+      "niveau": 4,
+      "tenant": {
+       "faction": {
+        "id": "crochets"
+       }
+      }
+     },
+     {
+      "id": "poissons",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Les Poissons",
+      "niveau": 3,
+      "tenant": {
+       "faction": {
+        "id": "poissons"
+       }
+      }
      }
     ],
     "presences": [
@@ -44265,6 +44291,32 @@
        "id": "tableau-d-annonces"
       },
       "label": "Tableau d’annonces"
+     },
+     {
+      "id": "gangs-du-baron",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Les gangs du Baron",
+      "niveau": 2,
+      "tenant": {
+       "faction": {
+        "id": "gangs-du-baron"
+       }
+      }
+     },
+     {
+      "id": "clan-havrebas",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Le clan Havrebas",
+      "niveau": 2,
+      "tenant": {
+       "faction": {
+        "id": "clan-havrebas"
+       }
+      }
      }
     ],
     "presences": [
@@ -44593,6 +44645,19 @@
       "tenant": {
        "faction": {
         "id": "chasseurs-de-primes"
+       }
+      }
+     },
+     {
+      "id": "clan-havrebas",
+      "kind": {
+       "id": "gang"
+      },
+      "label": "Le clan Havrebas",
+      "niveau": 3,
+      "tenant": {
+       "faction": {
+        "id": "clan-havrebas"
        }
       }
      }

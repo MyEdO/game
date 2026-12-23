@@ -5899,6 +5899,8 @@ export const fr = {
   'codex.c.jungle.non': 'la jungle n’avance pas sur {lieu}',
   'codex.c.presenceDuGuet': 'le Guet veille à {lieu}',
   'codex.c.presenceDuGuet.non': 'aucun Guet ne veille à {lieu}',
+  'codex.c.agglomeration': 'on habite à {lieu}',
+  'codex.c.agglomeration.non': 'personne n’habite à {lieu}',
   'codex.c.grief': 'une compagnie détient un objet pris à {faction}',
   'codex.c.grief.non': 'aucune compagnie ne détient d’objet pris à {faction}',
   'codex.c.grief.detenu': 'la compagnie détient un objet pris à {faction}',
