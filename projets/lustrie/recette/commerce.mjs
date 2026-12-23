@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { CAPTURES, choisirSurLaCarte, erreurs, joueAuPilote, lancer, page, polices } from './commun.mjs';
 
-const parties = joueAuPilote('halle');
+const parties = await joueAuPilote('halle');
 const navigateur = await lancer();
 try {
   for (const cas of ['achat', 'vente', 'butin', 'port']) {
