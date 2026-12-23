@@ -3,7 +3,7 @@
 // raconte au carton ; « Échap » pendant le combat ne quitte pas la rencontre ouverte. Captures en cours de combat, un
 // héros à terre si possible, à 1280 × 720 et 1920 × 1080 ; à 390 × 844, rien ne déborde en largeur.
 // Usage : node projets/roguelite/recette/combat.mjs <dossier-des-captures> <partie-fixe.json>
-import { automatiser, CAPTURES, erreurs, fenetreDuCombat, jouerLeCombat, lancer, page, recharger, surLaPartieFixe, contenu } from './commun.mjs';
+import { automatiser, CAPTURES, erreurs, fenetreDuCombat, GESTE_DU_RECIT, jouerLeCombat, lancer, page, passer, recharger, surLaPartieFixe, contenu } from './commun.mjs';
 
 const fixe = surLaPartieFixe();
 const b = await lancer();
@@ -84,6 +84,20 @@ if (await p.isVisible('#combat')) {
   constater(fenetres > 0 && !horsDeVue.length, `${l} × ${h} : les gestes de chaque fenêtre à l'écran sans défiler (${fenetres} fenêtre(s)${horsDeVue.length ? ` ; hors de vue : ${horsDeVue.join(', ')}` : ''})`);
   constater(zoom, `${l} × ${h} : les ronds du zoom en vue, hors du chrome et du tour`);
   constater(tour?.length === 0, `${l} × ${h} : le tour d'un héros posé, rien ne déborde en largeur${tour?.length ? ` → ${tour.join(', ')}` : ''}`);
+  // Le combat mené à son issue : le geste qui en sort est à l'écran, avec ou sans le butin d'une victoire (MyEdO/game#7160).
+  await automatiser(m);
+  let sortie = null;
+  for (let t = 0; t < 600 && !(sortie = await m.$(GESTE_DU_RECIT)); t++) {
+    const suite = await fenetreDuCombat(m);
+    if (suite) await suite.click();
+    else await passer(m);
+    await m.waitForTimeout(100);
+  }
+  const issue = await sortie?.boundingBox();
+  await m.screenshot({ path: `${CAPTURES}/combat-issue-${l}x${h}.png` });
+  constater(issue && issue.x >= 0 && issue.x + issue.width <= l && issue.y >= 0 && issue.y + issue.height <= h, `${l} × ${h} : l'issue du combat posée${await m.$('#combat .ecran-plein #jet') ? ', son butin' : ''}, le geste qui en sort est en vue`);
+  await sortie?.click({ timeout: 5000 }).catch(() => {});
+  constater(await m.waitForSelector('#combat', { state: 'hidden', timeout: 10_000 }).then(() => true, () => false), `${l} × ${h} : l'issue pressée rend la main à la page`);
   await m.context().close();
 }
 await b.close();
