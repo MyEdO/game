@@ -351,6 +351,10 @@ export interface Objective {
    *  minute de la première relecture vraie, effacée à une relecture fausse ; seul écrivain de `depuis`,
    *  `solderLesObjectifsAtteints`. Forme de la pose datée de `DureeDeLaPose`. MyEdO/game#7216 */
   tenue?: { minutes: number; depuis?: number };
+  /** La chasse à un recherché : le héros `cible` et le lieu `lieu` de son mandat (`Casier.mandats`), figés par l'Effet
+   *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
+   *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
+  mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
 }
 
 /** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture
@@ -430,8 +434,8 @@ export interface CampaignVessel {
   fouling?: { level: number; lastTestDay?: number };
   /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
   reparationTemporaire?: true;
-  /** Humeur de Manann (MDG 15 l.83-125) — par navire, registre des facteurs déjà appliqués. */
-  manann?: import('../engine/seaVoyage').ManannMood;
+  /** Les jauges que le navire tient (`jauges.json`) ; absente, une jauge vaut sa base. MDG 15 l.85 */
+  jauges?: import('../engine/jauges').JaugesPortees;
   /** MDG 15 l.15, l.19 */
   daysToEvent?: number;
   /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
@@ -598,6 +602,10 @@ export interface Compagnie {
    *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
    *  départ. MyEdO/game#6081 */
   readonly vaincue?: true;
+  /** Absent : la compagnie se montre. Cachée au lieu de sa position : hors de lice (`enLice`), elle y tient, et nul autre ne
+   *  l'y voit ; posé par sa levée (`LeveeDeFaction.cachee`), retiré par qui la débusque (`noyau/chasse.ts`) ou par
+   *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
+  readonly cachee?: true;
   /** Absent : aucun drapeau, et toujours sur la compagnie du groupe, dont les drapeaux sont ceux de la partie
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */

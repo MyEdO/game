@@ -4,6 +4,7 @@
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeCompagnie } from './designations';
 import type { IconId } from '../data/schemas/icons';
 import type {
   CharKey,
@@ -44,6 +45,7 @@ import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved, TableauDeMaladresse } from '../engine/oups';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type { StakeRef, SpellData } from '../data';
+import type { OvercastAxis } from '../engine/overcast';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
@@ -304,7 +306,7 @@ export interface PendingTest extends CibleMesuree {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number };
+  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -806,6 +808,8 @@ export interface ToucheDeProjectile {
   critLocation?: HitLocation;
   overcastDamageSteps: number;
   overcastDurationSteps: number;
+  /** DR alloués à l'option du Sort (`OpsCtx.drDOption`). LDB 47 l.17 */
+  drDOption: number;
   chosenTableRolls?: number;
   conjureForm?: ConjureForm;
   /** Les Blessures critiques de la touche déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
@@ -959,6 +963,8 @@ export interface SortSurLaCible {
   marge?: number;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps: number;
+  /** DR alloués à l'option du Sort (`OpsCtx.drDOption`). LDB 47 l.17 */
+  drDOption: number;
   chosenTableRolls?: number;
   conjureForm?: ConjureForm;
   sourceSpell?: OpsCtx['sourceSpell'];
@@ -1263,8 +1269,9 @@ export interface PendingCast {
    *  LDB 41 l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
    *  des cibles SUPPLÉMENTAIRES (`extraTargetIds`, capacité = `extraTargetCapacity`). `damage` regagne
    *  des Dégâts au Projectile magique sous le Tableau de Surincantation VDM (`VDM 02 l.198`) —
-   *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). */
-  overcast?: { range: number; zone: number; duration: number; targets: number; damage: number };
+   *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). `option` compte des DR, non des pas :
+   *  ceux du surplus alloués à l'option du Sort (`cransDOption`). LDB 47 l.17 */
+  overcast?: Record<OvercastAxis, number>;
   /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
    *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
    *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */
@@ -1557,6 +1564,9 @@ export type Cloture =
   | { verbe: 'testRateDeLActeur'; actorId: string; sl: number }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
+  /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`
+   *  (`horloge.ts`, `jouerLesEcheances`). */
+  | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true; restantes?: number }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */
@@ -1569,6 +1579,13 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
+   *  cachée s'y tient à l'entour de ce lieu, sans lui partout. MyEdO/game#7467 */
+  | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu }
+  /** Le tour de campagne suivant, après ses levées (`tourDeCampagne.ts`). MyEdO/game#7467 */
+  | { verbe: 'passerAuTourSuivant' }
+  /** Les chasses du tour (`noyau/chasse.ts`), des compagnies `chasseurs`, toutes par défaut. MyEdO/game#7467 */
+  | { verbe: 'chasserLeTour'; chasseurs?: readonly IdDeCompagnie[] }
   /** Les gestes de la justice du tour (`noyau/justiceDuTour.ts`), `gestes` absent : à relever, puis la clôture du tour.
    *  MyEdO/game#7420 */
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
@@ -1690,7 +1707,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
@@ -1748,6 +1765,10 @@ export interface CascadeStepMeta {
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
+  /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
+  traque?: import('./chasse').ActeDeTraque;
+  /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
+  embuscade?: import('./embuscade').ActeDEmbuscade;
   /** La journée dont l'étape joue la récupération (`journeeDeRepos`). CRB 038 l.13 */
   journee?: import('../engine/rest').JourneeVecue;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
@@ -2154,6 +2175,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
+  /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
+   *  (`cascade.franchirLesCoutures`). MyEdO/game#7557 */
+  couture?: true;
   /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
    *  étant l'un d'eux : les joueurs retiennent les participants par le réglage `participants`. Absent d'un Test à
    *  `voies`, dont les candidats sont ceux de sa voie retenue (`candidatsDeLEtape`). #6561 */

@@ -171,7 +171,7 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
       if (!hero || !row.result) { row.outcome = []; continue; }
       const out = rowFn(get, set, step, row, hero, ctx);
       const lines = denouerLaRangee(row, out?.applique ?? []);
-      if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree);
+      if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree, row.id);
       if (out?.insert?.length) insert.push(...out.insert);
     }
     set(touchActors(get()));

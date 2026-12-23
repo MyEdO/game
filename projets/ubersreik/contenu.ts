@@ -33,22 +33,33 @@ const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'],
  *  vivent de leurs délits, conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Chaque recrue porte la
  *  carrière de son rôle : le sergent Sergent de la Milice, l'homme du Guet Milicien, le voyou et le halfling
  *  Coupe-jarret, le racketteur Rançonneur, le voleur Voleur, le voleur aguerri Maître voleur, le prêtre de Ranald
- *  Prêtre-voleur. Valeur d'adaptation MyEdO/game#5993 (passages cités), MyEdO/game#5994, MyEdO/game#6083,
- *  MyEdO/game#7420 */
+ *  Prêtre-voleur. Les chasseurs de primes vivent des avis du tableau de la Marktplatz (DSLF 104 l.43-65), et le recherché,
+ *  un voleur qui a son nom sur l'avis, se terre, sans but. Valeur
+ *  d'adaptation MyEdO/game#5993 (passages cités), MyEdO/game#5994, MyEdO/game#6083, MyEdO/game#7420,
+ *  MyEdO/game#7467 */
 const PROFILS: ProfilsDeCompagnie = {
   'patrouille-du-guet': profil({ chasser: 1, defendre: 0.6 }, [...creatures(1, 'sergent-du-guet', { milicien: 3 }), ...creatures(3, 'homme-du-guet', { milicien: 2 })]),
   'bande-du-baron': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou', { ranconneur: 1 }), ...creatures(1, 'voleur', { voleur: 2 })]),
   'bande-havrebas': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling', { ranconneur: 1 }), ...creatures(2, 'racketteur', { ranconneur: 2 })]),
   'doigts-crochus': profil({ sevir: 1, defendre: 0.8 }, [...creatures(2, 'voleur', { voleur: 2 }), ...creatures(1, 'voleur-aguerri', { voleur: 3 }), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2', { 'pretre-voleur': 2 })]),
+  'chasseurs-de-primes': profil({ servir: 1 }, creatures(2, 'chasseur-de-primes-dslf', { 'chasseur-de-primes': 2 })),
+  recherche: profil({}, [{ carriere: 'voleur', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }]),
 };
 
 /** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus
- *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine. Valeur d'adaptation MyEdO/game#6081 */
+ *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine ; les chasseurs de primes chaque quinzaine,
+ *  une compagnie ; le tribunal recherche un voleur de plus chaque semaine, quatre au plus, chacun caché dans la ville sous un
+ *  mandat tiré (DSLF 104 l.67-90). Valeur d'adaptation MyEdO/game#6081, MyEdO/game#7467 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'guet-d-ubersreik': { profil: 'patrouille-du-guet', label: 'Levée du Guet', rythme: { semaines: 2 }, plafond: 4 },
   'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: { semaines: 1 }, plafond: 3 },
   'clan-havrebas': { profil: 'bande-havrebas', label: 'Levée des Havrebas', rythme: { semaines: 1 }, plafond: 3 },
   'doigts-crochus': { profil: 'doigts-crochus', label: 'Levée des Doigts Crochus', rythme: { semaines: 2 }, plafond: 2 },
+  'chasseurs-de-primes': { profil: 'chasseurs-de-primes', label: 'Chasseurs de primes', rythme: { semaines: 2 }, plafond: 1 },
+  recherches: {
+    profil: 'recherche', label: 'Recherché', rythme: { semaines: 1 }, plafond: 4, cachee: true,
+    puis: [{ op: 'tirageCommun', table: { id: 'mandat-du-tribunal' }, cible: 'heros' }],
+  },
 };
 
 /** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier) et les levées

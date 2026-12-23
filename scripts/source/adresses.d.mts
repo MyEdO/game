@@ -13,6 +13,8 @@ export interface Adresse {
    *  (le parseur la juge, `resoudreAdresse`). La typer `DescRef` ici serait une promesse sur parole. */
   ref: unknown;
   noeud: Record<string, unknown>;
+  /** La citation du nœud, sinon celle du plus proche nœud qui le porte. */
+  source?: { book: string; page?: number };
 }
 
 export const RACINE_DEPOT: string;

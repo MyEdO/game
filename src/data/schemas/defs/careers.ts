@@ -13,6 +13,7 @@ import { ref, refs, specRef } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
 import { coeurSchema } from '../grammaire/valeurs';
+import { sceneFlowSchema } from '../defs-scenes/effets';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */
@@ -44,6 +45,9 @@ const doc = document(
     mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
     /** MSRC 17 l.303 */
     ascension: z.literal(true).optional(),
+    /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
+     *  DSLF 099 l.23-41 */
+    suiteDesRevenus: sceneFlowSchema.optional(),
     /** DSLF 094 l.7 */
     enGeole: z.literal(true).optional(),
   },
@@ -70,6 +74,7 @@ const doc = document(
       label: 'Ascension vers le pouvoir',
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',
     },
+    suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },
   {

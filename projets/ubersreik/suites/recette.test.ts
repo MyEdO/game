@@ -63,6 +63,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       jeu.fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).slice(0, 4));
       jeu.chargerLeProjet({ scenes, entryId: lieu.scene!.id, worldMap, projet: null });
       jeu.ouvrirLeLieu();
+      jeu.ensemencerLeTirage(1);
       jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
       const marche = partie.etat().landMarket;
       expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
@@ -103,7 +104,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
     const pris = bandes.flatMap((c) => c.reserve.map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
     lue.data.compagnies = lue.data.compagnies!.map((c) => (bandes.includes(c) ? { ...c, reserve: [] } : c));
-    lue.data.detenus = pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }));
+    lue.data.detenus = [...lue.data.detenus ?? [], ...pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }))];
     lue.data.scheduledEffects = [...scheduledEffects ?? [], ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
       type: 'ops', on: 'heros', heroId: heros.id, ops: [{ op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }],
     } } }))];

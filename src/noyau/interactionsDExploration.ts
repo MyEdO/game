@@ -45,6 +45,7 @@ import { entityBlockedAt } from './monde/sceneRules';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
+import { OCCUPER_LE_TOUR } from './tourDeCampagne';
 import { valeurSansTirage } from '../engine/formule';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -145,7 +146,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
 
 /** Ce que le cœur de l'offre lit d'une offre : son accès réservé, son prix, le sens de son Marchandage et son temps,
  *  celui de l'offre ou celui de l'entrée d'offre d'interlude (`tempsDActiviteSchema`), qui n'avance aucune minute. */
-type OffrePrise = Pick<OffreDEtablissement, 'when' | 'refus' | 'prix' | 'negoce'> & { temps?: OffreDEtablissement['temps'] | TempsDActivite };
+type OffrePrise = Pick<OffreDEtablissement, 'when' | 'refus' | 'prix' | 'negoce' | 'prendLeTour'> & { temps?: OffreDEtablissement['temps'] | TempsDActivite };
 
 /** L'offre `offre` et son Flow `flow` à la variation signée `pct` du Marchandage (`variationDuNegoce`) : le prix d'un
  *  achat, ou chaque `money` positif du Flow d'une vente, multiplié par `1 + pct / 100` et arrondi au sou
@@ -213,8 +214,9 @@ export interface PriseDOffre {
 
 /** Les minutes d'horloge de l'offre `offre` : sa formule `temps.minutes` lue (`valeurSansTirage`, sous le catalogue de la
  *  partie) sur le premier membre vivant de la compagnie `compagnie` qui la prend, sinon sur le référent de la scène
- *  (`referentDeScene`) ; le temps d'une entrée d'offre d'interlude n'en avance aucune ; sans temps, `TIME_COST.search`. PUR. */
+ *  (`referentDeScene`) ; le temps d'une entrée d'offre d'interlude, ou une offre qui prend le tour (`prendLeTour`), n'en avance aucune ; sans temps, `TIME_COST.search`. PUR. */
 function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePrise, compagnie: IdDeCompagnie | undefined): number {
+  if (offre.prendLeTour) return 0;
   if (!offre.temps) return TIME_COST.search;
   if (!('minutes' in offre.temps)) return 0;
   const referent = compagnie === undefined ? referentDeScene(s) : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
@@ -225,7 +227,8 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
  *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`) par son preneur (sinon par
  *  le premier membre vivant de sa compagnie, sinon par le meneur du monde), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
- *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, le Flow joué (`runFlow`), porté par
+ *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, l'ordre qui occupe sa compagnie
+ *  (`OCCUPER_LE_TOUR`) quand l'offre prend le tour, le Flow joué (`runFlow`), porté par
  *  le `preneur`, sinon par ce membre, puis
  *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
  *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 ; MyEdO/game#7017 ; MyEdO/game#7105 */
@@ -241,6 +244,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));
+  if (offre.prendLeTour) get().ordonner(compagnie ?? get().compagnieDuGroupe, OCCUPER_LE_TOUR);
   const minutes = minutesDeLOffre(get(), offre, compagnie);
   const porteur = preneur ?? (acteur ? { heroId: acteur.id } : undefined);
   const signal = runFlow(get, set, flow, nom ?? libelle, undefined, porteur);

@@ -596,5 +596,46 @@
     "delits": {
       "id": "delits-de-gang"
     }
+  },
+  {
+    "id": "chasseurs-de-primes",
+    "type": "factions",
+    "label": "Les chasseurs de primes",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.43-65"
+    }
+  },
+  {
+    "id": "brunner",
+    "type": "factions",
+    "label": "Brunner",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 110,
+      "note": "DSLF 105"
+    }
+  },
+  {
+    "id": "recherches",
+    "type": "factions",
+    "label": "Les recherchés",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 109,
+      "note": "DSLF 104 l.67-90"
+    }
+  },
+  {
+    "id": "deserteurs",
+    "type": "factions",
+    "label": "Les déserteurs",
+    "source": {
+      "book": "lustria",
+      "page": 51,
+      "note": "Lustria 22 l.17"
+    },
+    "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467."
   }
 ]
