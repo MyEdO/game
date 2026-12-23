@@ -208,7 +208,7 @@ import {
   TERMINER,
   type EtatDeRecolte,
 } from './recolte';
-import { flowDeLActivite, periodeDuFlow } from './verdictsDInterlude';
+import { flowDeLActivite, periodeDuFlow, tablesDIntermedeDe } from './verdictsDInterlude';
 import { activityById, chasseAvecDesBetes, refusCandidatActivite, viseUnGibier } from '../engine/activities';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
@@ -4025,9 +4025,12 @@ export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLT
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
 
+/** Les tables tirées du catalogue, sauf celles d'intermède, que `interludeFlow` déclare (`tablesDIntermedeDe`). */
 function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
   const tables = new Map<string, TableStepDef>();
+  const dIntermede = new Set(tablesDIntermedeDe(cat));
   for (const entree of collectionDuCatalogue('effectTables', cat)) {
+    if (dIntermede.has(entree.id)) continue;
     const t = findEffectTableById(entree.id, cat);
     const issue = issueDeTable(t);
     if (!issue) continue;
