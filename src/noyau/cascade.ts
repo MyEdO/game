@@ -863,7 +863,8 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
  * TRACES des jets d'une étape qu'AUCUNE SURFACE n'a montrés — une entrée par jet, que l'hôte rédige :
  * porteur — libellé : dé/cible → issue (DR). Deux formes :
  *  - BANDE : les rangées étampées `meta.autoResolved` (posée par `rollBatchParticipants(step, true)`), et sous un pilote
- *    SANS fenêtre (`unwitnessed`) celles nées roulées (`surfaceRow`) ;
+ *    SANS fenêtre (`unwitnessed`) celles nées roulées (`surfaceRow`) d'un porteur de la partie ou de la scène : un
+ *    figurant sans fiche se compte dans son flux ;
  *  - MONO : l'étape à jet résolue par un pilote SANS fenêtre — le pilote le DÉCLARE (`unwitnessed`,
  *    `runCascadeImmediate` ; `advanceCascade` le RE-DÉRIVE de `surfaceOf(porteurDe)` pour le dé que le
  *    curseur a posé lui-même), il n'est pas déduit d'un champ d'étape (rien n'entre dans la sauvegarde).
@@ -881,7 +882,7 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): EntreeDuJournal[] {
   const out: EntreeDuJournal[] = [];
   for (const row of rowSurface ? [] : step.participants ?? []) {
-    if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false)) || !row.result) continue;
+    if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(get(), row.id) != null)) || !row.result) continue;
     const trace = traceDeLaRangee(get, row, step.label);
     if (trace) out.push(trace);
   }

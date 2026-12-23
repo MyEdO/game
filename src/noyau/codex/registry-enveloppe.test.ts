@@ -60,7 +60,7 @@ const CLES: Record<string, string> = {
   "encumbranceTiers": 'b16dc6e3cefa104a',
   "riverNavigation": 'c36032d40e3c6576',
   "landCargo": 'c36032d40e3c6576',
-  "lieuxServices": 'b209ee2a3c24e65b',
+  "lieuxServices": 'b7b11ae953f97048',
   "grapple": 'be7be9a901f0f010',
   "imparfaiteMineure": '73266016a0d1fdd2',
   "imparfaiteMajeure": '73266016a0d1fdd2',
