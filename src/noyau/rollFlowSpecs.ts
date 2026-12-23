@@ -223,9 +223,9 @@ import {
   type CastResult,
 } from '../engine/magic';
 import { aiDriven, refusDeDecisionDeGroupe } from './netOwnership';
-import { decharger } from '../engine/recharge';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { blessuresContreDREnAttente } from './reglagesDIncantation';
+import { payerLUsage } from './consumableFlow';
 import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
@@ -838,9 +838,8 @@ export function perdreDesBlessuresContreDR(get: Get, set: Set, n: number): void 
   const pc = garanti(get().pendingCast, 'pendingCast', 'Blessures contre DR');
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'Blessures contre DR');
   const { objet, pouvoir } = garanti(blessuresContreDREnAttente(get()), pc.spellId, 'Blessures contre DR');
-  if (pouvoir) decharger(objet, pouvoir, get().gameTime);
+  const lignes: EntreeDuJournal[] = pouvoir ? payerLUsage(get, set, lanceur, objet).suites : [];
   const suite = incantationAvecDR(get(), pc, lanceur, n);
-  const lignes: EntreeDuJournal[] = [];
   crochetsDeBlessure(get, set).onPerteHorsCoup(lanceur, { blessures: n, lieu: 'corps', auteur: lanceur.id, mitigation: 'sans', ...(pouvoir ? { source: { entite: pouvoir.src } } : {}) }, lignes);
   set({ ...touchActors(get()), pendingCast: { ...pc, ...suite } });
   journaliser(get, set, lignes, 'etat', { actorId: lanceur.id });
@@ -1150,8 +1149,8 @@ export const FLOWS = paresseux({
       blessuresDuMoteurContreDR(get, set);
     },
     onCancel: renoncerALIncantation,
-    // LDB 46 l.24 (#1031)
-    refusDAnnuler: (s, p) => (p.result && (!sortSansJet(p) || p.counterspellRouted) ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
+    // LDB 46 l.24 (#1031) ; ADE II 04 l.181
+    refusDAnnuler: (s, p) => (p.vents || (p.result && (!sortSansJet(p) || p.counterspellRouted)) ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
     rolled: (p) => !!p.result && !sortSansJet(p),
     sansJet: sortSansJet,
     // Sort non lancé malgré un jet propre réussi (DR sous le NI) : la Résilience s'y ouvre. LDB 17 l.68, l.75

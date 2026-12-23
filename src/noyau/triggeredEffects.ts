@@ -18,7 +18,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { refKey } from '../engine/careerSlots';
 import { getTestPolicy } from '../engine/testPolicy';
-import { sommeDesModificateursDR, type Combatant, type Weapon, type HitLocation, type EffectSource, type Main } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Weapon, type HitLocation, type EffectSource, type ItemInstance, type Main } from '../engine/types';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
@@ -45,7 +45,7 @@ import {
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { tenuEnPleineLumiere } from './visionState';
-import { armureUtilisable, qualitesQuiServent } from '../engine/pieceDArmure';
+import { armureUtilisable, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
 import { ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
@@ -55,6 +55,8 @@ import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/con
 import { passiveMods } from '../engine/trauma';
 import { valeurSansTirage } from '../engine/formule';
 import { surfaceOf } from './rollSeam';
+import { battleRng } from './battleRng';
+import { drainPendingLog } from './combatEffects';
 import { porteurParId, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, isEngaged, resteEngageAuRoundSuivant } from '../engine/engagement';
@@ -116,6 +118,12 @@ const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'o
 const sourceDeQualite = ({ id, indice, instance: { arg }, def }: ResolvedQuality, effects: TriggeredEffect[], cat: Catalogue): TriggerSource =>
   ({ effects: withSource(withArg(effects, arg, indice), { kind: 'qualite', id }), cap: 1, key: `qual:${refKey(id, arg)}`, label: arg === undefined ? def.key : qualityRefLabel({ id, arg }, cat) });
 
+/** La source d'effet déclenché de la fiche de l'objet `it` de `c`, paramétrée par son exemplaire, `undefined` sans effet. */
+function sourceDeFiche(c: Combatant, it: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue): TriggerSource | undefined {
+  const d = ficheDObjetPorte(it, resolveTrapping);
+  return d?.effects?.length ? { effects: withSource(paramettre(d.effects, argumentDeLObjet(it, d, cat, c)), { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label } : undefined;
+}
+
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
  * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`) et leurs Qualités, Traits, Qualités de l'arme du coup, Talents, symptômes, MUTATIONS,
@@ -138,8 +146,8 @@ export function effectSourcesOf(
   // #4202 ; #2967 ; ADE II 04 l.216
   const qualitesLues = new Set(qualitesDeLArme.map((q) => refKey(q.id, q.instance.arg)));
   for (const it of actor.items ?? []) {
-    const d = isHeld(actor, it) && !magieDeFicheEndormie(it) ? ficheDObjetPorte(it, resolveTrapping) : undefined;
-    if (d?.effects?.length) out.push({ effects: withSource(paramettre(d.effects, argumentDeLObjet(it, d, cat, actor)), { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
+    const fiche = isHeld(actor, it) && !magieDeFicheEndormie(it) ? sourceDeFiche(actor, it, resolveTrapping, cat) : undefined;
+    if (fiche) out.push(fiche);
     if (it.kind === 'armor' && !armureUtilisable(it, cat)) continue;
     const estUneArme = it.kind === 'melee' || it.kind === 'distance';
     for (const q of qualitesQuiServent(actor, it, cat)) {
@@ -182,6 +190,19 @@ export function effetsDesTraits(traits: readonly TraitInstance[], cat: Catalogue
     const d = entreeDe('traits', tr.id, cat);
     return d?.effects?.length ? [{ effects: withSource(withArg(d.effects, tr.arg, tr.value), { kind: 'trait', id: tr.id }), cap: 1, key: `trait:${tr.id}`, label: d.label ?? tr.id }] : [];
   });
+}
+
+/** `porteur` vient d'utiliser l'objet `it`, qu'il le garde ou non : SEUL émetteur d'`onObjetUtilise`, aux effets de cet objet seul,
+ *  sa fiche puis ses Qualités en vigueur ; rien quand sa magie dort. Rend le journal de ces effets. ADE II 04 l.162, l.169, l.212 */
+export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance): EntreeDuJournal[] {
+  if (it.magieEndormie !== undefined) return [];
+  const etat = get();
+  const cat = catalogueDu(etat);
+  const fiche = sourceDeFiche(porteur, it, objetDuNarratif(etat.campaignNarratif, cat), cat);
+  const qualites = qualitesEnVigueur(porteur, it, cat).map((q) => sourceDeQualite(q, q.data?.effects ?? [], cat));
+  const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
+  const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, rng: battleRng() });
+  return [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)];
 }
 
 /** Un tag de STATUT (État ou état psy) — il porte `stacks` et son dispatch (`fireConditionEffects`/

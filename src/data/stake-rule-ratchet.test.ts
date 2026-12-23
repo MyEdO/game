@@ -76,6 +76,7 @@ const PROBE_ID: Record<string, string> = {
   regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id,
   imparfaiteMineure: 'mineure-signe-de-sorciere', imparfaiteMajeure: 'majeure-voix-fantomatiques',
   imparfaiteMineureVdm: 'mineure-vdm-signe-de-sorciere', imparfaiteMajeureVdm: 'majeure-vdm-voix-fantomatiques',
+  imparfaiteMineureCrb: 'mineure-crb-signe-de-sorciere', imparfaiteMajeureCrb: 'majeure-crb-voix-fantomatiques',
   colereDesDieux: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id,
 };
 

@@ -17,15 +17,21 @@ import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { windsModLine } from '../engine/windsOfMagic';
+import { passifsDesObjetsPortes } from '../engine/passifsDObjet';
+import { porteeEnCases } from '../engine/grid';
+import { sceneMetresPerTile } from '../geometry/grid';
 import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
 import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
-import type { Jeu } from './etat';
+import type { BattleState, Jeu } from './etat';
+import type { PendingCast } from './pendings';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { isOutOfAction } from '../engine/conditions';
-import { apresLeReport, ecrireActeur, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
+import { acteursEnJeu, apresLeReport, ecrireActeur, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
+import { distanceDeCombat } from './monde/footprint';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -62,25 +68,40 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
   return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
 }
 
-/** Modificateur COURANT des Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`), lu par le jet
- *  naturel d'Incantation (`jetNaturelDIncantation`) et l'étape de Focalisation (`etapeDeFocalisation`). 0 hors combat
- *  ou option inactive (`battle.windsOfMagic` absent). */
-export function windsMagicModOf(battle: Jeu['battle'], lanceur: Combatant, sort: SpellLike): number {
-  return ventsSubis(battle, lanceur, sort)?.mod ?? 0;
+/** Des Vents tirés : ceux du combat (`BattleState.windsOfMagic`), ou d'un lancement (`ventsDuLancement`). */
+type Vents = BattleState['windsOfMagic'];
+
+/** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
+ *  LDB 46 l.179-190 ; ADE II 04 l.181 */
+export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, 'vents'> | null): Vents {
+  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, revealed: true });
+}
+
+/** `lanceur` est-il à portée d'un porteur dont l'objet attire les Vents (op `ventsSurLesSorts`), lui-même compris ; hors
+ *  combat, sans plateau, chaque acteur en jeu l'est. ADE II 04 l.181 */
+export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
+  return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
+    && (!s.battle || w.id === lanceur.id
+      || (!!w.pos && !!lanceur.pos && distanceDeCombat(s.scene, w, lanceur, cat) <= porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)))))));
+}
+
+/** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape
+ *  de Focalisation (`etapeDeFocalisation`) ; 0 sans Vents. LDB 46 l.179-190 */
+export function windsMagicModOf(vents: Vents, lanceur: Combatant, sort: SpellLike): number {
+  return ventsSubis(vents, lanceur, sort)?.mod ?? 0;
 }
 
 /** Les Vents que subit le Test de `lanceur` pour `sort` : aucun pour une Prière, ni défavorables pour qui les ignore.
  *  LDB 46 l.181 ; ADE II 04 l.451 */
-function ventsSubis(battle: Jeu['battle'], lanceur: Combatant, sort: SpellLike) {
-  const vents = battle?.windsOfMagic;
+function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
   return !vents || castInfoIsPrayer(sort) || (vents.mod < 0 && ignoreLesVentsDefavorables(lanceur)) ? undefined : vents;
 }
 
-/** La ligne des Vents COURANTS qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement révélés
+/** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement révélés
  *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-190 */
-export function ventsAnnonces(battle: Jeu['battle'], lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
-  const vents = ventsSubis(battle, lanceur, sort);
-  return vents && (jete || vents.revealed) ? windsModLine(vents) : null;
+export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
+  const subis = ventsSubis(vents, lanceur, sort);
+  return subis && (jete || subis.revealed) ? windsModLine(subis) : null;
 }
 
 /**

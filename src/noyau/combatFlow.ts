@@ -419,6 +419,8 @@ import {
 } from '../engine/ops';
 import { applySummon } from './summonFlow';
 import { payerLUsage, runConsumable } from './consumableFlow';
+import { deDesVents, documentDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
+import { windsModFromRoll } from '../engine/windsOfMagic';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import { faitDuGainDeCorruption, gainCorruption, testDExposition, crochetsDeCorruption } from './corruptionFlow';
 import { corruptionGain, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
@@ -495,7 +497,7 @@ import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge } from './progresEtendu';
-import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
+import { exposeAuxVents, touchActors, ventsDuLancement, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
 import { rigDuNavire } from '../engine/shipBuild';
@@ -842,7 +844,6 @@ import { HORIZON_DE_BENEFICE, cloneSousLesOps, spellActionValue } from './monde/
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import { type DiceSpec, type RNG } from '../engine/dice';
-import { decharger } from '../engine/recharge';
 import { objetChargeDe, pouvoirDeLObjet } from '../engine/consumables';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
@@ -2042,7 +2043,7 @@ export function previewCast(
   const target = castingValue(caster, ci, cat);
   const advLine = advantageModLine(caster, cat); // Tests d'Incantation
   const penLine = castPenaltyLine(caster, ci.skill.id, ci.sort, cat); // contrecoups actifs (Imparfaite/Colère), sort ouvert
-  const windsLine = opts?.ctx ? ventsAnnonces(opts.ctx.s.battle, caster, spell, !!opts.jete) : null;
+  const windsLine = opts?.ctx ? ventsAnnonces(ventsDuLancement(opts.ctx.s, opts.ctx.s.pendingCast), caster, spell, !!opts.jete) : null;
   const windsMod = windsLine?.value ?? 0;
   const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
   const mods: ModLine[] = [
@@ -4261,6 +4262,7 @@ function appliquerLaTouche(
   if (taille) critLog.push(entreeDeFait(target, taille));
   // Un projectile de volée naît du tir : il ne charge, ne décharge ni ne consomme rien. ADE II 04 l.287
   const tire = weapon.type === 'distance' && !suite?.volee;
+  const objetDuCoup = suite?.volee ? undefined : attacker.items?.find((it) => it.uid === weapon.uid);
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = tire && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
   // LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; #126
@@ -4337,7 +4339,7 @@ function appliquerLaTouche(
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
   if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], location: res.location, sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
   // (−1/touche) ; no-op hors bataille de masse. Réduction PUIS résolue à la victoire (massBattleResumeCombat).
   if (res.hit) massBattleTrackHit(get, set, attacker, target);
@@ -4360,7 +4362,7 @@ function appliquerLaTouche(
   if (res.hit && res.defenderDetail?.substituteSkillId) log.push(...evLines(leverLaPeurDeLAction(get, target, res.defenderDetail.substituteSkillId), 'peur', target.id));
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
-  emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
+  emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, ...(objetDuCoup ? { objet: objetDuCoup } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
   emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // SEAM `onOwnTestFailed` (MSRC 16 — Crampes) : le PORTEUR qui ÉCHOUE son PROPRE Test réagit. Une passe
@@ -6781,7 +6783,7 @@ export function jetNaturelDIncantation(
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: zoneNonPosee }, cat);
   const missile = p.missile && !zoneNonPosee;
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
-  return { difficulty: discreetPrayerDifficulty(castInfo(spell).difficulte ?? DIFFICULTE_PAR_DEFAUT, discreet), ward: ctx.total + windsMagicModOf(s.battle, lanceur, spell), missile };
+  return { difficulty: discreetPrayerDifficulty(castInfo(spell).difficulte ?? DIFFICULTE_PAR_DEFAUT, discreet), ward: ctx.total + windsMagicModOf(ventsDuLancement(s, p), lanceur, spell), missile };
 }
 
 /** Pose l'issue du Sort en attente qui se lance sans Test, quand sa fenêtre n'a rien à jeter (`FLOWS.incantation.sansJet`) :
@@ -7191,8 +7193,25 @@ export function hoteDIncantation(get: Get, caster: Combatant, id: string): HostS
 export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolean {
   const step = hostStep(get, hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')));
   if (!step) return false;
-  openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
+  const sequence = { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat' } as const;
+  // Les Vents d'un lanceur que nul siège ne tient se tirent sur place : son hôte ouvre au curseur.
+  const vents = etapeDesVents(get, caster);
+  if (vents) openSequence(get, set, { ...sequence, steps: [vents] });
+  openSequence(get, set, { ...sequence, steps: [step] });
   return true;
+}
+
+/** L'étape où l'Incantation en attente de `lanceur` tire la force des Vents avant son Test : près d'un objet qui les attire
+ *  (`exposeAuxVents`), sauf Vents déjà tirés au combat, Prière ou Sort sans Test. ADE II 04 l.181 ; LDB 46 l.183-190 */
+function etapeDesVents(get: Get, lanceur: Combatant): BuiltCascadeStep | undefined {
+  const { battle, pendingCast: pc, catalogue } = get();
+  const spell = pc && effectiveSpellOf(pc, catalogue);
+  if (!spell || battle?.windsOfMagic || castInfoIsPrayer(spell) || castInfo(spell).sansTest || !exposeAuxVents(get(), lanceur, catalogue)) return undefined;
+  return tableStep({
+    id: idDansLaSequence(get, `vents-${lanceur.id}`, 'combat'), kind: 'ventsDuLancement', actorId: lanceur.id, icon: 'magie/puissance',
+    label: tr('step.ventsDuLancement'), table: { tableId: documentDesVents(catalogue).id },
+    stake: combatStakeRef('vents-tourbillonnants-table', undefined, catalogue),
+  });
 }
 
 /** `forme` : celle de la ZdE, `null` quand le lancement n'en chiffre aucune (lanceur hors du plateau, Cible non chiffrable). */
@@ -8249,7 +8268,8 @@ export function applyCast(
   // ADE II 04 l.418, l.422, l.465 ; VDM 12 l.61, l.67
   const parchemin = spell.lecture && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
   if (parchemin) {
-    logLines.push(...payerLUsage(get(), caster, parchemin));
+    const { perdu, suites } = payerLUsage(get, set, caster, parchemin);
+    logLines.push(...perdu, ...suites);
     const effets = effetsDeLaLecture(parchemin, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
     if (effets) runConsumable(get, set, caster, parchemin, effets);
   }
@@ -8739,6 +8759,12 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
     }),
     onReconstitution: (op, tirage, cible, ctx) => programmerLaReconstitution(set, ctx.caster ?? cible, op, tirage),
   };
+}
+
+/** Le crochet d'`applyOps` qui JOUE l'op `incantationImparfaite` (`OpsCtx.onImparfaite`) : elle ne naît pas d'un Test d'Incantation
+ *  ou de Focalisation (`horsDuTest`). ADE II 04 l.162, l.450 */
+export function crochetDImparfaite(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onImparfaite'>> {
+  return { onImparfaite: ({ gravite }, cible) => applyMiscast(get, set, cible, gravite, { horsDuTest: true }) };
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, ou
@@ -10774,10 +10800,10 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
   const ni = niSansFocalisation(spell, lanceur, cat);
   const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
-  const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle, lanceur, spell, false)].filter((l): l is ModLine => l !== null);
+  const nommees = [castPenaltyLine(lanceur, 'focalisation', undefined, cat), ventsAnnonces(s.battle?.windsOfMagic, lanceur, spell, false)].filter((l): l is ModLine => l !== null);
   return monoStep({
     id: idDansLaSequence(get, FOCALISATION_KIND), kind: FOCALISATION_KIND, label: dataLabel(spell.label), difficulty: 'intermediaire', actor: lanceur,
-    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle, lanceur, spell), valeurEtrangere: true, dansLaValeur: nommees },
+    ligne: { test: { skill }, valeur: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle?.windsOfMagic, lanceur, spell), valeurEtrangere: true, dansLaValeur: nommees },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),
     extendedDrTarget: ni,
@@ -11845,7 +11871,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'absorption', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'absorption', 'casseDArme', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition',
   'localisationDeCritique', 'imparfaiteAIgnorer', 'saisieEnLAir', RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'battement', 'protection', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
@@ -12108,8 +12134,8 @@ export const TABLES = {
       const objet = porteur?.items?.find((it) => it.uid === a.objet);
       if (!porteur || !objet) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const pouvoir = pouvoirDeLObjet(objet, objetDuNarratif(get().campaignNarratif, get().catalogue));
-      if (pouvoir) decharger(objet, pouvoir, get().gameTime);
-      return { applique: reprendreApresSauvegarde(get, set, a.suite, { absorption: total }) };
+      const suites = pouvoir ? payerLUsage(get, set, porteur, objet).suites : [];
+      return { applique: [...suites, ...reprendreApresSauvegarde(get, set, a.suite, { absorption: total })] };
     },
     /**
      * APPLIER d'une étape de la grappe de CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
@@ -12184,8 +12210,8 @@ export const TABLES = {
       const { catalogue, gameTime, campaignNarratif } = get();
       const charge = step.chosen === 'ignorer' ? objetChargeDe(caster, 'imparfaiteMineureIgnoree', objetDuNarratif(campaignNarratif, catalogue), gameTime) : undefined;
       if (charge) {
-        if (charge.pouvoir) decharger(charge.objet, charge.pouvoir, gameTime);
-        const applique: EntreeDuJournal[] = [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', ...(charge.pouvoir ? { par: charge.pouvoir.src } : {}) })];
+        const suites = charge.pouvoir ? payerLUsage(get, set, caster, charge.objet).suites : [];
+        const applique: EntreeDuJournal[] = [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', ...(charge.pouvoir ? { par: charge.pouvoir.src } : {}) }), ...suites];
         if (ctx.inscription) conclureLInscription(caster, ctx.inscription, true, applique, catalogue);
         return { applique };
       }
@@ -12308,6 +12334,12 @@ export const TABLES = {
         ...(faits.length ? { applique: entreesDesFaits(get(), faits), dejaDites: true as const } : {}),
         ...(avant.length ? { faitsDesEtapesValidees: Object.fromEntries(avant) } : {}),
       };
+    },
+    ventsDuLancement: (get, set, step) => {
+      const pc = get().pendingCast;
+      const roll = step.table?.result?.roll;
+      if (pc && roll != null) set({ pendingCast: { ...pc, vents: { roll, mod: windsModFromRoll(roll, get().catalogue) } } });
+      return undefined;
     },
     /**
      * La LIGNE tirée (`result.id` via le dé posé, jamais un re-lookup local) résout le contrecoup. Une
@@ -12506,6 +12538,13 @@ export const TABLES = {
         });
       }
       return tables;
+    }),
+    memoParIdentite((cat: Catalogue) => {
+      const { id, label } = documentDesVents(cat);
+      const rows = collectionDuCatalogue('ventsTourbillonnants', cat);
+      return new Map<string, TableStepDef>([[id, {
+        label: dataLabel(label), die: deDesVents(cat), rows, lines: (die) => [findTableEntry(rows, die).label], entryCategory: 'ventsTourbillonnants',
+      }]]);
     }),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
       miscastTables(cat).map((table) => {

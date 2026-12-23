@@ -308,12 +308,14 @@ const ARRAYS = {
   reactionAuStatut: rangeesDe<typeof reactionAuStatut>(reactionAuStatutJson),
   tableauCapricieux: rangeesDe<typeof capricieux>(capricieuxJson),
   encumbranceTiers: encumbranceTiersRawJson,
-  // Incantations Imparfaites Mineures/Majeures (LDB 46 ; VDM 02 l.218-263) + Colère des dieux (LDB 40)
-  // — les rangées des 5 DOCUMENTS de `miscast.json`, adressées par leur id (#1467 L1b, #1667).
+  // Incantations Imparfaites Mineures/Majeures (LDB 46 ; VDM 02 l.218-263 ; CRB 070 l.161-209) + Colère des dieux (LDB 40)
+  // — les rangées des DOCUMENTS de `miscast.json`, adressées par leur id (#1467 L1b, #1667).
   imparfaiteMineure: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure'),
   imparfaiteMajeure: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure'),
   imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
   imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
+  imparfaiteMineureCrb: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-crb'),
+  imparfaiteMajeureCrb: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-crb'),
   colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
   citesTemples: rangeesDesSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de

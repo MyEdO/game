@@ -14,7 +14,7 @@
  * garde son échéance quel que soit l'exécuteur qui la reprend (`applyLeafOps`/`leafOpsCtx`). Les ops
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   cleDeDose, consommableDe, consumableUntilTime, bakeConsumableFlow, doseDejaPrise, pouvoirDeLObjet, prendreLaDose, refusDUsage, usageConsommeLObjet, type PeriodeDeDose,
@@ -31,6 +31,7 @@ import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { buildActorView } from '../engine/actorView';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
+import { utiliserLObjetPorte } from './triggeredEffects';
 import {
   openSkillTest,
   runFlow,
@@ -177,10 +178,11 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(hero), objet: dataLabel(item.label), sansObjet };
 }
 
-/** PAIE l'usage de `item` par `hero`, PORTE UNIQUE de l'usage d'un objet à `consumable` : l'objet quitte son porteur sauf s'il lui reste
- *  (`usageConsommeLObjet`), son pouvoir entre en recharge et sa dose se consigne. Rend ce que le porteur perd.
- *  LDB 72 l.22-30 ; ADE II 04 l.465-468 */
-export function payerLUsage(s: EtatDeConsommation, hero: Combatant, item: ItemInstance): Applique {
+/** PAIE l'usage de `item` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable` quitte son porteur sauf s'il lui reste
+ *  (`usageConsommeLObjet`), son pouvoir entre en recharge et sa dose se consigne, puis ce que son usage déclenche joue
+ *  (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 */
+export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance): { perdu: Applique; suites: EntreeDuJournal[] } {
+  const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
   if (usageConsommeLObjet(item, resoudre)) {
@@ -190,7 +192,7 @@ export function payerLUsage(s: EtatDeConsommation, hero: Combatant, item: ItemIn
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
   const dose = doseDe(s, item);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
-  return perdu;
+  return { perdu, suites: utiliserLObjetPorte(get, set, hero, item) };
 }
 
 /** Exécute le Flow d'un consommable sur son buveur (durée résolue + bake, puis la voie du contexte). */
