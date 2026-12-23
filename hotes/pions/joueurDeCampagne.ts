@@ -125,7 +125,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     const rendre = () => {
       const s = etat();
-      const { lieu, disposition, monde, commerce, zones: vue } = vueDeGestion(table(), panneau, () => null);
+      const { lieu, disposition, monde, commerce, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
       const lieuActuel = joueur.lieu();
       if (balade && !section.hidden) {
@@ -145,8 +145,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const enInterlude = !!s.interlude && sequence && !calculDu && !recit && !panneau;
       route.hidden = !(commencee && monde && !panneau && !enInterlude && (sequence || enMarche));
       const fenetre = {
-        type: 'panneau' as const, refus, disposition, monde: null,
-        zones: { ...vue, 'journal.lignes': [], 'groupe.heros': [], 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
+        type: 'panneau' as const, refus, disposition, duJet, monde: null,
+        zones: { ...vue, 'journal.lignes': [], 'groupe.heros': vue['groupe.heros'].filter((h) => h.elements.some((e) => e.type === 'jet')), 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
       };
       if (enInterlude) {
         barre.innerHTML = '';
@@ -190,7 +190,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
         sortie: observer(), avis: avertissement,
       });
-      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, auLieu: { sortie: observer() + parcourir + interlude, appel, avis: recu + avertissement } });
+      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, duJet, auLieu: { sortie: observer() + parcourir + interlude, appel, avis: recu + avertissement } });
     };
     const recevoir = (resultats: CoupJoue['resultats']) => {
       const raison = refusDesResultats(table(), resultats);

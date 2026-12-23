@@ -6,6 +6,7 @@ import { panoramaDeLaColonie } from './cote';
 import type { CADRES } from './ecran';
 import { champ } from './saisies';
 import { type DessinsDeLHote, type GesteDePage, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
+import { epreuveDuGroupe } from './epreuve';
 import { cartouche, choixDesRegles } from './figures';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, onglets, plaque } from './kit';
@@ -133,13 +134,16 @@ export const ETAPE = { cadres: PANNEAUX.cadres, socle: ['groupe.heros'] } as con
  *  (`aide`), en tête de ses décisions. */
 export interface TenueDeLEtape { fond?: DomaineEnVue; aide: string }
 
+/** Les zones de la fenêtre que l'épreuve prend. */
+const SANS_FENETRE = { 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [] };
+
 /** L'étape du jeu sur ses zones `z`, à la `disposition` de sa fenêtre. */
 export function etapeDuComptoir(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { fond, aide }: TenueDeLEtape, disposition = ''): string {
   const decor = fond ? cadre(panoramaDeLaColonie(fond, undefined, () => 'data-colonie="colonie"'), {
     ruban: esc(fond.nom), fond: 'bois',
   }) : '';
-  const heros = z['groupe.heros'] ?? [];
+  const heros = z['groupe.heros'] ?? [], epreuve = epreuveDuGroupe(z, d);
   const compagnie = heros.length ? cadre(`<div data-zone="groupe.heros" class="cartes-du-groupe">${heros.map((h) =>
     carteDeLEntite(h, d)).join('')}</div>`, { ruban: 'La compagnie', fond: 'bois' }) : '';
-  return `<div class="etape-comptoir">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${panneaux({ ...z, 'groupe.heros': [] }, d, { disposition })}</div></div>${compagnie}`;
+  return `<div class="etape-comptoir">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${epreuve ? `<div class="epreuve-du-groupe">${epreuve}</div>` : ''}${panneaux({ ...z, ...(epreuve ? SANS_FENETRE : {}), 'groupe.heros': [] }, d, { disposition })}</div></div>${compagnie}`;
 }

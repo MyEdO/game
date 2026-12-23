@@ -3,7 +3,6 @@ import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
-  campDuJet,
   seuilDuJet,
   bouton,
   designe,
@@ -50,7 +49,6 @@ import {
 import { BUSTES } from './bustes';
 import { carte, rang } from './figures';
 import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
-import { segments } from './saisies';
 import { etiquette, glose, ligne as regle, nom, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
 import { filet, ligneDeListe, mention, separateur } from './listes';
 import { cartesPaginees, defile, tableDApercu } from './pages';
@@ -552,7 +550,7 @@ function heroDuTest(b: Bouton, d: DessinsDeLHote): Testeur {
   const visage = b.page?.elements.find((e) => e.type === 'portrait');
   return {
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu', b.presse) : esc(b.libelle), choisi: b.presse,
-    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(separateur())}"`,
+    attrs: `${b.refus === null ? `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}" ` : ''}aria-label="${esc(b.libelle)}" data-bulle="${[b.libelle, b.refus].flatMap((x) => (x ? [esc(x)] : [])).join(' · ')}"`,
   };
 }
 
@@ -570,12 +568,11 @@ const carteDuChoix = (detail: 'sous' | 'titre') => (b: Bouton): string =>
   carte({ nom: esc(b.libelle), sous: '', [detail]: esc(b.detail ?? ''), attrs: gesteDuBouton(b), courte: true, armee: b.presse, fermee: b.refus !== null });
 
 /** Un jet parmi d'autres, en ligne de liste : son portrait, qui jette, son poste et son Test (sans personne, son Test seul), son
- *  seuil, son résultat ; `issue` : ses modificateurs, son verdict et ses DR sous son nom. */
-const jetEnLigne = (e: Jet, d: DessinsDeLHote, issue = false): string => ligneDeListe({
+ *  seuil, son résultat. */
+const jetEnLigne = (e: Jet, d: DessinsDeLHote): string => ligneDeListe({
   marque: e.combattant ? d.portrait(e.combattant, 'menu') : '', nom: nom({ texte: esc(e.qui ?? e.libelle), taille: 'petit' }), apercu: e.apercu,
-  precision: [e.poste?.nom, e.qui === null ? null : e.libelle, ...(issue ? [...e.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')), e.verdict === e.resultat ? null : e.verdict, e.dr] : [])].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()),
+  precision: [e.poste?.nom, e.qui === null ? null : e.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()),
   fin: `${e.cible === null ? '' : `<span class="seuil">${esc(e.cible)}</span>`}${e.resultat === null ? '' : e.cible === null ? d10(esc(e.resultat)) : sceau(esc(e.resultat), 'menu', { etat: e.ton === 'reussite' ? 'reussite' : '' })}`,
-  attrs: issue ? designe('jet', e.id, e.ton, e.detail) : '',
 });
 
 /** Une bande de Tests au large : son nom et ce qui la joue (`sous`), une case par lanceur (une entité : son jet, sa fiche au
@@ -750,39 +747,6 @@ function choixEnCartes(gauche: string, droite: readonly Element[], choisis: read
   };
 }
 
-/** Les segments des réglages d'un jet hors du combat ; les listes, formulaires et décisions
- *  complexes conservent leur interprète commun. */
-function reglagesDuJet(els: ZonesDeLEcran['fenetre.reglages'], d: DessinsDeLHote): string {
-  return els.map((e) => {
-    if (e.type !== 'choix' || e.valeurs.length > 4 || !e.valeurs.length || e.refus || e.icone) return dessinerLesElements([e], d);
-    const options = segments(e.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus ? esc(v.refus) : null]),
-      String(e.valeurs.findIndex((v) => v.presse)), (cle) => {
-        const b = e.valeurs[Number(cle)];
-        return gesteDuBouton(b) + (b.detail && !b.refus ? ` data-bulle="${esc(b.detail)}"` : '');
-      });
-    return `<div class="reglage-du-jet" data-element="choix" data-id="${esc(e.id)}">${esc(e.libelle)}${options}</div>`;
-  }).join('');
-}
-
-/* Le contexte fournit les enjeux et gestes. La place des dés et du verdict est commune. */
-export function bandeauDeJet(d: DessinsDeLHote, config: {
-  titre: string; premier: Jet; suite: Jet[]; centre: string; gestes: string;
-  droite?: string;
-}) {
-  const { titre, premier, suite, centre, gestes, droite } = config;
-  const seul = !suite.length;
-  const issue = [premier.verdict, premier.dr].filter(Boolean).join(' · ');
-  const verdict = seul && issue ? `<strong class="verdict-jet" data-ton="${esc(premier.ton)}">${esc(issue)}</strong>` : '';
-  const enjeux = premier.poste?.enjeux?.map(({ genre, titre, effet }) =>
-    `<div class="enjeu-du-jet" data-genre="${esc(genre)}">${titre ? `<strong>${esc(titre)}</strong> ` : ''}${esc(effet)}</div>`).join('') ?? '';
-  const camp = (html: string) => `<div data-zone="fenetre.corps">${html}</div>`;
-  return fenetreDuBas(titre || esc(premier.libelle), {
-    gauche: camp(campDuJet(seul ? { ...premier, verdict: null, dr: null } : premier, d)),
-    centre: (premier.poste ? `<div class="motif-jet">${esc(premier.poste.nom)}</div>` : '') + verdict + centre,
-    droite: suite.length ? camp(suite.map((j) => campDuJet(j, d)).join('')) : enjeux + (droite ?? ''),
-  }, [gestes], { classe: seul ? 'duel simple' : 'duel oppose' });
-}
-
 /** Le nombre de cartes de choix que la fenêtre place (`fenetre/carte-<k>`). */
 const CARTES_DE_LA_FENETRE = 3;
 
@@ -846,48 +810,4 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
     reserve: jetons.length ? reserves(jetonsDesReserves(jetons, d)) : '',
     saisie: dessinerLesElements((z[gestes] ?? []).filter((b) => b.type === 'formulaire'), d),
   })}`;
-}
-
-/** La fenêtre d'un jet ou d'une décision hors du combat (la route, la halle, la création), que `fenetreAuRole` pose : chaque jet garde sa
- *  zone (`bandeauDeJet`), chaque décision son Jeu ; les jets qui ne se répondent pas en liste ; sans dé, elle tient les deux panneaux de côté. */
-export function fenetreEnBandeau(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote): string {
-  const [{ zones: [etape, corps, reglages, gestes, qui] }] = FENETRE_DE_COMBAT.cadres;
-  const titre = z[FENETRE_DE_COMBAT.titre.zone]?.map((l) => esc(l.texte)).join('') ?? '';
-  const zone = (cle: string, html: string) => html ? `<div data-zone="${cle}">${html}</div>` : '';
-  const partie = (cle: typeof etape | typeof corps | typeof reglages | typeof gestes, els: readonly Element[] = z[cle] ?? []) => zone(cle, dessinerLesElements(els, d));
-  const contenu = z[corps] ?? [];
-  const jets = contenu.filter((e) => e.type === 'jet');
-  // Un choix sans dé (début de round, batterie, destin…) laisse le plateau visible.
-  if (!jets.length && titre && z[gestes]?.length && (contenu.length || z[etape]?.length || z[qui]?.length)) {
-    const actif = z[qui]?.[0];
-    const visage = actif?.elements.find((e) => e.type === 'portrait');
-    const acteur = visage && actif ? d.portrait(visage.combattant, 'grand') + nom({ texte: esc(actif.nom) }) : '';
-    const contexte = acteur + partie(etape);
-    const choix = partie(reglages);
-    const decision = fenetreDuBas(titre, {
-      gauche: contexte, centre: partie(corps), droite: choix,
-    }, [dessinerLesElements(z[gestes] ?? [], d)], { classe: 'duel arbitrage' });
-    return `<div class="barre-du-tour fenetre-du-tour">${decision}</div>`;
-  }
-  if (!jets.length) {
-    const panneau = (html: string, ruban = '') => html || ruban ? cadre(html, { ruban, fond: 'parchemin' }) : '';
-    return panneau([etape, corps, reglages, gestes].map((cle) => partie(cle)).join(''), titre);
-  }
-  const [premier, ...suite] = jets;
-  // L'étape que le jet nomme déjà ne se redit pas.
-  const etapes = (z[etape] ?? []).filter((e) => e.type !== 'ligne' || !jets.some((j) => j.libelle.startsWith(e.texte)));
-  const contexte = partie(etape, etapes) + partie(corps, contenu.filter((e) => e.type !== 'jet'));
-  const options = zone(reglages, reglagesDuJet(z[reglages] ?? [], d));
-  // Des jets qui ne se répondent pas se lisent en liste ; deux camps, seulement pour une opposition.
-  if (suite.length && !jets.some((e) => e.id.endsWith('/fige'))) {
-    const liste = zone(corps, defile(jets.map((e) => jetEnLigne(e, d, true)).join(''), { classe: 'jets-en-liste', liste: true }));
-    const places = contexte || options ? { gauche: contexte + options, large: liste } : { toute: liste };
-    return `<div class="barre-du-tour fenetre-du-tour">${fenetreDuBas(titre, places, [dessinerLesElements(z[gestes] ?? [], d)], { classe: 'duel bande' })}</div>`;
-  }
-  const panneau = bandeauDeJet(d, {
-    titre, premier, suite, gestes: dessinerLesElements(z[gestes] ?? [], d),
-    centre: contexte + (suite.length ? options : ''),
-    droite: options,
-  });
-  return `<div class="barre-du-tour fenetre-du-tour">${panneau}</div>`;
 }

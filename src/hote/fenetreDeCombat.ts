@@ -200,7 +200,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[]
   if (premier.cible === null && !masque(premier)) {
     const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return tirage(etat, premier, table, [...textes(annonces), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]);
+    return tirage(etat, premier, table, [...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]);
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier), marche = p.jets[0]?.marchandage;
@@ -320,7 +320,12 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   }
   const espace = etape?.reveal?.kind;
   if (espace && corps.some((e) => e.id.startsWith(`${espace}/effet/`))) return rendre(critique(etat, p, corps, espace));
-  if (corps.some((e) => e.type === 'jet')) return rendre(jets(etat, p, corps));
+  if (corps.some((e) => e.type === 'jet')) {
+    const lus = jets(etat, p, corps), tire = lus.some((e) => e.id === 'table' || e.id === 'tirage');
+    if (!situe || !tire) return rendre(lus);
+    // Le tirage occupe le large : son étape se dit sous qui le tire.
+    return { ...rendre(lus.map((e) => (e.type === 'entite' && e.id.startsWith('heros/') && !places(e.elements).has('motif') ? { ...e, elements: [ligne('motif', fenetre.etape!), ...e.elements] } : e))), 'fenetre.etape': [] };
+  }
   // Un choix sans dé se règle en cartes, même quand le noyau le joue comme un geste.
   const aRetenir = choixARetenir(z);
   const offerts = z['fenetre.gestes'].filter((g): g is Choix => g.type === 'choix')

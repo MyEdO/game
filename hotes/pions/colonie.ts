@@ -101,12 +101,12 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if (sauve) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, titre ? null : etat), confirmation, refus });
     if (titre) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     if (vueDuJeu) {
-      const { lieu, zones, disposition, monde, commerce } = vue(o, panneau, () => null);
+      const { lieu, zones, disposition, monde, commerce, duJet } = vue(o, panneau, () => null);
       const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [] };
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
       const menu = { menu: menuDe(true) };
       if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus });
-      else afficher({ type: 'panneau', ...menu, commerce, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde });
+      else afficher({ type: 'panneau', ...menu, commerce, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde });
       return enTete(true);
     }
     const { zones, monde } = vue(o, panneau, () => null, true);

@@ -361,7 +361,9 @@ const race = (tirage: Element, choisie?: 'Humains' | 'Nains', gardee = false): E
 /** La fenêtre du d100 de la race, avant le dé : son titre, le jet à lancer et ce qu'il décide, le geste qui le lance. */
 const DE_DE_LA_RACE: Partial<ZonesDuKit<'parcours'>> = {
   'fenetre.titre': [ligne('titre', 'Race')],
-  'fenetre.corps': [jet('jets/0/0', { libelle: 'Tableau des Races aléatoires' }), ligne('enjeu', 'Un d100 sur le Tableau des Races aléatoires : la rangée atteinte est la race du personnage, et la garder telle quelle rapporte le gain du tirage accepté.', 'alerte')],
+  'fenetre.corps': [entite('heros/jets/0/0', 'Tableau des Races aléatoires', []), entite('table', 'Tableau des Races aléatoires', [
+    jet('tirage', { libelle: '' }), ligne('tirage/dit', 'à tirer au d100'), ligne('texte', 'Un d100 sur le Tableau des Races aléatoires : la rangée atteinte est la race du personnage, et la garder telle quelle rapporte le gain du tirage accepté.'),
+  ])],
   'fenetre.gestes': [{ ...geste('lancer', 'Lancer le dé'), focus: true }],
 };
 

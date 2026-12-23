@@ -5,7 +5,7 @@ import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Enti
 import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { fenetreEnBandeau, tourDeCombat } from './tour';
+import { tourDeCombat } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id, taille) => `<i data-portrait="${id}" data-taille="${taille ?? ''}"></i>`,
@@ -607,17 +607,5 @@ describe('la fenêtre place par place', () => {
     const page = places([mira([]), ligne('horsDeLaTable', 'Sans place')]);
     expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).not.toBeNull();
     expect(page.querySelector('[data-place="fenetre/droite"] [data-id="horsDeLaTable"]')?.textContent).toBe('Sans place');
-  });
-});
-
-describe('la fenêtre au bandeau', () => {
-  const autres = ['a', 'b', 'c'].map((id): Jet => ({ ...jet, id: `jets/0/${id}`, qui: id }));
-  const bandeau = (corps: Element[]) => { const page = document.createElement('div'); page.innerHTML = fenetreEnBandeau({ ...zones, 'fenetre.corps': corps, 'fenetre.reglages': [] }, dessins); return page; };
-
-  it('des jets qui ne se répondent pas se lisent en liste, jamais en deux camps ; une opposition garde ses camps (#7160)', () => {
-    const page = bandeau(autres);
-    expect([...page.querySelectorAll('.jets-en-liste .ligne-de-liste')].map((l) => l.querySelector('.nom-propre')!.textContent)).toEqual(['a', 'b', 'c']);
-    expect(page.querySelector('[data-primitive="camp"]')).toBeNull();
-    expect(bandeau([{ ...autres[0], id: 'jets/0/fige' }, { ...autres[1], id: 'jets/0/reponse' }]).querySelector('.jets-en-liste')).toBeNull();
   });
 });

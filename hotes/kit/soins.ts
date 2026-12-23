@@ -10,6 +10,7 @@ import { bandeauDesHeros } from './bandeau';
 import { servicesDeLaMaison } from './commerce';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';
 import { dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { fenetreHorsDuCombat } from './epreuve';
 import { bourse } from './figures';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, jauge, picto, plaque, retour } from './kit';
@@ -17,7 +18,6 @@ import { auxSeparateurs, filet, ligneDeListe } from './listes';
 import { sceau } from './marques';
 import { hote } from './scene';
 import { glose, ligne, nom, sousTitre, titre } from './textes';
-import { fenetreEnBandeau } from './tour';
 
 /** Le gabarit des soins ; ses réglages au jet, hormis le patient, l'acte et la plaie, que la page porte. */
 export const SOINS = {
@@ -53,8 +53,8 @@ const acte = (b: Bouton, d: DessinsDeLHote): string => ligneDeListe({
   choisie: b.presse, refus: b.refus, fin: b.prix ? `<em class="chiffres">${esc(b.prix)}</em>` : '', ...(b.refus === null ? { attrs: `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}"` } : {}),
 });
 
-/** Les soins sur leurs zones `z` ; `auJet`, le soin est demandé ; vide sans patient, ou quand une autre fenêtre tient la main. */
-export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', decor = '' }: { auJet?: boolean; avis?: string; decor?: string } = {}): string {
+/** Les soins sur leurs zones `z` ; `auJet`, le soin est demandé ; `duJet`, la fenêtre de son jet aux places de l'hôte (`fenetreDuCombat`) ; vide sans patient, ou quand une autre fenêtre tient la main. */
+export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', decor = '', duJet }: { auJet?: boolean; avis?: string; decor?: string; duJet?: Zones | null } = {}): string {
   const [lieu] = z['exploration.lieu'] ?? [], [patient] = z['soins.patient'] ?? [], [praticien] = z['soins.praticien'] ?? [];
   const reglages = z['fenetre.reglages'] ?? [], gestes = z['fenetre.gestes'] ?? [], heros = z['groupe.heros'] ?? [];
   const choix = (id: string) => reglages.find((e): e is Choix => estUnChoix(e) && e.id === id);
@@ -90,8 +90,8 @@ export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', d
     if (choisi) return attentes.length ? { choisi, dit: { icone: d.icone('etat/hemorragique'), texte: esc(attentes[0].detail ?? attentes[0].texte), mal: true } } : { choisi, attend: patients!.libelle };
     return { choisi, ...attrs, ...(soigneur && h.id === `heros/${idDe(soigneur)}` ? { dit: { icone: d.icone('journal/soin'), texte: `${MOTS.possede} ${esc(pressee(choix(TEST))?.libelle ?? '')}` } } : {}) };
   });
-  const bande = () => fenetreEnBandeau({
-    ...z, 'fenetre.reglages': reglages.filter((e) => !deLaPage(e) && e !== actes), 'fenetre.gestes': gestes.filter((e) => !deLaPage(e) && e !== fermer),
+  const bande = () => fenetreHorsDuCombat({
+    ...z, ...duJet, 'fenetre.reglages': (duJet?.['fenetre.reglages'] ?? reglages).filter((e) => !deLaPage(e) && e.id !== ACTE), 'fenetre.gestes': (duJet?.['fenetre.gestes'] ?? gestes).filter((e) => !deLaPage(e) && e.id !== FERMER),
   }, d);
   return ecran({
     nom: nomDuLieu, classe: SOINS.classe, decor,

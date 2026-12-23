@@ -5,7 +5,7 @@
  * la main. Chaînes HTML que dessine `trajet.css`.
  */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
-import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Jauge, Puce } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { decisionDuGroupe, PAYSAGE_DU_SOIR } from './decision';
 import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
@@ -14,6 +14,7 @@ import { ditDuHeros, partsDesBourses } from './commerce';
 import { dessinDuTrajet, VIGNETTES, type EauDuTrajet } from './dessinsDuTrajet';
 import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { choixDe, courantDe, de, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
 import { escale } from './escale';
 import { bourse, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
@@ -25,7 +26,7 @@ import { defile } from './pages';
 import { calque } from './paysage';
 import { recitDeLaScene } from './scene';
 import { ligne, rubrique, sousTitre, titre } from './textes';
-import { carteDeLaValeur, fenetreDeCombat } from './tour';
+import { carteDeLaValeur } from './tour';
 
 /** Le gabarit du trajet. */
 export const TRAJET = {
@@ -45,17 +46,12 @@ export const TRAJET = {
 } as const satisfies Gabarit;
 
 /** Ce que le kit écrit lui-même au trajet. */
-const MOTS = { journee: 'Dernière journée', avant: 'avant', postes: 'Postes de bord', enjeu: 'Ce que le Test décide', suite: 'Lancer la suite',
-  distance: 'Distance', manche: 'Test de la manche', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste', suiteDetail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
+const MOTS = { journee: 'Dernière journée', avant: 'avant', postes: 'Postes de bord',
+  distance: 'Distance', manche: 'Test de la manche', };
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type Corps = readonly Element[];
 
-const de = <T extends Element['type']>(es: Corps, type: T) => es.filter((e): e is Extract<Element, { type: T }> => e.type === type);
-const choixDe = (es: Corps): Choix[] => es.filter((e): e is Choix => e.type === 'choix');
-const ligneDe = (es: Corps, id: string): Ligne | undefined => de(es, 'ligne').find((l) => l.id === id);
-const texteDe = (es: Corps, id: string): string => ligneDe(es, id)?.texte ?? '';
-const textesDe = (es: Corps = []): string => de(es, 'ligne').map((l) => l.texte).join(' ');
 
 /** L'objet du temps au cartouche : le ciel du moment dans son arche (`scene/ciel`), le jour, la date et le jour de route,
  *  la météo et le moment ; hors d'une scène du monde, la poursuite et sa manche. */
@@ -225,67 +221,6 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
   { fond: 'parchemin', ruban: esc(a.ruban), attrs: `id="evenement" data-piece="carton" ${place(CADRES.carton)}` });
 }
 
-/** Un héros et le Test qu'il porte, avec les gestes de ce Test. */
-interface Testeur { h: Entite | null; jet: Jet & { qui: string }; gestes: ZonesDeLEcran['fenetre.gestes'] }
-const estUnGeste = (e: Element): e is ZonesDeLEcran['fenetre.gestes'][number] => (e.type === 'bouton' && !('fiche' in e.jeu)) || e.type === 'choix' || e.type === 'formulaire';
-/** Ceux qui portent un Test : chaque héros, puis les jets du corps. */
-const testeursDe = (z: Zones): Testeur[] => [
-  ...(z['groupe.heros'] ?? []).flatMap((h) => de(h.elements, 'jet').map((jet) => ({ h, jet: { ...jet, qui: jet.qui ?? h.nom }, gestes: h.elements.filter(estUnGeste) }))),
-  ...de(z['fenetre.corps'] ?? [], 'jet').map((jet) => ({ h: null, jet: { ...jet, qui: jet.qui ?? '' }, gestes: [] })),
-];
-/** Celui dont le Test se joue : le premier dont un geste s'offre, le premier sans dé, sinon le dernier. */
-const courantDe = (ts: readonly Testeur[]): Testeur | undefined => ts.find((t) => t.gestes.some((e) => e.type !== 'bouton' || e.refus === null)) ?? ts.find((t) => t.jet.resultat === null) ?? ts[ts.length - 1];
-
-/** La bande des Tests de `ts` au large de la fenêtre, celui de `t` en lumière : le Test qu'ils passent, une case par
- *  testeur, ce qu'il joue et ce qu'il décide. */
-function bandeDesTests(t: Testeur, ts: readonly Testeur[], corps: Corps, phrase: string): Entite {
-  const libelles = [...new Set(ts.map((x) => x.jet.libelle))], enjeux = t.jet.poste?.enjeux ?? [];
-  const sous = ts.some((x) => x.jet.poste) ? MOTS.posteApresPoste : libelles.length === 1 ? libelles[0] : '';
-  return { type: 'entite', id: 'bande', ton: 'neutre', nom: texteDe(corps, 'sorte') || MOTS.chacun, elements: [
-    ...(sous ? [ligneDit('sous', sous)] : []),
-    ...ts.map((x, k): Entite => ({ type: 'entite', id: `testeur/${k}`, ton: x === t ? 'alerte' : 'neutre', nom: x.jet.qui, elements: [x.jet, ...(x.h?.elements ?? []).filter((e) => e.type === 'bouton' && 'fiche' in e.jeu)] })),
-    ...(enjeux.length ? enjeuxDuTest(enjeux) : phrase ? [ligneDit('phrase', phrase)] : []),
-    ...corps.filter((e) => e.id.startsWith('consequence/')),
-  ] };
-}
-const ligneDit = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
-const enjeuxDuTest = (enjeux: NonNullable<NonNullable<Jet['poste']>['enjeux']>): Puce[] =>
-  enjeux.map((e, k) => ({ type: 'puce', id: `enjeu/${k}`, ton: 'neutre', libelle: e.titre ?? '', valeur: e.effet, detail: null, jeu: null }));
-
-/** La fenêtre du Test de `t`, place par place (`fenetreDeCombat`) : ce qu'il joue, sur l'`arret` ou au poste tenu, et
- *  ce qu'il décide ; à plusieurs (`ts`), la bande au large. */
-export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arret: Arret | null, d: DessinsDeLHote): string {
-  const corps = z['fenetre.corps'] ?? [], { jet } = t, enBande = ts.length > 1;
-  const enjeux = jet.poste?.enjeux ?? [];
-  const phrase = arret?.nomme ? '' : texteDe(corps, 'voyage/enjeu') || texteDe(corps, 'cascade/enjeu');
-  const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : enjeux.length || phrase ? jet.poste?.nom ?? '' : '';
-  const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
-  return fenetreDeCombat({
-    'fenetre.titre': [ligneDit('titre', (!arret?.nomme && textesDe(z['fenetre.etape'])) || (enBande && textesDe(z['fenetre.titre'])) || jet.libelle)],
-    'fenetre.corps': enBande ? [{ ...jet, id: 'jet' }, bandeDesTests(t, ts, corps, phrase)] : [
-      { ...jet, id: 'jet' },
-      ...(sur ? [ligneDit('sujet', sur)] : []),
-      ...(phrase && !enjeux.length ? [ligneDit(jet.verdict === null ? 'phrase' : 'issue', phrase)] : []),
-      ...(enjeux.length ? [{ type: 'entite' as const, id: 'enjeu', ton: 'neutre' as const, nom: MOTS.enjeu, elements: enjeuxDuTest(enjeux) }] : []),
-      ...corps.filter((e) => e.id === 'sorte' || e.id.startsWith('consequence/')),
-    ],
-    'fenetre.reglages': (z['fenetre.reglages'] ?? []).filter((e) => e.id !== ABANDON),
-    'fenetre.gestes': [...t.gestes, ...suivants],
-  }, d);
-}
-
-/** La fenêtre d'un choix de la compagnie hors de tout arrêt : qui le tranche à gauche (`heros/<id>`), une carte par valeur. */
-const fenetreDuChoix = (z: Zones, d: DessinsDeLHote): string => {
-  const corps = z['fenetre.corps'] ?? [], offerts = [...(z['fenetre.reglages'] ?? []), ...(z['fenetre.gestes'] ?? [])].filter((e) => e.id !== ABANDON);
-  return fenetreDeCombat({
-    'fenetre.titre': [ligneDit('titre', textesDe(z['fenetre.etape']) || textesDe(z['fenetre.titre']))],
-    'fenetre.corps': corps.filter((e) => e.id.startsWith('heros/')),
-    // La fenêtre nomme déjà son seul choix.
-    'fenetre.reglages': choixDe(offerts).map((c, _, tous) => (tous.length === 1 ? { ...c, libelle: '' } : c)),
-    'fenetre.gestes': offerts.filter((e) => e.type !== 'choix') as ZonesDeLEcran['fenetre.gestes'],
-  }, d);
-};
-
 /** Les places des écrans à ouvrir, dans leur ordre. */
 const ECRANS = ['ouvrir-1', 'ouvrir-2'] as const;
 
@@ -304,12 +239,15 @@ function ditDuTrajet(corps: Corps, h: Entite, d: DessinsDeLHote) {
 
 /** Le geste qui clôt une poursuite, au pied de son panneau. */
 const ABANDON = 'jetRegler@cascade#abandon';
+/** Les zones de la fenêtre au Test ou au choix d'une poursuite, que son panneau clôt. */
+const sansAbandon = (z: Zones): Zones => ({ ...z, 'fenetre.reglages': (z['fenetre.reglages'] ?? []).filter((e) => e.id !== ABANDON), 'fenetre.gestes': (z['fenetre.gestes'] ?? []).filter((e) => e.id !== ABANDON) });
 /** Le fond d'un écran de la route que rien ne situe : la mer, ou le soir sur les collines. */
 const FOND_SANS_SCENE = { mer: ['ciel-soir', 'relief-mer', 'voile-coins'], terre: PAYSAGE_DU_SOIR } as const;
 
 /** L'écran du trajet sur ses zones `z` (`TRAJET`), l'`avis` de l'hôte au-dessus du récit ; `decor`, le dessin de la scène
- *  derrière lui ; `postes`, l'écran des postes de bord que l'hôte ouvre ; `sort`, la disposition de celui qu'un héros choisit. */
-export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', postes = false, sort = '' }: { avis?: string; decor?: string; postes?: boolean; sort?: string } = {}): string {
+ *  derrière lui ; `postes`, l'écran des postes de bord que l'hôte ouvre ; `sort`, la disposition de celui qu'un héros choisit ;
+ *  `duJet`, la fenêtre du jet aux places de l'hôte (`fenetreDuCombat`), où se lisent un tirage et une opposition. */
+export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', postes = false, sort = '', duJet }: { avis?: string; decor?: string; postes?: boolean; sort?: string; duJet?: Zones | null } = {}): string {
   const corps = z['fenetre.corps'] ?? [], reglages = z['fenetre.reglages'] ?? [], commises = z['fenetre.gestes'] ?? [];
   const course = courseDe(corps);
   const testeurs = testeursDe(z), courant = courantDe(testeurs);
@@ -350,7 +288,8 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
       ...ECRANS.map((r, k) => { const o = ouvrables[k]; return o ? ouvrir(esc(o.nom), d.icone(o.icone), `data-piece="${r}" ${place(CADRES[r])} ${o.attrs}`) : ''; }),
       arret || enFenetre ? '' : course ? friseDeLaCourse(course) : friseDuTrajet(corps),
       arret ? cartonDeLArret(arret, z, avis, aJouer, d) : '',
-      aJouer ? fenetreDuTest(courant, testeurs, z, arret, d) : duSort ? fenetreAuRole(duSort, 'decision-en-scene') : aChoisir ? fenetreDuChoix(z, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
+      duJet && aJouer && testeurs.every((t) => t.h === null) && testeurs.some((t) => t.jet.cible === null || t.jet.id.endsWith('/fige')) ? fenetreHorsDuCombat(sansAbandon(duJet), d)
+        : aJouer ? fenetreDuTest(courant, testeurs, sansAbandon(z), arret, d) : duSort ? fenetreAuRole(duSort, 'decision-en-scene') : aChoisir ? fenetreHorsDuCombat({ ...sansAbandon(z), 'fenetre.titre': z['fenetre.etape']?.length ? z['fenetre.etape'] : z['fenetre.titre'], 'fenetre.etape': [], 'fenetre.corps': corps.filter((e) => e.id.startsWith('heros/')) }, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
     ].join(''),
   })}</div>`;
 }
@@ -363,7 +302,7 @@ const SEQUENCES_DE_LA_ROUTE = ['voyage', 'cascade', ...SORTS];
 const FENETRES_DE_LA_ROUTE = ['recitDeVoyage', 'conseil', 'relacheATerre'];
 /** Le trajet que raconte le panneau `disposition` de l'hôte : la journée, l'arrêt, la poursuite, le récit, et à l'arrivée
  *  l'escale où il mène ; vide pour tout autre. */
-export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string): string {
+export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string, duJet?: Zones | null): string {
   const corps = z['fenetre.corps'] ?? [];
   const arrivee = disposition === 'recitDeVoyage' ? de(corps, 'entite').find((e) => e.id.startsWith('arrivee/')) : undefined;
   if (arrivee) {
@@ -383,5 +322,5 @@ export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string
   const enRoute = SEQUENCES_DE_LA_ROUTE.includes(sequence) && corps.some((e) => e.id === 'scene/paysage');
   const incident = !!courseDe(corps) || corps.some((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
   if (!enRoute && !incident && !FENETRES_DE_LA_ROUTE.includes(disposition)) return '';
-  return trajet(z, d, { avis, postes: corps.some((e) => e.id === 'bord/navire'), ...(SORTS.includes(sequence) ? { sort: disposition } : {}) });
+  return trajet(z, d, { avis, duJet, postes: corps.some((e) => e.id === 'bord/navire'), ...(SORTS.includes(sequence) ? { sort: disposition } : {}) });
 }

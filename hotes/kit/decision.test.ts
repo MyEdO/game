@@ -23,18 +23,31 @@ it.each(['butin', 'destin', 'corruption', 'cascade/competence'])(
   },
 );
 
-it.each(['cascade/competence', 'corruption', ''])('le jet actif utilise le bandeau commun quelle que soit la disposition « %s »', (disposition) => {
+const jet = { type: 'jet' as const, id: 'jet', ton: 'reussite' as const, qui: 'Mira', combattant: null, libelle: 'Résistance',
+  cible: '≤ 45', resultat: '32', dr: 'DR +1', verdict: 'Réussite', modificateurs: [], detail: null };
+
+it.each(['cascade/competence', 'corruption', ''])('le jet se lit à la fenêtre du combat, à même la scène, quelle que soit la disposition « %s »', (disposition) => {
   const action = bouton('valider', 'Valider', { type: 'jetValider', args: ['cascade'] });
   const page = document.createElement('div');
-  page.innerHTML = decisionDuGroupe({
-    'fenetre.titre': [ligne('titre', 'Résistance')], 'fenetre.etape': [],
-    'fenetre.corps': [{ type: 'jet', id: 'test', ton: 'reussite', qui: 'Mira', combattant: null, libelle: 'Résistance',
-      cible: '≤ 45', resultat: '32', dr: 'DR +1', verdict: 'Réussite', modificateurs: [], detail: null }],
-    'fenetre.gestes': [action], 'fenetre.reglages': [],
-  }, dessins, disposition);
-  expect(page.querySelector('[data-place="fenetre/gauche"] .camp-du-jet')?.textContent).toContain('Mira');
-  expect(page.querySelector('[data-place="fenetre/centre"]')?.textContent).toContain('Réussite · DR +1');
+  page.innerHTML = decisionEnScene({
+    'fenetre.titre': [ligne('titre', 'Résistance')], 'fenetre.corps': [jet], 'fenetre.gestes': [action], 'fenetre.reglages': [],
+  }, dessins, { disposition, avis: 'Refusé' });
+  expect(page.querySelector('.scene-fixe > #jet [data-place="fenetre/gauche"] .camp')?.textContent).toContain('Mira');
+  expect(page.querySelector('.scene-fixe > .avis-de-la-scene')?.textContent).toBe('Refusé');
   expect(jeuDuClic(page.querySelector('#suites [data-jeu]'))).toEqual(action.jeu);
+});
+
+it('ceux qui portent chacun leur Test tiennent dans la même fenêtre, celui qui joue en lumière, sans colonne à part', () => {
+  const lancer = bouton('lancer', 'Lancer', { type: 'jetLancer', args: ['cascade'] });
+  const heros = ['Mira', 'Tomas'].map((nom, k) => ({ type: 'entite' as const, id: `heros/${k}`, ton: 'neutre' as const, nom, elements: [
+    { ...jet, id: `jet/${k}`, qui: nom, ...(k ? { resultat: null, dr: null, verdict: null } : {}) }, ...(k ? [lancer] : []),
+  ] }));
+  const page = document.createElement('div');
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Campement')], 'groupe.heros': heros }, dessins, { disposition: 'cascade/epreuve' });
+  expect([...page.querySelectorAll('#jet .lanceur')].map((l) => l.classList.contains('courant'))).toEqual([false, true]);
+  expect(page.querySelector('#jet [data-place="fenetre/gauche"]')?.textContent).toContain('Tomas');
+  expect(page.querySelector('.decideurs')).toBeNull();
+  expect([...page.querySelectorAll('#suites [data-jeu]')].map((b) => jeuDuClic(b))).toEqual([lancer.jeu]);
 });
 
 it('ouverte pendant l’interlude, la fenêtre prend le bas de sa scène, qui reste derrière elle sans son bandeau ni ses gestes', () => {
@@ -47,6 +60,6 @@ it('ouverte pendant l’interlude, la fenêtre prend le bas de sa scène, qui re
   const page = document.createElement('div');
   page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Ragot')], 'fenetre.corps': [ligne('texte', 'Détail')], 'fenetre.gestes': [lancer] }, dessins, { repit });
   expect(page.querySelector('.interlude #titre')?.textContent).toContain('Entre deux aventures');
-  expect(page.querySelector('.interlude .scene-fixe > .fenetre-au-role')?.textContent).toContain('Ragot');
+  expect(page.querySelector('.interlude .scene-fixe > #jet')?.textContent).toContain('Ragot');
   expect([...page.querySelectorAll('[data-jeu]')].map((b) => jeuDuClic(b))).toEqual([lancer.jeu]);
 });

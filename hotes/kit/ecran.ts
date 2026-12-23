@@ -248,7 +248,7 @@ export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 
-/** La fenêtre qui tient la main (`fenetreDeCombat`, `decisionDuGroupe`, `bandeauDeJet`) posée au rôle `fenetre` de la
+/** La fenêtre qui tient la main (`decisionDuGroupe`) posée au rôle `fenetre` de la
  *  scène fixe d'un écran, devant ses cadres et leurs rubans, centrée sur son pied : la même place sur tous les écrans ;
  *  `classe` : celle de l'écran qui la pose. */
 export const fenetreAuRole = (fenetre: string, classe = ''): string =>

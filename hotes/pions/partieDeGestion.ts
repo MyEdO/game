@@ -8,6 +8,7 @@ import { jouerLeJeu, jouerLeResultat, lignesSuivantes, refusDesResultats, type C
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
+import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { coeurARouvrir } from '../../src/hote/groupe';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { jouerUnReglage } from '../../src/hote/reglages';
@@ -62,7 +63,8 @@ export interface GestionDeCompagnie {
 const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', accepte: false }] as const;
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
- *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. */
+ *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
+ *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -79,6 +81,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   }
   const fermer = <Z extends Partial<ZonesDeLEcran>>(z: Z) => refaireLesZones(z as Z & { [K in keyof Z]: Element[] }, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
   return {
+    duJet: fenetre && zones['fenetre.corps'].some((e) => e.type === 'jet') ? fermer(fenetreDuCombat(etat, projection, fenetre, zones)) : null,
     lieu, disposition, monde: projection.monde, zones: fermer({ ...zones, ...(panneau ? null : zonesDeLArrivee(etat, projection)) }),
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
@@ -117,8 +120,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
-      const { lieu, zones, disposition, monde, commerce } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { disposition, monde, commerce, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition, monde, commerce, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, monde, commerce, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
     if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);

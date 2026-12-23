@@ -65,7 +65,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: string; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | ({ type: 'onglets'; campement: Omit<TenueDuCampement, 'deployee'> } & ({ bande: Entite[] } | { zones: ZonesDuPanneau }))
 );
 
@@ -402,7 +402,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (zones && (fiche || parcours)) {
       const haut = fiche && fichee?.porteur === fiche.porteur ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
       vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: auDossier ? fiche.presseeAuDossier : fiche.pressee, avis: message, coin })
-        : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
+        : monterLeGabarit('parcours', { ...zones, ...(v.type === 'panneau' ? v.duJet : {}) }, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);
       // Sur une colonne, la fiche garde son défilement ; la chose qui vient de s'y ouvrir vient en vue.
@@ -441,7 +441,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         const trajet = bordDuPanneau(v.zones, dessins, disposition, message, { postes, membre: marin, station })
           || batailleDuPanneau(v.zones, dessins, disposition, message, { ouverte: scene })
           || nuitDuPanneau(v.zones, dessins, v.disposition, message, tableDeJeu)
-          || trajetDuPanneau(v.zones, dessins, disposition, message);
+          || trajetDuPanneau(v.zones, dessins, disposition, message, v.duJet);
         if (!trajet) trajetMontre = '';
         else {
           // L'écran et ses couchages gardent leur défilement d'un réglage à l'autre.
@@ -497,18 +497,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           vue.innerHTML = seance;
           return poserLEcranPlein();
         }
-        const auChevet = v.etape ? '' : monterLeGabarit('soins', v.zones, dessins, { ...o, auJet: soinAuJet });
+        const auChevet = v.etape ? '' : monterLeGabarit('soins', v.zones, dessins, { ...o, auJet: soinAuJet, duJet: v.duJet });
         if (auChevet) {
           vue.innerHTML = auChevet;
           return poserLEcranPlein();
         }
-        const decision = v.etape ? '' : monterLeGabarit('decision', v.zones, dessins, { disposition, avis: message, surLaCarte: v.surLaCarte, repit });
+        const decision = v.etape ? '' : monterLeGabarit('decision', { ...v.zones, ...v.duJet }, dessins, { disposition, avis: v.refus ? esc(v.refus) : '', surLaCarte: v.surLaCarte, repit });
         if (decision) {
           vue.innerHTML = decision;
-          if (repit) vue.querySelectorAll<HTMLElement>('.interlude .scene-fixe > :not(.fenetre-au-role)').forEach((el) => { el.inert = true; });
+          if (repit) vue.querySelectorAll<HTMLElement>('.interlude .scene-fixe > :not(.fenetre-au-role, [data-piece="fenetre"], .avis-de-la-scene)').forEach((el) => { el.inert = true; });
           return poserLEcranPlein();
         }
-        const z = { 'journal.lignes': [], ...v.zones };
+        const z = { 'journal.lignes': [], ...v.zones, ...v.duJet };
         vue.innerHTML = v.etape ? monterLeGabarit('etape', z, dessins, { etape: v.etape, disposition, dessus: message })
           : monterLeGabarit('panneaux', z, dessins, { disposition, dessus: coin + message });
         return poserLaVue(vue);
