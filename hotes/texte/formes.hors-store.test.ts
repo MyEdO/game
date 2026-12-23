@@ -98,12 +98,12 @@ describe('la frontière lit le brouillon entier, à la forme du type du verbe', 
   });
   it('une valeur de dictionnaire se refuse à sa clé ; une clé `__proto__` reste une entrée propre', () => {
     expect(refus('recruterLeHeros', [{ brouillon: { ...complet(), specChoices: { [adresse]: 3 } } }])).toContain(`heros.brouillon.specChoices["${adresse}"] : une chaîne attendue`);
-    const proto = (valeur: unknown) => JSON.parse(`{"brouillon":${JSON.stringify(complet()).replace(/\}$/, `,"talentRerolls":{"__proto__":${JSON.stringify(valeur)}}}`)}}`);
-    expect(refus('recruterLeHeros', [proto('trois')])).toContain('heros.brouillon.talentRerolls["__proto__"] : un nombre attendu');
-    const lu = lire('recruterLeHeros', [proto(3)]);
-    const rerolls = 'args' in lu ? (lu.args[0] as { brouillon: { talentRerolls: object } }).brouillon.talentRerolls : null;
-    expect(rerolls && Object.getOwnPropertyDescriptor(rerolls, '__proto__')?.value).toBe(3);
-    expect(rerolls && Object.getPrototypeOf(rerolls)).toBe(Object.prototype);
+    const proto = (valeur: unknown) => JSON.parse(`{"brouillon":${JSON.stringify(complet()).replace(/\}$/, `,"jetsDesTalents":{"__proto__":${JSON.stringify(valeur)}}}`)}}`);
+    expect(refus('recruterLeHeros', [proto(['trois'])])).toContain('heros.brouillon.jetsDesTalents["__proto__"][0] : un nombre attendu');
+    const lu = lire('recruterLeHeros', [proto([3])]);
+    const jets = 'args' in lu ? (lu.args[0] as { brouillon: { jetsDesTalents: object } }).brouillon.jetsDesTalents : null;
+    expect(jets && Object.getOwnPropertyDescriptor(jets, '__proto__')?.value).toEqual([3]);
+    expect(jets && Object.getPrototypeOf(jets)).toBe(Object.prototype);
   });
   it('une clé que l’objet ne déclare pas se refuse : `brouillon` et `pretire` ensemble ; chacun seul passe', () => {
     const pretire = pregens[0].id;

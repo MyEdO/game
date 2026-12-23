@@ -151,7 +151,16 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "ateliers": [
+      "atelier-forgeron"
+    ],
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "taverne",
@@ -202,7 +211,16 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "ateliers": [
+      "atelier-charpentier"
+    ],
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : le chantier naval ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "boutique",
@@ -469,7 +487,16 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "ateliers": [
+      "atelier-apothicaire"
+    ],
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : l’apothicairerie ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "administration",
@@ -1295,7 +1322,17 @@
                 "standing": 2
               }
             }
-          ]
+          ],
+          "atelier": {
+            "competences": [
+              "art",
+              "metier"
+            ],
+            "mod": 20,
+            "materiauxOfferts": [
+              "metier"
+            ]
+          }
         },
         "credit": {
           "minimum": 360,
@@ -1304,8 +1341,9 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 13,
-          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 11 l.15 ; ADE3 06 l.40, l.46"
-        }
+          "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 11 l.15, l.19 ; ADE3 06 l.40, l.46"
+        },
+        "maison": "ADE3 11 l.19 ne dit ni où ni pour qui valent les avantages de l’atelier : dans toute la ville de l’établissement, pour chacun de ses investisseurs, et ses matériaux pour un Artisanat ordinaire seul, ni un artefact ni une invention. Valeur maison révisable."
       },
       {
         "cout": {
@@ -4048,7 +4086,7 @@
         }
       }
     },
-    "maison": "Établissement de la mine (Salzenmund 65 l.25-95) : la licence coûte 20 CO. Tout mineur embauché coûte la première semaine de 3 CO (l.76), moitié à l’embauche, moitié en salaire. Un employé dont le salaire ne peut être payé s’en va, les mineurs tous ensemble. Un Événement se tire par mois écoulé, à l’interlude (l.95) ; pendant un procès, aucun autre ne se tire.",
+    "maison": "Établissement de la mine (Salzenmund 65 l.25-95) : la licence coûte 20 CO. Tout mineur embauché coûte la première semaine de 3 CO (l.76), moitié à l’embauche, moitié en salaire. Un employé dont le salaire ne peut être payé s’en va, les mineurs tous ensemble. Un Événement se tire par mois écoulé, à l’interlude (l.95) ; pendant un procès, aucun autre ne se tire. Chaque mineur embauché tire sa Conscience professionnelle (AA 09 l.454-471), sous la règle optionnelle de ce nom : le double les Marktags et les Festags, 2 jours sur 8, vaut 1 CO 17/6 par semaine ; un contremaître rend tout mineur productif (Salzenmund 65 l.77), quels que soient ses gages. Un ordre de Commandement tient jusqu’à la clôture de l’interlude.",
     "offres": [
       {
         "id": "diriger",
@@ -4170,21 +4208,52 @@
         "id": "embaucher-un-mineur",
         "label": "Embaucher un mineur",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marque": "mineurs",
-                "compte": 1
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "mineurs",
+                    "compte": 1
+                  }
+                ]
               }
-            ]
-          }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "regle",
+                "regle": {
+                  "id": "conscience-des-mineurs"
+                },
+                "valeur": true
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "conscience-des-mineurs"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         },
         "temps": {
           "minutes": 60
@@ -4200,21 +4269,80 @@
         "id": "embaucher-cinq-mineurs",
         "label": "Embaucher cinq mineurs",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "mine"
-                },
-                "marque": "mineurs",
-                "compte": 5
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "mine"
+                    },
+                    "marque": "mineurs",
+                    "compte": 5
+                  }
+                ]
               }
-            ]
-          }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "regle",
+                "regle": {
+                  "id": "conscience-des-mineurs"
+                },
+                "valeur": true
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "conscience-des-mineurs"
+                      },
+                      "cible": "heros"
+                    },
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "conscience-des-mineurs"
+                      },
+                      "cible": "heros"
+                    },
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "conscience-des-mineurs"
+                      },
+                      "cible": "heros"
+                    },
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "conscience-des-mineurs"
+                      },
+                      "cible": "heros"
+                    },
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "conscience-des-mineurs"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         },
         "temps": {
           "minutes": 60
@@ -4847,6 +4975,10 @@
                   },
                   "marques": [
                     "mineurs",
+                    "mineurs-aux-jours-chomes",
+                    "mineurs-exigeants",
+                    "mineurs-tire-au-flanc",
+                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -4879,6 +5011,10 @@
                   },
                   "marques": [
                     "mineurs",
+                    "mineurs-aux-jours-chomes",
+                    "mineurs-exigeants",
+                    "mineurs-tire-au-flanc",
+                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -4947,6 +5083,147 @@
         }
       },
       {
+        "id": "mettre-au-travail",
+        "label": "Mettre les tire-au-flanc au travail",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "commandement"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "marquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marque": "mis-au-travail"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs-tire-au-flanc"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "contremaitre"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "mis-au-travail"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Personne n’est à remettre au travail."
+        }
+      },
+      {
+        "id": "congedier-les-improductifs",
+        "label": "Congédier les mineurs improductifs",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "mineurs-tire-au-flanc",
+                  "mineurs-a-surveiller"
+                ]
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs-tire-au-flanc"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs-a-surveiller"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Aucun mineur ne rechigne au travail."
+        }
+      },
+      {
         "id": "congedier-les-mineurs",
         "label": "Congédier les mineurs",
         "flow": {
@@ -4961,7 +5238,11 @@
                   "id": "mine"
                 },
                 "marques": [
-                  "mineurs"
+                  "mineurs",
+                  "mineurs-aux-jours-chomes",
+                  "mineurs-exigeants",
+                  "mineurs-tire-au-flanc",
+                  "mineurs-a-surveiller"
                 ]
               }
             ]
@@ -4971,15 +5252,64 @@
           "minutes": 60
         },
         "when": {
-          "kind": "etablissements",
-          "sortes": [
-            "mine"
-          ],
-          "min": 1,
-          "duHeros": true,
-          "marque": {
-            "id": "mineurs"
-          }
+          "kind": "any",
+          "of": [
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs-aux-jours-chomes"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs-exigeants"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs-tire-au-flanc"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "mineurs-a-surveiller"
+              }
+            }
+          ]
         },
         "refus": {
           "texte": "Vous n’employez aucun mineur."
@@ -5319,6 +5649,573 @@
         ]
       },
       {
+        "id": "mineurs-aux-jours-chomes",
+        "label": "Mineurs payés double les Marktags et les Festags",
+        "occupe": true,
+        "exploitation": [
+          {
+            "id": "minerai",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": {
+              "sign": 1,
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "fois": 240,
+                "plus": -240
+              }
+            },
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "deblaiement"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -450,
+            "depart": true,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "mineurs-exigeants",
+        "label": "Mineurs payés 10 % de plus",
+        "occupe": true,
+        "exploitation": [
+          {
+            "id": "minerai",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": {
+              "sign": 1,
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "fois": 240,
+                "plus": -240
+              }
+            },
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "deblaiement"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -396,
+            "depart": true,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "mineurs-tire-au-flanc",
+        "label": "Mineurs tire-au-flanc",
+        "occupe": true,
+        "exploitation": [
+          {
+            "id": "minerai",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": {
+              "sign": 1,
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "fois": 240,
+                "plus": -240
+              }
+            },
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "chomage"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "deblaiement"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "proces"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "greve"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "contremaitre"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "mis-au-travail"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -360,
+            "depart": true,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "mineurs-a-surveiller",
+        "label": "Mineurs à surveiller",
+        "occupe": true,
+        "exploitation": [
+          {
+            "id": "minerai",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": {
+              "sign": 1,
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "fois": 240,
+                "plus": -240
+              }
+            },
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "chomage"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "deblaiement"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "proces"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "greve"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "contremaitre"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "gestion"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -360,
+            "depart": true,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "mis-au-travail",
+        "label": "Tire-au-flanc mis au travail",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "tantQue": [
+          "mineurs-tire-au-flanc"
+        ]
+      },
+      {
         "id": "a-la-tache",
         "label": "Le propriétaire au fond",
         "duree": {
@@ -5435,7 +6332,9 @@
             },
             "montant": 120,
             "par": [
-              "mineurs"
+              "mineurs",
+              "mineurs-aux-jours-chomes",
+              "mineurs-exigeants"
             ],
             "when": {
               "kind": "not",
@@ -5488,6 +6387,194 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "id": "surplus-tire-au-flanc",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": 120,
+            "par": [
+              "mineurs-tire-au-flanc"
+            ],
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "chomage"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "deblaiement"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "proces"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "greve"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "contremaitre"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "mis-au-travail"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "surplus-a-surveiller",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": 120,
+            "par": [
+              "mineurs-a-surveiller"
+            ],
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "chomage"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "deblaiement"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "proces"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "greve"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "contremaitre"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "gestion"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           },
           {
@@ -5556,7 +6643,9 @@
             },
             "montant": 120,
             "par": [
-              "mineurs"
+              "mineurs",
+              "mineurs-aux-jours-chomes",
+              "mineurs-exigeants"
             ],
             "when": {
               "kind": "not",
@@ -5609,6 +6698,194 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "id": "surplus-tire-au-flanc",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": 120,
+            "par": [
+              "mineurs-tire-au-flanc"
+            ],
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "chomage"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "deblaiement"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "proces"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "greve"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "contremaitre"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "mis-au-travail"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "surplus-a-surveiller",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": 120,
+            "par": [
+              "mineurs-a-surveiller"
+            ],
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "chomage"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "deblaiement"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "proces"
+                        }
+                      },
+                      {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "mine"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "greve"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "contremaitre"
+                      }
+                    },
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "mine"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "gestion"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           },
           {
@@ -5720,7 +6997,11 @@
             },
             "montant": 240,
             "par": [
-              "mineurs"
+              "mineurs",
+              "mineurs-aux-jours-chomes",
+              "mineurs-exigeants",
+              "mineurs-tire-au-flanc",
+              "mineurs-a-surveiller"
             ]
           }
         ]
@@ -5758,14 +7039,22 @@
         "id": "greve",
         "label": "Grève",
         "tantQue": [
-          "mineurs"
+          "mineurs",
+          "mineurs-aux-jours-chomes",
+          "mineurs-exigeants",
+          "mineurs-tire-au-flanc",
+          "mineurs-a-surveiller"
         ]
       },
       {
         "id": "augmentation",
         "label": "Mineurs augmentés",
         "tantQue": [
-          "mineurs"
+          "mineurs",
+          "mineurs-aux-jours-chomes",
+          "mineurs-exigeants",
+          "mineurs-tire-au-flanc",
+          "mineurs-a-surveiller"
         ],
         "exploitation": [
           {
@@ -5775,7 +7064,11 @@
             },
             "montant": -6,
             "par": [
-              "mineurs"
+              "mineurs",
+              "mineurs-aux-jours-chomes",
+              "mineurs-exigeants",
+              "mineurs-tire-au-flanc",
+              "mineurs-a-surveiller"
             ],
             "when": {
               "kind": "not",
@@ -5826,6 +7119,10 @@
         "label": "Un voleur dans le personnel",
         "tantQue": [
           "mineurs",
+          "mineurs-aux-jours-chomes",
+          "mineurs-exigeants",
+          "mineurs-tire-au-flanc",
+          "mineurs-a-surveiller",
           "contremaitre",
           "ingenieur",
           "alchimiste",
@@ -5905,6 +7202,10 @@
         "label": "Vol récent",
         "tantQue": [
           "mineurs",
+          "mineurs-aux-jours-chomes",
+          "mineurs-exigeants",
+          "mineurs-tire-au-flanc",
+          "mineurs-a-surveiller",
           "contremaitre",
           "ingenieur",
           "alchimiste",

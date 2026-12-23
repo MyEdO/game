@@ -33,6 +33,6 @@ export function meteoDuLieu(etat: Pick<Jeu, 'scene' | 'travelPlan'>): MeteoDuLie
   const { scene } = etat;
   if (scene && isIndoor(scene)) return {};
   const temps = activeDayWeather(etat) ?? scene?.weather?.id;
-  const visibilite = etat.travelPlan?.sea?.weather.visibilite ?? scene?.visibilite?.id;
+  const visibilite = etat.travelPlan?.sea?.weather?.visibilite ?? scene?.visibilite?.id;
   return { ...(temps && { temps }), ...(visibilite && { visibilite }) };
 }

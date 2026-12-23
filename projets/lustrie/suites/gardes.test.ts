@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { draineCascade, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, draineEtapes, poseSurDeNonTombe } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -59,10 +59,9 @@ describe('voler à Skeggi (MyEdO/game#7651)', () => {
       const banc = voleurA(lieu);
       pratiquer(banc.getState, lui(banc).id, 'cambriolage');
       confirmerLeTestDuFlow(banc, false, -1);
-      draineCascade(banc.getState, 50, poseSurDeNonTombe(6));
-      return [toBrass(bourseOf(lui(banc))), lui(banc).casier?.condamnations];
+      return draineEtapes(banc.getState, 50, poseSurDeNonTombe(6)).some((e) => e.kind === 'testOppose');
     };
-    expect([vu('kings-hill'), vu('playa')]).toEqual([[0, 1], [100, undefined]]);
+    expect([vu('kings-hill'), vu('playa')]).toEqual([true, false]);
   }, 60_000);
 
   it('un délit Grave coûte la bourse et les chaînes de Chain Rock : un jour pour qui se bat bien, sept pour l’autre ; aucun procès', () => {

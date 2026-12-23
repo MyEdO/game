@@ -1,0 +1,13 @@
+{
+  "model": "decor--portail-de-cour.glb",
+  "model_sha256": "deef21319c22b03754ac64508d40d159f725fc708eca1e8f96f5a2323d8862c8",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -14,6 +14,8 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
 import { OBJET_DE_L_ATELIER } from '../data/schemas/catalogue/valeursNeuves.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import type { FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 
 const VIDE = catalogueDeTest({});
@@ -113,6 +115,16 @@ describe('les lectures de l’édition', () => {
     expect(choixDuChamp('entite', personnage, ['statblock'], cadre)?.[0]).toMatchObject({
       valeur: { type: 'statblock', label: LIVRE_DE_SCENE['semences-de-scene.json'].profil, char: { M: 4 } }, refus: null,
     });
+  });
+
+  it('les dés imposés d’un Effet `engendrer` se choisissent parmi les étapes de son générateur, sous leur libellé', () => {
+    const catalogue = catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE, AFFAIRE] });
+    const cadre = { scene: emptyScene('atelier-de-lecture', 4, 4, CAT), projet: { scenes: [], narratif: emptyNarratif() }, source: sourceServie(null), catalogue };
+    const choix = ({ id }: typeof TAVERNE | typeof AFFAIRE) => choixDuChamp('entite', {
+      id: 'comptoir', kind: 'prop', pos: { x: 1, y: 1 },
+      usable: { actions: [{ id: 'tirer', label: 'Tirer', flow: { kind: 'effet', effet: { type: 'engendrer', generateur: { id }, des: {} } } }] },
+    }, ['usable', 'actions', 0, 'flow', 'effet', 'des'], cadre);
+    for (const gen of [TAVERNE, AFFAIRE]) expect(choix(gen)).toEqual(gen.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null })));
   });
 
   it('projette dans les réglages du projet ses seuls axes actifs, et les y réécrit', () => {

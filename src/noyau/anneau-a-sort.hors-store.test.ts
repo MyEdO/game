@@ -1,0 +1,196 @@
+/** L'anneau qui lance son Sort sans Test : son issue à +0 DR, sa recharge, ses Expositions. ADE II 04 l.418, l.459-467 ;
+ *  LDB 46 l.101, l.156 ; MyEdO/game#742 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { tirerLeSort } from '../engine/lecture';
+import { castTestOf } from '../engine/magic';
+import { applyOps } from '../engine/ops';
+import { makeRNG } from '../engine/dice';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { nomDe } from '../engine/nom';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { effectiveSpellOf, isDispellableCast } from './combatFlow';
+import type { BattleState } from './etat';
+import { fenetreDIncantation } from './fenetreDIncantation';
+import { gestesDeLObjet } from './gestesDeLObjet';
+import { jetsEnVue } from './jetsEnVue';
+import { emptyScene } from './monde/scene';
+import { spawnEnemy } from './monde/spawn';
+import { fermeturesDuFlux } from './verbesOuverts';
+
+const LIVRE = { book: 'livre-de-base', page: 1 } as const;
+const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };
+const sort = (id: string, domaine?: string) => ({
+  ...SORT_COMMUN, id, label: `Sort ${id}`, cn: 4, range: { kind: 'self' }, target: { kind: 'self' },
+  effects: { kind: 'sequence', etapes: [] }, ...(domaine ? { commun: undefined, domainId: { id: domaine } } : {}),
+}) as never;
+const SORT = 'sort-sur-soi-de-test';
+const SORT_NOIR = 'sort-noir-de-test';
+const PROJECTILE = 'projectile-de-test';
+const ANNEAU = 'anneau-a-sort-de-test';
+const RUBIS = 'anneau-a-trois-sorts-de-test';
+const ECORCE = 'ecorce-de-test';
+const TABLE = 'table-des-sorts-de-test';
+const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee' }] } } };
+const bijou = (id: string, champs: object) => ({
+  id, type: 'trappings', accord: 'masculin', availability: null, price: null, label: `Objet ${id}`, categorie: 'trapping',
+  subType: { id: 'vetements-et-accessoires' }, qualities: [], source: LIVRE, ...champs,
+}) as never;
+const CAT = catalogueAvec({
+  'domains.json': [NOIR],
+  'spells.json': [sort(SORT), sort(SORT_NOIR, NOIR.id), { ...SORT_COMMUN, id: PROJECTILE, label: 'Projectile de test', cn: 4, missile: true, damage: 4 }],
+  'trappings.json': [
+    bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effets: EXPOSE }, recharge: { heures: 24 } }),
+    bijou(RUBIS, { lecture: { sansTest: true, sort: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
+    bijou(ECORCE, { specsSource: 'groupesDAppartenance' }),
+  ],
+  'tables.json': [{
+    id: TABLE, type: 'tables', kind: 'tiree', label: 'Table des Sorts de test', die: { n: 1, sides: 100 }, source: LIVRE,
+    entries: [{ min: 1, max: 100, id: 'noir', label: 'Noir', ops: [{ op: 'giveTrapping', objet: { id: ANNEAU }, sortTire: { famille: 'arcane', domaine: { id: NOIR.id }, ni: 12, table: { id: TABLE } } }] }],
+  }] as never,
+});
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); banc.getState().ensemencerLeTirage(21); });
+
+const objet = (id: string, spec?: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, equipped: true, ...(spec ? { spec } : {}) });
+/** Un héros sans Talent ni Compétence, porteur de `item`. */
+const porteur = (item: ItemInstance) => combattantDeTest({ id: 'porteur', kind: 'heros', items: [item] });
+const etat = () => banc.getState();
+const heros = (h: Combatant) => etat().party.find((x) => x.id === h.id)!;
+const vise = (h: Combatant, item: ItemInstance, sortId: string) => etat().incanterLeSort(h.id, sortId, h.id, item.uid);
+const offre = (h: Combatant, item: ItemInstance) => gestesDeLObjet(etat(), h.id, item.uid)!.lire!;
+
+/** `h` à son tour, face à un ennemi à deux cases. */
+function auCombat(h: Combatant) {
+  h.pos = { x: 5, y: 5 };
+  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 });
+  e.skills = [];
+  const order = [h.id, e.id];
+  const battle: BattleState = {
+    combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
+    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [],
+  };
+  banc.setState({ mode: 'battle', scene: emptyScene('s', 20, 20) as never, battle, party: [h], net: { ...etat().net, gmSeat: 0 } });
+  return e;
+}
+/** `h` lance le Projectile de `a` sur `e` : la case de l'anneau vise, le clic ouvre la fenêtre. */
+function viseLEnnemi(a: ItemInstance, e: Combatant) {
+  banc.jouerLaCase('lecture-de-parchemin', { spellId: PROJECTILE, itemUid: a.uid });
+  banc.actions.cliquerLeCombattant(e.id);
+}
+
+describe('l’anneau de sort', () => {
+  it('lance son Sort sans rien à jeter, à +0 DR, et s’annule tant qu’il n’est pas validé (l.459, l.465)', () => {
+    const a = objet(ANNEAU, SORT);
+    const h = porteur(a);
+    banc.setState({ party: [h] });
+    vise(h, a, SORT);
+    expect(etat().pendingCast!.result).toMatchObject({ cast: true, sansTest: true, sl: 0 });
+    expect(fenetreDIncantation(etat())).toMatchObject({ jete: true, ligne: null, ni: null, issue: { id: 'lance' }, annulation: null });
+    expect(jetsEnVue(etat())).toEqual([]);
+    expect(fermeturesDuFlux(etat(), 'incantation')).toMatchObject({ lancer: 'nonOffert', relancer: 'nonOffert', annuler: null, valider: null });
+    etat().jetAnnuler('incantation');
+    expect(etat().pendingCast).toBeNull();
+    expect(offre(heros(h), a).refus, 'l’annulation ne dépense rien').toBeNull();
+  });
+
+  it('se contre comme tout Sort, à +0 DR (LDB 46 l.156)', () => {
+    const a = objet(ANNEAU, SORT);
+    const h = porteur(a);
+    banc.setState({ party: [h] });
+    vise(h, a, SORT);
+    const pc = etat().pendingCast!;
+    expect(isDispellableCast(pc, effectiveSpellOf(pc, h, CAT)!, CAT)).toBe(true);
+    expect(castTestOf(pc.result!, CAT)).toMatchObject({ success: true, sl: 0, base: 0 });
+  });
+
+  it('n’est pas détruit : il se recharge vingt-quatre heures (l.465)', () => {
+    const a = objet(ANNEAU, SORT);
+    const h = porteur(a);
+    banc.setState({ party: [h], gameTime: 600 });
+    vise(h, a, SORT);
+    etat().jetValider('incantation');
+    expect(heros(h).items!.map((i) => i.uid)).toEqual([a.uid]);
+    expect(offre(h, a)).toEqual({ refus: { motif: 'objetEnRecharge', objet: dataLabel(a.label), heures: 24 }, choix: [] });
+    vise(h, a, SORT);
+    expect(etat().pendingCast).toBeNull();
+    banc.setState({ gameTime: 600 + 24 * 60 });
+    expect(offre(h, a).refus).toBeNull();
+  });
+
+  it('non porté, ne lance rien (l.467)', () => {
+    const a = { ...objet(ANNEAU, SORT), equipped: false };
+    const h = porteur(a);
+    banc.setState({ party: [h] });
+    expect(offre(h, a)).toEqual({ refus: { motif: 'objetNonPorte', qui: nomDe(h), objet: dataLabel(a.label) }, choix: [] });
+  });
+
+  it('expose à la Corruption selon le Domaine de son Sort, comme un parchemin (l.418, l.465)', () => {
+    const joue = (sortId: string) => {
+      const a = objet(ANNEAU, sortId);
+      const h = porteur(a);
+      banc.setState({ party: [h], pendingCorruption: null });
+      vise(h, a, sortId);
+      etat().jetValider('incantation');
+      return etat().pendingCorruption?.level ?? null;
+    };
+    expect(joue(SORT)).toBeNull();
+    expect(joue(SORT_NOIR)).toBe('moderee');
+  });
+});
+
+describe('l’anneau à trois usages, au Sort de sa fiche', () => {
+  it('jette la Localisation de son Projectile, et rien d’autre (LDB 46 l.101)', () => {
+    const a = objet(RUBIS);
+    const h = porteur(a);
+    const e = auCombat(h);
+    viseLEnnemi(a, e);
+    const lignes = () => jetsEnVue(etat()).find((j) => j.flux === 'incantation')!.lignes;
+    expect(etat().pendingCast!.result).toBeNull();
+    expect(lignes()).toMatchObject([{ genre: 'table', etat: 'aJouer', jet: null }]);
+    etat().jetLancer('incantation');
+    const res = etat().pendingCast!.result!;
+    expect(res).toMatchObject({ cast: true, sansTest: true, sl: 0, hit: true });
+    expect(lignes()).toMatchObject([{ genre: 'table', etat: 'revele', jet: { d100: res.roll } }]);
+    expect(fermeturesDuFlux(etat(), 'incantation')).toMatchObject({ relancer: expect.any(String), annuler: expect.any(String), valider: null });
+    etat().jetValider('incantation');
+    const apres = etat().battle!.combatants.find((c) => c.id === e.id)!;
+    expect(apres.wounds.current).toBeLessThan(e.wounds.max);
+  });
+
+  it('sert trois fois par vingt-quatre heures (l.467)', () => {
+    const a = objet(RUBIS);
+    let h = porteur(a);
+    const lances = [0, 1, 2, 3].map(() => {
+      const e = auCombat(h);
+      banc.jouerLaCase('lecture-de-parchemin', { spellId: PROJECTILE, itemUid: a.uid });
+      const arme = etat().battle!.action === 'incantation';
+      if (arme) {
+        banc.actions.cliquerLeCombattant(e.id);
+        etat().jetLancer('incantation');
+        etat().jetValider('incantation');
+      }
+      h = etat().battle!.combatants.find((c) => c.id === h.id)!;
+      return arme;
+    });
+    expect(lances).toEqual([true, true, true, false]);
+  });
+});
+
+describe('le tirage de ce que porte l’anneau', () => {
+  it('le Sort suit les deux jets de la table des parchemins (l.402, l.465)', () => {
+    expect(tirerLeSort({ table: { id: TABLE } } as never, makeRNG(4), CAT)).toBe(SORT_NOIR);
+  });
+  it('la Créature sort du Tableau de créature aléatoire (l.468)', () => {
+    const h = porteur(objet(ANNEAU, SORT));
+    applyOps(h, [{ op: 'giveTrapping', objet: { id: ECORCE }, cible: { id: 'creature-aleatoire' } }] as never, { rng: makeRNG(4), idNeuf: idsDeTest, catalogue: CAT } as never);
+    const groupes = CAT['tables.json']!.find((x) => x.id === 'creature-aleatoire')!.entries.map((r) => r.id);
+    expect(groupes).toContain(h.items!.find((i) => i.trappingId === ECORCE)!.spec);
+  });
+});

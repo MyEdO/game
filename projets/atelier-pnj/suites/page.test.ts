@@ -250,7 +250,7 @@ describe('Mes PNJ', () => {
   it('écarte au chargement une entité fautive, et dit sa faute', () => {
     const bonne: SceneEntity = { id: 'a', kind: 'personnage', pos: POS, creature: { id: profils[0].id } };
     const fautive = { id: 'b', kind: 'personnage', pos: POS, creature: { id: `${profils[0].id}-hors-du-bestiaire` } };
-    const racine = page(JSON.stringify({ format: 'atelier-des-pnj', version: 3, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
+    const racine = page(JSON.stringify({ format: 'atelier-des-pnj', version: 4, pnj: [{ entite: bonne }, { entite: fautive }], rencontres: [] }));
     presser(racine, 'voirMesPnj');
     expect(racine.querySelectorAll('.mes-pnj .garde')).toHaveLength(1);
     const [faute] = fautesDeLEntite(fautive, cat);

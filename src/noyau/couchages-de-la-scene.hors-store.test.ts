@@ -7,11 +7,9 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
-import { seedBattleRng } from './battleRng';
-import { makeRNG } from '../engine/dice';
 import { toBrass } from '../engine/money';
 import { totalDesBourses } from './bourseFlow';
-import { draineCascade } from './cascade.testkit';
+import { exposesAuRisque } from './cascade.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 
@@ -37,17 +35,11 @@ function auRelais(couchages?: NonNullable<Scene['rest']>['couchages']): void {
 describe('une auberge de scène au séjour déjà payé (LDB 66 l.5)', () => {
   it('ouvre chambre et repas à note nulle : la nuit se valide sur bourse vide et le repas piètre expose à la Courante galopante', () => {
     auRelais([{ id: 'chambre', prix: { brass: 0 }, source: LDB }, { id: 'repas', prix: { brass: 0 }, source: LDB }]);
-    const graine = Array.from({ length: 1000 }, (_, i) => i + 1).find((s) => makeRNG(s).int(1, 100) <= 10)!;
-    seedBattleRng(graine);
     g().ouvrirLeRepos();
     expect(g().pendingRest!.perHero).toEqual({ h1: { lodging: 'chambre-1', food: 'repas' }, h2: { lodging: 'chambre-1', food: 'repas' } });
     g().fenetreValider('repos');
     expect(g().pendingRest).toBeNull();
-    const exposes = g().pendingCascade!.participants
-      .filter((s) => s.kind === 'contagion' && s.meta?.diseaseName === 'courante-galopante')
-      .flatMap((s) => s.participants?.map((r) => r.id) ?? (s.actorId ? [s.actorId] : []));
-    expect(exposes.length).toBeGreaterThan(0);
-    draineCascade(g);
+    expect(exposesAuRisque(g, 'courante-galopante', 10)).toEqual(['h1', 'h2']);
     expect(toBrass(totalDesBourses(g().party))).toBe(0);
   });
 

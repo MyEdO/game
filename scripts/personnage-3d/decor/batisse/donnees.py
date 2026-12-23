@@ -1,5 +1,5 @@
 """Données des éléments de bâtiment (#4335) : un GLB par décor `cheminee`, `cheminee-interieure`, `clocheton`,
-`arche-ruine`, `escalier-bois`, `stalle-ecurie`, `grille` et `paravent` de `src/data/props.json`, bâti dans l'enveloppe
+`arche-ruine`, `escalier-bois`, `stalle-ecurie`, `grille`, `paravent`, `atre-a-chaudron` et `atre-a-broche` de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune
 en fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le
 front de la recette vers -y, z vers le haut).
@@ -26,6 +26,9 @@ front de la recette vers -y, z vers le haut).
 - `grille` : une fosse d'ombre ; un cadre de fers plats rivés ; trois barreaux à trous renflés que traversent trois
   barreaux ronds.
 - `paravent` : trois feuilles à deux montants, trois traverses et une toile tendue, liées par des gonds de bois.
+- `atre-a-chaudron` et `atre-a-broche` (#7260) : la maçonnerie de `cheminee-interieure`, plus large, et le bas de sa
+  gaine en assises. Le premier : un chaudron à trois pieds plein de soupe, pendu à sa crémaillère, une tringle, une louche
+  et une cuiller. Le second : deux hâtiers, une broche et sa manivelle, un cochon de lait ficelé, une lèchefrite.
 
 Écarts aux recettes, tenus dans leur enveloppe. `cheminee` : le chapeau de la mitre déborde sa boîte, sous l'enveloppe
 du couronnement. `cheminee-interieure` : le linteau en plate-bande occupe le haut de l'ouverture, que la recette laisse
@@ -55,13 +58,16 @@ MATERIAUX = {
     "stalle-ecurie": {**BOIS, "paille": ("vegetal", "paille")},
     "grille": {**FER, "ombre": ("accent", "ombre")},
     "paravent": {**BOIS, "toile": ("vet1", "toile-ecrue")},
+    "atre-a-chaudron": {**PIERRE, **FER, **BOIS, "potage": ("vet1", "croute"), "braises": ("accent", "braises")},
+    "atre-a-broche": {**PIERRE, **FER, "chair": ("corps", "peau-morte"), "corde": ("vet1", "corde"), "braises": ("accent", "braises")},
 }
 
 BUDGET_TRIANGLES = {"cheminee": 2600, "cheminee-interieure": 5200, "clocheton": 5500, "arche-ruine": 3200,
-                    "escalier-bois": 2800, "stalle-ecurie": 3600, "grille": 1400, "paravent": 2000}
+                    "escalier-bois": 2800, "stalle-ecurie": 3600, "grille": 1400, "paravent": 2000,
+                    "atre-a-chaudron": 7600, "atre-a-broche": 8000}
 
 ANGLE_LISSE = {"pierre": 40, "fer": 40, "laiton": 40, "ardoise": 30, "bois": 40, "paille": 50, "toile": 30,
-               "ombre": 30, "emet": 40}
+               "ombre": 30, "emet": 40, "potage": 40, "chair": 60, "corde": 50}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
 arêtes, une pièce tournée est ronde."""
 
@@ -144,6 +150,23 @@ ATRE = {
             "couche": (1.0, 0.85, 7), "buches": ((-0.55, 0.5), (-0.05, 0.42), (0.5, 0.55)),
             "buche": ((0.0, 0.8), (0.03, 1.0), (0.3, 0.9), (0.55, 1.0), (0.8, 0.88), (0.97, 0.96), (1.0, 0.75))},
 }
+
+# Âtres de cuisine : rang de la hotte dans leur recette, son parement (`geometrie.appareil`).
+HOTTE = {"rang": 5, "parement": {"assises": 4, "pierres": (2, 1), "queue": 0.4, "ecart": 0.2, "retrait": 0.02}}
+
+# Âtre à chaudron, rangs de ses pièces ; `panse`, profil du chaudron, du dehors au dedans ; `patte`, longueur de ses pieds
+# (m) ; `cuilleron`, profil d'une louche.
+CHAUDRON = {"braises": 6, "pot": 7, "soupe": 8, "anse": 9, "tringle": 10, "louche": 11, "cuiller": 12, "patte": 0.05,
+            "panse": ((0.0, 0.0), (0.0, 0.5), (0.1, 0.78), (0.35, 0.98), (0.6, 1.0), (0.85, 0.88), (0.92, 0.86), (0.96, 0.95), (1.0, 0.95),
+                      (1.0, 0.84), (0.85, 0.82), (0.5, 0.9), (0.2, 0.0)),
+            "cuilleron": ((0.0, 0.3), (0.3, 0.8), (0.8, 1.0), (1.0, 1.0))}
+
+# Âtre à broche, rangs de ses pièces ; `fer`, rayon de la broche (m) ; `corps`, profil du cochon de lait, de la croupe au
+# groin ; `pattes`, leur place (part de sa longueur) et leur sens ; `ficelles`, leur place et leur rayon (parts).
+BROCHE = {"braises": 6, "hatiers": (7, 8), "broche": 9, "roti": 10, "lechefrite": 11, "manivelle": 12, "fer": 0.013,
+          "corps": ((0.0, 0.18), (0.03, 0.55), (0.12, 0.86), (0.3, 0.98), (0.52, 0.94), (0.66, 0.74), (0.74, 0.7), (0.84, 0.58), (0.92, 0.36),
+                    (0.96, 0.3), (1.0, 0.3)),
+          "pattes": ((-0.3, -1), (0.12, 1)), "ficelles": ((-0.22, 0.99), (-0.06, 1.0), (0.08, 0.93))}
 
 # Clocheton : rang du socle, de la tour, de la corniche, des abat-sons, de la cloche, des versants, de la hampe et de
 # la traverse de la croix.

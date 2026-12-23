@@ -5004,7 +5004,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "characteristics": [
@@ -7893,7 +7893,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Fabricant d'arcs"
+        "spec": "fabricant-d-arcs"
       }
     ],
     "characteristics": [
@@ -8567,7 +8567,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Bricoleur"
+        "spec": "bricoleur"
       }
     ],
     "characteristics": [
@@ -9577,7 +9577,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       }
     ],
     "characteristics": [
@@ -11403,7 +11403,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Boucher"
+        "spec": "boucher"
       }
     ],
     "characteristics": [
@@ -16753,8 +16753,7 @@
         "id": "corde"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "Voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
@@ -17801,8 +17800,7 @@
     ],
     "trappings": [
       {
-        "id": "outils-professionnels",
-        "spec": "Voleur"
+        "id": "outils-professionnels-voleur"
       },
       {
         "id": "corde"
@@ -18777,7 +18775,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       }
     ],
     "characteristics": [
@@ -20856,7 +20854,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21157,7 +21155,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21465,7 +21463,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21766,7 +21764,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -36172,8 +36170,7 @@
         "id": "bache-de-toile"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
@@ -38135,7 +38132,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "characteristics": [
@@ -46940,8 +46937,7 @@
         "id": "corde"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
