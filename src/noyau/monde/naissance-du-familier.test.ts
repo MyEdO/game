@@ -8,6 +8,7 @@ import { careersForSpecies, carriereOuverteA } from '../../data/schemas/catalogu
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { bonus, effectiveChar } from '../../engine/characteristics';
+import { createHero } from '../../engine/character';
 import { randomSpeciesTable } from '../../engine/creation';
 import { deMax, deMin, desDuTest } from '../../engine/dice.testkit';
 import { choixParDefaut, naitreEnPersonnage, type ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
@@ -27,6 +28,7 @@ import { CHAR_KEYS } from '../../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { especesOffertes } from '../creation/brouillon';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
+import { betesSuivies, porteurParId } from './combatants';
 import { projeterLaBete } from './spawn';
 
 type Bete = Possession & { nature: 'bete' };
@@ -226,6 +228,44 @@ describe.each(FICHES)('$id : naissance en Personnage', (f) => {
     const porteuse = { ...c, ...nee.corps, fate: undefined, fortune: undefined };
     expect(ecrireLeCorpsDeLaBete(p, porteuse)).toBe(p);
   });
+});
+
+const MARQUES = collectionDuCatalogue('traits', cat).filter((t) => t.capabilities?.markMutations).map((t) => t.id);
+it('au moins un Trait de Marque tire ses mutations au spawn', () => expect(MARQUES.length).toBeGreaterThan(0));
+describe.each(MARQUES)('une bête qui porte %s (#7465)', (marque) => {
+  const f = FICHES[0];
+  const traits = (c: { traits?: { id: string }[] }) => (c.traits ?? []).map((x) => JSON.stringify(x)).sort();
+
+  it.each([['ordinaire', beteDe(f.id, { learnedTraits: [marque] })], ['née en Personnage', naitre(f, { learnedTraits: [marque] })]])('%s : se lit et se nomme en partie, sans se projeter pour se nommer', (_cas, p) => {
+    const banc = ouvrirLeBanc();
+    const maitre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Maître', seed: 1 }, cat);
+    banc.getState().fixerLeGroupe([maitre]);
+    banc.setState({ possessions: [{ ...p, ownerId: maitre.id, label: 'Marquée' }] });
+    expect(betesSuivies(banc.getState()).map((b) => b.label)).toEqual(['Marquée']);
+    expect(porteurParId(banc.getState(), p.uid)!.mutations!.length).toBeGreaterThan(0);
+  });
+
+  it('née en Personnage, relue de son corps : les mêmes Traits et mutations, chacun une fois', () => {
+    const deMutation = new Set<string>();
+    for (let k = 0; k < 12; k++) {
+      const nee = naitre(f, { uid: `pos-${k}`, learnedTraits: [marque] });
+      const c = projeterLaBete(nee, undefined, cat);
+      const ecrite = ecrireLeCorpsDeLaBete(nee, c, cat);
+      expect(ecrite.corps!.mutations).toEqual(c.mutations);
+      const relue = projeterLaBete(ecrite, undefined, cat);
+      expect([traits(relue), relue.mutations]).toEqual([traits(c), c.mutations]);
+      for (const m of c.mutations!) for (const op of m.passive ?? []) if (op.op === 'grantTrait') deMutation.add(m.id);
+    }
+    expect(deMutation.size, 'chemin : des mutations tirées posent un Trait').toBeGreaterThan(0);
+  });
+});
+
+it('une save relue élague le corps d’une bête de ce que le catalogue ne connaît pas (#2333)', () => {
+  const banc = ouvrirLeBanc();
+  const etat = (id: string) => ({ id, value: 1 });
+  banc.setState({ possessions: [beteDe(FICHES[0].id, { corps: { conditions: [etat('etat-hors-catalogue'), etat('sonne')] as never } })] });
+  chargerSurLeBanc(banc, sauverLeBanc(banc));
+  expect((banc.getState().possessions[0] as Bete).corps!.conditions).toEqual([etat('sonne')]);
 });
 
 const VARIABLES = FICHES.flatMap((f) => f.fiche.optionals.flatMap((o) => {

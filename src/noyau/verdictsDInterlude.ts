@@ -1565,7 +1565,7 @@ export interface ContexteDePreJet { ouvrage?: { difficulty: Difficulty } }
  *  compétence que l'ouverture lit manque. LDB 08 l.110, LDB 23 l.66-102, LDB 23 l.220-234, ACE 12 l.21,
  *  ADE II 4 l.41, VDM 02 l.129-141 */
 function voiesDuTest(
-  s: EtatDeComposition, h: Combatant, def: ActivityDef, cibles: CiblesChoisies, fails: Record<string, number>, ctx: ContexteDePreJet,
+  s: EtatDeComposition, h: Combatant, def: ActivityDef, cibles: CiblesChoisies, ctx: ContexteDePreJet,
 ): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
   const cat = catalogueDu(s);
   switch (def.resolver) {
@@ -1600,7 +1600,7 @@ function voiesDuTest(
       if (!talent) return undefined;
       const tMax = talent.max;
       const char: CharKey = tMax && typeof tMax === 'object' ? tMax.bonusOf : 'intelligence';
-      const tentatives = fails[talent.id] ?? 0;
+      const tentatives = h.echecsDApprentissage?.[talent.id] ?? 0;
       return {
         voies: [{ test: { characteristic: char } }],
         mods: tentatives ? [{ label: t('if.acharnement'), value: 10 * tentatives, famille: 'jet', ref: RULE_REF['apprentissage-particulier'] }] : [],
@@ -1639,19 +1639,20 @@ export function preJetDActivite(
   s: EtatDeComposition, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {}, ctx: ContexteDePreJet = {},
 ): PreJetDActivite | undefined {
   const h = herosDe(s, heroId);
-  const voies = h ? voiesDuTest(s, h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
+  const voies = h ? voiesDuTest(s, h, def, cibles, ctx) : undefined;
   const cat = catalogueDu(s);
   const jouee = activiteALaPeriode(s, heroId, def);
-  const nue = h && voies ? travelActivitySpec(h, jouee, voies, cat) : null;
-  if (!h || !voies || !nue || nue.target === null) return undefined;
+  if (!h || !voies) return undefined;
   // LDB 12 l.195 ; VDM 13 l.528
   const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));
-  const soutien = soutienMod(soutienDe(h, nue.test, aidantsEligibles(familiers, h, nue.test, undefined, cat).map((c) => c.id), cat), cat);
-  const derivees = { ...voies, mods: [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...(soutien ? [soutien] : [])] };
-  const spec = travelActivitySpec(h, jouee, derivees, cat);
+  const soutienA = (test: TestDesigne): ModLine[] => {
+    const soutien = soutienMod(soutienDe(h, test, aidantsEligibles(familiers, h, test, undefined, cat).map((c) => c.id), cat), cat);
+    return soutien ? [soutien] : [];
+  };
+  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienA(test)] }, cat);
   if (!spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
-  const valeurPosee = (derivees.voies ?? []).some((v) => v.valeur != null);
+  const valeurPosee = (voies.voies ?? []).some((v) => v.valeur != null);
   const ligne = rollLine({
     actor: h, test: spec.test, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods,
     ...(valeurPosee ? { valeurEtrangere: true } : {}),

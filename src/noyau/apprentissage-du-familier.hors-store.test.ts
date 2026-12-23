@@ -77,7 +77,7 @@ describe.each([COMBAT, SORTS, POUVOIR].flatMap((f) => NIVEAUX.map((n) => [f, n] 
   it('l’achat d’une Compétence, ou d’un Talent, est refusé avec sa raison et ne coûte rien', () => {
     const j = banc(fiche, { careerLevel });
     const c = j.bete();
-    const avant = structuredClone(j.corps());
+    const avant = structuredClone(j.bete());
     for (const r of competences) {
       j.b.setState({ refus: null });
       j.g().acheterLaCompetence(UID, r);
@@ -90,7 +90,7 @@ describe.each([COMBAT, SORTS, POUVOIR].flatMap((f) => NIVEAUX.map((n) => [f, n] 
       expect(['progressionRefusee', 'talentOutOfCareer'], cle(r)).toContain(j.g().refus?.raison.motif);
       expect(refusDAcquerirLeTalent(c, r.id, r.spec, j.cat)).toMatchObject(REFUSE);
     }
-    expect(j.corps()).toEqual(avant);
+    expect(j.bete()).toEqual(avant);
   });
 
   it('aucun emplacement au choix ne se désigne sur l’un d’eux', () => {
@@ -181,10 +181,10 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)'
 
   it('refuse un sort que le maître ignore, sans rien coûter', () => {
     const j = banc(SORTS, { duMaitre: 4, enseignes });
-    const avant = structuredClone(j.corps());
+    const avant = structuredClone(j.bete());
     j.g().acheterLeSort(UID, 'drain');
     expect(j.g().refus?.raison).toMatchObject({ motif: 'sortInconnuDuMaitre', sort: { id: 'drain' } });
-    expect(j.corps()).toEqual(avant);
+    expect(j.bete()).toEqual(avant);
   });
 
   it.each([[1, 1], [2, 2], [3, 3], [4, 4]])('maître au Niveau %i : %i sorts, puis l’offre se ferme avec sa raison', (duMaitre, plafond) => {

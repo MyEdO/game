@@ -5810,9 +5810,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 187,
-      "note": "VDM 13 l.374, l.514, l.518, l.548-550, l.554"
+      "note": "VDM 13 l.374, l.501, l.510, l.514, l.518, l.548-550, l.554"
     },
-    "maison": "VDM 13 l.374 dit que le familier suit son maître ou « disparaîtra peu à peu de la réalité » sans donner de délai : son maître mort, il disparaît tout de suite, où qu’il soit et en plein combat aussi, sans être hérité ; il part avec un maître renvoyé. MyEdO/game#7465",
+    "maison": "VDM 13 l.374 dit que le familier suit son maître ou « disparaîtra peu à peu de la réalité » sans donner de délai : son maître mort, il disparaît tout de suite, où qu’il soit et en plein combat aussi, sans être hérité ; il part avec un maître renvoyé. MyEdO/game#7465 Sous Empreint d’Aqshy, un feu sans magie, un miracle et une Bénédiction ne le brûlent pas : VDM 13 l.510 n’excepte que les sources magiques hors du Domaine du Feu.",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "13",
@@ -5848,8 +5848,81 @@
       ],
       "soinMagiqueSeul": true,
       "sansSubsistance": true,
-      "lienAuMaitre": true
+      "lienAuMaitre": true,
+      "encombrementDouble": true,
+      "etatSansDegats": {
+        "etat": {
+          "id": "en-flammes"
+        },
+        "talent": {
+          "id": "empreint-d-aqshy"
+        },
+        "domaine": {
+          "id": "feu"
+        }
+      }
     }
+  },
+  {
+    "id": "sans-bras",
+    "type": "traits",
+    "label": "Sans bras",
+    "desc": "Par défaut, on suppose que les familiers ont une apparence humanoïde. Si un sorcier souhaite en concevoir un qui s'en éloigne, le MJ doit envisager quelles capacités ou lacunes résultent de cette nouvelle forme.",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 30,
+      "note": "VDM 02 l.515, l.528"
+    },
+    "maison": "VDM 02 l.528 n’écrit que « Sans bras | −10 ». Il ne tient en main ni arme, ni bouclier, ni objet, et frappe à mains nues, du corps ; ses autres Tests ne changent pas. MyEdO/game#7465",
+    "horsDeLaCreation": true,
+    "passive": [
+      {
+        "op": "maxWeaponHands",
+        "hands": 0
+      }
+    ]
+  },
+  {
+    "id": "sans-odorat",
+    "type": "traits",
+    "label": "Sans odorat",
+    "desc": "Par défaut, on suppose que les familiers ont une apparence humanoïde. Si un sorcier souhaite en concevoir un qui s'en éloigne, le MJ doit envisager quelles capacités ou lacunes résultent de cette nouvelle forme.",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 30,
+      "note": "VDM 02 l.515, l.529"
+    },
+    "maison": "VDM 02 l.529 n’écrit que « Sans odorat | −5 ». Aucun Test du jeu ne demande l’odorat : le Trait n’a pas d’effet. MyEdO/game#7465",
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "sans-parole",
+    "type": "traits",
+    "label": "Sans parole",
+    "desc": "Par défaut, on suppose que les familiers ont une apparence humanoïde. Si un sorcier souhaite en concevoir un qui s'en éloigne, le MJ doit envisager quelles capacités ou lacunes résultent de cette nouvelle forme.",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 30,
+      "note": "VDM 02 l.515, l.530"
+    },
+    "maison": "VDM 02 l.530 n’écrit que « Sans parole | −10 ». Il n’incante aucun Sort, « comme un Sort doit être prononcé » (LDB 46 l.117), rate tout Test de Langue comme qui a perdu la sienne (LDB 18 l.259), et n’en soutient aucun. MyEdO/game#7465",
+    "horsDeLaCreation": true,
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "langue"
+        },
+        "mod": -100
+      },
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "langue"
+        },
+        "blocked": true
+      }
+    ]
   },
   {
     "id": "familier-lie",

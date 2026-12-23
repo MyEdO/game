@@ -86,7 +86,7 @@ import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../../data/schemas/rangees';
 import { facesDuDe, fourchette } from '../../engine/tables';
-import { deElide, enTete, pluriel, t, type MsgKey } from '../../i18n';
+import { deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
@@ -723,6 +723,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'subsisterAvecPeu': return t('codex.op.moitieDesRations');
     case 'nourriParLeFourrage': return t('codex.op.nourriParLeFourrage');
     case 'assistance': return t('codex.op.assistance', { tests: o.tests.map((x) => refLabel('skills', x.skill, undefined, cat)).join(', '), bonus: o.bonus === undefined ? '' : t('codex.op.assistance.bonus', { mod: avecSigne(o.bonus) }) });
+    case 'competenceALaPlace': return t('codex.op.competenceALaPlace', {
+      competence: refLabel('skills', o.skill, undefined, cat),
+      tests: listeEt(o.tests.map((x) => (x.skill ? refLabel('skills', x.skill, undefined, cat) : x.characteristic ? CHAR_LABELS[x.characteristic] : '') + (x.psych ? t('codex.op.competenceALaPlace.trait', { trait: refLabel('psychologies', x.psych, undefined, cat) }) : ''))),
+    });
     case 'ignoreAnimosity': return t('codex.op.ignorerLAnimosite');
     case 'testMod': {
       if (o.duBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });

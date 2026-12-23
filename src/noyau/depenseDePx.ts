@@ -9,7 +9,15 @@ import { carriereOuverteA, careersForSpecies } from '../data/schemas/catalogue/c
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { interditALEspece, talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
-import { eligibleTalent, plafondDesSorts, spellCost, verdictApprentissage, type MaitreDesSorts, type VerdictApprentissage } from '../engine/grimoire';
+import {
+  eligibleTalent,
+  plafondDesSorts,
+  spellCost,
+  vautUnePrise,
+  verdictApprentissage,
+  type MaitreDesSorts,
+  type VerdictApprentissage,
+} from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -112,7 +120,7 @@ export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { disc
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;
-  return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
+  return vautUnePrise(talent, sp) && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
 }
 
 /** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`), ou, sans Espèce (une recrue de fiche),

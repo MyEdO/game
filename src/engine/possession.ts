@@ -181,11 +181,11 @@ const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'conditions', 'criticalWounds', 'cri
   'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
 
 /** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,
- *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations, sorts, armes maîtrisées, Focalisation, pénalités d'incantation et Dissipation en cours, Terreurs subies et Traits psychologiques
+ *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations, sorts, armes maîtrisées, échecs d'Apprentissage, sets d'armes, Focalisation, pénalités d'incantation et Dissipation en cours, Terreurs subies et Traits psychologiques
  *  acquis (`traitsPsyAcquis`). Une bête sans espèce de Personnage
  *  (`estNeeEnPersonnage`) n'en écrit aucun : son profil reste celui du bestiaire. ADE3 68 ; ADE3 72 ; #7465 */
 const CHAMPS_DU_PERSONNAGE_DE_LA_BETE = ['species', 'size', 'progression', 'followsCharacterRules', 'charAdvances', 'skills', 'talents', 'career', 'careerLevel', 'careerHistory', 'careerSlotChoices',
-  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells', 'masteredWeapons', 'focus', 'castPenalties', 'dispel', 'terreursSubies', 'psychTraits'] as const satisfies readonly (keyof Combatant)[];
+  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells', 'masteredWeapons', 'echecsDApprentissage', 'loadouts', 'activeLoadoutId', 'focus', 'castPenalties', 'dispel', 'terreursSubies', 'psychTraits'] as const satisfies readonly (keyof Combatant)[];
 
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number] | (typeof CHAMPS_DU_PERSONNAGE_DE_LA_BETE)[number]>>;
 
@@ -338,7 +338,8 @@ function chargePortee(p: Possession, all: Possession[], visited: Set<string>, ca
   const childrenEnc = all
     .filter((c) => !c.destroyed && c.location.kind === 'embarquee' && c.location.hostUid === p.uid)
     .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
-  return itemsEncumbrance(p.items, cat) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
+  const porteur = p.nature === 'bete' ? { id: p.uid, traits: profilDeLaBete(p, cat).traits } : undefined;
+  return itemsEncumbrance(p.items, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
 }
 
 /** Enc TOTAL transitif (propre + charge portée, `possessionLoadEnc`), replié dans la capacité de

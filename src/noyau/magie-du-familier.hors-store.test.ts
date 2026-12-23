@@ -8,16 +8,19 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { incantationArcane } from '../engine/magic';
+import { castLandProbability, focusDRExpectation, incantationArcane } from '../engine/magic';
 import type { Possession } from '../engine/possession';
-import { assistantsDe, hasSkillAdvance, soutienDe, type TestDesigne } from '../engine/skills';
+import { assistantsDe, hasSkillAdvance, peutTenter, soutienDe, testValue, testValueParts, type TestDesigne } from '../engine/skills';
+import { combatSubstitute } from '../engine/skillCombatApps';
+import { substitutionJetee } from '../engine/combat';
+import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { categoryByKey } from './codex/registry';
 import { applyLeafOps, runFlow } from './combatEffects';
-import { castSpell } from './combatFlow';
+import { buildAiInput, castSpell, etapeDeFrenesie } from './combatFlow';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -179,6 +182,74 @@ describe('Empreint de (Vent) (VDM 13 l.463-469)', () => {
       return drDe(lanceur, 31);
     };
     expect([lancerDe('maitre'), lancerDe('autre'), lancerDe('ennemi')]).toEqual([NU.reussi + plus, NU.reussi + plus, NU.reussi + plus]);
+  });
+});
+
+describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
+  /** Un héros aux Caractéristiques de 30, Focalisation (`vent`) à 50, sans autre Compétence, qui porte `talentId`. */
+  const porteur = (talentId: string, vent: string): Combatant => {
+    const h = mage('Porteur', 1, 30);
+    return {
+      ...h, characteristics: Object.fromEntries(Object.keys(h.characteristics).map((k) => [k, 30])) as unknown as Combatant['characteristics'],
+      talents: [{ talentId, times: 1 }], skills: [{ id: 'focalisation', spec: vent, characteristic: 'force-mentale', advances: 20 }] as Skills,
+    };
+  };
+  const PORTEURS = () => collectionDuCatalogue('talents', cat()).flatMap((x) => (x.passive ?? []).flatMap((op) => (op.op === 'competenceALaPlace' ? [{ id: x.id, op }] : [])));
+
+  it('les huit Talents d’Empreint, chaque Test remplacé à la valeur de la Focalisation, sa ligne le dit', () => {
+    expect(PORTEURS()).toHaveLength(8);
+    for (const { id, op } of PORTEURS()) {
+      const c = porteur(id, op.skill.spec!);
+      for (const { skill, characteristic, psych } of op.tests) {
+        const sujet = { ...(skill ? { skill } : {}), ...(characteristic ? { characteristic } : {}), ...(psych ? { psych: psych.id } : {}) };
+        expect([id, testValue(c, sujet, undefined, cat())]).toEqual([id, 50]);
+        expect(testValueParts(c, sujet, undefined, cat()).map((l) => [l.label, l.value])).toContainEqual([expect.stringMatching(/^Focalisation \(.+\) à la place$/), 20]);
+        if (skill) expect([id, peutTenter(c, { skill }, cat())]).toEqual([id, true]);
+      }
+    }
+  });
+
+  it('Empreint de Shyish : la Focalisation sert d’Intimidation en défense contre qui il effraie (LDB 09 l.287)', () => {
+    const c = porteur('empreint-de-shyish', 'mort');
+    const effraye = { ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] } as unknown as Combatant;
+    expect(combatSubstitute(c, effraye, 'defense', cat())).toEqual({ skillId: 'intimidation', value: 50 });
+    expect(substitutionJetee(c, 'intimidation', cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
+  });
+
+  it('une valeur propre meilleure reste, un autre Test aussi', () => {
+    const { id, op } = PORTEURS().find((p) => p.op.tests.some((x) => x.skill))!;
+    const skill = op.tests.find((x) => x.skill)!.skill!;
+    const c = porteur(id, op.skill.spec!);
+    c.skills.push({ ...skill, characteristic: 'intelligence', advances: 40 } as Skills[number]);
+    expect(testValue(c, { skill }, undefined, cat())).toBe(70);
+    expect(testValueParts(c, { skill }, undefined, cat())).toEqual([]);
+    expect(testValue(c, { skill: { id: 'recherche' } }, undefined, cat())).toBe(30);
+  });
+
+  it('Empreint d’Aqshy donne Frénésie, dont l’entrée se teste à la Focalisation (Aqshy), et elle seule (VDM 13 l.483)', () => {
+    const c = porteur('empreint-d-aqshy', 'feu');
+    expect(effectiveTalents(c, cat()).map((x) => x.talentId)).toContain('frenesie');
+    banc.setState({ battle: null, party: [c] });
+    expect(etapeDeFrenesie(g, g().party[0])).toMatchObject({ base: 30, mods: expect.arrayContaining([expect.objectContaining({ label: 'Focalisation (Aqshy) à la place', value: 20 })]) });
+    expect(testValue(c, { characteristic: 'force-mentale' }, undefined, cat())).toBe(30);
+  });
+});
+
+describe('l’estimation de l’IA compte le Soutien (VDM 13 l.493)', () => {
+  it('l’Assistant magique à portée relève la chance de lancer, celle hors de portée non', () => {
+    const [pres, loin] = [4, 5].map((metres) => {
+      const { maitre, betes } = poser([POUVOIR]);
+      engager(maitre, { [betes[0]]: metres });
+      const { id } = maitre;
+      const offert = buildAiInput(lu(id), g).spells.find((s) => s.id === SORT)!;
+      const seul = castLandProbability(lu(id), entreeDe('spells', SORT, cat())!, undefined, undefined, undefined, cat());
+      return { offert: offert.landProb!, seul, focus: offert.focusState };
+    });
+    expect(loin.offert).toBe(loin.seul);
+    expect(pres.offert).toBeGreaterThan(pres.seul);
+    const c = lu(g().party[0].id);
+    const sort = entreeDe('spells', SORT, cat())!;
+    expect(focusDRExpectation(c, sort, cat(), { count: 1, bonus: 20, ids: ['x'] })!).toBeGreaterThan(focusDRExpectation(c, sort, cat())!);
   });
 });
 

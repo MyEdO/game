@@ -171,6 +171,16 @@ describe('le Soutien du familier (VDM 02 l.783 ; VDM 13 l.528 ; LDB 12 l.195)', 
     expect(target).toBe(value - 10 + bonus);
   });
 
+  it('compté par voie : la voie soutenue passe devant la meilleure valeur nue', () => {
+    const maitre = poser([SORTS], [RECHERCHE]);
+    const survie = { id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 15 } as Combatant['skills'][number];
+    banc.setState({ party: [{ ...g().party[0], skills: [...maitre.skills, survie] }] });
+    const value = testValue(g().party[0], { skill: { id: 'recherche' } });
+    expect(testValue(g().party[0], { skill: { id: 'survie-en-exterieur' } })).toBe(value + 5);
+    const def = { ...activityById('planification-du-voyage', cat())!, where: undefined };
+    expect(preJetDActivite(g(), maitre.id, def)).toMatchObject({ test: { skill: { id: 'recherche' } }, value, mods: [{ value: 10 }], target: value + 10 });
+  });
+
   it('l’Assistant magique y donne ses +20, une fois', () => {
     const maitre = poser([POUVOIR], [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 5 }]);
     const { mods } = preJetDActivite(g(), maitre.id, activityById('identify', cat())!)!;
@@ -248,7 +258,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
     expect(familier().xp).toBe(avant.xp - xpCost);
     expect(avant.bourse - bourse()).toBeGreaterThan(0);
     expect(sansLaBourse(g().party[0])).toEqual(avant.maitre);
-    expect(g().interlude!.perHero[uid].learnFails).toEqual(reussi ? undefined : { [TALENT]: 1 });
+    expect(familier().echecsDApprentissage).toEqual(reussi ? undefined : { [TALENT]: 1 });
     relu();
   });
 
@@ -341,8 +351,39 @@ describe('l’offre à l’écran (VDM 02 l.783-790)', () => {
   });
 });
 
+describe('l’échec d’Apprentissage dure (LDB 23 l.72)', () => {
+  it('d’un intermède à l’autre, sauvegarde relue, jusqu’au Talent appris', () => {
+    const { maitre, uid } = offrir(SORTS);
+    pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
+    tester(false, -1);
+    clore(banc);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    banc.actions.ouvrirLInterlude(3);
+    tirerSansEffet(g);
+    ameliorer(g().party.find((h) => h.id === maitre)!, uid);
+    const bonus = () => preJetDActivite(g(), uid, activityById('learn', cat())!, { talentId: TALENT })!.mods.map((m) => m.value);
+    expect(bonus()).toEqual([10]);
+    pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
+    tester(true, 1);
+    expect(familier().talents!.some((x) => x.talentId === TALENT)).toBe(true);
+    expect(familier().echecsDApprentissage).toEqual({});
+  });
+});
+
 describe('sous l’édition 5e, la progression du familier reste celle de la 4e', () => {
-  it.each([[SORTS, OBJETS, 'noArtefact'], [POUVOIR, OBJETS, 'noArtefact']] as const)('%s : ses trois Activités s’ouvrent ou disent ce qui leur manque, et l’Apprentissage le change', (fiche, sienne, motif) => {
+  it.each([COMBAT, SORTS, POUVOIR] as const)('%s naît, chacune de ses Compétences une fois, sous son id 5e', (fiche) => {
+    banc = ouvrirLeBanc({ graine: 7, catalogue: catalogueDuJeu5e() });
+    const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, cat());
+    banc.setState({ party: [{ ...nu, aiControlled: true }], possessions: [] });
+    applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
+      { idNeuf: idsDeTest, rng: desDuTest, auteurId: nu.id });
+    const cles = familier().skills.map((s) => `${s.id}:${s.spec ?? ''}`);
+    expect(cles.length).toBeGreaterThan(0);
+    expect(new Set(cles).size).toBe(cles.length);
+    expect(cles.filter((c) => /:(parade|escrime)$/.test(c)).length).toBeLessThanOrEqual(1);
+  });
+
+  it.each([[COMBAT, ARME, 'noWeaponToMaster'], [SORTS, OBJETS, 'noArtefact'], [POUVOIR, OBJETS, 'noArtefact']] as const)('%s : ses trois Activités s’ouvrent ou disent ce qui leur manque, et l’Apprentissage le change', (fiche, sienne, motif) => {
     banc = ouvrirLeBanc({ graine: 7, catalogue: catalogueDuJeu5e() });
     const { uid } = offrir(fiche);
     const refus = Object.fromEntries([...COMMUNES, sienne].map((id) => [id, refusDeLaComposition(g(), uid, { activite: id, cibles: {}, atouts: [], defauts: [] }, false)]));

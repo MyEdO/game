@@ -18,6 +18,7 @@ import { fortuneMax, resolveMax, type ReserveVariee } from './talentEffects';
 import { emplacementsDeDotation, porteurDuProfil, valeursDeLEmplacement } from './trappingChoices';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { competencesLuesSous } from '../data/schemas/catalogue/ids';
 import { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { estDotationDObjet } from '../data/schemas/catalogue/objets';
@@ -40,6 +41,12 @@ function refsDe(quoi: 'skill' | 'talent', a: Emplacement, cat: Catalogue): RefDe
   if ('of' in a) return a.of.flatMap((option) => refsDe(quoi, option, cat));
   return a.choix == null ? [{ id: a.id, ...(a.spec ? { spec: a.spec } : {}) }] : poolDuJoker(quoi, a, cat).map((spec) => ({ id: a.id, spec }));
 }
+
+/** L'espèce `espece`, les Compétences qu'elle offre lues sous `cat` (`competencesLuesSous`). Q8 (#6163, 2026-12-07) */
+const lueSous = (espece: Espece, cat: Catalogue): Espece => ({
+  ...espece,
+  skills: [...competencesLuesSous(espece.skills.filter((a) => 'id' in a), cat), ...espece.skills.filter((a) => !('id' in a))],
+});
 
 /** Les emplacements de Talent que le joueur désigne : tous, ou, quand l'espèce les acquiert tous, ceux qui offrent une
  *  alternative. ADE3 68 l.41 ; VDM 13 l.424 */
@@ -80,7 +87,7 @@ export function choixParDefaut(espece: Espece, cat: Catalogue = catalogueDuProce
     const { des, fixe } = variationDEspece(base, '4e');
     return des * 5.5 + fixe;
   };
-  const skills = [...espece.skills].sort((a, b) => moyenne(b) - moyenne(a));
+  const skills = [...lueSous(espece, cat).skills].sort((a, b) => moyenne(b) - moyenne(a));
   return {
     ...speciesSkillDefaults({ ...espece, skills }, undefined, quotasDe(espece), cat),
     talents: talentsAChoisir(espece, cat).slice(0, nombreDeTalents(espece, cat)).flatMap((a) => refsDe('talent', a, cat).slice(0, 1)),
@@ -129,8 +136,9 @@ function designerLeDomaine(porteur: Combatant, carriere: string, domaine: string
  *  bestiaire. Refuse une bête qui n'en a pas. ADE3 68 l.5 ; VDM 13 l.382-386 */
 function naissanceDe(bete: Bete, cat: Catalogue, creation: CreationDuFamilier | undefined): { fiche: EntreeDuDataset<'creatures'>; espece: Espece } {
   const fiche = 'id' in bete.ref ? entreeDe('creatures', bete.ref.id, cat) : undefined;
-  const espece = entreeDe('species', fiche?.especeDeNaissance?.id, cat);
-  if (!fiche || !espece) throw new Error(`Naissance du familier : « ${bete.uid} » n'a pas d'espèce de naissance (ADE3 68 l.5).`);
+  const imprimee = entreeDe('species', fiche?.especeDeNaissance?.id, cat);
+  if (!fiche || !imprimee) throw new Error(`Naissance du familier : « ${bete.uid} » n'a pas d'espèce de naissance (ADE3 68 l.5).`);
+  const espece = lueSous(imprimee, cat);
   if (!creation) return { fiche, espece };
   const { domaine } = creation;
   return { fiche, espece: { ...espece, skills: sousLeDomaine('skill', espece.skills, domaine, cat), talents: sousLeDomaine('talent', espece.talents, domaine, cat) } };
@@ -304,7 +312,7 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG
   const { valeursDesTraitsAppris: _tirage, ...reste } = bete;
   return {
     ...reste,
-    items: [...bete.items, ...[...dotees, ...armes].map((i) => ({ ...i, possessionDeDepart: true as const }))],
+    items: [...bete.items, ...[...dotees, ...armes].map((i) => ({ ...i, possessionDeDepart: bete.uid }))],
     charsRolled,
     ...(valeurs.length ? { valeursDesTraitsAppris: Object.fromEntries(valeurs) } : {}),
     corps: { ...corps, ...(careerSlotChoices ? { careerSlotChoices } : {}), fortune: fortuneMax(porteur, cat), resolve: resolveMax(porteur, cat) },

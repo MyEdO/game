@@ -443,6 +443,7 @@ describe('l’Incantation', () => {
     const maitre = poserLeMage(35);
     incanter(maitre);
     const { avantage } = g().pendingCast!.support!;
+    expect(fenetreDIncantation(g())!.ligne.sources, 'annoncé avant le jet').toEqual(avantage);
     g().jetLancer('incantation');
     expect(g().pendingCast!.result!.sources).toEqual(avantage);
     expect(avantage).toHaveLength(1);

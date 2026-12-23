@@ -2798,6 +2798,8 @@ export const fr = {
   'refus.rituelNoSelection': '{qui} : aucun Rituel à accomplir, ni appris ni lu dans un grimoire.',
   'refus.rituelSansBete': '{sort} : {qui} n’a auprès de lui aucune bête que ce Rituel puisse viser.',
   'refus.rituelSansFamilier': '{sort} : aucun Domaine de {qui} ne crée de familier.',
+  'refus.rituelDUnFamilier': '{sort} : {qui} est un familier et ne peut en avoir un.',
+  'refus.traitContraireAuFamilier': '{trait} ôterait à {familier} ce qui en fait un.',
   'refus.rituelBeteDejaLiee': '{animal} porte déjà {trait}.',
   'refus.rituelBeteSansTrait': '{animal} n’a pas {trait}.',
   'refus.rituelBeteSansHarmonie': '{animal} n’est pas en harmonie avec {qui}.',
@@ -3331,6 +3333,7 @@ export const fr = {
   'cible.personneChoisie': 'une personne choisie',
   // Recette navigateur (DEV, __wfrp) — messages de couture, hors narration de partie.
   'dev.creatorNotMounted': "✗ créateur non monté — ouvrir l'écran de création de personnage (__wfrp.screen('creator') ou équivalent)",
+  'sk.aLaPlace': '{competence} à la place',
   'if.acharnement': 'Acharnement',
   'if.activiteOfferteAuFamilier': '{nom} peut entreprendre une Activité avant la fin de l’intermède, au choix : {activites}.',
   // INTERLUDE (`noyau/interludeFlow.ts`, LDB 22-23) — narration de journal, étapes et Activités.
@@ -5799,6 +5802,8 @@ export const fr = {
   'codex.op.nourriParLeFourrage': 'trouve sa nourriture à chaque Test de fourrage du groupe, même raté',
   'codex.op.assistance': 'reçoit son Soutien{bonus} aux Tests de {tests}, même sans la Compétence',
   'codex.op.assistance.bonus': ' de {mod}',
+  'codex.op.competenceALaPlace': 'peut tester {competence} à la place de {tests}',
+  'codex.op.competenceALaPlace.trait': ' pour {trait}',
   'codex.op.ignorerLAnimosite': 'ignore ses Animosités et Préjugés',
   'codex.op.modificateurDeTest.bras': '{mod} DR aux Tests qui utilisent le bras touché',
   'codex.op.modificateurDeTest.gagne': 'gagne {mod} aux Tests{main}',

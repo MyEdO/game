@@ -63,6 +63,10 @@ export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Ca
   return out;
 }
 
+/** Talents qu'octroient les Talents `talents`, par leur passif `grantTalent`. VDM 13 l.471 */
+const talentGrantedTalents = (talents: readonly Pick<TalentInstance, 'talentId'>[], cat: Catalogue): RefDesignee[] =>
+  talents.flatMap((t) => (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
+
 /** Talents octroyés par un effet ACTIF porté (`ActiveEffect.grantedTalent`, op `grantTalent` à durée —
  *  Flambeau de Vertu : Sans peur ; Cœurs ardents : Cœur vaillant ; Chanceux d'un événement de bord).
  *  TEMPORAIRES par construction : ils vivent sur l'effet porteur et s'éteignent avec lui, sans jamais
@@ -81,7 +85,8 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
 
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté
  *  (`traitGrantedTalents`, ex. Marque de Khorne → Savoir-vivre (Suivants de Khorne), MDG 07 l.250) + ceux
- *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue (`auraMods`, ADE3 71 l.15), MOINS ceux qu'un effet actif SUSPEND (op
+ *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue (`auraMods`, ADE3 71 l.15) + ceux qu'un
+ *  Talent acquis octroie (`talentGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré
  *  suspend (`suppressTalents` passif, CRB 039 l.187) —
  *  PORTE UNIQUE de la POSSESSION effective : tout lecteur qui demande « le porteur a-t-il ce Talent, à
@@ -97,14 +102,16 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   const own = c.talents ?? [];
   const granted: RefDesignee[] = [];
   const parLesAuras = (c.auraMods ?? []).flatMap(({ op }): RefDesignee[] => (op.op === 'grantTalent' ? [op.talent] : []));
-  for (const g of [...traitGrantedTalents(c, cat), ...effectGrantedTalents(c), ...parLesAuras]) {
+  const parLesMaladies = talentsSuspendusParLesMaladies(c, cat);
+  const suspendu = (id: string): boolean => sourceSuspended(c, { category: 'talents', id }) || parLesMaladies.has(id);
+  const parLesTalents = talentGrantedTalents(own.filter((t) => !suspendu(t.talentId)), cat);
+  for (const g of [...traitGrantedTalents(c, cat), ...effectGrantedTalents(c), ...parLesAuras, ...parLesTalents]) {
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
   }
-  const parLesMaladies = talentsSuspendusParLesMaladies(c, cat);
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
-    .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parLesMaladies.has(t.talentId));
+    .filter((t) => !suspendu(t.talentId));
 }
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la

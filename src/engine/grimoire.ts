@@ -160,11 +160,15 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
   return id === spell.domainId?.id ? spell : { ...spell, domainId: id ? { id } : undefined };
 }
 
+/** `spell` s'apprend-il par une prise de la Magie du Chaos `t`, un Point de Corruption compris ? Un Rituel ne coûte que ses
+ *  PX imprimés. LDB 10 l.706-708 ; VDM 02 l.381-383 */
+export const vautUnePrise = (t: Pick<CasterTalent, 'kind'>, spell: SpellData): boolean => t.kind === 'chaos' && !spell.ritual;
+
 /** Sorts connus que seule la Magie du Chaos ouvre : un par prise du Talent (LDB 10 l.706-708). */
 function sortsDesPrises(c: Combatant, cat: Catalogue): number {
   const talents = casterTalents(c, cat);
   return (c.spells ?? []).map((id) => entreeDe('spells', id, cat)).filter((sp): sp is SpellData =>
-    sp !== undefined && talents.some((t) => t.kind === 'chaos' && talentOuvre(t, sp, cat))
+    sp !== undefined && talents.some((t) => vautUnePrise(t, sp) && talentOuvre(t, sp, cat))
     && !talents.some((t) => t.kind !== 'chaos' && talentOuvre(t, sp, cat))).length;
 }
 

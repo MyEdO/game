@@ -224,6 +224,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'noHunger': return { op: 'noHunger' };
     case 'subsisterAvecPeu': return { op: 'subsisterAvecPeu' };
     case 'nourriParLeFourrage': return { op: 'nourriParLeFourrage' };
+    case 'competenceALaPlace': return { op: 'competenceALaPlace', skill: { id: '' }, tests: [{ skill: { id: '' } }] };
     case 'assistance': return { op: 'assistance', tests: [{ skill: { id: '' } }] };
     case 'weatherWard': return { op: 'weatherWard' };
     case 'deathWard': return { op: 'deathWard' };

@@ -15,6 +15,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 
 import { idDe, ref, refs } from '../grammaire/ref';
 import { harmonieSchema } from '../grammaire/dressage';
+import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
@@ -52,6 +53,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   soinMagiqueSeul: z.boolean().optional(),
   /** VDM 13 l.554 */
   sansSubsistance: z.boolean().optional(),
+  /** VDM 13 l.501 */
+  encombrementDouble: z.boolean().optional(),
+  /** VDM 13 l.510 */
+  etatSansDegats: etatSansDegatsSchema.optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
   /** EDOC 13 l.522-524 */
   markMutations: nommerChamps(z.strictObject({
@@ -160,6 +165,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
   soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
   sansSubsistance: { label: 'Sans nourriture ni eau' },
+  encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
+  etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },
   corruptionPartagee: { label: 'Expositions à la Corruption partagées', hint: 'Une Influence corruptrice qui expose la bête ou son propriétaire expose les deux' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
   markMutations: { label: 'Marquer les mutations' },

@@ -294,23 +294,5 @@
     "label": "Format d'une fiche d'Entreprise",
     "ticket": "#5481",
     "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Le bonus de +20 aux interactions avec les criminels du lieu de l’Événement alternatif 1 de la Bande (ADE3 12 l.35) attend le ciblage social par groupe du même lot. Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
-  },
-  {
-    "id": "4e/familiers#naissance-d-un-familier-cree",
-    "type": "raw.manifest",
-    "label": "Naissance d'un familier créé",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#comportement-et-communication",
-    "type": "raw.manifest",
-    "label": "Comportement et communication",
-    "ticket": "#7465"
-  },
-  {
-    "id": "4e/familiers#corruption-et-mort-d-un-familier",
-    "type": "raw.manifest",
-    "label": "Corruption et mort d'un familier",
-    "ticket": "#7465"
   }
 ]

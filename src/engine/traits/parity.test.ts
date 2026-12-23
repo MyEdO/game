@@ -130,9 +130,10 @@ const JOURNAL_MJ = new Map<string, string>([
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
   ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` porte un modificateur en %, pas en DR, et aucun op ne vise le Test de Perception d’un observateur (#5966)'],
-  ['telepathie-animale', 'ADE3 82 — familier, pas de canal de communication mentale'],
-  ['messager-ade3', 'ADE3 82 — familier, pas de système de familier'],
-  ['partage-sensoriel', 'ADE3 82 — familier, pas de partage de perception entre entités'],
+  ['telepathie-animale', 'ADE3 82 — le joueur mène lui-même le familier : aucune consigne à transmettre'],
+  ['messager-ade3', 'ADE3 82 — le familier suit le groupe sur la carte : aucun message à porter'],
+  ['sans-odorat', 'VDM 02 l.529 — aucun Test du jeu ne demande l’odorat'],
+  ['partage-sensoriel', 'ADE3 82 — le familier suit le groupe sur la carte : aucun lieu à percevoir de loin'],
   ['invisibilite', 'ADE3 82 — aucun op ne vise le Test de Perception d’un observateur, ni d’activation une fois par jour (#5966)'],
   ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
@@ -254,6 +255,9 @@ const DISPATCH = new Set<string>([
   // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/upkeep.ts`),
   // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',
+  // Traits offerts au Rituel « Créer un familier » (VDM 02 l.528, l.530) : `passive` `maxWeaponHands` à 0
+  // (`handAmputated`, `engine/trauma.ts`) ; `skillMod` et `castPenalty` sur Langue.
+  'sans-bras', 'sans-parole',
 ]);
 
 /** Livres fan dont un Trait propre sans champ de mécanique reste au catalogue par son seul texte : fiche

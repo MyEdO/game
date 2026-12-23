@@ -46,6 +46,17 @@ describe('le geste d’édition du jeu d’un hôte (`gesteDuJeuDeLEdition`, #65
     expect(offertes).toEqual(['"carriere/ajouter/familier-de-sorts"']);
   });
 
+  it('ni Compétence ni Talent interdit à l’espèce du familier (`interditALEspece`)', () => {
+    const offertes = (id: string) => {
+      const posee = jouerDansLEdition(editer(ouverte(), { geste: 'appui', point: { case: { x: 2, y: 1 }, f: { x: 2, y: 1 } } }), { edition: { geste: 'coller', entite: { id: 'f', kind: 'personnage', creature: { id }, pos: { x: 0, y: 0 } } } });
+      const zones = JSON.stringify(zonesDeLEditeur(editer(posee, { geste: 'entite', patch: { parcours: { carrieres: { sorcier: 4, pretre: 4 } } } })));
+      return [/"carriere\/[^"]*\/langue\|magick"/, /"carriere\/[^"]*\/focalisation\|feu"/, /"carriere\/[^"]*\/talents\/[^"]*\/magie-mineure"/, /"carriere\/[^"]*\/talents\/[^"]*\/ame-pure"/].map((r) => r.test(zones));
+    };
+    expect(offertes('humain')).toEqual([true, true, true, true]);
+    expect(offertes('familier-de-combat')).toEqual([false, false, false, false]);
+    expect(offertes('familier-de-sorts')).toEqual([true, true, true, false]);
+  });
+
   describe('une entité venue d’ailleurs à coller (#6549)', () => {
     const venue: SceneEntity = { id: 'pnj-garde', kind: 'personnage', label: 'Gardé', statblock: { type: 'statblock', label: 'Gardé', char: { M: 4 } }, pos: { x: 0, y: 0 } };
     /** L'édition ouverte, la case (2, 1) de la couche éditée pointée. */

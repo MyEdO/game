@@ -114,7 +114,8 @@ import { add, toMoney, Money, toBrass } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
-import { eligibleTalent } from '../engine/grimoire';
+import { sansEffetEnJeu } from '../engine/traits/dispatch';
+import { eligibleTalent, vautUnePrise } from '../engine/grimoire';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -375,9 +376,10 @@ function mutLoadout(set: Set, heroId: string, fn: (c: Combatant, cat: Catalogue)
   }));
 }
 
-/** Applique `fn` au loadout du héros, sauf refus d'inventaire (`refusDInventaire`), qui se DIT. */
+/** Applique `fn` au loadout du héros, sauf refus d'inventaire (`refusDInventaire`) ou d'un porteur sans place de héros
+ *  (`placeDuHeros` : une bête, dont chaque arme a son set), qui se DIT. */
 function gesteDeSet(get: Get, set: Set, heroId: string, fn: (c: Combatant, cat: Catalogue) => void): void {
-  if (refuseSi(get, set, (s) => refusDInventaire(s))) return;
+  if (refuseSi(get, set, (s) => refusDInventaire(s) ?? (placeDuHeros(s, heroId) ? null : { motif: 'horsDesPlaces' }))) return;
   mutLoadout(set, heroId, fn);
 }
 
@@ -399,7 +401,7 @@ export function refusDeSupprimerSet(s: Pick<Jeu, 'battle'> & Partial<CatalogueDe
 }
 
 export function supprimerLaPanoplie(get: Get, set: Set, heroId: string, id: string): void {
-  const hero = membreParId(get(), heroId);
+  const hero = placeDuHeros(get(), heroId) && membreParId(get(), heroId);
   const refus: RaisonDuRefus | null = hero ? refusDeSupprimerSet(get(), hero, id) : { motif: 'horsDesPlaces' };
   if (refus) return void refuserGeste(get, set, refus);
   mutLoadout(set, heroId, (c) => loadoutDelete(c, id));
@@ -421,8 +423,8 @@ export function refusEmplacementDeMain(
   const it = (hero.items ?? []).find((i) => i.uid === uid);
   if (!it) return { motif: 'loadoutItemNotFound' };
   if (it.equipped && isWearable(it, cat)) return { motif: 'loadoutWorn' };
-  const cases = casesDeMain(hero);
-  if ((partieDuBrasInutilisable(hero, 'main') || partieDuBrasInutilisable(hero, 'secondaire'))
+  const cases = casesDeMain(hero, cat);
+  if ((!cases.main || partieDuBrasInutilisable(hero, 'main') || partieDuBrasInutilisable(hero, 'secondaire'))
     && (!cases[slot] || mainsDuPorteur(hero, it, true, cat) === 2)) return { motif: 'mainInutilisable' };
   const sangle = bouclierSangle(hero, cat);
   if (slot === 'secondaire' && !isOffHandEligible(it, cat, sangle)) return { motif: 'offHandIneligible' };
@@ -433,7 +435,7 @@ export function refusEmplacementDeMain(
 }
 
 export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string, slot: Main, uid: string | null): void {
-  const hero = membreParId(get(), heroId);
+  const hero = placeDuHeros(get(), heroId) && membreParId(get(), heroId);
   const refus: RaisonDuRefus | null = hero ? refusEmplacementDeMain(get(), hero, id, slot, uid) : { motif: 'horsDesPlaces' };
   if (refus) return void refuserGeste(get, set, refus);
   mutLoadout(set, heroId, (c, cat) => loadoutSetSlot(c, id, slot, uid, cat));
@@ -756,7 +758,7 @@ export interface OffreDeTrait extends GesteFermable {
   level: number;
   cost: number;
   owned: boolean;
-  /** L'entrée du Trait (`traits.json`) ne déclare aucune mécanique : seul son texte s'achète. */
+  /** Seul son texte s'achète (`sansEffetEnJeu`). */
   sansEffetEnJeu: boolean;
 }
 
@@ -770,7 +772,7 @@ export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPart
     const owned = (c.traits ?? []).some((x) => x.id === trait);
     return [{
       geste: { verbe: 'acheterLeTrait', args: [c.id, trait] }, trait, label: refLabel('traits', { id: trait }, undefined, cat), level, cost: PX_DU_TRAIT, owned,
-      sansEffetEnJeu: (['passive', 'effects', 'grantsManeuvers', 'capabilities', 'aura'] as const).every((champ) => entree[champ] === undefined),
+      sansEffetEnJeu: sansEffetEnJeu(trait, cat),
       refus: refusDepensePx(s) ?? (owned ? { motif: 'rituelBeteDejaLiee', animal: nomDe(c), trait: { id: trait } } : refusDePx(c, PX_DU_TRAIT)),
     }];
   }));
@@ -810,7 +812,7 @@ function resoudreAchatDuSort(s: EtatDAvancement, heros: Combatant, spellId: stri
   const clone: Combatant = structuredClone(heros);
   const { full, cout } = prixDuSort(clone, sp, opts, cat, maitre)!;
   const talent = eligibleTalent(clone, sp, cat)!;
-  const chaos = talent.kind === 'chaos';
+  const chaos = vautUnePrise(talent, sp);
   if (chaos && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
   engineBuySpell(clone, sp.id, cout);
   const acquis = faitDAcquis(clone, { quoi: 'sort', sort: { id: sp.id }, ...(full === 0 ? { inclus: true } : cout < full ? { remise: full - cout } : {}) }, false);
@@ -829,7 +831,7 @@ export function gesteDAchatDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
 export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId: string): void {
   const etat = get();
   const cat = etat.catalogue;
-  const hero = membreParId(etat, heroId);
+  const hero = placeDuHeros(etat, heroId) && membreParId(etat, heroId);
   if (!hero) return void refuserGeste(get, set, { motif: 'horsDesPlaces' });
   const refus = refusAchatDeComposant(hero, spellId, cat);
   if (refus) return void refuserGeste(get, set, refus);
@@ -995,8 +997,9 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
       return;
     }
   }
-  const membre = membreParId(get(), heroId);
-  const ferme = membre && (Object.keys(CASE_DU_CHAMP_D_HISTORIQUE) as ChampDHistorique[])
+  const membre = placeDuHeros(get(), heroId) && membreParId(get(), heroId);
+  if (!membre) return void refuserGeste(get, set, { motif: 'horsDesPlaces' });
+  const ferme = (Object.keys(CASE_DU_CHAMP_D_HISTORIQUE) as ChampDHistorique[])
     .find((champ) => patch[champ] !== undefined && !champDHistoriqueOuvert(membre, champ));
   if (ferme) return void refuserGeste(get, set, { motif: 'champFerme' });
   set((s) => ecrireActeur(s, heroId, (h) => ({

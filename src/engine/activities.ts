@@ -379,7 +379,7 @@ export interface VoieDActivite { readonly test: TestDesigne; readonly difficulty
 /** SPEC influençable d'une Activité tenue par un acteur, SANS lancer le dé — PRÉ-JET UNIQUE des
  *  contextes (voyage, mer, interlude) : la voie retenue (meilleure CIBLE parmi les voies TENTABLES,
  *  first-max), sa valeur, sa Difficulté effective (`classGatedDifficulty`), les modificateurs nommés
- *  de l'appelant et la CIBLE effective (Difficulté + `skillMod` +
+ *  de l'appelant, les mêmes à toute voie ou ceux de chacune, et la CIBLE effective (Difficulté + `skillMod` +
  *  modificateurs, bornée — comme `rollTest`). Sert à bâtir une ÉTAPE de cascade influençable ou le
  *  pending d'une Activité ; l'issue s'obtient ensuite par `applyTravelActivityResult`. Une Activité
  *  SANS Test (Récupérer) renvoie `target: null`, sans compétence. Une Activité à compétence LIBRE sans
@@ -408,7 +408,7 @@ export type TravelActivitySpec = {
 export function travelActivitySpec(
   actor: Combatant,
   def: ActivityDef,
-  opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] } = {},
+  opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] | ((test: TestDesigne) => readonly ModLine[]) } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivitySpec | null {
   const drTarget = def.extended && opts.stages != null ? def.extended.drPerStage * opts.stages : undefined;
@@ -418,13 +418,12 @@ export function travelActivitySpec(
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
   // Activité SANS Test (Récupérer) : pas d'étape-jet.
   if (!voies.length) return { activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget };
-  const mods = [...(opts.mods ?? [])];
-  const surLaCible = skillMod + mods.reduce((s, m) => s + m.value, 0);
   const policy = getTestPolicy(cat);
   const lues = voies.map((voie) => {
     const value = voie.valeur ?? testValue(actor, voie.test, undefined, cat);
     const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, voie.test), classGate: def.classGate }, actor, cat);
-    return { voie, value, difficulty, brute: cibleDuTest(value, difficulty, surLaCible, policy) };
+    const mods = [...(typeof opts.mods === 'function' ? opts.mods(voie.test) : opts.mods ?? [])];
+    return { voie, value, difficulty, mods, brute: cibleDuTest(value, difficulty, skillMod + mods.reduce((s, m) => s + m.value, 0), policy) };
   });
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
@@ -433,7 +432,7 @@ export function travelActivitySpec(
   const retenue = best ?? lues[0];
   const { test } = retenue.voie;
   return {
-    activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
+    activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods: retenue.mods,
     ...clampTarget(retenue.brute, policy, cat), skillMod, drTarget,
     ...(best ? {} : { refus: refusNePeutTenter(actor, test) }),
   };
@@ -816,7 +815,7 @@ export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: 
 }
 
 export interface LearnOption {
-  /** `id` STABLE du Talent — clé de `learnFails` et du choix `interlude.talent`. */
+  /** `id` STABLE du Talent — clé de `Combatant.echecsDApprentissage` et du choix `interlude.talent`. */
   id: string;
   label: string;
   /** Coût PX de la PROCHAINE acquisition (`coutDuTalent`). */

@@ -364,6 +364,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   rituelEnCombat: [{ sort: { id: 'drain' } }],
   rituelSansBete: [{ sort: { id: 'drain' }, qui: HILDA }],
   rituelSansFamilier: [{ sort: { id: 'drain' }, qui: HILDA }],
+  rituelDUnFamilier: [{ sort: { id: 'creer-un-familier' }, qui: HILDA }],
+  traitContraireAuFamilier: [{ trait: { id: 'sans-parole' }, creature: { id: 'familier-de-sorts' } }],
   rituelBeteDejaLiee: [{ animal: DAGUE, trait: { id: 'familier-lie' } }],
   rituelBeteSansTrait: [{ animal: DAGUE, trait: { id: 'dresse-magie' } }],
   composantTropCher: [{ sort: { id: 'drain' }, cout: { gold: 1, silver: 2, brass: 3 } }],

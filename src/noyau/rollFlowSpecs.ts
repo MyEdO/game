@@ -201,7 +201,7 @@ import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './
 import { armeDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
-import { testValue, effectiveSkillCharKey, skillBaseValue, type TestDesigne } from '../engine/skills';
+import { testValue, effectiveSkillCharKey, skillBaseValue, sujetEmploye, type TestDesigne } from '../engine/skills';
 import { candidatsDeLEtape } from './rollSeam';
 import { skillDRBonus, charDRBonusOf, offTerrainTestDR } from '../engine/ops';
 import {
@@ -1222,7 +1222,7 @@ export const FLOWS = paresseux({
       const jet: JetDeTest = { porteur: actor.id, teste: pco.test };
       const oppVal = testValue(actor, pco.test, undefined, catalogueDu(s));
       // LDB 09 l.17 ; LDB 12 l.160.
-      const oppBase = skillBaseValue(actor, pco.test, catalogueDu(s));
+      const oppBase = skillBaseValue(actor, sujetEmploye(actor, pco.test, catalogueDu(s)), catalogueDu(s));
       if (forced?.sl != null) {
         // Résistance (Magie), LDB 10 l.1016-1020 : le Test pour résister au Sort réussit d'office —
         // la cible RÉSISTE (interprétation : « réussir le Test pour résister » = l'opposition est

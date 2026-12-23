@@ -9,6 +9,7 @@ import { createHero } from '../engine/character';
 import { arcaneDomainsOf, prixDuSort, talentOuvre, verdictApprentissage } from '../engine/grimoire';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixProposes, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
@@ -18,7 +19,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyEffects, applyLeafOps } from './combatEffects';
-import { finalizeBattle } from './combatFlow';
+import { castSpell, finalizeBattle } from './combatFlow';
 import { gesteDIncantation } from './combatSlice';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { DESIGNATIONS } from './designations';
@@ -164,6 +165,23 @@ describe('incanter hors combat (VDM 02 l.509)', () => {
   });
 });
 
+describe('le composant d’un Sort lancé hors combat (LDB 46 l.111-113 ; maison)', () => {
+  it.each<[string, string[], string[], string[], string[]]>([
+    ['le sien d’abord', ['sien'], ['du-maitre'], [], ['du-maitre']],
+    ['à défaut, celui de son maître', [], ['du-maitre'], [], []],
+    ['aucun', [], [], [], []],
+  ])('%s, sauvegarde relue', (_cas, sac, maitre, resteAuSac, resteAuMaitre) => {
+    const ids = sorcier(ARMURE);
+    const lies = (uids: string[]) => uids.map((uid) => ({ ...itemFromTrappingById('composant-d-incantation', () => uid)!, sortLie: ARMURE }));
+    banc.setState({ party: g().party.map((h) => ({ ...h, items: lies(maitre) })), possessions: [{ ...possession(), items: [...possession().items, ...lies(sac)] }] });
+    g().incanterLeSort(ids.bete, ARMURE, ids.bete);
+    expect(jouer(12).cast).toBe(true);
+    relire();
+    const restes = (c: Pick<Combatant, 'items'>) => (c.items ?? []).filter((i) => i.sortLie === ARMURE).map((i) => i.uid);
+    expect([restes(possession()), restes(lu(ids.maitre))]).toEqual([resteAuSac, resteAuMaitre]);
+  });
+});
+
 /** Joue l'étape de Focalisation ou de Dissipation ouverte au d100 `de`. */
 const etape = (de: number) => { avanceEtapeCascade(g, () => de); draineEtapes(g); };
 
@@ -210,6 +228,24 @@ describe('la Focalisation en cours', () => {
     finalizeBattle(g, banc.setState);
     expect([possession().corps!.focus, g().party[0].focus]).toEqual([avant, avant]);
   });
+});
+
+it('l’Effet critique d’un Sort sans Projectile : la bête inflige la Blessure critique (LDB 46 l.30)', () => {
+  const { bete, maitre } = sorcier();
+  const p = possession();
+  banc.setState({
+    party: g().party.map((h) => ({ ...h, corruption: 2 })),
+    possessions: [{ ...p, corps: { ...p.corps, spells: ['restauration'], talents: [...p.corps!.talents!, { talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] } }],
+  });
+  castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration');
+  expect(g().refus).toBeNull();
+  imposerLesD100(11, 40, 40, 40);
+  g().jetLancer('incantation');
+  expect(g().pendingCast!.result!).toMatchObject({ isCritical: true, cast: true });
+  g().jetRegler('incantation', 'effetCritique', 'critique');
+  g().jetValider('incantation');
+  draineEtapes(g);
+  expect([lu(maitre).criticalWounds, lu(maitre).critEntriesSuffered?.length]).toEqual([1, 1]);
 });
 
 describe('dissiper hors combat (LDB 46 l.158-162)', () => {
@@ -264,12 +300,12 @@ it('le groupe reste le groupe ; des PX du groupe, la bête n’a que la moitié 
   expect(possession().corps!.xp).toBe(xp! + 5);
 });
 
-it('l’objet du sac d’une bête ne s’utilise pas hors combat', () => {
+it('la potion qu’un familier créé tient en son sac ne le soigne pas : son usage est refusé, elle y reste (VDM 13 l.548)', () => {
   const { bete } = sorcier(ARMURE);
   const potion = collectionDuCatalogue('trappings', g().catalogue).find((t) => t.id === 'potion-de-guerison')!;
   banc.setState({ possessions: [{ ...possession(), items: [{ uid: 'fiole', trappingId: potion.id, label: potion.label, qty: 1, enc: 0 } as never] }] });
   g().utiliserLObjet('fiole');
-  expect(g().refus?.raison).toEqual({ motif: 'objetHorsDesHeros' });
+  expect(g().refus?.raison).toMatchObject({ motif: 'consommableSansObjet' });
   expect([bete, possession().items]).toHaveLength(2);
 });
 

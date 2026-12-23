@@ -451,7 +451,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
-import { assiste, membreAuTest, soutienMod, testValue, type SupportDetail, type TestDesigne } from '../engine/skills';
+import { assiste, membreAuTest, soutienDe, soutienMod, testValue, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -688,7 +688,7 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 /** Résout sous son id stable un sort du flux de combat. */
 const resolveSpell = (id: string, cat: Catalogue) => entreeDe('spells', id, cat);
 import { toBrass, fromBrass } from '../engine/money';
-import { partyMoneyTotal, condCtx } from './bourseFlow';
+import { partyMoneyTotal, condCtx, cotisationDuPrix, porteursDeLaCotisation } from './bourseFlow';
 import {
   Scene,
   isMerScene,
@@ -1999,7 +1999,7 @@ export function previewCast(
     ctx?: { s: Jeu; target: Combatant; skipWard?: boolean };
   } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): { label: string; base: number; target: number; mods: ModLine[] } {
+): { label: string; base: number; target: number; mods: ModLine[]; sources: readonly LigneDeSource[] } {
   const ci = castInfo(spell);
   const target = castingValue(caster, ci, cat);
   const advLine = advantageModLine(caster, cat); // Tests d'Incantation
@@ -2025,6 +2025,7 @@ export function previewCast(
     base: castingBaseValue(caster, ci, cat),
     target: target + windsMod + (ctx?.total ?? 0) + (soutien?.bonus ?? 0),
     mods,
+    sources: soutien?.avantage ?? [],
   };
 }
 
@@ -6347,12 +6348,14 @@ export function resumeManeuverDefense(get: Get, set: SetFn, resume: { attackerId
  * Composant d'incantation, appelé UNE fois au point d'incantation d'un Sort : le composant que porte le lanceur
  * pour CE Sort (`composantLie`) est consumé (`retirerLesUnites`, son fait dit dans `lines` sous le Sort), et `true`
  * est renvoyé → toute Imparfaite de ce lancement sera dégradée (`componentDowngrade` à `applyMiscast`). Sans composant
- * lié, `false`, rien ne bouge. LDB 46 l.107-113
+ * lié, `false`, rien ne bouge. Hors combat, dans l'état `s`, les porteurs sont ceux des objets d'un prix que paie le lanceur
+ * (`cotisationDuPrix`) : un familier après son sac prend celui de son maître (maison, #7465). LDB 46 l.107-113
  */
-export function useSpellComponent(caster: Combatant, spellId: string, lines: EntreeDuJournal[], cat: Catalogue): boolean {
-  const composant = composantLie(caster, spellId);
-  if (!composant) return false;
-  retirerLesUnites(caster, { [composant.uid]: 1 }, lines, { entite: { kind: 'sort', id: spellId } }, cat);
+export function useSpellComponent(caster: Combatant, spellId: string, lines: EntreeDuJournal[], cat: Catalogue, s?: Jeu): boolean {
+  const autres = s && !s.battle ? porteursDeLaCotisation(s, cotisationDuPrix(s, 'heros', caster.id), 'objets').filter((c) => c.id !== caster.id) : [];
+  const porteur = [caster, ...autres].find((c) => composantLie(c, spellId));
+  if (!porteur) return false;
+  retirerLesUnites(porteur, { [composantLie(porteur, spellId)!.uid]: 1 }, lines, { entite: { kind: 'sort', id: spellId } }, cat);
   return true;
 }
 
@@ -6692,6 +6695,12 @@ function groupeDeLIncantation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: 
 function soutienDeLIncantation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: Catalogue): SupportDetail | undefined {
   const pc = s.pendingCast;
   return pc?.casterId === lanceur.id && pc.spellId === sort.id ? pc.support : groupeDeLIncantation(s, lanceur, sort, cat)?.propose.support;
+}
+
+/** Le Soutien de qui assiste `lanceur` (`assistantsLibres`) à sa Focalisation de `sort`. ADE3 71 l.11 ; VDM 13 l.493 */
+function soutienDeLaFocalisation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: Catalogue): SupportDetail | undefined {
+  const skill = focalisationTestee(lanceur, sort, cat);
+  return skill ? soutienDe(lanceur, { skill }, assistantsLibres(s, lanceur, { skill }).map((c) => c.id), cat) : undefined;
 }
 
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
@@ -7294,7 +7303,8 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     if (!data || data.isRitual) continue; // `refusDuRituel`
     const cn = data.cn ?? 0;
     const ready = focalisationAboutie(enemy, data, get().catalogue);
-    const landProb = castLandProbability(enemy, data, undefined, undefined, undefined, get().catalogue);
+    const soutien = soutienDeLIncantation(get(), enemy, data, get().catalogue);
+    const landProb = castLandProbability(enemy, data, undefined, undefined, undefined, get().catalogue, soutien);
     // Un sort dont le payload est une INVOCATION alliée (`op:summon on:caster`) est routé 'self' (et JAMAIS
     // 'focusable' : on ne focalise pas une invocation, on la LANCE) AVANT toute logique de zone — la machinerie
     // `castArea` = zone de DÉGÂTS (centre sur un paquet d'ennemis) ne convient pas (un summon sans ennemi dans
@@ -7302,9 +7312,9 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
     const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
-    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue) : null;
+    const drParRound = !ready && !hasAllySummon && !refusDeFocalisation(enemy, data, get().catalogue) ? focusDRExpectation(enemy, data, get().catalogue, soutienDeLaFocalisation(get(), enemy, data, get().catalogue)) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
-      : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }, data, undefined, undefined, undefined, get().catalogue) }
+      : drParRound ? { rounds: Math.ceil(niRestantAFocaliser(enemy, data, get().catalogue) / drParRound), landProbNI0: castLandProbability({ ...enemy, focus: { spell: data.id, dr: niSansFocalisation(data, enemy, get().catalogue) } }, data, undefined, undefined, undefined, get().catalogue, soutien) }
         : 'none';
     const forme = hasAllySummon || ancreDeLaZdE(data) === 'target' ? null : formeDeLaZdE(data, enemy, SANS_PALIER, sceneMetresPerTile(scene), get().catalogue);
     const shape: CastableSpell['shape'] = hasAllySummon ? 'self'
@@ -8152,7 +8162,7 @@ export function applyCast(
   const logLines: EntreeDuJournal[] = entree ? [entree] : [];
   if (res.cast && !ancre) logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })); // LDB 47 l.28
   // LDB 46 l.111 ; LDB 46 l.113
-  const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines, get().catalogue);
+  const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines, get().catalogue, get());
   if (isSort) faimALIncantation(get, caster, spell, componentUsed, logLines);
   // Malepierre PORTÉE (`VDM 02 l.163-165`) : le doublement du DR (déjà figé sur `res.malepierreConsumed`,
   // `engine/magic.ts`) décrémente ICI la réserve — seul point d'ÉCRITURE (`consumeMalepierre`).
@@ -10680,7 +10690,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
 export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellData, rituel?: RituelEnCours): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
-  const skill = garanti(focalisationTestee(lanceur, spell), lanceur.id, 'Compétence Focalisation du lanceur');
+  const skill = garanti(focalisationTestee(lanceur, spell, cat), lanceur.id, 'Compétence Focalisation du lanceur');
   const ni = niSansFocalisation(spell, lanceur, cat, rituel?.niMods);
   const ctx = { spell, sea: { atSea: seaMagicContext(s).atSea } };
   const toujours = castTestDRModsInconditionnels(lanceur, 'focalisation', ctx, cat);
@@ -10728,7 +10738,7 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   consumeMalepierre(caster, malepierreConsumed, cat);
   if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
   const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
-  const compUsed = (isCritical || isFumble) && useSpellComponent(caster, spell.id, lignes, cat);
+  const compUsed = (isCritical || isFumble) && useSpellComponent(caster, spell.id, lignes, cat, get());
   if (isCritical) {
     caster.focus = { spell: spell.id, dr: focusCriticalDR(caster, caster.focus.dr, ni, cat) };
     const seaMajeure = domainSeaFocusCritMiscastMajeure(spell, atSea, cat);
@@ -10836,7 +10846,7 @@ export function etapeDeFrenesie(get: Get, porteur: Combatant): BuiltCascadeStep 
   const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, FRENESIE_KIND), kind: FRENESIE_KIND, label: tr('fenetre.frenesie'), actor: porteur,
-    ligne: { test: { characteristic: 'force-mentale' } }, difficulty: difficulteDEntreeEnFrenesie(cat),
+    ligne: { test: { characteristic: 'force-mentale', psych: PSY.frenesie } }, difficulty: difficulteDEntreeEnFrenesie(cat),
     stake: stakeRef('flux', 'frenesie-test', undefined, cat),
     meta: { source: entiteDAction('frenesie') },
     annulable: {},

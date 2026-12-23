@@ -63,13 +63,13 @@ const FRIENDLY_FIRE_AVERSION = 2;
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
+import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
+import { isBestial, isTerritorial, isMindless, isStupid } from '../../engine/traits/dispatch';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
@@ -633,7 +633,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // immunisé à ses Dégâts n'a rien à éteindre (LDB 85 l.174).
   // Action due à une Prière (LDB 40 l.74) : seules les Prières restent candidates (filtre de l'argmax).
   const priereImposee = prayerForActionBy(enemy) !== null;
-  if (hasCondition(enemy, 'en-flammes', cat) && !isFrenzied(enemy) && !priereImposee && !degatsDeLEtatIgnores(enemy.traits, 'en-flammes')) return forced({ kind: 'liberation', state: 'en-flammes' });
+  if (pionsQuiBlessent(enemy, 'en-flammes', cat) > 0 && !isFrenzied(enemy) && !priereImposee) return forced({ kind: 'liberation', state: 'en-flammes' });
   const pos = enemy.pos!;
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Diagonale incluse
   // (Chebyshev). Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.

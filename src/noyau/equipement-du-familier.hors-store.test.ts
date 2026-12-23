@@ -12,7 +12,7 @@ import { resolveCritique } from '../engine/critical';
 import { deFixe, deMax, deMin, desDuTest } from '../engine/dice.testkit';
 import type { RNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { armuresRapides, itemFromTrappingById } from '../engine/items';
+import { armuresRapides, itemFromTrappingById, loadoutCreate, recomputeLoadout, loadoutSetSlot } from '../engine/items';
 import { AUCUNE_ARME, choixParDefaut, choixProposes, emplacementDeNaissance, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
@@ -155,7 +155,10 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
 
   it('une arme quitte son sac, une autre y entre : il ne tient que la seconde, magique comprise (l.505)', () => {
     const p = nee(COMBAT, ['dague']);
-    expect(enPanoplie(projete({ ...p, items: [...p.items.filter((i) => i.trappingId !== 'dague'), objet('silence')] }))).toEqual(['silence']);
+    for (const q of [p, ecrireLeCorpsDeLaBete(p, projete(p), cat)]) {
+      const c = projete({ ...q, items: [...q.items.filter((i) => i.trappingId !== 'dague'), objet('silence')] });
+      expect([enPanoplie(c), c.weapons.map((w) => w.trappingId)]).toEqual([['silence'], ['silence']]);
+    }
   });
 
   it.each([COMBAT, 'familier-de-pouvoir', 'familier-de-sorts'])('%s au sac vide : mains nues, sans armure', (id) => {
@@ -168,7 +171,7 @@ describe('portées en combat, à la place de celles de la fiche (l.497-499)', ()
     const regle = composerLeJeu({ regles: { 'armure-regles-rapides': true } });
     const pieces = nee(COMBAT, []).items;
     const fonte = (items: ItemInstance[]) => armuresRapides(items, regle).map((i) => [i.trappingId, i.possessionDeDepart]);
-    expect(fonte(pieces)).toEqual([['armure-lourde', true]]);
+    expect(fonte(pieces)).toEqual([['armure-lourde', 'pos-7']]);
     expect(fonte([...pieces.slice(1), objet(pieces[0].trappingId!)])).toEqual([['armure-lourde', undefined]]);
   });
 
@@ -241,7 +244,7 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
     desarmer(banc);
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.indexOf(familier(banc).uid), acted: false } });
     banc.getState().ramasserLObjet(auSol(banc)[0][0], uid);
-    expect([ouEst(banc, uid), copie(banc).items!.filter((i) => i.uid === uid)]).toEqual([['familier'], [expect.objectContaining({ trappingId: 'fleau', possessionDeDepart: true })]]);
+    expect([ouEst(banc, uid), copie(banc).items!.filter((i) => i.uid === uid)]).toEqual([['familier'], [expect.objectContaining({ trappingId: 'fleau', possessionDeDepart: familier(banc).uid })]]);
     finir(banc);
     expect(ouEst(banc, uid)).toEqual(['familier']);
   });
@@ -263,6 +266,22 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
     banc.setState(ecrireLesPorteurs(banc.getState(), { [familier(banc).uid]: (items) => items.slice(1) }, cat));
     expect(familier(banc).corps!.focus).toBeUndefined();
     expect(familier(banc).items).toEqual(copie(banc).items);
+  });
+
+  it('le set qu’il a en main le reste, d’un combat à l’autre et sauvegarde relue, comme un héros (LDB 14 l.138)', () => {
+    const banc = enCombat(['fleau', 'dague']);
+    const enMain = (c: Combatant) => c.weapons.map((w) => w.trappingId);
+    expect(enMain(copie(banc))).toEqual(['fleau', 'dague']);
+    const autre = { id: loadoutCreate(copie(banc)) };
+    loadoutSetSlot(copie(banc), autre.id, 'main', armeDe(banc, 'dague'), cat);
+    recomputeLoadout(copie(banc), cat);
+    const sets = structuredClone(copie(banc).loadouts);
+    finir(banc);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    const c = laBeteHorsRencontre(familier(banc), banc.getState().catalogue);
+    expect([enMain(c), c.loadouts, c.activeLoadoutId]).toEqual([['dague'], sets, autre.id]);
+    rencontrer(banc);
+    expect(enMain(copie(banc))).toEqual(['dague']);
   });
 
   it('sa dague cédée à son maître n’est plus chez lui, ni au combat suivant', () => {
@@ -289,9 +308,13 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
     expect(Object.values(copie(banc).armour).reduce((n, pa) => n + pa, 0)).toBe(usee);
   });
 
-  it.each([COMBAT, 'familier-de-pouvoir', 'familier-de-sorts'])('%s : projeté sans rien vivre, il se réécrit à l’identique', (id) => {
+  it.each([COMBAT, 'familier-de-pouvoir', 'familier-de-sorts'])('%s : projeté sans rien vivre, il n’écrit que ses sets d’armes, et se réécrit ensuite à l’identique', (id) => {
     const p = nee(id, undefined);
-    expect(ecrireLeCorpsDeLaBete(p, projete(p), cat)).toBe(p);
+    const { loadouts, activeLoadoutId } = projete(p);
+    const ecrite = ecrireLeCorpsDeLaBete(p, projete(p), cat);
+    expect(ecrite).toEqual({ ...p, corps: { ...p.corps, loadouts, activeLoadoutId } });
+    expect(projete(ecrite)).toEqual(projete(p));
+    expect(ecrireLeCorpsDeLaBete(ecrite, projete(ecrite), cat)).toBe(ecrite);
   });
 });
 

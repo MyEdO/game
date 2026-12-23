@@ -198,7 +198,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetValider('activite');
     expect(hero().xp).toBe(200);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
-    expect(st().learnFails?.['chanceux']).toBe(1); // clé = id stable
+    expect(hero().echecsDApprentissage?.['chanceux']).toBe(1); // clé = id stable
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(false);
     // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.72).
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });

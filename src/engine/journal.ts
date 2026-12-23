@@ -450,7 +450,8 @@ export type RaisonDuRefus =
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
   | { motif: 'orderInShops'; objet: NomDeDonnee; disponibilite: Availability }
   | { motif: 'talentNonApprenable'; qui: NomDeDonnee; talent: { id: string } }
-  | { motif: 'rituelSansBete' | 'rituelSansFamilier'; sort: { id: string }; qui: NomDeDonnee }
+  | { motif: 'rituelSansBete' | 'rituelSansFamilier' | 'rituelDUnFamilier'; sort: { id: string }; qui: NomDeDonnee }
+  | { motif: 'traitContraireAuFamilier'; trait: { id: string }; creature: { id: string } }
   | { motif: 'rituelBeteDejaLiee' | 'rituelBeteSansTrait'; animal: NomDeDonnee; trait: { id: string } }
   | { motif: 'rituelBeteSansHarmonie'; animal: NomDeDonnee; qui: NomDeDonnee }
   | { motif: 'rituelNonAppris' | 'rituelNoFormula' | 'rituelNonJouable' | 'rituelEnCombat'; sort: { id: string } }

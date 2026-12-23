@@ -4,11 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { t } from '../i18n';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { candidatsDuSlot, designationsFor, refKey, skillSlots } from '../engine/careerSlots';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
+import { dispellableSpellsOn } from '../engine/dispel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { focusSkillFor } from '../engine/magic';
@@ -237,7 +239,7 @@ describe('les choix d’avant paiement', () => {
 describe('le NI (VDM 02 l.369, l.499-533, l.777)', () => {
   const auxTraits = (o: Parameters<typeof ouvrir>[0] = {}, receptacle: 'objet' | 'idee' = 'objet') => { const b = ouvrir(o); lancer(b); choisir(b, COMBAT, receptacle); return b; };
 
-  it.each([['amphibie', 20], ['foulee', 10], ['infravision', 5], ['protection', 30], ['taille-minuscule', -10], ['taille-tresPetite', -5], ['vol', 20]])('%s : %i, annoncé, pris, puis défait', (cle, delta) => {
+  it.each([['amphibie', 20], ['foulee', 10], ['infravision', 5], ['protection', 30], ['sans-odorat', -5], ['sans-parole', -10], ['taille-minuscule', -10], ['taille-tresPetite', -5], ['vol', 20]])('%s : %i, annoncé, pris, puis défait', (cle, delta) => {
     const b = auxTraits();
     expect([niDit(b), niOption(b, cle)]).toEqual([NI, NI + delta]);
     jouer(b, cle);
@@ -246,12 +248,29 @@ describe('le NI (VDM 02 l.369, l.499-533, l.777)', () => {
     expect(niDit(b)).toBe(NI);
   });
 
-  it('plusieurs Traits se cumulent, les deux Tailles s’excluent, « Sans bras » n’est pas offert', () => {
+  it('le Trait sans effet en jeu le dit avant d’être pris et pris, lui seul (l.529)', () => {
+    const b = auxTraits();
+    const muets = () => cles(b).filter((cle) => String(option(b, cle).detail).endsWith(` · ${t('ecran.progression.sansEffet')}`));
+    expect(muets()).toEqual(['sans-odorat']);
+    jouer(b, 'sans-odorat');
+    expect(muets()).toEqual(['sans-odorat']);
+  });
+
+  it('plusieurs Traits se cumulent, les deux Tailles s’excluent', () => {
     const b = auxTraits();
     for (const cle of ['vol', 'protection', 'taille-minuscule', 'taille-tresPetite']) jouer(b, cle);
     expect(etape(b)!.meta!.rituel!.familier!.traits).toEqual([{ id: 'vol', value: 20 }, { id: 'protection', value: 10 }, { id: 'taille', arg: 'tresPetite' }]);
     expect(niDit(b)).toBe(NI + 20 + 30 - 5);
-    expect(cles(b).filter((k) => k.startsWith('sans-'))).toEqual([]);
+  });
+
+  it.each<[string, string[]]>([[COMBAT, ['sans-bras']], [POUVOIR, []], [SORTS, ['sans-parole']]])('%s : refuse le manque qui lui ôte son office (%j), offre les autres (l.528-530)', (categorie, refuses) => {
+    const b = ouvrir();
+    lancer(b);
+    choisir(b, categorie);
+    for (const cle of ['sans-bras', 'sans-odorat', 'sans-parole']) {
+      expect(option(b, cle).refus, cle).toEqual(refuses.includes(cle) ? { motif: 'traitContraireAuFamilier', trait: { id: cle }, creature: { id: categorie } } : undefined);
+    }
+    if (!refuses.includes('sans-bras')) expect(niOption(b, 'sans-bras')).toBe(NI - 10);
   });
 
   it.each<[string, Parameters<typeof ouvrir>[0], 'objet' | 'idee', number]>([
@@ -316,6 +335,16 @@ describe('le sacrifice (VDM 02 l.507, l.513)', () => {
     }
     chargerSurLeBanc(b, sauverLeBanc(b));
     expect(mage(b).wounds.max).toBe(mage(temoin).wounds.max - 1);
+  });
+
+  it('la Blessure n’est pas un Sort qui dure : rien à dissiper, elle reste perdue', () => {
+    const { b } = payes([BLESSURE]);
+    const max = mage(b).wounds.max;
+    aboutir(b);
+    expect(dispellableSpellsOn(b.getState().party).map((d) => d.spellId)).toEqual([]);
+    b.actions.dissiperLeSort(mage(b).id, RITUEL, mage(b).id);
+    draineCascade(b.getState);
+    expect(mage(b).wounds.max).toBe(max);
   });
 
   it('refuse quand la somme des Points manque, les réserves et les Blessures mêlées, avant toute dépense', () => {

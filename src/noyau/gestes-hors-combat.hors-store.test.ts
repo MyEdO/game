@@ -298,6 +298,23 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   });
 });
 
+describe('un Rituel par la Magie du Chaos (VDM 02 l.381-383)', () => {
+  it('ne coûte que ses PX : ni prise du Talent, ni Corruption, le Talent au Maxi, et la prise gratuite reste due', () => {
+    const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, talentsRolled: false }), spells: [], xp: 1000, corruption: 0 };
+    w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
+    const domaine = chaosSpellsOf('nurgle');
+    avecGroupe([w], (partie) => {
+      const lu = () => partie.etat().party[0];
+      partie.envoyer({ type: 'acheterLeSort', args: [w.id, 'creer-un-familier'] });
+      expect([lu().spells, lu().xp, lu().corruption, lu().talents]).toEqual([['creer-un-familier'], 750, 0, w.talents]);
+      partie.envoyer({ type: 'acheterLeSort', args: [w.id, domaine[0]] });
+      expect([lu().spells, lu().xp, lu().corruption, lu().talents]).toEqual([['creer-un-familier', domaine[0]], 750, 1, w.talents]);
+      partie.envoyer({ type: 'acheterLeSort', args: [w.id, 'art-de-la-malediction'] });
+      expect([lu().spells!.length, lu().xp, lu().corruption]).toEqual([3, 650, 1]);
+    });
+  });
+});
+
 describe('gesteDeLaPanoplie et gestesDeLObjet(…, setId) — le set désigné par son id', () => {
   /** Un soldat à un set d'armes de plus (`creerLaPanoplie`), et l'un de ses sets vides hors de l'actif. */
   function deuxSets(jouerAvec: (partie: Partie, heros: Combatant, neuf: string) => void): void {

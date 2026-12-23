@@ -91,9 +91,9 @@ describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 13 l
     expect([denouerLExposition(c), malade(c)]).toEqual([0, []]);
   });
 
-  it('une cause sans sort ni attaquant (marche, faim, exposition) ne pose rien ; les autres États se posent', () => {
+  it('une cause sans sort ni attaquant (marche, faim, exposition) ne pose rien et le dit une fois ; les autres États se posent', () => {
     const c = bete(fiche);
-    for (const id of ETATS) poserLEtat(c, id, 1, CAT, { auteur: null });
+    for (const id of ETATS) expect(poserLEtat(c, id, 1, CAT, { auteur: null })).toEqual([{ sorte: 'sansObjet', nom: c.label, raison: { op: 'condition', etat: id } }]);
     expect(c.conditions).toEqual([]);
     expect(expositionSansObjet(c, MALADIE, 0, CAT)).toMatchObject({ cause: 'immunise' });
     poserLEtat(c, 'sonne', 1, CAT);

@@ -140,6 +140,7 @@ import {
   objetDuNarratif,
   objetsInstanciablesDuProjet,
   candidatsDuSlot,
+  interditALEspece,
   carriereActuelle,
   designationsDeCarriere,
   dotationsDuPnj,
@@ -1189,7 +1190,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
  *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
  *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
- *  en a une (`carriereOuverteA`, ADE3 68 l.5) ; chaque emplacement de dotation de l'actuelle, l'emplacement
+ *  en a une (`carriereOuverteA`, ADE3 68 l.5), qui n'offre ni Compétence ni Talent interdit à cette espèce (`interditALEspece`) ; chaque emplacement de dotation de l'actuelle, l'emplacement
  *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
  *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`). */
 function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
@@ -1199,6 +1200,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const p: ParcoursDeCarriere = parcoursDe(ent) ?? { carrieres: {} };
   const porteur = porteurDuProfil(fiche, cat);
   const espece = entreeDe('species', fiche.especeDeNaissance?.id, cat);
+  const permis = (quoi: 'skill' | 'talent') => (k: string): boolean => !interditALEspece({ species: espece?.id }, quoi, parseRefKey(k), cat);
   const ecrire = (q: ParcoursDeCarriere): GesteDEdition => ({ geste: 'entite', patch: { parcours: parcoursRetouche(q, porteur, cat) } });
   const actuelle = carriereActuelle(p);
   const refusDeTenue = ent.appearance?.tenue ? t('ecran.editeur.carriere.tenue') : null;
@@ -1219,7 +1221,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
       ]),
       ...levels.filter((l) => l.level <= niveau).map((l) => {
         const { offerts } = parTalents[id][l.level - 1];
-        return choix(`${cle}/talents/${l.level}`, t('ecran.editeur.carriere.talents', { n: l.level }), offerts.map((k) => {
+        return choix(`${cle}/talents/${l.level}`, t('ecran.editeur.carriere.talents', { n: l.level }), offerts.filter(permis('talent')).map((k) => {
           const pris = talents.some((r) => refKey(r.id, r.spec) === k);
           const autres = talents.filter((r) => refKey(r.id, r.spec) !== k);
           return boutonDEdition(`${cle}/talents/${l.level}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
@@ -1234,7 +1236,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         const id_ = `${cle}/competence/${sl.key}`;
         return choix(id_, sl.entry, [
           tiree(id_, !designee, poser(autres)),
-          ...candidatsDuSlot(sl, cat).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, libelleDeRefAuCatalogue('skills', parseRefKey(k), undefined, cat), poser([...autres, parseRefKey(k)]), k === designee)),
+          ...candidatsDuSlot(sl, cat).filter(permis('skill')).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, libelleDeRefAuCatalogue('skills', parseRefKey(k), undefined, cat), poser([...autres, parseRefKey(k)]), k === designee)),
         ], 'liste');
       }),
     ];

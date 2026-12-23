@@ -262,8 +262,6 @@ export interface InterludeHeroState {
   /** Fonds retirés d'un dépôt pendant l'interlude, remis APRÈS le gaspillage — en sous de cuivre. LDB 23 l.172 ;
    *  CRB 048 l.64 */
   retraitsBrass?: number;
-  /** « +10 pour chaque tentative ratée » d'Apprentissage particulier (LDB 23 l.72), par talent. */
-  learnFails?: Record<string, number>;
   /** Issues d'Activité DIFFÉRÉES à la clôture (États « le premier jour de votre prochaine aventure »,
    *  ACE 12 l.15 ; Standing de Réputation, LDB 23 l.234) — appliquées par `cloreLInterlude` APRÈS le repos de
    *  clôture (un État posé avant serait dissipé par la récupération des nuits écoulées). */
@@ -1141,16 +1139,13 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (pa.success) {
         // Achat jugé avant la confirmation (`refusDeConfirmerLActivite`) : sans Talent acquis, rien n'est débité.
         const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, sourceDuTuteur);
+        if (ligne && h.echecsDApprentissage?.[talentId]) set((s) => ecrireLePorteur(s, h.id, ({ echecsDApprentissage: { [talentId]: _, ...autres } = {}, ...c }) => ({ ...c, echecsDApprentissage: autres })));
         return { lines: ligne ? [ligne] : [] };
       }
       depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur); // PX perdus en vain (échec)
-      const learnFails = { ...st.learnFails };
-      learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
+      set((s) => ecrireLePorteur(s, h.id, (c) => ({ ...c, echecsDApprentissage: { ...c.echecsDApprentissage, [talentId]: (c.echecsDApprentissage?.[talentId] ?? 0) + 1 } })));
       payerLePrix(get, set, tuteur, sourceDuTuteur);
-      return {
-        lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))],
-        patch: { learnFails },
-      };
+      return { lines: [ligneDeTexte(msg('if.learnTalentKo', { name: nomDe(h), label: talentLabel }))] };
     }
     case 'identify': {
       // ADE II 04 l.43-52 ; paliers du cœur, CRB 024 l.97-108

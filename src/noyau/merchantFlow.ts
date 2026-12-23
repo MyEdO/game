@@ -1401,7 +1401,7 @@ export function devisDeTroc(
   const recu = ficheDeLArticle(opts.getStockId, cat);
   const specs = { donne: cede.spec, recu: parseRefKey(opts.getStockId).spec };
   const refused = refusDuBienDeTroc(donne, { s, m }, cat) ?? refusDuBienDeTroc(recu, { s, m }, cat);
-  const hero = membreParId(s, opts.giveHeroId);
+  const hero = placeDuHeros(s, opts.giveHeroId) && membreParId(s, opts.giveHeroId);
   const cedables = hero ? exemplairesCedables(hero, opts.giveArticle) : [];
   const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
   const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat, tailles, specs);
@@ -1464,7 +1464,7 @@ function troquerLesObjets(get: Get, set: Set): void {
  *  `undefined` hors des héros. */
 function objetDUnMembre(s: Jeu, uid: string): { heros: Combatant; item: ItemInstance } | undefined {
   const id = porteurDeLObjet(s, uid);
-  const heros = id === undefined ? undefined : membreParId(s, id);
+  const heros = id !== undefined && placeDuHeros(s, id) ? membreParId(s, id) : undefined;
   const item = heros?.items?.find((i) => i.uid === uid);
   return heros && item ? { heros, item } : undefined;
 }

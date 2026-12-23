@@ -8,7 +8,7 @@
 import type { Combatant } from './types';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import {
   acquerirTalent,
@@ -16,6 +16,7 @@ import {
   candidatsDuSlot,
   freeSlotFor,
   inCareerStatus,
+  interditALEspece,
   parseRefKey,
   prisParLesAutres,
   refKey,
@@ -185,9 +186,12 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
 /** Le PNJ `c`, profil de base en main, porté au parcours `p` (EDO 11 l.19) : pour chaque Niveau atteint de chaque
  *  carrière, +5 à chaque Caractéristique (gardé à `charAdvances`) et Compétence disponible (R1, R2), au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux 1 à N ajoutées à ce qu'il porte (R3,
- *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Mute `c`. */
+ *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Rien de ce que
+ *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 13 l.440, l.532 ; VDM 02 l.788). Mute `c`. */
 export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);
+  const species = entreeDe('creatures', c.creatureId, cat)?.especeDeNaissance?.id ?? c.species;
+  const permis = (quoi: 'skill' | 'talent') => (r: RefDesignee): boolean => !interditALEspece({ species }, quoi, r, cat);
   for (const [id, niveau] of carrieres) {
     const levels = levelsForCareer(id, cat);
     for (let n = 1; n <= niveau; n++) {
@@ -199,14 +203,15 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
   }
   // Compétences ajoutées par un Talent : `rang` de la carrière où il est pris (-1 : tenu avant le parcours), `niveau`.
   const rngAjouts = fluxDuPnj(c.id, '', 'ajouts');
-  const ajoutee = (ref: RefASpecialisation) => tirerUn(deplierAjouts([ref], 'skill', cat), rngAjouts);
+  const ajoutee = (ref: RefASpecialisation) => tirerUn(deplierAjouts([ref], 'skill', cat).filter(permis('skill')), rngAjouts);
   const ajouts = c.talents.flatMap((t) => competencesAjouteesPar(t, cat)).flatMap((ref) => ajoutee(ref) ?? []).map((ref) => ({ ref, rang: -1, niveau: 1 }));
   const { niveaux } = talentsDuParcours(p, cat);
   for (const [rang, [id]] of carrieres.entries()) {
     const levels = levelsForCareer(id, cat);
     const rngTalents = fluxDuPnj(c.id, id, 'talents');
-    for (const [i, { choisis }] of niveaux[id].entries()) {
-      const tire = choisis.length ? undefined : talentTire(c, talentSlots(levels, i + 1, cat), talentsAjoutesALaCarriere(c, cat), rngTalents, cat);
+    for (const [i, niveauAtteint] of niveaux[id].entries()) {
+      const choisis = niveauAtteint.choisis.filter(permis('talent'));
+      const tire = choisis.length ? undefined : talentTire({ ...c, species }, talentSlots(levels, i + 1, cat), talentsAjoutesALaCarriere(c, cat), rngTalents, cat);
       for (const t of tire ? [tire] : choisis) {
         const tenus = c.talents.length;
         if (!acquerirTalent(c, t, cat)) continue;
@@ -223,14 +228,14 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;
       const pris = prisParLesAutres(s, slots, designations);
-      const k = tirerUn(candidatsDuSlot(s, cat).filter((x) => !pris.has(x)), rngCompetences);
+      const k = tirerUn(candidatsDuSlot(s, cat).filter((x) => !pris.has(x) && permis('skill')(parseRefKey(x))), rngCompetences);
       if (k) designations[s.key] = k;
     }
     const premierNiveau = new Map<string, number>();
     const poser = (k: string, depuis: number) => premierNiveau.set(k, Math.min(depuis, premierNiveau.get(k) ?? depuis));
     for (const s of slots) {
       const k = s.needsChoice ? designations[s.key] : candidatsDuSlot(s, cat)[0];
-      if (k) poser(k, s.level);
+      if (k && permis('skill')(parseRefKey(k))) poser(k, s.level);
     }
     for (const a of ajouts) if (a.rang <= rang) poser(refKey(a.ref.id, a.ref.spec), a.rang === rang ? a.niveau : 1);
     for (const [k, depuis] of premierNiveau) augmenterLaCompetence(c.skills, parseRefKey(k), 5 * (niveau - depuis + 1), cat);
