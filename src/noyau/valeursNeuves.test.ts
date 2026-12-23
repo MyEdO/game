@@ -59,6 +59,7 @@ const CAT = catalogueDeTest({
     id: 'atout-de-l-atelier', type: 'qualities', label: 'Atout de l’atelier', polarite: 'atout', subType: 'arme',
     indice: { label: 'Indice' }, source,
   }],
+  'regles.json': [{ id: 'regle-de-l-atelier', type: 'regles', label: 'Règle de l’atelier', desc: 'Règle de test.', source }],
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{

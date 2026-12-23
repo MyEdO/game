@@ -13,9 +13,9 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import {
   armesChoisissables,
   DEFAULT_FABRICATION_ATOUT,
-  fabricationAtoutQuality,
   fabricationAtouts,
   idDObjet,
+  qualitesDuMultiensemble,
   type BrancheDeDotation,
   type JokerDArme,
 } from '../data/schemas/catalogue/objets';
@@ -183,7 +183,7 @@ function combinaisonsDAtouts(e: EmplacementAtout, cat: Catalogue): CombinaisonDA
   return multiEnsembles(fabricationAtouts(cat), nombreDAtouts(e, cat), 0, cat).map((ids) => ({
     cle: [...ids].sort().join('+'),
     ids,
-    qualities: [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat)),
+    qualities: qualitesDuMultiensemble(ids, cat),
   }));
 }
 

@@ -104,12 +104,12 @@ describe('un parchemin', () => {
   it('se crée en 20 DR au Savoir et au Métier, et naît avec son Sort', () => {
     const banc = interludeDe(createur('A'));
     expect(engager(banc, { ouvrage: PARCHEMIN, spellId: CONNU })).toBe(15);
-    expect(heros(banc, 'A').craft).toMatchObject({ trappingId: PARCHEMIN, spec: CONNU, drTarget: 20, difficulty: 'accessible' });
-    heros(banc, 'A').craft!.drDone = 19;
+    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ objet: { trappingId: PARCHEMIN, spec: CONNU }, cible: 20, difficulte: 'accessible' });
+    heros(banc, 'A').ouvrages![0].fait = 19;
     pratiquer(banc.getState, 'A', ARTISANAT);
     const suite = [11, 11, 71, 91];
     expect(draineCascade(banc.getState, 50, () => suite.shift())).toEqual(['seanceDArtefact', 'seanceDArtefact', 'produitFini', 'produitFini']);
-    expect(heros(banc, 'A').craft).toBeUndefined();
+    expect(heros(banc, 'A').ouvrages?.[0]).toBeUndefined();
     expect(heros(banc, 'A').items!.filter((i) => i.trappingId === PARCHEMIN).map((i) => i.spec)).toEqual([CONNU]);
   });
 });
@@ -143,6 +143,6 @@ describe('un anneau', () => {
     expect(conclure(banc)).toEqual({ motif: 'choixAFaire', choix: 'groupe' });
     const [groupe] = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'groupe', 'A').valeurs!.map((v) => v.valeur as string);
     expect(engager(banc, { ouvrage: CONTRE_UN_GROUPE, groupId: groupe })).toBe((3 * 7) / 4);
-    expect(heros(banc, 'A').craft).toMatchObject({ trappingId: CONTRE_UN_GROUPE, spec: groupe });
+    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ objet: { trappingId: CONTRE_UN_GROUPE, spec: groupe } });
   });
 });

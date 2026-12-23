@@ -306,14 +306,14 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     banc.actions.jetLancer('activite');
     banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(2) } }));
     banc.actions.jetValider('activite');
-    const { etape, drDuPlan, difficulty, trappingId } = lui(banc).craft!;
-    expect([etape, drDuPlan, difficulty, trappingId, accordees(banc) - restantes(banc)]).toEqual(['pret', 2, CONSTRUCTION, RESULTAT, 1]);
+    const { etape, drDuPlan, difficulte, objet: { trappingId } } = lui(banc).ouvrages![0];
+    expect([etape, drDuPlan, difficulte, trappingId, accordees(banc) - restantes(banc)]).toEqual(['pret', 2, CONSTRUCTION, RESULTAT, 1]);
   });
 
   it('le Plan raté n’est pas achevé', () => {
     const banc = inventeur();
     planifier(banc, false, -1);
-    expect(lui(banc).craft).toBeUndefined();
+    expect(lui(banc).ouvrages?.[0]).toBeUndefined();
   });
 
   it('Construction par l’Artisanat : matériaux au multiple du prix des composants, Difficulté imposée, DR du Plan au Test', () => {
@@ -322,7 +322,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const avant = toBrass(bourseOf(lui(banc)));
     pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
     const pa = banc.getState().pendingActivity!;
-    expect([avant - toBrass(bourseOf(lui(banc))), pa.difficulty, pa.dr, lui(banc).craft?.etape]).toEqual([INVENTER.materiauxDeConstruction! * composants, CONSTRUCTION, 2, undefined]);
+    expect([avant - toBrass(bourseOf(lui(banc))), pa.difficulty, pa.dr, lui(banc).ouvrages?.[0]?.etape]).toEqual([INVENTER.materiauxDeConstruction! * composants, CONSTRUCTION, 2, undefined]);
   });
 
   it('Construction par la Commission : l’invention commandée au multiple du prix des composants, le plan consommé', () => {
@@ -331,7 +331,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const avant = toBrass(bourseOf(lui(banc)));
     expect(DESIGNATIONS.IdDArticle.lire(banc.getState()), 'la clé que l’hôte admet').toContain(RESULTAT);
     banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
-    expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, lui(banc).craft])
+    expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, lui(banc).ouvrages?.[0]])
       .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, articleId: RESULTAT }], undefined]);
   });
 });

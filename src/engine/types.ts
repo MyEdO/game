@@ -166,6 +166,26 @@ export type Availability = (typeof AVAILABILITIES)[number];
 export const ETAPES_D_INVENTION = { plan: 'plan', pret: 'pret' } as const;
 /** CRB 048 l.163-170 */
 export type EtapeDInvention = (typeof ETAPES_D_INVENTION)[keyof typeof ETAPES_D_INVENTION];
+/** Un ouvrage inachevé d'un héros, désigné par son `uid`. LDB 23 l.74-102 */
+export interface OuvrageEnCours {
+  uid: string;
+  /** L'Activité qui l'avance. */
+  activite: string;
+  /** L'objet à naître, et le Sort ou le Groupe qu'il portera. */
+  objet: { trappingId: Id<'trapping'>; spec?: string };
+  /** Ses Qualités visées, une entrée par prise. */
+  qualites: string[];
+  /** Le DR cumulé, la cible et la Difficulté, figées à l'engagement. */
+  fait: number;
+  cible: number;
+  difficulte: Difficulty;
+  /** Une invention : `plan` le temps du Test du Plan, `pret` du Plan réussi à l'engagement de sa Construction, et les DR du
+   *  Plan que reçoit chaque Test d'Artisanat. CRB 048 l.163-170 */
+  etape?: EtapeDInvention;
+  drDuPlan?: number;
+  /** L'état des pièces versées, et si l'une fut prise sur une dépouille. ZI 13 l.447-466, l.804 */
+  composant?: { etat: Conservation; prisDeForce?: true };
+}
 /** Les Disponibilités qui se TESTENT au d100 (LDB 59 l.25-30) : Commune est toujours en stock,
  *  Exotique jamais — seules ces deux-là portent un %. Sous-ensemble NOMMÉ dérivé du canon : c'est le
  *  SEUL site qui nomme ce couple, et `unions-canon.test.ts` verrouille son égalité avec le schéma zod
@@ -1804,14 +1824,8 @@ export interface Combatant {
    *  DR cumulé vers la NI d'UN sort durable (identifié par sort + lanceur). Persiste entre Rounds de combat
    *  (une Action/Round) ; effacé à la dissipation (DR ≥ NI) ou à la fin du combat. Cf. `caster.focus`. */
   dispel?: { spellId: string; spellCasterId: string; total: number };
-  /** Artisanat en cours (« Tout travail inachevé peut être conservé », LDB 23 l.102) — DONNÉE
-   *  PERSISTÉE AU HÉROS (survit à la clôture d'un interlude — `InterludeState.perHero` est
-   *  reconstruit à neuf à CHAQUE ouverture, `ouvrirLInterlude`). `trappingId` = id de l'objet
-   *  fabriqué, `spec` = le Sort qu'il portera ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
-   *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `composant`, l'état des pièces versées et si l'une fut
-   *  prise sur une dépouille (ZI 13 l.447-466, l.804) ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
-   *  d'Artisanat. CRB 048 l.163-170 */
-  craft?: { trappingId: Id<'trapping'>; spec?: string; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; etape?: EtapeDInvention; drDuPlan?: number };
+  /** Les ouvrages inachevés, dans l'ordre où ils s'engagent, portés par le héros d'un interlude à l'autre. LDB 23 l.102 */
+  ouvrages?: OuvrageEnCours[];
   /** Mouvement (cases par tour, dérivé de la table de Mouvement). */
   movement: number;
   // Destin / Résilience (LDB 17 l.9)

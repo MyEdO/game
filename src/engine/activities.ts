@@ -705,7 +705,7 @@ export function coteDeLOuvrage(
   const bareme = baremeDeLOuvrage(def, cat);
   const dr = ouvrageDeLActivite(def).qualites.reduce((total, { vivier, dr: ajoutes = 0, moitie }) => visees
     .filter((id) => VIVIERS_D_OUVRAGE[vivier](cat).includes(id))
-    .reduce((n) => (moitie ? Math.ceil(n / 2) : n + ajoutes), total), base ?? bareme.dr[tier]);
+    .reduce((n) => (moitie ? Math.ceil(n / 2) : n + ajoutes), total), base ?? garanti(bareme.dr.find((e) => e.echelon === tier), tier, 'échelon du barème').dr);
   return { dr: Math.max(1, dr), difficulty: bareme.difficulte[avail] };
 }
 

@@ -14,7 +14,10 @@ const admission = (raison: string) => ({ raison, ticket: 7464 });
 
 /** Le barème qui cote un ouvrage à son prix et à sa Disponibilité. LDB 23 l.76-93 ; CRB 048 l.100-119 */
 export const baremeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  dr: z.record(echelonDeStatutSchema, z.number().int().positive()),
+  dr: z.array(structureDuDomaine(nommerChamps(z.strictObject({ echelon: echelonDeStatutSchema, dr: z.number().int().positive() }), {
+    echelon: { label: 'Échelon' }, dr: { label: 'DR requis' },
+  }), admission('les DR d’un échelon de prix : seul un barème d’ouvrage les déclare')))
+    .refine((l) => l.length === echelonDeStatutSchema.options.length && new Set(l.map((x) => x.echelon)).size === l.length, { message: 'Un barème donne les DR de chaque échelon, une seule fois.' }),
   difficulte: z.record(availabilitySchema, difficultySchema),
   pctDuPrix: z.number().int().min(0),
 }), {

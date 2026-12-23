@@ -134,7 +134,7 @@ export const ARTISANAT_DE_TEST = {
   bareme: {
     id: 'bareme-d-artisanat', type: 'regles', label: 'Barème de fixture', desc: 'Barème de fixture.', source: { book: 'livre-de-base', page: 196 },
     baremeDOuvrage: {
-      dr: { bronze: 5, argent: 10, or: 15 }, pctDuPrix: 25,
+      dr: [{ echelon: 'bronze', dr: 5 }, { echelon: 'argent', dr: 10 }, { echelon: 'or', dr: 15 }], pctDuPrix: 25,
       difficulte: tableTotale(AVAILABILITIES, (_, rang) => (['accessible', 'intermediaire', 'complexe', 'tresDifficile'] as const)[rang]),
     },
   },

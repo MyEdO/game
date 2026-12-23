@@ -160,7 +160,7 @@ describe('un ouvrage engagé : les matériaux débités, puis l’ouvrage instal
     const { banc, h } = interlude();
     const journal = capterLesEntrees(banc);
     pratiquer(banc.getState, h.id, ARTISANAT, { ouvrage: OUVRAGE });
-    const dr = banc.getState().party[0].craft!.drTarget;
+    const dr = banc.getState().party[0].ouvrages![0].cible;
     const src = { entite: { kind: 'activite', id: ARTISANAT } } as const;
     expect(journal).toEqual([
       entreeDeFait(h, { genre: 'argent', ...sur(h), valeur: -2 }, src),

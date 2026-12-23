@@ -9163,11 +9163,20 @@
     ],
     "maison": "« 15+ » au prix en or (LDB 23 l.93 ; CRB 048 l.119) est figé à 15.",
     "baremeDOuvrage": {
-      "dr": {
-        "bronze": 5,
-        "argent": 10,
-        "or": 15
-      },
+      "dr": [
+        {
+          "echelon": "bronze",
+          "dr": 5
+        },
+        {
+          "echelon": "argent",
+          "dr": 10
+        },
+        {
+          "echelon": "or",
+          "dr": 15
+        }
+      ],
       "difficulte": {
         "commune": "accessible",
         "limitee": "intermediaire",

@@ -298,8 +298,8 @@ const aViser: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && v
 const aCommander: LueDeLaComposition = (d) => commandeDOuvrage(d) !== undefined;
 /** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 04 l.98 */
 const poursuitUnArtefact: LueDeLaComposition = (d, h, cat, c) => !!ouvrageEnCours(h, d) && enCreation(d, h, cat, c);
-/** L'invention à planifier, le héros n'ayant pas d'Artisanat en cours. CRB 048 l.163 */
-const aPlanifier: LueDeLaComposition = (d, h) => d.resolver === 'invention' && !ouvrageEnCours(h, d);
+/** L'invention à planifier (`refusDInvention`). CRB 048 l.163 */
+const aPlanifier: LueDeLaComposition = (d) => d.resolver === 'invention';
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.364 */
 const aSpecialiser: LueDeLaComposition = (d, _h, cat) => d.flow !== undefined && objetASpecialiser(d.flow, cat) !== undefined;
 /** L'objet que donne le Flow de l'Activité, à composer avec ses Atouts (`objetAComposer`). AA 12 l.53 */

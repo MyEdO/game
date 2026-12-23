@@ -70,7 +70,7 @@ function presqueAcheve(): Banc {
   const banc = interludeDe(createur('A', MOYEN));
   engager(banc, 'A');
   const h = heros(banc, 'A');
-  h.craft = { ...h.craft!, drDone: 19 };
+  h.ouvrages = h.ouvrages!.map((o) => ({ ...o, fait: 19 }));
   banc.setState({ party: [...banc.getState().party] });
   return banc;
 }
@@ -99,21 +99,21 @@ describe('composer l’artefact (ADE II 04 l.25-36, l.92-94)', () => {
     const banc = interludeDe(createur('A', MAITRE));
     const avant = [toBrass(bourseOf(heros(banc, 'A'))), reste(banc, 'A')];
     engager(banc, 'A', { qualites: [PLAIES, 'magique'] });
-    expect(heros(banc, 'A').craft).toMatchObject({ trappingId: EPEE, atouts: [PLAIES, 'magique'], drDone: 0, drTarget: 20 });
+    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ objet: { trappingId: EPEE }, qualites: [PLAIES, 'magique'], fait: 0, cible: 20 });
     expect([avant[0] - toBrass(bourseOf(heros(banc, 'A'))), reste(banc, 'A')]).toEqual([(240 * 50 * 2) / 4, avant[1]]);
   });
 
   it('un Atout ordinaire ajoute ses 5 DR à la cible de l’artefact', () => {
     const banc = interludeDe(createur('A', MAITRE));
     engager(banc, 'A', { qualites: [PLAIES, 'raffine'] });
-    expect(heros(banc, 'A').craft!.drTarget).toBe(25);
+    expect(heros(banc, 'A').ouvrages![0].cible).toBe(25);
   });
 
   it('l’Artisanat ordinaire garde sa cible, son prix et son jet unique', () => {
     const banc = interludeDe(createur('A', { metier: 60 }));
     const avant = toBrass(bourseOf(heros(banc, 'A')));
     engager(banc, 'A', { qualites: [] });
-    expect([avant - toBrass(bourseOf(heros(banc, 'A'))), heros(banc, 'A').craft!.drTarget]).toEqual([60, 15]);
+    expect([avant - toBrass(bourseOf(heros(banc, 'A'))), heros(banc, 'A').ouvrages![0].cible]).toEqual([60, 15]);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'associe', 'A').valeurs).toEqual([]);
     pratiquer(banc.getState, 'A', ARTISANAT);
     expect([banc.getState().pendingCascade, banc.getState().pendingActivity?.heroId]).toEqual([null, 'A']);
@@ -130,7 +130,7 @@ describe('qui fabrique (ADE II 04 l.92, l.98)', () => {
     const banc = interludeDe(createur('A', dons));
     engager(banc, 'A');
     expect(refusDePratiquer(banc, 'A')).toMatchObject(refus);
-    expect(heros(banc, 'A').craft).toBeUndefined();
+    expect(heros(banc, 'A').ouvrages?.[0]).toBeUndefined();
   });
 
   it('l’associé qui n’apporte pas le rôle manquant est fermé par le refus de ce rôle', () => {
@@ -143,19 +143,19 @@ describe('qui fabrique (ADE II 04 l.92, l.98)', () => {
   it('un sorcier et un artisan : les deux dépensent leur Activité, et le DR le plus faible est versé à l’ouvrage du sorcier', () => {
     const banc = interludeDe(createur('A', { savoir: 129 }), createur('B', { metier: 79 }));
     engager(banc, 'A', { associe: 'B' });
-    expect(heros(banc, 'A').craft).toMatchObject({ drTarget: 20 });
+    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ cible: 20 });
     const avant = [reste(banc, 'A'), reste(banc, 'B')];
     expect(seance(banc, 'A', poser([11, 41]), 'B')).toEqual(['seanceDArtefact', 'seanceDArtefact']);
-    expect(heros(banc, 'A').craft!.drDone).toBe(5);
+    expect(heros(banc, 'A').ouvrages![0].fait).toBe(5);
     expect([reste(banc, 'A'), reste(banc, 'B')]).toEqual([avant[0] - 1, avant[1] - 1]);
-    expect(heros(banc, 'B').craft).toBeUndefined();
+    expect(heros(banc, 'B').ouvrages?.[0]).toBeUndefined();
   });
 
   it('l’artisan mène aussi le projet, le sorcier associé', () => {
     const banc = interludeDe(createur('B', { metier: 79 }), createur('A', { savoir: 129 }));
     engager(banc, 'B', { associe: 'A' });
     seance(banc, 'B', poser([61, 11]), 'A');
-    expect(heros(banc, 'B').craft!.drDone).toBe(3);
+    expect(heros(banc, 'B').ouvrages![0].fait).toBe(3);
   });
 
   it('l’associé sans Activité ferme la séance', () => {
@@ -173,12 +173,12 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
     engager(banc, 'A');
     const avant = reste(banc, 'A');
     seance(banc, 'A', poser([11, 21]));
-    expect(heros(banc, 'A').craft!.drDone).toBe(7);
+    expect(heros(banc, 'A').ouvrages![0].fait).toBe(7);
     seance(banc, 'A', poser([31, 11]));
-    expect(heros(banc, 'A').craft!.drDone).toBe(13);
+    expect(heros(banc, 'A').ouvrages![0].fait).toBe(13);
     expect(seance(banc, 'A', poser([11, 21, 71, 91]))).toEqual(['seanceDArtefact', 'seanceDArtefact', 'produitFini', 'produitFini']);
     expect(avant - reste(banc, 'A')).toBe(3);
-    expect(heros(banc, 'A').craft).toBeUndefined();
+    expect(heros(banc, 'A').ouvrages?.[0]).toBeUndefined();
     expect(lame(banc, 'A')!.qualities).toEqual([{ id: PLAIES }]);
   });
 
@@ -193,6 +193,16 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
 });
 
 describe('au cœur 5e', () => {
+  it.each([['au Savoir, le plus faible', [11, 12], 5], ['au Métier, le plus fort', [12, 11], 2]])('un double %s : le critique ne compte qu’au DR retenu', (_ou, des, fait) => {
+    const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue: catalogueDuJeu5e(), etat: { party: [{ ...createur('A', MOYEN), progression: '5e' }], screen: 'interlude' } });
+    banc.actions.ouvrirLInterlude(3);
+    tirerSansEffet(banc.getState);
+    pratiquer(banc.getState, 'A', 'craft-5e', { ouvrage: 'epee', qualites: [PLAIES] });
+    pratiquer(banc.getState, 'A', 'craft-5e');
+    draineCascade(banc.getState, 50, poser(des));
+    expect(heros(banc, 'A').ouvrages![0].fait).toBe(fait);
+  });
+
   it('un cumul sous zéro fait repartir l’épée de zéro, et l’ouvrage reste en cours (CRB 076 l.113)', () => {
     const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue: catalogueDuJeu5e(), etat: { party: [{ ...createur('A', MOYEN), progression: '5e' }], screen: 'interlude' } });
     banc.actions.ouvrirLInterlude(3);
@@ -200,11 +210,11 @@ describe('au cœur 5e', () => {
     pratiquer(banc.getState, 'A', 'craft-5e', { ouvrage: 'epee', qualites: [PLAIES] });
     pratiquer(banc.getState, 'A', 'craft-5e');
     draineCascade(banc.getState, 50, poser([11, 11]));
-    const { drDone } = heros(banc, 'A').craft!;
-    expect(drDone).toBeGreaterThan(0);
+    const { fait } = heros(banc, 'A').ouvrages![0];
+    expect(fait).toBeGreaterThan(0);
     pratiquer(banc.getState, 'A', 'craft-5e');
     draineCascade(banc.getState, 50, poser([98, 11]));
-    expect(heros(banc, 'A').craft).toMatchObject({ trappingId: 'epee', drDone: 0, drTarget: 20 });
+    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ objet: { trappingId: 'epee' }, fait: 0, cible: 20 });
   });
 });
 
@@ -235,7 +245,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
   });
   it('-4 : l’ouvrage est perdu', () => {
     const banc = achever([81, 81]);
-    expect([qualites(banc), heros(banc, 'A').craft, banc.getState().pendingOrders]).toEqual([undefined, undefined, []]);
+    expect([qualites(banc), heros(banc, 'A').ouvrages?.[0], banc.getState().pendingOrders]).toEqual([undefined, undefined, []]);
   });
   it('-6 : perdu, et l’explosion blesse chaque créateur, moins son Bonus d’Endurance', () => {
     const banc = achever([91, 91], [15]);
@@ -304,7 +314,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
   it.each([['razorgor', 'Limitée', 'difficile', 'Difficile (−20)'], ['griffon', 'Rare', 'complexe', 'Complexe (−10)'], ['chimere', 'Exotique', 'intermediaire', 'Intermédiaire (+0)'], ['raukos', 'Unique', 'intermediaire', 'Intermédiaire (+0)']])(
     'le Savoir à -30 s’allège selon la rareté : %s, %s, le porte à %s, et le choix le dit', (creature, _rarete, difficulte, libelle) => {
       const banc = chantier([chasseur('A')], [[creature, 'A']]);
-      const metier = heros(banc, 'A').craft!.difficulty;
+      const metier = heros(banc, 'A').ouvrages![0].difficulte;
       const [{ uid }] = pieces(banc, 'A');
       const choix = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ingredient', 'A').valeurs!.find((v) => v.valeur === uid)!;
       expect(choix.libelle.endsWith(`Difficulté : ${libelle}`), choix.libelle).toBe(true);
@@ -325,7 +335,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
 
   it('un seul par séance : la séance suivante n’en verse aucun sans nouveau choix, et garde sa Difficulté', () => {
     const banc = chantier([chasseur('A')], [['griffon', 'A']]);
-    const metier = heros(banc, 'A').craft!.difficulty;
+    const metier = heros(banc, 'A').ouvrages![0].difficulte;
     pratiquer(banc.getState, 'A', ARTISANAT, { ingredient: pieces(banc, 'A')[0].uid });
     draineCascade(banc.getState, 50, poser([98, 98]));
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ingredient', 'A').courant).toBeNull();
@@ -364,7 +374,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
     choisir('interlude', 'retirerLaQualite', PLAIES, 'A');
     engager(banc, 'A', { qualites: [] });
     choisir('interlude', 'activite', ARTISANAT, 'A');
-    expect([heros(banc, 'A').craft?.atouts, offerts(banc)]).toEqual([[], []]);
+    expect([heros(banc, 'A').ouvrages?.[0]?.qualites, offerts(banc)]).toEqual([[], []]);
   });
 
   it('les pièces se vendent en entier à leur valeur, au nom de leur créature', () => {

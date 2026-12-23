@@ -1827,8 +1827,10 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
-  /** Le héros dont l'étape avance ou achève l'artefact (`ouvrageEnCours`). ADE II 04 l.94-104 */
+  /** Le héros dont l'étape avance ou achève l'artefact. ADE II 04 l.94-104 */
   ouvrageDe?: string;
+  /** L'uid de l'ouvrage de ce héros (`Combatant.ouvrages`) ; absent d'une commande. */
+  ouvrageUid?: string;
   /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
    *  héros fabrique. ADE II 04 l.102 */
   objetCommande?: string;

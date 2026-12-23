@@ -142,7 +142,7 @@ describe('ce qu’on prépare d’une pièce, et combien de temps (l.447-466)', 
     tirerSansEffet(banc.getState);
     const etat = piece(banc).recolte!.etat;
     pratiquer(banc.getState, 'A', 'craft', { ouvrage: 'boursoufleur' });
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, craft: { ...h.craft!, drDone: h.craft!.drTarget - 1 } })) }));
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: o.cible - 1 })) })) }));
     pratiquer(banc.getState, 'A', 'craft');
     banc.actions.jetLancer('activite');
     banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));

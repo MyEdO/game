@@ -154,7 +154,7 @@ describe('coteDeLOuvrage — Artisanat (LDB 23 l.68-85)', () => {
   });
   it('un autre barème, un autre pas ou un autre ordre des viviers donnent une autre cote, sans code', () => {
     const { bareme, extended } = ARTISANAT_DE_TEST;
-    const autre = catalogueDeTest({ ...livreDe(cat), 'regles.json': [{ ...bareme, baremeDOuvrage: { dr: { ...bareme.baremeDOuvrage.dr, argent: 12 }, difficulte: { ...bareme.baremeDOuvrage.difficulte, rare: 'difficile' }, pctDuPrix: 50 } }] });
+    const autre = catalogueDeTest({ ...livreDe(cat), 'regles.json': [{ ...bareme, baremeDOuvrage: { dr: bareme.baremeDOuvrage.dr.map((e) => (e.echelon === 'argent' ? { ...e, dr: 12 } : e)), difficulte: { ...bareme.baremeDOuvrage.difficulte, rare: 'difficile' }, pctDuPrix: 50 } }] });
     expect(cote('argent', 'rare', 0, 0, undefined, autre)).toEqual({ dr: 12, difficulty: 'difficile' });
     expect(craftCatalog(activityById('artisanat', autre)!, autre).find((o) => o.id === 'objet-commun')).toMatchObject({ dr: 12, materialsBrass: 30 });
     const artisanat = activityById('artisanat', cat)!;

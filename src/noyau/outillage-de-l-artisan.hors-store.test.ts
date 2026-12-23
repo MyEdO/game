@@ -27,7 +27,7 @@ import { avecLaPosition } from './compagnies';
 import { avecLEntreprise, entrepriseDe, entrepriseDuHeros, entrepriseSuspendue, refusDeLEntrepriseDeDepart } from './entreprises';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
-import { activiteDuVerbe, inventionPlanifiee, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
+import { activiteDuVerbe, inventionsPlanifiees, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { poserLEntrepriseDeDepart } from './tenueFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -205,7 +205,7 @@ describe('l’atelier (LDB 23 l.76 ; CRB 048 l.100)', () => {
   it('la Construction d’une invention le demande', () => {
     const planifie = (taille: number) => monter([{
       ...outiller(heros(A, [su('metier', 'ingenieur', 20)])),
-      craft: { trappingId: 'pistolet-a-repetition', tier: 'or', avail: 'rare', atouts: [], defauts: [], drDone: 0, drTarget: 5, difficulty: 'tresDifficile', etape: ETAPES_D_INVENTION.pret },
+      ouvrages: [{ uid: 'ouvrage-1', activite: ARTISANAT, objet: { trappingId: 'pistolet-a-repetition' }, qualites: [], fait: 0, cible: 5, difficulte: 'tresDifficile', etape: ETAPES_D_INVENTION.pret }],
     }], { taille });
     expect([refusDe(planifie(VILLAGE)), refusDe(planifie(BOURG))]).toEqual([sansAtelier('ingenieur'), null]);
   });
@@ -227,7 +227,7 @@ describe('l’artisan d’un artefact à deux (ADE II 04 l.98)', () => {
     const avant = brass(banc);
     engager(banc, A, { ouvrage: EPEE, qualites: [PLAIES] });
     expect(avant - brass(banc)).toBe((toBrass(priceToMoney(entreeDe('trappings', EPEE, CAT)!.price)) * 50) / 4);
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, craft: { ...h.craft!, drDone: h.craft!.drTarget - 1 } })) }));
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: o.cible - 1 })) })) }));
     pratiquer(banc.getState, A, ARTISANAT);
     const vus = new Map<string, unknown[]>();
     draineCascade(banc.getState, 50, () => {
@@ -275,7 +275,7 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
       banc.actions.fenetreChoisir('interlude', 'activite', ARTISANAT, id);
       expect(COUTS_DE_L_INTERLUDE.ouvrage!(banc.getState(), lui(banc, id).id as never).get(OUVRAGE)).toEqual({ prix: fromBrass(0) });
       engager(banc, id);
-      expect([avant - brass(banc, id), faitsDuGenre(journal, 'argent').length, lui(banc, id).craft?.trappingId, seance(banc, id)]).toEqual([0, 0, OUVRAGE, ['forgeron', [20]]]);
+      expect([avant - brass(banc, id), faitsDuGenre(journal, 'argent').length, lui(banc, id).ouvrages?.[0]?.objet.trappingId, seance(banc, id)]).toEqual([0, 0, OUVRAGE, ['forgeron', [20]]]);
     }
     aller(banc, LOIN);
     expect(refusDe(banc)).toEqual(sansOutils());
@@ -319,7 +319,7 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
     banc.actions.jetLancer('activite');
     banc.actions.jetImposerLeResultat('activite', 5);
     banc.actions.jetValider('activite');
-    const { materiaux } = inventionPlanifiee(lui(banc), CAT)!;
+    const [{ materiaux }] = inventionsPlanifiees(lui(banc), CAT);
     const avant = brass(banc);
     pratiquer(banc.getState, A, ARTISANAT);
     expect(materiaux).toBeGreaterThan(0);

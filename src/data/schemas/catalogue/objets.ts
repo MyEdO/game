@@ -70,6 +70,10 @@ export function fabricationAtoutQuality(id: string, prises: number, cat: Catalog
   return q.indice ? [{ id: q.id, value: prises }] : Array.from({ length: prises }, () => ({ id: q.id }));
 }
 
+/** Les Qualités d'un multiensemble d'ids `ids`, chaque id à ses prises (`fabricationAtoutQuality`). LDB 60 l.30-32 */
+export const qualitesDuMultiensemble = (ids: readonly string[], cat: Catalogue): QualityRef[] =>
+  [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat));
+
 /** AA 10 l.136 */
 export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): boolean =>
   !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
