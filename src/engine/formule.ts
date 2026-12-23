@@ -3,6 +3,7 @@
  */
 import { bonus, bonusDe, effectiveChar } from './characteristics';
 import { paDuBouclier, paPortes } from './armourBypass';
+import { effectiveMovement } from './encumbrance';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
@@ -24,12 +25,12 @@ export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
- *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
+ *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; standing?: () => number;
   cible?: Referent;
 }
@@ -50,6 +51,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   corruption: () => ref.corruption ?? 0,
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
+  mouvement: () => effectiveMovement(ref, cat),
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
   standing: () => actorStatus(ref, cat).standing,
 });
@@ -91,6 +93,7 @@ export function evaluer<J>(
   if ('corruption' in f) return ref.corruption?.() ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
+  if ('mouvement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('tailleDuLieu' in f) return 0;
   if ('standing' in f) return ref.standing?.() ?? 0;

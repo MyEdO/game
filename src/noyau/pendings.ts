@@ -1195,10 +1195,14 @@ export interface FleeToucheSlot extends RollParticipant {
 }
 export type FleeSlot = FleeBackstabSlot | FleeToucheSlot;
 
-/** Une Fuite du CRB en cours : le fuyard, l'adversaire de référence de sa course (`PendingDisengage.foeId`), les
- *  frappeurs dont le créneau reste à jouer, dans l'ordre, et le nombre d'États Brisés à poser. JSON-sérialisable : elle
- *  voyage dans sa clôture. CRB 035 l.57 */
-export interface FuiteDuCRB { moverId: string; foeId: string; frappeurs: string[]; brises: number }
+/** Une file de frappes accordées en cours (`combatFlow.poursuivreLesFrappes`) : celles qui restent à jouer, dans l'ordre, et
+ *  la suite que joue sa fin. Chaque frappe porte son frappeur, les corps entre lesquels il choisit, la clé d'imputation
+ *  (`freeAttacksThisRound`), le Flow qui l'accorde et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
+ *  hors jeu, la file s'arrête là, sans sa fin. JSON-sérialisable : elle voyage dans sa clôture. CRB 035 l.57 ; #7491 */
+export interface FileDeFrappes {
+  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; arretSansCible?: true }[];
+  fin: Suite;
+}
 
 /** Slot du coup dans le dos de la phase 'fuir' (undefined hors de cette phase). */
 export function fleeBackstab(pd: PendingDisengage): FleeBackstabSlot | undefined {
@@ -1601,8 +1605,11 @@ export type Cloture =
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
-  /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
-  | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
+  /** La file de frappes poursuivie après celle qui a tenu la main (`combatFlow.poursuivreLesFrappes`). CRB 035 l.57 ; #7491 */
+  | { verbe: 'poursuivreLesFrappes'; file: FileDeFrappes }
+  /** Le départ du fuyard `moverId` devant `foeId`, une fois joués les créneaux de sa Fuite, et ses `brises` États Brisés
+   *  (`combatFlow.completeFlee`). CRB 035 l.57 */
+  | { verbe: 'completerLaFuite'; moverId: string; foeId: string; brises: number }
   | {
     verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number;
     extraContagion: import('./contagion').ContagionSpec[]; reprise?: import('./restFlow').RepriseDeLaNuitReglee;
@@ -1636,8 +1643,8 @@ export type Cloture =
    *  MDG 15 l.245 */
   | { verbe: 'ramenerLesMarins'; cle: string; suite: Flow; avant: Pick<CampaignVessel, RegistreDuBord>; label: string }
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
-   *  sa cible et avec le contexte porté de sa pile. */
-  | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string }
+   *  sa cible et avec le contexte porté de sa pile, celui de ses frappes accordées compris. */
+  | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string; freeAttack?: FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'> }
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests. */
   | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
@@ -1712,7 +1719,7 @@ export interface DesarmementEnSuspens {
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
-    | OpposedFreeze | CoutChiffre | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
+    | OpposedFreeze | CoutChiffre | FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'> | FileDeFrappes['frappes'][number] | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
@@ -1913,8 +1920,11 @@ export interface CascadeStepMeta {
    *  `resolveOpposed(jetDéfenseur, aT)` au lieu de `roll ≤ target` (Assommante). Absent ⇒ Test simple. */
   opposed?: OpposedFreeze;
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
-   *  vise le tiers `targetId`. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
-  freeAttack?: FreeAttackFreeze;
+   *  vise le tiers `targetId` ; sans lui, elle entre en file à sa seule clé (`FileDeFrappes`). Reconstruit l'`exec` impur
+   *  de l'applier. Absent ⇒ branche purement data. */
+  freeAttack?: FreeAttackFreeze | Pick<FreeAttackFreeze, 'key'>;
+  /** La frappe dont l'étape `corpsAFrapper` choisit le corps. #7491 */
+  frappe?: FileDeFrappes['frappes'][number];
   /** Contexte de Piège-lame GAGNÉ (la branche success porte `breakBlade`) — désarme/brise la lame de
    *  l'attaquant ciblé. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
   piegeALame?: BladeTrapFreeze;

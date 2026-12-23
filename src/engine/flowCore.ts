@@ -176,7 +176,7 @@ export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'initiativeDeCombat';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -233,6 +233,8 @@ export interface ActorView {
   meilleureArme?: number;
   /** Nombre d'armes à poudre portées (`armeAPoudre`). LDB 14 l.34 */
   armesAPoudre?: number;
+  /** Valeur d'Initiative qui range l'acteur dans le combat (`Combatant.initiative`). SWC 05 */
+  initiativeDeCombat?: number;
   /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
   joursSansManger?: number;
 }
@@ -785,6 +787,8 @@ export function flattenFlow<E = EffectOp>(flow: Flow<E>, ctx: ConditionCtx, cat:
       throw new Error('flattenFlow: un nœud `test` est interactif — utiliser runFlow (store).');
     case 'choix':
       throw new Error('flattenFlow: un nœud `choice` est interactif — utiliser runFlow (store).');
+    case 'pourChaque':
+      throw new Error('flattenFlow: un nœud `pourChaque` lit la grille du combat — utiliser runCombatFlow.');
   }
 }
 
@@ -865,6 +869,7 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
       case 'si':
       case 'test':
       case 'choix':
+      case 'pourChaque':
         return 'stop';
       default:
         noeud satisfies never;
@@ -891,6 +896,7 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
       case 'si': return { kind: 'si', condition: f.condition, alors: keep(f.alors), ...(f.sinon ? { sinon: keep(f.sinon) } : {}) };
       case 'test':
       case 'choix':
+      case 'pourChaque':
         return passeDuNoeud(f) === on ? f : vide;
     }
   };
@@ -935,7 +941,7 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
 }
 
 /** Un nœud à branches d'un Flow, et une branche qu'on en ouvre, à son poids. `defavorable` : celle qui dessert l'auteur. */
-export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' }>;
+export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'pourChaque' }>;
 export interface BrancheOuverte { flow: Flow | undefined; poids: number; defavorable?: boolean }
 /** Une issue d'un Flow : son poids et les feuilles d'ops qu'elle joue, dans l'ordre. */
 export interface IssueDeFlow { poids: number; feuilles: readonly { effet: EffectOp; defavorable: boolean }[] }
@@ -974,6 +980,7 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
     case 'si': return flowHasTest(flow.alors) || (flow.sinon ? flowHasTest(flow.sinon) : false);
     case 'test': return true;
     case 'choix': return true;
+    case 'pourChaque': return flowHasTest(flow.faire);
   }
 }
 
@@ -985,13 +992,20 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
     case 'choix': return flowPorteUneOp(flow.oui, pred) || (flow.non ? flowPorteUneOp(flow.non, pred) : false);
+    case 'pourChaque': return flowPorteUneOp(flow.faire, pred);
   }
 }
 
 /** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) ? Si oui, son exécution ne passe
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
  *  crochets. Une famille n'admet ces ops qu'au régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
-export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
+export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowViseLesEngages(flow) || flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
+
+/** Le Flow se rejoue-t-il, à quelque profondeur, contre chaque adversaire Engagé ? Seul le walker de combat a la grille
+ *  qui les dit. #7491 */
+function flowViseLesEngages<E>(flow: Flow<E>): boolean {
+  return !walkFlow(flow, (n) => (n.kind === 'pourChaque' ? 'stop' : undefined));
+}
 
 /**
  * Le Flow porte-t-il une op qui DEMANDE UN DÉ À LA PORTE (#1508, `opDemandeUnDe`) ?
@@ -1004,8 +1018,12 @@ export const flowHasOpADe = <E = EffectOp>(flow: Flow<E>, cat: Catalogue = catal
 
 /** Le Flow accorde-t-il une ATTAQUE GRATUITE (op `grantFreeAttack`, à quelque profondeur) ? Un tel Flow
  *  cible un TIERS (le chargeur/la victime) et exige le contexte `freeAttack` → il est joué par le
- *  résolveur d'attaques gratuites (`resolveFreeAttacks`), seul à l'émettre ; le dispatcher générique le saute. */
-export const flowHasFreeAttack = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDAttaqueGratuite(o.op));
+ *  résolveur d'attaques gratuites (`resolveFreeAttacks`), ou par la manœuvre qui l'accorde ; le dispatcher générique le
+ *  saute sinon. `horsDeLaBrique` : ne lit que les frappes hors de tout `pourChaque`, contre la cible de l'effet. #7491 */
+export function flowHasFreeAttack<E = EffectOp>(flow: Flow<E>, horsDeLaBrique = false): boolean {
+  return !walkFlow(flow, (n) => (horsDeLaBrique && n.kind === 'pourChaque' ? 'ignorer'
+    : n.kind === 'effet' && flowPorteUneOp(n, (o) => estNomDAttaqueGratuite(o.op)) ? 'stop' : undefined));
+}
 
 /** Constructeur d'un nœud `test` (jet → réussite/échec). Sucre pour les PRODUCTEURS de Flow (récolte,
  *  saut…) : un jet se POSE en nœud de Flow, jamais poussé dans une liste d'effets. */
@@ -1018,7 +1036,7 @@ export function testFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
 /** Champ COMPAGNON obligatoire de chaque forme de nœud (`Flow`) — le second critère de reconnaissance :
  *  un `kind` seul ne suffit pas (l'algèbre des `Condition` en porte un aussi, et rien n'interdit à une
  *  donnée future de nommer un champ `kind`). Un objet qui a LES DEUX est un nœud de Flow. */
-const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'oui' };
+const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'oui', pourChaque: 'faire' };
 
 /** Cette valeur EST-elle un nœud de Flow ? Reconnaissance par la FORME (kind + champ compagnon), jamais
  *  par l'endroit où on l'a trouvée. PURE. */
@@ -1105,6 +1123,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
     case 'choix': return { ...flow, oui: avecLesParticipants(flow.oui, participants), ...(flow.non ? { non: avecLesParticipants(flow.non, participants) } : {}) };
+    case 'pourChaque': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
     case 'test': return flow;
     case 'effet': {
       const { effet } = flow;
@@ -1129,6 +1148,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'sequence': return flow.etapes.flatMap((s, i) => participantsHorsDeLeurTest(s, [...chemin, 'etapes', i], sousSonTest));
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return [...dans(flow.oui, 'oui'), ...dans(flow.non, 'non')];
+    case 'pourChaque': return dans(flow.faire, 'faire');
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
@@ -1148,6 +1168,7 @@ export function reecrireFlow<E, T, C, D>(
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
     case 'choix': return f({ ...flow, oui: reecrireFlow(flow.oui, f), ...(flow.non ? { non: reecrireFlow(flow.non, f) } : {}) });
+    case 'pourChaque': return f({ ...flow, faire: reecrireFlow(flow.faire, f) });
     case 'effet': return f(flow);
   }
 }
@@ -1281,6 +1302,8 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
       return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
     case 'choix':
       return walkFlow(flow.oui, visit, [...chemin, 'oui']) && (!flow.non || walkFlow(flow.non, visit, [...chemin, 'non']));
+    case 'pourChaque':
+      return walkFlow(flow.faire, visit, [...chemin, 'faire']);
     case 'effet': return true;
     default:
       flow satisfies never;
@@ -1304,6 +1327,8 @@ export interface HoteDeFlow<E, R> {
   feuille(noeud: Extract<Flow<E>, { kind: 'effet' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   test(noeud: FlowTestNode<E>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   choix(noeud: Extract<Flow<E>, { kind: 'choix' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
+  /** Contre chaque adversaire Engagé : le seul combat le joue ; ailleurs, le nœud lève. #7491 */
+  pourChaque?(noeud: Extract<Flow<E>, { kind: 'pourChaque' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** Avant chaque DÉCISION (`si`, `test`, `choix`) ; le nœud, non consommé, n'est pas dans `reste()`. */
   avantDecision?(noeud: Flow<E>, reste: ResteDuFlow<E>): ArretDeFlow<R> | undefined;
   /** Valeur rendue quand la pile est épuisée. */
@@ -1322,6 +1347,10 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'si': pas = hote.avantDecision?.(noeud, reste) ?? (evalCondition(noeud.condition, hote.conditions(), cat) ? noeud.alors : noeud.sinon); break;
       case 'test': pas = hote.avantDecision?.(noeud, reste) ?? hote.test(noeud, reste); break;
       case 'choix': pas = hote.avantDecision?.(noeud, reste) ?? hote.choix(noeud, reste); break;
+      case 'pourChaque':
+        if (!hote.pourChaque) throw new Error('executerFlow : « pourChaque » ne se joue qu’en combat.');
+        pas = hote.pourChaque(noeud, reste);
+        break;
       default: return noeud satisfies never;
     }
     if (pas && 'arret' in pas) return pas.arret;

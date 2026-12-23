@@ -862,6 +862,8 @@ function lignesDeConsequences(flow: Flow, afficherSuite: boolean, cat: Catalogue
         return 'ignorer';
       case 'choix':
         return 'ignorer';
+      case 'pourChaque':
+        return;
     }
   });
   return rows;

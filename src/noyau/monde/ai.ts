@@ -1095,7 +1095,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
   for (const def of selfManeuversOf(traitsPortes(enemy, input.catalogue), input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
+    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants });
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
   }
 

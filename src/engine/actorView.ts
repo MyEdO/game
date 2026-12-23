@@ -75,6 +75,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   return vue;
 }
 

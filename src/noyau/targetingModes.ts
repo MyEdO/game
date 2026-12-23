@@ -53,7 +53,8 @@ import { executerPoussee } from './pousseeDeCombat';
 import { spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { campOf, type Relation } from '../engine/relations';
-import { corpsQuiPorte, mountOf, mouvementDonne, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
+import { adversairesEngages } from './combat/surnombre';
+import { corpsQuiPorte, desengagerLeCouple, mountOf, mouvementDonne, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
@@ -813,7 +814,7 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleportes?.[0]?.id);
 
 /** TÉLÉPORTATION (op `teleport`, LDB 47 l.517-519) : le combattant téléporté arrive sur l'une des cases en
- *  surbrillance (survol des obstacles). */
+ *  surbrillance (`teleportationEnTete`), ses Engagements rompus. LDB 13 l.171 ; HEP 30 */
 function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const teleporte = teleporteDe(get());
@@ -822,6 +823,7 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   if (!battle.reachable.has(k)) return;
   const from = { ...teleporte.pos };
   const bord = emporterHorsDuBord(battle.combatants, teleporte, { idNeuf: get().forgerUnId, catalogue: cat });
+  if (k !== tileKey(from.x, from.y, from.z)) for (const f of adversairesEngages({ active: teleporte, battle }, cat)) desengagerLeCouple(battle, teleporte, f);
   placerLeCouple(battle, scene, teleporte, pt, cat);
   displaceSmaller(get, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
   get().orienterSelonLeChemin(teleporte.id, [from, pt]);
