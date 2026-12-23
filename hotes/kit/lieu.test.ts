@@ -70,7 +70,7 @@ const carteDuHeros = (id: string, nom: string, carriere: string): Entite => ({
 const ligne = (id: string, texte: string, detail: string | null = null): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail, touche: null });
 
 /** L'interlude : Bjorn compose une Activité, Mira n'en compose aucune. */
-const interlude = (selection = {}) => {
+const interlude = (selection = {}, { restantes = 1, ...o }: { restantes?: number; sortie?: string } = {}) => {
   const page = document.createElement('main');
   page.innerHTML = lieu({
     'fenetre.titre': [{ type: 'ligne', id: 'titre', ton: 'neutre', texte: 'Entre deux aventures', detail: null, touche: null }],
@@ -78,10 +78,10 @@ const interlude = (selection = {}) => {
       ligne('repit/semaines', '1 semaine de répit', '1 Activité par semaine, 3 au plus'),
       ligne('repit/regional', 'Événement régional : Météo radieuse'), ligne('repit/cloture', 'Le groupe perdra 3 CO.'),
       ligne('repit/entretien/forge', 'La forge ferme sans entretien.'),
-      membre('bjorn', 'Bjorn', 1, 3, 'Profits abondants', 'Revenus'), membre('mira', 'Mira', 2, 3, 'Rien à signaler'),
+      membre('bjorn', 'Bjorn', restantes, 3, 'Profits abondants', 'Revenus'), membre('mira', 'Mira', 2, 3, 'Rien à signaler'),
     ],
     'groupe.heros': [carteDuHeros('bjorn', 'Bjorn', 'Chasseur'), carteDuHeros('mira', 'Mira', 'Éclaireuse')],
-  }, dessins, selection);
+  }, dessins, selection, o);
   return page;
 };
 /** La pièce de la maquette au rôle `role`. */
@@ -155,6 +155,18 @@ describe('l’interlude sur la maquette validée', () => {
     expect(mira.querySelector('.etiquette')?.textContent).toBe('À envoyer en ville');
     expect([mira.classList.contains('choisi'), mira.dataset.membreDuLieu, mira.dataset.jeu?.includes('fiche')]).toEqual([true, undefined, true]);
     expect(bjorn.querySelector('.etiquette')).toBeNull();
+  });
+
+  it('sans Activité restante, le héros choisi n’attend plus d’être envoyé, à sa case ni sur le plan', () => {
+    const dit = (restantes: number) => { const page = interlude({}, { restantes }); return [page.querySelector('.case-du-heros .etiquette')?.textContent, page.querySelectorAll('.fantome').length]; };
+    expect([dit(1), dit(0)]).toEqual([['À envoyer en ville', 1], [undefined, 0]]);
+  });
+
+  it('ce qui quitte la partie se tient au journal, jamais au milieu des services', () => {
+    const sortie = '<button data-observer>Écran titre</button>';
+    expect(interlude({}, { sortie }).querySelector('[data-observer]')).toBeNull();
+    expect(interlude({}, { sortie }).querySelector('[data-service="journal"]')).not.toBeNull();
+    expect(auRole(interlude({ service: 'journal' }, { sortie }), 'colonne-droite').querySelector('[data-observer]')).not.toBeNull();
   });
 
   it('le titre nomme l’écran, puis sa durée', () => {

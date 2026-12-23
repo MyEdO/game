@@ -188,6 +188,7 @@ import {
   crewTestSuccess,
   rudeEpreuveMoraleDelta,
   SUCCES_MINIME_CAP,
+  FACTEUR_DE_LA_RELACHE,
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass } from '../engine/money';
@@ -3178,6 +3179,8 @@ function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   // seuil de la bande de Moral. Il ne décide pas des départs : l'applier `merDesertion` les tire, un
   // d100 par marin (#1508). Son verdict ne dit donc que la comparaison du dé au seuil.
   const vessel = get().vessel;
+  const facteur = FACTEUR_DE_LA_RELACHE[allow ? 'accordee' : 'refusee'], ponctuels = vessel?.morale.ponctuels ?? [];
+  if (vessel && !ponctuels.includes(facteur)) set({ vessel: { ...vessel, morale: { ...vessel.morale, ponctuels: [...ponctuels, facteur] } } });
   const threshold = allow && vessel ? moraleBand(vessel.morale.score, get().catalogue).desertionRoll : 0;
   if (threshold) {
     const resolue = openWorldTest(get, set, {

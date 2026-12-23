@@ -138,21 +138,27 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         } else if (!balade.marchand || !s.merchant) balade.controle.fermer();
       }
       // En route, avec l'employeur du groupe, ou tant qu'une séquence ou un Test d'Activité se joue, la carte du monde, la
-      // fenêtre qui tient la main posée dessus.
+      // fenêtre qui tient la main posée dessus ; pendant l'interlude, c'est lui qu'elle garde derrière elle.
       const recit = recitDeLaFenetre(s);
       const sequence = calculDu || !!(s.pendingCascade || s.pendingActivity || recit);
       const enMarche = employeur ? !disposition || disposition === 'ecranDuLieu' : !ici && !disposition;
-      route.hidden = !(commencee && monde && !panneau && (sequence || enMarche));
+      const enInterlude = !!s.interlude && sequence && !calculDu && !recit && !panneau;
+      route.hidden = !(commencee && monde && !panneau && !enInterlude && (sequence || enMarche));
+      const fenetre = {
+        type: 'panneau' as const, refus, disposition, monde: null,
+        zones: { ...vue, 'journal.lignes': [], 'groupe.heros': [], 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
+      };
+      if (enInterlude) {
+        barre.innerHTML = '';
+        return afficher(fenetre);
+      }
       if (!route.hidden) {
         barre.innerHTML = '';
         const suivie = employeur?.id ?? s.compagnieDuGroupe;
         modele = surLaCarte(monde!, suivie, vue['groupe.heros'], sequence, vue['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `compagnie/${suivie}`));
         montrerLaCarte(suivie);
         recusDits ||= !sequence;
-        return afficher(recit ? { type: 'recit', refus, zones: recit } : sequence && !calculDu ? {
-          type: 'panneau', refus, disposition, monde: null, surLaCarte: true,
-          zones: { ...vue, 'journal.lignes': [], 'groupe.heros': [], 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
-        } : { type: 'repos', refus: null });
+        return afficher(recit ? { type: 'recit', refus, zones: recit } : sequence && !calculDu ? { ...fenetre, surLaCarte: true } : { type: 'repos', refus: null });
       }
       const ou = commencee ? ici ?? 'En route' : joueur.depart;
       const aide = commencee ? (garde.enMemoire() ? EN_MEMOIRE : 'Sauvegarde automatique.')
@@ -182,7 +188,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       });
       if (lieu) return afficher({
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
-        retour: observer() + avertissement,
+        sortie: observer(), avis: avertissement,
       });
       afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, auLieu: { sortie: observer() + parcourir + interlude, appel, avis: recu + avertissement } });
     };

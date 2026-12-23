@@ -7,11 +7,12 @@
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
-import { PAYSAGE_DU_SOIR } from './decision';
+import { decisionDuGroupe, PAYSAGE_DU_SOIR } from './decision';
 import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
+import { decorDuMarche } from './decorDuMarche';
 import { ditDuHeros, partsDesBourses } from './commerce';
 import { dessinDuTrajet, VIGNETTES, type EauDuTrajet } from './dessinsDuTrajet';
-import { CADRES, auxPlaces, colonneAuxPlaces, ecran, place } from './ecran';
+import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { escale } from './escale';
 import { bourse, cartouche } from './figures';
@@ -150,7 +151,7 @@ const cadenceDuVoyage = (c: Choix): string => `<div class="cadence"><span class=
   plaque(esc(v.libelle), `${gesteDuBouton(v)} aria-pressed="${v.presse}"`, { armee: v.presse, fermee: v.refus !== null, titre: esc(v.refus ?? ''), taille: 'petite' })).join('')}</div></div>`;
 
 /** Les ids que l'écran place ailleurs qu'à la suite du texte. */
-const PLACES_AILLEURS = ['scene/', 'voyage/', 'evenement/', 'bord/', 'mer/temps', 'fleuve/', 'peril/', 'vignette/', 'relache/', 'cascade/enjeu', 'conseil/solde', 'recit/issue', 'recit/route', 'recit/duree', 'sorte', 'consequence/', 'poursuite/', 'heros/'];
+const PLACES_AILLEURS = ['scene/', 'voyage/', 'evenement/', 'bord/', 'mer/temps', 'fleuve/', 'vignette/', 'relache/', 'cascade/enjeu', 'conseil/solde', 'recit/issue', 'recit/route', 'recit/duree', 'sorte', 'consequence/', 'poursuite/', 'heros/'];
 /** Ce que le corps dit sans place à lui. */
 const resteDuCorps = (corps: Corps): Element[] => corps.filter((e) => e.type !== 'jet' && !PLACES_AILLEURS.some((p) => (p.endsWith('/') ? e.id.startsWith(p) : e.id === p)));
 
@@ -197,8 +198,6 @@ function arretDe(z: Zones, enTest: boolean, d: DessinsDeLHote): Arret | null {
   };
 }
 
-/** Ce que répond chaque valeur de la relâche, que l'hôte dit d'un oui ou d'un non. */
-const RELACHE: Readonly<Record<string, string>> = { 'fenetreChoisir@relacheATerre#accorder/true': 'Accorder la relâche', 'fenetreChoisir@relacheATerre#accorder/false': 'Refuser la relâche' };
 /** Le nombre de cartes que le carton tient sur une rangée. */
 const CARTES_DU_CARTON = 3;
 /** Le carton d'un arrêt, chaque part à sa place (`PLACES`, `carton/*`) : la vignette, le titre et où il tombe, le texte, le
@@ -208,8 +207,7 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
   const corps = z['fenetre.corps'] ?? [];
   const offerts = enTest ? [] : [...(z['fenetre.reglages'] ?? []), ...(z['fenetre.gestes'] ?? [])];
   const choix = choixDe(offerts), autres = offerts.filter((e) => e.type !== 'choix');
-  const detail = (v: Bouton): Bouton => ({ ...v, detail: v.detail ?? ligneDe(corps, `peril/${v.id}`)?.texte.split(' · ').slice(1).join(' · ') ?? null });
-  const valeurs = choix.flatMap((c) => c.valeurs.map((v) => carteDeLaValeur({ ...detail(v), libelle: RELACHE[`${c.id}/${v.id}`] ?? v.libelle }, d)));
+  const valeurs = choix.flatMap((c) => c.valeurs.map((v) => carteDeLaValeur(v, d)));
   const parts = partsDesBourses(corps, d);
   const suite = resteDuCorps(corps).filter((e) => !e.id.startsWith('part/'));
   const solde = de(corps, 'puce').find((p) => p.id === 'conseil/solde');
@@ -310,15 +308,16 @@ const ABANDON = 'jetRegler@cascade#abandon';
 const FOND_SANS_SCENE = { mer: ['ciel-soir', 'relief-mer', 'voile-coins'], terre: PAYSAGE_DU_SOIR } as const;
 
 /** L'écran du trajet sur ses zones `z` (`TRAJET`), l'`avis` de l'hôte au-dessus du récit ; `decor`, le dessin de la scène
- *  derrière lui ; `postes`, l'écran des postes de bord que l'hôte ouvre. */
-export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', postes = false }: { avis?: string; decor?: string; postes?: boolean } = {}): string {
+ *  derrière lui ; `postes`, l'écran des postes de bord que l'hôte ouvre ; `sort`, la disposition de celui qu'un héros choisit. */
+export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', postes = false, sort = '' }: { avis?: string; decor?: string; postes?: boolean; sort?: string } = {}): string {
   const corps = z['fenetre.corps'] ?? [], reglages = z['fenetre.reglages'] ?? [], commises = z['fenetre.gestes'] ?? [];
   const course = courseDe(corps);
   const testeurs = testeursDe(z), courant = courantDe(testeurs);
   const aJouer = !!courant && (commises.length > 0 || courant.gestes.length > 0);
   const arret = course ? null : arretDe(z, aJouer && !courant.jet.poste, d);
   const aChoisir = !arret && !aJouer && choixDe([...reglages, ...commises]).length > 0;
-  const enFenetre = aJouer || aChoisir;
+  const duSort = sort && !arret && !aJouer ? decisionDuGroupe({ 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...z, 'fenetre.corps': resteDuCorps(corps) }, d, sort) : '';
+  const enFenetre = aJouer || aChoisir || !!duSort;
   const navire = course ? undefined : de(corps, 'entite').find((e) => e.id === 'bord/navire');
   const cadence = choixDe(corps).find((c) => c.id === 'voyage/cadence');
   const deLieu = (z['exploration.gestes'] ?? []).filter((b) => b.place !== 'ecrans');
@@ -327,7 +326,7 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
     const siens = h.elements.filter(estUnGeste);
     return siens.length ? `<div data-zone="groupe.heros">${rubrique({ texte: esc(h.nom) })}${dessinerLesElements(siens, d)}</div>` : '';
   }).join('');
-  const reste = arret || aJouer ? '' : dessinerLesElements(resteDuCorps(corps), d);
+  const reste = arret || aJouer || duSort ? '' : dessinerLesElements(resteDuCorps(corps), d);
   const ouvrables = [
     ...(z['exploration.gestes'] ?? []).filter((b) => b.place === 'ecrans').map((b) => ({ nom: b.libelle, icone: b.icone ?? 'interface/oeil', attrs: gesteDuBouton(b) })),
     ...(postes ? [{ nom: MOTS.postes, icone: 'nautique/cordage', attrs: 'data-bord="postes"' }] : []),
@@ -351,11 +350,15 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
       ...ECRANS.map((r, k) => { const o = ouvrables[k]; return o ? ouvrir(esc(o.nom), d.icone(o.icone), `data-piece="${r}" ${place(CADRES[r])} ${o.attrs}`) : ''; }),
       arret || enFenetre ? '' : course ? friseDeLaCourse(course) : friseDuTrajet(corps),
       arret ? cartonDeLArret(arret, z, avis, aJouer, d) : '',
-      aJouer ? fenetreDuTest(courant, testeurs, z, arret, d) : aChoisir ? fenetreDuChoix(z, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
+      aJouer ? fenetreDuTest(courant, testeurs, z, arret, d) : duSort ? fenetreAuRole(duSort, 'decision-en-scene') : aChoisir ? fenetreDuChoix(z, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuTrajet(corps, h, d)),
     ].join(''),
   })}</div>`;
 }
 
+/** Les fenêtres où un héros choisit son sort. */
+const SORTS = ['destin', 'corruption'];
+/** Les fenêtres que la scène d'un trajet porte : sa séquence, chaque étape qui s'y joue, le sort qu'elle fait choisir. */
+const SEQUENCES_DE_LA_ROUTE = ['voyage', 'cascade', ...SORTS];
 /** Les fenêtres que la route tient. */
 const FENETRES_DE_LA_ROUTE = ['recitDeVoyage', 'conseil', 'relacheATerre'];
 /** Le trajet que raconte le panneau `disposition` de l'hôte : la journée, l'arrêt, la poursuite, le récit, et à l'arrivée
@@ -366,13 +369,19 @@ export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string
   if (arrivee) {
     const plan = de(corps, 'plan').find((e) => e.id === 'arrivee/plan'), bouts = plan?.points.filter((p) => p.nom) ?? [];
     const depart = bouts.length === 2 ? bouts.find((p) => p.nom !== arrivee.nom) : undefined;
-    return escale({ ...z, 'fenetre.corps': corps.filter((e) => e.id.startsWith('recit/jour/') || e.id === 'recit/suite') }, d, {
-      avis, decor: decorDeLArrivee(arrivee.id.slice('arrivee/'.length) as Enceinte),
-      ...(plan ? { carte: { dessin: depart ? dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: 1, eau: 'fleuve' }) : dessinerLesElements([plan], d), ruban: 'Trajet parcouru' } } : {}),
+    const jours = de(corps, 'entite').filter((e) => e.id.startsWith('recit/jour/'));
+    const par = (voie: string) => jours.some((j) => j.elements.some((e) => e.id.startsWith(voie)));
+    const eau = par('mer/') ? 'mer' : par('fleuve/') ? 'fleuve-voie' : 'fleuve';
+    // Un événement raconté se dit de son titre ; son dé reste au journal.
+    const racontes = jours.map((j) => ({ ...j, elements: j.elements.map((e) => (e.type === 'ligne' && e.evenement ? { ...e, texte: e.evenement.titre } : e)) }));
+    return escale({ ...z, 'fenetre.corps': [...racontes, ...corps.filter((e) => e.id === 'recit/suite')] }, d, {
+      avis, decor: eau === 'fleuve' ? decorDeLArrivee(arrivee.id.slice('arrivee/'.length) as Enceinte) : decorDuMarche(true),
+      ...(plan ? { carte: { dessin: depart ? dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: 1, eau }) : dessinerLesElements([plan], d), ruban: 'Trajet parcouru' } } : {}),
     });
   }
-  const enRoute = disposition === 'voyage' && corps.some((e) => e.id === 'scene/paysage');
+  const sequence = disposition.split('/')[0];
+  const enRoute = SEQUENCES_DE_LA_ROUTE.includes(sequence) && corps.some((e) => e.id === 'scene/paysage');
   const incident = !!courseDe(corps) || corps.some((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
   if (!enRoute && !incident && !FENETRES_DE_LA_ROUTE.includes(disposition)) return '';
-  return trajet(z, d, { avis, postes: corps.some((e) => e.id === 'bord/navire') });
+  return trajet(z, d, { avis, postes: corps.some((e) => e.id === 'bord/navire'), ...(SORTS.includes(sequence) ? { sort: disposition } : {}) });
 }

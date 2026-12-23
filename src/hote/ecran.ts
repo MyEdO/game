@@ -87,6 +87,7 @@ import {
   infirmerieEnVue,
   type HealMode,
   enTeteDuPorteur,
+  fenetreDesParticipants,
   libelleDuDepot,
   forcesAPreparer,
   entreeDe,
@@ -213,6 +214,7 @@ import {
   type Ligne,
   type PanneauDeLHote,
   type Paysage,
+  type Portrait,
   type Plan,
   type PionDuPlan,
   type PointDuPlan,
@@ -1451,7 +1453,6 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
     return [
       { type: 'icone', id: vapeur ? 'voyage/fuite' : 'voyage/peril', icone: vapeur ? 'voyage/navire-a-voile' : 'nautique/bois-flottant' },
       ...(enjeu ? [ligne('voyage/enjeu', enjeu, 'alerte')] : []),
-      ...(e.options ?? []).flatMap((o) => o.detail ? [ligne(`peril/${o.key}`, [o.label, o.detail].join(t('ecran.separateur')))] : []),
     ];
   }
   const tiree = e.kind === 'critiqueDeNavire' && e.table?.result && (!e.actorId || porteurEnVue(etat, e.actorId)) ? ref?.key : undefined;
@@ -1703,7 +1704,7 @@ const texteDeLEtape = (e: EtapeDeConvalescence): string =>
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
-function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
+export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
     case 'blessures': return puce(`${cle}/blessures/${i}`, t('ecran.jauge.blessures'), avecSigne(f.valeur), null, ton);
@@ -2254,6 +2255,21 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
   };
 }
 
+/** Le portrait de `id`, aucun hors de la vue du groupe ou sans corps à l'écran. */
+export const visage = (etat: Jeu, id: string): Portrait[] =>
+  porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? [{ type: 'portrait', id: 'portrait', combattant: id }] : [];
+
+/** Le choix `e` des héros qui participent au Test, chacun à son visage ; tout autre élément tel quel. */
+function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
+  if (e.type !== 'choix' || !e.id.endsWith('#participants')) return e;
+  const retenus = fenetreDesParticipants(etat)?.participants?.choisies ?? [];
+  return { ...e, valeurs: e.valeurs.map((b) => {
+    const liste = 'args' in b.jeu ? (b.jeu.args[2] as readonly string[]) : [];
+    const qui = liste.find((x) => !retenus.includes(x)) ?? retenus.find((x) => !liste.includes(x));
+    return qui ? { ...b, page: entite(qui, b.libelle, visage(etat, qui)) } : b;
+  }) };
+}
+
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
 function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const cat = catalogueDu(etat);
@@ -2283,7 +2299,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
       const porteur = e.type === 'jet' && e.combattant !== null && testeurs.has(e.combattant) ? porteurParId(etat, e.combattant) : undefined;
       return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test') } : e;
     }),
-    'fenetre.reglages': enReglage,
+    'fenetre.reglages': enReglage.map((g) => testeursEnVue(etat, g)),
     ...infirmerie(etat, enReglage),
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
     ...zonesDuTour(etat, c, fiche),

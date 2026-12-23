@@ -49,6 +49,9 @@ const facteursDuMoral = (cat: Catalogue): readonly MoraleFactor[] => collectionD
  *  (MDG 14 l.188, l.199) sont ouvertes. */
 const bandesDuMoral = memoParIdentite((cat: Catalogue) => tableOuverte(collectionDuCatalogue('crewMoraleBands', cat)));
 
+/** Le facteur de Moral de la relâche à terre, accordée ou refusée. MDG 14 l.159, l.167 */
+export const FACTEUR_DE_LA_RELACHE = { accordee: 'relache-a-terre-accordee', refusee: 'relache-a-terre-refusee' } as const;
+
 /** Bande d'effet du Moral courant (DR aux Tests, seuil de désertion). PUR. */
 export function moraleBand(score: number, cat: Catalogue = catalogueDuProcessus()): MoraleBand {
   return findTableEntry(bandesDuMoral(cat), score);

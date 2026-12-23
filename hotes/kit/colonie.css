@@ -28,6 +28,7 @@
 /* l'aide de l'étape en tête de ses décisions, à un interligne du ruban qui la suit (la fenêtre du tour porte déjà la
    marge de son ruban) */
 .decision > .glose + .cadre { margin-top:-12px; }
+.paysage-colonie .rub:has(>.plaque) { margin-bottom:8px; }
 .decision > .glose + .epreuve-du-groupe { margin-top:-34px; }
 .decision [data-zone="fenetre.gestes"] { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .decision .plaque, .choix-du-groupe .plaque { height:auto; max-width:100%; }

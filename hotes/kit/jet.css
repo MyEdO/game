@@ -204,8 +204,11 @@
   .scene-fixe:has(>#jet)>#fin{position:sticky;bottom:0;z-index:2;flex-direction:row-reverse;justify-content:center;gap:10px;padding:10px 16px;background:linear-gradient(transparent,rgba(13,8,6,.94) 10px)}
   .scene-fixe:has(>#jet)>#fin .bouton-rond{width:48px;height:48px}
   .scene-fixe:has(>#jet~#fin:not(.ferme)){padding-bottom:0}
-  .scene-fixe:has(>#jet){align-self:stretch;padding-top:22px}
-  .scene-fixe>#jet{margin:0 8px}
+  .scene-fixe:has(>#jet){display:flex;flex-direction:column;align-self:stretch;padding-top:22px}
+  .scene-fixe:has(>#jet)>*{flex:none}
+  .scene-fixe>#jet{margin:0 8px 12px;order:-1}
+  .scene-fixe:has(>#jet)>.avis-de-la-scene{order:-2}
+  .scene-fixe:has(>#jet)>:is(#titre,.banniere,:has(>:is(#titre,.banniere))){order:-3}
   .scene-fixe>#jet>.fond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:20px 10px 0}
   .scene-fixe>#jet>.fond>*{grid-column:1 / -1}
   .scene-fixe>#jet>.fond:has(>[data-place="fenetre/droite"])>[data-place="fenetre/gauche"]{grid-column:1}

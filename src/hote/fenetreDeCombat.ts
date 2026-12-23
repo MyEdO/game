@@ -13,13 +13,11 @@ import {
   entreeDe,
   faitsDeLEtape,
   fenetreDeDefense,
-  fenetreDesParticipants,
   fenetreDuJeu,
   formatMoney,
   freeActFirst,
   nomEnVue,
   opposedAttackerLabel,
-  porteurEnVue,
   porteurParId,
   type Catalogue,
   type JetEnVue,
@@ -28,11 +26,11 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
-import { faitsDuJet, rangeeDuCritique, type FaitVisible, type ZonesDeLEcran } from './ecran';
-import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Portrait, type Puce } from './elements';
+import { faitsDuJet, puceDuFait, rangeeDuCritique, visage, type FaitVisible, type ZonesDeLEcran } from './ecran';
+import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Puce } from './elements';
 import { reservesDuPorteur } from './fiche';
 import type { FenetreADessiner } from './gestes';
-import { combattantDeLEcran, type Projection } from './projection';
+import type { Projection } from './projection';
 
 type Fenetre = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>;
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -45,10 +43,6 @@ const capitale = (texte: string): string => texte.charAt(0).toLocaleUpperCase('f
 const places = <E extends { id: string }>(zone: readonly E[]): ReadonlyMap<string, E> => new Map(zone.map((e) => [e.id, e]));
 const jetsDe = (corps: readonly Element[]): Jet[] => corps.filter((e): e is Jet => e.type === 'jet');
 const sous = (prefixe: string) => (e: Element): boolean => e.id === prefixe || e.id.startsWith(`${prefixe}/`);
-
-/** Le portrait de `id`, aucun hors de la vue du groupe ou sans corps à l'écran. */
-const visage = (etat: Partie, id: string): Portrait[] =>
-  porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? [{ type: 'portrait', id: 'portrait', combattant: id }] : [];
 
 /** La puce `x` du fait `fait` au dessin de son genre, ce que le dessin tait en détail : son nom, qui le subit. */
 function dessinee(etat: Partie, fait: FaitVisible, x: Puce): Puce {
@@ -292,17 +286,6 @@ function confirmer(valeurs: readonly Bouton[]): Bouton {
   return { ...bouton('confirmer', t('parametre.confirm'), (tenue ?? valeurs[0]).jeu, false, tenue ? null : t('ecran.choix.refus')), focus: true };
 }
 
-/** Le choix `e` des héros qui participent au Test, chacun à son visage ; tout autre élément tel quel. */
-function testeursEnVue<E extends Element>(etat: Partie, e: E): E {
-  if (e.type !== 'choix' || !e.id.endsWith('#participants')) return e;
-  const retenus = fenetreDesParticipants(etat)?.participants?.choisies ?? [];
-  return { ...e, valeurs: e.valeurs.map((b) => {
-    const liste = 'args' in b.jeu ? (b.jeu.args[2] as readonly string[]) : [];
-    const qui = liste.find((x) => !retenus.includes(x)) ?? retenus.find((x) => !liste.includes(x));
-    return qui ? { ...b, page: entite(qui, b.libelle, visage(etat, qui)) } : b;
-  }) };
-}
-
 /** La fenêtre `fenetre` sous les ids que le gabarit de la fenêtre de combat place. Son étape la titre quand elle est un jet
  *  de son flux, une révélation (Défense, Coup Critique, Maladresse) ou la suite d'un jet qui a nommé la séquence (Déroute,
  *  Blessure critique) ; sinon elle dit sur quoi le jet porte. `retenue`, la clé (`cleDuJeu`) de la valeur retenue. */
@@ -316,7 +299,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   // Un Marchandage dit son lot ; son étape redit son titre.
   const situe = !propre && !!fenetre.etape && fenetre.etape !== titre && !p.jets[0]?.marchandage;
   const corps = z['fenetre.corps'];
-  const reglages = z['fenetre.reglages'].map((r) => testeursEnVue(etat, r));
+  const reglages = z['fenetre.reglages'];
   const rendre = (c: Element[], r = reglages, g = z['fenetre.gestes']): Fenetre => ({
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
@@ -349,7 +332,13 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const enChoix = regles.some((r) => r.type === 'choix');
   const proprietaire = fenetreDuJeu(etat)?.proprietaire;
   const qui = proprietaire && porteurParId(etat, proprietaire) && !bandeCourante(etat) ? proprietaire : null;
-  const dits = corps.filter((e) => e.type === 'ligne');
+  // Un fait que l'étape annonce se dit en étiquette ; le reste de ce qu'elle dit, en phrase.
+  const annonces = new Map((etape?.reveal ? [] : etape?.outcome ?? []).flatMap(({ entree }, i) =>
+    (entree.sorte === 'fait' ? [[`issue/${i}`, puceDuFait(etat, 'issue', entree.fait, i, 'neutre')] as const] : [])));
+  const dits = corps.filter((e) => e.type === 'ligne').map((e) => {
+    const fait = (annonces as ReadonlyMap<string, Puce>).get(e.id);
+    return fait ? ligne('cout', [fait.libelle, fait.valeur].filter(Boolean).join(' ')) : e;
+  });
   const motifs = [...(etat.pendingRoundStart ? [ligne('sous', t('ecran.debut.sous'))] : []), ...(situe ? [ligne('motif', fenetre.etape!)] : []), ...(enChoix ? dits : [])];
   return { ...rendre([
     ...(qui ? [entite(`heros/${qui}`, nomEnVue(etat, qui) ?? '', [...visage(etat, qui), ...motifs])]

@@ -27,6 +27,9 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
     position: relative; min-width: 0; min-height: 0; margin: 0;
   }
   .ecran-de-la-carte .place-cadre:has(> .de-titre) { grid-area: titre; }
+  .ecran-de-la-carte .place-cadre:has(> .de-titre + .gestes) { display: contents; }
+  .ecran-de-la-carte .place-cadre > .de-titre:has(+ .gestes) { grid-area: titre; width: 100%; }
+  .ecran-de-la-carte .place-cadre > .de-titre + .gestes { grid-area: plan; place-self: start; position: relative; }
   .ecran-de-la-carte .cadre.de-titre { height: 100%; }
   .ecran-de-la-carte .de-titre .cartouche > div:last-child { height: auto; }
   .ecran-de-la-carte .de-titre .n { font-size: 24px; line-height: 36px; }
@@ -42,6 +45,7 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .ronds-du-zoom { grid-area: plan; place-self: end; }
   .ecran-de-la-carte .place-cadre:has(> .panneau-de-la-carte) { grid-area: plan; padding-block: 12px 4px; }
   .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte, .panneau-a-gauche) > :is(.ronds-du-zoom, .place-cadre:has(> .mini-carte)) { display: none; }
+  .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte, .panneau-a-gauche) > .place-cadre > .gestes { display: none; }
   .ecran-de-la-carte .gauche-de-la-carte { display: contents; }
   .ecran-de-la-carte .panneau-a-gauche { grid-area: plan; margin-block: 12px 4px; }
   .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte) .panneau-a-gauche { display: none; }
@@ -97,8 +101,8 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .visite-de-campagne > [data-retour-carte] { position: absolute; top: 16px; left: 16px; z-index: 3; }
 .visite-de-campagne:has(.sans-commandes) > :is([data-retour-carte], [role]) { display: none; }
 @media (max-width: 899px) {
-  .page-de-campagne .monde > [data-panorama] { top: auto; bottom: 130px; }
-  .page-de-campagne .monde:has(.panneau-de-la-carte) > [data-panorama] { display: none; }
+  .page-de-campagne .monde > [data-panorama] { inset: auto 70px 142px auto; transform: none; }
+  .page-de-campagne .monde:has(.panneau-de-la-carte, .panneau-a-gauche) > [data-panorama] { display: none; }
 }
 @media (max-width: 640px) {
   .visite-de-campagne > [data-retour-carte] { top: auto; bottom: 8px; left: 8px; }

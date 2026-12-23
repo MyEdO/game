@@ -14,7 +14,7 @@ import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, me
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteursDuGroupe } from './monde/combatants';
-import { findMoraleFactor, payChoices } from '../engine/crewMorale';
+import { FACTEUR_DE_LA_RELACHE, findMoraleFactor, moraleBand, payChoices } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -94,7 +94,7 @@ import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } f
 import { itemLabel, type TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { battleSceneById, herosQuiSePostent, postesDeBataille, refusDAlea, refusDeMelee, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
-import { formatDice } from '../engine/dice';
+import { formatDice, formatEffetSigne } from '../engine/dice';
 import { deDAleaDeBataille } from '../engine/massBattle';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
@@ -157,6 +157,16 @@ const ouiNon = (
   refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RaisonDuRefus | null = () => null,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurDuReglage[] =>
   (ouvert(s, pid) ? [true, false].map((v) => ouverte(v, garanti(libelleDuLitteral(v), String(v), 'libellé du booléen'), refus(s, v, cat, pid))) : []);
+
+/** Accorder ou refuser la relâche à terre, et ce qu'elle engage : le Moral du prochain recalcul, la désertion de la bande
+ *  de Moral quand elle est accordée. MDG 14 l.159, l.167, l.184-202 */
+function deLaRelache(s: Jeu, accordee: boolean, cat: Catalogue): ValeurDuReglage {
+  const libelle = t(accordee ? 'relache.accorder' : 'relache.refuser');
+  if (!s.vessel) return ouverte(accordee, libelle);
+  const seuil = accordee ? moraleBand(s.vessel.morale.score, cat).desertionRoll : 0;
+  const { effect } = garanti(findMoraleFactor(FACTEUR_DE_LA_RELACHE[accordee ? 'accordee' : 'refusee'], cat), libelle, 'facteur de Moral');
+  return { ...ouverte(accordee, libelle), detail: [t('relache.moral', { effet: formatEffetSigne(effect) }), ...(seuil ? [t('relache.desertion', { seuil })] : [])].join(t('ecran.separateur')) };
+}
 
 /** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 15 l.268). */
 const herosDeLaSemaine = (s: Jeu, pid: IdDeHeros) => (s.pendingSeaActivities && !activitesDuNavireEnResolution(s.pendingSeaActivities)
@@ -504,7 +514,7 @@ export const OUVERTS_DU_CHOIX = {
       ? payChoices(cat).map(({ factorId }) => ouverte(factorId, garanti(findMoraleFactor(factorId, cat), factorId, 'choix de paie').label, refusDeChoixDePaie(s, factorId)))
       : [])),
   },
-  relacheATerre: { accorder: reglage('relacheATerre', 'accorder', ouiNon((s) => !!s.pendingShoreLeave)) },
+  relacheATerre: { accorder: reglage('relacheATerre', 'accorder', (s, _pid, cat) => (s.pendingShoreLeave ? [true, false].map((v) => deLaRelache(s, v, cat)) : [])) },
   infirmerie: {
     patient: reglage('infirmerie', 'patient', (s) => {
       const verrou: RaisonDuRefus | null = soinEnCours(s) ? { motif: 'jetFerme', fermeture: 'soinEnCours' } : null;

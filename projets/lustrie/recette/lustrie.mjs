@@ -23,7 +23,8 @@ try {
   const avancer = async (jusqua = '[data-commande]:visible') => {
     for (let i = 0; i < GESTES_AU_PLUS; i++) {
       const scene = await p.locator('.escale').count() ? 'arrivee' : await p.locator('.trajet[data-voie]').evaluateAll(([el]) => (el?.querySelector('#evenement .ruban')?.textContent.trim() === 'Récit de voyage' ? 'recit' : el?.dataset.voie));
-      const nom = scene ?? (await p.locator('.nuit').count() ? 'nuit' : '');
+      // Un Test qu'un seul jette n'a pas la bande que la capture « terre » suit.
+      const nom = scene === 'terre' && !await p.locator('#jet .lanceur').count() ? 'terre-seul' : scene ?? (await p.locator('.nuit').count() ? 'nuit' : '');
       if (nom && !vues.has(nom)) {
         if (nom === 'terre' || nom === 'nuit' || nom === 'arrivee') {
           assert.equal(await p.locator('svg.figurine').count(), 0, nom);

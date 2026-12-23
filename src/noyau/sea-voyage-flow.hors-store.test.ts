@@ -53,6 +53,7 @@ import { bourseOf } from '../engine/bourse';
 import { itemFromTrappingById } from '../engine/items';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { bankWithdraw } from './interludeFlow';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { traumaById } from '../engine/trauma';
 import { composer, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -3364,6 +3365,15 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     draineCascade(get); // le dé de Désertion se joue dans SA fenêtre (siège du monde), puis la suite s'enchaîne
     expect(get().journal.some((l) => estLEvenementDePort(l))).toBe(true); // tiré APRÈS le choix
   });
+
+  it.each([[true, 'relache-a-terre-accordee', 'Moral +1d10 au prochain calcul'], [false, 'relache-a-terre-refusee', 'Moral −2d10 au prochain calcul']] as const)(
+    'la relâche accordée (%s) dit ce qu’elle vaut au Moral, et le navire le retient (MDG 14 l.159, l.167)', (accordee, facteur, detail) => {
+      set({ pendingShoreLeave: { to: get().worldMap!.places.find((l) => l.id === lieuDeTest('B'))! } });
+      const valeur = reglageDuChoixDeFenetre(get(), 'relacheATerre', 'accorder').valeurs?.find((v) => v.valeur === accordee);
+      expect(valeur?.detail?.split(' · ')[0]).toBe(detail);
+      get().fenetreChoisir('relacheATerre', 'accorder', accordee);
+      expect(get().vessel!.morale.ponctuels).toEqual([facteur]);
+    });
 
   /**
    * #1426 — le dé de Désertion est un dé de MONDE : le siège qui POSSÈDE le monde (ici l'hôte solo,

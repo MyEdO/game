@@ -6,6 +6,8 @@ import { apercuDe, cadre, medaillon, moinsPlus, plaque, type Apercu, type Dessin
 import { disque } from './marques';
 import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
 
+/** Au-delà de ces lettres, le nom du cartouche de titre se resserre. */
+const NOM_LONG = 22;
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
  *  `titre` : celui de l'écran, dans son cadre de chêne (`attrs`, ceux du cadre), médaillon de fer inerte ; `cle` : le rôle
@@ -14,7 +16,7 @@ import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
 export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false, cle = '', attrs = '', fin = '' }: { icone: DessinDIcone; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean; cle?: string; attrs?: string; fin?: string }) => {
   const deTitre = taille === 'titre';
   const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
-  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique"${releve(cle)}>${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
+  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique${nomme.length > NOM_LONG ? ' long' : ''}"${releve(cle)}>${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
   const figure = `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
   return deTitre ? cadre(`${figure}${fin}`, { fond: 'bois', classe: 'de-titre', attrs }) : `${figure}${fin}`;
 };

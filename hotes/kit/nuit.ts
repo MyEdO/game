@@ -16,7 +16,6 @@ import {
   designe,
   dessinerLesElements,
   gesteDuBouton,
-  journalAuPied,
   plaqueDuFormulaire,
   saisie,
   saisieALaPlace,
@@ -37,7 +36,7 @@ export const NUIT = {
   cadres: [
     { role: 'cartouche', ruban: '', zones: ['fenetre.titre', 'fenetre.corps'] },
     { role: 'colonne-gauche', ruban: 'La nuit et le repas', zones: ['fenetre.corps'] },
-    { role: 'colonne-droite', ruban: 'La nuit', zones: ['fenetre.etape', 'fenetre.reglages', 'fenetre.corps', 'groupe.heros', 'groupe.gestes', 'fenetre.gestes'] },
+    { role: 'colonne-droite', ruban: 'La nuit', zones: ['fenetre.etape', 'fenetre.reglages', 'fenetre.corps', 'groupe.heros', 'fenetre.gestes'] },
     { role: 'page', ruban: 'La partie', zones: ['fenetre.corps', 'fenetre.gestes'] },
     { role: 'frise', ruban: '', zones: ['fenetre.corps'] },
   ],
@@ -148,7 +147,7 @@ function dortoir(z: Zones, avis: string, d: DessinsDeLHote): string {
     ${temps ? `<div class="temps-de-la-nuit">${sceau(d.icone(temps.ton === 'alerte' ? 'meteo/neige' : 'meteo/beau'))}<span>${esc(temps.texte)}</span></div>` : ''}
     ${lits ? filet({ fondu: true }) : ''}
     ${jouera.length ? `<div class="jouera">${lab(MOTS.jouera)}${jouera.map((p) => `<span class="jet" data-bulle="${esc(p.libelle)}">${rond(d.icone(p.icone ?? 'navigation/des'), esc(p.libelle), '', 'menu', { arme: true, marque: true })}${esc(p.valeur ?? '')}</span>`).join('')}</div>` : ''}
-    ${parts ? bourse(parts) : ''}${dessinerLesElements([...reste, ...(z['groupe.gestes'] ?? [])], d)}${journalAuPied(z['journal.lignes'] ?? [], d)}${dessinerLesElements(autres, d)}
+    ${parts ? bourse(parts) : ''}${dessinerLesElements([...reste, ...autres], d)}
     ${note ? `<div class="note-de-la-nuit" ${designe('ligne', note.id, note.ton)}>${auxSeparateurs(note.texte)}</div>` : ''}`,
     ...(geste ? { geste: geste.type === 'bouton' ? plaque(esc(geste.libelle), gesteDuBouton(geste), { armee: geste.refus === null, fermee: geste.refus !== null, titre: esc(geste.refus ?? ''), icone: d.icone('temps/nuit') }) : dessinerLesElements([geste], d) } : {}),
   }), { fond: 'bois', ruban: NUIT.cadres[2].ruban, attrs: `id="dortoir" data-piece="colonne-droite" ${place(CADRES['colonne-droite'])}` });

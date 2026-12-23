@@ -42,4 +42,5 @@
   .lieu-ouvert .scene-fixe > .retour { grid-area: retour; }
   .lieu-ouvert .appel-de-la-carte { position: static; grid-area: appel; place-self: center end; }
   .lieu-ouvert .place-cadre:has(> .socle-compagnie) { grid-area: socle; }
+  .lieu-ouvert .socle-compagnie .rang-heros { grid-auto-columns: 210px; }
 }

@@ -46,7 +46,7 @@ import { COMPTOIR, ETAPE, etapeDuComptoir, tableauDuComptoir, type TenueDeLEtape
 import { PANNEAUX, panneaux } from './panneaux';
 import { ECHOPPE, echoppe, type TenueDeLEchoppe } from './echoppe';
 import { LIEU_OUVERT, lieuOuvert, type PagesDuLieu } from './lieuOuvert';
-import { DECISION, decisionEnScene } from './decision';
+import { DECISION, decisionEnScene, type RepitEnVue } from './decision';
 import { ESCALE, escale, type CarteDeLEscale } from './escale';
 import { TRAJET, trajet } from './trajet';
 import { CARTE_DU_MONDE, carteDuMonde, type TenueDeLaCarte } from './carteDuMonde';
@@ -312,7 +312,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: string; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
@@ -339,7 +339,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
 /** L'écran du gabarit `nom`, sur les zones que l'hôte lui donne. */
 function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d: DessinsDeLHote, o: Options): string {
   const g: Gabarit = GABARITS_PAR_ZONES[nom];
-  if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
+  if (nom === 'lieu') return lieu(lues, d, o.selection, o);
   if (nom === 'combat') return tourDeCombat(lues, d, o);
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d, o);
   if (nom === 'fiche') return dossier(lues, d, o) || ficheDuHeros(lues, d, o);

@@ -57,7 +57,7 @@ export function escale(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { avis = ''
       services.length ? `<div id="scene-du-commerce"${serre === 'hotes' ? '' : ' class="en-deux"'} data-piece="${serre}" ${place(CADRES[serre])}>${defile(services.map((e) => hoteDuLieu(e, d)).join(''), { liste: true })}</div>` : '',
       carte ? cadre(carte.dessin, { fond: 'parchemin', ...(carte.ruban ? { ruban: esc(carte.ruban) } : {}), attrs: `id="carte-du-lieu" data-piece="vignette" ${place(CADRES.vignette)}` }) : '',
       laCarte ? ouvrir(esc(laCarte.libelle), d.icone(laCarte.icone ?? 'interface/rechercher'), `data-piece="ouvrir-1" ${place(CADRES['ouvrir-1'])} ${gesteDuBouton(laCarte)}`) : '',
-      departs.length || reste.length ? cadre(colonneAuxPlaces('colonne-droite-basse', { corps: dessinerLesElements(reste, d) + departs.map((e) => depart(e, d)).join('') }), { fond: 'bois', ruban: esc(ligneDe(lieu, 'departs')?.texte ?? ESCALE.cadres[1].ruban), attrs: `id="partir" data-piece="colonne-droite-basse" ${place(CADRES['colonne-droite-basse'])}` }) : '',
+      departs.length || reste.length ? cadre(colonneAuxPlaces('colonne-droite-basse', { corps: dessinerLesElements(reste, d) + departs.map((e) => depart(e, d)).join('') }), { fond: 'bois', ruban: esc(departs.length ? ligneDe(lieu, 'departs')?.texte ?? ESCALE.cadres[1].ruban : 'Récit de voyage'), attrs: `id="partir" data-piece="colonne-droite-basse" ${place(CADRES['colonne-droite-basse'])}` }) : '',
       bandeauDesHeros(z['groupe.heros'] ?? [], d, '', (h) => ditDuHeros(lieu, h, d)),
       sortie ? retour(esc(sortie.libelle), d.icone(sortie.icone ?? 'interface/sortir'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(sortie)}`) : '',
     ].join(''),

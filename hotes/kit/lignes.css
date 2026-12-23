@@ -100,6 +100,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
 :where(.bois) .ligne-de-liste.refusee{color:rgba(243,230,198,.42)}
 :where(.bois .parchemin) .ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
+.ligne-de-liste.choisie.refusee{color:var(--encre-2)}
 .ligne-de-liste.refusee .nom-propre{color:inherit}
 .ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
 /* les options au bout d'une ligne de la fenêtre du bas (`fenetreDuBas`) : leurs plaques en rangée centrée, à 8, chacune

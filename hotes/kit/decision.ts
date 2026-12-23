@@ -5,6 +5,7 @@ import type { Gabarit } from './gabarits';
 import { CADRES, cadreA, ecran, fenetreAuRole } from './ecran';
 import { carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { cadre, esc } from './kit';
+import { lieu, type ChoixDuLieu } from './lieu';
 import { fenetreEnBandeau } from './tour';
 
 /** La décision hors de tout lieu en table : les héros qui ont à choisir, la fenêtre qui tient la main. */
@@ -43,21 +44,26 @@ export function decisionDuGroupe(z: Zones, d: DessinsDeLHote, disposition: strin
 /** Le paysage d'un écran que rien ne situe : le soir sur les collines, sans date ni météo. */
 export const PAYSAGE_DU_SOIR: readonly Paysage['paysage'][number][] = ['ciel-soir', 'relief-montagnes-ombre', 'relief-collines-ombre', 'avant-foret-ombre', 'voile-coins'];
 
+/** L'interlude tel que la page l'a montré : ses zones et ce qu'elle y tient ouvert. */
+export interface RepitEnVue { zones: Parameters<typeof lieu>[0]; selection: ChoixDuLieu }
+
 /** La décision qui tient la main hors de tout lieu : la fenêtre (`decisionDuGroupe` à sa `disposition`, sinon
  *  `fenetreEnBandeau`) à son rôle (`fenetreAuRole`) devant le paysage, l'`avis` au-dessus d'elle, et à gauche chaque
- *  héros qui a lui-même à choisir ; `surLaCarte`, la page montre déjà la carte dessous, le paysage ne se pose pas. Vide sans
- *  fenêtre ouverte. MyEdO/game#7160, MyEdO/game#7392 */
-export function decisionEnScene(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { disposition = '', avis = '', surLaCarte = false }: { disposition?: string; avis?: string; surLaCarte?: boolean } = {}): string {
+ *  héros qui a lui-même à choisir ; `surLaCarte`, la page montre déjà la carte dessous, le paysage ne se pose pas ; `repit`,
+ *  l'interlude où elle s'ouvre reste derrière elle. Vide sans fenêtre ouverte. MyEdO/game#7160, MyEdO/game#7392 */
+export function decisionEnScene(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, { disposition = '', avis = '', surLaCarte = false, repit }: { disposition?: string; avis?: string; surLaCarte?: boolean; repit?: RepitEnVue } = {}): string {
   const zones = { 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...z };
   if (!zones['fenetre.titre'].length) return '';
   const decideurs = (z['groupe.heros'] ?? []).flatMap((h) => {
     const siens = h.elements.filter((e) => !dansLaCarte(e));
     return siens.length ? [`<div data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: h.elements.filter(dansLaCarte) }, d)}${dessinerLesElements(siens, d)}</div>`] : [];
   });
+  const fenetre = fenetreAuRole(avis + (decisionDuGroupe(zones, d, disposition) || fenetreEnBandeau(zones, d)), 'decision-en-scene');
+  if (repit && !decideurs.length) return lieu(repit.zones, d, repit.selection, { jet: fenetre });
   const nom = zones['fenetre.titre'].map((l) => l.texte).join(' · ');
   return ecran({
     nom, classe: DECISION.classe, decor: surLaCarte ? '' : d.paysage(PAYSAGE_DU_SOIR),
     cadres: (decideurs.length ? cadreA(CADRES['colonne-gauche'], decideurs.join(''), { ruban: DECISION.cadres[0].ruban, fond: 'bois', classe: 'decideurs' }) : '')
-      + fenetreAuRole(avis + (decisionDuGroupe(zones, d, disposition) || fenetreEnBandeau(zones, d)), 'decision-en-scene'),
+      + fenetre,
   });
 }

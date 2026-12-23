@@ -207,8 +207,9 @@ export function devisDAchatEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   const plancherGold = termes?.prixGoldAu(consigne ?? -remiseMaximaleDeMarchandage(s.party, cat)) ?? 0;
   const base = { enc: want, max, estimationGold: termes?.prixGoldAu(consigne ?? 0) ?? 0, plancherGold, surcharge: want > libre, offre };
   if (!offre) return { ...base, refus: { motif: 'offreRetiree' } };
+  const plancher = toMoney({ gold: plancherGold }), horsBourse = refusDuMontant(s, plancher);
   const refus: RaisonDuRefus | null = porteurId !== s.vessel?.uid ? { motif: 'horsDuNavire' } : want <= 0 ? { motif: 'calePleine' }
-    : termes?.refus?.raison ?? refusDuMontant(s, toMoney({ gold: plancherGold }));
+    : termes?.refus?.raison ?? (horsBourse && plancherGold < base.estimationGold ? { motif: 'bourseSousPlancher', plancher } : horsBourse);
   return refus === null ? { ...base, offre, refus } : { ...base, refus };
 }
 

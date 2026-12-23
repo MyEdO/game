@@ -16,6 +16,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { MARCHANDAGE } from '../engine/bargain';
 import { toMoney } from '../engine/money';
+import { withBourseMoney } from '../engine/bourse';
 import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
@@ -179,6 +180,17 @@ describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par 
     expect(get().pendingCascade).toBeNull(); // aucun Test de Marchandage ouvert
     expect(get().vessel!.cargo).toHaveLength(0);
     expect(get().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 100 }) });
+  });
+
+  it('avec un marchandeur, le refus dit que son prix est celui du meilleur Marchandage, sous l’estimation (MDG 15 l.335)', () => {
+    const hero = tousLesHerosDeScenario(idsDeTest)[0];
+    setSkill(hero, 'marchandage', 90);
+    setupBuy([hero]);
+    set({ party: get().party.map((h) => withBourseMoney(h, toMoney({}), idsDeTest)) });
+    acheterAuMarche(get, 'port', 'navire-1', 'bois-mer', 10);
+    const raison = get().refus?.raison;
+    expect(raison?.motif).toBe('bourseSousPlancher');
+    expect(raison && 'plancher' in raison && raison.plancher.gold).toBeLessThan(100);
   });
 
   it('marchandeur présent → le Marchandage OUVRE une cascade (jet SURFACÉ, jamais silencieux)', () => {

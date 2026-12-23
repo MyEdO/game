@@ -50,16 +50,17 @@ it('le récit permet de continuer et les autres dispositions gardent leur propre
   const page = montrer({ ...z, 'fenetre.corps': [ligne('recit/issue', 'Arrivée')], 'fenetre.gestes': [suite] }, 'recitDeVoyage');
   expect(jeux(page, '#evenement')).toEqual([suite.jeu]);
   expect(page.querySelector('#evenement')?.textContent).toContain('Arrivée');
+  for (const enRoute of ['voyage', 'cascade', 'cascade/oppose', 'destin']) expect(trajetDuPanneau(z, dessins, enRoute, '')).not.toBe('');
   for (const autre of ['repos', 'interlude']) expect(trajetDuPanneau(z, dessins, autre, '')).toBe('');
 });
 
 it('le barrage du fleuve montre le risque et transmet le choix au bon obstacle', () => {
   const z = zones(['ciel-jour', 'relief-fleuve', 'equipage-barge']);
   const barrage = ['deblayer', 'forcer'].map((id) =>
-    bouton(id, id === 'forcer' ? 'Forcer au bélier' : 'Déblayer à la main', { type: 'jetRegler', args: ['cascade', 'choix', id, 'river-peril-0-obstacle'] }));
+    ({ ...bouton(id, id === 'forcer' ? 'Forcer au bélier' : 'Déblayer à la main', { type: 'jetRegler', args: ['cascade', 'choix', id, 'river-peril-0-obstacle'] }), detail: id === 'forcer' ? 'Dégâts à la coque' : null }));
   const page = montrer({ ...z,
     'fenetre.etape': [ligne('etape', 'Barrage de débris')],
-    'fenetre.corps': [...z['fenetre.corps'], { type: 'icone', id: 'voyage/peril', icone: 'nautique/bois-flottant' }, ligne('peril/forcer', 'Forcer · Dégâts à la coque')],
+    'fenetre.corps': [...z['fenetre.corps'], { type: 'icone', id: 'voyage/peril', icone: 'nautique/bois-flottant' }],
     'fenetre.reglages': [choix('jetRegler@cascade#choix', 'Choisir', barrage)], 'fenetre.gestes': [], 'groupe.heros': [soldat()],
   });
   expect(page.querySelector('.trajet')?.getAttribute('data-voie')).toBe('fleuve');
@@ -74,7 +75,7 @@ it('le temps de la journée se lit au récit', () => {
 });
 
 it('la relâche et le conseil restent jouables au port, après disparition de la carte de voyage', () => {
-  const relache = [true, false].map((v) => bouton(String(v), v ? 'Oui' : 'Non', { type: 'fenetreChoisir', args: ['relacheATerre', 'accorder', v] }));
+  const relache = [true, false].map((v) => bouton(String(v), v ? 'Accorder la relâche' : 'Refuser la relâche', { type: 'fenetreChoisir', args: ['relacheATerre', 'accorder', v] }));
   const z = { ...zones([]), 'groupe.heros': [soldat()] };
   const port = montrer({ ...z, 'fenetre.corps': [ligne('relache/port', 'Erengrad')], 'fenetre.gestes': [choix('fenetreChoisir@relacheATerre#accorder', 'Relâche', relache)] }, 'relacheATerre');
   for (const dit of ['Erengrad', 'Refuser la relâche']) expect(port.querySelector('#evenement')?.textContent).toContain(dit);
