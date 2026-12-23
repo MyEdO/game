@@ -52,6 +52,8 @@ export function depotDe(
     attendre?: (ms: number) => void;
     enPanne?: (raison: string, vu: EchecGit) => void;
     porte?: import('./serrureDesProjets.mjs').PasseDesProjets;
+    /** Retient le texte de chaque blob lu d'un arbre nommé par son id, et lit d'avance les chemins qu'il retient. */
+    blobs?: (chemin: string) => boolean;
   },
 ): Depot;
 /** La racine de l'arbre de travail, `null` hors d'un arbre. */

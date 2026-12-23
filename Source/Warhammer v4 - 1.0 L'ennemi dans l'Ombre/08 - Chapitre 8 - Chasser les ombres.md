@@ -652,16 +652,25 @@ Les profils de Personnages fournis ici sont ceux de gros bras typiques et de leu
 
 **Possessions :** arme simple, dague
 
-<span id="page-96-0" data-folio="97"></span>
-un proche de Karl Teugen, le frère de Johannes. Son esprit n'a hélas pas survécu au fait de voir son ami mourir dans d'atroces souffrances. Ulthar a connu des jours meilleurs : sa peau est marquée, ses ongles sont cassés et jaunis, ses dents sont en mauvais état, et nous passerons sous silence ses nombreuses infestations. Cependant, si les Personnages parviennent à atteindre l'homme qui se cache derrière son apparence repoussante et son esprit brisé, ils trouveront un homme
+<span id="page-96-0" data-folio="97"></span>#### CHEF DE BANDE (ARGENT 3)
 
-éduqué doté d'une grande intelligence. Ulthar occupe une masure abandonnée dans *La Fosse* (voir page 132), où il survit du mieux qu'il peut. En dépit de son apparence, et même si ses yeux ne cessent d'aller d'un point à un autre lorsqu'il parle à quelqu'un, son accent est celui d'une personne très éduquée. Il tousse beaucoup et marmonne souvent : ce n'est plus, d'une façon générale, qu'une véritable épave. Il se méfie
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 55 | 30 | 50 | 50 | 35 | 35 | 30  | 35  | 40 | 45  | 24 |
+
+**Traits :** Animosité (Les faibles), Arme (Base) +8, Belliqueux, Dur à cuire, Préjugé (Les classes moyennes et supérieures)
+
+**Possessions :** arme simple, dague
+
+#### **Le prophète du destin**
+
+Âgé d'une cinquantaine d'années et pourvu de longs cheveux gris ainsi que d'une barbe assortie, Ulthar était autrefois un proche de Karl Teugen, le frère de Johannes. Son esprit n'a hélas pas survécu au fait de voir son ami mourir dans d'atroces souffrances. Ulthar a connu des jours meilleurs : sa peau est marquée, ses ongles sont cassés et jaunis, ses dents sont en mauvais état, et nous passerons sous silence ses nombreuses infestations. Cependant, si les Personnages parviennent à atteindre l'homme qui se cache derrière son apparence repoussante et son esprit brisé, ils trouveront un homme éduqué doté d'une grande intelligence.
+
+Ulthar occupe une masure abandonnée dans *La Fosse* (voir page 132), où il survit du mieux qu'il peut. En dépit de son apparence, et même si ses yeux ne cessent d'aller d'un point à un autre lorsqu'il parle à quelqu'un, son accent est celui d'une personne très éduquée. Il tousse beaucoup et marmonne souvent : ce n'est plus, d'une façon générale, qu'une véritable épave. Il se méfie également beaucoup des individus habillés en marchands.
 
 ## ULTHAR L'INSTABLE - MENDIANT HUMAIN (BRONZE 2) **M CC CT F E I Ag Dex Int FM Soc B**
 
 4 33 29 31 43 26 37 31 47 25 23 13
-
-également beaucoup des individus habillés en marchands.
 
 **Talents :** Baratiner 2, Brouet 3, Chat de gouttière, Doué en calcul, Faire la manche 2, Insignifiant, Lecture rapide
 

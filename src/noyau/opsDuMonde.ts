@@ -26,6 +26,7 @@ import {
   estOpDuMonde,
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
+  estOpDesLotsIllicites,
   estOpDuRavitaillementDuLieu,
   estOpDuTrajet,
   estOpDesLieux,
@@ -54,6 +55,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
 import { bienDuHeros, conditionCtxDe, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
+import { statuerSurLesLotsIllicites } from './carriers';
 import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
@@ -97,7 +99,11 @@ import { avancerLaPiste } from './chasse';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep } from './rollSeam';
 import { pushStep } from './cascade';
-import type { CascadeStep, PorteurDuFlow } from './pendings';
+import type {
+  CascadeStep,
+  ObjetEnJeu,
+  PorteurDuFlow,
+} from './pendings';
 import { tableDuHeros, voiesDeGain } from './verdictsDInterlude';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
@@ -252,7 +258,7 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
  *  la place de leur portée, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, l'Activité
  *  d'interlude qui les joue (`activite`), la bête liée de
- *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, et les dés déjà tombés à la porte pour
+ *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, l'objet en jeu (`objet`) que lisent celles de l'ouvrage, et les dés déjà tombés à la porte pour
  *  ses ops (`des`, par `cleDeDe`), et l'issue du Test dont elle est la branche (`issue`). MyEdO/game#7105 ; DSLF 060 l.51 */
 export interface ContexteDuMonde {
   label?: string;
@@ -263,6 +269,7 @@ export interface ContexteDuMonde {
   source?: string;
   activite?: PorteurDuFlow['activite'];
   bete?: string;
+  objet?: ObjetEnJeu;
   des?: ReadonlyMap<string, number>;
   groupe?: string;
   issue?: IssueDeTest;
@@ -290,7 +297,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (o.op === 'parChance') return jouerParChance(get, set, o, ctx);
   if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
   if (estOpDeLEntreprise(o)) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id, ctx));
-  if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source, ctx.label);
+  if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source, ctx.label, ctx.objet);
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), ctx.rng), sourceDuLot({ label: ctx.label }));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
   if (estOpDuMarche(o)) {
@@ -299,6 +306,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
+  if (estOpDesLotsIllicites(o)) return statuerSurLesLotsIllicites(get, set, o, sourceDuLot({ label: ctx.label }));
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));

@@ -1834,11 +1834,45 @@
     }
   },
   {
+    "id": "mer-meteo",
+    "type": "stakes",
+    "label": "Météo de la journée en mer",
+    "cascade": "voyage",
+    "template": "Le temps de la journée : les Précipitations pèsent sur les Tests du pont, la Température sur l'eau bue et l'Exposition, la Visibilité sur les Tests de vue, le vent sur la vitesse du navire.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-en-mer",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182 (tableau), l.246-272 (vents)"
+    }
+  },
+  {
+    "id": "fleuve-vent",
+    "type": "stakes",
+    "label": "Vent sur le fleuve",
+    "cascade": "voyage",
+    "template": "Le vent de la descente : sa force et sa direction pressent ou retardent le bateau, l'obligent à louvoyer ou le font dériver.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-41"
+    }
+  },
+  {
     "id": "mer-evenement-de-bord",
     "type": "stakes",
     "label": "Événement de bord",
     "cascade": "voyage",
-    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire — l'Humeur de Manann en est le modificateur — puis le délai de 1d10 jours avant le prochain.",
+    "template": "Ce que le d100 décide pour la journée : l'événement de bord appliqué au navire. L'Humeur de Manann en est le modificateur.",
     "form": "descripteur",
     "rule": {
       "id": "evenements-de-bord",
@@ -1848,6 +1882,23 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+    }
+  },
+  {
+    "id": "mer-evenement-de-port",
+    "type": "stakes",
+    "label": "Événement de port",
+    "cascade": "voyage",
+    "template": "Ce que l'escale réserve au navire, dans les 2d10 heures après l'accostage. L'Humeur de Manann décale le tirage de 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-de-port",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
     }
   },
   {
@@ -3612,6 +3663,57 @@
     }
   },
   {
+    "id": "bataille-ouverture",
+    "type": "stakes",
+    "label": "Scènes du Round",
+    "cascade": "combat",
+    "template": "Le dé désigne la première Scène présentée ce Round ; les suivantes viennent dans l’ordre de la liste.",
+    "form": "descripteur",
+    "rule": {
+      "id": "configuration-du-terrain-de-bataille",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.128"
+    }
+  },
+  {
+    "id": "bataille-puissance",
+    "type": "stakes",
+    "label": "Test spectaculaire de Puissance",
+    "cascade": "combat",
+    "template": "Chaque armée retire à l’autre 10 + son DR de Puissance, 5 au moins.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-spectaculaire-de-puissance",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.120"
+    }
+  },
+  {
+    "id": "bataille-alea",
+    "type": "stakes",
+    "label": "Facteur environnemental",
+    "cascade": "combat",
+    "template": "Le facteur qui pèse sur ce Round de bataille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "facteurs-environnementaux",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.309-322"
+    }
+  },
+  {
     "id": "bataille-preparation",
     "type": "stakes",
     "label": "Préparation de la bataille",
@@ -3787,6 +3889,91 @@
     }
   },
   {
+    "id": "contrebande-recherche",
+    "type": "stakes",
+    "label": "Recherche de contrebande à la halle",
+    "cascade": "combat",
+    "template": "Réussite : le groupe approche le milieu, qui peut avoir une cargaison à vendre sous le manteau. Échec : personne ne parle. Le groupe ne cherche qu’une fois par jour en un lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 138,
+      "note": "Salzenmund 71 l.13, l.43"
+    }
+  },
+  {
+    "id": "contrebande-rumeur",
+    "type": "stakes",
+    "label": "Rumeur du milieu",
+    "cascade": "combat",
+    "template": "Réussite : une rumeur du milieu, qui désigne un acheteur ou une cargaison en un autre lieu. Échec : aucune rumeur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 140,
+      "note": "Salzenmund 71 l.98"
+    }
+  },
+  {
+    "id": "contrebande-achat-marchandage",
+    "type": "stakes",
+    "label": "Marchandage d’achat de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le vendeur. Vous l’emportez : {gagne} % sur le prix demandé. Il l’emporte : {perdu} %.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.81"
+    }
+  },
+  {
+    "id": "contrebande-vente-marchandage",
+    "type": "stakes",
+    "label": "Marchandage de vente de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre l’acheteur. Vous l’emportez : {gagne} % sur l’offre, {gagneNegociateur} % avec le Talent Négociateur. Il l’emporte : {perdu} %, {perduNegociateur} % avec ce Talent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
+    "id": "contrebande-charme",
+    "type": "stakes",
+    "label": "Charmer l’acheteur de contrebande",
+    "cascade": "combat",
+    "template": "Réussite : +{dr} DR au Marchandage qui suit. Échec : −{dr} DR.",
+    "form": "descripteur",
+    "rule": {
+      "id": "charme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
     "id": "port-vente-ragot",
     "type": "stakes",
     "label": "Recherche d’un acheteur au port",
@@ -3866,6 +4053,20 @@
     }
   },
   {
+    "id": "tirage-de-generateur",
+    "type": "stakes",
+    "label": "Tirage d’un générateur",
+    "cascade": "flux",
+    "template": "Un jet sur la table d’une étape : la rangée atteinte dit ce que le tirage retient.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 144,
+      "note": "EDO 11 l.17-21"
+    }
+  },
+  {
     "id": "variante-de-carriere",
     "type": "stakes",
     "label": "Jet optionnel de la carrière",
@@ -3877,6 +4078,20 @@
       "book": "aux-armes",
       "page": 9,
       "note": "AA 02 l.109-113"
+    }
+  },
+  {
+    "id": "talent-aleatoire",
+    "type": "stakes",
+    "label": "Tableau des Talents aléatoires",
+    "cascade": "flux",
+    "template": "Un jet sur le Tableau des Talents aléatoires : la rangée atteinte est le Talent tiré.",
+    "form": "descripteur",
+    "entryCategory": "talents",
+    "source": {
+      "book": "livre-de-base",
+      "page": 36,
+      "note": "LDB 05 l.484, l.514-531"
     }
   },
   {
@@ -3975,6 +4190,40 @@
       "book": "lords-of-stone-and-steel",
       "page": 87,
       "note": "LSS 55 l.49"
+    }
+  },
+  {
+    "id": "particularites-et-maledictions",
+    "type": "stakes",
+    "label": "Particularités et Malédictions",
+    "cascade": "combat",
+    "template": "Un d100 sur le Tableau des Particularités et Malédictions : ce que l’artefact garde de sa création.",
+    "form": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 56,
+      "note": "ADE II 04 l.152-183"
+    }
+  },
+  {
+    "id": "seance-d-artefact",
+    "type": "stakes",
+    "label": "Séance de création",
+    "cascade": "combat",
+    "template": "Le DR le plus faible du Savoir et du Métier s’ajoute au total de l’ouvrage ; à la cible atteinte, l’objet est prêt.",
+    "form": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.98"
     }
   }
 ]

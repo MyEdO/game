@@ -11,9 +11,19 @@ const [ICI, AILLEURS] = ['casier-ici', 'casier-ailleurs'].map(lieuDeTest);
 
 describe('le casier', () => {
   it('garde le pire des délits chargés, et le grand jour de l’un d’eux', () => {
-    expect(avecLeDelit(undefined, 'modere')).toEqual({ gravite: 'modere' });
-    expect(avecLeDelit({ gravite: 'grave' }, 'mineur', true)).toEqual({ gravite: 'grave', flagrant: true });
-    expect(avecLeDelit({ gravite: 'mineur', flagrant: true }, 'odieux')).toEqual({ gravite: 'odieux', flagrant: true });
+    expect(avecLeDelit(undefined, { gravite: 'modere' })).toEqual({ gravite: 'modere' });
+    expect(avecLeDelit({ gravite: 'grave' }, { gravite: 'mineur', flagrant: true })).toEqual({ gravite: 'grave', flagrant: true });
+    expect(avecLeDelit({ gravite: 'mineur', flagrant: true }, { gravite: 'odieux' })).toEqual({ gravite: 'odieux', flagrant: true });
+  });
+
+  it('ne retient la contrebande que si rien d’autre n’attend : un délit ordinaire l’efface, le solde aussi', () => {
+    const passe = { gravite: 'modere', contrebande: true } as const;
+    expect(avecLeDelit(undefined, passe)).toEqual(passe);
+    expect(avecLeDelit(passe, { gravite: 'grave', contrebande: true })).toEqual({ gravite: 'grave', contrebande: true });
+    expect(avecLeDelit({ gravite: 'odieux' }, passe), 'un meurtre attend').toEqual({ gravite: 'odieux' });
+    expect(avecLeDelit(passe, { gravite: 'mineur' })).toEqual({ gravite: 'modere' });
+    expect(sansLeDelit(passe, 'coupable')).toEqual({ condamnations: 1 });
+    expect([casierPorte(passe, { contrebande: true }), casierPorte({ gravite: 'modere' }, { contrebande: true })]).toEqual([true, false]);
   });
 
   it('soldé coupable, compte une condamnation et reste hors la loi ; acquitté, ne l’est plus nulle part ; ignoré, il le reste', () => {

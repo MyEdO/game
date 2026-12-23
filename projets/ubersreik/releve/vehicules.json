@@ -39,5 +39,6 @@
   {"id":"barque-sud-843","definition":"barque-fluviale","position":{"x":846.19,"y":-2.5,"z":670.46},"lacet":181.6},
   {"id":"barque-sud-898","definition":"barque-fluviale","position":{"x":898.69,"y":-2.5,"z":664.5687},"lacet":179.5},
   {"id":"barque-sud-1038","definition":"barque-fluviale","position":{"x":1041.19,"y":-2.5,"z":669.8215},"lacet":178.1},
-  {"id":"barque-sud-1168","definition":"barque-fluviale","position":{"x":1171.19,"y":-2.5,"z":698.7785},"lacet":180.9}
+  {"id":"barque-sud-1168","definition":"barque-fluviale","position":{"x":1171.19,"y":-2.5,"z":698.7785},"lacet":180.9},
+  {"id":"diligence-maison-du-pont","definition":"diligence","position":{"x":955.4,"y":0,"z":502.1},"lacet":90}
 ]

@@ -2,6 +2,7 @@ import { estUnHeros } from '../engine/relations';
 import type { Combatant, Destinee } from '../engine/types';
 import { siegeDuHeros } from './sieges';
 import type { Jeu } from './etat';
+import { idDeRosterDuMembre } from './persistance/roster';
 import {
   inscrireLeNouveauParticipant,
   participantDuSiege,
@@ -25,18 +26,35 @@ export function etatDuHerosRetire(s: EtatDeSuccessionDeDestinee, id: string): He
   return s.retires && Object.prototype.hasOwnProperty.call(s.retires, id) ? s.retires[id] : undefined;
 }
 
-export function aRecuLeDestinDeLaSuccession(s: EtatDeSuccessionDeDestinee, id: string): boolean {
+function aRecuLeDestinDeLaSuccession(s: EtatDeSuccessionDeDestinee, id: string): boolean {
   return s.droits.some((droit) => droit.successeurId === id);
 }
 
-export function retirerPourLaDestinee(s: EtatDeSuccessionDeDestinee, heros: Combatant): EtatDeSuccessionDeDestinee {
-  const gardeSonDestin = aRecuLeDestinDeLaSuccession(s, heros.id);
+/** La succession `s` où l'entrée de roster du héros `heros` (`idDeRosterDuMembre`), sous laquelle il revient, a son
+ *  titulaire et le droit qu'il a reçu. */
+function sousSonEntreeDeRoster(s: EtatDeSuccessionDeDestinee, heros: Combatant): EtatDeSuccessionDeDestinee {
+  const id = idDeRosterDuMembre(heros);
+  const { titulaireParHeros, droits } = s;
+  if (id === heros.id || !Object.prototype.hasOwnProperty.call(titulaireParHeros, heros.id)) return s;
+  return {
+    ...s,
+    titulaireParHeros: { ...titulaireParHeros, [id]: titulaireParHeros[heros.id] },
+    droits: droits.map((droit) => (droit.successeurId === heros.id ? { ...droit, successeurId: id } : droit)),
+  };
+}
+
+/** La succession `avant` au départ du héros `heros` : ce qu'il reprendra (`reprendrePourLaDestinee`) sous l'id de son
+ *  entrée de roster (`idDeRosterDuMembre`) ; décédé ou damné, il l'est aussi sous son `id`. CRB 021 l.203 */
+export function retirerPourLaDestinee(avant: EtatDeSuccessionDeDestinee, heros: Combatant): EtatDeSuccessionDeDestinee {
+  const s = sousSonEntreeDeRoster(avant, heros);
+  const id = idDeRosterDuMembre(heros);
+  const gardeSonDestin = aRecuLeDestinDeLaSuccession(s, id);
   if (!heros.deces && !heros.damned && !heros.destinee && !gardeSonDestin) return s;
   const retire = heros.deces ? { decede: true as const } : heros.damned ? { damne: true as const } : {
     ...(heros.destinee ? { destinee: heros.destinee } : {}),
     ...(gardeSonDestin ? { fate: heros.fate ?? 0 } : {}),
   };
-  return { ...s, retires: { ...s.retires, [heros.id]: retire } };
+  return { ...s, retires: { ...s.retires, ...(heros.deces || heros.damned ? { [heros.id]: retire } : {}), [id]: retire } };
 }
 
 export function reprendrePourLaDestinee(

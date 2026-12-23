@@ -1,7 +1,8 @@
 import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
 import * as items from '../items';
-import type { Combatant, ItemInstance } from '../types';
+import { critiqueIgnore } from '../combat';
+import type { Combatant, HitLocation, ItemInstance } from '../types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -15,7 +16,7 @@ const CAT = catalogueDeTest({
   'weaponGroups.json': [{ id: 'cuir-souple', type: 'weaponGroups', label: 'Cuir souple', kind: 'armour', matiere: 'leather', couche: 0, sousToute: true, source }],
   'qualities.json': [
     { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source, capabilities: { layerable: true } },
-    { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source },
+    { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source, capabilities: { critiquesIgnores: 'jetImpair' } },
     {
       id: 'partielle', type: 'qualities', label: 'Partielle', polarite: 'defaut', subType: 'armure', source,
       capabilities: { apIgnoredOnEven: true, apIgnoredOnCrit: true },
@@ -28,7 +29,7 @@ const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e' });
 const wornArmourPoints = (pieces: readonly ItemInstance[]) => items.wornArmourPoints(pieces, undefined, CAT);
 const ignoredArmourAP = (c: Combatant, loc: Parameters<typeof items.ignoredArmourAP>[1], hit: Parameters<typeof items.ignoredArmourAP>[2]) =>
   items.ignoredArmourAP(c, loc, hit, CAT);
-const impenetrableAt = (c: Combatant, loc: Parameters<typeof items.impenetrableAt>[1]) => items.impenetrableAt(c, loc, CAT);
+const impairIgnore = (c: Combatant, loc: HitLocation) => critiqueIgnore({ origine: 'coup-critique', relance: true }, 33, c, loc, CAT);
 
 let uidSeq = 0;
 const piece = (name: string, pa: number, locs: ItemInstance['locs'], qualities: string[] = []): ItemInstance =>
@@ -134,16 +135,16 @@ describe('Points faibles — PA ignorés sur Critique d’une arme Empaleuse (LD
 });
 
 describe('Impénétrable — Critiques impairs ignorés (LDB 63)', () => {
-  it('impenetrableAt : pièce Impénétrable avec PA restants à la localisation', () => {
+  it('pièce Impénétrable avec PA restants à la localisation', () => {
     const c = wearer([piece('Heaume', 2, ['tete'], ['impenetrable', 'points-faibles'])]);
-    expect(impenetrableAt(c, 'tete')).toBe(true);
-    expect(impenetrableAt(c, 'corps')).toBe(false);
+    expect(impairIgnore(c, 'tete')).toBe(true);
+    expect(impairIgnore(c, 'corps')).toBe(false);
   });
   it('pièce à 0 PA (LDB 63 l.19) → protège encore ; inutilisable sous 0 (LDB 63 l.21) → ne protège plus', () => {
     const usee = piece('Heaume', 2, ['tete'], ['impenetrable']);
     usee.usure = { tete: 2 };
-    expect(impenetrableAt(wearer([usee]), 'tete')).toBe(true);
+    expect(impairIgnore(wearer([usee]), 'tete')).toBe(true);
     usee.usure = { tete: 3 };
-    expect(impenetrableAt(wearer([usee]), 'tete')).toBe(false);
+    expect(impairIgnore(wearer([usee]), 'tete')).toBe(false);
   });
 });

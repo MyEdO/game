@@ -330,6 +330,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
         const lanceur = combat('heros', [victime('v', 'ennemi', 5, { followsCharacterRules: true })], SOUFFLEUR);
         get().ensemencerLeTirage(graine);
         souffler(lanceur, 'v');
+        draineCascade(get);
         if (testsDeResistance()[0] === reussi) return;
       }
       throw new Error('aucune graine à cette issue');
@@ -351,7 +352,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
     it.each([true, false])('héros tenu par un humain, Test réussi = %s : l’issue, puis la fenêtre d’exposition Modérée', (reussi) => {
       setCadence('manuel');
       souffler(combat('ennemi', [victime('v', 'heros', 5)], SOUFFLEUR), 'v');
-      expect(draineCascade(get, 200, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined))).toEqual(['defenseDeManoeuvre', 'testDeclenche']);
+      expect(draineCascade(get, 200, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined))).toEqual(['defenseDeManoeuvre', 'testDeclenche', ...(reussi ? ['operationsDe'] : [])]);
       issue(reussi);
       expect(get().pendingCorruption).toMatchObject({ heroId: 'v', level: 'moderee' });
     });

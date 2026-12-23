@@ -938,9 +938,9 @@ Les mangeurs d'hommes passent souvent des années loin de leur foyer dans les Mo
 
 #### ④ **Capitaine mangeur d'hommes — Argent 5**
 
-**Compétences :** Langue (au choix), Projectiles (au choix) **Talents :** Assaut féroce, Frappe réactive, Maîtrise du combat,
+**Compétences :** Langue (au choix), Projectiles (au choix) **Talents :** Assaut féroce, Frappe réactive, Maîtrise du combat, Seigneur de guerre
 
-Seigneur de guerre **Possessions :** pansière éprouvée au combat, contrat de mercenaire
+**Possessions :** pansière éprouvée au combat, contrat de mercenaire
 
 
 <span id="page-37-0" data-folio="36"></span>Les gardiens de troupeaux de rhinox sont les rares ogres qui parviennent à penser à leur avenir, tout en se remplissant la panse sur le moment. Lorsqu'ils sont en possession de quelques rhinox, la plupart des ogres estiment qu'ils doivent immédiatement se mettre quelque chose sous la dent. Les gardiens de troupeaux, quant à eux, préfèrent préserver une partie de leurs rhinox au lieu de les dévorer sur place. Leurs tâches comprennent l'élevage et le soin aux animaux, ainsi que la lutte contre les autres ogres s'approchant un peu trop près des enclos ou des pâturages en quête de leur prochain repas. Ils négocient de beaux mâles pour la reproduction et sont toujours à la recherche de nouvelles bêtes à intégrer à leur troupeau.
