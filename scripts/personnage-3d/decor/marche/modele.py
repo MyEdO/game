@@ -216,9 +216,9 @@ def banniere(D, G, pieces, a):
     """La bannière noire à couronne de laurier d'après `BANNIERE`."""
     B, bois, P = D["BANNIERE"], pieces[MAT], G.primitives
     c, r, haut = rond(P[0])
-    tournee(pieces["pierre"], c - HAUT * (haut / 2), c + HAUT * (haut / 2), X, Y, r, ((0.0, 1.0), (0.7, 1.0), (1.0, 0.8)), 12, "pierre")
+    tournee(pieces["pierre"], c - HAUT * (haut / 2), c + HAUT * (haut / 2), X, Y, r, ((0.0, 1.0), (0.7, 1.0), (1.0, 0.8)), 16, "pierre")
     m, rm, hm = rond(P[1])
-    tournee(bois, m - HAUT * (hm / 2), m + HAUT * (hm / 2), X, Y, rm, ((0.0, 1.0), (1.0, 0.8)), 10)
+    tournee(bois, m - HAUT * (hm / 2), m + HAUT * (hm / 2), X, Y, rm, ((0.0, 1.0), (1.0, 0.8)), 8)
     piece(bois, P[2], 0.008)
     d, (_, epais, dh) = pave(P[B["drap"]])
     tete = d + HAUT * (dh / 2)

@@ -2,7 +2,7 @@
 collerette, le marteau tenu en travers du corps, sur un socle de pierre à deux marches et coins abattus. Les teintes du
 relevé passent par l'or, le laiton doré, le bronze et l'ombre du catalogue. Cotes du socle en mètres.
 Provenance : modèle fait par Codex pour l’utilisateur, `effigie.obj` compris (utilisateur, 2026-12-21, #7142 : « La statue
-d Ulric et de magnum ainsi que les autres statues sont de codex »)."""
+d Ulric et de magnum ainsi que les autres statues sont de codex »), les pièces ouvertes du relevé closes par un dos ou un bouchon."""
 
 # WH4_FR_BI_Livre_Ubersreik 04 l.211
 MATERIAUX = {
@@ -11,7 +11,7 @@ MATERIAUX = {
         "ombre": ("accent", "ombre"), "pierre": ("corps", "pierre-atre"),
     },
 }
-BUDGET_TRIANGLES = {"statue-de-magnus": 63500}
+BUDGET_TRIANGLES = {"statue-de-magnus": 74000}
 ANGLE_LISSE = {"effigie": 55, "socle": 22}
 RETRAIT = 0.0005
 
