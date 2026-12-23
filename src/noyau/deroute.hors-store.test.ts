@@ -8,8 +8,11 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
+import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { inBattleId } from './monde/combatants';
 import { draineEtLit } from './cascade.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { campOf } from '../engine/relations';
@@ -176,6 +179,84 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
 });
 
 describe('la bande du groupe', () => {
+  describe('un héros dont le Destin attend n’est pas encore une perte (LDB 17 l.29-32)', () => {
+    /** Le même Sort, qui rend d'abord sa cible Inconsciente. */
+    const SORT_ASSOMMANT = { ...(SORT_A_DEGATS as object), effects: { kind: 'sequence', etapes: [
+      { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } },
+      ...(SORT_A_DEGATS as { effects: { etapes: object[] } }).effects.etapes,
+    ] } } as never;
+    /** Le Sort à Dégâts critique d'un Mutant sur `id`, qui le met à 0 Blessure, la mort suspendue au Destin. */
+    const sortLetal = (banc: Banc, ids: string[], sort = SORT_A_DEGATS): void => {
+      const cibles = ids.map((id) => combattant(banc, id));
+      for (const c of cibles) c.wounds.current = 3;
+      const lanceur = adversaireDebout(banc, cibles[0]!);
+      lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
+      imposerLesD100(...ids.flatMap(() => [1, 100]));
+      applyCast(banc.getState, banc.setState, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
+      const { pendingFateSave, fateSaveQueue } = banc.getState();
+      expect([pendingFateSave, ...fateSaveQueue].map((p) => [p?.heroId, p?.source]), 'chemin : chaque mort suspendue au Destin').toEqual(ids.map((id) => [id, 'hit']));
+      expect(cibles.map((c) => c.wounds.current), 'chemin : des pertes, le Destin mis à part').toEqual(ids.map(() => 0));
+    };
+    const trancher = (banc: Banc, issue: 'eviter' | 'survivre' | 'accepter') => banc.getState().fenetreChoisir('destin', 'issue', issue);
+    const deroutes = (banc: Banc): number => [banc.getState().pendingCascade, ...banc.getState().suspendedCascades].flatMap((c) => c?.participants ?? []).filter((e) => e.kind === 'deroute').length;
+    const SANS_DEVIATION: Composition['regles'] = { 'combat-deviation-critique': false };
+
+    it('seul de sa bande, le coup évité ne laisse aucun Test', () => {
+      const banc = rencontre(SANS_DEVIATION, ['b1']);
+      sortLetal(banc, ['b1']);
+      expect(deroutes(banc)).toBe(0);
+      trancher(banc, 'eviter');
+      expect([deroutes(banc), fuyards(banc)]).toEqual([0, []]);
+    });
+
+    it('deux de la bande, la seconde fenêtre en file : les deux coups évités ne laissent aucun Test', () => {
+      const banc = rencontre(SANS_DEVIATION);
+      sortLetal(banc, ['b1', 'b2']);
+      trancher(banc, 'eviter');
+      trancher(banc, 'eviter');
+      expect([banc.getState().pendingFateSave, deroutes(banc), fuyards(banc)]).toEqual([null, 0, []]);
+    });
+
+    it('la perte d’un autre membre pèse pendant que le Destin attend', () => {
+      const banc = rencontre(SANS_DEVIATION);
+      abattre(banc, 'b2');
+      jouerLaDeroute(banc, 1);
+      draineEtLit(banc.getState);
+      sortLetal(banc, ['b1']);
+      expect(deroutes(banc)).toBe(1);
+    });
+
+    it('un sur deux, la part de fuite passée : le coup évité ne fait pas fuir', () => {
+      const banc = rencontre({ ...SANS_DEVIATION, 'deroute-seuil-fuite': 25 }, ['b1', 'b2']);
+      sortLetal(banc, ['b1'], SORT_ASSOMMANT);
+      expect(isOutOfAction(combattant(banc, 'b1')), 'chemin : hors de combat').toBe(true);
+      trancher(banc, 'eviter');
+      expect([deroutes(banc), fuyards(banc)]).toEqual([0, []]);
+    });
+
+    for (const issue of ['survivre', 'accepter'] as const) {
+      it(`\`${issue}\` : la perte se pèse après le choix, un seul Test`, () => {
+        const banc = rencontre(SANS_DEVIATION);
+        sortLetal(banc, ['b1']);
+        expect(deroutes(banc), 'aucun avant le choix').toBe(0);
+        trancher(banc, issue);
+        expect(deroutes(banc)).toBe(1);
+        expect(etapeDeDeroute(banc)).toMatchObject({ meta: { bande: 'groupe' } });
+      });
+    }
+
+    it('déjà à 0 Blessure avant le coup, il reste compté : le sort fait tester, coup évité compris', () => {
+      const banc = rencontre(SANS_DEVIATION);
+      abattre(banc, 'b1');
+      jouerLaDeroute(banc, 1);
+      draineEtLit(banc.getState);
+      const cible = combattant(banc, 'b1');
+      ouvrirLaFenetreDuDestin(banc.getState, banc.setState, { heroId: 'b1', source: 'hit', avantLeCoup: structuredClone(cible), cause: { genre: 'coup' } });
+      ensorceler(banc, 'b2');
+      expect(deroutes(banc)).toBe(1);
+    });
+  });
+
   it('un membre à 0 Blessure resté conscient est une perte : le meneur teste', () => {
     const banc = rencontre();
     banc.setState({ meneurChoisi: 'b3' });

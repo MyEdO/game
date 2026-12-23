@@ -1933,7 +1933,8 @@
        "id": "cogue"
       },
       "atOrBelowPercent": 50
-     }
+     },
+     "butinDesVaincus": true
     }
    ],
    "flags": {},
@@ -3288,7 +3289,8 @@
        "id": "serpent-de-sel"
       },
       "atOrBelowPercent": 50
-     }
+     },
+     "butinDesVaincus": true
     }
    ],
    "flags": {},

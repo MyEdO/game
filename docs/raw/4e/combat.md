@@ -2752,6 +2752,8 @@ Table verbatim (`ADE3 22 l.13-19`) :
 
 **Silences du texte :** un second tirage du même Personnage pour la même pièce ; ce que devient, une fois ajustée, une pièce remise à son premier porteur.
 
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Le jeu tire pour toute pièce faite pour un autre, à son premier port, une fois par héros et par pièce. Une pièce faite pour un porteur d'une autre Taille ne va pas, sans tirer ; celle dont la Taille de naissance diffère garde sa propre pénalité (`ADE II 02 l.753`), sans tirage. Une pièce ajustée devient celle de son nouveau porteur : le premier, s'il la reprend, l'essaie à son tour. L'ajustement compte les PA de la pièce par Localisation de la table, au moins 1 par Localisation ; elle garde ses dégâts.
+
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatarmure-recuperee-sur-autrui-ade3-22-l-7-33)
 
 ### Réparer soi-même (ADE3 24 l.5-30)
@@ -2782,6 +2784,8 @@ Les deux tables verbatim, réunies par type d'armure (`ADE3 24 l.11-15` et `ADE3
 
 **Silences du texte :** la Compétence qui répare une doublure renforcée (*Reinforced Soft Kit*) ou un camail (*Aventail*) ; l'effet d'un Test raté sur la pièce ; un coût en matériaux ; le DR d'une pièce de doublure sans PA à ajuster ; le cas d'une pièce entièrement brisée, que le texte ne chiffre que chez l'artisan (`ADE3 24 l.34`).
 
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La doublure, le camail compris, se répare au Métier (Forgeron), comme les mailles. Aucune réparation par un héros ne coûte de matériaux. Règle optionnelle éteinte, l'ouvrage réussit sans Test, au rythme maison de 5 DR par heure, réglable de 1 à 5 : 1 PA prend 1 heure pour le cuir et la brigandine, 2 pour les mailles et la doublure, 3 pour la plate. Règle allumée, chaque Test étendu prend une heure et un échec n'abîme pas la pièce. Un héros répare aussi une pièce brisée, PA par PA, l'emplacement le plus abîmé d'abord.
+
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatreparer-soi-meme-ade3-24-l-5-30)
 
 ### Qualités et défauts neufs (ADE3 25 l.16-50)
@@ -2805,6 +2809,8 @@ Quatre entrées absentes du LDB 63 : *Overcoat*, *Reinforced*, *Visor*, *Require
 > « Armour with this flaw can only be worn if a Soft Kit is worn underneath it. » — `ADE3 25 l.46`
 
 **Silences du texte :** si *Impenetrable* et *Weakpoints*, portés par tout casque à visière de la table, comptent parmi les « special abilities associated with its design » perdues visière ouverte ; si *Reinforced* n'agit qu'à la Localisation de la doublure.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). Visière ouverte, le casque garde *Impenetrable* et *Weakpoints*, perd la capacité de son modèle (`ADE3 27 l.5-34`) et gagne *Partial* ; la pénalité de Perception de la visière, −10, remplace celle de la pièce, −20. *Reinforced* n'ôte *Weakpoints* qu'aux Localisations que couvre la doublure.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatqualites-et-defauts-neufs-ade3-25-l-16-50)
 
@@ -2834,6 +2840,8 @@ Le texte ouvre sur un principe, que les règles par matière bornent ensuite :
 | Jambes | 1 | – | 3 (*Plate Leggings*) | 4 |
 
 Contradiction interne : le principe de `ADE3 25 l.54` nie la superposition que `ADE3 25 l.26`, `l.58`, `l.60`, `l.64` et l'exemple `l.66` autorisent. La règle spécifique l'emporte sur la générale : les paires nommées se superposent, les autres non.
+
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La pansière ogre (`ADE II 02 l.699`), absente de la table d'ADE3, est une plate du Corps : sous la règle optionnelle, elle reçoit *Overcoat* comme le plastron (`ADE3 25 l.26`, `ADE3 25 l.64`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatsuperposition-d-ade3-et-exemple-d-alphonse-ade3-25-l-52-66)
 
@@ -2906,6 +2914,8 @@ Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
 
 **Silences du texte :** si une Déviation Critique ignore encore la Blessure Critique quand le d10 de l'armet épargne le casque ; ce que coûte au casque de le « broken open » ; si le Forgeron est le porteur ou un tiers ; ce que couvre « in front of the wearer ».
 
+**Lecture du jeu** (lectures de l'orchestrateur, révisables, #7468). La Déviation annule la Blessure Critique même quand le d10 épargne l'armet. Forcer le mécanisme brise la pièce, à la tête, et libère son porteur. Le Test de Métier (Forgeron) prend une heure, réussi ou non ; tout héros du groupe qui a la Compétence le tente, le porteur comme un compagnon, si la compagnie a les outils ; un artisan qui remet la pièce en état la débloque aussi. « De face » couvre la direction où regarde le porteur et ses deux voisines, soit 45° de part et d'autre (`LDB 14 l.62`).
+
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatmodeles-de-casques-ade3-27-l-5-34)
 
 ### Partage avec le LDB, règle par règle
@@ -2921,7 +2931,7 @@ Ces capacités se perdent visière ouverte (`ADE3 25 l.34`).
 | Déviation d'une Blessure Critique née du passage sous 0 Blessure | Absent de LDB 63 (chapitre lu en entier) | « When it comes to Critical Wounds caused by reducing your Wounds to below zero, sacrificing armour in this way only has an effect if it prevents Wounds being reduced to below zero. » — `ADE3 23 l.24` | Divergent (restriction ajoutée), écarté |
 | Discrétion en maille ou plate | « Porter n'importe quelle maille ou plate confère chaque fois une pénalité de -10 en Discrétion. » — `LDB 63 l.92` | « Wearing any Chainmail or Plate imposes a penalty of –10 to any Stealth Tests. » — `ADE3 23 l.16` | Identique |
 | Réparation par un artisan | « Réparer une armure coûte 10 % de son prix de base par PA perdu. » et « Si une partie de votre armure est complètement brisée, la réparer vous coûtera 30 % du prix de base de l'armure » — `LDB 63 l.64` | « If a suitable NPC smith is asked to repair armour it costs 10% of the armour's base price per AP lost to repair it. » et « If a section of your armour is completely broken, it will cost you 30% of the armour's base cost to fix » — `ADE3 24 l.34` | Identique |
-| Réparer soi-même | « Vous pouvez aussi réparer votre propre armure si vous possédez la Compétence Métier appropriée, les Outils de profession et un atelier pour une Armure de Plate. » — `LDB 63 l.66` | « The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. » — `ADE3 24 l.17` | Complété, optionnel : ADE3 donne le Métier par matière, le DR par PA, la durée, l'Activité et l'armure d'un compagnon |
+| Réparer soi-même | « Vous pouvez aussi réparer votre propre armure si vous possédez la Compétence Métier appropriée, les Outils de profession et un atelier pour une Armure de Plate. » — `LDB 63 l.66` | « The Test can be carried out once every hour, and the number of SLs required in order to repair a piece of armour depends on the type of armour being repaired. » — `ADE3 24 l.17` | Complété. Jouent toujours : le Métier par matière, l'armure d'un compagnon, et le DR par PA, qui donne les heures. Optionnels : le Test étendu, sa durée d'une heure par jet et l'Activité |
 | Encombrement d'une pièce portée | « Les objets portés comme les armures, les vêtements et les bijoux voient tous leur Encombrement diminuer de 1 » — `LDB 61 l.21` | « It counts as imposing its full ENC even when worn. » — `ADE3 22 l.27` | Complété : une pièce *Poor Fit* perd cette réduction |
 | Impénétrable | « Toutes les Blessures Critiques causées par un nombre impair pour vous toucher, tel que 11 ou 33, sont ignorées. » — `LDB 63 l.78` | « All Critical Wounds caused by attacks scoring an odd number to hit you, such as an 11 or 33, are ignored. » — `ADE3 25 l.22` | Identique |
 | Points faibles | « Si votre adversaire possède une arme avec l'Atout Empaleuse et obtient un Critique, les PA de votre armure sont ignorés. » — `LDB 63 l.90` | « If your opponent has a weapon with the *Impale* Quality and scores a Critical, any APs of your armour are ignored. » — `ADE3 25 l.50` | Identique ; *Reinforced* peut l'ôter (optionnel) |

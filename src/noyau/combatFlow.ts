@@ -413,7 +413,15 @@ import {
 import { applySummon } from './summonFlow';
 import { runConsumable } from './consumableFlow';
 import type { ConjureForm } from '../engine/conjuredWeapons';
-import { faitDuGainDeCorruption, gainCorruption, testDExposition, crochetsDeCorruption } from './corruptionFlow';
+import {
+  faitDuGainDeCorruption,
+  gainCorruption,
+  testDExposition,
+  crochetsDeCorruption,
+  acquerirLesCorruptions,
+  laisserTomberLesCorruptions,
+  releverLesCorruptionsDuCoup,
+} from './corruptionFlow';
 import { corruptionGain, EXPOSURE_LADDER, recoitLaCorruption, type ExposureLevel } from '../engine/corruption';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { critTableSchema } from '../data/schemas/defs/criticals';
@@ -911,6 +919,7 @@ import {
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
 import {
   destinAvantLesDegats,
+  destinEnAttente,
   issueNiee,
   ouvrirLaFenetreDuDestin,
   runHitModifiers,
@@ -960,6 +969,7 @@ import {
   drDuJetDeCascade,
   sortirDeLHote,
   etapesDeLaFenetre,
+  stepInteraction,
   type TableStepDef,
   type TableStepCtx,
   type CascadeApplier,
@@ -2786,7 +2796,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   let touche = false;
   for (const c of [...acteursEnJeu(get()), ...betesHorsRencontre(get())]) {
-    if ([get().pendingFateSave, ...get().fateSaveQueue].some((p) => p?.heroId === c.id)) continue;
+    if (destinEnAttente(get(), c.id)) continue;
     // CRB 042 l.55. Le d10 et le Destin de la fin de Round ont leur propre reprise.
     if ((c.fate ?? 0) > 0 && hemorragieImmediate(c, get().catalogue)) {
       if (!get().pendingFateSave && !get().pendingCascade?.mortaliteDuRound) {
@@ -3453,11 +3463,29 @@ export function reprendreLeCritiqueSuspendu(get: Get, set: SetFn, etapeId: strin
   return suspendu.avantLeCoup;
 }
 
+/** Relève les étapes et les fenêtres de Corruption en vol au début d'un coup sur `porteurId` ; le geste rendu, joué à sa
+ *  fin, suspend au coup celles qu'il a posées depuis et qui attendent encore une conséquence sur ce porteur. LDB 17 l.32 */
+function releverLesEtapesDuCoup(get: Get, set: SetFn, porteurId: string, avantLeCoup: Combatant): () => void {
+  const enVol = (): readonly CascadeStep[] => [...(get().pendingCascade?.participants ?? []), ...etapesDeLaFenetre()];
+  const anterieures = new Set(enVol().map((st) => st.id));
+  const marquerSesCorruptions = releverLesCorruptionsDuCoup(get, set, porteurId, avantLeCoup);
+  return () => {
+    marquerSesCorruptions();
+    const suspendues = new Set(get().critiquesSuspendus.map((c) => c.etapeId));
+    for (const st of enVol()) {
+      if (anterieures.has(st.id) || suspendues.has(st.id) || st.committed || stepInteraction(st) === 'affichage') continue;
+      if (st.actorId === porteurId || st.meta?.choiceTargetId === porteurId) suspendreLeCritique(set, st.id, porteurId, avantLeCoup);
+    }
+  };
+}
+
 /** Ce que le coup évité par `porteurId`, pris à `avantLeCoup`, laisse suspendu tombe sans se jouer ; ce qu'un autre coup a
  *  suspendu reste. L'instantané se compare en valeur, une sauvegarde en séparant les copies. LDB 17 l.32 */
 export function laisserTomberLeCoup(get: Get, set: SetFn, porteurId: string, avantLeCoup: Combatant): void {
   const coup = JSON.stringify(avantLeCoup);
-  const duCoup = get().critiquesSuspendus.filter((c) => c.porteurId === porteurId && JSON.stringify(c.avantLeCoup) === coup);
+  const estLeCoup = (c: Combatant): boolean => JSON.stringify(c) === coup;
+  laisserTomberLesCorruptions(get, set, estLeCoup);
+  const duCoup = get().critiquesSuspendus.filter((c) => c.porteurId === porteurId && estLeCoup(c.avantLeCoup));
   set((s: Jeu) => ({ critiquesSuspendus: s.critiquesSuspendus.filter((c) => !duCoup.includes(c)) }));
   laisserTomberLesEtapes(get, set, duCoup.map((c) => c.etapeId));
 }
@@ -3792,6 +3820,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
   const cat = a.get().catalogue;
   const { compte, lieu: touche, lieuDuDouble, coupCritique } = a.compte;
   const heroConcerne = target.kind === 'heros' || ctx.attackerKind === 'heros';
+  const suspendreSesEtapes = releverLesEtapesDuCoup(a.get, a.set, target.id, a.avantLeCoup);
   if (compte.mortSubite) appliquerMortSubite(target, a.auteur?.id ?? null, log, cat);
   // LDB 60 l.50 ; #1595 c.6225326419 : la casse suit le Coup Critique, dévié, subi ou ignoré.
   let bacle = coupCritique;
@@ -3828,6 +3857,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
     if (issue === 'letale') for (const fin of finsDuCoup.fins) fin.pertes = [];
     finirLesCritiques(a.get, a.set, target, finsDuCoup, log);
   }
+  suspendreSesEtapes();
   return lancerDuTableau == null ? { infligees } : { lancerDuTableau, infligees };
 }
 
@@ -4128,6 +4158,7 @@ function appliquerLaTouche(
   // Une fenêtre déclarée a ARRÊTÉ la chaîne : aucun modifier d'ordre supérieur n'a muté quoi que ce soit. La
   // résolution repart de sa reprise, qui rejouera la chaîne ENTIÈRE une fois la touche connue.
   if (apresModifiers.suspendu) return null;
+  acquerirLesCorruptions(get, set, target.id);
   // LDB 14 l.159.
   res = coupAApplique(res, suite?.grapple, target);
   // LDB 16 l.113 ; LDB 17 l.29
@@ -4175,6 +4206,7 @@ function appliquerLaTouche(
   // LDB 16 l.139 ; LDB 85 l.43. La passe qui achève la tentative, première ou reprise, avant l'instantané.
   const critLog: EntreeDuJournal[] = retirerLEtat(target, COND.surpris, 1, get().catalogue);
   const avantLeCoup = instantaneAvantLeCoup(target); // LDB 17 l.32 — avant Renversement, Empoignade et Blessures
+  const suspendreSesEtapes = releverLesEtapesDuCoup(get, set, target.id, avantLeCoup);
   // Avantage de l'attaquant (LDB 13 l.123, étape « 1 : Lancer pour Toucher ») — crédité AVANT le bloc
   // Critique (LDB 13 l.177, après les étapes 2 et 3) : un déclencheur `onCrit` lit ainsi la MÊME réserve
   // que `onHit`, et l'offre à X Avantages qu'il pose (Taillade, AA 08 l.87) est abordable comme le store
@@ -4216,6 +4248,7 @@ function appliquerLaTouche(
     }
     // (b) Défenseur : LDB 13 l.183 ; LDB 62 l.278. `res.parryWeapon` n'est posé qu'en Parade (finishMelee).
     if (dd.success && isDoubleRoll(dd.roll) && !isOutOfAction(attacker, get().catalogue) && res.parryWeapon) {
+      acquerirLesCorruptions(get, set, attacker.id);
       const regime = hasBladeTrap(res.parryWeapon, get().catalogue);
       // CRB 086 l.270
       if (regime && weaponHasBlade(weapon) && (regime === 'opposeDeForce' || sizeGap(target.size, attacker.size, get().catalogue) >= 0)) {
@@ -4354,6 +4387,7 @@ function appliquerLaTouche(
   // Lignes différées par un hook profond déclenché depuis le premier drain → foldées dans le MÊME `log` réécrit,
   // avant que ce `set` ne le clobbere.
   log.push(...drainPendingLog(get, set));
+  suspendreSesEtapes();
   journaliserLeCoup(get, set, battle, log, !salvoContinues);
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
@@ -7798,12 +7832,14 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   // LDB 85 l.98 ; LDB 47 l.410.
   if (!toucheNonIgnoree(coup)) return clore(get, ch, avecLaLigne(coup), mres, 0);
   const currentBefore = cible.wounds.current;
+  acquerirLesCorruptions(get, set, cible.id);
+  const avantLeCoup = instantaneAvantLeCoup(cible); // LDB 17 l.32
+  const suspendreSesEtapes = releverLesEtapesDuCoup(get, set, cible.id, avantLeCoup);
   let loc = mres.location ?? 'corps';
   let blessures = 0;
   let infligees = 0;
   // LDB 43 l.107 ; LDB 14 l.3.
   if (toucheAvecPrise(coup) && (mres.woundsLost || mres.degatsTransferes || plaieSurDegats(cible, loc, coup))) {
-    const avantLeCoup = instantaneAvantLeCoup(cible);
     const twice = gardeDuCritique(caster, undefined, get().catalogue);
     const touche: ToucheDeProjectile = { ...ch, mres };
     const suspendu: CoupSuspendu = { mode: 'projectile', touche };
@@ -7851,6 +7887,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
   checkFocusInterruption(get, set, cible);
   lignes.push(...riderDuDomaine(get, set, caster, spell, cible));
+  suspendreSesEtapes();
   return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees);
 }
 
@@ -7929,14 +7966,18 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
     }
     if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(caster, cible, { id: spell.id }) }];
   }
+  acquerirLesCorruptions(get, set, cible.id);
   const avantLeCoup = s.critWound ? instantaneAvantLeCoup(cible) : null; // LDB 17 l.32
+  const suspendreSesEtapes = avantLeCoup && releverLesEtapesDuCoup(get, set, cible.id, avantLeCoup);
   const lignes = runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
     sl: s.sl, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps,
     chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, conjureForm: s.conjureForm,
   }));
   // LDB 46 l.30 ; LDB 18 l.21
   if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label }, lignes, caster, avantLeCoup);
-  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible)];
+  lignes.push(...riderDuDomaine(get, set, caster, spell, cible));
+  suspendreSesEtapes?.();
+  return lignes;
 }
 
 /**

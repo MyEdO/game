@@ -186,6 +186,7 @@ scenes.push(scene({
   encounters: [
     {
       id: 'enc-embuscade-sel',
+      butinDesVaincus: true,
       // Surprise navale = avantage de POSITION (couche Mer : pas d'État Surpris sur une coque) : Perception
       // ratée → la cogue surgit plus près, bordée alignée ; repérée → ~150 m sans avantage (`applyNavalSurprisePosition`).
       surprise: 'groupe',

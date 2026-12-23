@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { rollTableStep, tableStepDef } from './cascade';
-import { butinDesVaincus, runFlow } from './combatEffects';
+import { runFlow } from './combatEffects';
+import { checkBattleOver } from './combatFlow';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { reserveDuHeros } from './compagnies';
 import { emptyScene } from './monde/scene';
@@ -63,10 +64,8 @@ function groupe(items: ItemInstance[] = [], { catalogue = CAT, b = {} as Partial
 function duVaincu(piece: ItemInstance, { size = undefined as Combatant['size'], catalogue = CAT } = {}) {
   const g = groupe([], { catalogue });
   const vaincu = combattantDeTest({ id: 'vaincu', kind: 'ennemi', items: [{ ...piece, equipped: true }], dead: true, ...(size ? { size } : {}) });
-  g.banc.setState({
-    battle: { ...batailleDeTest([vaincu]), over: 'victoire' },
-    pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: butinDesVaincus([vaincu], idsDeTest, catalogue), defeated: [], pertes: [], destinataires: {} },
-  });
+  g.banc.setState({ battle: { ...batailleDeTest([...g.s().party, vaincu]), log: [], butinDesVaincus: true } });
+  expect(checkBattleOver(g.s, g.banc.setState)).toBe(true);
   g.s().fenetreFermer('victoire');
   return g;
 }

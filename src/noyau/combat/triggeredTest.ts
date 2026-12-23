@@ -1093,7 +1093,7 @@ export const TABLES = {
      * sérialisé rejoint l'exécution pour la frappe contre le tiers.
      */
     choixDeclenche: (get, set, step, hero) => {
-      if (!hero) return;
+      if (!hero || !step.chosen) return;
       const yes = step.chosen === 'oui';
       const cost = typeof step.meta?.coutEnAvantage === 'number' ? step.meta.coutEnAvantage : undefined;
       const yesFlow = step.meta?.choiceYes;

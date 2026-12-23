@@ -172,7 +172,7 @@ describe('applyCriticalToTarget — l’équipage lié (crewIds) encaisse via la
       // La bataille PORTE la file de journal différée : depuis #1657 B3-1/B3-2, le Test de la rangée
       // du Critique encaissé par le marin part par la PORTE — sa voie inline y pousse ses lignes.
       const auteur = sailor('auteur');
-      const get = (() => ({ battle: { combatants: [auteur, s, ...crew] }, party: [], pendingLogQueue: [] })) as never;
+      const get = (() => ({ battle: { combatants: [auteur, s, ...crew] }, party: [], pendingLogQueue: [], critiquesSuspendus: [], pendingCorruption: null, corruptionQueue: [] })) as never;
       const coup = { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, s, hache, jet, 2, { rng: makeRNG(1595), deFace: false }) }; // le coup qui porte le Critique (MDG 13 l.584)
       applyCriticalToTarget(s, 'corps', 0, [], setStub, { get, ctx: { attackerId: auteur.id, attackerKind: 'pnj', weapon: hache.label, coup } });
       crewTouched = crew.some((c) => c.wounds.current < 13 || (c.traumas?.length ?? 0) > 0 || c.conditions.length > 0);

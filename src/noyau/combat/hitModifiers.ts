@@ -184,6 +184,11 @@ export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu
   else set({ pendingFateSave: p });
 }
 
+/** La fenêtre de Destin que `porteurId` attend de trancher, au slot ou dans la file ; aucune sinon. LDB 17 l.29 */
+export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, porteurId: string): Jeu['pendingFateSave'] {
+  return [s.pendingFateSave, ...s.fateSaveQueue].find((p) => p?.heroId === porteurId) ?? null;
+}
+
 /** Projectile « constitué de matière organique » (Bouclier anti-flèches, LDB 47) — flag maison
  *  éditable, keyé par id (`Weapon.organicProjectile`). */
 export function organicProjectile(w: Weapon): boolean {
