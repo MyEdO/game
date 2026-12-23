@@ -438,6 +438,12 @@ function basDegage(champ: HTMLElement): number {
   return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
+/** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
+function gaucheCouverte(champ: HTMLElement): number {
+  const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect();
+  return ordre && ordre.width && ordre.width < cadre.width / 2 ? Math.max(0, ordre.right - cadre.left) : 0;
+}
+
 // Le terrain se prolonge sous les surimpressions. Viser le centre de sa partie dégagée,
 // y compris lorsque la figurine est au bord de la carte.
 function garderLActifEnVue(anime = false) {
@@ -457,13 +463,17 @@ function garderLActifEnVue(anime = false) {
 
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
  *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
- *  pions. */
+ *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe. */
 function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>) {
-  const champ = cadrePlateau.parentElement!;
-  const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur: champ.clientHeight }, { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
-  const k = zoom.cadrer(ouverture);
-  champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - champ.clientWidth / 2;
-  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - champ.clientHeight / 2;
+  const champ = cadrePlateau.parentElement!, gauche = gaucheCouverte(champ);
+  const entier = { largeur: champ.clientWidth - gauche, hauteur: champ.clientHeight }, vu = { ...entier, hauteur: basDegage(champ) }, bornes = { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES };
+  const pieds = (pions: string) => [...cadrePlateau.querySelectorAll<HTMLElement>(`.pions > ${pions}`)].map(piedDe);
+  const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-heros');
+  const k = zoom.cadrer(tous.k);
+  const tient = tous.emprise.largeur * k <= vu.largeur && tous.emprise.hauteur * k <= vu.hauteur;
+  const { emprise } = tient || !groupe.length ? tous : ouvertureDuPlateau(groupe, vu, bornes);
+  champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - gauche - vu.largeur / 2;
+  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - vu.hauteur / 2;
 }
 
 /** L'échelle du plateau à l'écran. */
@@ -777,9 +787,9 @@ function viserLeSol(ev: MouseEvent | null) {
 const PRES_DU_POINT = 0.4;
 
 /** Suit au champ `champ` le curseur sur le sol du tour, une visée par image ; un toucher montre ce qu'il vise, le suivant au
- *  même point le joue. */
+ *  même point le joue. Sur un sol en cases, la case se dit au survol et le clic y marche ; le toucher, de même. */
 function suivreLeCurseur(champ: HTMLElement) {
-  let dernier: PointerEvent | null = null;
+  let dernier: PointerEvent | null = null, touchee: Element | null = null;
   const tactile = (ev: MouseEvent) => (ev as PointerEvent).pointerType === 'touch';
   const auSol = () => enCours?.scene === scene && !!enCours?.tour && !!plateau?.libre;
   champ.addEventListener('pointermove', (ev) => {
@@ -796,6 +806,13 @@ function suivreLeCurseur(champ: HTMLElement) {
     if (auSol() && !tactile(ev)) viserLeSol(null);
   });
   champ.addEventListener('click', (ev) => {
+    const laCase = (ev.target as Element).closest('.case.jouable[data-jeu]'), dejaTouchee = touchee;
+    touchee = laCase;
+    if (laCase && tactile(ev) && laCase !== dejaTouchee) {
+      ev.stopPropagation();
+      laCase.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      return;
+    }
     if (!auSol() || (ev.target as Element).closest('.plateau [data-jeu]')) return;
     const [avant, ici] = [enCours!.vise, pointSous(ev)];
     const montre = !!avant && Math.hypot(avant.x - ici.x, avant.y - ici.y) <= PRES_DU_POINT;
@@ -844,7 +861,8 @@ function rattraper() {
     }
     poserLesInsecables($('.main'));
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
-    garderLActifEnVue();
+    if ($('.plateau').querySelector('.pion.actif')) garderLActifEnVue();
+    else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
     return ajusterLeRecit();
   }
   retirerLEcran();

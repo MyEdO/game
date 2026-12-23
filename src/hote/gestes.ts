@@ -296,7 +296,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
       const pose = poses[p.nom];
       if (pose !== undefined) return { nom: p.nom, optionnel: p.optionnel, saisie: 'fixe', libelle: null, valeur: pose, valeurs: null, bornes: null, note: null, champs: null };
       const nomme = duVerbe.find((r) => r.parametre === p.nom);
-      const a = argument(etat, verbe, p, nomme ?? libre, valeurRegle);
+      const a = argument(etat, verbe, { ...p, optionnel: p.optionnel && !(nomme && verbe === VERBE_DE_CHOIX) }, nomme ?? libre, valeurRegle);
       if (!nomme) libre = undefined;
       return a;
     });

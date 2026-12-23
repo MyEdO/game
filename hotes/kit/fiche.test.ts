@@ -101,6 +101,12 @@ describe('les possessions de la fiche du héros (#6916)', () => {
     expect(table.querySelector('.couche.large')?.textContent, 'la cape, hors des couches').toBe('Cape');
   });
 
+  it('la possession ouverte : la main qui tient l’arme est la plaque armée (MyEdO/game#6890)', () => {
+    const main = (id: string, presse: boolean): Bouton => ({ ...ligne(id, id), id: `main/${id}`, presse });
+    const gestes = [...afficher(entite('epee', 'Épée', [main('principale', true), main('secondaire', false)])).querySelectorAll('.gestes-o .plaque')];
+    expect(gestes.map((g) => [g.textContent!.trim(), g.classList.contains('armee')])).toEqual([['principale', true], ['secondaire', false]]);
+  });
+
   it('l’armure du statbloc n’a pas d’onglet : la place des possessions l’absorbe ; une section hors de la table en prend un', () => {
     const onglets = (sections: Entite[]) => {
       const page = document.createElement('main');

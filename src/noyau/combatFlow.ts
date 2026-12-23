@@ -10243,7 +10243,7 @@ export function finishVictory(get: Get, set: SetFn): void {
   // (gearFromEffects). Un giveTrapping ciblé (heroId d'auteur) s'applique directement.
   const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
   const gear = battle.butinDesVaincus ? [...dons, ...butinDesVaincus(get().battle!.combatants, get().forgerUnId, get().catalogue)] : dons;
-  const issue = immediate.length ? applyEffects(get, set, immediate) : undefined;
+  const issue = immediate.length ? applyEffects(get, set, immediate, undefined, tr('fenetre.victoire')) : undefined;
   const counts = new Map<string, PendingVictory['defeated'][number]>();
   for (const c of battle.combatants) if (campOf(c) === 'hostile') {
     const enVue = porteurEnVue(get(), c.id);

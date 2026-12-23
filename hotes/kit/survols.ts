@@ -12,7 +12,7 @@ import { lignesDApercu } from './pages';
 
 /** L'espace d'une ponctuation haute ou d'un guillemet de `texte`, insécable : la ligne ne se coupe ni avant l'une, ni à
  *  l'intérieur des autres. */
-const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) /g, '\u00a0');
+const insecables = (texte: string): string => texte.replace(/(?<=\S) (?=[»:;!?])|(?<=«) |(?<=\d) (?=(?:CO|sc|j|km|m|L|Enc|DR|PX|%)(?![\p{L}\d]))|(?<=\d CO) (?=\d)/gu, '\u00a0');
 
 /** Rend insécables (`insecables`) les espaces des textes d'une racine ; ceux d'une saisie restent au joueur. */
 export function poserLesInsecables(racine: ParentNode): void {

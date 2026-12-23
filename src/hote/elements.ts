@@ -11,6 +11,7 @@ import {
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
   formatMoney,
+  spellMoney,
   gardeRobe,
   heureImperiale,
   jourImperial,
@@ -31,11 +32,13 @@ import type {
   GesteDuBrouillon,
   IdDeCouche,
   LieuDuPlan,
+  Money,
   PageDeCreation,
   PlanMisEnPage,
   RouteDuPlan,
   SessionDuCompendium,
 } from '../noyau/index';
+import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
@@ -75,6 +78,8 @@ export interface Ligne {
   joueur?: ChampDuKit<JoueurDuSalon>;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'elle nomme, montrée au survol. */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Un joueur à la table en ligne : son nom, ce qu'il y est (`qualite`), s'il est l'hôte, s'il est celui qui regarde, s'il se reconnecte, les héros
@@ -564,11 +569,14 @@ export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: st
  *  (`heure`). */
 export function instantDeJeu(id: string, lieu: string, minutes: number, cat: Catalogue): Entite {
   const d = toDate(minutes, cat);
-  return entite(id, lieu, [ligne('date', jourImperial(d)), ligne('heure', heureImperiale(d))]);
+  return entite(id, lieu, [{ ...ligne('date', jourImperial(d)), ...sensDeLaDate(d, cat) }, ligne('heure', heureImperiale(d))]);
 }
 
 /** Une puce : son libellé, sa valeur, ce qu'elle tait. */
 export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
+
+/** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
+export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
 
 /** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>

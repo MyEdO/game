@@ -8,7 +8,7 @@
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { t } from '../i18n';
+import { t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, membreParId } from './compagnies';
@@ -158,6 +158,10 @@ const reglage = <F extends FenetreAChoix>(
   bornes: null,
   note: null,
 });
+
+/** Le réglage `lire`, dont la saisie nomme la valeur attendue par la clé `cle` plutôt que par le geste qui la prend. */
+const nommeSaValeur = (cle: MsgKey, lire: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => Reglage) =>
+  (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => ({ ...lire(s, pid, cat), libelle: t(cle) });
 
 /** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de la borne
  *  `min` à la borne `max` de `bornes` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée,
@@ -621,11 +625,14 @@ export const OUVERTS_DU_CHOIX = {
     baisserLePrix: objetsALEchoppe('baisserLePrix',
       (it, m, resolveTrapping, cat) => sellRefusal(it, resolveTrapping, undefined, cat) === null && baissesDe(m, it) < BAISSES_DE_PRIX_MAX, sellRefusal),
     releverLePrix: objetsALEchoppe('releverLePrix', (it, m) => baissesDe(m, it) > 0),
-    repartition: reglage('marchand', 'repartition', (s, pid, cat) => {
+    repartition: nommeSaValeur('valeur.repartition.achat', reglage('marchand', 'repartition', (s, pid, cat) => {
       const m = s.merchant;
       if (!m || (pid !== undefined && !contexteDAchat(s, m, cat).party.some((h) => h.id === pid))) return [];
-      return (m.pendingDistribution ?? []).map((d) => ouverte(d.uid, libelleDeLaRepartition(d, cat)));
-    }),
+      return (m.pendingDistribution ?? []).map((d) => {
+        const objet = libelleDeLaRepartition(d, cat), porteur = membreParId(s, d.heroId);
+        return ouverte(d.uid, porteur ? t('valeur.repartition.pour', { objet, heros: nomDuMembre(s, porteur) }) : objet);
+      });
+    })),
     payeur: aLEchoppe('payeur', (s, m, cat) => {
       const contexte = contexteDAchat(s, m, cat);
       const { total } = devisDuPanier(m, contexte, cat);

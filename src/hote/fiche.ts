@@ -96,6 +96,7 @@ import {
   jauge,
   ligne,
   puce,
+  puceDeBourse,
   type Bouton,
   type Choix,
   type Element,
@@ -426,7 +427,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(carriere === null ? [] : [ouvrir(terme(puce('carriere', carriere.libelle, null), carriere, cat), () => voletDeLaCarriere(carriere, achats, cat))]),
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche'),
-      ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
+      ...(etat.party.some((h) => h.id === f.id) ? [puceDeBourse(f.bourse)] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
       ...f.jauges.map((j) => {

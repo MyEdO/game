@@ -202,6 +202,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     const p = page(stockage);
     const ids = p.gardee().party.map((h) => h.id);
     const rang = (i: number, choix: string) => `.vue [data-id="rang/${ids[i]}/${choix}"]`;
+    const aLaTete = [...p.racine.querySelectorAll<HTMLElement>('.vue [data-id="meneur"]')];
+    expect(aLaTete.map((e) => [e.closest<HTMLElement>('[data-id^="heros/"]')?.dataset.id, e.textContent!.trim()]), 'une seule plaque dit qui mène la bande (MyEdO/game#6891)').toEqual([[`heros/${ids[0]}`, t('exploration.mene')]]);
     const presses = (q: typeof p, i: number) => (['devant', 'derriere'] as const).filter((r) => q.$(rang(i, r))?.getAttribute('aria-pressed') === 'true');
     expect([0, 1].map((i) => presses(p, i)), 'le rang que la bataille prend se lit avant tout choix').toEqual([['devant'], ['devant']]);
     p.cliquer(p.$(rang(0, 'derriere')));
@@ -425,6 +427,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(reprise.gardee().interlude?.perHero[chef]?.composition?.activite).toBe('revenus-5e');
     expect(reprise.$('.vue .activite.prise .nom-propre')?.textContent, 'l’Activité prise, au lieu où elle se mène').toBe(nomDesRevenus);
     reprise.cliquer(fin(reprise, 'Clore l’interlude'));
+    expect([reprise.gardee().interlude?.phase, fin(reprise, 'Clore l’interlude')?.dataset.bulle], 'des Activités restent : la clôture dit d’abord ce qu’elle perd').toEqual(['activities', expect.stringContaining('perdues')]);
+    reprise.cliquer(fin(reprise, 'Clore l’interlude'));
     expect(reprise.gardee().interlude).toBeNull();
     expect(reprise.$('.vue .ecran-plein.lieu')).toBeNull();
     expect(reprise.$('.etapes [data-geste="interlude"]')).not.toBeNull();
@@ -449,6 +453,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.onglet('partie');
     const reprise = bande(p);
 
+    const interlude = p.$('.etapes [data-geste="interlude"]') as HTMLButtonElement;
+    expect([interlude.disabled, interlude.dataset.bulle], 'hors de toute halte, l’interlude se refuse et le dit').toEqual([true, t('malepierre.refus.interlude')]);
     p.geste('bourg');
     p.geste('interlude');
     p.mener();
@@ -820,6 +826,19 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     solde(avant, p.gardee());
   }, 180_000);
 
+  it('la cadence « Auto » choisie avant la bataille la mène dès son ouverture : l’Initiative jetée sans main, l’écran attend au début du premier Round', () => {
+    const p = page(stockageDUneBande(GRAINE_COURTE, MEMBRES_POUR_LIVRER));
+    p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
+    p.cliquer(p.$('.pause [data-id="reglages"]'));
+    p.cliquer(p.$('.vue [data-id="preference/combat-cadence/auto"]'));
+    p.cliquer(p.$('.vue [data-piece="fermer"]'));
+    p.geste('bataille');
+    vi.runAllTimers();
+    const combat = p.$('.combat')!;
+    expect(combat.querySelector('.main [data-id$="@cascade"]'), 'une fenêtre de l’Initiative attend la main').toBeNull();
+    expect(combat.querySelector('.main [data-id="fenetreValider@debutDuRound"]')).not.toBeNull();
+  }, 60_000);
+
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
     const { p, avant, combat, racine, remontes, stockage } = livree(GRAINE_SANS_MORT);
     vi.runAllTimers();
@@ -912,7 +931,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
       const partie = reprendre(stockage)!;
       try {
         const [gobelin] = partie.partie.etat().party;
-        const { adversaire } = leverLaBandeAdverse(partie, 1);
+        const adversaire = leverLaBandeAdverse(partie, 1);
         const issue = livrerBataille(partie, adversaire);
         const blessants = issue.pas.flatMap((pas) => pas.coups.filter((c) => c.de === gobelin!.id && c.touche && c.blessures > 0).map((c) => ({ c, pas })));
         if (!blessants.length) continue;

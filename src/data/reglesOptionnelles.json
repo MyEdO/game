@@ -2195,6 +2195,17 @@
     "hint": "Livrer un marin au tribut de Stromfels fait compter le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann » (–2d10) une fois, au recalcul hebdomadaire du Moral qui suit ; deux tributs dans la même semaine ne le comptent qu'une fois. Désactiver : le tribut ne suscite aucun facteur."
   },
   {
+    "id": "mer-retards-de-cap-cumules",
+    "type": "reglesOptionnelles",
+    "label": "Cumuler les retards du Changement de cap",
+    "ref": "MDG 13 l.328-329",
+    "maison": "MDG 13 l.328-329 ajoute 10 % ou 25 % « au temps que prendra le bateau pour atteindre sa prochaine destination voulue » sans dire ce que fait un second retard sur la même traversée ; l.311 laisse au MJ la fréquence du Test d'Orientation. Joués chaque jour et cumulés, ces retards rendent une longue traversée sans fin : défaut maison = le retard le plus lourd tiré sur la traversée compte seul.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Ajoutez 10 % » ou « 25 % au temps que prendra le navire pour atteindre sa prochaine destination voulue » : par défaut, seul le retard le plus lourd de la traversée compte. Activer : chaque retard tiré s'ajoute aux précédents, et une longue traversée menée par un Navigateur moyen peut ne jamais finir."
+  },
+  {
     "id": "exposition-tests-nuit-difficile",
     "type": "reglesOptionnelles",
     "label": "Exposition : Tests par nuit (difficile)",

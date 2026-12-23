@@ -13,6 +13,7 @@ import {
   gesteDuBouton,
   jetonsDesReserves,
   joue,
+  texteSurvole,
   type DessinsDeLHote,
 } from './elements';
 import type { CadreDuGabarit, Gabarit } from './gabarits';
@@ -69,6 +70,7 @@ const MOTS = {
   touche: (n: number) => `Touche ${n}`,
   armerLeSort: 'Un clic arme le sort, un second sur la cible le lance.',
   confirmer: 'Un second clic confirme.',
+  enjeu: 'Ce que le Test décide',
   cible: 'Cible',
   attaque: 'Attaque',
   aLancer: 'à lancer',
@@ -142,11 +144,11 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const titre = z['journal.titre']?.[0];
   const ouvert = titre !== undefined && pressee === titre.id;
   const lignes = ouvert ? [] : z['journal.lignes'] ?? [];
-  const entrees = lignes.map((l, k) => `<p class="${l.ton === 'alerte' ? 'borne-j ' : k === lignes.length - 1 ? '' : 'vieux '}ombre">${esc(l.texte)}</p>`).join('');
+  const entrees = lignes.map((l, k) => `<p class="${l.ton === 'alerte' ? 'borne-j ' : k === lignes.length - 1 ? '' : 'vieux '}ombre">${texteSurvole(l)}</p>`).join('');
   const journal = titre && !cede ? `<div id="journal" data-piece="journal" ${place(CADRES.journal)}>${rubrique({ texte: esc(titre.nom), fin: rond(d.icone(DESSINS_DU_CHROME.journal), esc(titre.nom), designe('entite', titre.id), 'petit', { arme: ouvert }) })}${defile(entrees, { classe: 'au-pied', liste: true })}</div>` : '';
   const rounds = (z['journal.lignes'] ?? []).reduce<Ligne[][]>((r, l) => (l.ton === 'alerte' ? [...r, [l]] : r.length ? [...r.slice(0, -1), [...r[r.length - 1], l]] : [[l]]), []);
   const entier = titre && ouvert ? cadre(`
-      ${defile(rounds.map(([borne, ...suite], r) => `${filet()}${rubrique({ texte: esc(borne.texte) })}${suite.map((l, k) => `<p data-texte="journal ${r + 1}.${k}">${esc(l.texte)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
+      ${defile(rounds.map(([borne, ...suite], r) => `${filet()}${rubrique({ texte: texteSurvole(borne) })}${suite.map((l, k) => `<p data-texte="journal ${r + 1}.${k}">${esc(l.texte)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
     `, { fond: 'parchemin', ruban: esc(titre.nom), attrs: `id="journal-entier" data-piece="journal-entier" ${place(CADRES['journal-entier'])}` }) : '';
   const fin = finDesOffres(z);
   const aide = fin?.refus ?? fin?.detail;
@@ -496,7 +498,7 @@ const critique = (e: Entite): string =>
 function deSeul(e: Entite): string {
   const de = e.elements.find((x) => x.type === 'puce');
   const dits = e.elements.flatMap((x) => (x.type !== 'ligne' ? [] : [x.id === 'lu' ? nom({ texte: esc(x.texte) }) : glose({ texte: esc(x.texte) })]));
-  return `<div class="de-seul">${d10(esc(de?.valeur ?? ''), 'grand')}${dits.length ? `<div>${dits.join('')}</div>` : ''}</div>`;
+  return `<div class="de-seul">${d10(esc(de?.valeur ?? ''), 'grand')}${dits.length ? `<div class="defile-au-besoin">${dits.join('')}</div>` : ''}</div>`;
 }
 
 /** La table qu'un jet impose : son nom en titre ; le jet qui la tire, son dé (vide avant le jet), son libellé et les
@@ -639,10 +641,10 @@ const ciblesDuSort = (els: readonly Element[], d: DessinsDeLHote): string => `<d
 const cumul = (j: Jauge): string =>
   `<div class="dr-du-jet rubrique">${rangDePas({ pleins: j.courant, total: j.max, taille: 'petit' })}<b data-texte="cumul">${esc(j.texte)}</b></div>`;
 
-/** Ce qu'un Test décide : son nom en rubrique, chaque issue (`libelle`) et son effet (`valeur`), celle que le dé désigne
+/** Ce qu'un Test décide : son nom en rubrique (sans nom, `MOTS.enjeu`), chaque issue (`libelle`) et son effet (`valeur`), celle que le dé désigne
  *  marquée de son ton. */
 const enjeu = (e: Entite): string =>
-  `<div class="enjeu">${rubrique({ texte: esc(e.nom) })}<table>${e.elements.map((x) => (x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire', etat: x.ton === 'neutre' ? '' : 'tombee' }) : '')).join('')}</table></div>`;
+  `<div class="enjeu">${rubrique({ texte: esc(e.nom || MOTS.enjeu) })}<table>${e.elements.map((x) => (x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire', etat: x.ton === 'neutre' ? '' : 'tombee' }) : '')).join('')}</table></div>`;
 
 /** Le sens d'une conséquence pour celui qui agit, par le ton de sa puce. */
 const SENS_DE_LA_CONSEQUENCE: Partial<Record<Puce['ton'], string>> = { reussite: 'gain', echec: 'perte' };
@@ -771,10 +773,25 @@ const LETTRES_DU_CENTRE = 160;
 /** Le nombre de cartes de choix que la fenêtre place (`fenetre/carte-<k>`). */
 const CARTES_DE_LA_FENETRE = 3;
 
+/** Les zones `z` d'une fenêtre sans ce que son ruban ou le rang du testeur dit déjà : une ligne qui répète le titre, le poste ou
+ *  le Test, au dé près qu'il nomme (« Désertion (4d100) »), le nom de l'enjeu qui les répète, le poste qui répète le titre. */
+function sansRedite(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>): Partial<ZonesDeLEcran & ZonesDeLaSuite> {
+  const titre = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(''), corps = z['fenetre.corps'] ?? [];
+  const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].map((nom) => `${nom} (${e.libelle})`)] : []))].filter(Boolean);
+  const dit = (texte: string) => dits.some((x) => x === texte || x.startsWith(`${texte} (`));
+  const redit = (e: Element) => e.type === 'ligne' && dit(e.texte);
+  const allege = (e: Element): Element => (e.type === 'entite' && e.id === 'enjeu' && dit(e.nom) ? { ...e, nom: '' } : e.type === 'jet' && e.poste?.nom === titre ? { ...e, poste: { ...e.poste, nom: '' } } : e);
+  return {
+    ...z, ...(z['fenetre.etape'] ? { 'fenetre.etape': z['fenetre.etape'].filter((e) => !redit(e)) } : {}),
+    'fenetre.corps': corps.filter((e) => !redit(e)).map(allege),
+  };
+}
+
 /** La fenêtre qui interrompt le tour, place par place (`FENETRE_DE_COMBAT`, `PIECES_DE_LA_FENETRE`) sur le chrome du combat, ses
  *  gestes en plaques : un choix sans dé en cartes, une valeur par carte tant qu'elles tiennent, au-delà en liste paginée ; ce que la table ne nomme
  *  pas se dessine à droite, à la suite de ce qui y est placé. Sans titre, le chrome seul. */
-export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, o: { pressee?: string } = {}): string {
+export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, o: { pressee?: string } = {}): string {
+  const z = sansRedite(zones);
   const [{ zones: [etape, corps, reglages, gestes] }, , aPlaces] = FENETRE_DE_COMBAT.cadres;
   const titre = z[FENETRE_DE_COMBAT.titre.zone]?.map((l) => esc(l.texte)).join('') ?? '';
   const chrome = chromeDuCombat(z, d, o);

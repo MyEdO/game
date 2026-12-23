@@ -29,12 +29,12 @@ const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
   ({ sorte: 'fait', fait: f, nom: fixtureText('Cobaye'), ...(source !== undefined ? { source: { libelle: fixtureText(source) } } : {}) });
 
 const PHRASES: [FaitApplique, string, string?][] = [
-  [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessure(s).'],
-  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessure(s) (ignorant BE et PA).'],
-  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: { pa: 'touches', be: 'deduit' } }, 'Cobaye subit 3 Blessure(s) (PA, BE déduit).'],
-  [{ genre: 'blessures', ...sur, valeur: -5, mitigation: { pa: 'ignores', be: 'deduit' } }, 'Cobaye subit 5 Blessure(s) (PA ignorés, BE déduit).'],
-  [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessure(s).'],
-  [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessure(s).'],
+  [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessures.'],
+  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessures (ignorant BE et PA).'],
+  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: { pa: 'touches', be: 'deduit' } }, 'Cobaye subit 3 Blessures (PA, BE déduit).'],
+  [{ genre: 'blessures', ...sur, valeur: -5, mitigation: { pa: 'ignores', be: 'deduit' } }, 'Cobaye subit 5 Blessures (PA ignorés, BE déduit).'],
+  [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessures.'],
+  [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessures.'],
   [{ genre: 'etat', ...sur, id: 'hemorragique', valeur: -1, verrouLeve: true }, "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique)."],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 2 }, 'Cobaye gagne 2 Avantages.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 1, total: 1 }, 'Cobaye gagne 1 Avantage.'],
@@ -49,7 +49,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'etat', ...sur, id: 'sonne', valeur: -1, porte: {} }, 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.'],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -3, tous: true }, "Cobaye retire tout l'État Exténué."],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -2 }, 'Cobaye retire 2 État Exténué.'],
-  [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Point(s) de Corruption (total 3).'],
+  [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Points de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
   [{ genre: 'corruption', ...sur, valeur: 0, contre: 'protection' }, 'Cobaye : une protection écarte la Corruption (aucun gain).'],
@@ -206,7 +206,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       entreeDeNarration(fixtureText('Le sol tremble.')),
       fait({ genre: 'etat', ...sur, id: 'sonne', valeur: 1 }),
     ];
-    expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessure(s) (ignorant BE et PA).', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
+    expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessures (ignorant BE et PA).', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
   });
 
   it('une narration est neutre, le ton d’un fait se dérive de sa cible', () => {

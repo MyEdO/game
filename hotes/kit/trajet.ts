@@ -13,7 +13,7 @@ import { decorDuMarche } from './decorDuMarche';
 import { ditDuHeros, partsDesBourses } from './commerce';
 import { dessinDuTrajet, VIGNETTES, type EauDuTrajet } from './dessinsDuTrajet';
 import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
-import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { bouton, dessinerLesElements, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
 import { choixDe, courantDe, de, estUneQuestion, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
 import { escale } from './escale';
 import { bourse, cartouche } from './figures';
@@ -56,13 +56,13 @@ type Corps = readonly Element[];
 /** L'objet du temps au cartouche : le ciel du moment dans son arche (`scene/ciel`), le jour, la date et le jour de route,
  *  la météo et le moment ; hors d'une scène du monde, la poursuite et sa manche. */
 export function tempsDuJour(z: Zones, d: DessinsDeLHote): string {
-  const corps = z['fenetre.corps'] ?? [], jour = texteDe(corps, 'scene/jour'), course = courseDe(corps);
+  const corps = z['fenetre.corps'] ?? [], [jour, date] = ['scene/jour', 'scene/date'].map((id) => de(corps, 'ligne').find((l) => l.id === id)), course = courseDe(corps);
   if (!jour) {
     return course ? cartouche({ icone: d.icone('voyage/a-pied'), nom: MOTS.poursuite, sous: esc(course.libelle), taille: 'titre', cle: 'titre', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` }) : '';
   }
   const ciel = de(corps, 'paysage').find((e) => e.id === 'scene/ciel');
   const meteo = de(corps, 'icone').find((e) => e.id === 'scene/meteo');
-  return cadre(`<div>${ciel ? calque(d.paysage(ciel.paysage)) : '<i></i>'}<div><div class="n gothique" data-texte="jour">${esc(jour)}</div>${sousTitre({ texte: auxSeparateurs(texteDe(corps, 'scene/date')) })}
+  return cadre(`<div>${ciel ? calque(d.paysage(ciel.paysage)) : '<i></i>'}<div><div class="n gothique" data-texte="jour">${texteSurvole(jour)}</div>${sousTitre({ texte: date ? texteSurvole(date) : '' })}
     <div class="m">${meteo ? picto(d.icone(meteo.icone), 14, 'var(--creme-2)') : ''}<i>${esc(texteDe(corps, 'scene/moment'))}</i></div></div></div>`,
   { fond: 'bois', classe: 'de-titre temps', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` });
 }

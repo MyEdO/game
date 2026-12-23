@@ -185,7 +185,7 @@ const contactDu = (b: Bouton, d: DessinsDeLHote) => {
 };
 /** Un geste de la chose ouverte en plaque : un bouton, armé quand il a le focus ; une liste, vers sa première valeur. */
 const gesteDObjet = (e: Element) => {
-  if (e.type === 'bouton') return plaque(esc(e.libelle), gesteOuRefus(e), { armee: e.focus, fermee: e.refus !== null, taille: 'petite' });
+  if (e.type === 'bouton') return plaque(esc(e.libelle), gesteOuRefus(e), { armee: e.focus || e.presse, fermee: e.refus !== null, taille: 'petite' });
   if (e.type !== 'choix' && e.type !== 'liste') return '';
   const [vers] = e.valeurs;
   return plaque(esc(e.libelle), vers ? gesteOuRefus(vers) : '', { fermee: e.refus !== null || !vers, prix: vers ? esc(vers.libelle) : '', taille: 'petite' });

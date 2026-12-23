@@ -1,5 +1,5 @@
 /** Le rédacteur commun du journal du noyau : la phrase qu'un hôte affiche pour une entrée (#4574). */
-import { deElide, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, elision, listeEt, nomEtNombre, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
@@ -104,7 +104,7 @@ import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { avecSigne } from '../lib/avecSigne';
+import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
 import { exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
 
@@ -323,7 +323,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
         case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
         case 'bilan': return [
-          t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map((a) => t('site.adversaire', a))) }),
+          t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map(nomEtNombre)) }),
           ...(j.horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(j.horsDeCombat.map((h) => h.nom)) })] : []),
           ...(j.morts.length ? [t('journal.jalon.combat.bilan.morts', { noms: listeEt(j.morts.map((h) => h.nom)) })] : []),
         ].join(' ');
@@ -1064,7 +1064,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
       : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
     case 'caleSurchargee': return t('port.overloaded', { pct: detail.pct, label: detail.palier, m: detail.m, dr: detail.dr });
-    case 'changementDeCap': return detail.cote ? t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee }) : t('sv.courseChangeSansDerive', { desc: detail.rangee });
+    case 'changementDeCap': return detail.cote ? t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee }) : t(detail.dejaCompte ? 'sv.courseChangeDejaCompte' : 'sv.courseChangeSansDerive', { desc: detail.rangee });
     case 'maladresse': return t('journal.maladresse', { name: detail.nom, jet: detail.jet, effet: detail.libelle });
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });
     case 'aleaDeBataille': return t('mbf.hazard', { label: libelle() });
@@ -1148,11 +1148,11 @@ function texteDEtat(f: FaitDEtat, name: string, source: string | undefined): str
 
 function texteDesBlessures(f: FaitDeBlessures, name: string, source: string | undefined): string {
   if (f.valeur === 0) return t('op.soinNul', { name });
-  if (f.valeur > 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur });
+  if (f.valeur > 0) return t(f.vol ? 'op.volDeVie' : 'op.soin', { name, n: f.valeur, s: pluriel(f.valeur) });
   const m = f.mitigation;
   const mitig = m == null ? '' : m === 'sans' ? t('op.frag.sansAttenuation')
     : ` (${m.pa === 'touches' ? t('op.frag.paTouches') : t('op.frag.paIgnores')}, ${m.be === 'deduit' ? t('op.frag.beDeduit') : t('op.frag.beIgnore')})`;
-  return t('op.blessures', { name, n: -f.valeur, mitig, src: fragmentDeSource(source) });
+  return t('op.blessures', { name, n: -f.valeur, s: pluriel(f.valeur), mitig, src: fragmentDeSource(source) });
 }
 
 /** L'effet d'une séquelle, dérivé des ops de sa fiche : pénalités chiffrées regroupées par valeur, puis effets structurels
@@ -1359,8 +1359,8 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'corruption':
       if ('contre' in f) return t('journal.corruption.ecartee', { name });
       return f.valeur <= 0
-        ? t('op.corruptionRetiree', { name, delta: f.valeur, total: f.total })
-        : t('op.corruptionAjoutee', { name, amount: f.valeur, s: f.valeur > 1 ? 's' : '', total: f.total });
+        ? t('op.corruptionRetiree', { name, delta: f.valeur, s: pluriel(f.valeur), total: f.total })
+        : t('op.corruptionAjoutee', { name, amount: f.valeur, s: pluriel(f.valeur), total: f.total });
     case 'argent': {
       const montant = formatMoney(fromBrass(Math.abs(f.valeur)));
       // LDB 22 l.36
@@ -1441,7 +1441,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     });
     case 'jauge': {
       const valeurs = {
-        name, delta: avecSigne(f.valeur), total: f.total,
+        name, delta: avecSigne(f.valeur), total: enScore(f.total),
         facteur: f.facteur ? t('journal.jauge.facteur', { facteur: f.facteur.nom }) : '',
         bande: f.bande ? t('journal.jauge.bande', { bande: f.bande.nom }) : '',
         src: source ? ` (${source})` : '',

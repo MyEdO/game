@@ -152,4 +152,9 @@ describe('les survols du kit', () => {
     survoler(`<button${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts : +4' })}>Voir</button>`);
     expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts\u00a0: +4');
   });
+
+  it('un nombre ne quitte pas son unité, ni « CO » la somme qui la suit (#7160)', () => {
+    survoler('<span data-bulle="Barge · 3 CO 8 sc, 12 km, 4 j">Barge</span>');
+    expect(bulle.textContent).toBe('Barge · 3\u00a0CO\u00a08\u00a0sc, 12\u00a0km, 4\u00a0j');
+  });
 });

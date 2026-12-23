@@ -58,7 +58,7 @@ const placesDeLaSalle = (n: number): (readonly [number, number])[] => {
 
 const boutonsDe = (e: Entite): Bouton[] => e.elements.filter((x): x is Bouton => x.type === 'bouton');
 const ligneDe = (e: Entite | undefined, id: string): string => e?.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id)?.texte ?? '';
-const puceDe = (e: Entite | undefined, id: string): string => e?.elements.filter((x): x is Puce => x.type === 'puce' && x.id === id).map((x) => `${x.libelle} ${x.valeur ?? ''}`)[0] ?? '';
+const puceDe = (e: Entite | undefined, id: string): string => e?.elements.filter((x): x is Puce => x.type === 'puce' && x.id === id).map((x) => { const dit = esc(`${x.libelle} ${x.valeur ?? ''}`); return x.apercu ? `<span${apercuDe(x.apercu)}>${dit}</span>` : dit; })[0] ?? '';
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const enPlaque = (b: Bouton | GesteDePage, d: DessinsDeLHote, o: Parameters<typeof plaque>[2] = {}) =>
   plaque(esc(b.libelle), 'jeu' in b ? gesteDuBouton(b) : `data-geste="${esc(b.id)}"`, { ...o, fermee: b.refus !== null, titre: esc(b.refus ?? ''), icone: o.icone ?? dessinDe(b, d) });
@@ -69,7 +69,7 @@ function recrue(e: Entite, [x, y]: readonly [number, number], visee: boolean, d:
   const [engager, ...autres] = boutonsDe(e);
   const apercu: Apercu | undefined = engager?.apercu;
   return `<div class="recrue" ${designe('entite', e.id, e.ton)} style="left:${x}px;top:${y}px">${poste({
-    nom: esc(e.nom), sous: esc(ligneDe(heros, 'carriere') || ligneDe(e, 'fiche')), etat: esc(puceDe(e, 'gages')), icone: d.icone('repos/chope'), vise: visee,
+    nom: esc(e.nom), sous: esc(ligneDe(heros, 'carriere') || ligneDe(e, 'fiche')), etat: puceDe(e, 'gages'), icone: d.icone('repos/chope'), vise: visee,
     tenants: visage ? [d.portrait(visage.combattant, 'moyen', visee)] : [], tete: `data-recrue="${esc(e.id)}" aria-pressed="${visee}" aria-label="${esc(e.nom)}"${apercuDe(apercu)}`,
     attrs: `data-piece="voyageur ${esc(e.id)}" data-mobile`,
   })}${visee && engager ? `<div class="gestes-de-la-recrue" data-piece="recruter" data-mobile>${enPlaque(engager, d, { armee: true, taille: 'petite', icone: d.icone('interface/ajouter') })}${
@@ -139,7 +139,7 @@ export function compagnieAComposer(z: Zones, d: DessinsDeLHote, { fermer, salle,
     cadres: [
       cartoucheAuTitre({ icone: d.icone('repos/chope'), nom: esc(compagnie?.nom ?? ''), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"', fin: regles, sous: [
         esc(ligneDe(compagnie, 'sous')),
-        [jaugeDesPlaces?.type === 'jauge' ? jaugeDesPlaces.texte : '', puceDe(compagnie, 'bourse')].filter(Boolean).map(esc).join(separateur())] }),
+        [jaugeDesPlaces?.type === 'jauge' ? esc(jaugeDesPlaces.texte) : '', puceDe(compagnie, 'bourse')].filter(Boolean).join(separateur())] }),
       recruter && cadre(recruter, { fond: 'bois', ruban: MOTS.recruter, classe: 'recruter', attrs: `data-piece="colonne-gauche" ${place(CADRES['colonne-gauche'])}` }),
       enSalle.length ? `<div class="salle-des-recrues" ${place(CADRES.salle)}>${enSalle.map((e, k) => recrue(e, places[k], e === visee, d)).join('')}</div>` : '',
       depart ? cadre(afficheDuDepart(depart, d), { fond: 'bois', ruban: MOTS.depart, classe: 'campagnes', attrs: `data-piece="campagnes" ${place(CADRES.campagnes)}` }) : choisie ? cadre(`${affiche(choisie, d)}${avis ? `<div class="avis-cloues">${avis}</div>` : ''}`, { fond: 'bois', ruban: MOTS.campagnes, classe: 'campagnes', attrs: `data-piece="campagnes" ${place(CADRES.campagnes)}` }) : '',

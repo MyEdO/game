@@ -344,11 +344,25 @@ export function ajusterLaScene(hauteur: number): void {
   const k = echelleDeLaScene(hauteur);
   const scenes = [...document.querySelectorAll<HTMLElement>('.scene-fixe')];
   scenes.forEach((s) => ajuster(s, aTailleReelle(s) ? 1 : k));
+  scenes.forEach(serrerLesTitres);
   // Le décor des lieux s'arrête au haut du socle (`--bas`, en pixels de l'écran).
   document.documentElement.style.setProperty('--bas', `${window.innerWidth < 900 ? 0 : Math.round((720 - CADRES.socle[1]) * k)}px`);
   // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit, à la leur sans elle (`--echelle`).
   const vue = scenes.find((s) => !s.closest('[hidden]'));
   document.documentElement.style.setProperty('--echelle', String(!vue || aTailleReelle(vue) ? 1 : k));
+}
+
+/** Le corps sous lequel le nom d'un cartouche ne se serre plus, en pixels. */
+const PLUS_PETIT_NOM = 20;
+
+/** Le nom de chaque cartouche de titre de `racine` tient sur sa ligne : son corps se réduit, jamais sa place ne croît ; repris
+ *  quand les polices arrivent. */
+export function serrerLesTitres(racine: ParentNode): void {
+  for (const n of racine.querySelectorAll<HTMLElement>('.cadre.de-titre .n')) {
+    n.style.fontSize = '';
+    for (let t = parseFloat(getComputedStyle(n).fontSize); n.scrollWidth > n.clientWidth && t > PLUS_PETIT_NOM; t -= 1) n.style.fontSize = `${t - 1}px`;
+  }
+  if (document.fonts?.status === 'loading') void document.fonts.ready.then(() => serrerLesTitres(racine));
 }
 
 /** La scène `s` d'un outil, qui garde la taille réelle de son texte : la vue entière fait son cadre. */

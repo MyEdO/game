@@ -144,7 +144,7 @@ import { persisterLeHeros } from './plateforme';
 import {
   cotisationQuiPaieLeHeros,
   creditBourse,
-  faitsDuMouvement,
+  faitsDesGagesPayes,
   patchDuCredit,
   payerUnHerosDeLaCompagnie,
   payWithAllocation,
@@ -160,7 +160,6 @@ import {
   faitDAcquis,
   faitDArgent,
   faitDeConnaissance,
-  faitDeGages,
   faitDePossession,
   faitDePx,
   objetPossede,
@@ -1458,8 +1457,7 @@ function avanceDesGages(
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
   const debits = garanti(payerUnHerosDeLaCompagnie(get, set, avance.compagnie, heros.id, avance.montant, 'gages'), heros.id, 'avance payable (`avanceDesGages`)');
   set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat), ...(h.gages?.detacheDe !== undefined && { detacheDe: h.gages.detacheDe }) } })));
-  const brass = toBrass(avance.montant);
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(heros, faitDArgent(heros, brass)), entreeDeFait(heros, faitDeGages(heros, brass))]);
+  get().ecrireAuJournal(faitsDesGagesPayes(get(), debits, heros, avance.montant));
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */

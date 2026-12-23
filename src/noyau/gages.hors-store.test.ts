@@ -25,6 +25,7 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus, statutTenu } from '../engine/social';
+import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
@@ -88,6 +89,8 @@ describe('l’embauche à gages', () => {
     expect(total(banc, ['b1', 'b2'])).toBe(avant - hebdo(banc, 'm'));
     expect(toBrass(bourseDeLaCompagnie(s, bande))).toBe(total(banc, ['b1', 'b2', 'm']));
     expect(faitsDeGages(banc)).toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo(banc, 'm') })]);
+    const [verse, recu] = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' ? [[e.source?.libelle, Math.sign(e.fait.valeur)]] : [])).slice(-2);
+    expect([verse, recu], 'la bourse débitée et celle du salarié disent pourquoi elles bougent').toEqual([[t('ecran.gages'), -1], [t('ecran.gages'), 1]]);
   });
 });
 

@@ -363,6 +363,8 @@ export interface SeaVoyageState {
   modeToday?: PropulsionKind;
   /** Dérive mineure déjà vue (Repères : « sans effet la première fois », ch.13 l.318). */
   minorDrift?: boolean;
+  /** Retard de cap déjà compté dans la distance de la traversée, en %. MDG 13 l.328-329 */
+  retardDeCap?: number;
   /** Phare aperçu aujourd'hui → bonus d'Orientation (ch.13 l.335/351). */
   lighthouseDR?: number;
   /** Voiles affalées aujourd'hui (vents trop forts) : ancre jetée ou dérive à 25 % (ch.13 l.294). */
@@ -1793,7 +1795,7 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (vessel?.daysToEvent === undefined) {
     return dieStep({
       id: PROCHAIN_EVENEMENT, kind: PROCHAIN_EVENEMENT, worldOwner: true, icon: 'voyage/vague', label: t('step.seaNextEvent'),
-      spec: { ...JOURS_ENTRE_EVENEMENTS_DE_BORD }, unite: 'jours',
+      spec: { ...JOURS_ENTRE_EVENEMENTS_DE_BORD }, unite: 'jour(s)',
     });
   }
   return vessel.daysToEvent > 0 ? undefined : tirageDeLEvenementDeBord(get);
@@ -3780,9 +3782,18 @@ export const TABLES = {
           spec: { n: 1, sides: 10 }, meta: { rangee: desc },
         }), step.id, 'dé du bord de la dérive')] };
       }
-      if (outcome === 'retard') set({ travelPlan: { ...plan, km: plan.km + (plan.km - plan.kmDone) * (garanti(delayPct, step.id, 'retard du changement de cap') / 100) } });
+      let dejaCompte = false;
+      if (outcome === 'retard') {
+        const tire = garanti(delayPct, step.id, 'retard du changement de cap');
+        const compte = regle('mer-retards-de-cap-cumules', get().catalogue) ? 0 : plan.sea.retardDeCap ?? 0; // MDG 13 l.328-329
+        dejaCompte = tire <= compte;
+        if (!dejaCompte) {
+          set({ travelPlan: { ...plan, km: plan.kmDone + (plan.km - plan.kmDone) * (100 + tire) / (100 + compte) } });
+          patchSea(get, set, { retardDeCap: tire });
+        }
+      }
       if (outcome === 'demi-tour' && (plan.sea.causeDuJour?.cause === 'test' || plan.sea.causeDuJour?.cause === 'manqueDeBras')) patchSea(get, set, { milesToday: Math.max(-plan.kmDone, -plan.sea.milesToday) }); // MDG 13 l.294, l.331
-      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', rangee: dataLabel(desc) })];
+      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', ...(dejaCompte ? { dejaCompte: true as const } : {}), rangee: dataLabel(desc) })];
       noteSeaLine(get, set, j);
       return { applique: j };
     },
@@ -3904,7 +3915,7 @@ export const TABLES = {
       if (wounds.current >= wounds.max) return { applique: j };
       return { applique: j, insert: [garanti(dieStep({
         id: `${step.id}-blessures`, kind: BLESSURES_DE_L_ENTRETIEN, worldOwner: true, icon: 'voyage/reparer', label: t('sv.juryRepairsSource'),
-        spec: { ...reparationMaritime(get().catalogue).temporaire.woundsPerRepair.dice }, unite: 'Blessures',
+        spec: { ...reparationMaritime(get().catalogue).temporaire.woundsPerRepair.dice }, unite: 'Blessure(s)',
       }), step.id, 'dé des Blessures réparées à bord')] };
     },
     [BLESSURES_DE_L_ENTRETIEN]: (get, set, step) => {

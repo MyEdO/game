@@ -1531,6 +1531,32 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().travelPlan!.km).toBe(before + (before - 100) * 0.1);
   });
 
+  const deriver = (face: number) => enChaine('equipage-orientation', -4, face);
+  const reste = () => get().travelPlan!.km - get().travelPlan!.kmDone;
+
+  it('retards du cap : seul le plus lourd de la traversée compte, le journal dit celui qui l’est déjà (MDG 13 l.328-329)', () => {
+    planWithSea();
+    const depart = reste();
+    deriver(4);
+    expect(reste()).toBeCloseTo(depart * 1.1);
+    deriver(4);
+    expect(reste()).toBeCloseTo(depart * 1.1);
+    expect(get().travelPlan!.sea!.lines.slice(-1)[0]).toMatchObject({ detail: { nature: 'changementDeCap', dejaCompte: true } });
+    deriver(7);
+    expect(reste()).toBeCloseTo(depart * 1.25);
+    deriver(4);
+    expect(reste()).toBeCloseTo(depart * 1.25);
+  });
+
+  it('retards du cap, règle `mer-retards-de-cap-cumules` active : chacun s’ajoute au reste de la route (MDG 13 l.328-329)', () => {
+    poserLaRegle('mer-retards-de-cap-cumules', true);
+    planWithSea();
+    const depart = reste();
+    deriver(4);
+    deriver(7);
+    expect(reste()).toBeCloseTo(depart * 1.1 * 1.25);
+  });
+
   it('affaler : échec → Critique au Gréement PERSISTÉ (`vessel.criticals`)', () => {
     planWithSea();
     apply('equipage-affaler', -3, false);
@@ -1835,7 +1861,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
         ...REGLES_DES_FLUX,
         ...origine['reglesOptionnelles.json'].filter(({ id }) => [
           'mer-voguer-de-nuit', 'mer-survitesse-tests-par-jour', 'mer-salissures-difficulte',
-          'mer-carte-orientation-dr', 'mer-reparation-temporaire-difficulte', 'mer-reparation-temporaire-reparation-difficulte',
+          'mer-carte-orientation-dr', 'mer-retards-de-cap-cumules', 'mer-reparation-temporaire-difficulte', 'mer-reparation-temporaire-reparation-difficulte',
         ].some((requise) => requise === id)),
       ],
     });

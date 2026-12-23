@@ -31,10 +31,10 @@ export const gestion: GestionDeCompagnie = {
     ouvrir(o) {
       const etat = o.partie.etat();
       const effectif = etat.party.filter((h) => peutSeBattre(etat, h)).length;
-      const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
+      const adversaire = leverLaBandeAdverse(o, effectif);
       const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
       return {
-        journal, entree,
+        entree,
         terminer(resoudre) {
           const { party } = o.partie.etat();
           const morts = party.filter((h) => h.dead).map((h) => h.id);
@@ -54,7 +54,7 @@ export const gestion: GestionDeCompagnie = {
       },
     },
     { id: 'bourg', titre: 'malepierre.geste.bourg', refus: sansMembre, jouer: (o) => o.partie.entrer({ scene: sceneDuPaquet('bourg') }) },
-    { id: 'interlude', titre: 'malepierre.interlude', refus: sansMembre, jouer: ouvrirLInterlude },
+    { id: 'interlude', titre: 'malepierre.interlude', refus: (etat) => sansMembre(etat) ?? (etat.scene ? null : t('malepierre.refus.interlude')), jouer: ouvrirLInterlude },
   ],
   avantCreation(o) {
     if (creationDuSiege(o.partie.etat())) return null;

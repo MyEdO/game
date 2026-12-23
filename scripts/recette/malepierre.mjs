@@ -190,6 +190,22 @@ async function interlude(page, clic) {
   await page.locator('.etapes [data-geste="interlude"]').waitFor()
 }
 
+/** Au tour d'un héros, à la souris : la première case atteignable que le pointeur touche se presse, et l'actif y marche. */
+async function marcherALaSouris(page) {
+  const point = await page.evaluate(() => {
+    for (const c of document.querySelectorAll('.plateau .case.jouable[data-jeu]')) {
+      const r = c.getBoundingClientRect(), [x, y] = [r.x + r.width / 2, r.y + r.height / 2]
+      if (document.elementFromPoint(x, y) === c) return { x, y }
+    }
+    return null
+  })
+  assert.ok(point, 'aucune case atteignable sous le pointeur')
+  const ou = () => page.locator('.pion.actif').first().getAttribute('style')
+  const avant = await ou()
+  await page.mouse.click(point.x, point.y)
+  await page.waitForFunction((style) => document.querySelector('.pion.actif')?.getAttribute('style') !== style, avant)
+}
+
 // Le groupe laisse venir les adversaires jusqu'au premier jet de défense.
 async function defenseEnPaysage(page, clic) {
   const rangs = page.locator('.preparation [data-element="choix"][data-id^="rang/"]')
@@ -220,11 +236,18 @@ async function defenseEnPaysage(page, clic) {
   const jet = page.locator('.main #jet:has([data-element="jet"][data-id="defense/jet"])')
   // Un round commence par un choix collectif avant les tours individuels.
   const suite = page.locator(GESTE_ARME + ':enabled, .main [data-id="fin-de-tour"]:enabled').first()
+  let marche = false
   for (let n = 0; n < 60; n++) {
     await suite.waitFor()
     if (await jet.count()) break
+    if (!marche && await page.locator('.main [data-id="fin-de-tour"]:enabled').count()) {
+      await marcherALaSouris(page)
+      marche = true
+      await suite.waitFor()
+    }
     await suite.click()
   }
+  assert.ok(marche, 'aucun héros n’a pu marcher')
   await jet.waitFor()
   await page.setViewportSize({ width: 667, height: 320 })
   const geste = jet.locator('[data-zone="fenetre.gestes"] .plaque.armee:enabled').first()

@@ -154,13 +154,12 @@ export function leverLaBande(o: PartieDeLHote, taille: number, compagnie = o.par
   return journal;
 }
 
-/** Lève une bande adverse de `taille` membres dans une compagnie neuve de `o` (`leverLaBande`) : la bande telle qu'une
- *  rencontre la nomme, et les lignes que le journal écrit. */
-export function leverLaBandeAdverse(o: PartieDeLHote, taille: number): { adversaire: AdversaireDuCombat; journal: Ligne[] } {
-  const journal: Ligne[] = [];
-  const compagnie = leverUneCompagnie(o, 'malepierre.bandeAdverse', journal);
-  journal.push(...leverLaBande(o, taille, compagnie));
-  return { adversaire: { compagnie, membres: effectifDeLaCompagnie(o.partie.etat(), compagnie).map((h) => h.id) }, journal };
+/** Lève une bande adverse de `taille` membres dans une compagnie neuve de `o` (`leverLaBande`), loin du groupe : la
+ *  bande telle qu'une rencontre la nomme. */
+export function leverLaBandeAdverse(o: PartieDeLHote, taille: number): AdversaireDuCombat {
+  const compagnie = leverUneCompagnie(o, 'malepierre.bandeAdverse', []);
+  leverLaBande(o, taille, compagnie);
+  return { compagnie, membres: effectifDeLaCompagnie(o.partie.etat(), compagnie).map((h) => h.id) };
 }
 
 /** Renvoie de la partie `o` les membres de la bande `adversaire` (`renvoyerLesHeros`) : la bande quitte le monde. */

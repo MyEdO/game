@@ -99,12 +99,12 @@ function butin(etat: Jeu, v: Victoire, ligneDuButin: GesteDeLaFenetre | undefine
       : e)));
 }
 
-/** Les vaincus de la victoire `v`, chacun « nom ×nombre », suivi de la valeur du dépeçage (`depecer`, l'élément du
+/** Les vaincus de la victoire `v`, chacun à son nom, « ×nombre » au-delà d'un, suivi de la valeur du dépeçage (`depecer`, l'élément du
  *  geste) qui le désigne quand il l'offre, au libellé du geste. */
 function vaincus(v: Victoire, depecer: Element | undefined): Element[] {
   const valeurs = depecer?.type === 'choix' || depecer?.type === 'liste' ? depecer.valeurs.map((b) => ({ ...b, libelle: depecer.libelle })) : [];
   return v.defeated.flatMap((d, i): Element[] => [
-    ligne(`vaincu/${i}`, t('ecran.victoire.vaincus', { nom: d.nom, nombre: d.count })),
+    ligne(`vaincu/${i}`, d.count > 1 ? t('ecran.victoire.vaincus', { nom: d.nom, nombre: d.count }) : d.nom),
     ...valeurs.filter((b) => d.creatureId !== undefined && b.id === `${depecer!.id}/${jsonCanonique(d.creatureId)}`),
   ]);
 }

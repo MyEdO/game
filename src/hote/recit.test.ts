@@ -77,7 +77,7 @@ describe('recitDeLaFenetre : la victoire', () => {
       ['kurt', [['Mort', 'echec']]],
       ['berta', [['Nez cassé', 'echec'], ['Main amputée', 'echec']]],
     ]);
-    expect(textes(r['recit.vaincus'])).toEqual(['Orc ×2', 'Gobelin ×1']);
+    expect(textes(r['recit.vaincus'])).toEqual(['Orc ×2', 'Gobelin']);
     expect(r['recit.butin'].map((e) => (e.type === 'choix' ? [e.id, e.libelle, e.valeurs.map((v) => [v.libelle, v.detail, v.jeu, v.presse])] : e.type))).toEqual(
       ['L0', 'L1'].map((uid, i) => [`fenetreChoisir@victoire#ligne/"${uid}"`, ['Hache', 'Arc'][i], [
         ['kurt', 'Enc 0 / 6', { type: 'fenetreChoisir', args: ['victoire', 'ligne', uid, 'kurt'] }, false],
@@ -112,7 +112,7 @@ describe('recitDeLaFenetre : la victoire', () => {
     const r = recitDeLaFenetre(finDuCombat(groupe, [...groupe.map((h) => structuredClone(h)), vaincu('o1', 'Orc')], { xp: {}, gold: SANS_ARGENT, defeated: [VAINCUS[1]] }).getState())!;
     expect(titreDe(r)).toEqual([['Victoire', 'reussite', []]]);
     expect(r['recit.pertes']).toEqual([]);
-    expect(textes(r['recit.vaincus'])).toEqual(['Gobelin ×1']);
+    expect(textes(r['recit.vaincus'])).toEqual(['Gobelin']);
   });
 });
 
