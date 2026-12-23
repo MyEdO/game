@@ -176,7 +176,7 @@ export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'age';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -233,6 +233,8 @@ export interface ActorView {
   armesAPoudre?: number;
   /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
   joursSansManger?: number;
+  /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 05 l.711 */
+  age?: number;
   /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
   jauges?: Readonly<Record<string, number>>;
   /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans

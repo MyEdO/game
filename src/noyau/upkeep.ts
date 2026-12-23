@@ -48,7 +48,7 @@ import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
+import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { reglerLesJauges } from '../engine/jauges';
 import {
@@ -155,31 +155,50 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 /** Purge les effets à durée d'HORLOGE arrivés à échéance (`untilTime` ≤ maintenant) : contrecoups
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
- *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302), les détenus, les bêtes qui le suivent
- *  (`betesHorsRencontre`, #6159) ET les combattants d'une bataille en cours (copies de spawn).
+ *  l'entretien quotidien, sur les porteurs que l'horloge suit (`surLesPorteursDHorloge`).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const { gameTime: now } = get();
   const expiredLog: LigneDEntretien[] = [];
+  surLesPorteursDHorloge(get, set, (h) => {
+    const purge = purgerLHorlogeDuPorteur(get, set, h, now);
+    expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
+    return purge.mute || purge.lignes.length > 0;
+  });
+  if (expiredLog.length) get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
+  return expiredLog;
+}
+
+/** Ajoute à l'âge de chaque porteur vivant les Nouvel An passés depuis la minute `depuis` (règle
+ *  `vieillissement-au-nouvel-an`). */
+export function vieillirAuNouvelAn(get: Get, set: Set, depuis: number): void {
+  const { catalogue: cat, gameTime } = get();
+  const ans = toDate(gameTime, cat).year - toDate(depuis, cat).year;
+  if (ans <= 0 || !regle('vieillissement-au-nouvel-an', cat)) return;
+  surLesPorteursDHorloge(get, set, (h) => {
+    if (h.dead || h.details?.age === undefined) return false;
+    h.details = { ...h.details, age: h.details.age + ans };
+    return true;
+  });
+}
+
+/** Joue `geste` sur chaque porteur que l'horloge suit : le groupe, les réservistes suivis (MyEdO/game#5302), les détenus,
+ *  les bêtes qui le suivent (`betesHorsRencontre`, #6159), les combattants d'une bataille en cours et les fiches de PNJ
+ *  gardées. `geste` rend `true` s'il a touché son porteur ; l'état s'écrit alors. */
+function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant) => boolean): void {
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
   const detenus = get().detenus.map((d) => d.heros);
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
   const pool = avecLaBataille(get(), [...get().party, ...reserve, ...detenus, ...betesHorsRencontre(get()), ...gardees.map((g) => g.fiche)]);
-  let mute = false;
-  for (const h of pool) {
-    const purge = purgerLHorlogeDuPorteur(get, set, h, now);
-    expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
-    mute ||= purge.mute;
-  }
-  if (expiredLog.length || mute) {
+  let touche = false;
+  for (const h of pool) touche = geste(h) || touche;
+  if (touche) {
     const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
-    if (expiredLog.length) get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
   }
-  return expiredLog;
 }
 
 /** Un contrecoup d'incantation échu à la minute `a`. */

@@ -1477,6 +1477,17 @@
     "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend (MSRC 17 l.303). Désactivée, le MJ le dispense d’offrande."
   },
   {
+    "id": "vieillissement-au-nouvel-an",
+    "type": "reglesOptionnelles",
+    "label": "Vieillissement au Nouvel An",
+    "ref": "LDB 05 l.711",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, chaque personnage vivant vieillit d’un an à chaque Nouvel An. Désactivée, chacun garde l’âge de sa création.",
+    "maison": "Le livre tire un âge de départ, en années, et ne dit pas quand il augmente. Tous les personnages prennent un an le même jour, au Nouvel An du calendrier impérial : aucun livre ne donne de date de naissance (#7488)."
+  },
+  {
     "id": "vents-tourbillonnants",
     "type": "reglesOptionnelles",
     "label": "Vents Tourbillonnants",
