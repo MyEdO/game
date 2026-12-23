@@ -5,7 +5,7 @@
  */
 import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
-import type { PorteurDeStatut } from '../engine/social';
+import { actorStatus, statutTenu } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -109,7 +109,7 @@ import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
-import { add, toMoney, Money, toBrass } from '../engine/money';
+import { add, toMoney, Money, toBrass, type Status } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
@@ -1350,7 +1350,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     refuserGesteDuSiege(get, set, recrue.refus);
     return false;
   }
-  const avance = avanceDesGages(s, carriereDeLEngagement(heros, s.catalogue), compagnieDeLEntree(s, recrue.entree), options);
+  const avance = avanceDesGages(s, statutTenu(carriereDeLEngagement(heros, s.catalogue), s.catalogue), compagnieDeLEntree(s, recrue.entree), options);
   if (compositionRefusee(get, set, avance?.refus ?? null)) return false;
   const { entree, seat } = recrue;
   const bati = ensureBourse(herosDeLEngagement(heros, s.forgerUnId, battleRng(), s.catalogue), s.forgerUnId, s.catalogue);
@@ -1414,17 +1414,17 @@ export interface OptionsDeRecrutement { aGages?: true }
 /** La première semaine de gages d'un engagé : son montant, la compagnie qui la paie et son refus. */
 interface AvanceDesGages { montant: Money; compagnie: IdDeCompagnie; refus: RaisonDuRefus | null }
 
-/** La première semaine de gages d'un engagé à gages au Statut de `porteur` (son héros, s'il est déjà bâti), payée
+/** La première semaine de gages d'un engagé à gages au Statut `statut` (`heros`, s'il est déjà bâti), payée
  *  d'avance par la compagnie `compagnie` qu'il rejoint, refusée quand la cotisation qui le paie
  *  (`cotisationQuiPaieLeHeros`) ne la couvre pas (`refusDuMontant`) ; rien sans gages, ni pour une semaine qu'il a déjà
  *  reçue (`Combatant.gages`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 */
 function avanceDesGages(
-  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut & Partial<Pick<Combatant, 'id' | 'gages'>>,
-  compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
+  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, statut: Status,
+  compagnie: IdDeCompagnie, options: OptionsDeRecrutement, heros?: Pick<Combatant, 'id' | 'gages'>,
 ): AvanceDesGages | undefined {
-  if (!options.aGages || (porteur.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
-  const montant = gagesHebdo(porteur, catalogueDu(s));
-  return { montant, compagnie, refus: refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, porteur.id)) };
+  if (!options.aGages || (heros?.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
+  const montant = gagesHebdo(statut, catalogueDu(s));
+  return { montant, compagnie, refus: refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, heros?.id)) };
 }
 
 /** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerUnHerosDeLaCompagnie`), qui la reçoit, et marque
@@ -1692,7 +1692,7 @@ function transfert(
   const { gages, ...heros } = place.membre.heros;
   if (compagnie === gages?.detacheDe) return options.aGages ? { refus: { motif: 'retourAGages' } } : { place, heros, avance: undefined };
   if (options.aGages && !gages && place.compagnie === s.compagnieDuGroupe) return { place, heros: { ...heros, gages: { payeeJusqua: semaineCourante(s), detacheDe: place.compagnie } }, avance: undefined };
-  const avance = avanceDesGages(s, place.membre.heros, compagnie, options);
+  const avance = avanceDesGages(s, actorStatus(place.membre.heros, catalogueDu(s)), compagnie, options, place.membre.heros);
   return avance?.refus ? { refus: avance.refus } : { place, heros: place.membre.heros, avance };
 }
 

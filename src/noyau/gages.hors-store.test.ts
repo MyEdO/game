@@ -24,7 +24,7 @@ import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
-import { actorStatus } from '../engine/social';
+import { actorStatus, statutTenu } from '../engine/social';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
@@ -45,7 +45,7 @@ function partie(entrees: EntreesDuBanc = {}) {
 
 const heros = (banc: Banc, id: string) => placeDuHeros(banc.getState(), id)!.heros;
 const bourse = (banc: Banc, id: string) => toBrass(bourseOf(heros(banc, id)));
-const hebdo = (banc: Banc, id: string) => toBrass(gagesHebdo(heros(banc, id)));
+const hebdo = (banc: Banc, id: string) => toBrass(gagesHebdo(actorStatus(heros(banc, id))));
 const enrichir = (banc: Banc, id: string) => creditBourse(banc.getState, banc.setState, id, fromBrass(RICHE));
 const semaines = (banc: Banc, n: number) => banc.getState().avancerLeTemps(n * joursParSemaine() * MINUTES_PER_DAY);
 const total = (banc: Banc, ids: string[]) => ids.reduce((s, id) => s + bourse(banc, id), 0);
@@ -65,7 +65,7 @@ function avecMercenaire(banc: Banc, ids: string[], m = 'm', compagnie?: IdDeComp
 describe('gagesHebdo — 24 fois le Statut, relu à chaque paie', () => {
   it('Argent 3 coûte 72/– la semaine, 3 CO 12/– (LDB 75 l.15-22)', () => {
     const juriste = carriereAuStatut('argent', 3);
-    expect(gagesHebdo(juriste)).toEqual(fromBrass(toBrass({ gold: 3, silver: 12, brass: 0 })));
+    expect(gagesHebdo(statutTenu(juriste))).toEqual(fromBrass(toBrass({ gold: 3, silver: 12, brass: 0 })));
   });
 });
 
@@ -74,7 +74,7 @@ describe('l’embauche à gages', () => {
     const { banc } = partie();
     banc.getState().recruterLeHeros(engage('b1'));
     drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), 'compagnie');
-    const cout = gagesHebdo(carriereDeLEngagement(engage('m')));
+    const cout = gagesHebdo(statutTenu(carriereDeLEngagement(engage('m'))));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'bourseInsuffisante', cout });
@@ -171,7 +171,7 @@ describe('la semaine des gages', () => {
     const { banc } = partie();
     avecMercenaire(banc, ['b1']);
     const avant = hebdo(banc, 'm');
-    banc.setState((s) => ecrireActeur(s, 'm', (h) => ({ ...h, activeEffects: [...(h.activeEffects ?? []), { label: 'Promotion', bonus: 0, duration: { scale: 'permanent' }, statusMod: 2 }] })));
+    banc.setState((s) => ecrireActeur(s, 'm', (h) => ({ ...h, activeEffects: [...(h.activeEffects ?? []), { label: 'Promotion', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'statusMod', amount: 2 }] }] })));
     const apres = hebdo(banc, 'm');
     const { tier, standing } = actorStatus(heros(banc, 'm'));
     expect(apres).toBe(24 * statusBudgetBrass(tier, standing));

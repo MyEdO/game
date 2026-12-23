@@ -62,6 +62,7 @@ import {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type OpParcourue,
   type NomDOpDuWalkerDeCombat,
 } from '../../../engine/ops';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
@@ -854,9 +855,19 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, sense: { label: "sens" } }),
   statusMod: nommerChamps(z.strictObject({
     op: z.literal('statusMod'),
-    amount: formulaSchema,
+    amount: formuleSansTirageSchema,
+    /** Le Statut ne change que devant l'un de ces groupes. DPG 19 l.101 */
+    groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    plancher: statutSchema.optional(),
     durationDays: formulaSchema.optional(),
-  }), { op: { label: "opération" }, amount: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationDays: { label: 'durée en jours', hint: 'Absente : la prochaine aventure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
+    ...champsDuModExecute,
+  }).refine((o) => o.durationDays == null || !o.pourLaProchaineAventure, { path: ['durationDays'], message: 'Une seule durée pour le modificateur de Standing.' }), {
+    op: { label: 'opération' }, amount: { label: 'Standing (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    groupes: { label: 'devant', hint: 'Absent : devant tous. Devant un groupe seulement, les Revenus et les gages n’en tiennent pas compte', texte: { regime: 'technique' } },
+    plancher: { label: 'Statut au moins égal à' },
+    durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
+  }),
 
   attrMod: modDAttributExecuteSchema,
   critOnRoll: nommerChamps(z.strictObject({
@@ -2571,7 +2582,10 @@ function sujetsNonGarantis(cond: unknown): string[] {
   const c = cond as Record<string, unknown>;
   if (c.kind === 'all' || c.kind === 'any') return (Array.isArray(c.of) ? c.of : []).flatMap(sujetsNonGarantis);
   if (c.kind === 'not') return sujetsNonGarantis(c.of);
-  if (c.kind === 'compare' && typeof c.subject === 'object' && c.subject && 'ecart' in c.subject) return ['compare › ecart'];
+  if (c.kind === 'compare' && typeof c.subject === 'object' && c.subject) {
+    const ecart = Object.keys(c.subject).find((cle) => cle === 'ecart' || cle === 'ecartAvecLeLieu');
+    if (ecart) return [`compare › ${ecart}`];
+  }
   return typeof c.kind === 'string' && !(SUJETS_DE_VERROU as ReadonlySet<string>).has(c.kind) ? [c.kind] : [];
 }
 
@@ -2621,7 +2635,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', age: 'Âge' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -2668,6 +2682,7 @@ const compareSubjectSchema = z.union([
   charRefSchema,
   nommerChamps(z.strictObject({ who: actorRefSchema, skill: ref('skill') }), { who: { label: "acteur" }, skill: { label: "compétence" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge', undefined, 'personnage') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge" } }),
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `factor`. */
@@ -2810,7 +2825,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       const valeur = typeof o.value === 'object' ? champDe(o.value) : undefined;
       if (valeur === 'size') ctx.addIssue({ code: 'custom', path: ['value', 'field'], message: 'compare : la Taille d’un autre acteur se lit en « cranDeTaille », des deux côtés.' });
       if ((champDe(o.subject) === 'cranDeTaille') !== (valeur === 'cranDeTaille')) ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : « cranDeTaille » se compare au « cranDeTaille » d’un autre acteur, jamais à un littéral ni à un autre champ.' });
-      if ('ecart' in o.subject && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
+      if (('ecart' in o.subject || 'ecartAvecLeLieu' in o.subject) && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema]), de: drLuSchema.optional() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" }, de: { label: "DR lu" } }), 'conditionDe', 'condition.slThreshold')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
@@ -3800,7 +3815,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   faveurRabaissee: 'Faveur due rabaissée d’un niveau',
   modDeGain: 'Modificateur des Tests de gain de l’Entreprise',
   failliteBancaire: 'Vérification de faillite bancaire',
-  statusMod: 'Standing temporaire',
+  statusMod: 'Modificateur de Statut',
   grantReverseToken: 'Jeton d’inversion (prochaine aventure)',
   castWard: 'Aura anti-Sort (Langue)',
   arrowWard: 'Bouclier anti-projectiles',
@@ -4025,12 +4040,16 @@ const tablesJoueesSans = (refusee: (op: string) => ClasseRestreinte | undefined)
   };
 });
 
-/** Les ops des rangées de la table `id` (`tables.json`) et, à toute profondeur, de celles qu'elles tirent, chaque table une fois. */
+/** Les ops des rangées de la table `id` (`tables.json`) et, à toute profondeur, de celles qu'elles tirent ou portent en
+ *  ligne (rangées, seuils, lot différé), chaque table une fois. */
 function opsDeLaTable(id: string, cat: Catalogue, vues = new Set<string>()): readonly { readonly op: string }[] {
   if (vues.has(id)) return [];
   vues.add(id);
-  return (entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops)
-    .flatMap((o) => [o, ...(o.op === 'rollTable' && 'table' in o ? opsDeLaTable(o.table.id, cat, vues) : [])]);
+  const deployer = (ops: readonly OpParcourue[]): readonly OpParcourue[] => ops.flatMap((o) => [
+    o, ...deployer([...(o.entries ?? []), ...(o.thresholds ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
+    ...(o.op === 'rollTable' && o.table ? opsDeLaTable(o.table.id, cat, vues) : []),
+  ]);
+  return deployer((entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops));
 }
 
 /** L'union des ops de `charges` ; une op d'une classe à chemin restreint que `refusee` nomme n'y est ni offerte ni

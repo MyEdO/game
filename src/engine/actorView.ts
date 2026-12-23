@@ -76,7 +76,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'jauges', () => Object.fromEntries(jaugesDuPorteur('personnage', cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
-  paresseux(vue, 'statut', () => (c.career ? actorStatus(c, cat) : undefined));
+  if (c.details?.age !== undefined) vue.age = c.details.age;
+  if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;
 }
 

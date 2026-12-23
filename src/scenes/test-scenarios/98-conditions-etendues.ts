@@ -1,9 +1,13 @@
 import { tousLesHerosDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
+import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';
+import { idDeLieuSchema, idDEtablissementSchema } from '../../data/schemas/grammaire/lieu';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+
+const SCENE = 'test-conditions-etendues';
 
 /**
  * Recette des 4 nouveaux kinds de `Condition` PARTY-LEVEL (#711, moteur `f0de1956`) : `skill`,
@@ -13,7 +17,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * de campagne livré).
  */
 const construireScene = (cat: Catalogue): Scene => buildScene({
-  id: 'test-conditions-etendues',
+  id: SCENE,
   label: 'Conditions étendues — démo',
   desc: 'Arène de test.',
   size: [10, 8],
@@ -74,11 +78,21 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
                     { when: { kind: 'ecartAvecLInterlocuteur', ecart: 'echelon', op: '<=', value: -2 }, mod: -20, label: 'Deux Échelons au-dessous d’elle' },
                     { when: { kind: 'ecartAvecLInterlocuteur', ecart: 'statut', op: '>=', value: 0 }, mod: 10, label: 'Son égal au moins' },
                     { when: { kind: 'interlocuteur', groupes: ['noble'] }, mod: -10, label: 'L’étiquette de la noblesse' },
+                    { when: { kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op: '<=', value: -1 }, mod: -10, label: 'Trop mal mis pour cette maison' },
+                    { when: { kind: 'compare', subject: { who: 'target', field: 'age' }, op: '>=', value: 100 }, mod: 10, label: 'Le respect dû à un siècle' },
                   ],
                 },
                 reussite: flowFromEffects([{ type: 'journal', desc: 'La dame vous accorde un instant.' }, { type: 'endDialogue' }]),
                 echec: flowFromEffects([{ type: 'journal', desc: 'La dame ne lève pas les yeux.' }, { type: 'endDialogue' }]),
               },
+            },
+            {
+              id: 'emprunter-des-armoiries',
+              label: '« Voyez nos armoiries. » (les nobles vous tiennent pour des leurs, un jour)',
+              flow: flowFromEffects([
+                { type: 'ops', on: 'groupe', pendantJours: 1, ops: [{ op: 'statusMod', amount: 0, groupes: ['noble'], plancher: { tier: 'or', standing: 1 } }] },
+                { type: 'journal', desc: 'Le garde lit les armoiries et se redresse.' },
+              ]),
             },
             {
               id: 'passer-chemin-sans',
@@ -92,6 +106,17 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   ],
 }, cat);
 
+/** Le poste, seul lieu de la carte, dont la scène est celle d'un établissement à l'Échelon Or. */
+const construireCarte = (): CarteEcrite => ({
+  id: 'test-conditions-etendues-carte',
+  label: 'Carte du poste',
+  places: [{
+    id: idDeLieuSchema.parse('p-poste-de-controle'), label: 'Poste de contrôle', pos: { x: 50, y: 50 }, scene: { id: SCENE },
+    services: [{ id: idDEtablissementSchema.parse('salon-de-la-dame'), kind: { id: 'demeure' }, label: 'Salon de la dame', scene: { id: SCENE }, echelon: 'or' }],
+  }],
+  routes: [],
+});
+
 export const scenario: TestScenario = {
   id: 'conditions-etendues',
   order: 25,
@@ -102,7 +127,8 @@ export const scenario: TestScenario = {
     'Les 4 nouveaux kinds de `Condition` party-level (#711) : `skill` (avances), `career`, ' +
     '`species`, `status` — gate de choix de dialogue sur les VIVANTS du groupe, convention ' +
     'de préfixe « [Descripteur] » côté prose ; puis un Test de Charme dont les modificateurs lisent l’écart de Statut ' +
-    'avec l’interlocutrice et son Groupe.',
+    'avec l’interlocutrice et son Groupe, l’Échelon du lieu et l’âge ; des armoiries empruntées (op `statusMod` à ' +
+    '`groupes` et `plancher`) changent le Statut devant elle seule.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat), worldMap: carteEcrite(construireCarte()) }),
 };

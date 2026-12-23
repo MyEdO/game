@@ -44,8 +44,15 @@ poserLeDataset('jauges', (livrees) => [
 ]);
 
 const TABLE = idDeFixture('table', 'table-du-banc');
+const TABLE_EN_LIGNE = idDeFixture('table', 'table-en-ligne-du-banc');
+const TABLE_A_SEUIL = idDeFixture('table', 'table-a-seuil-du-banc');
+const HAUSSE = { op: 'jauge', jauge: { id: HUMEUR }, delta: pas(1) };
+const tableDuBanc = (id: string, op: object) =>
+  ({ id, type: 'tables', kind: 'tiree', label: 'Table du banc', die: { n: 1, sides: 10 }, source, entries: [{ min: 1, max: 10, ops: [op] }] }) as never;
 poserLeDataset('effectTables', (livrees) => [
-  { id: TABLE, type: 'tables', kind: 'tiree', label: 'Table du banc', die: { n: 1, sides: 10 }, source, entries: [{ min: 1, max: 10, ops: [{ op: 'jauge', jauge: { id: HUMEUR }, delta: pas(1) }] }] } as never,
+  tableDuBanc(TABLE, HAUSSE),
+  tableDuBanc(TABLE_EN_LIGNE, { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [HAUSSE] }] }),
+  tableDuBanc(TABLE_A_SEUIL, { op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [HAUSSE] }] }),
   ...livrees,
 ]);
 
@@ -128,8 +135,8 @@ it('une jauge se joue sur son porteur seul, et se compare sur un personnage', ()
   const feuille = (on: string, jauge: string) => parserSousCatalogue(mecaniqueDe(REGIMES_DE_SCENE).effectOp, { type: 'ops', on, ops: [{ op: 'jauge', jauge: { id: jauge }, delta: pas(1) }] }, catalogueDuProcessus()).error?.issues.map((i) => i.path) ?? [];
   expect([feuille('heros', HUMEUR), feuille('navire', 'humeur-de-manann')]).toEqual([[], []]);
   expect([feuille('navire', HUMEUR), feuille('heros', 'humeur-de-manann')]).toEqual([[['ops', 0, 'jauge', 'id']], [['ops', 0, 'jauge', 'id']]]);
-  const tirer = (on: string) => parserSousCatalogue(mecaniqueDe(REGIMES_DE_SCENE).effectOp, { type: 'ops', on, ops: [{ op: 'rollTable', table: { id: TABLE } }] }, catalogueDuProcessus()).error?.issues.map((i) => i.path) ?? [];
-  expect([tirer('heros'), tirer('navire')]).toEqual([[], [['ops', 0, 'table', 'id']]]);
+  const tirer = (on: string, table: string) => parserSousCatalogue(mecaniqueDe(REGIMES_DE_SCENE).effectOp, { type: 'ops', on, ops: [{ op: 'rollTable', table: { id: table } }] }, catalogueDuProcessus()).error?.issues.map((i) => i.path) ?? [];
+  for (const table of [TABLE, TABLE_EN_LIGNE, TABLE_A_SEUIL]) expect([tirer('heros', table), tirer('navire', table)], table).toEqual([[], [['ops', 0, 'table', 'id']]]);
   const refus = (schema: Parameters<typeof parserSousCatalogue>[0], v: object) => parserSousCatalogue(schema, v, catalogueDuProcessus()).success;
   expect(refus(OP_DEFS.jauge, { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: pas(1) })).toBe(false);
   expect(refus(conditionSchema, { kind: 'compare', subject: { who: 'target', jauge: { id: 'humeur-de-manann' } }, op: '>', value: 0 })).toBe(false);

@@ -1488,6 +1488,17 @@
     "hint": "Activée, un hors-la-loi ne devient Chef de bande qu’à la tête d’une bande, et Roi des bandits qu’à la tête d’un fief pourvu d’un repaire (DSLF 099 l.43 ; DSLF 100 l.5). Désactivée, l’expérience y suffit."
   },
   {
+    "id": "vieillissement-au-nouvel-an",
+    "type": "reglesOptionnelles",
+    "label": "Vieillissement au Nouvel An",
+    "ref": "LDB 05 l.711",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, chaque personnage vivant vieillit d’un an à chaque Nouvel An. Désactivée, chacun garde l’âge de sa création.",
+    "maison": "Le livre tire un âge de départ, en années, et ne dit pas quand il augmente. Tous les personnages prennent un an le même jour, au Nouvel An du calendrier impérial : aucun livre ne donne de date de naissance (#7488)."
+  },
+  {
     "id": "vents-tourbillonnants",
     "type": "reglesOptionnelles",
     "label": "Vents Tourbillonnants",

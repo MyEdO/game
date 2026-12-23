@@ -118,6 +118,9 @@ const CAT = catalogueDeTest({
     facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
   }, {
     id: 'moral-d-equipage', type: 'jauges', label: 'Moral de l’atelier', porteur: 'navire', base: 42, cadence: { semaines: 1 }, facteurs: [], source,
+  }, {
+    id: 'ferveur-de-l-atelier', type: 'jauges', label: 'Ferveur de l’atelier', porteur: 'personnage', base: 0,
+    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effect: { sign: 1, dice: DE }, source }], source,
   }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',

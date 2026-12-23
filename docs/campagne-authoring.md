@@ -321,6 +321,10 @@ par deux Conditions, refusées partout ailleurs :
   `echelon` va de −2 à 2, `statut` vaut 1, 0 ou −1. Un testeur sans carrière la rend fausse.
 - `{ kind: 'interlocuteur', groupes }` — l'interlocuteur est de l'un des Groupes.
 
+Un établissement de la carte (`PlaceService.echelon`) dit l'Échelon des gens qu'il sert. Dans sa scène (`PlaceService.scene`),
+`{ kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op, value }` lit l'écart d'un personnage
+avec lui : −2 pour un Bronze dans un lieu Or. Fausse dans une autre scène, ou si l'établissement n'a pas d'Échelon.
+
 `vsStatus` suffit à compter les effets du Statut du livre (règle `statut` de `regles.json`) : aucun `modificateurs` ne les
 recopie. En 5e, `{ kind: 'environnement', est: 'sauvage' }`, l'environnement que déclare la scène, retire à un Échelon Or
 son Avantage à l'Intimidation.

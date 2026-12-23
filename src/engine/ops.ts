@@ -276,6 +276,7 @@ export {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type OpParcourue,
   type NomDOpDuTrajet,
   type NomDOpDuWalkerDeCombat,
   type OpABord,
@@ -1971,11 +1972,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'statusMod': {
-        const n = formuleDuCtx(o.amount, sujets, ctx);
-        if (n === 0) break;
+        const amount = formuleDuCtx(o.amount, sujets, ctx);
+        if (amount === 0 && !o.plancher) break;
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
+        const { pourLaProchaineAventure: _aventure, ...passif } = { ...sansDuree(o), amount };
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets), statusMod: n });
-        appliquer({ op: 'statusMod', amount: n });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(passif)] });
+        appliquer({ ...sansDuree(o), amount }, duree);
         break;
       }
       case 'grantReverseToken': {

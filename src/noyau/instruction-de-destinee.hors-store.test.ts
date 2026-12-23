@@ -26,6 +26,7 @@ import { lireSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaPosition } from './compagnies';
+import { pointsDesEffets } from '../engine/auStatut.testkit';
 
 const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
 
@@ -146,7 +147,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
         v: { left: 0, granted: 0, revenueBrass: 0 },
         [allie.id]: {
           left: 0, granted: 0, revenueBrass: revenus,
-          closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null } }],
+          closeOps: [{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null } }],
         },
       } },
       scheduledEffects: [{
@@ -157,7 +158,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const { getState, setState } = banc;
     amorcerLaBataille(getState, setState, { puissanceAlliee: 60, puissanceEnnemie: 40 });
     const survivant = () => getState().party.find((h) => h.id === allie.id)!;
-    const lotsPoses = () => survivant().activeEffects?.filter((e) => e.statusMod === 1).length ?? 0;
+    const lotsPoses = () => pointsDesEffets(survivant()).filter((n) => n === 1).length;
     const etape = () => fenetreDuJeu(getState())?.etape;
     /** La bourse sans la règle `argent-a-gaspiller` : la sienne et ses Revenus, moins chaque jour de repos de clôture déjà
      *  entretenu, payé par sa compagnie au coût d'un jour de son Statut d'avant les lots. LDB 57 l.36 ; MyEdO/game#7129 */
