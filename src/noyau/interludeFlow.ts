@@ -1893,12 +1893,12 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     set(touchActors(get()));
     for (const l of after) get().ecrireAuJournal(l);
   }
-  jouerLesSuitesDeCloture(get, set, suite);
-  // ADE II 8
+  // La séquence ouverte la dernière tient la main : la bataille s'ouvre d'abord, sous les Tests de clôture. ADE II 08 l.65
   if (get().massBattle?.phase === 'prep') {
     engagerLaBataille(get, set);
     set({ screen: 'massBattle' });
   }
+  jouerLesSuitesDeCloture(get, set, suite);
 }
 
 export function creerActionsDInterlude(get: Get, set: Set) {

@@ -38,10 +38,9 @@ import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { entreeDeDonnee, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
-import * as tests from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
-import { retenirLesParticipants } from './cascade.testkit';
+import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
 import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
@@ -99,9 +98,12 @@ const catalogueDeBataille = catalogueDeTest({
     availability: null, qualities: [], price: null, unarmed: true, damage: { plusBF: true, flat: 0 },
     source: { book: 'livre-de-base', page: 294 },
   }],
-  'stakes.json': ['bataille-preparation', 'bataille-scene', 'bataille-tenue', 'bataille-rassemblement'].map((id) => ({
-    id, type: 'stakes' as const, label: id, cascade: 'combat' as const,
-    template: 'Résoudre le Test de bataille du banc.', form: 'descripteur' as const, entryCategory: 'activities', source,
+  'stakes.json': [
+    ...['bataille-preparation', 'bataille-scene', 'bataille-tenue', 'bataille-rassemblement'].map((id) => ({ id, entryCategory: 'activities' })),
+    ...['bataille-ouverture', 'bataille-puissance', 'bataille-alea'].map((id) => ({ id })),
+  ].map((e) => ({
+    ...e, type: 'stakes' as const, label: e.id, cascade: 'combat' as const,
+    template: 'Résoudre le Test de bataille du banc.', form: 'descripteur' as const, source,
   })),
   'reglesOptionnelles.json': [
     ...REGLES_DU_COMBAT,
@@ -239,7 +241,7 @@ const groupeDeBataille = () => [
 
 /** Amorce une bataille avec un groupe de test et le RNG seedé. Par défaut ouvre AUSSI un
  *  interlude doté du budget d'Activités (3 par héros) : c'est le budget UNIQUE dans lequel puise la
- *  préparation de bataille (ADE II 8 l.65 / LDB 23 l.5). `interludeLeft: 0` (ou absence) simule une
+ *  préparation de bataille (ADE II 8 l.65 / LDB 23 l.5). Ses Rounds présentent trois Scènes écrites. `interludeLeft: 0` (ou absence) simule une
  *  bataille SANS interlude (aucune préparation possible → Round 1 direct). */
 function start(
   spec: Partial<MassBattleSpec> = {},
@@ -253,7 +255,7 @@ function start(
     party, battle: null,
     interlude: left > 0 ? { weeks: 3, phase: 'activities', perHero } as any : null,
   });
-  banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, ...spec });
+  banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['motivation', 'ligne-de-mire', 'compte-a-rebours']], ...spec });
 }
 
 /** `h` à `advances` Augmentations en Compétence `id` (spécialisée `spec`). */
@@ -275,13 +277,8 @@ const leftOf = (heroId: string) => banc.getState().interlude?.perHero[heroId]?.l
 /** L'étape de bataille que la cascade tient ouverte, `null` sans cascade. */
 const etape = (): CascadeStep | null => (banc.getState().pendingCascade ? etapeCourante(banc.getState) : null);
 
-/** Jette l'étape courante au d100 `de` par le geste « Dés fixés », puis la valide. */
-function jeter(de: number): void {
-  const id = etapeCourante(banc.getState).id;
-  banc.getState().jetLancer('cascade', id);
-  banc.getState().jetImposerLeResultat('cascade', de, id);
-  banc.getState().jetValider('cascade');
-}
+/** Joue l'étape courante, son dé posé à `de` (« Dés fixés ») : un Test, une table ou un dé nu. */
+const jeter = (de: number): void => { avanceEtapeCascade(banc.getState, () => de); };
 
 /** Le d100 qui tire le DR `dr` sur la plus basse des cibles de l'étape courante, seconde lecture d'un Test combiné
  *  comprise : le DR est l'écart des dizaines du dé à la cible. LDB 12 l.149 */
@@ -298,6 +295,13 @@ function deAuDR(dr: number): number {
 const jeterAuDR = (dr: number): void => jeter(deAuDR(dr));
 
 const mbState = (): MassBattleState => banc.getState().massBattle!;
+
+/** Joue le Test spectaculaire de Puissance du Round, l'armée alliée au d100 `deAllie`, l'ennemie au d100 `deEnnemi`. */
+const choquer = (deAllie = 50, deEnnemi = 50): void => {
+  banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+  jeter(deAllie);
+  jeter(deEnnemi);
+};
 
 /** L'entrée du compte `compte`, la Scène ou l'Activité `id` par sa donnée, et les seules entrées `compte` d'un relevé. */
 const C = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });
@@ -377,10 +381,24 @@ describe('Situation par Round (l.114-116) — sous-ensemble, pas tout le catalog
     expect(mb.situation.length).toBeLessThan(mb.pool.length);
   });
 
-  it('sans situation authorée, un tirage borné compose la situation (situationSize)', () => {
-    start({ situationSize: 2 });
+  it('sans situation écrite, un dé désigne la première Scène présentée, les suivantes dans l’ordre de la liste, qui reprend à son début', () => {
+    start({ situations: undefined, situationSize: 2, scenes: ['motivation', 'ligne-de-mire', 'compte-a-rebours'], plannedRounds: 2 });
     auRound();
-    expect(mbState().situation.length).toBe(2);
+    expect(etape()).toMatchObject({ kind: 'bataille-ouverture', worldOwner: true, de: { spec: { n: 1, sides: 3 } } });
+    expect(mbState().situation).toEqual([]);
+    jeter(3);
+    expect(mbState().situation).toEqual(['compte-a-rebours', 'motivation']);
+    banc.setState({ massBattle: { ...mbState(), imposed: ['charge'] } });
+    choquer();
+    banc.getState().fenetreValider('batailleDeMasse');
+    jeter(1);
+    expect(mbState()).toMatchObject({ situation: ['motivation', 'ligne-de-mire', 'charge'], imposed: [] });
+  });
+
+  it('une liste que la situation contient toute se présente sans dé', () => {
+    start({ situations: undefined, situationSize: 2, scenes: ['motivation', 'ligne-de-mire'] });
+    auRound();
+    expect([etape(), mbState().situation]).toEqual([null, ['motivation', 'ligne-de-mire']]);
   });
 });
 
@@ -716,8 +734,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     jeterAuDR(-6);
     expect(mbState().imposed).toContain(idCharge);
     expect(banc.getState().journal).toContainEqual(expect.objectContaining({ sorte: 'compte', compte: expect.objectContaining({ enchaine: [A(idCharge)] }) }));
-    seedBattleRng(7);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     expect(fermetureDuRoundSuivant(banc.getState())).toBeNull();
     banc.getState().fenetreValider('batailleDeMasse');
     expect(mbState().situation).toContain(idCharge);
@@ -767,8 +784,7 @@ describe('Enchaînement de Scènes (l.169) : Compte à rebours échoué → Moti
     expect(comptes(entrees)).toEqual([C({
       flux: 'batailleDeMasse', quoi: 'resolution', scene: A('compte-a-rebours'), effets: [], reussie: false, enchaine: [A(sceneId('motivation'))],
     })]);
-    seedBattleRng(7);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     banc.getState().fenetreValider('batailleDeMasse');
     expect(mbState().situation).toContain('motivation');
     expect(mbState().imposed).toEqual([]);
@@ -960,9 +976,8 @@ describe('jalons de la bataille de masse (C18, #7051)', () => {
   it('le dernier Test spectaculaire clôt la bataille : l’issue, les deux armées et la destruction', () => {
     start({ plannedRounds: 5, puissanceEnnemie: 5 });
     auRound();
-    seedBattleRng(9);
     const entrees = capterLesEntrees(banc);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     const mb = mbState();
     expect(jalonsDe(entrees)).toEqual([entreeDeJalon({
       flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie',
@@ -998,8 +1013,7 @@ describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAIT
     expect(mbState().imposed).toContain('charge');
     expect(armyMight(mbState().allie)).toBe(50);
     expect(mbState().phase).toBe('round');
-    seedBattleRng(7);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     banc.getState().fenetreValider('batailleDeMasse');
     expect(mbState().situation).toContain('charge');
   });
@@ -1007,39 +1021,31 @@ describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAIT
 
 describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', () => {
   /** Ouvre la tenue après `heldRounds` Rounds déjà tenus, au Point de rupture `breakpoint`, tenue par le premier PJ,
-   *  aguerri au Corps à corps pour que tout DR du jet figé se dépasse ou se concède. L'armée ennemie porte le solde de
-   *  ces Rounds (ADE II 8 l.163 : « −2 de Puissance » par Round tenu). Rend l'étape et le jet figé de l'armée. */
+   *  aguerri au Corps à corps. L'armée ennemie porte le solde de ces Rounds (ADE II 8 l.163). */
   function openHold(heldRounds = 0, breakpoint = 0) {
     start({ situations: [['tenez-votre-position']], puissanceEnnemie: 55 - 2 * heldRounds }, groupeDeBataille().map((h) => aguerri(h, 'corps-a-corps', 40, 'base')));
     auRound();
     banc.setState({ massBattle: { ...mbState(), sceneState: { 'tenez-votre-position': { breakpoint, held: heldRounds, broken: false } } } });
     engager('tenez-votre-position');
-    const e = etape()!;
-    return { e, aT: garanti(e.meta?.opposed, e.id, 'jet figé de l’armée').aT };
   }
+  /** Le PJ jette à DR 1, puis l'armée à `net` DR de plus. */
+  const opposer = (net: number) => { jeterAuDR(1); jeterAuDR(1 + net); };
 
-  it('l’armée fige son jet à l’ouverture, sur sa Puissance nue bonifiée de +10 par Round tenu (l.161-163)', () => {
-    const { e, aT } = openHold(2);
-    expect(e.kind).toBe('bataille-tenue');
-    expect(aT.base).toBe(51); // Puissance NUE après 2 Rounds tenus (55 − 2 − 2)
-    expect(aT.target).toBe(51 + 20);
+  it('les PJ jettent d’abord ; l’armée s’oppose à eux à sa Puissance nue, bonifiée de +10 par Round tenu (l.161-163)', () => {
+    openHold(2);
+    const pj = etape()!;
+    expect(pj.kind).toBe('bataille-tenue');
+    expect(pj.meta?.opposed, 'le jet des PJ ne sait rien de celui de l’armée').toBeUndefined();
+    jeterAuDR(1);
+    const ennemi = etape()!;
+    expect(ennemi).toMatchObject({ kind: 'bataille-tenue-ennemi', worldOwner: true, teste: { puissance: true }, base: 51, target: 51 + 20 });
+    expect(ennemi.meta?.opposed).toMatchObject({ attackerId: pj.actorId, test: pj.teste, aT: { sl: 1, base: pj.base, target: pj.target }, defenderMustWin: true });
+    expect(mbState().resolvedScenes, 'rien ne se conclut avant le jet de l’armée').toEqual([]);
   });
 
-  it('fige le jet de l’armée avec le catalogue de la bataille', () => {
-    const jeterLeDe = vi.spyOn(tests, 'jeterLeDe');
-    try {
-      const { aT } = openHold();
-      const jetDeLArmee = jeterLeDe.mock.calls.find(([jet]) => jet.porteur === mbState().ennemi.combatant.id);
-      expect(jetDeLArmee?.[5]).toBe(banc.getState().catalogue);
-      expect(aT.base).toBe(55);
-    } finally {
-      jeterLeDe.mockRestore();
-    }
-  });
-
-  it('tenir un Round : le PJ l’emporte sur le jet figé → Puissance ennemie −2, Scène réimposée', () => {
-    const { aT } = openHold();
-    jeterAuDR(aT.sl + 1);
+  it('tenir un Round : le PJ l’emporte → Puissance ennemie −2, Scène réimposée', () => {
+    openHold();
+    opposer(-1);
     const mb = mbState();
     expect(armyMight(mb.ennemi)).toBe(55 - 2);
     expect(mb.sceneState['tenez-votre-position']).toMatchObject({ held: 1, breakpoint: 0 });
@@ -1048,17 +1054,17 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     expect(mb.actedHeroes).toEqual([banc.getState().party[0].id]);
   });
 
-  it('l’ennemi l’emporte de 3 DR sur le jet figé → Point de rupture +3, la position tient sous le seuil', () => {
-    const { aT } = openHold();
-    jeterAuDR(aT.sl - 3);
+  it('l’ennemi l’emporte de 3 DR → Point de rupture +3, la position tient sous le seuil', () => {
+    openHold();
+    opposer(3);
     const mb = mbState();
     expect(mb.sceneState['tenez-votre-position']).toMatchObject({ held: 1, breakpoint: 3, broken: false });
     expect(mb.imposed).toContain('tenez-votre-position');
   });
 
   it('le Point de rupture ≥ 10 conclut la Scène par une déroute (plus de réimposition)', () => {
-    const { aT } = openHold(2, 8);
-    jeterAuDR(aT.sl - 4); // breakpoint 12 ≥ 10 → rupture
+    openHold(2, 8);
+    opposer(4); // breakpoint 12 ≥ 10 → rupture
     const mb = mbState();
     expect(mb.sceneState['tenez-votre-position']).toMatchObject({ breakpoint: 12, broken: true });
     expect(mb.imposed).not.toContain('tenez-votre-position');
@@ -1066,25 +1072,25 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
   });
 
   it('une tenue dit l’effet appliqué et la relance du Round suivant, sans le Point de rupture', () => {
-    const { aT } = openHold();
+    openHold();
     const entrees = capterLesEntrees(banc);
-    jeterAuDR(aT.sl - 3);
+    opposer(3);
     expect(comptes(entrees)).toEqual([C({
       flux: 'batailleDeMasse', quoi: 'tenue', scene: A('tenez-votre-position'), effets: [{ target: 'might', side: 'ennemi', amount: -2 }], bonus: 10,
     })]);
   });
 
   it('une rupture dit le Point de rupture et son seuil', () => {
-    const { aT } = openHold(2, 8);
+    openHold(2, 8);
     const entrees = capterLesEntrees(banc);
-    jeterAuDR(aT.sl - 4);
+    opposer(4);
     expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'rupture', scene: A('tenez-votre-position'), pointDeRupture: 12, seuil: 10 })]);
   });
 
   it('le 5e Round tenu vaut −2, puis la déroute, sans relance promise (ADE II 08 l.163)', () => {
-    const { aT } = openHold(4, 0);
+    openHold(4, 0);
     const entrees = capterLesEntrees(banc);
-    jeterAuDR(aT.sl - 3);
+    opposer(3);
     expect(comptes(entrees)).toEqual([
       C({ flux: 'batailleDeMasse', quoi: 'tenue', scene: A('tenez-votre-position'), effets: [{ target: 'might', side: 'ennemi', amount: -2 }] }),
       C({ flux: 'batailleDeMasse', quoi: 'rupture', scene: A('tenez-votre-position'), pointDeRupture: 3, seuil: 10 }),
@@ -1160,8 +1166,7 @@ describe('Les postés d’une action en sont les participants, réglés par les 
     auRound();
     poster('motivation', banc.getState().party[0].id);
     expect(Object.keys(mbState().assignment)).toHaveLength(1);
-    seedBattleRng(3);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     banc.getState().fenetreValider('batailleDeMasse');
     expect(mbState().assignment).toEqual({});
   });
@@ -1373,23 +1378,37 @@ describe('Budget PARTAGÉ (C2b) — ADE II 8 l.65 : « comme à l\'accoutumée, 
 });
 
 describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
-  it('le clash réduit les deux Puissances d\'au moins 5 sans faire avancer le Round', () => {
-    start({ plannedRounds: 3 });
+  it('chaque armée jette sa Puissance courante et retire à l’autre 10 + son DR, 5 au moins, sans faire avancer le Round', () => {
+    start({ plannedRounds: 3, puissanceAlliee: 60, puissanceEnnemie: 40 });
     auRound();
-    seedBattleRng(7);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    const entrees = capterLesEntrees(banc);
+    choquer(34, 55);
+    expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'choc', round: 1, pertes: { allie: 10 - 1, ennemi: 10 + 3 } })]);
     const mb = mbState();
+    expect({ allie: armyMight(mb.allie), ennemi: armyMight(mb.ennemi) }).toEqual({ allie: 60 - 9, ennemi: 40 - 13 });
     expect(mb.awaitingNext).toBe(true);
     expect(mb.round).toBe(1);
-    expect(armyMight(mb.allie)).toBeLessThanOrEqual(50 - 5);
-    expect(armyMight(mb.ennemi)).toBeLessThanOrEqual(55 - 5);
+  });
+
+  it('l’armée alliée jette sous sa préparation, celle du Discours inspirant au premier Round seul (l.71, l.81)', () => {
+    start({ plannedRounds: 3, modificateurAllie: 20 });
+    banc.setState({ massBattle: { ...mbState(), firstRoundBonus: 10 } });
+    auRound();
+    const cibles = () => {
+      banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+      return banc.getState().pendingCascade!.participants.map((e) => [e.worldOwner, e.teste, garanti(e.target, e.id, 'cible') - garanti(e.base, e.id, 'Puissance')]);
+    };
+    expect(cibles()).toEqual([[true, { puissance: true }, 30], [true, { puissance: true }, 0]]);
+    jeter(50);
+    jeter(50);
+    banc.getState().fenetreValider('batailleDeMasse');
+    expect(cibles().map(([, , mod]) => mod)).toEqual([20, 0]);
   });
 
   it('la validation de la bataille passe au Round suivant et réinitialise l\'état par-Round', () => {
     start({ plannedRounds: 2, situations: [['motivation'], ['ligne-de-mire']] });
     auRound();
-    seedBattleRng(3);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     banc.getState().fenetreValider('batailleDeMasse');
     const mb = mbState();
     expect(mb.round).toBe(2);
@@ -1397,15 +1416,14 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
     expect(mb.resolvedScenes).toEqual([]);
     expect(mb.actedHeroes).toEqual([]);
     expect(mb.situation).toEqual(['ligne-de-mire']);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     expect(mbState().phase).toBe('over');
   });
 
   it('une armée réduite à 0 est détruite immédiatement', () => {
     start({ plannedRounds: 5, puissanceEnnemie: 5 });
     auRound();
-    seedBattleRng(9);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     const mb = mbState();
     expect(armyMight(mb.ennemi)).toBe(0);
     expect(mb.phase).toBe('over');
@@ -1434,8 +1452,7 @@ describe('Modèle Combattant-armée (Blessures = Puissance)', () => {
   it('après une perte, un gain de Scène ne remonte pas au-delà du départ', () => {
     start({ puissanceAlliee: 50, plannedRounds: 3, situations: [['motivation'], ['motivation']] });
     auRound();
-    seedBattleRng(7);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     const afterClash = armyMight(mbState().allie);
     expect(afterClash).toBeLessThan(50);
     banc.getState().fenetreValider('batailleDeMasse');
@@ -1450,16 +1467,15 @@ describe('Aléa & fermeture', () => {
   /** La bataille sans interlude : le Round 1 s'ouvre sur son écran, où la fenêtre tient la main. */
   const enRound = () => start({}, undefined, { interludeLeft: 0 });
 
-  it('l’aléa `null` tire le facteur environnemental au RNG de la partie : même graine, même facteur (ADE II 08 l.309)', () => {
-    const tire = (): string | undefined => {
-      enRound();
-      seedBattleRng(41);
-      banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
-      return mbState().hazard;
-    };
-    const premier = tire();
-    expect(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).map((h) => h.id)).toContain(premier);
-    expect(tire()).toBe(premier);
+  it('l’aléa `null` ouvre le tirage de la table des facteurs environnementaux, que le journal dit (ADE II 08 l.309-322)', () => {
+    enRound();
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
+    expect(etape()).toMatchObject({ kind: 'bataille-alea', worldOwner: true, table: { tableId: 'bataille-alea' } });
+    const peur = garanti(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).find((h) => h.id === 'peur'), 'peur', 'facteur du banc');
+    jeter(peur.min);
+    expect(mbState().hazard).toBe('peur');
+    expect(entrees).toContainEqual(entreeDeDonnee({ category: 'massBattleHazards', id: 'peur' }, { nature: 'aleaDeBataille' }));
   });
 
   it('le facteur se choisit par l’id de sa ligne, que l’état, le journal et la Vue désignent (`fenetreChoisir`, ADE II 08 l.309)', () => {
@@ -1484,7 +1500,8 @@ describe('Aléa & fermeture', () => {
     const vue = batailleEnVue(banc.getState());
     expect(vue?.tirerAlea).toMatchObject({ libelle: t('mbf.tirerAlea', { die: '1d4' }), refus: null });
     expect(vue?.choisirAlea).toMatchObject([{ libelle: pluie.label, refus: null }]);
-    lesDesA(10, 100, () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', valeur));
+    banc.getState().fenetreChoisir('batailleDeMasse', 'alea', valeur);
+    if (valeur === null) jeter(4);
     expect(mbState().hazard).toBe(pluie.id);
   });
 
@@ -1496,8 +1513,8 @@ describe('Aléa & fermeture', () => {
     }));
     start({ modificateurAllie: 60 }, undefined, { interludeLeft: 0 });
     const entrees = capterLesEntrees(banc);
-    lesDesA(1, 96, () => banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true));
-    expect(entrees).toEqual([C({ flux: 'batailleDeMasse', quoi: 'choc', round: 1, pertes: { allie: 6, ennemi: 12 } })]);
+    choquer(96, 96);
+    expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'choc', round: 1, pertes: { allie: 6, ennemi: 12 } })]);
   });
 
   it.each(['lancé', 'fixé', 'inversé'])('le dé %s d’une Scène utilise les bandes de la partie', (geste) => {
@@ -1608,14 +1625,13 @@ describe('C18 — les jalons d’une bataille de masse (#7051)', () => {
   });
 
   it.each([
-    { cas: 'une armée détruite', spec: { plannedRounds: 5, puissanceEnnemie: 5 }, graine: 9, issue: 'allie', detruite: true },
-    { cas: 'le dernier Round prévu', spec: { plannedRounds: 1 }, graine: 7, issue: undefined, detruite: false },
-  ] as const)('$cas clôt la bataille sur son issue et ses deux armées', ({ spec, graine, issue, detruite }) => {
+    { cas: 'une armée détruite', spec: { plannedRounds: 5, puissanceEnnemie: 5 }, issue: 'allie', detruite: true },
+    { cas: 'le dernier Round prévu', spec: { plannedRounds: 1 }, issue: undefined, detruite: false },
+  ] as const)('$cas clôt la bataille sur son issue et ses deux armées', ({ spec, issue, detruite }) => {
     start(spec);
     auRound();
-    seedBattleRng(graine);
     const entrees = capterLesEntrees(banc);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    choquer();
     const { allie, ennemi, outcome } = mbState();
     expect(jalons(entrees)).toEqual([entreeDeJalon({
       flux: 'batailleDeMasse', moment: 'cloture', issue: issue ?? garanti(outcome, 'bataille', 'issue de la bataille'),

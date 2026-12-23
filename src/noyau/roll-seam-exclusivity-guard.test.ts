@@ -519,8 +519,8 @@ function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
 const rollers = detenteur(() => engineRollerExports(prodFiles('src/engine')));
 /** Table `{ module: [rouleurs] }` de (D), lue par `scanEngineDelegatedRoll` — détenue, comme `rollers()`. */
 const delegues = detenteur(() => tableDesExports(prodFiles('src/engine'), rollers().keys()));
-/** Table d'une fixture de (D) : le module de `resolveClash`. */
-const MASS_BATTLE = { 'src/engine/massBattle.ts': ['resolveClash'] };
+/** Table d'une fixture de (D) : le module de `resolveCrewTestByRoles`. */
+const CREW_MORALE = { 'src/engine/crewMorale.ts': ['resolveCrewTestByRoles'] };
 
 type Stock = Map<string, { n: number; kind: string; why?: string; porteurs?: Record<string, string[]> }>;
 
@@ -682,25 +682,25 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   };
 
   it('la table des exports compte un export RÉEXPORTÉ sous le nom qu’il exporte', () => {
-    const fichier = { rel: 'src/engine/x.ts', text: "export { resolveClash as melee } from './massBattle';\nexport const autre = () => 0;\n" };
-    expect(tableDesExports([fichier], ['resolveClash', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
+    const fichier = { rel: 'src/engine/x.ts', text: "export { resolveCrewTestByRoles as melee } from './crewMorale';\nexport const autre = () => 0;\n" };
+    expect(tableDesExports([fichier], ['resolveCrewTestByRoles', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
   });
 
-  it('la liste des rouleurs est DÉRIVÉE, transitivement : `rollMightTest` ET `resolveClash` en sont', () => {
+  it('la liste des rouleurs est DÉRIVÉE, transitivement : `resolveCrewTest` ET `resolveCrewTestByRoles` en sont', () => {
     const r = rollers();
-    expect(r.get('rollMightTest')?.file).toBe('src/engine/massBattle.ts');
-    expect(r.get('resolveClash')?.file, 'resolveClash ne roule QUE via rollMightTest — sans clôture transitive, le site fondateur du trou reste invisible').toBe('src/engine/massBattle.ts');
+    expect(r.get('resolveCrewTest')?.file).toBe('src/engine/crewMorale.ts');
+    expect(r.get('resolveCrewTestByRoles')?.file, 'resolveCrewTestByRoles ne roule QUE via resolveCrewTest — sans clôture transitive, son site reste invisible').toBe('src/engine/crewMorale.ts');
     expect(r.has('rollTest'), 'rollTest/d100 sont la population du garde d’exclusivité, pas de celui-ci').toBe(false);
   });
 
-  it('le call-site massBattle est VISIBLE au garde (plus aucun Test résolu hors de tout registre)', () => {
+  it('le call-site de la batterie est VISIBLE au garde (plus aucun Test résolu hors de tout registre)', () => {
     const sites = scanEngineDelegatedRoll(
-      'src/noyau/massBattleFlow.ts',
-      readFileSync(join(ROOT, 'src/noyau/massBattleFlow.ts'), 'utf8'),
+      'src/noyau/monde/shipBattery.ts',
+      readFileSync(join(ROOT, 'src/noyau/monde/shipBattery.ts'), 'utf8'),
       delegues(),
     );
-    expect(sites.map((s: { name: string }) => s.name)).toContain('resolveClash');
-    expect(ENGINE_DELEGATED_ROLL_STOCK.has('src/noyau/massBattleFlow.ts')).toBe(true);
+    expect(sites.map((s: { name: string }) => s.name)).toContain('resolveCrewTestByRoles');
+    expect(ENGINE_DELEGATED_ROLL_STOCK.has('src/noyau/monde/shipBattery.ts')).toBe(true);
   });
 
   it('le compte par fichier est EXACT et fail-closed (site en plus, entrée périmée, fichier hors registre)', () => {
@@ -717,11 +717,11 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   });
 
   it('(S) position de spec : le MÊME appel dans un callback `resolve` de spec n’est pas un site', () => {
-    const imp = "import { resolveClash } from '../engine/massBattle';\n";
-    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => resolveClash(p.a, p.b, battleRng()) });`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, MASS_BATTLE)).toEqual([]);
-    const libre = `${imp}function go(p) { return resolveClash(p.a, p.b, battleRng()); }`;
-    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, MASS_BATTLE).length).toBe(1);
+    const imp = "import { resolveCrewTestByRoles } from '../engine/crewMorale';\n";
+    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => resolveCrewTestByRoles(p.a, p.b, battleRng()) });`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', spec, CREW_MORALE)).toEqual([]);
+    const libre = `${imp}function go(p) { return resolveCrewTestByRoles(p.a, p.b, battleRng()); }`;
+    expect(scanEngineDelegatedRoll('src/state/x.ts', libre, CREW_MORALE).length).toBe(1);
   });
 });
 
@@ -734,18 +734,18 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS sont mesurés', () => {
   it('un import RENOMMÉ compte sous son nom exporté (liaison résolue)', () => {
     const renomme = [
-      "import { resolveClash as duel } from '../engine/massBattle';",
+      "import { resolveCrewTestByRoles as duel } from '../engine/crewMorale';",
       'function go(p) { return duel(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, MASS_BATTLE)).toEqual([{ line: 2, name: 'resolveClash' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, CREW_MORALE)).toEqual([{ line: 2, name: 'resolveCrewTestByRoles' }]);
   });
 
-  it('un appel par NAMESPACE (`mb.resolveClash(…)`) compte', () => {
+  it('un appel par NAMESPACE (`mb.resolveCrewTestByRoles(…)`) compte', () => {
     const ns = [
-      "import * as mb from '../engine/massBattle';",
-      'function go(p) { return mb.resolveClash(p.a, p.b, battleRng()); }',
+      "import * as mb from '../engine/crewMorale';",
+      'function go(p) { return mb.resolveCrewTestByRoles(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, MASS_BATTLE)).toEqual([{ line: 2, name: 'resolveClash' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, CREW_MORALE)).toEqual([{ line: 2, name: 'resolveCrewTestByRoles' }]);
   });
 
   it('SURVEILLANCE : aucun rouleur d’engine n’a d’HOMONYME dans un autre module (l’index est à plat)', () => {
@@ -760,12 +760,12 @@ describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS so
   });
 
   it('angle mort : un dé qui n’est ni `rollTest` ni `d100` (ex. `rollDice`) n’est vu par AUCUN des trois scanners', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/massBattleFlow.ts'), 'utf8');
-    const hazard = /function tirerLAlea[\s\S]*?\n}/.exec(src)?.[0] ?? '';
-    expect(hazard, 'tirerLAlea a bougé — l’exemple d’angle mort cité par la doc doit rester mesurable').toContain('rollDice(de, battleRng())');
-    expect(scanRollSeamExclusivity('src/noyau/massBattleFlow.ts', hazard)).toEqual([]);
-    expect(scanPendingJetFabrication('src/noyau/massBattleFlow.ts', hazard)).toEqual([]);
-    expect(scanEngineDelegatedRoll('src/noyau/massBattleFlow.ts', hazard, delegues())).toEqual([]);
+    const src = readFileSync(join(ROOT, 'src/noyau/combatEffects.ts'), 'utf8');
+    const differe = /function scheduleDelayedOps[\s\S]*?\n}/.exec(src)?.[0] ?? '';
+    expect(differe, 'scheduleDelayedOps a bougé — l’exemple d’angle mort cité par la doc doit rester mesurable').toContain('rollDice(spec, battleRng())');
+    expect(scanRollSeamExclusivity('src/noyau/combatEffects.ts', differe)).toEqual([]);
+    expect(scanPendingJetFabrication('src/noyau/combatEffects.ts', differe)).toEqual([]);
+    expect(scanEngineDelegatedRoll('src/noyau/combatEffects.ts', differe, delegues())).toEqual([]);
   });
 });
 

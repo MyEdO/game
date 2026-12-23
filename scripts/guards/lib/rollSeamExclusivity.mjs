@@ -202,8 +202,8 @@ export function scanRollSeamExclusivity(relPath, contenu, opts = {}, sourceFile)
 //   (D) le roulage DÉLÉGUÉ AU MOTEUR — `rollSeamExcluded` exempte `src/engine/**` de principe (le
 //       moteur reçoit un rng, il ne décide pas du surfaçage) ; un export d'engine dont le corps
 //       roule, appelé depuis un flux, rend le CALL-SITE invisible aux deux gardes
-//       (`rollMightTest` (`src/engine/massBattle.ts`) → `rollTest`, atteint par
-//       `resolveClash` → `jouerLeTestSpectaculaire` (`src/noyau/massBattleFlow.ts`)).
+//       (`resolveCrewTest` (`src/engine/crewMorale.ts`) → `rollTest`, atteint par
+//       `resolveCrewTestByRoles` depuis `src/noyau/monde/shipBattery.ts`).
 // Les listes (stocks + justifications) restent EN POLICY dans `rollSeamWhitelist.mjs`.
 // ===========================================================================================
 
@@ -403,8 +403,8 @@ export function scanDesHorsPorte(relPath, contenu, table, sourceFile, checker) {
 /**
  * (D) partie 1 — DÉRIVE la liste des exports de `src/engine` qui roulent : corps appelant `rollTest(`/
  * `d100(` DIRECTEMENT, puis clôture TRANSITIVE (un export qui appelle un rouleur roule aussi). La
- * transitivité n'est pas un luxe : `resolveClash` ne roule qu'à travers `rollMightTest` — s'arrêter
- * au direct rate exactement le site fondateur du ticket. `rollTest`/`d100` eux-mêmes sont RETIRÉS de
+ * transitivité n'est pas un luxe : `resolveCrewTestByRoles` ne roule qu'à travers `resolveCrewTest` — s'arrêter
+ * au direct rate son site. `rollTest`/`d100` eux-mêmes sont RETIRÉS de
  * la liste : leurs call-sites de `src/state` sont déjà la population du garde d'exclusivité.
  * @param {FichierLu[]} engineFiles
  * @returns {Map<string, { file: string, line: number }>} nom exporté → site de déclaration

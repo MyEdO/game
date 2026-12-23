@@ -3598,6 +3598,57 @@
     }
   },
   {
+    "id": "bataille-ouverture",
+    "type": "stakes",
+    "label": "Scènes du Round",
+    "cascade": "combat",
+    "template": "Le dé désigne la première Scène présentée ce Round ; les suivantes viennent dans l’ordre de la liste.",
+    "form": "descripteur",
+    "rule": {
+      "id": "configuration-du-terrain-de-bataille",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.128"
+    }
+  },
+  {
+    "id": "bataille-puissance",
+    "type": "stakes",
+    "label": "Test spectaculaire de Puissance",
+    "cascade": "combat",
+    "template": "Chaque armée retire à l’autre 10 + son DR de Puissance, 5 au moins.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-spectaculaire-de-puissance",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 08 l.120"
+    }
+  },
+  {
+    "id": "bataille-alea",
+    "type": "stakes",
+    "label": "Facteur environnemental",
+    "cascade": "combat",
+    "template": "Le facteur qui pèse sur ce Round de bataille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "facteurs-environnementaux",
+      "type": "regle"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.309-322"
+    }
+  },
+  {
     "id": "bataille-preparation",
     "type": "stakes",
     "label": "Préparation de la bataille",
