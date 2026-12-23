@@ -146,7 +146,28 @@
     "class": {
       "id": "citadins"
     },
-    "desc": "*Vous vivez dans la rue et vous subsistez grâce à la charité des autres, vous servant de votre charisme et de votre force de persuasion.*\n\nLa rumeur, que l'on entend principalement dans les campagnes, prétendant que les rues d'Altdorf sont pavées d'or n'est qu'une moquerie cruelle envers ses Mendiants. Ils ne peuvent que se reposer sur la générosité des étrangers, et récupèrent les détritus issus de la fange de la ville, alors que certains dandys fanfarons n'hésitent pas à leur donner, sourire aux lèvres, quelques piécettes pour les faire déguerpir. Les lois ne leur accordent que peu de protection, et la garde n'a pas beaucoup de sympathie pour les vagabonds.\n\nLes Mendiants, pour la plupart orphelins, échouent dans les rues après avoir effectué de nombreux allers-retours dans des Maisons de Miséricorde une bonne partie de leur vie. Une fois qu'ils ont appris les rudiments du quémandage et qu'ils savent à peu près faire la manche, les Mendiants améliorent leurs techniques à l'aide de déguisements et autres stratagèmes pour attirer la compassion d'autrui. Certains Mendiants ne sont cependant pas des démunis, mais des employés des échelons les plus bas de l'échelle sociale, comme les vidangeurs, les chiffonniers et les collecteurs d'os.\n\n« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »\n\n– Elsie, Clocharde halfling\n\n« J'ai perdu ma jambe au cours de la Bataille de Bögenwasser. J'ai eu les deux mains dévorées par un squig lorsque les gobelins nous ont tendu une embuscade pendant notre patrouille près de Bögenauser. Tout ça pour protéger le Reikland et notre Empereur. »\n\n– Klaas, Soldat vétéran\n\n« Tu pourras aller sur Königsplatz la semaine prochaine – j'ai besoin que tu fiches du bordel sur Luitpoldstrasse aujourd'hui. Pourquoi ? Mieux vaut ne pas demander, tout ce que t'as à savoir c'est que les Cutters ont besoin que la Garde soit distraite. Et, pour le bien de mes affaires, je fais en sorte de ne pas offenser les Cutters, et si tu veux devenir prospère, je te conseille de suivre mon exemple. »\n\n– « Le Kaiser », Roi des Mendiants d'Altdorf\n\nCeux qui vivent dans la rue ne peuvent changer qu'en la quittant. Certains Mendiants n'hésiteront pas à abandonner les caniveaux derrière eux dès qu'une opportunité de partir à l'aventure se présentera à eux, tant qu'ils ne sont pas utilisés comme chair à canon. Ceux qui n'ont pas les moyens d'engager un porteur peuvent employer un autre mendiant, sachant que la débrouillardise de ces derniers est d'un grand secours lorsqu'on se retrouve affamé et sans le sou. Et, si jamais les choses tournent mal, il n'est pas bien compliqué de retourner à une vie de mendicité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prince-marchand-or-3",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "4a91be54595d2181"
+        },
+        {
+          "kind": "blocs",
+          "sec": "roi-des-mendiants-argent-2",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 9,
+          "sum": "c4eb20e90fa1251a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 58
@@ -172,8 +193,8 @@
           "kind": "blocs",
           "sec": "roi-des-mendiants-argent-2",
           "secOcc": 1,
-          "b0": 8,
-          "b1": 15,
+          "b0": 10,
+          "b1": 17,
           "sum": "d26b1c0575ce309a"
         }
       ]
@@ -3733,9 +3754,9 @@
           "kind": "blocs",
           "sec": "roi-des-mendiants-argent-2",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 7,
-          "sum": "50c93188d2c10581"
+          "b0": 3,
+          "b1": 9,
+          "sum": "c4eb20e90fa1251a"
         }
       ]
     },
@@ -6204,8 +6225,8 @@
           "kind": "blocs",
           "sec": "roi-des-mendiants-argent-2",
           "secOcc": 1,
-          "b0": 8,
-          "b1": 15,
+          "b0": 10,
+          "b1": 17,
           "sum": "d26b1c0575ce309a"
         }
       ]
