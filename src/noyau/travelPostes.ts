@@ -257,7 +257,7 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   const gibier = gibierDeLaRoute(get(), plan);
   const postes = effectifDesVoyageurs(get(), voyageurs).flatMap((hero) => {
     const tenu = tenus[hero.id];
-    const poste = tenu && posteDuMoment(hero, tenu, gibier, cat);
+    const poste = tenu && posteDuMoment(hero, tenu, gibier, get().catalogue);
     return poste ? [[hero, poste] as const] : [];
   });
   const steps = bandeDePostes(get, voyageurs, postes, weather, stages, suffixe);
