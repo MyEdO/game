@@ -172,6 +172,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
       return decision.joue ? { ...decision.sujet, difficulty: decision.difficulty, drCible: e.drCible } : undefined;
     }
     case 'choix':
+    case 'repartition':
       return undefined;
     default:
       return flow satisfies never;

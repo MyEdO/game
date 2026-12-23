@@ -30,6 +30,7 @@ import {
   dureeDeLaFeuille,
   coutAvantageTexte,
   optionsDites,
+  repartitionDite,
   formuleSignee,
   humanizeFormula,
 } from './humanize';
@@ -79,6 +80,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
         });
       }).join(' / ') });
     }
+    case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: flowSummary(f.effets, etats, cat) });
   }
 }
 
@@ -145,6 +147,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
         return rows.length ? [{ t: 'sub', label: dataLabel(o.label) }, ...rows] : [];
       });
     }
+    case 'repartition': return flowOpRows(f.effets, etats, cat);
   }
 }
 

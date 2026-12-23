@@ -398,6 +398,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     // jet, Déstabilisante). Sans descendre, un `test` enfoui sous un `choix` serait rendu MUET par
     // `runPureFlowLines`, qui n'a aucun `case 'choix'`.
     case 'choix': return flow.options.every((o) => !o.flow || flowHasChoiceSeulement(o.flow));
+    case 'repartition': return flowHasChoiceSeulement(flow.effets);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
   }

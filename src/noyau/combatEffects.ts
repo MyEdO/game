@@ -231,6 +231,7 @@ import {
   flowEffects,
   evalCondition,
   executerFlow,
+  repartitionHorsDuLancer,
   leafOpsCtx,
   lierLesTirages,
   EMPTY_FLOW,
@@ -1918,6 +1919,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       const after = reste();
       return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, conditions(), porteur, issue), after, { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] });
     },
+    repartition: repartitionHorsDuLancer,
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel
     // à l'appelant, à qui de décider (c'est lui qui sait s'il enchaîne quelque chose).
     fin: flush,

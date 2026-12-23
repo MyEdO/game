@@ -63,6 +63,7 @@ import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { effetDurableSchema, type MatiereDArmure, type NatureDInfluence, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type {
+  FormuleParDR,
   GameOp,
   OpPassive,
   fenetreDeDeterminationSchema,
@@ -81,7 +82,7 @@ import {
   surLesIndicesPropres,
   traitsAccordesPar,
 } from './grantedTraits';
-import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
+import { caracDuCombattant, evaluer, quantiteParDR, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
 import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import { rollMutation } from '../data/schemas/catalogue/mutations';
@@ -1016,6 +1017,9 @@ export interface OpsCtx {
   /** Point où se pose la zone d'une op `zone` quand ce n'est pas la case de sa cible : le point d'arrivée d'une arme
    *  lancée qui manque (LDB 14 l.142 ; #4202). */
   centreDeZone?: { x: number; y: number; z?: number };
+  /** Ids des combattants que le lancer laisse désigner (nœud `repartition`) : ceux que le Sort touche ou, sans zone ni
+   *  nombre de cibles, ceux à sa portée (`noyau/combatFlow.ciblesDesignables`). VDM 06 l.427 ; Lustria 78 l.77, l.105 */
+  ciblesDesignables?: readonly string[];
   /** Clause d'Avantage de groupe (AA) du Trait Redoutable (`MDG 16 l.13`) : branché par le store
    *  (`noyau/combat/advantagePool.ts` `creditOpposingAdvantage`, fourni par `turnHooks.fireTurnEdgeTriggers`
    *  pour `onTurnStart`) sur l'op `topUpAdvantage{feedOpposingPool:true}` — crédite `n` (l'Indice PLEIN) à la
@@ -1070,10 +1074,13 @@ function formuleDuCtx(f: Formula, sujets: SujetsDeFormule, ctx: OpsCtx): number 
 /** Les sujets d'une Formule d'op : son référent (`ref`, le lanceur à défaut la cible) et la cible de l'op (`surLaCible`). */
 interface SujetsDeFormule { ref: Combatant; cible: Combatant }
 
+/** La quantité par DR `q` d'une op, dans son contexte (`quantiteParDR`). */
+const quantiteDuCtx = (q: FormuleParDR | undefined, sujets: SujetsDeFormule, ctx: OpsCtx): number =>
+  quantiteParDR(q, ctx, referentDuLancer(sujets.ref, sujets.cible, catalogueDu(ctx)), catalogueDu(ctx));
+
 /** La distance d'une poussée ou d'une téléportation : ses mètres, plus ceux de chaque palier de DR. LDB 47 l.479, l.519 */
 function distanceDuCtx(o: Extract<GameOp, { op: 'push' | 'teleport' }>, sujets: SujetsDeFormule, ctx: OpsCtx): number {
-  const parDR = o.perSL ? slBonus(ctx, { every: o.perSL.every, amount: 1, de: o.perSL.de }) * Math.max(0, formuleDuCtx(o.perSL.metersFormula, sujets, ctx)) : 0;
-  return Math.max(0, formuleDuCtx(o.meters, sujets, ctx)) + parDR;
+  return Math.max(0, formuleDuCtx(o.meters, sujets, ctx)) + quantiteDuCtx(o.perSL, sujets, ctx);
 }
 
 /** Durée INTRINSÈQUE portée par l'op (Rounds, sinon horloge depuis `ctx.now`), à défaut celle du
@@ -1210,7 +1217,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
@@ -1492,7 +1499,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'indiceMod':
-      return c.traits?.some((t) => t.id === o.trait.id && t.value !== undefined) ? null : { op: 'indiceMod', trait: o.trait };
+      return c.traits?.some((t) => t.id === o.trait.id && t.value !== undefined && !(typeof o.amount === 'number' && o.amount < 0 && t.value <= (o.min ?? 0))) ? null : { op: 'indiceMod', trait: o.trait };
     case 'endPsych': {
       if (afflictionsFinies(c, o, ctx, cat).length) return null;
       const type = typeDeFin(o, ctx);
@@ -2081,7 +2088,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'indiceMod': {
         const duree = durationFromOp(o, ctx, sujets);
-        const borne = o.max !== undefined ? { max: o.max } : {};
+        const borne = { ...(o.max !== undefined ? { max: o.max } : {}), ...(o.min !== undefined ? { min: o.min } : {}) };
         const amount = formuleDuCtx(o.amount, sujets, ctx);
         surLesIndicesPropres(target, cat, () => {
           (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, indiceMod: { trait: o.trait.id, amount, ...borne } });
@@ -2653,11 +2660,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'castWard': {
         const duree = durationFromCtx(ctx);
-        let radius = Math.max(0, formuleDuCtx(o.radius, sujets, ctx));
-        if (o.perSL) {
-          radius += slBonus(ctx, { every: o.perSL.every, amount: 1, de: o.perSL.de })
-            * Math.max(0, formuleDuCtx(o.perSL.radiusFormula, sujets, ctx));
-        }
+        const radius = Math.max(0, formuleDuCtx(o.radius, sujets, ctx)) + quantiteDuCtx(o.perSL, sujets, ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -3261,9 +3264,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (sousIvresse.length) absorber(applyOps(target, sousIvresse, imbrique({ effectId: EFFET_D_IVRESSE, defaultDurationRounds: undefined, ...echeance })));
         break;
       }
-      case 'narrative':
-        lines.push({ sorte: 'narration', texte: dataLabel(o.text), ...(o.nombre === undefined ? {} : { nombre: Math.round(formuleDuCtx(o.nombre, sujets, ctx)) }) });
+      case 'narrative': {
+        const compte = formuleDuCtx(o.nombre ?? 0, sujets, ctx) + quantiteDuCtx(o.perSL, sujets, ctx);
+        const plafond = o.max === undefined ? Infinity : formuleDuCtx(o.max, sujets, ctx);
+        lines.push({ sorte: 'narration', texte: dataLabel(o.text), ...(o.nombre === undefined && !o.perSL ? {} : { nombre: Math.round(Math.min(plafond, compte)) }) });
         break;
+      }
     }
   }
   // Marque les effets actifs POSÉS par ce sort source (durables) : identité + NI → Dissipation (Sorts

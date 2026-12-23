@@ -36,7 +36,7 @@ const degats = (amount, plus = {}) => ({ op: 'wounds', amount, ...plus, ignoreTB
 const EMPETRE = { kind: 'compare', subject: { who: 'target', condition: 'empetre' }, op: '>=', value: 1 };
 const palier = (dr) => ({ cond: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
-  op: 'zone', shape: 'wall', lengthMeters: BFM, lengthPerSL: { every: 2, metersFormula: BFM, de: 'option' },
+  op: 'zone', shape: 'wall', lengthMeters: BFM, lengthPerSL: { every: 2, formule: BFM, de: 'option' },
   onCross: [degatsDuMur, etat('en-flammes')],
 }));
 

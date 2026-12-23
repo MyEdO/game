@@ -35,7 +35,7 @@ import { missileDamage } from '../../engine/magic';
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import { quantiteParDR, slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG, type RNG } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
@@ -43,7 +43,7 @@ import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { EMPTY_FLOW, evalCondition, reecrireFlow, spellOps, type Flow } from '../../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, reecrireFlow, spellOps, type Flow, type NoeudDeRepartition } from '../../engine/flowCore';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatConditionCtx, optionsAdmises } from '../combat/flowEval';
 import { etatExige } from '../../engine/conditions';
@@ -340,20 +340,59 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
   return Math.max(0.1, Math.min(0.95, 0.5 + (cc - def) / 200));
 }
 
-/** Valeur des effets `flow` joués par `caster` sur `sujets`, ses ops « au lanceur » comptées une fois. Une op de dégât ou
+/** Valeur des effets `flow` joués par `caster` sur `sujets`, ses ops « au lanceur » et ses répartitions comptées une fois. Une op de dégât ou
  *  de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035 */
 function valeurDesEffets(caster: Combatant, flow: FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
   const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
   const hostile = (op: GameOp): boolean => opIsDamage(op) || opIsHostileControl(op, cat);
-  const surSesCibles = spellOps(flow, 'target');
   let raw = 0;
+  const parCible = flow && reecrireFlow(flow, (n): FlowDeSort => {
+    if (n.kind !== 'repartition') return n;
+    raw += valeurDeLaRepartition(caster, n, sujets, opCtx);
+    return EMPTY_FLOW;
+  });
+  const surSesCibles = spellOps(parCible, 'target');
   for (const s of sujets) {
     const sonCamp = !effectivelyHostile(caster, s);
     for (const op of surSesCibles) if (!sonCamp || !hostile(op)) raw += opValue(op, caster, s, opCtx);
   }
-  for (const op of spellOps(flow, 'caster')) if (!hostile(op)) raw += opValue(op, caster, caster, opCtx);
+  for (const op of spellOps(parCible, 'caster')) if (!hostile(op)) raw += opValue(op, caster, caster, opCtx);
   return raw;
+}
+
+/** Les effets `flow` tels qu'une cible `sujet` désignée par `caster` les reçoit : ses choix tranchés, chaque `si` réduit à la
+ *  branche qu'il joue. */
+const effetsSurLaDesignee = (caster: Combatant, flow: FlowDeSort, sujet: Combatant, ctx: OpEvalCtx): FlowDeSort => {
+  const cat = catalogueDu(ctx);
+  const cc = combatConditionCtx(sujet, { ...drsAttendus(ctx), caster, catalogue: cat });
+  return reecrireFlow(garanti(effetsDecides(caster, flow, [sujet], ctx), 'repartition', 'effets sur la cible désignée'),
+    (n) => (n.kind === 'si' ? (evalCondition(n.condition, cc, cat) ? n.alors : n.sinon) ?? EMPTY_FLOW : n));
+};
+
+/** De `cibles`, celle où les effets `flow` d'une répartition valent le plus pour `caster`, la première à égalité ; aucune s'ils
+ *  n'y valent rien. */
+export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: readonly Combatant[], ctx: OpEvalCtx): Combatant | undefined {
+  const mieux = maxBy(cibles, (c) => valeurDesEffets(caster, effetsSurLaDesignee(caster, flow, c, ctx), [c], ctx));
+  return mieux && mieux.value > 0 ? mieux.item : undefined;
+}
+
+/** Valeur des désignations d'une répartition parmi `sujets` : la somme des meilleures valeurs marginales, chacune jugée sur la
+ *  cible telle que les précédentes la laissent. */
+function valeurDeLaRepartition(caster: Combatant, n: NoeudDeRepartition<unknown>, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
+  const cat = catalogueDu(ctx);
+  const drs = drsAttendus(ctx);
+  const total = Math.floor(valeurSansTirage(n.nombre ?? 0, caster, cat) + quantiteParDR(n.parDR, drs, caster, cat));
+  let restants = sujets.filter((s) => !n.parmi || evalCondition(n.parmi, combatConditionCtx(s, { ...drs, caster, catalogue: cat }), cat));
+  let somme = 0;
+  for (let rang = 0; rang < total; rang++) {
+    const cible = meilleureCible(caster, n.effets, restants, ctx);
+    if (!cible) break;
+    const joues = effetsSurLaDesignee(caster, n.effets, cible, ctx);
+    somme += valeurDesEffets(caster, joues, [cible], ctx);
+    restants = [...restants.filter((s) => s !== cible), ...(n.distinctes ? [] : [cloneSousLesOps(cible, spellOps(joues, 'target'), undefined, cat, drs)])];
+  }
+  return somme;
 }
 
 /** De `options`, celle dont les effets (`flowDe`) valent le plus pour `caster` sur `sujets` ; à égalité, la première. */

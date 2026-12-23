@@ -10,6 +10,7 @@ import { actorStatus } from './social';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
+import type { FormuleParDR } from '../data/schemas/grammaire/mecanique';
 import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
 /** Le champ du contexte où se lit chaque DR qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
@@ -196,4 +197,9 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   const magnitude = p.onFailure ? Math.max(0, -sl) : Math.max(0, sl);
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
   return Math.floor(compte / Math.max(1, p.every)) * p.amount;
+}
+
+/** La quantité que `q` ajoute au DR qu'elle lit dans `drs`, sa formule lue contre `ref` ; 0 sans elle. LDB 47 l.17, l.479, l.519 ; VDM 06 l.427 */
+export function quantiteParDR(q: FormuleParDR | undefined, drs: DrsDuCtx, ref: Combatant | Referent, cat: Catalogue = catalogueDuProcessus()): number {
+  return q ? slBonus(drs, { every: q.every, amount: 1, de: q.de }) * Math.max(0, valeurSansTirage(q.formule, ref, cat)) : 0;
 }

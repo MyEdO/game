@@ -3301,7 +3301,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"
@@ -3341,7 +3341,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"
@@ -3381,7 +3381,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"
@@ -3429,7 +3429,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"
@@ -3469,7 +3469,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"
@@ -3509,7 +3509,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"
@@ -3549,7 +3549,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"
@@ -3589,7 +3589,7 @@
             },
             "perSL": {
               "every": 2,
-              "metersFormula": {
+              "formule": {
                 "bonusOf": "force-mentale"
               },
               "de": "option"

@@ -13,8 +13,9 @@ import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type PerSL, type RaisonSansObjet } from '../../engine/ops';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
+import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
+import { quantiteParDR, type DrsDuCtx } from '../../engine/formule';
 import type { Flow, FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
 import { isDescriptiveZone, type ZoneArea, type SceneEffectZone } from './scene';
@@ -304,16 +305,11 @@ export function zonesRoundTick(
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */
 export function resolveZoneMeters(
   base: Formula,
-  perSL: { every: number; metersFormula: Formula; de?: PerSL['de'] } | undefined,
+  perSL: FormuleParDR | undefined,
   ref: Combatant,
   drs: DrsDuCtx,
   rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  let m = Math.max(0, resolveFormula(base, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
-  if (perSL) {
-    const supplement = resolveFormula(perSL.metersFormula, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
-    m += slBonus(drs, { every: perSL.every, amount: 1, de: perSL.de }) * Math.max(0, supplement);
-  }
-  return m;
+  return Math.max(0, resolveFormula(base, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)) + quantiteParDR(perSL, drs, ref, cat);
 }

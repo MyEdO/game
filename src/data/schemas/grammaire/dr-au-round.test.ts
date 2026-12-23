@@ -93,8 +93,8 @@ describe('à l’expiration et à la traversée d’un Sort', () => {
 
 it.each([
   ['perSL', 'target', (every: number) => blesse(1, { every, amount: 1 })],
-  ['lengthPerSL', 'caster', (every: number) => ({ op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every, metersFormula: 2 } })],
-  ['castWard.perSL', 'target', (every: number) => ({ op: 'castWard', radius: 4, mod: -20, perSL: { every, radiusFormula: 4 } })],
+  ['lengthPerSL', 'caster', (every: number) => ({ op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every, formule: 2 } })],
+  ['castWard.perSL', 'target', (every: number) => ({ op: 'castWard', radius: 4, mod: -20, perSL: { every, formule: 4 } })],
 ])('« %s » : l’intervalle est d’au moins 1 DR', (_champ, on, porter) => {
   expect(juger(on, porter(0))).toContain('› intervalle');
   expect(juger(on, porter(1))).toBeNull();

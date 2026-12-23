@@ -13,7 +13,16 @@ import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { evalCondition, executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx, type OptionDeChoix } from '../../engine/flowCore';
+import {
+  evalCondition,
+  executerFlow,
+  flowHasOpADe,
+  leafOpsCtx,
+  repartitionHorsDuLancer,
+  type ActorView,
+  type ConditionCtx,
+  type OptionDeChoix,
+} from '../../engine/flowCore';
 import { deployerLesOptions } from '../../engine/optionsDuChoix';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -88,6 +97,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
       throw new Error('runPureFlowLines: un nœud `test` est cadence-aware — utiliser runCombatFlow/resolveFlowTest.');
     },
     choix: () => undefined,
+    repartition: repartitionHorsDuLancer,
     fin: () => lines,
   }, catalogue);
 }

@@ -35,7 +35,7 @@ const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } })
 const narratif = (text) => ({ op: 'narrative', text });
 const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE };
 
-const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100, de: 'option' } }];
+const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
 /** Les bêtes citées, par id. VDM 11 l.461-462 */
