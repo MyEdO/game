@@ -217,7 +217,7 @@ describe('l’artisan d’un artefact à deux (ADE II 04 l.98)', () => {
 
   it('des deux qui tiennent les deux rôles, l’artisan est celui qui est outillé', () => {
     const banc = monter([mage(A, 60, []), mage(B, 5, [OUTILS])], { taille: BOURG });
-    const roles = rolesDeLArtefact(banc.getState(), lui(banc), lui(banc, B), defDe(banc, 'craftExtended'));
+    const roles = rolesDeLArtefact(banc.getState(), lui(banc), lui(banc, B), defDe(banc, 'craftExtended'), EPEE);
     expect('refus' in roles ? roles : [roles.savant.id, roles.artisan.id]).toEqual([A, B]);
   });
 

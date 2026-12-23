@@ -17,6 +17,7 @@ import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautS
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
+import { preparationsSchema } from '../grammaire/fabrication';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   sensDuJetonSchema,
@@ -151,6 +152,7 @@ const doc = document(
     soinAuRepos: z.literal(true).optional(),
     /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
     creationDArtefact: creationDArtefactSchema.optional(),
+    preparations: preparationsSchema.optional(),
     /** ADE II 04 l.278 */
     recuperationDeMunition: recuperationDeMunitionSchema.optional(),
   },
@@ -178,6 +180,7 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé, les capacités magiques au plus d’un objet et les issues du produit fini' },
+    preparations: { label: 'Métiers des préparations', hint: 'Par forme de préparation, les Métiers qui la fabriquent et le modificateur de leur Test' },
     recuperationDeMunition: { label: 'Récupération d’une munition magique', hint: 'La chance de retrouver intacte celle qui a manqué sa cible, selon le sol' },
   },
   {

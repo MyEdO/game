@@ -9012,11 +9012,90 @@
         "id": "produit-fini"
       },
       "ingredient": {
-        "rarete": "limitee",
-        "crans": 1,
+        "crans": {
+          "limitee": 1,
+          "rare": 2,
+          "exotique": 3,
+          "unique": 3
+        },
         "parSeance": 1,
-        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre ; la peau de razorgor qu’il cite est Limitée"
+        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre : un cran pour une pièce Limitée, comme la peau de razorgor qu’il cite, deux pour une Rare, trois pour une Exotique ou une Unique (Clément, 2026-12-23, #738)."
       }
+    }
+  },
+  {
+    "id": "preparation-alchimique",
+    "type": "regles",
+    "label": "Préparer une potion, un onguent ou un poison",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potions",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "0043ea5868dc5983"
+        },
+        {
+          "kind": "blocs",
+          "sec": "onguents",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "06d3ed87997e963e"
+        },
+        {
+          "kind": "blocs",
+          "sec": "poisons",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a5e6f28bbdabc84c"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 103,
+      "note": "ZI 13 l.447, l.457, l.468"
+    },
+    "maison": "Le Métier (Poisons) du Maître Herboriste (LDB 08 l.3610) est celui que le Zoo impérial nomme Métier (Empoisonneur). Une préparation à plusieurs formes se fait par la meilleure voie de son préparateur.",
+    "preparations": {
+      "potion": [
+        {
+          "metier": "alchimiste"
+        },
+        {
+          "metier": "apothicaire",
+          "mod": -20
+        }
+      ],
+      "onguent": [
+        {
+          "metier": "alchimiste"
+        },
+        {
+          "metier": "herboriste",
+          "mod": -20
+        }
+      ],
+      "poison": [
+        {
+          "metier": "empoisonneur"
+        },
+        {
+          "metier": "poisons"
+        },
+        {
+          "metier": "alchimiste"
+        },
+        {
+          "metier": "apothicaire"
+        }
+      ]
     }
   },
   {

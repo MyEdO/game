@@ -34,6 +34,13 @@ export function levelsForCareer(careerId: string, cat: Catalogue): readonly Entr
   }).get(careerId) ?? [];
 }
 
+/** Les genres de `creature`, de genre en genre. */
+export function genresDeLaCreature(creature: Pick<EntreeDuDataset<'creatures'>, 'genre'>, cat: Catalogue): EntreeDuDataset<'creatures'>[] {
+  const genres: EntreeDuDataset<'creatures'>[] = [];
+  for (let e = entreeDe('creatures', creature.genre?.id, cat); e && !genres.includes(e); e = entreeDe('creatures', e.genre?.id, cat)) genres.push(e);
+  return genres;
+}
+
 export function isNamed(c: EntreeDuDataset<'creatures'>): boolean {
   return c.named === true;
 }

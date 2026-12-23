@@ -28,13 +28,11 @@ export const coutDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObjec
 
 /** L'ingrédient exotique d'une séance. ADE II 04 l.98 ; ZI 13 l.286 */
 const ingredientDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  rarete: harvestRaritySchema,
-  crans: z.number().int().positive(),
+  crans: z.partialRecord(harvestRaritySchema, z.number().int().positive()),
   parSeance: z.number().int().positive(),
   maison: maisonSchema,
 }), {
-  rarete: { label: 'Rareté exigée', hint: 'La rareté de récolte à partir de laquelle une pièce de créature sert d’ingrédient' },
-  crans: { label: 'Crans de Difficulté', hint: 'Crans dont le Test de Savoir (Magie) de la séance s’allège' },
+  crans: { label: 'Crans de Difficulté', hint: 'Par rareté de récolte de la pièce, les crans dont s’allège le Test de Savoir (Magie) de la séance ; une rareté absente ne sert pas d’ingrédient' },
   parSeance: { label: 'Unités par séance', hint: 'Unités de la pièce que consomme une séance' },
   maison: { label: 'Raison' },
 }), admission('l’ingrédient exotique d’une séance : seule la création d’un artefact en verse un'));

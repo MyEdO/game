@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { harvestProfileFor, harvestSizeOf, harvestYield, type HarvestProfile } from './harvest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { harvestProfileFor, harvestSizeOf, harvestYield, pieceDUneDesCreatures, type HarvestProfile } from './harvest';
 import { formatMoney } from './money';
 import type { SizeCategory } from './size';
 
@@ -97,4 +99,14 @@ describe('harvest — Précieuses Entrailles (ZI)', () => {
     expect(harvestSizeOf({ traits: [{ id: 'bestial' }, { id: 'vol' }] }, cataloguePetit)).toBe('moyenne');
     expect(harvestSizeOf({}, cataloguePetit)).toBe('moyenne');
   });
+});
+
+// ZI 13 l.761
+it('chaque créature d’un composant essentiel se récolte, sur elle ou sur une de son genre', () => {
+  const cat = catalogueDuProcessus();
+  const pieces = collectionDuCatalogue('trappings', cat).filter((t) => t.specsSource === 'creatures')
+    .flatMap(({ id }) => collectionDuCatalogue('creatures', cat).filter((c) => c.harvest).map((c) => ({ trappingId: id, spec: c.id })));
+  const sansPiece = collectionDuCatalogue('trappings', cat).flatMap((t) => (t.fabrication?.composant?.creatures ?? [])
+    .filter((c) => !pieces.some((p) => pieceDUneDesCreatures(p, [c], cat))).map((c) => `${t.id} : ${c}`));
+  expect(sansPiece).toEqual([]);
 });
