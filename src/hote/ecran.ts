@@ -156,6 +156,7 @@ import {
   libelleDuStupefiant,
   libelleDuTraumatisme,
   redigerLEntree,
+  texteAuJournal,
   redigerSansRattache,
   texteDeDuree,
   texteDeLaMeteoEnMer,
@@ -2206,15 +2207,15 @@ const tonDeLEvenement = (etat: Jeu, e: CombatEvent): Ton => {
 
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
- *  l'appel, montré à la demande ; le début d'un round, à son rang sous `journal/round/`. Un événement sans texte n'en
- *  écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
+ *  l'appel, montré à la demande ; le début d'un round, à son rang sous `journal/round/`. Un événement sans texte
+ *  (`texteAuJournal`) n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
  *  alerte, dès qu'une ligne s'écrit un autre jour que `veille` (le jour de la dernière ligne déjà écrite, `null` avant
  *  la première) ; `jour` est celui de la dernière ligne de l'appel. */
 export function lignesDuJournal(etat: Jeu, avant: number, journal: readonly LigneDuJournal[], veille: number | null): { lignes: Ligne[]; jour: number | null } {
   let jour = veille;
   const lignes = journal.reduce<Ligne[]>((lignes, l, i) => {
     const entree = l.de === 'journal' ? l.entree : l.evenement.entree;
-    const texte = redigerLEntree(entree);
+    const texte = texteAuJournal(entree);
     if (!texte) return lignes;
     const precedente = lignes[lignes.length - 1] as Ligne | undefined;
     if (l.de === 'combat' && l.evenement.kind === 'detail' && precedente) {

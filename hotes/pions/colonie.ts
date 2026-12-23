@@ -7,7 +7,7 @@ import { chargerLesPreferences } from '../../src/hote/preferences';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeResultat, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { avisDeRemplacement, sauvegardable, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
@@ -143,7 +143,10 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     lignes.push(...suite.journal);
     refus = suite.refus ?? null;
     if (o.partie.etat().battle) {
-      ouvrirLeCombat(combat, { partie: o, dessins, stockage, recus: [], fin: () => tenter(() => enregistrer()) });
+      ouvrirLeCombat(combat, { partie: o, dessins, stockage, recus: [], fin: ({ journal }) => tenter(() => {
+        lignes.push(...lignesSuivantes(o, journal));
+        enregistrer();
+      }) });
     } else enregistrer();
   }
 

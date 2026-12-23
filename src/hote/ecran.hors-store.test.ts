@@ -43,6 +43,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { fixtureText } from '../i18n/fixtureText';
+import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts, sortDeTest } from '../noyau/sortDeTest.testkit';
@@ -113,6 +114,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
         ],
         jour: jour + 1,
       });
+      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: { ...entreeDeNarration(fixtureText('Au loin.')), ailleurs: true }, heure: lendemain }], jour), 'ce qui arrive loin du groupe n’ouvre ni ligne ni jour (MyEdO/game#7574)').toEqual({ lignes: [], jour });
     } finally {
       partie.fermer();
     }
@@ -249,6 +251,23 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
 });
 
 describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () => {
+  it.each([['jamais vu', false], ['vu, puis perdu de vue', true]] as const)('un Griffon %s : le bilan du combat au journal le nomme comme le groupe l’a connu (MyEdO/game#7558)', (_cas, vu) => {
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
+    const battle = banc.getState().battle!;
+    const cache = battle.combatants.find((c) => c.kind === 'ennemi')!;
+    const claire = battle.combatants.find((c) => c.kind !== 'ennemi')!;
+    const mis = (pos: Combatant['pos']) => {
+      const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', kind: 'ennemi', creatureId: 'griffon', pos: { ...pos! } });
+      banc.setState({ battle: { ...battle, combatants: [...battle.combatants.filter((c) => c.kind !== 'ennemi'), griffon] } });
+    };
+    if (vu) mis(claire.pos);
+    mis(cache.pos);
+    finishVictory(banc.getState, banc.setState);
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'combat' && e.jalon.moment === 'bilan' ? [e.jalon.adversaires] : [])))
+      .toEqual([[{ nom: vu ? 'Griffon' : t('vision.horsDeVue'), nombre: 1 }]]);
+  });
+
   it.each([['hors de vue', false], ['en vue', true]] as const)('un Griffon vaincu %s : la ligne et la valeur de « Dépecer » le nomment comme la vue (#4017)', (_cas, enVue) => {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));

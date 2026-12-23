@@ -46,8 +46,8 @@ import type { RelationDuContact, ServiceDuContact } from '../data/schemas/gramma
 export type RecapTone = 'reussite' | 'echec' | 'neutre';
 
 /** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
- *  `rattache`, l'entrée détaille celle qui la précède (#4574). */
-type HabitCommun = { deFixe?: true; rattache?: true };
+ *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe. MyEdO/game#7574 */
+type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true };
 
 type DetailDeDonnee =
   | { nature: 'prose' }
@@ -808,6 +808,9 @@ export type JalonDeFlux =
   | { flux: 'combat'; moment: 'ouverture' }
   | { flux: 'combat'; moment: 'round'; round: number }
   | { flux: 'combat'; moment: 'cloture'; issue: IssueDuGroupe }
+  /** Ce que la partie garde du combat clos, hors de son journal : ses adversaires par nom, les morts et les hors de combat
+   *  du camp du groupe. MyEdO/game#7558 */
+  | { flux: 'combat'; moment: 'bilan'; issue: IssueDuGroupe; adversaires: readonly { nom: string; nombre: number }[]; morts: readonly Designe[]; horsDeCombat: readonly Designe[] }
   | { flux: 'interlude'; moment: 'ouverture'; semaines: number }
   | { flux: 'repos'; moment: 'ouverture'; jours: number }
   | { flux: 'voyage'; moment: 'depart'; vers: Designe; distance: Distance; moyen: MoyenDuDepart }

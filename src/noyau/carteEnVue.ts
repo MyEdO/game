@@ -57,7 +57,7 @@ import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
 
 /** Un mode de voyage par son id et son nom. */
 export interface ModeEnVue { id: TravelMode; nom: string }
@@ -179,11 +179,11 @@ export interface CompagnieDuPlan {
  *  d'un lieu de la carte, par la route de son trajet, `undefined` hors du plan) : en marche quand le tour lui garde un trajet entre deux lieux du plan,
  *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
  *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
- *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros n'y est pas. PUR. */
+ *  groupe, `lieuDuGroupe`) ; celle d'un groupe sans héros, et une autre que la mort a vidée (`videeParLaMort`), n'y sont pas. PUR. */
 export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
-    if (c.id === s.compagnieDuGroupe && !s.party.length) return [];
+    if (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id)) return [];
     const membres = effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null }));
     const entree = entreeDe('factions', c.faction, cat);
     const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }) } : null;
