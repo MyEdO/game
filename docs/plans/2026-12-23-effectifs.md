@@ -28,11 +28,11 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 | Levées, réponses aux griefs (`leverDesCompagnies`, `leverLesReponses`, `poserUneCompagnie`) | créent des hommes | prennent ceux d'un lieu de la faction |
 | Dissolution, retour (`dissoudreLesCompagnies`) | la compagnie disparaît | ses hommes rejoignent un lieu |
 | Entretien (`upkeep.ts`, `reserveSoumiseALEntretien`), gages (`gages.ts`) | par fiche | ADE II 08 l.55-56, par ligne (#5349, #6075 point 1) |
-| Guet et justice (`presenceDuGuet`, `auTraitDuLieu`, `eveilDuGuet`, `patrouilleAuLieu`, `sevir`, contacts) | score écrit, fixe, et compagnie de justice | le score suit les hommes au poste `guet` ; la patrouille s'y mobilise |
+| Guet et justice (`presenceDuGuet`, `auTraitDuLieu`, `eveilDuGuet`, `patrouilleAuLieu`, `sevir`, contacts) | score écrit, fixe, et compagnie de justice | le score suit les hommes au poste `guet` ; la patrouille s'y mobilise ; une garnison ne patrouille pas |
 | Mine, Entreprises (`MarquePosee.compte`, `effectifsEnPlace`, `exploitations.ts`) | marque à compte | la même ligne, au poste que la sorte déclare |
 | Navire (`CrewHire`, `ajouterAuRoster`, `shipboardSouls`, `changerLEquipage`, `weeklyCrewWageBrass`) | rôle et compte | la même ligne, au poste `crewRoles` |
-| Occupants d'un site (`ActivityDef.adversaires`, `defenses`, `sites.ts`) | nombre fixe dans l'Activité, entier à chaque visite | la rangée découverte donne au lieu ses occupants ; vaincus, ils manquent à la visite suivante |
-| Poursuites et représailles d'un site (`poursuite`, `leverLesReponses`) | nées de rien | partent des occupants du site, s'il en reste |
+| Occupants d'un site (`ActivityDef.adversaires`, `defenses`, `sites.ts`) | nombre fixe dans l'Activité, entier à chaque visite | une défense vaincue au combat manque aux visites suivantes (`EtatDuSite.vaincues`) |
+| Poursuites et représailles d'un site (`poursuite`, `leverLesReponses`) | nées de rien | inchangé : le livre les envoie même quand les défenseurs du site sont défaits (Lustria 84, exemple des Norses) |
 | Équipage hostile (ops `combatEnMer`, `navireHostile`) | `ref('creature', { nombre })` | forme déjà canonique, reprise telle quelle |
 | Habitants d'Ubersreik en immersion (`releve/habitants.json`, `hotes/immersion/habitants.ts`, #7259) | 88 habitants nommés, lus du fichier, sans lien avec la partie | un habitant en armes est un homme du lieu : il quitte la rue quand il part, il n'y revient pas mort |
 | Machines de guerre (`machinesDe`, `forceLEnceinte`) | par compagnie | aussi celles du lieu (#6075 point 2) |
@@ -42,10 +42,10 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 ## Modèle
 
 - **Troupe** : `ref('creature', { nombre })` (`grammaire/effectif.ts`), un schéma partagé avec les occupants d'un site et
-  l'équipage hostile. `EffectifDuLieu` les range en deux postes, fermés : `garnison` (soldats de métier, défend et se
+  l'équipage hostile. `EffectifDuLieu` les range en trois postes, fermés : `garnison` (soldats de métier, défend et se
   mobilise) et `milice` (levée sur la population, en armes l'été et l'hiver, valeur maison, hors semailles et moissons ;
-  elle reste au lieu quand il change de main ; MSRC 13 l.276). Pas de catalogue de postes : le poste `guet` naîtra avec son
-  lecteur, au lot 2. La bibliothèque pure (`src/engine/effectifs.ts`) sert aux lots suivants.
+  elle reste au lieu quand il change de main ; MSRC 13 l.276), et `guet`, qui veille, défend au nom du tenant, ou sert la
+  faction que `MapPlace.guet` nomme, et reste au lieu pris. Pas de catalogue de postes. La bibliothèque pure (`src/engine/effectifs.ts`) sert aux lots suivants.
 - **Porteurs** : `MapPlace.effectif` ; `Compagnie.effectif`, des hommes en nombre à côté de ses fiches.
 - **Pas de champ de qualité** : la qualité a, b ou c du livre choisit la créature. Le `releve` d'une localisation cite le
   livre ; l'effectif du lieu, que la partie entame, en est la valeur de départ.
@@ -86,8 +86,12 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
    arrestation lisant la garde, sauvegarde, faits au journal. Données : l'index de MSRC 13 l.183-272 pour Chroniques et les
    fiefs d'Ubersreik, les karaks (LSS 15) ; quatre factions tenantes ; les compagnies `garnison` posées à un lieu deviennent
    son effectif. La Dodvakt de Skeggi reste une compagnie : elle offre des contrats (`skeggi.test.ts`).
-2. **Mobiliser** : troupes en nombre dans une bande à chef nommé, ordre d'intégrer un lieu, poste `guet` et présence du Guet
-   qui suit ses hommes affectés (au complet 0, une fois et demie +1, incomplet −1, sous la moitié −2, personne : aucun Guet), mobilisation de la milice, occupants, poursuites et représailles des sites de Lustrie.
+2. **Mobiliser** : troupes en nombre dans une bande à chef nommé (`ProfilDeCompagnie.troupe`, au plus la moitié de la
+   garnison), ordre d'intégrer un lieu (`rejoindre`), poste `guet` et présence du Guet qui suit ses hommes affectés (au complet
+   0, une fois et demie +1, incomplet −1, sous la moitié −2, personne : aucun Guet), affectation par le tenant d'un poste et d'un
+   quartier à l'autre, milice appelée au Guet (`affecterDesHommes`), un homme du Guet par ville et par tour porté où l'on sévit
+   (`redeployerLesGuets`), défenses vaincues des sites de Lustrie. Données : un homme du Guet pour cent cinquante habitants
+   environ à Chroniques, les quartiers et les villes du duché d'Ubersreik, les places des trois Vakts de Skeggi.
 3. **Grande bataille du groupe** : `amorcerLaBataille` sur les nombres, avec ses Scènes cinématiques et ses héros.
 4. **Entretien et chefs** : ADE II 08 l.55-56 (#5349), impayé, la garde part (#6075) ; remplacement payé, borné par la population ;
    chef de poste, vacance et nomination.

@@ -115,7 +115,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // universel).
   approvisionnerLaPiece: 'invité',
   // L'ordre d'une compagnie au tour de campagne : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
-  ordonner: 'invité',
+  ordonner: 'invité', affecterDesHommes: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
   // (LDB 12 l.137), le pas, le pivot du regard et le meneur commun.

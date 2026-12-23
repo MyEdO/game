@@ -43,7 +43,7 @@ import { planDe } from './monde/planDuNiveau';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { hommesAMobiliser, mobiliser } from './garde';
+import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
 const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTientLaMain(s);
@@ -139,15 +139,16 @@ const vivantsDe = (s: Jeu, compagnie: IdDeCompagnie): Combatant[] => effectifDeL
 
 /** Engage à la compagnie de départ `compagnie`, à sa pose, toutes les recrues manquantes de son profil `p`
  *  (`recruesManquantes`), dans l'ordre du profil, chacune par `engagerLaRecrue` sous le marqueur `pose`
- *  (`poserLesCompagniesDeDepart`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`). MyEdO/game#5906 ;
+ *  (`poserLesCompagniesDeDepart`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`), puis sa troupe en nombre (`mobiliserLaTroupe`). MyEdO/game#5906 ;
  *  MyEdO/game#7672 */
 export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
   const graine = battleRng().graine();
   const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
   for (const r of recruesManquantes(p, vivantsDe(get(), compagnie), get().catalogue)) {
-    if (hommesAMobiliser(get(), compagnieParId(get(), compagnie)!) === 0) return;
+    if (hommesAMobiliser(get(), compagnieParId(get(), compagnie)!) === 0) break;
     if (engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose')) mobiliser(get, set, compagnie);
   }
+  if (p.troupe !== undefined) mobiliserLaTroupe(get, set, compagnie, p.troupe);
 }
 
 /** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie
