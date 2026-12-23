@@ -188,17 +188,17 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
 
 describe('l’identité du brouillon', () => {
   const NEUF: CreatorDraft = {
-    ...D, label: 'Nom du brouillon', apparence: { ...D.apparence, sex: 'F' }, age: 31, height: 170, motivation: 'Savoir', ambitionShort: 'Manger', ambitionLong: '',
+    ...D, label: 'Nom du brouillon', apparence: { ...D.apparence, sex: 'F' }, age: 31, height: 170, motivation: 'connaissance',
   };
 
-  it('neuf : sexe, nom, physique, bourse tirée, motivation et ambitions, une vide n’écrit aucune ligne', () => {
+  it('neuf : sexe, nom, physique, bourse tirée, motivation', () => {
     const p = identiteDuBrouillon(auNiveau1(NEUF), {}, undefined, NEUF);
     expect([p.entite.label, p.entite.appearance?.sex, p.apparence, p.apparenceDansLEncadre, p.bourseDansLEncadre]).toEqual(['Nom du brouillon', 'F', physiqueEnUneLigne(NEUF), true, true]);
     expect(p.apparence).toContain('31 ans');
     const { ecrite } = bourseDuPersonnage(p.entite);
     expect(ecrite).toEqual(etatCivilDuBrouillon(NEUF, cat).bourse);
     expect(toBrass(ecrite!)).toBeGreaterThan(0);
-    expect(p.notes).toBe('Motivation : Savoir\nAmbition à court terme : Manger');
+    expect(p.notes).toBe('Motivation : Connaissance');
   });
 
   it('repris : seuls les traits changés remplacent ceux de l’atelier, le reste des notes et le nom de l’auteur intacts', () => {
@@ -207,8 +207,8 @@ describe('l’identité du brouillon', () => {
     const notes = `En tête\n\n${enveloppe.notes}\nEn pied`;
     const inchange = identiteDuBrouillon(tenu, { ...enveloppe, notes, apparence: 'Balafré' }, NEUF, NEUF);
     expect(inchange).toEqual({ ...enveloppe, entite: tenu, notes, apparence: 'Balafré' });
-    const repris = identiteDuBrouillon(tenu, { ...enveloppe, notes, apparence: 'Balafré' }, NEUF, { ...NEUF, apparence: { ...NEUF.apparence, sex: 'M' }, motivation: 'Vengeance' });
-    expect(repris).toEqual({ ...inchange, entite: { ...tenu, appearance: { ...tenu.appearance, sex: 'M' } }, notes: notes.replace('Savoir', 'Vengeance') });
+    const repris = identiteDuBrouillon(tenu, { ...enveloppe, notes, apparence: 'Balafré' }, NEUF, { ...NEUF, apparence: { ...NEUF.apparence, sex: 'M' }, motivation: 'vengeance' });
+    expect(repris).toEqual({ ...inchange, entite: { ...tenu, appearance: { ...tenu.appearance, sex: 'M' } }, notes: notes.replace('Connaissance', 'Vengeance') });
   });
 
   it('repris : le nom montré est le nom gardé, le sexe seul changé', () => {

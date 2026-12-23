@@ -42,7 +42,7 @@ import {
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDeLEcriture } from './ecritureDeParchemin';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
-import { choixDeLaFinDeSeance, creerActionsDuGroupe, sortiesDuGroupe, validationsDuGroupe } from './partyFlow';
+import { creerActionsDuGroupe } from './partyFlow';
 import {
   choixDeLaCreation, creerActionsDeLaCreation, creerLaLevee, creerSuiteDesBrouillons, sortiesDeLaCreation, validationsDeLaCreation,
 } from './creation/creationEnCours';
@@ -128,6 +128,7 @@ import type { FenetreDAttaque } from './fenetreDAttaque';
 import type { FenetreDeDefense } from './fenetreDeDefense';
 import type { RoleDAnimation } from './animation';
 import type { GenreDeCascade } from './tablesPosees';
+import type { CourseEnPoints } from './poursuiteComplexe';
 import type { CourseDObstacles } from './poursuiteParObstacles';
 import type { PursuitPayload } from './pursuitFlow';
 import type { EncounterDef } from './monde/scene';
@@ -326,6 +327,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'butin'
   | 'cacher'
   | 'cadre'
+  | 'calme'
   | 'camera'
   | 'camp'
   | 'campagne'
@@ -358,6 +360,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'chavirage'
   | 'chef'
   | 'chemin'
+  | 'chercher'
   | 'chirurgie'
   | 'choisie'
   | 'choix'
@@ -521,6 +524,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'echelle'
   | 'echelon'
   | 'echouage'
+  | 'ecouler'
   | 'ecran'
   | 'editeur'
   | 'effacement'
@@ -538,6 +542,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'empoigner'
   | 'empoisonneur'
   | 'emprisonner'
+  | 'emprunt'
   | 'en'
   | 'encaisse'
   | 'encombrement'
@@ -580,6 +585,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'etendu'
   | 'etendue'
   | 'etreinte'
+  | 'etrier'
   | 'evacuation'
   | 'evaluation'
   | 'evenement'
@@ -665,6 +671,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'hote'
   | 'hurlement'
   | 'hydrique'
+  | 'identite'
   | 'ignore'
   | 'ignoree'
   | 'ignorees'
@@ -700,6 +707,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'intermede'
   | 'interrompue'
   | 'intimidation'
+  | 'introuvable'
   | 'inventee'
   | 'inverse'
   | 'inversion'
@@ -827,6 +835,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'neutre'
   | 'niveau'
   | 'nocturne'
+  | 'noir'
   | 'nom'
   | 'nombre'
   | 'nommee'
@@ -834,6 +843,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'normal'
   | 'nourri'
   | 'nourrir'
+  | 'noyade'
   | 'objet'
   | 'objets'
   | 'obliges'
@@ -982,6 +992,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'r'
   | 'rabais'
   | 'rabaissee'
+  | 'rabaisser'
   | 'raccourci'
   | 'rachat'
   | 'rachetee'
@@ -997,6 +1008,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rates'
   | 'ration'
   | 'rations'
+  | 'rattrapage'
   | 'rattrapee'
   | 'ravitaillement'
   | 'reaction'
@@ -1031,6 +1043,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'relance'
   | 'relation'
   | 'relevement'
+  | 'relever'
   | 'rembourser'
   | 'remede'
   | 'remise'
@@ -1059,6 +1072,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'retire'
   | 'retour'
   | 'retrait'
+  | 'retraite'
   | 'retrouvee'
   | 'reussi'
   | 'reussie'
@@ -1075,6 +1089,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'route'
   | 'ruine'
   | 'rumeur'
+  | 'rupture'
   | 'rythme'
   | 'sacrifier'
   | 'saisie'
@@ -1093,6 +1108,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'selecteur'
   | 'selection'
   | 'selle'
+  | 'sens'
   | 'sentinelle'
   | 'sequelle'
   | 'sequence'
@@ -1208,6 +1224,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'troquer'
   | 'trot'
   | 'trouve'
+  | 'trouver'
   | 'tuteur'
   | 'un'
   | 'unanime'
@@ -1236,6 +1253,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vin'
   | 'virage'
   | 'virement'
+  | 'vise'
   | 'visee'
   | 'viser'
   | 'vision'
@@ -1332,7 +1350,7 @@ const verrousDuLexique: [
   Verrou<Mots<Weapon['type'] | TypeDAttaque | NonNullable<GroupeDArme['combat']>>, MotDuLexique>,
   Verrou<Mots<Exclude<ItemKind, 'armor' | 'ammo' | 'misc'> | Exclude<TrappingTypeId, 'ammunition' | 'armor' | 'trapping'> | Exclude<PorteeDAssaut, 'all'>>, MotDuLexique>, // #3977
   Verrou<Mots<Combatant['kind'] | Camp | Relation | SpellAffinity>, MotDuLexique>,
-  Verrou<Mots<PursuitPayload['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
+  Verrou<Mots<PursuitPayload['phase'] | CourseEnPoints['phase'] | CourseDObstacles['phase'] | NonNullable<EncounterDef['surprise']>>, MotDuLexique>,
   Verrou<Mots<CibleDEffetDeScene | (typeof effectTargetSchema)['options'][number] | Carrier['kind'] | EnchainementDuCoup['mode'] | SeatOccupant['kind']>, MotDuLexique>, // #3977
   Verrou<Mots<AdvantageCamp | NonNullable<NonNullable<TraitData['aura']>['affects']> | Extract<EffectTargeting, string> | Extract<EffectTargeting, { near: string }>['near']
     | Extract<EffectTargeting, { pick: string }>['pick'] | NonNullable<Extract<EffectTargeting, { pick: string }>['sizeAtMost']>>, MotDuLexique>, // #3977
@@ -1381,7 +1399,6 @@ function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
     ...choixDeLEquipage(get, set),
     ...choixDuVoyageEnMer(get, set),
     ...choixDeLaSemaineEnMer(get, set),
-    ...choixDeLaFinDeSeance(get, set),
     ...choixDeLaCreation(get, set),
     ...choixDuMarchand(get, set),
     ...choixDuButin(get, set),
@@ -1401,7 +1418,6 @@ function sortiesDeFenetre(get: Get, set: SetDesClesReservees): SortiesDeFenetre 
     ...sortiesDuChapitre(get, set),
     ...sortiesDeCampagne(get, set),
     ...sortiesDeBatailleDeMasse(get, set),
-    ...sortiesDuGroupe(get, set),
     ...sortiesDeLaCreation(get, set),
     ...sortiesDuMarchand(get, set),
     ...sortiesDeLaTaverne(get, set),
@@ -1427,7 +1443,6 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDuRepos(get, set),
     ...validationsDuVoyage(get, set),
     ...validationsDeLaSemaineEnMer(get, set),
-    ...validationsDuGroupe(get, set),
     ...validationsDeLaCreation(get, set),
     ...validationsDeBatailleDeMasse(get, set),
   } satisfies ValidationsDeFenetre;

@@ -74,6 +74,7 @@ import type {
   IdDArticle,
   IdDePreparation,
   IdDAffliction,
+  IdDeMotivation,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -236,9 +237,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
-   *  (`emplacementsDAmbition`), à la place de celle qu'il porte ; refusé, et dit, en combat, d'une Ambition que
+   *  (`emplacementsDAmbition`), à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
    *  l'emplacement n'offre pas, ou d'une qui a avancé depuis la dernière séance. CRB 017 l.13, l.68 ; MyEdO/game#7315 */
-  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre) => void;
+  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, quittee?: IdDAmbition) => void;
   /** Marque VUS par son siège les indices affichés au Carnet, tels qu'affichés (`marquerVus`, #2415). */
   marquerLesIndices: (affiches: readonly IndiceAffiché[]) => void;
   /** Coop : pose (`levee`) ou retire la demande de pause du prochain début de Round (fenêtre Chance), du siège qui
@@ -347,8 +348,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
   /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
-  /** Édite la bio mutable d'un héros hors combat (Motivation + Ambitions court/long, LDB 05) — persisté en save + roster. */
-  ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: TexteLibre; ambitionShort?: TexteLibre; ambitionLong?: TexteLibre; destinee?: TexteLibre }) => void;
+  /** Écrit la Motivation ou la Destinée d'un héros hors combat (LDB 05) — persisté en save + roster. */
+  ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: IdDeMotivation; destinee?: TexteLibre }) => void;
   /** CRB 021 l.203 */
   fixerLaDestinee: (membreId: IdDeMembre, texteAttendu: TexteLibre, accord: boolean) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */

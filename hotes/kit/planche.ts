@@ -192,8 +192,7 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     { nom: 'Nains', entrees: [{ cle: 'nain', nom: 'Nain des montagnes' }] }] }, 'reiklander', 'data-a="espece"', { libelle: 'Espèce', coche: D.fait }))),
     piece('{ libre }', large(300, listeAChoisir({ entrees: [{ cle: 'corde', nom: 'Corde' }] }, 'Bâton de pèlerin', 'data-a="objet"', { libelle: 'Objet', coche: D.fait, libre: true }))),
     piece("caseACocher('Lanceur', attrs, { coche })", caseACocher('Lanceur', 'data-a="lanceur"', { coche: D.fait })),
-    piece('{ cochee, gain }', caseACocher('Court terme atteint', 'data-a="court"', { cochee: true, coche: D.fait, gain: '+50 PX' })),
-    piece('{ refus }', caseACocher('A agi selon sa Motivation', 'data-a="motivation"', { coche: D.fait, gain: '+1 Dét.', refus: 'Le scénario décide.' }))),
+    piece('{ cochee }', caseACocher('Mutant', 'data-a="mutant"', { cochee: true, coche: D.fait }))),
   ...(fond === 'parchemin' ? [suite(
     piece('tableauDeSaisie({ tetes, rangs })', large(330, tableauDeSaisie({ tetes: [{ texte: 'Armes' }, { texte: 'Dégâts' }, { texte: 'Qté' }, { texte: '' }], rangs: [['Épée', '+BF+4', '1'], ['Dague', '+BF+2', '2']].map(([n, degats, qte]) => ({
       cellules: [n, degats, champ('', `aria-label="Qté ${n}"`, { valeur: qte, nature: 'nombre' }), plaque('×', `aria-label="Retirer ${n}"`, { taille: 'petite' })] })) }))),

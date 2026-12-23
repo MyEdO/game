@@ -194,6 +194,8 @@ import {
   uidDArme,
   objetAuHasard,
   objetLePlusPrecieux,
+  objetsAPrix,
+  valeurDeLObjet,
   objetsADelester,
   prisesEntieres,
   retirerLesUnites,
@@ -440,6 +442,9 @@ export type FormuleDe<J> =
   /** TAILLE du lieu où se tient le groupe (`tailleDuLieu`, `noyau/worldMap.ts`), figée en littéral à la composition de
    *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.118 */
   | { tailleDuLieu: true }
+  /** MISE du joueur, en sous de cuivre, figée en littéral à la composition de l'Activité qui la lit (`flowDeLActivite`) ;
+   *  0 hors d'elle. DSLF 040 l.17-19 */
+  | { mise: true }
   /** STANDING du référent dans son Échelon (`actorStatus`, `engine/social`). LSS 41 l.41 */
   | { standing: true }
   | SurLaCible<J>;
@@ -477,7 +482,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'standing', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'paPortes', 'paDuBouclier', 'cransSousLaTaille', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -944,11 +949,10 @@ export interface OpsCtx {
   /** Confie à la cible le choix que l'op lui laisse ; faux, l'op prend le premier. EDOC 13 l.245 ;
    *  ADE II 04 l.109, l.113, l.249 */
   onChoixDOp?: (cible: Combatant, op: OpAChoix, options: readonly ChoixDOp[], ctx: OpsCtx) => boolean;
-  /** Marqueur de RÉ-ENTRANCE `onOwnTestFailed` : posé sur le flowCtx des effets déclenchés par ce trigger
-   *  (MSRC 16 — Crampes). Threadé jusqu'à un nœud Flow `test` (le FM de palier 2) routé en cascade : son
-   *  étape est tamponnée `meta.noOwnTestFailed` pour que sa résolution NE ré-émette JAMAIS le trigger
-   *  (garde de ré-entrance qui survit à la cadence asynchrone du héros). */
-  noReentryOwnTestFailed?: boolean;
+  /** Marqueur de RÉ-ENTRANCE de l'issue d'un Test (`jouerLIssueDuTest`) : posé sur le flowCtx des effets qu'elle déclenche
+   *  (MSRC 16 — Crampes). Threadé jusqu'à un nœud Flow `test` (le FM de palier 2) routé en cascade : son étape est
+   *  tamponnée `meta.issueTue`, sa propre issue ne se joue pas (garde qui survit à la cadence asynchrone du héros). */
+  issueTue?: boolean;
   /** Blessures RÉELLEMENT infligées par le lancement courant (Projectile magique) — base du Vol de
    *  vie (op `lifeSteal`). Posé par la résolution missile avant d'appliquer les ops du lanceur. */
   woundsDealt?: number;
@@ -1139,10 +1143,10 @@ function durationFromOp(o: OpDuree, ctx: OpsCtx, sujets: SujetsDeFormule): Durat
 }
 
 /** La durée que l'op `o` déclare en donnée : jusqu'à la fin du prochain Tour de l'auteur des ops (`OpsCtx.tourDeLAuteur`),
- *  ses Rounds, ses heures, sinon `sansEcheance`. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
-function dureeDeclaree(o: { durationRounds?: Formula; durationHours?: Formula; jusquALaFinDuProchainTour?: true }, ctx: OpsCtx, sujets: SujetsDeFormule, sansEcheance: Duration): Duration {
+ *  ses Rounds, ses heures, ses jours, sinon `sansEcheance`. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; CRB 021 l.592 */
+function dureeDeclaree(o: { durationRounds?: Formula; durationHours?: Formula; durationDays?: Formula; jusquALaFinDuProchainTour?: true }, ctx: OpsCtx, sujets: SujetsDeFormule, sansEcheance: Duration): Duration {
   if (o.jusquALaFinDuProchainTour) return jusquALaFinDuProchainTourDe(garanti(ctx.auteurId, 'échéance', 'auteur de l’op'), !!ctx.tourDeLAuteur);
-  return o.durationRounds != null || o.durationHours != null ? durationFromOp(o, ctx, sujets) : sansEcheance;
+  return o.durationRounds != null || o.durationHours != null || o.durationDays != null ? durationFromOp(o, ctx, sujets) : sansEcheance;
 }
 
 /** L'op telle qu'elle vit en PASSIF : ses champs de durée sont consommés à la pose (l'`ActiveEffect`
@@ -1265,7 +1269,7 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 export const OPS_CTX_GELES = [
   'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'objet', 'sansMunitions', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
-  'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
+  'issueTue', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
   'hiddenFromFoes', 'enPleineLumiere', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
@@ -1770,8 +1774,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
         const tb = o.ignoreTB === false ? bonus(effectiveChar(target, 'endurance', cat)) : 0;
         // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
-        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ; sinon le Corps.
-        const tiree = o.localisationAuHasard ? hitLocationByShape(lecteurDe(iOp, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat) : undefined;
+        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ou une jambe (DSLF 030 l.38) ; sinon le Corps.
+        const tiree = o.localisationAuHasard ? hitLocationByShape(lecteurDe(iOp, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat)
+          : o.apFrom === 'jambe' ? (['jambeG', 'jambeD'] as const)[ctx.rng.int(0, 1)] : undefined;
         const locDesPA = tiree ?? (o.apFrom === 'least'
           ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l, cat) < effectiveArmourAt(target, m, cat) ? l : m))
           : o.apFrom === 'membreAttaquant' ? membreDeLAttaque(ctx.attackKind, ctx.mainAdverse) : 'corps');
@@ -2090,7 +2095,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
         // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
         const n = o.amount + slBonus(ctx, o.perSL);
-        const fait = varierLaReserve(target, o.resource, n);
+        const fait = varierLaReserve(target, o.resource, n, cat);
         if (!fait) break;
         const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
         if (duree) {
@@ -2174,14 +2179,44 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
         break;
       }
+      case 'ecouler': {
+        const objet = objetsAPrix(target, cat).find((i) => i.uid === o.objet);
+        if (!objet) break;
+        const prix = Math.floor((valeurDeLObjet(objet, cat) * formuleDuCtx(o.pourcent, sujets, ctx)) / 100);
+        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
+        if (prix <= 0) break;
+        setBourseBrass(target, bourseBrass(target) + prix, ctx.idNeuf, cat);
+        emettre(target, faitDArgent(target, prix));
+        break;
+      }
+      case 'dette': {
+        const du = Math.round(formuleDuCtx(o.montant, sujets, ctx));
+        if (du <= 0) break;
+        const bourse = bourseBrass(target);
+        const paye = Math.min(bourse, du);
+        if (paye > 0) { setBourseBrass(target, bourse - paye, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -paye)); }
+        if (paye === du) break;
+        target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, dette: du - paye }];
+        appliquer({ op: 'dette', montant: du - paye });
+        break;
+      }
+      case 'identiteDEmprunt': {
+        const { statut, region } = o;
+        if (!statut) throw new Error('identiteDEmprunt : le Statut de l’identité se choisit à la composition (`flowDeLActivite`).');
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, identite: { statut, ...(region === undefined ? {} : { region }) } }];
+        appliquer(o, duree);
+        break;
+      }
       case 'statusMod': {
-        const amount = formuleDuCtx(o.amount, sujets, ctx);
+        const amount = formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL);
         if (amount === 0 && !o.plancher) break;
-        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
-        const { pourLaProchaineAventure: _aventure, ...passif } = { ...sansDuree(o), amount };
+        const duree: Duration = o.pourLaProchaineAventure && o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
+        const { perSL: _parDR, ...charge } = sansDuree(o);
+        const { pourLaProchaineAventure: _aventure, ...passif } = { ...charge, amount };
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(passif)] });
-        appliquer({ ...sansDuree(o), amount }, duree);
+        appliquer({ ...charge, amount }, duree);
         break;
       }
       case 'grantReverseToken': {
@@ -2529,6 +2564,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'testMod': {
+        if (o.groupesAdverses) throw new Error('op `testMod` : `groupesAdverses` non figé, seul un effet déclenché le lit à l’événement (`figerLEvenement`).');
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
         // `characteristic` présent = modificateur QUALIFIÉ (Mystracine « +10 aux Tests d'Endurance et de FM,
@@ -2547,7 +2583,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.psych ? { testModPsych: o.psych } : {}),
           ...(o.groupes ? { testModGroupes: o.groupes } : {}),
         });
-        const { durationRounds: _rounds, jusquALaFinDuProchainTour: _tour, ...charge } = o;
+        const { durationRounds: _rounds, durationDays: _jours, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         appliquer(charge, duree);
         break;
       }
@@ -3187,6 +3223,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
+      // LDB 22 l.60
+      case 'ambitionDePlus':
+        target.ambitionsDePlus = (target.ambitionsDePlus ?? 0) + 1;
+        appliquer(o);
+        break;
       // LDB 23 l.126 ; CRB 048 l.88
       case 'expertTrouve': {
         if (target.expertConnu) break;

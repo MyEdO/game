@@ -159,7 +159,7 @@
   [data-theme-du-kit] .panneau-de-pieces .jet.pris { background: var(--feuille); box-shadow: none; }
   [data-theme-du-kit] .figure .niche > div { background: var(--fond-d-image); box-shadow: inset 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] :is(.panneau-de-pieces, #f-sections) .vignette.laiton > div { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
-  [data-theme-du-kit] :is(#partie .somme, #fiche-du-compendium .corps-de-fiche .puce, #verdict.tests .lanceur.courant, .nouvelle-ambition, .boite-objet, .ligne-ecrite:is(.saisi, :focus-within) > [data-saisie="saisieTexte"], .commerce .porteur[role="button"]:is(:hover, :focus-visible)) { background: var(--feuille); }
+  [data-theme-du-kit] :is(#partie .somme, #fiche-du-compendium .corps-de-fiche .puce, #verdict.tests .lanceur.courant, .boite-objet, .ligne-ecrite:is(.saisi, :focus-within) > [data-saisie="saisieTexte"], .ligne-ecrite:focus-within > .liste-a-choisir > .tete, .commerce .porteur[role="button"]:is(:hover, :focus-visible)) { background: var(--feuille); }
   /* la pièce garde son métal, le sceau et l'écu leur chiffre clair, l'objet dessiné son fond sombre */
   [data-theme-du-kit] :is(.sceau, .ecu-de-compagnie) { --ivoire: #f3e6c6; }
   [data-theme-du-kit] .panneau-de-pieces .objet .img > div { --chene-nuit: #1b100a; --creme: #e9dcc0; }
@@ -208,4 +208,6 @@
   /* de nuit, l'encadré d'un PNJ quitte le papier de l'imprimé */
   [data-theme-du-kit="sombre"] .fiche-de-pnj { --encre: var(--encre-vive); --fond-fiche: var(--feuille); --bord-fiche: var(--ligne-vive); --filet-fiche: var(--ligne-vive); --bandeau-fiche: var(--ligne); background-image: none; box-shadow: none; }
   [data-theme-du-kit] :focus-visible { outline: 2px solid var(--foyer); outline-offset: 1px; }
+  /* la ligne écrite se cerne elle-même (`pieces.css`) : son champ ne double pas le cerne */
+  [data-theme-du-kit] .ligne-ecrite .champ > input:focus-visible { outline: none; }
 }

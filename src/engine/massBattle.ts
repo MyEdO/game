@@ -19,7 +19,7 @@ import { garanti } from '../lib/garanti';
 import { difficultyFromModifier } from './tests';
 import { type Difficulty } from './types';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
-import { evalCondition, type ActorView } from './flowCore';
+import { auQuantificateur, evalCondition, type ActorView } from './flowCore';
 
 /** ADE II 08 l.311-322 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
@@ -70,10 +70,7 @@ export function puissancesDeDepart(
   const rapport = Math.floor((100 * fort.length) / faible.length);
   const ligne = garanti(findTierEntry(paliers, rapport), rapport, 'palier de force relative');
   const aspects = (membres: readonly ActorView[]): number => collectionDuCatalogue('massBattleMightModifiers', cat)
-    .filter((m) => {
-      const tient = (v: ActorView) => evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
-      return m.who === 'all' ? membres.every(tient) : membres.some(tient);
-    })
+    .filter((m) => auQuantificateur(m.who, membres, (v) => evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat)))
     .reduce((n, m) => n + m.mod, 0);
   const puissanceFort = base + ligne.allie - egale.allie + aspects(fort);
   const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible);

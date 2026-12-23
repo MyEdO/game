@@ -340,9 +340,9 @@ export function installerLesListesAChoisir({ fiche }: { fiche?: (liste: HTMLElem
 }
 
 /** Une case à cocher : son `libelle`, ses `attrs` sur la case native, cochée ou non, le dessin de sa `coche`
- *  (`interface/fait`) ; `gain` : ce qu'elle octroie, au bout ; `refus` : fermée, sa raison en bulle. */
-export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche, gain = '', refus = '' }: { cochee?: boolean; coche: DessinDIcone; gain?: string; refus?: string }) =>
-  `<label class="case-a-cocher" data-primitive="caseACocher"${refus ? ` data-bulle="${refus}"` : ''}><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}${refus ? ' disabled' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span>${gain ? `<b class="chiffres">${gain}</b>` : ''}</label>`;
+ *  (`interface/fait`). */
+export const caseACocher = (libelle: string, attrs: string, { cochee = false, coche }: { cochee?: boolean; coche: DessinDIcone }) =>
+  `<label class="case-a-cocher" data-primitive="caseACocher"><input type="checkbox" ${attrs}${cochee ? ' checked' : ''}><i class="trou">${picto(coche, 13, '', 2.8)}</i><span>${libelle}</span></label>`;
 
 /** Un tableau où l'on saisit : ses `tetes` (HTML, leur `titre` au survol), ses rangs, chacun de ses cellules (HTML : un
  *  texte, un `champ`, une plaque), nommé par sa `tete` s'il en a une ; `centre` : des colonnes égales, leurs valeurs

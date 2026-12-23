@@ -10,7 +10,7 @@ import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
 import { brouillonALaForme } from '../../src/hote/brouillonEcrit';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { lireLeTexte, retirerLaCle } from '../../src/lib/stockage';
-import { etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
+import { entreeDe, etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
 import {
   aLaBourse,
   auNomFixe,
@@ -234,8 +234,9 @@ export function chargerLePnjEnCours(): { pnj?: PnjGarde; refus: string[] } {
 /** Garde le PNJ en cours `p`, ou qu'il n'y en a pas, au stockage du navigateur. MyEdO/game#5817 */
 export const garderLePnjEnCours = (p: PnjGarde | undefined): boolean => garder(CLE_DU_PNJ_EN_COURS, p ? [p] : [], []);
 
-/** Les textes d'historique du brouillon que ses notes tiennent, chacun au début de sa ligne. MyEdO/game#7427 */
-const LIGNES_DES_NOTES = [['motivation', 'Motivation : '], ['ambitionShort', 'Ambition à court terme : '], ['ambitionLong', 'Ambition à long terme : ']] as const;
+/** Le début de la ligne des notes qui tient la Motivation du brouillon. MyEdO/game#7427 */
+const LIGNE_DE_LA_MOTIVATION = 'Motivation : ';
+const motivationEnNote = (d: CreatorDraft): string => entreeDe('motivations', d.motivation, catalogue())?.label ?? '';
 
 /** `notes` où la ligne qui commence par `prefixe` porte `texte` : remplacée à sa place, ajoutée à la fin si elle manque,
  *  retirée si `texte` est vide. */
@@ -252,7 +253,7 @@ export const aLIdentiteDe = (d: CreatorDraft, ent: SceneEntity): CreatorDraft =>
   ({ ...d, label: ent.label ?? d.label, apparence: { ...d.apparence, sex: ent.appearance?.sex ?? d.apparence.sex } });
 
 /** Le personnage `ent`, sous l'enveloppe `enveloppe`, à l'identité du brouillon `apres` : son sexe, son nom, son physique
- *  (l'apparence de l'encadré), sa bourse tirée, sa motivation et ses ambitions (`LIGNES_DES_NOTES`). Neuf (`avant`
+ *  (l'apparence de l'encadré), sa bourse tirée, sa motivation (`LIGNE_DE_LA_MOTIVATION`). Neuf (`avant`
  *  absent), tout ce que le brouillon en porte ; repris, chaque trait changé entre `avant` et `apres`, les autres
  *  laissés : le physique d'`avant` remplacé où l'apparence le tient, sinon le neuf à la suite ; la bourse, si `ent` n'en
  *  écrit pas d'autre que celle d'`avant` ; l'encadré reçoit l'apparence ou la bourse qui naît. MyEdO/game#7427 */
@@ -272,10 +273,8 @@ export function identiteDuBrouillon(ent: SceneEntity, enveloppe: Omit<PnjGarde, 
   const segment = avant && physiqueEnUneLigne(avant);
   const suite = (v: string) => (v && apparence ? `${apparence}${/\p{P}\s*$/u.test(apparence) ? ' ' : ', '}${v}` : v || apparence);
   const ligne = physique ? (segment && apparence.includes(segment) ? apparence.replace(segment, () => physique.v) : suite(physique.v)) : apparence;
-  const notes = LIGNES_DES_NOTES.reduce((n, [champ, prefixe]) => {
-    const texte = change((d) => d[champ].trim().replace(/\s+/g, ' '));
-    return texte ? aLaLigne(n, prefixe, texte.v) : n;
-  }, tenues);
+  const motivation = change(motivationEnNote);
+  const notes = motivation ? aLaLigne(tenues, LIGNE_DE_LA_MOTIVATION, motivation.v) : tenues;
   return {
     ...reste, entite, ...(notes ? { notes } : {}), ...(ligne ? { apparence: ligne } : {}),
     ...(apparenceDansLEncadre || (!apparence && ligne) ? { apparenceDansLEncadre: true } : {}),

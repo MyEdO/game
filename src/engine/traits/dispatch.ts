@@ -96,6 +96,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   cultMiracles: 'specSrc.cult',
   cultChaos: 'specSrc.cult',
   seaShanties: 'specSrc.shanty',
+  careers: 'specSrc.career',
   ciblesPsy: 'specSrc.target',
   groupesDAppartenance: 'specSrc.group',
   diseases: 'specSrc.disease',

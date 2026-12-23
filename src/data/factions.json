@@ -622,7 +622,10 @@
         },
         "attitude": "allie"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "veslvakt",
@@ -641,7 +644,10 @@
         },
         "attitude": "allie"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "jarlvakt",
@@ -660,7 +666,10 @@
         },
         "attitude": "allie"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "reseau-skink-d-hexoatl",

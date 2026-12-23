@@ -221,13 +221,18 @@ export const entreesDeLAppel = ({ journal }: ResultatDeLAppel): EntreeDuJournal[
 export const ditParLAppel = (p: Pick<Partie, 'etat'>, r: ResultatDeLAppel): { journal: EntreeDuJournal[]; refus: RaisonDuRefus | null } =>
   ({ journal: entreesDeLAppel(r), refus: p.etat().refus?.raison ?? null });
 
+/** Les entrées que la partie `s` a écrites depuis `rang`, son compte d'alors (`lignesAuJournal`) : le journal est borné,
+ *  sa longueur ne les compte pas. */
+export const journalDepuis = (s: Pick<Jeu, 'journal' | 'lignesAuJournal'>, rang: number): EntreeDuJournal[] =>
+  s.journal.slice(Math.max(s.journal.length - (s.lignesAuJournal - rang), 0));
+
 /** Ce que dit le geste `geste` joué sur le banc : les entrées qu'il ajoute au journal, et le refus qu'il dit à l'écran
  *  (`refuserGeste`), `null` s'il n'en dit aucun. */
 export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): { journal: EntreeDuJournal[]; refus: RaisonDuRefus | null } {
   const avant = banc.getState();
   geste();
   const apres = banc.getState();
-  return { journal: apres.journal.slice(avant.journal.length), refus: apres.refus !== avant.refus ? apres.refus?.raison ?? null : null };
+  return { journal: journalDepuis(apres, avant.lignesAuJournal), refus: apres.refus !== avant.refus ? apres.refus?.raison ?? null : null };
 }
 
 /** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */

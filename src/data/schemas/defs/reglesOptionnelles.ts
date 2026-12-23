@@ -3,6 +3,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { bornesSchema, coeurSchema, ecartDeCoPresenceDesBornes, enumNomme, idDIconeSchema, ruleValueSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
+import { triggeredEffectSchema } from '../grammaire/mecanique';
 import { estObjet } from '../../../lib/objet.mjs';
 import { ecartDeValeur, type FormeDeControle } from '../grammaire/formeDeControle';
 
@@ -69,6 +70,8 @@ const doc = document(
     reprojetteEquipement: z.boolean().optional(),
     coeur: coeurSchema.optional(),
     offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible', crb: 'Blessures du livre de base 5e en vigueur' }).optional(),
+    /** Joués sur chaque personnage joueur tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
+    effects: z.array(triggeredEffectSchema).optional(),
     action: nommerChamps(z
       .strictObject({
         when: ruleValueSchema,
@@ -101,6 +104,7 @@ const doc = document(
     reprojetteEquipement: { label: 'Recalculer l’équipement', hint: 'Applique le réglage actif à l’équipement possédé quand la valeur de cette règle change' },
     offreBlessures: { label: 'Disponibilité selon les règles de blessures' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la règle est offerte ; vide = sous les deux' },
+    effects: { label: 'Effets déclenchés', hint: 'Sur chaque personnage joueur, tant que la règle est active' },
     action: { label: 'Action liée', hint: 'Proposée sous la rangée quand la condition de déclenchement est remplie' },
   },
   {
@@ -110,12 +114,12 @@ const doc = document(
   {
     variantes: VARIANT_RESOLVED_FIELDS,
     provenanceExclusive: true,
-    // Charge par `kind` (`espace.chargeParDiscriminant`) : `libelles` n'appartient qu'au `mode`, `modificateur` et
-    // `step` qu'au `param`.
+    // Charge par `kind` (`espace.chargeParDiscriminant`) : `effects` n'appartient qu'au `flag`, `libelles` qu'au `mode`,
+    // `modificateur` et `step` qu'au `param`.
     espace: {
       discriminant: 'kind',
-      chargeParDiscriminant: { flag: [], mode: ['options', 'libelles'], param: ['min', 'max', 'step', 'modificateur'] },
-      requisesParDiscriminant: { mode: ['options'], param: ['min', 'max'] },
+      chargeParDiscriminant: { flag: ['effects'], mode: ['options', 'libelles'], param: ['min', 'max', 'step', 'modificateur'] },
+      requisesParDiscriminant: { flag: [], mode: ['options'], param: ['min', 'max'] },
     },
     // Le refine du nœud `bornesSchema` ne traverse pas le spread de sa shape : la co-présence des
     // deux bornes se re-branche ICI, sur la MÊME fonction partagée (`ecartDeCoPresenceDesBornes`,

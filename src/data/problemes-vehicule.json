@@ -17,7 +17,8 @@
       "id": "incontrolable",
       "label": "Incontrôlable",
       "desc": "Par malchance, les rênes se cassent et le conducteur n'a aucun moyen de diriger le véhicule, d'accélérer ou de ralentir. S'il ne prend pas des mesures pour l'arrêter, le véhicule peut entrer en collision ! Si le véhicule se déplaçait à la vitesse du pas et n'est pas maîtrisé en 1d10 rounds, il heurte quelque chose et devient Endommagé (voir ci-dessous). S'il se déplaçait plus vite que la vitesse de marche, il subit un Accident à la place. Cette mésaventure peut également se produire si le conducteur est tué ou empêché de diriger le véhicule.",
-      "nonMaitrise": "accident"
+      "nonMaitrise": "accident",
+      "nonMaitriseAuPas": "endommage"
     },
     {
       "min": 51,

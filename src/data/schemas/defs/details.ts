@@ -21,18 +21,14 @@ const doc = document(
       nom: detailTextSchema,
       age: detailTextSchema,
       taille: detailTextSchema,
-      ambitionShort: detailTextSchema,
-      ambitionLong: detailTextSchema,
     }), {
       nom: { label: 'nom' },
       age: { label: 'âge' },
       taille: { label: 'taille' },
-      ambitionShort: { label: 'ambition à court terme' },
-      ambitionLong: { label: 'ambition à long terme' },
     }),
   },
   {
-    texts: { label: 'Textes d’aide', hint: 'Aides affichées à la création : Nom, Âge, Taille, Ambitions' },
+    texts: { label: 'Textes d’aide', hint: 'Aides affichées à la création : Nom, Âge, Taille' },
   },
   { codex: { keys: ['details'] }, edit: { object: 'unique' } },
 );
