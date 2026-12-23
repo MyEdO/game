@@ -1,6 +1,7 @@
 /**
  * « Objets magiques qui dorment » (MyEdO/game#738) : quatre lames et une armure dont la magie dépend d'un astre, d'un mot
- * de commande, d'un sang à verser chaque matin, d'un dieu ou d'une échéance. ADE II 04 l.159-172, l.289-297
+ * de commande, d'un sang à verser chaque matin, d'un dieu ou d'une échéance ; un coffre tire un objet magique au hasard.
+ * ADE II 04 l.23-41, l.159-172, l.289-297
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { campaignStart, MINUTES_PER_DAY } from '../../engine/clock';
@@ -28,10 +29,15 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
   startMessage: {
     texte: 'Ouvrez la fiche de chaque héros : la puce « Sa magie dort » dit quel objet dort, et pourquoi. L’arme de l’astre s’éveille la nuit, '
       + 'en plein air. L’arme au mot de commande s’éveille quand on l’identifie. L’arme vampirique s’éveille au matin si « Nourrir chaque matin » est '
-      + 'enfoncé. L’armure enchantée perd sa magie au bout de deux jours. Dormez chez l’aubergiste pour voir passer la nuit et les jours.',
+      + 'enfoncé. L’armure enchantée perd sa magie au bout de deux jours. Dormez chez l’aubergiste pour voir passer la nuit et les jours. Le coffre '
+      + 'donne un objet magique au hasard à chaque fouille.',
   },
   entities: [
     { id: 'aubergiste', kind: 'personnage', creature: { id: 'humain' }, label: 'Aubergiste', pos: { x: 8, y: 3 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-magie-des-objets' } },
+    {
+      id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 5, y: 3 }, label: 'Coffre aux trouvailles',
+      usable: { actions: [{ id: 'fouiller', flow: flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'artefacts-magiques' } }] }]) }] },
+    },
   ],
   dialogues: [{
     id: 'dlg-magie-des-objets',
@@ -85,7 +91,8 @@ export const scenario: TestScenario = {
   icon: 'action/incanter',
   title: 'Objets magiques qui dorment',
   tests: 'Éveil et sommeil de la magie d’un objet selon l’astre, le mot de commande, l’entretien du matin et les exigences d’un dieu ; '
-    + 'enchantement temporaire et son échéance ; « Nourrir chaque matin » ; « Sa magie dort » sur la fiche.',
+    + 'enchantement temporaire et son échéance ; « Nourrir chaque matin » ; « Sa magie dort » sur la fiche ; '
+    + 'objet magique tiré au hasard dans un coffre.',
   partyNote: 'Soldat · Tueur nain · Sorcier · Chasseur',
   construire: (idNeuf, cat) => ({ party: construireLeGroupe(idNeuf, cat), scene: construireLaCour(cat) }),
   money: { gold: 2, silver: 0, brass: 0 },
