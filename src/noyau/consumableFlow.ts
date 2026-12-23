@@ -53,6 +53,7 @@ import {
   jouerFlowEntier,
   MAIN_RENDUE,
 } from './combatEffects';
+import { ouvrirLesContagions } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -61,7 +62,7 @@ import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import type { Jeu } from './etat';
-import { acteursEnJeu } from './monde/combatants';
+import { acteursEnJeu, actorIn } from './monde/combatants';
 
 /** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
  *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
@@ -98,6 +99,8 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       }
       set(touchActors(get()));
       for (const l of lines) get().ecrireAuJournal(l);
+      ouvrirLesContagions(get, set, [hero.id]);
+      hero = actorIn(get(), hero.id) ?? hero;
       return undefined;
     },
     test: (node, reste) => {
