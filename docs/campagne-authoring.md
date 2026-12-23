@@ -70,8 +70,8 @@ persistance — chaque combat spawn une coque fraîche.
   `{ id }` (`ref(portee)`, portée ouverte par la racine du projet). En MER, `at` (fraction 0-1, défaut 0.5)
   ANCRE l'embuscade de façon DÉTERMINISTE : elle se déclenche quand la distance franchit `at × km`, une
   fois par traversée, hors RNG (#212). Sur une route de TERRE, une rencontre à
-  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux de la route ou sur les
-  routes, d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
+  `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
+  de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
 - `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
   `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).

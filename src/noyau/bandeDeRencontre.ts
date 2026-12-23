@@ -5,7 +5,6 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { isNamed } from '../data/schemas/catalogue/porteurs';
-import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { tirerUn, type RNG } from '../engine/dice';
 import { groupMatch, groupsFor, racesDe } from '../engine/groups';
 import type { Combatant } from '../engine/types';
@@ -95,19 +94,16 @@ const profilsAMilieu = memoParIdentite((cat: Catalogue): (Candidat & { milieux: 
 export const candidatsDesMilieux = (milieux: readonly string[], cat: Catalogue, groupe?: string): Candidat[] =>
   profilsAMilieu(cat).filter((c) => trouveDans(milieux, c.milieux, cat) && (groupe === undefined || groupMatch(groupe, c.groupes, cat)));
 
-/** Le milieu de toute route, en plus de ceux du site qu'elle traverse. EDOC 08 l.44 */
-const DES_ROUTES = 'route' satisfies IdsParEspace['milieux.json'];
-
 /** Ce qui attend sur la route `route` de la carte `carte` : les agresseurs de son profil de voyage
- *  (`profilDeVoyageDeLaRoute`) qui se trouvent dans ses milieux (`milieuxAuSite`) ou sur les routes, et la valeur des
+ *  (`profilDeVoyageDeLaRoute`) qui se trouvent dans ses milieux (`milieuxAuSite`) ou dans ceux de toute route (`milieuxDesRoutes`), et la valeur des
  *  rencontres de sa région (`valeurDesRencontresDe`), sous laquelle chacun tient ; `undefined` si sa région n'en dit
  *  aucune. PUR. MyEdO/game#7502 */
 export function dangersDeLaRoute(carte: WorldMap, route: Pick<MapRoute, 'id'>, cat: Catalogue): { valeur: number; candidats: Candidat[] } | undefined {
   const ou = { route: route.id };
   const valeur = valeurDesRencontresDe(carte, regionDe(carte, ou));
   if (valeur === undefined) return undefined;
-  const agresseurs = profilDeVoyageDeLaRoute(carte, route.id, cat).agresseurs.id;
-  return { valeur, candidats: candidatsDesMilieux([...milieuxAuSite(carte, ou, cat), DES_ROUTES], cat, agresseurs).filter((c) => c.valeur <= valeur) };
+  const { agresseurs, milieuxDesRoutes } = profilDeVoyageDeLaRoute(carte, route.id, cat);
+  return { valeur, candidats: candidatsDesMilieux([...milieuxAuSite(carte, ou, cat), ...milieuxDesRoutes], cat, agresseurs.id).filter((c) => c.valeur <= valeur) };
 }
 
 /** La place de l'adversaire de la rencontre `rencontre` dans la scène `scene` (`EncounterDef.adversaire`) ; `undefined` si

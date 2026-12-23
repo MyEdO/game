@@ -144,7 +144,6 @@ export {
   rollDice,
 } from '../engine/dice';
 export { chebyshev } from '../engine/grid';
-export { groupsFor, racesDe } from '../engine/groups';
 export {
   COND,
   hasCondition,

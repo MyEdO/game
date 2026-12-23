@@ -109,7 +109,10 @@
     ],
     "agresseurs": {
       "id": "agresseurs-des-routes"
-    }
+    },
+    "milieuxDesRoutes": [
+      "route"
+    ]
   },
   {
     "id": "lustrie",
@@ -217,6 +220,9 @@
     ],
     "agresseurs": {
       "id": "agresseurs-des-routes"
-    }
+    },
+    "milieuxDesRoutes": [
+      "route"
+    ]
   }
 ]
