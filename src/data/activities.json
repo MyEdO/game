@@ -4357,7 +4357,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 198,
-      "note": "CRB 048 l.121-123"
+      "note": "CRB 048 l.121-123 ; ADE II 04 l.79-85"
     },
     "icon": "objet/armure",
     "contexts": [
@@ -4368,15 +4368,170 @@
     },
     "flow": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier-5e"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan-5e"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan-5e"
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     "temps": {
-      "activites": 1
+      "activites": 2
     },
-    "blocked": {
-      "ticket": "#5277",
-      "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
-    }
+    "expert": "requis",
+    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil)."
+  },
+  {
+    "id": "equipement-sur-mesure",
+    "type": "activities",
+    "label": "Équipement sur mesure",
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "equipement-sur-mesure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "425646464e5f13a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.100 ; ADE II 04 l.79-85"
+    },
+    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil).",
+    "flow": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "commanderUnOuvrage",
+                "facteurDeDelai": 2,
+                "artisans": {
+                  "savant": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "sorcier"
+                    },
+                    "niveau": 3
+                  },
+                  "artisan": {
+                    "profil": {
+                      "id": "humain"
+                    },
+                    "carriere": {
+                      "id": "artisan"
+                    },
+                    "niveau": 3
+                  }
+                },
+                "qualites": [
+                  {
+                    "id": "raffine"
+                  },
+                  {
+                    "id": "solide",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due",
+                "envers": {
+                  "id": "artisan"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "temps": {
+      "activites": 2
+    },
+    "expert": "requis"
   },
   {
     "id": "invention",
@@ -6974,75 +7129,6 @@
       "id": "tableau-augure",
       "type": "regle"
     }
-  },
-  {
-    "id": "ecrire-des-parchemins",
-    "type": "activities",
-    "label": "Écrire des parchemins",
-    "icon": "navigation/memoriser",
-    "contexts": [
-      "interlude"
-    ],
-    "service": {
-      "id": "guilde"
-    },
-    "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "savoir",
-          "spec": "magie"
-        },
-        "difficulty": "intermediaire"
-      },
-      "reussite": {
-        "kind": "sequence",
-        "etapes": []
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
-      }
-    },
-    "temps": {
-      "activites": 1
-    },
-    "source": {
-      "book": "vents-de-la-magie",
-      "page": 153
-    },
-    "descRef": {
-      "book": "vents-de-la-magie",
-      "ch": "12",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "ecrire-des-parchemins",
-          "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
-          "sum": "edd2db38154181b1"
-        }
-      ]
-    },
-    "maison": "Le Test est ÉTENDU et totalise 20 DR (chaque Test dure 1 minute) : ActivityDef.extended n'exprime qu'un DR PAR Étape de voyage, pas une cible cumulée — la cible de 20 DR reste non exprimable sans résolveur (patron craftExtended).",
-    "blocked": {
-      "ticket": "#890",
-      "raison": "Un objet générique `parchemin-de-sort` existe (trappings.json) mais sans liaison à un Sort précis : `ItemCapabilities` (src/data/schemas/defs/trappings.ts) n'a pas de canal reliant un parchemin au Sort mémorisé qu'il inscrirait. Cible de DR cumulée du Test étendu : #864."
-    },
-    "stake": [
-      {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "le Sort est inscrit sur le parchemin."
-      },
-      {
-        "genre": "echec",
-        "titre": "Échec",
-        "effet": "le parchemin est détruit."
-      }
-    ],
-    "stakeForm": "descripteur"
   },
   {
     "id": "mendier",
@@ -15296,6 +15382,35 @@
             "kind": "sequence",
             "etapes": [
               {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              },
+              {
                 "kind": "si",
                 "condition": {
                   "kind": "slThreshold",
@@ -15303,23 +15418,36 @@
                   "value": -6
                 },
                 "alors": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "athletisme"
-                    },
-                    "difficulty": "intermediaire"
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -8
                   },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
+                  "alors": {
                     "kind": "effet",
                     "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
+                      "type": "startPursuit",
+                      "partyRole": "fleeing",
+                      "distance": 4,
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "foes": [
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        }
+                      ],
+                      "rattrapes": [
                         {
                           "op": "wounds",
                           "amount": {
@@ -15332,6 +15460,90 @@
                           "ignoreAP": true
                         }
                       ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -7
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "startPursuit",
+                        "partyRole": "fleeing",
+                        "distance": 4,
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "foes": [
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          }
+                        ],
+                        "rattrapes": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "startPursuit",
+                        "partyRole": "fleeing",
+                        "distance": 4,
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "foes": [
+                          {
+                            "id": "ungor"
+                          },
+                          {
+                            "id": "gor"
+                          },
+                          {
+                            "id": "ungor"
+                          },
+                          {
+                            "id": "gor"
+                          }
+                        ],
+                        "rattrapes": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -15401,35 +15613,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-geologie"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-savoir-local"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-ragot"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-seconde-vue"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-temps"
-                    }
-                  ]
-                }
               }
             ]
           }
@@ -15465,7 +15648,7 @@
     "refus": {
       "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
     },
-    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). À −6 DR ou moins (l.66), le groupe fuit quatre poursuivants (LDB 15 l.88-108 ; CRB 032 l.79-126) : Hommes-bêtes à −6 DR, Gobelins à −7, Nains à −8 et moins ; Distance de départ 4, 1d10 Blessures à qui est rejoint. La chute est de 1d10 mètres.",
     "stake": [
       {
         "genre": "reussite",
@@ -15479,5 +15662,252 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "produit-fini",
+    "type": "activities",
+    "label": "Produit fini",
+    "icon": "objet/divers",
+    "contexts": [],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.102-115"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-produit-fini",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "38e2b906af01fe0d"
+        }
+      ]
+    },
+    "maison": "Le tableau range un DR total de 0 sous « 0 à +1 » et sous « 0 à -1 » (ADE II 04 l.111-112) : à 0, la bande suit la réussite des deux Tests. L’explosion de l’échec Stupéfiant (ADE II 04 l.115) inflige à chaque auteur les Dégâts de la Bombe (LDB 62 l.78) à une Localisation tirée au hasard, réduits par le Bonus d’Endurance et les Points d’Armure. Une commande dont l’ouvrage est à recommencer l’est aux frais de l’artisan, dans le même délai, sur un échec Impressionnant (ADE II 04 l.114) ; sur un échec Stupéfiant, commande et prix sont perdus.",
+    "outcomes": [
+      {
+        "minSL": 6,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "qualites": [
+                  {
+                    "id": "incassable"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 4,
+        "maxSL": 5,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "poserDesQualites",
+                "auChoix": "atout"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": 2,
+        "maxSL": 3
+      },
+      {
+        "minSL": 1,
+        "maxSL": 1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "reussite",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "retarderLOuvrage",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "minSL": 0,
+        "maxSL": 0,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -1,
+        "maxSL": -1,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "relance": {
+                  "rangees": [
+                    "particularite-aucune",
+                    "particularite-runes-naines"
+                  ],
+                  "mod": 40
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -3,
+        "maxSL": -2,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "particularites-et-maledictions"
+                },
+                "mod": 40
+              },
+              {
+                "op": "poserDesQualites",
+                "auChoix": "defaut"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "minSL": -5,
+        "maxSL": -4,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage",
+                "auxFraisDeLArtisan": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "maxSL": -6,
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": 12,
+            "ignoreTB": false,
+            "ignoreAP": false,
+            "localisationAuHasard": true
+          }
+        ],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "recommencerLOuvrage"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "DR total de 0 ou plus",
+        "effet": "l’objet est créé, en retard à 0 ou +1, avec un Atout de plus dès +4."
+      },
+      {
+        "genre": "echec",
+        "titre": "DR total de 0 ou moins",
+        "effet": "une Particularité ou une Malédiction, deux et un Défaut dès -2, l’ouvrage perdu dès -4."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "rule": {
+      "id": "creation-d-artefact",
+      "type": "regle"
+    }
   }
 ]

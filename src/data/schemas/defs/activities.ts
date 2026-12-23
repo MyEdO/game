@@ -25,7 +25,15 @@ import {
   stakeFormSchema,
   statutDesGainsSchema,
 } from '../grammaire/valeurs';
-import { executeesDe, mecaniqueDe, prixDActiviteSchema, REGIMES_DES_HEROS_VISES, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
+import {
+  REGIMES_DU_MONDE,
+  executeesDe,
+  mecaniqueDe,
+  prixDActiviteSchema,
+  REGIMES_DES_HEROS_VISES,
+  stageOutcomeSchema,
+  testFixeSchema,
+} from '../grammaire/mecanique';
 import { activiteEnGeoleSchema, evasionSchema } from '../grammaire/geole';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
@@ -50,7 +58,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'service', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -146,13 +154,15 @@ const outcomeBandSchema = nommerChamps(z.strictObject({
   /** Les ops du monde y sont jouées sur le héros qui pratique (`appliquerLActivite`, `noyau/interludeFlow.ts`), en
    *  interlude seul. LSS 41 l.33 */
   ops: executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp).optional(),
+  /** Ce que la bande joue par `runFlow`, porté par le destinataire, après son constat. ADE II 04 l.104-115 */
+  consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
   resolver: activityResolverSchema.optional(),
   payoutPct: z.number().optional(),
   note: z.string().optional(),
   battle: z.array(battleOutcomeSchema).optional(),
   when: battleCondSchema.optional(),
   chains: refs('sceneDeBataille').optional(),
-}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
+}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, consequence: { label: "conséquence" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
 
 const doc = document(
   'activities',

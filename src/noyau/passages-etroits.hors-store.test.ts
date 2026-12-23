@@ -16,7 +16,13 @@ import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { hasCondition, poserLEtat, raisonVerrouEtat, testStatePenalty } from '../engine/conditions';
+import {
+  hasCondition,
+  poserLEtat,
+  raisonVerrouEtat,
+  retirerLEtat,
+  testStatePenalty,
+} from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { attackModifiers } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
@@ -31,6 +37,7 @@ const CAT = catalogueAvec({
   'groups.json': [{ id: 'fouisseurs-du-banc', type: 'groups', label: 'Fouisseurs', source }],
   'talents.json': [{ id: 'aguerri-du-banc', type: 'talents', label: 'Aguerri', source, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['espace-clos'] } }],
   'regles.json': [
+    { id: 'ordinaire-du-banc', type: 'regles', label: 'Ordinaire', desc: 'Fixture.', source },
     {
       id: 'boyau-du-banc', type: 'regles', label: 'Boyau du banc', desc: 'Fixture.', source,
       passage: { debout: 'petite', rampant: 'moyenne', occupants: [{ si: { kind: 'has', who: 'target', what: 'group', ref: { id: 'fouisseurs-du-banc' } }, passive: [{ op: 'marcheSousEtat', etat: { id: A_TERRE } }] }] },
@@ -79,7 +86,7 @@ function ouvrir(sol: string, ...combattants: Combatant[]): { banc: Banc; de: (id
   return { banc, battle: lire, de: (id) => lire().combatants.find((c) => c.id === id)! };
 }
 const cases = (b: BattleState, c: Combatant, sol: string) => {
-  const portee = moveReachFor(c, couloir(sol), c.pos!, 8, moveEnv(b, c, CAT), CAT);
+  const portee = moveReachFor(c, couloir(sol), c.pos!, 8, moveEnv(couloir(sol), b, c, CAT), CAT);
   return [...portee.keys()].map((k) => Number(k.split(',')[0])).filter((x) => x !== c.pos!.x).sort((a, z) => a - z);
 };
 
@@ -136,9 +143,12 @@ describe('entrer dans un passage trop bas (LSS 38 l.15, l.25)', () => {
     poserLEtat(de('f'), A_TERRE, 1, CAT, { source: { entite: { kind: 'regle', id: 'boyau-du-banc' } } });
     banc.setState({ battle: { ...battle() } });
     expect([allure('f'), allure('r')]).toEqual([pleine, pleine / 2]);
-    poserLEtat(de('f'), A_TERRE, 1, CAT);
-    banc.setState({ battle: { ...battle() } });
-    expect(allure('f')).toBe(pleine / 2);
+    for (const autre of [{ source: { entite: { kind: 'regle' as const, id: 'ordinaire-du-banc' } } }, {}]) {
+      retirerLEtat(de('f'), A_TERRE, 'tous', CAT);
+      poserLEtat(de('f'), A_TERRE, 1, CAT, autre);
+      banc.setState({ battle: { ...battle() } });
+      expect(allure('f')).toBe(pleine / 2);
+    }
   });
 });
 

@@ -52,11 +52,13 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engagedAdvantageLead': return cond.kind === 'engagedAdvantageLead' ? cond : { kind: 'engagedAdvantageLead', op: '>', value: 0 };
     case 'foeInLoS': return { kind: 'foeInLoS' };
     case 'cibleEnVue': return cond.kind === 'cibleEnVue' ? cond : { kind: 'cibleEnVue' };
+    case 'domaineDeLObjet': return cond.kind === 'domaineDeLObjet' ? cond : { kind: 'domaineDeLObjet', parmi: [''] as string[] as Extract<Condition, { kind: 'domaineDeLObjet' }>['parmi'] };
     case 'visiblePassive': return cond.kind === 'visiblePassive' ? cond : { kind: 'visiblePassive', who: ACTEUR };
     case 'navire': return cond.kind === 'navire' ? cond : { kind: 'navire', who: ACTEUR };
     case 'personnageJoueur': return cond.kind === 'personnageJoueur' ? cond : { kind: 'personnageJoueur', who: ACTEUR };
     case 'immunitePsychologique': return cond.kind === 'immunitePsychologique' ? cond : { kind: 'immunitePsychologique', who: ACTEUR };
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
+    case 'enPleineLumiere': return { kind: 'enPleineLumiere' };
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
@@ -147,6 +149,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'blocus': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };
+    case 'lotsIllicites': return cond.kind === kind ? cond : { kind };
     case 'grief': {
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);

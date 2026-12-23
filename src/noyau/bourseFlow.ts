@@ -32,7 +32,7 @@ import { etablissementsDesHeros } from '../engine/factions';
 import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
 import { valeurLiee } from '../engine/formule';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
-import { referentDeScene } from './navireOps';
+import { referentDeScene, referentDuHeros } from './navireOps';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -41,7 +41,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { activitesNettes, evenementDuJet } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
-import { contenanceAFlot } from './carriers';
+import { cargaisonCouverte, contenanceAFlot, lotsIllicites } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
 import {
   lignee,
@@ -148,7 +148,7 @@ export interface ObjetsDuPrix { objet: string; nombre: number }
 export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; fret: readonly FretDuPrix[]; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
 
 /** Le prix `prix` payé, pour un payeur `heros`, par le héros `payeurId` : son montant, jamais négatif, évalué contre ce
- *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
+ *  héros (`referentDuHeros`), sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
  *  (`valeurLiee`) ; ses objets, regroupés par objet, et son fret. Sans héros qui le paie, son montant est nul et son refus le dit
  *  (`refusDuPrix`) ; un montant de l'Entreprise du héros qui paie, ou de
  *  l'établissement d'une `sorte` qu'il tient, se lit sur lui (`montantDeLEtablissement`).
@@ -156,7 +156,7 @@ export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; f
 export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(s, prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
-    ? porteursDeLaCotisation(s, cotisation)[0]
+    ? porteursDeLaCotisation(s, cotisation).slice(0, 1).map((h) => referentDuHeros(s, h))[0]
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
   const montantLu = (lu: Extract<PrixDuChoix['montant'], { deLEntreprise: unknown }>['deLEntreprise']): number => {
     const ref = payeurId === undefined ? undefined : lu.sorte ? bienDuHeros(s, payeurId, lu.sorte.id) : entrepriseDuHeros(s, payeurId);
@@ -248,7 +248,7 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
  *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), les vivants d'une faction et la valeur de leur bande
- *  (`valeurDeLaBande`), les héros que leur devoir retient (`elfDuty`), l'Étape
+ *  (`valeurDeLaBande`), les natures des lots illicites du groupe (`lotsIllicites`), les héros que leur devoir retient (`elfDuty`), l'Étape
  *  ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`), et l'environnement et l'Échelon de sa scène,
  *  tant qu'elle n'est pas celle d'un lieu qu'il a quitté (`lieuDeLaScene`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
@@ -271,12 +271,13 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const environnement = scene?.environment;
   const echelonDuLieu = etablissementDeLaScene(s.worldMap, scene?.id)?.echelon;
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
+  const tranche = { ...s, worldMap: s.worldMap ?? null, vessel: s.vessel ?? null, possessions: s.possessions ?? [] };
   const monde: MondeEnLecture = {
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
     rangeesTirees: Object.values(s.interlude?.perHero ?? {}).flatMap(({ evenement: e }) => (e ? [evenementDuJet(e.tableId, e.roll, cat).id] : [])),
-    contenanceAFlot: position ? contenanceAFlot({ party: s.party, compagnies: s.compagnies, detenus: s.detenus, compagnieDuGroupe: s.compagnieDuGroupe, vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
+    contenanceAFlot: position ? contenanceAFlot(tranche, position.lieu, cat) : 0,
     faveursDues: (s.favors ?? []).filter((f) => f.sens === 'due'),
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
@@ -284,6 +285,8 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     ...(s.interlude?.contactEnJeu ? { contactEnJeu: s.interlude.contactEnJeu } : {}),
     villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu),
     detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
+    naturesIllicites: () => (compagnie === s.compagnieDuGroupe ? lotsIllicites(tranche, cat).map(({ nature }) => nature) : []),
+    cargaisonCouverte: () => compagnie === s.compagnieDuGroupe && cargaisonCouverte(tranche, cat),
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {

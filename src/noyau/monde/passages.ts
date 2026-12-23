@@ -27,6 +27,10 @@ function passageDuTerrain(terrain: string, cat: Catalogue): PassageDeRegle | und
   return regle?.passage && { id: regle.id, label: regle.label, passage: regle.passage };
 }
 
+/** Le passage de la case `p` ; aucun au déplacement libre, dont le sol n'en porte pas (`sceneSchema`). */
+export const passageDeLaCase = (scene: Scene, { x, y, z = 0 }: { x: number; y: number; z?: number }, cat: Catalogue): PassageDeRegle | undefined =>
+  scene.deplacement === 'libre' ? undefined : passageDuTerrain(tileAt(scene, x, y, z, cat), cat);
+
 const tientDebout = (c: Combatant, { debout }: Passage): boolean => SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[debout];
 const tientATerre = (c: Combatant, { rampant }: Passage): boolean => !rampant || SIZE_ORDER[effectiveSize(c.size)] <= SIZE_ORDER[rampant];
 
@@ -45,11 +49,11 @@ export function terrainsFermesA(c: Combatant, cat: Catalogue, aTerre: boolean = 
 
 /** Les passages sous l'empreinte de `c`, un par règle. */
 function passagesSous(scene: Scene, c: Combatant, cat: Catalogue): PassageDeRegle[] {
-  if (!c.pos || porteParLaScene(c)) return [];
+  if (scene.deplacement === 'libre' || !c.pos || porteParLaScene(c)) return [];
   const { z = 0 } = c.pos;
   const parRegle = new Map<string, PassageDeRegle>();
   for (const { x, y } of footprintTiles(c.pos, footprintN(c, cat))) {
-    const p = passageDuTerrain(tileAt(scene, x, y, z, cat), cat);
+    const p = passageDeLaCase(scene, { x, y, z }, cat);
     if (p) parRegle.set(p.id, p);
   }
   return [...parRegle.values()];
@@ -99,7 +103,7 @@ export function passageARamper(scene: Scene, c: Combatant, cat: Catalogue): stri
   const { x, y, z = 0 } = c.pos;
   const cases = [{ x, y }, ...DIR8_ORDER.map((d) => ({ x: x + DIR8_DELTA[d].gx, y: y + DIR8_DELTA[d].gy }))];
   for (const p of cases) {
-    const ici = passageDuTerrain(tileAt(scene, p.x, p.y, z, cat), cat);
+    const ici = passageDeLaCase(scene, { ...p, z }, cat);
     if (ici && !tientDebout(c, ici.passage) && tientATerre(c, ici.passage)) return ici.id;
   }
   return undefined;

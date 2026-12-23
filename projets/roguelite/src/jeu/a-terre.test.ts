@@ -59,8 +59,9 @@ describe('À Terre à 0 Blessure, entre deux salles (LDB 18 l.15 ; LDB 17 l.61)'
 });
 
 describe('le retour et les jours passés épargnent un À Terre verrouillé (LDB 18 l.15)', () => {
+  /** La graine 6 est la première après 5 où le héros resté au hameau réussit son Test de la nuit. */
   function partieAvecUnResteAuHameau(): { e: PartieDuRoguelite; resteAuHameau: string } {
-    const e = nouvellePartie(5, '4e');
+    const e = nouvellePartie(6, '4e');
     const titulaires = e.roster.map((h) => h.c.id);
     const resteAuHameau = recrue(e, PROFILS[0]).c.id;
     expect(partir(e, 'reikwald', titulaires)).toBeNull();

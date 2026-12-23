@@ -1,7 +1,7 @@
 /** LDB 61 l.31-48 ; CRB 085 l.32-51 */
 import { Combatant } from './types';
 import { maxEncumbrance, totalEncumbrance } from './items';
-import { conditionGating } from './conditions';
+import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
 import { traumaMovementHalved, passiveMoveMod, prosthesisMoveRestore } from './trauma';
 import { offTerrainMoveCap } from './ops';
@@ -44,7 +44,7 @@ export function encumbrancePenalties(c: Combatant, cat: Catalogue = catalogueDuP
  *  que la règle d'un passage a posé (op `marcheSousEtat`, LSS 38 l.15, l.25). */
 function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol', cat: Catalogue): 0 | 0.5 | 1 {
   const marches = allure === 'marche' ? (c.passifsProjetes ?? []).flatMap((m) => (m.op.op === 'marcheSousEtat' ? [m.op.etat.id] : [])) : [];
-  const gate = conditionGating(c, cat, (x) => marches.some((id) => id === x.id) && x.pionsLies?.[0]?.source?.kind === 'regle').movement;
+  const gate = conditionGating(c, cat, (x) => marches.some((id) => id === x.id) && regleDeLaPose(x, cat)?.passage !== undefined).movement;
   if (gate === 'none' || (gate === 'crawl' && allure === 'vol')) return 0;
   return gate === 'half' || gate === 'crawl' ? 0.5 : 1;
 }

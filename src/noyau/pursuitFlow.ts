@@ -38,7 +38,7 @@ import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import { effectiveMovement } from '../engine/encumbrance';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { spawnEnemy } from './monde/spawn';
 import { testValue } from '../engine/skills';
 import type { LivingRef } from '../engine/possession';
@@ -53,6 +53,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import type { SequenceRound, SequenceState, SequenceVerdict, MancheClose } from './sequenceContract';
 import type { RNG } from '../engine/dice';
+import type { GameOp } from '../engine/ops';
 import type { CascadeStep } from './pendings';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
@@ -80,6 +81,8 @@ export interface PursuitSpec {
   encounter?: string;
   /** Ce que joue le dénouement à la place de `encounter`. LSS 35 l.77 */
   suite?: SuiteDePoursuite;
+  /** Les ops que subit chaque héros rejoint, sans rencontre. Salzenmund 65 l.66 */
+  rattrapes?: GameOp[];
   /** Politique du camp PNJ pour les trois décisions de l.94 — valeurs maison, éditables par scène. */
   policy?: PursuitPolicy;
 }
@@ -194,7 +197,7 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec, heros:
   const [fuyards, poursuivants] = spec.partyRole === 'pursuing' ? [figurants, groupe] : [groupe, figurants];
   ouvrirLaPoursuite(get, set, {
     fuyards, poursuivants, distance: spec.distance, escapeAt: spec.escapeAt, skill: spec.skill, policy: spec.policy,
-    suite: spec.suite ?? (spec.encounter ? { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } : undefined),
+    suite: spec.suite ?? (spec.encounter ? { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } : spec.rattrapes ? { verbe: 'subirLeRattrapage', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: spec.rattrapes } }, label: refLabel('regles', { id: 'poursuite' }, undefined, s.catalogue) } : undefined),
   });
 }
 

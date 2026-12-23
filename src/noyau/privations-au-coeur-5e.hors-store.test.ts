@@ -56,6 +56,7 @@ describe('Faim et soif au cœur 5e', () => {
     banc.setState({ party: [h] });
     const differes: DeferredUpkeepTest[] = [];
     const defer: UpkeepDeferTest = (spec) => {
+      if (!spec.test) return;
       const difficulty = garanti(spec.difficulty, spec.kind, 'Difficulté du Test de soif');
       differes.push({ ...spec, heroId: h.id, day: differes.length + 1, difficulty, tirage: undefined,
         ...rollStep({ actor: h, test: spec.test, difficulty, surLaCible: spec.mods, surLeDR: spec.modsDR }, cat) });

@@ -25,6 +25,7 @@ import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs';
 
 const source = { book: 'livre-de-base', page: 1 };
 const A_TERRE = 'a-terre';
+const ORDINAIRE = { id: 'ordinaire-du-banc' as EntreeDuDataset<'regles'>['id'] };
 const VOUTE = { id: 'voute-du-banc' as EntreeDuDataset<'regles'>['id'] };
 const coup = (amount: number) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [{ op: 'wounds' as const, amount, ignoreTB: true, ignoreAP: true }] } });
 
@@ -32,7 +33,7 @@ const coup = (amount: number) => ({ kind: 'effet' as const, effet: { type: 'ops'
  *  le geste brusque l'use dès la deuxième colonne ; l'arme lourde du banc l'effondre toujours. */
 const CAT = catalogueAvec({
   'qualities.json': [{ id: 'lourde-du-banc', type: 'qualities', label: 'Lourde', kind: 'atout', source, desc: 'Fixture.' } as never],
-  'regles.json': [{
+  'regles.json': [{ id: ORDINAIRE.id, type: 'regles', label: 'Ordinaire', desc: 'Fixture.', source }, {
     id: VOUTE.id, type: 'regles', label: 'Voûte du banc', desc: 'Fixture.', source,
     integrite: {
       paliers: [{ id: 'saine', label: 'Saine', seuil: 0 }, { id: 'lezardee', label: 'Lézardée', seuil: 10 }],
@@ -158,7 +159,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
     expect(score()).toBe(10);
   });
 
-  it('être mis À Terre le risque, sauf du fait d’une règle', () => {
+  it('être mis À Terre le risque, même d’une Blessure critique, sauf du fait de l’effondrement', () => {
     const coucher = (regle?: string) => {
       const { banc, de, score } = ouvrir(0, mk('h', 1));
       des(90, 90);
@@ -167,7 +168,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
       avanceEtapeCascade(banc.getState);
       return [hasCondition(de('h'), A_TERRE, CAT), score()];
     };
-    expect([coucher(), coucher(VOUTE.id)]).toEqual([[true, 10], [true, 0]]);
+    expect([coucher(), coucher(ORDINAIRE.id), coucher(VOUTE.id)]).toEqual([[true, 10], [true, 10], [true, 0]]);
   });
 });
 

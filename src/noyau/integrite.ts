@@ -5,7 +5,12 @@
  * chacun peut fuir au prix d'un Point de Destin avant la chute, puis le Test commun de dégagement, dont l'échec étouffe
  * les ensevelis. LSS 38 l.80-118 ; LSS 35 l.65
  */
-import { COND, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import {
+  COND,
+  isOutOfAction,
+  regleDeLaPose,
+  sortirDeLaRencontre,
+} from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { constaterDeces } from '../engine/fortune';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -24,7 +29,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { combatStakeRef, type SpellData } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
@@ -137,7 +142,7 @@ export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[],
 /** L'éboulement autour de `auteur`, seul sous les pierres en route. LSS 38 l.100 ; LSS 35 l.65 */
 function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { rayonM, flow } }: Integrite): void {
   const { battle, scene } = get();
-  const voisins = battle && auteur.pos ? combatantsWithinRadius(auteur.pos, porteeEnCases(rayonM, sceneMetresPerTile(scene)), presents(get())) : [auteur];
+  const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, porteeEnCases(rayonM, echelleDe(scene)), presents(get())) : [auteur];
   jouerSurChacun(get, set, voisins, flow, regle);
 }
 
@@ -229,12 +234,14 @@ const sortRisque: CombatHook = {
   },
 };
 
-/** La mise À Terre subie, celle qu'une règle a posée exceptée. LSS 38 l.110, l.113 */
+/** La mise À Terre subie, hors celle prise au passage étroit et celle de l'effondrement. LSS 38 l.15, l.102, l.110, l.113 */
 const renversementRisque: CombatHook = {
   id: 'integrite-renversement',
   phase: 'onGainCondition',
   run: ({ get, set, self, etat }) => {
-    if (!self || etat !== COND.aTerre || self.conditions?.find((x) => x.id === etat)?.pionsLies?.[0]?.source?.kind === 'regle') return;
+    if (!self || etat !== COND.aTerre) return;
+    const regle = regleDeLaPose(self.conditions.find((x) => x.id === etat), get().catalogue);
+    if (regle?.passage || regle?.integrite) return;
     risquerLeLieu(get, set, self, { taille: effectiveSize(self.size), actes: ['renversement'] });
   },
 };

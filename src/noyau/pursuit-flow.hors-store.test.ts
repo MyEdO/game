@@ -14,7 +14,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
-import { roleDansLaPoursuite } from './coureurs';
+import { denouerLaPoursuite, roleDansLaPoursuite } from './coureurs';
 import { startGroundPursuit, pursuitBands, pursuitOf, type PursuitSpec } from './pursuitFlow';
 import { figurantsDe, poursuiteEnCours } from './pursuit.testkit';
 import type { IssueDePoursuite } from '../engine/pursuit';
@@ -116,6 +116,20 @@ describe('Poursuite terrestre (#95)', () => {
       banc.getState().jetValider('cascade');
     }
     expect({ jalons: jalonsDe(banc.getState().journal), combats: lances }).toEqual({ jalons: [cloture(role, issue)], combats });
+  });
+
+  it.each([
+    ['escaped', [], []], ['caught', [], ['a', 'b']], ['escaped', [{ id: 'b', face: 'foe-1' }], ['b']], ['escaped', [{ id: 'b' }], []],
+  ] as const)('issue %s, laissés %j : %j subissent le rattrapage de la fuite sans rencontre (LDB 15 l.94 ; Salzenmund 65 l.66)', (issue, laisses, blesses) => {
+    const heros = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
+    const avant = heros.map((h) => h.wounds.current);
+    banc.setState({ party: heros });
+    const { chargeUtile } = poursuiteEnCours(banc.getState(), { foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] });
+    denouerLaPoursuite(banc.getState, banc.setState, {
+      ...chargeUtile, fuyards: chargeUtile.fuyards.filter((f) => !laisses.some((l) => l.id === f.id)), abandonnes: [...laisses],
+      suite: { verbe: 'subirLeRattrapage', label: fixtureText('Rattrapage'), flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } } },
+    }, issue);
+    expect(banc.getState().party.filter((h, i) => h.wounds.current < avant[i]).map((h) => h.id)).toEqual(blesses);
   });
 
   it('C14b — la poursuite bornée à une manche : son ouverture, la borne du socle, puis les poursuivis semés (#7051, #511)', () => {

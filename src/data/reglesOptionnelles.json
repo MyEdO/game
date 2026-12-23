@@ -673,6 +673,20 @@
     "hint": "Nombre de cases voisines fermées (sur 8) à partir duquel la case d’un combattant est un espace clos."
   },
   {
+    "id": "couvert-silhouette-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil du couvert sans cases",
+    "ref": "LDB 14 l.72-86",
+    "maison": "Le livre dit derrière quoi l’on est à couvert (LDB 14 l.72-86) sans dire quelle part du corps doit être cachée. Sur une carte sans cases, le regard vise neuf points de la silhouette ; par défaut, la cible est à couvert quand au moins 5 d’entre eux sont cachés, la moitié du corps.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 9,
+    "step": 1,
+    "hint": "Nombre de points de la silhouette (sur 9) à cacher pour qu’une cible soit à couvert, sur une carte sans cases."
+  },
+  {
     "id": "encercle-seuil",
     "type": "reglesOptionnelles",
     "label": "Seuil de l’Encerclé",
@@ -1142,6 +1156,27 @@
     "max": 999,
     "step": 1,
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
+  },
+  {
+    "id": "atelier-a-la-taille",
+    "type": "reglesOptionnelles",
+    "label": "Ateliers à louer selon la Taille",
+    "ref": "LDB 23 l.76",
+    "maison": "LDB 23 l.76 exige l’accès à un atelier adéquat sans dire où le trouver ni ce qu’il coûte : valeur maison révisable, sans prix. Une ville, un établissement du métier ou l’atelier que le héros possède, où qu’il soit, y pourvoit.",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "ville",
+    "options": [
+      "village",
+      "ville",
+      "cite"
+    ],
+    "libelles": {
+      "village": "Dès le village",
+      "ville": "Dès la ville",
+      "cite": "Dans une cité seulement"
+    },
+    "hint": "La plus petite agglomération où un artisan trouve un atelier pour son Métier sans en posséder ni passer par un établissement du métier. Les outils restent à sa charge."
   },
   {
     "id": "gages-taux-pct",
@@ -2569,5 +2604,19 @@
     "kind": "flag",
     "default": true,
     "hint": "Dans un passage bas, la Maladresse d’un Personnage de Taille Moyenne lui cogne la tête (8 Dégâts et l’État Sonné) au lieu d’un tirage au Tableau des Oups !."
+  },
+  {
+    "id": "conscience-des-mineurs",
+    "type": "reglesOptionnelles",
+    "label": "Conscience professionnelle des mineurs",
+    "ref": "AA 09 l.454",
+    "source": {
+      "book": "aux-armes",
+      "page": 116
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée par défaut. Active, chaque mineur embauché tire sa Conscience professionnelle : il peut exiger davantage, ne pas venir, ou ne travailler que commandé ou surveillé. Un contremaître rend tous les mineurs productifs."
   }
 ]

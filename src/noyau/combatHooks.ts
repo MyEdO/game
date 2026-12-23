@@ -31,8 +31,8 @@ import { tablesPosees } from './tablesPosees';
 /** Contexte d'un hook : l'état (get/set) + les protagonistes du moment + un `sink(entree, c?)` pour
  *  journaliser. */
 export interface CombatHookCtx {
-  /** Partie des crochets ordonnés à émettre de part et d'autre d'une suspension du Round. */
-  ordreDuRound?: { avant: number } | { depuis: number };
+  /** La fin de Round reprend après le crochet `apres`, et s'arrête derrière celui dont `suspend` dit qu'il a rendu la main. */
+  reprise?: { apres?: string; suspend: (id: string) => boolean };
   get: Get;
   set: SetFn;
   battle: BattleState;
@@ -84,14 +84,14 @@ function hooksPosesDe(phase: EffectTrigger): readonly CombatHook[] {
 /** Joue les hooks d'un événement, dans l'ordre `order`, en sautant ceux dont la règle optionnelle
  *  `enabledIf` est inactive. SOURCE UNIQUE du dispatch machinerie — appelé par `emitCombatEvent`. */
 export function runCombatHooks(phase: EffectTrigger, ctx: CombatHookCtx): void {
-  const plage = ctx.ordreDuRound;
-  for (const h of hooksPosesDe(phase)) {
-    if (plage && ('avant' in plage ? (h.order ?? 0) >= plage.avant : (h.order ?? 0) < plage.depuis)) continue;
+  const hooks = hooksPosesDe(phase);
+  for (const h of hooks.slice(hooks.findIndex(({ id }) => id === ctx.reprise?.apres) + 1)) {
     if (h.enabledIf && !regle(h.enabledIf, ctx.get().catalogue)) continue;
     if (phase !== 'onRoundEnd') { h.run(ctx); continue; }
     // Une fin d'effet peut publier une nouvelle bataille entre deux crochets du même Round.
     const courant = ctx.get().battle;
     if (!courant) return;
     h.run({ ...ctx, battle: courant });
+    if (ctx.reprise?.suspend(h.id)) return;
   }
 }

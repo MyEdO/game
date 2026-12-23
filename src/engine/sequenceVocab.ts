@@ -22,7 +22,7 @@ export const LANCERS = [
 /** Les effets de POT déclarés (table `effetsDePot`). */
 export const EFFETS_DE_POT = ['rafle-le-pot', 'reprend-mise', 'cible-ou-passe', 'remise-ou-abandon', 'quitte-la-manche'] as const;
 /** Les départages d'égalité déclarés (table `departages`). */
-export const DEPARTAGES = ['units-lowest', 'nul'] as const;
+export const DEPARTAGES = ['units-lowest', 'nul', 'remise'] as const;
 /** Les formules de score d'un camp déclarées (table `scoresDeSequence`). */
 export const SCORES_DE_SEQUENCE = ['min', 'max', 'sum', 'first'] as const;
 /** Un effet de lancer déclaré. */

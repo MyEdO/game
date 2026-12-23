@@ -223,7 +223,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
   it('en saison chaude, le porteur de la maladie : sa durée se prolonge de la ré-exposition', () => {
     aUnJour(false);
     const porteur = heros('a');
-    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, desDuTest, { incubation: 0, duration: 1000 }, get().catalogue)!];
+    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, { incubation: 0, duration: 1000 }, get().catalogue)!];
     banc.setState({ party: [porteur] });
     nuitDehors('pluie', (n) => n > 0);
     const [[id, jours]] = maladies();

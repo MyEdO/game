@@ -106,7 +106,7 @@ describe('structureCombatant (Combatant à PV calqué sur la coque)', () => {
 describe('woundsFromHit — structures (ADE II 8)', () => {
   it('Épée (mêlée) vs Porte (Résistant) : SUBIT — total − Bonus d\'Endurance, plancher 0', () => {
     // Porte BE 2, Taille Grande ; attaquant Moyen ⇒ BE compté 2 fois (`AA 10 l.98`) : 10 − 4 = 6.
-    expect(woundsFromHit(epee, struct('porte'), 'corps', 10, 0, 1, 'moyenne', CAT)).toBe(6);
+    expect(woundsFromHit(epee, struct('porte'), 'corps', 10, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(6);
   });
 
   it('Mur en pierre vs Flèche → 0 (Impénétrable : imparable par toute arme sans Siège)', () => {
@@ -119,7 +119,7 @@ describe('woundsFromHit — structures (ADE II 8)', () => {
 
   it('…MAIS Mur en bois vs Hache (corps à corps) → SUBIT (Résistant ne bloque que la distance)', () => {
     // Mur en bois BE 6, Taille Grande ; attaquant Moyen ⇒ BE compté 2 fois : 30 − 12 = 18.
-    expect(woundsFromHit(hache, struct('mur-en-bois'), 'corps', 30, 0, 1, 'moyenne', CAT)).toBe(18);
+    expect(woundsFromHit(hache, struct('mur-en-bois'), 'corps', 30, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(18);
   });
 
   it('Canon (Siège) vs Mur en pierre → ×2 (double les Dégâts AVANT le Bonus d\'Endurance)', () => {
@@ -136,7 +136,7 @@ describe('woundsFromHit — structures (ADE II 8)', () => {
     // Hors-porte, le funnel transforme le Bélier en improvisée (cf. effectiveWeapon/weaponContextOf) ; c'est
     // CE profil qui atteint woundsFromHit — ni immune (≠ 0) ni doublé par Siège.
     // 20 − BE 6 compté 2 fois (Grande contre Moyenne, `AA 10 l.98` — l'improvisée a PERDU l'Atout Siège qui l'en exemptait), sans ×2.
-    expect(woundsFromHit(improvisedProfile(belier, undefined, CAT), struct('mur-en-bois'), 'corps', 20, 0, 1, 'moyenne', CAT)).toBe(8);
+    expect(woundsFromHit(improvisedProfile(belier, undefined, CAT), struct('mur-en-bois'), 'corps', 20, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(8);
     expect(structureImmune(improvisedProfile(belier, undefined, CAT), struct('mur-en-bois'), CAT)).toBe(false); // mêlée passe le Résistant
     expect(structureImmune(improvisedProfile(belier, undefined, CAT), struct('mur-en-pierre'), CAT)).toBe(true); // improvisée sans Siège vs Impénétrable
   });
@@ -154,21 +154,21 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
     expect(bonus(mur.characteristics.endurance)).toBe(6);
     expect(structureEnduranceMult(epee, mur, 'moyenne', CAT)).toBe(3); // 6 × 3 = 18, verbatim RAW
     // 30 Dégâts − 18 = 12 (au lieu de 30 − 6 = 24 sans la règle).
-    expect(woundsFromHit(epee, mur, 'corps', 30, 0, 1, 'moyenne', CAT)).toBe(12);
+    expect(woundsFromHit(epee, mur, 'corps', 30, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(12);
   });
 
   it('Une arme de SIÈGE ignore la restriction : le BE reste compté UNE fois', () => {
     const mur = struct('mur-de-chateau');
     expect(structureEnduranceMult(canon, mur, 'moyenne', CAT)).toBe(1);
     // Siège double aussi les Dégâts (ADE II 08 l.292) : 2 × 30 = 60 − 6 = 54.
-    expect(woundsFromHit(canon, mur, 'corps', 30, 0, 1, 'moyenne', CAT)).toBe(54);
+    expect(woundsFromHit(canon, mur, 'corps', 30, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(54);
   });
 
   it('Attaquant de Taille ÉGALE ou SUPÉRIEURE : aucun compte supplémentaire', () => {
     const mur = struct('mur-de-chateau');
     expect(structureEnduranceMult(epee, mur, 'enorme', CAT)).toBe(1);
     expect(structureEnduranceMult(epee, mur, 'monstrueuse', CAT)).toBe(1);
-    expect(woundsFromHit(epee, mur, 'corps', 30, 0, 1, 'enorme', CAT)).toBe(24); // 30 − 6
+    expect(woundsFromHit(epee, mur, 'corps', 30, 0, 1, combattantDeTest({ size: 'enorme' }), CAT)).toBe(24); // 30 − 6
   });
 
   it('Structure GRANDE contre attaquant Moyen : ×2 (une catégorie d’écart)', () => {

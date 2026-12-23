@@ -28,7 +28,7 @@ const premiereCarriere = carrieresOuvertes(especeDuPersonnage(personnageDuProfil
 /** Un PNJ de chaque sorte : PNJ de carrière, statbloc, profil du bestiaire. */
 const CARRIERE = { ...auProfil(personnageDuProfil(humanoide, 'pnj-carriere'), humanoide, { [premiereCarriere]: 1 }), label: 'Carrière de test' };
 const STATBLOC = { ...auStatblocDuProfil(personnageDuProfil(profils[0].id, 'pnj-statbloc'), profils[0].id), label: 'Statbloc de test' };
-const PROFIL = { ...personnageDuProfil(profils[Math.floor(profils.length / 2)].id, 'pnj-profil'), label: 'Profil de test' };
+const PROFIL = { ...personnageDuProfil(humanoide, 'pnj-profil'), label: 'Profil de test' };
 
 /** `entite` rangé dans la rencontre `rencontre`. */
 const range = (entite: SceneEntity, rencontre: string): PnjGarde => ({ entite, rencontre });

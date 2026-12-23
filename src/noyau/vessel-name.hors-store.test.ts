@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { buildSeaPlan, coqueDuNavireDeCampagne, reparationTemporaireTient } from './seaVoyageFlow';
+import { coqueDuNavireDeCampagne, reparationTemporaireTient } from './seaVoyageFlow';
 import { finalizeBattle } from './combatFlow';
 import { seaMagicContext } from './combatOrParty';
 import { createHero } from '../engine/character';
@@ -11,6 +11,7 @@ import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import type { CampaignVessel } from './etat';
 import { lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -27,20 +28,20 @@ describe('#230 — voyageShip (coque de trajet maritime) porte le nom d’instan
 
   it('la coque de trajet reprend le nom d’instance quand il est posé', () => {
     banc.setState({ vessel: vessel({ label: 'Le Cormoran' }) });
-    const plan = buildSeaPlan(banc.getState, 'r', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' });
+    const plan = planEnMer(banc.getState, 'r', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' });
     expect(plan?.vehicle?.label).toBe('Le Cormoran');
     expect(plan?.vehicle?.creatureId).toBe('cogue'); // le rendu reste keyé par creatureId
   });
 
   it('sans nom d’instance : la coque garde le label du TYPE', () => {
     banc.setState({ vessel: vessel() });
-    const plan = buildSeaPlan(banc.getState, 'r', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' });
+    const plan = planEnMer(banc.getState, 'r', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' });
     expect(plan?.vehicle?.label).toBe(findVehicleById('cogue')!.label);
   });
 
   it('le trajet rechargé reconnaît toujours le navire qui était parti', () => {
     banc.setState({ vessel: vessel() });
-    const plan = buildSeaPlan(banc.getState, 'r', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' })!;
+    const plan = planEnMer(banc.getState, 'r', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' })!;
     banc.setState({ travelPlan: plan });
     const enregistre = snapshotSave(banc.getState(), '2026-11-19T00:00:00.000Z');
     const relu = lireSave(JSON.stringify(enregistre), null);

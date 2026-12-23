@@ -94,7 +94,7 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(423);
+  const o = ouvrir(82);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');

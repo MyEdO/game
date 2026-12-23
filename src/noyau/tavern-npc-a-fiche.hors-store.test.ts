@@ -21,7 +21,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findTavernGameById } from '../engine/tavernGame';
-import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers } from './tavernFlow';
+import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, type TavernPayload } from './tavernFlow';
+import { creditBourse } from './bourseFlow';
+import { nomDe } from '../engine/nom';
 import { sceneNpc } from './monde/sceneNpc';
 import { activeSequence, sequenceBoardOf } from './sequenceCore';
 import { applierDe } from './cascade';
@@ -115,6 +117,17 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     const offres = tavernNpcOffers(get().scene, presetPnjById);
     expect(offres).toHaveLength(1);
     expect(offres[0]).toMatchObject({ id: 'pnj-plantule', label: 'Plantule', gameId: 'dominos', stakeBrass: 12 });
+  });
+
+  /** MUTATION : asseoir le PNJ en héros du groupe (`jouerALaTaverne`, `potSeats`). NADJ 16 l.17, l.137 */
+  it.each(['al-zahr', 'imperatrice-ecarlate'] as const)('%s : le PNJ s’assied en habitué de la salle, dont la mise suit toujours', (gameId) => {
+    poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
+    const challenger = get().party[0]!;
+    creditBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
+    jouerALaTaverne(get, set, challenger.id, { gameId, opponent: { kind: 'pnj', id: 'pnj-plantule' }, stakeBrass: 10 });
+    const p = activeSequence<TavernPayload>(get)!.chargeUtile;
+    expect(p.seats!.map((s) => [s.label, s.hero])).toEqual([[nomDe(challenger), true], ['Plantule', false]]);
+    expect(p.out ?? []).toEqual([]);
   });
 
   it('un id qui ne désigne aucun PNJ de scène n’ouvre AUCUNE partie (jamais un repli silencieux sur une valeur)', () => {
