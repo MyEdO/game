@@ -562,7 +562,7 @@ Effets, recopiés verbatim (VO) :
 Joué : les deux saisons et les six temps vivent dans `weather.json`, tirés par le profil de voyage `lustrie`.
 
 - Moiteur étouffante : le Test d'Exposition à la chaleur se fait à l'ouverture de l'Étape (`aLOuverture`), avant les Activités ; ses pénalités pèsent toute l'Étape et se cumulent d'une Étape à l'autre tant qu'elle persiste.
-- Vapeurs persistantes : leurs pénalités tiennent de 5 h à 9 h, « early hours of the day » (Lustria 83 l.48) n'ayant pas d'heure : valeur maison (`creneau`) ; une Étape joue ses périls dans la brume, à toute heure.
+- Vapeurs persistantes : leurs pénalités tiennent de 5 h à 9 h, valeur maison (`creneau`), le livre ne donnant pas d'heure, « A thin coating of mist persists in the early hours of the day. » (Lustria 83 l.48) ; une Étape joue ses périls dans la brume, à toute heure.
 - Averses : −1 DR au Test de Contraction ; Pluie torrentielle : −10 sur sa cible (`contraction`), ajouté au −10 des Tests physiques (LDB 14 l.95).
 - Pluie torrentielle et Tempête tropicale : chaque voyageur suivi d'une bête au Trait *Nerveux*, montée ou non, fait un Test ; manqué, une de ces bêtes s'enfuit et se cherche comme celle d'EDOC 08 l.233, valeur maison, Lustria 83 l.56 ne disant pas la suite.
 - Tempête tropicale : la suite se joue après l'Activité, une fois par Étape (`consequence`) ; seul *Trouver un abri* est offert (`activitesSeules`) ; l'Étape de plus coûte un jour sur place, valeur maison, ou la durée d'une Étape sous `voyage-etapes-duree`.
