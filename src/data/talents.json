@@ -306,8 +306,47 @@
       "page": 132
     },
     "combat": {
-      "corruptionThreshold": true
-    }
+      "corruptionThreshold": 1
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pure-soul",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8fb3020e5536fa6f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.494"
+        },
+        "max": 1,
+        "combat": {
+          "corruptionThreshold": {
+            "sum": [
+              {
+                "bonusOf": "force-mentale"
+              },
+              {
+                "bonusOf": "endurance"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "artilleur",
@@ -1015,27 +1054,46 @@
     "specs": [
       {
         "id": "littoral",
-        "label": "Littoral"
+        "label": "Littoral",
+        "milieux": [
+          "regions-cotieres"
+        ]
       },
       {
         "id": "deserts",
-        "label": "Déserts"
+        "label": "Déserts",
+        "milieux": [
+          "desert"
+        ]
       },
       {
         "id": "marecages",
-        "label": "Marécages"
+        "label": "Marécages",
+        "milieux": [
+          "marais"
+        ]
       },
       {
         "id": "rocailleux",
-        "label": "Rocailleux"
+        "label": "Rocailleux",
+        "milieux": [
+          "montagne"
+        ]
       },
       {
         "id": "toundra",
-        "label": "Toundra"
+        "label": "Toundra",
+        "milieux": [
+          "toundra"
+        ]
       },
       {
         "id": "regions-boisees",
-        "label": "Régions boisées"
+        "label": "Régions boisées",
+        "milieux": [
+          "foret",
+          "jungle"
+        ]
       },
       {
         "id": "montagnes",
@@ -1044,7 +1102,10 @@
           "book": "archives-de-l-empire-2",
           "page": 36,
           "note": "ADE II 02 l.962"
-        }
+        },
+        "milieux": [
+          "montagne"
+        ]
       },
       {
         "id": "plaine",
@@ -1053,7 +1114,10 @@
           "book": "guide-frenchy",
           "page": 184
         },
-        "pool": false
+        "pool": false,
+        "milieux": [
+          "prairie"
+        ]
       },
       {
         "id": "rural",
@@ -1070,7 +1134,43 @@
       "book": "livre-de-base",
       "page": 133
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "striding-gait-terrain",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5618eb9f8ee5cb82"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.628"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": null,
+        "combat": {
+          "poursuite": {
+            "surSonTerrain": true,
+            "dr": 2
+          }
+        }
+      }
+    ]
   },
   {
     "id": "bonnes-jambes",
@@ -1360,6 +1460,49 @@
         },
         "combat": {
           "fearSizeAsMount": true
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "roughrider",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4d4e9303274100f0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.538"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "poursuite": {
+            "mouvementPar": {
+              "id": "chevaucher"
+            },
+            "mouvement": 1
+          }
         }
       }
     ]
@@ -1721,7 +1864,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 134
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crack-the-whip",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "89163aa54ed04e42"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.161"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "poursuite": {
+            "mouvementPar": {
+              "id": "conduite-d-attelage"
+            },
+            "mouvement": 1
+          }
+        }
+      }
+    ]
   },
   {
     "id": "coeur-vaillant",
@@ -3806,7 +3994,7 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-d-azyr",
@@ -3850,7 +4038,7 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-d-ulgu",
@@ -3893,7 +4081,7 @@
         "quote": "Vous pouvez utiliser votre Compétence Focalisation (*Ulgu*) au lieu de Discrétion pour les Tests appropriés."
       }
     ],
-    "maison": "DETTE de vocabulaire (#874) : « toute tentative réussie pour jeter des sorts du Domaine des Ombres à moins de 8 mètres gagne +1 DR. Ce bonus ne peut être obtenu qu'une seule fois, quel que soit le nombre de Personnages avec Empreint d'Ulgu dans le voisinage du lanceur de sorts » (verbatim ci-dessus, NADJ folio 88). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « toute tentative réussie pour jeter des sorts du Domaine des Ombres à moins de 8 mètres gagne +1 DR. Ce bonus ne peut être obtenu qu'une seule fois, quel que soit le nombre de Personnages avec Empreint d'Ulgu dans le voisinage du lanceur de sorts » (verbatim ci-dessus, NADJ folio 88). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-de-chamon",
@@ -3937,7 +4125,7 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-de-ghur",
@@ -3987,7 +4175,7 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-de-ghyran",
@@ -4049,7 +4237,7 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-de-hysh",
@@ -4093,7 +4281,7 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-de-shyish",
@@ -4137,7 +4325,7 @@
       "book": "vents-de-la-magie",
       "page": 186
     },
-    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.auraMods`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
+    "maison": "DETTE de vocabulaire (#874) : « Toute tentative réussie pour lancer un sort du Domaine associé à votre vent dans un rayon de 8 mètres autour de vous gagne +1 DR. Vous ne pouvez obtenir ce bonus qu'une seule fois, peu importe le nombre de sources près de vous qui sont empreintes de votre Vent de Magie » (verbatim ci-dessus, VDM 13 folio 186). Deux coutures manquent : (1) un TALENT n'a pas de champ `aura` — la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura` ; (2) le non-cumul n'est pas exprimable — les auras se SOMMENT dans `Combatant.passifsProjetes`. Le filtre de Domaine est, lui, en place (`skillDRBonus.domaine`, que `castTestDRModsSurReussite` lit au Domaine du sort, `src/engine/magic.ts`), comme le point de CONSOMMATION : `withCastTestDRMods` s'applique avant le NI et l'Incantation imparfaite (`evaluateCasting`)."
   },
   {
     "id": "empreint-de-la-magie",
@@ -4165,7 +4353,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#874) : « Tous les Sorts lancés à votre Bonus de Force Mentale en mètres autour de vous gagnent +1 DR au lancé. Ce Bonus ne peut être appliqué qu'une fois par lancement, quel que soit le nombre de Personnages à proximité possédant ce Talent » (EDOC 13, folio 79). Ici AUCUN filtre de Domaine n'est demandé et la portée (`aura.rangeChar: 'force-mentale'`) serait exprimable — ce qui manque est le PORTEUR : un TALENT n'a pas de champ `aura`, la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura`. Le non-cumul (« qu'une fois par lancement ») ne l'est pas non plus : les auras se SOMMENT dans `Combatant.auraMods`. NOTE : le libellé imprimé par la source est « Empreint de Magie », pas « Empreint de la Magie »."
+    "maison": "DETTE de vocabulaire (#874) : « Tous les Sorts lancés à votre Bonus de Force Mentale en mètres autour de vous gagnent +1 DR au lancé. Ce Bonus ne peut être appliqué qu'une fois par lancement, quel que soit le nombre de Personnages à proximité possédant ce Talent » (EDOC 13, folio 79). Ici AUCUN filtre de Domaine n'est demandé et la portée (`aura.rangeChar: 'force-mentale'`) serait exprimable — ce qui manque est le PORTEUR : un TALENT n'a pas de champ `aura`, la projection `aurasDuCombat` (`src/noyau/monde/auras.ts`) ne lit que `TraitData.aura` et `ActiveEffect.aura`. Le non-cumul (« qu'une fois par lancement ») ne l'est pas non plus : les auras se SOMMENT dans `Combatant.passifsProjetes`. NOTE : le libellé imprimé par la source est « Empreint de Magie », pas « Empreint de la Magie »."
   },
   {
     "id": "ergoteur",
@@ -5224,7 +5412,46 @@
         },
         "combat": {
           "fleeBonus": true,
-          "pursuitTargetBonus": true
+          "poursuite": {
+            "role": "fleeing",
+            "mouvement": 1,
+            "mouvementPar": {
+              "id": "athletisme"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "flee",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "49bbd073da79a412"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.278"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "fuiteSansBrise": true,
+          "poursuite": {
+            "role": "fleeing",
+            "dr": 1
+          }
         }
       }
     ]
@@ -5921,7 +6148,13 @@
           "page": 124,
           "note": "CRB 021 l.510"
         },
-        "combat": {}
+        "combat": {
+          "poursuite": {
+            "role": "pursuing",
+            "dr": 1
+          }
+        },
+        "max": 1
       }
     ]
   },
@@ -7601,7 +7834,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strong-swimmer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e9cdb0150ed788a0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.656"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "natation"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "poursuite": {
+            "mouvementPar": {
+              "id": "natation"
+            },
+            "dr": 2
+          }
+        }
+      }
+    ]
   },
   {
     "id": "nanti",
@@ -8012,6 +8290,37 @@
         "op": "attrMod",
         "attr": "resolve",
         "mod": 1
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strong-minded",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "076ea5e3216c6118"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.652"
+        },
+        "max": 1,
+        "combat": {
+          "sansMalusParSeance": true
+        },
+        "passive": []
       }
     ]
   },
@@ -9281,7 +9590,55 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "combat": {
+      "objetPrevu": {
+        "encMax": 0,
+        "parSeance": 1,
+        "disponibilites": [
+          "commune"
+        ],
+        "maison": "Ce qu'il est crédible d'avoir acheté récemment est laissé au meneur : le jeu retient les objets de Disponibilité Commune, qu'on trouve partout."
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "well-prepared",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fc59a103720279ac"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.740"
+        },
+        "max": 1,
+        "combat": {
+          "objetPrevu": {
+            "encMax": 0,
+            "parSeance": 1,
+            "puisChance": 1,
+            "disponibilites": [
+              "commune"
+            ],
+            "maison": "Ce qu'il est crédible d'avoir acheté récemment est laissé au meneur : le jeu retient les objets de Disponibilité Commune, qu'on trouve partout."
+          }
+        }
+      }
+    ]
   },
   {
     "id": "rat-d-egout",
@@ -9660,7 +10017,58 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "combat": {
+      "reussiteDeMenace": {
+        "moment": "toutMoment",
+        "dr": {
+          "bonusOf": "endurance"
+        }
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "resistant-threat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "78cf089d99b96dd6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.514"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "menaceDeLInstance": true,
+              "apresLUsage": true,
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "reussiteDeMenace": {
+            "moment": "avantLeJet"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "resistance-a-la-magie",
@@ -9799,7 +10207,37 @@
     },
     "combat": {
       "damageReduction": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "robust",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bcd1858e5c0cc005"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.534"
+        },
+        "max": 1,
+        "combat": {
+          "guerisonEnPlus": 2
+        }
+      }
+    ]
   },
   {
     "id": "sans-peur",

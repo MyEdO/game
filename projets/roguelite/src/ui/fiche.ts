@@ -47,8 +47,9 @@ export const CARACS_DU_PROFIL: CharKey[] = ['capacite-de-combat', 'capacite-de-t
 /** Les Caractéristiques dont le Bonus compte en combat : Dégâts, Blessures. */
 const CARACS_A_BONUS: ReadonlySet<CharKey> = new Set(['force', 'endurance', 'force-mentale']);
 
-const augmentations = (points: number, x: Exigence | null, achat?: Piece): Augmentations =>
-  ({ points, objectif: x?.type === 'completion' ? x.points : undefined, pas: PAS, achat });
+/** La marque des Augmentations d'une Caractéristique ou d'une Compétence (`de`), et ce que l'exigence `completion` du niveau en attend. */
+const augmentations = (points: number, x: Exigence | null, de: 'caracteristiques' | 'competences', achat?: Piece): Augmentations =>
+  ({ points, objectif: x?.type === 'completion' ? x.points[de] : undefined, pas: PAS, achat });
 
 /** Ce qu'un avancement change en combat (`J.effetDeLAvancement`), une ligne par valeur qui bouge : chaque Test et l'écart
  *  de ses chances, le Bonus des Caractéristiques qui comptent en combat, les Blessures. */
@@ -127,8 +128,9 @@ function caracteristiques(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, toutes:
     const { abr, label } = libelleDeCarac(k);
     const livre = (augs?: string) => apercuDuRenvoyable(renvoyable('characteristics', k, label, e.etat.catalogue), e.etat.catalogue, [`Valeur ${carac(h.c, k)}`, augs].filter(Boolean).join('\n'));
     if (!of) return { abr, valeur: carac(h.c, k), apercu: livre() };
-    const augs = o.exigence?.type === 'completion' ? `${label} : +${of.points} sur +${o.exigence.points} pour ce niveau` : `${label} : +${of.points}`;
-    return { abr, valeur: carac(h.c, k), apercu: livre(augs), augmentations: augmentations(of.points, o.exigence, achats ? pasAAcheter(e, h, { genre: 'carac', id: k }, label) : undefined) };
+    const marque = augmentations(of.points, o.exigence, 'caracteristiques', achats ? pasAAcheter(e, h, { genre: 'carac', id: k }, label) : undefined);
+    const augs = marque.objectif !== undefined ? `${label} : +${of.points} sur +${marque.objectif} pour ce niveau` : `${label} : +${of.points}`;
+    return { abr, valeur: carac(h.c, k), apercu: livre(augs), augmentations: marque };
   });
 }
 
@@ -138,7 +140,7 @@ const competences = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres, achats: bool
   nom: k.label,
   carac: { abr: libelleDeCarac(k.caracteristique).abr, apercu: apercuDuRenvoyable(renvoyable('characteristics', k.caracteristique, libelleDeCarac(k.caracteristique).label, e.etat.catalogue), e.etat.catalogue) },
   apercu: apercuDuRenvoyable(renvoyable('skills', k.ref.id, k.label, e.etat.catalogue), e.etat.catalogue, `Test ${k.valeur} · +${k.points}`), pourLeNiveau: k.pourLeNiveau, valeur: k.valeur,
-  augmentations: augmentations(k.points, o.exigence, achats ? pasAAcheter(e, h, { genre: 'competence', ref: k.ref }, k.label) : undefined),
+  augmentations: augmentations(k.points, o.exigence, 'competences', achats ? pasAAcheter(e, h, { genre: 'competence', ref: k.ref }, k.label) : undefined),
 }));
 
 /** Le geste d'un Talent du niveau (« Apprendre · prix »), et en aperçu ce qu'il change en combat (`lignesDeLEffet`) quand

@@ -13,7 +13,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { readdirSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   boutonDuCompendium,
   gesteDuCompendium,
@@ -525,7 +525,7 @@ const creditesPar = (noeud: unknown, ecritures: EcritureJouee[]): string[] =>
  *  ni saisi en JSON, une de plus par champ ; d'un dataset-objet, l'atelier de sa racine.
  *  Chaque atelier joué à toute profondeur (`jouerLInspecteur`), chacun de ses objets retiré puis posé de nouveau
  *  (`reposerLesObjets`), chacune de ses adresses de prose composée (`composerLesAdresses`), l'identité d'un élément
- *  neuf de chacune de ses listes à clé (`identifierLesElements`), puis l'identité d'une
+ *  neuf de chacune de ses listes à clé et de celles que l'inspecteur y pose (`identifierLesElements`), puis l'identité d'une
  *  entrée que rien ne désigne (`identite`) si aucune n'est renommée ; et le dé d'en-tête (`enTete`). L'identité d'un
  *  atelier qu'`identifier` refuse (`atelierIdentifiable`) sort du périmètre. */
 function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
@@ -555,9 +555,10 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
   /** L'atelier `s`, d'entrée de nœud `noeud`, joué. */
   const jouerLAtelier = (s: SessionDuCompendium, noeud: unknown): void => {
     const debut = out.length;
-    reposerLesObjets(s, jouerLInspecteur(s, out), noeud, reposes, out);
+    const rempli = jouerLInspecteur(s, out);
+    reposerLesObjets(s, rempli, noeud, reposes, out);
     composerLesAdresses(s, noeud, composees, out);
-    identifierLesElements(s, noeud, identifiees, out);
+    for (const x of [s, rempli]) identifierLesElements(x, noeud, identifiees, out);
     const renommee = identifiee ? null : identite(s);
     if (renommee) { out.push(renommee); identifiee = true; }
     consigner(noeud, out.slice(debut));
@@ -593,19 +594,18 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
   return { categorie, perimetre, requis, credites, issues, jouees, pannes: [...new Set(pannes)] };
 }
 
-/** La référence de tirage d'espèce peut s'écrire quand le catalogue offre deux tables. */
-function mesurerLesEspeces(): MesureDeLaCategorie {
-  const [imprimee] = datasetArray('talentsAleatoires');
-  const ajout = enregistrerEntree('talentsAleatoires', {
-    ...imprimee, id: 'table-de-talents-du-banc', label: 'Autre table de Talents du banc',
-  }, -1, [], catalogueDuProcessus());
-  if (!ajout.ok) throw new Error(ajout.erreurs.join('\n'));
-  ajout.poserALaBaseVivante();
-  try {
-    return mesurerLaCategorie('especes');
-  } finally {
-    resetData();
-  }
+/** Pose à la base vivante les entrées sans lesquelles une référence n'a rien à offrir : une seconde table de tirage
+ *  d'espèce, une jauge de personnage. */
+function poserLesEntreesDuBanc(): void {
+  const [table] = datasetArray('talentsAleatoires');
+  const [jauge] = datasetArray('jauges').filter((j) => j.facteurs.length > 0);
+  const poser = (ds: Parameters<typeof enregistrerEntree>[0], entree: Parameters<typeof enregistrerEntree>[1]): void => {
+    const ajout = enregistrerEntree(ds, entree, -1, [], catalogueDuProcessus());
+    if (!ajout.ok) throw new Error(ajout.erreurs.join('\n'));
+    ajout.poserALaBaseVivante();
+  };
+  poser('talentsAleatoires', { ...table, id: 'table-de-talents-du-banc', label: 'Autre table de Talents du banc' });
+  poser('jauges', { ...jauge, id: 'jauge-de-personnage-du-banc', label: 'Jauge de personnage du banc', porteur: 'personnage' });
 }
 
 /** Les catégories éditables du Compendium : ses datasets-listes, puis ses datasets-objets. */
@@ -641,7 +641,9 @@ const DELAI_D_UNE_CATEGORIE = 120_000;
 /** La garde des catégories éditables de rang `rang` modulo le nombre de tranches (`TRANCHES`). */
 function garderLesCategories(rang: number): void {
   const mesures: MesureDeLaCategorie[] = [];
+  beforeAll(poserLesEntreesDuBanc);
   afterAll(() => {
+    resetData();
     const comptes = mesures.map((m) => ({ categorie: m.categorie, perimetre: m.perimetre.size, orphelins: orphelinsDe(m).length }));
     const total = comptes.reduce((t, c) => ({ categorie: 'TOTAL', perimetre: t.perimetre + c.perimetre, orphelins: t.orphelins + c.orphelins }), { categorie: 'TOTAL', perimetre: 0, orphelins: 0 });
     const ligne = (c: typeof total) => [c.categorie, c.perimetre, c.perimetre - c.orphelins, c.orphelins].join('\t');
@@ -649,7 +651,7 @@ function garderLesCategories(rang: number): void {
   });
   for (const categorie of CATEGORIES_EDITABLES.filter((_, i) => i % TRANCHES.length === rang)) {
     it(`aucun champ de ${categorie} n’est orphelin, aucun geste ne lève`, { timeout: DELAI_D_UNE_CATEGORIE }, () => {
-      const m = categorie === 'especes' ? mesurerLesEspeces() : mesurerLaCategorie(categorie);
+      const m = mesurerLaCategorie(categorie);
       mesures.push(m);
       expect(m.perimetre.size, `périmètre de ${categorie} vide`).toBeGreaterThan(0);
       expect({ orphelins: orphelinsDe(m), pannes: m.pannes }, `entrées jouées : ${m.jouees.join(', ')}`).toEqual({ orphelins: [], pannes: [] });

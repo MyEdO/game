@@ -1030,8 +1030,7 @@ export const ROLES_ENVELOPPE: Record<string, RoleEnveloppe> = {
   'sous-titre': { cible: 'title', divergentes: [] },
   // `effect` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
   // pas par NOM de clé, et ces deux-là ne portent pas de prose.
-  //   `crew-morale.json › factors[].effect` et `jauges.json › facteurs[].effect` = effet de
-  //     dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs.ts`) ;
+  //   `jauges.json › facteurs[].effect` = effet de dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs.ts`) ;
   //   `hint` = qualificatif d'affichage d'un marqueur de cargaison
   //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/cargoes.ts`) et aide de saisie d'une règle
   //     optionnelle (`src/data/schemas/defs/reglesOptionnelles.ts`).

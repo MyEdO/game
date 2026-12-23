@@ -16069,8 +16069,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "En Terrain Dangereux : Tant que le Miracle est actif, vos alliés ne reçoivent pas d'État Brisé."
+                "op": "conditionWard",
+                "etats": [
+                  "brise"
+                ]
               }
             ]
           }
@@ -25603,60 +25605,79 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "froid"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "wounds",
-                "amount": 12,
-                "ignoreTB": false,
-                "ignoreAP": true
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 12,
+                      "ignoreTB": false,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile",
+                  "label": "Mistral de la stratosphère",
+                  "menace": "magie"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "charMod",
+                        "characteristic": "capacite-de-tir",
+                        "mod": -10,
+                        "durationHours": 1
+                      },
+                      {
+                        "op": "charMod",
+                        "characteristic": "agilite",
+                        "mod": -10,
+                        "durationHours": 1
+                      },
+                      {
+                        "op": "charMod",
+                        "characteristic": "dexterite",
+                        "mod": -10,
+                        "durationHours": 1
+                      }
+                    ]
+                  }
+                }
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "difficile",
-            "label": "Mistral de la stratosphère",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "charMod",
-                  "characteristic": "capacite-de-tir",
-                  "mod": -10,
-                  "durationHours": 1
-                },
-                {
-                  "op": "charMod",
-                  "characteristic": "agilite",
-                  "mod": -10,
-                  "durationHours": 1
-                },
-                {
-                  "op": "charMod",
-                  "characteristic": "dexterite",
-                  "mod": -10,
-                  "durationHours": 1
-                }
-              ]
-            }
           }
         },
         {
@@ -39669,48 +39690,67 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "froid"
+              }
+            }
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "wounds",
-                "ignoreTB": true,
-                "ignoreAP": true,
-                "amount": {
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "ignoreTB": true,
+                      "ignoreAP": true,
+                      "amount": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "loseTurn"
+                      }
+                    ]
                   }
                 }
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "intermediaire"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "loseTurn"
-                }
-              ]
-            }
           }
         }
       ]
@@ -39767,6 +39807,13 @@
             "ops": [
               {
                 "op": "weatherWard"
+              },
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "immunite",
+                  "arg": "froid"
+                }
               }
             ]
           }

@@ -177,7 +177,7 @@ describe('PX d’apprentissage — le nombre imprimé gouverne le coût réel', 
     // Hors clause : la valeur pleine, et un lanceur non fourni laisse le NI imprimé intact.
     expect(spellCost(sorcierDe('vie'), malediction)).toBe(200);
     expect(castingNumberOf(malediction, {}, [], sorcierDe('vie'))).toBe(50);
-    expect(castingNumberOf(malediction)).toBe(50);
+    expect(castingNumberOf(malediction, {})).toBe(50);
     // Un Rituel sans parenthèse ne bouge pas, quel que soit le lanceur.
     const marais = rituel('materialiser-le-marais-vivant');
     expect(castingNumberOf(marais, {}, [], sorcierDe('sorcellerie'))).toBe(marais.cn);

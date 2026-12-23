@@ -93,6 +93,12 @@ export function rangeeDeRegle<R extends RegleChiffree>(id: R, cle: RangeeDe<R>, 
   return rangees(id, cat).get(cle)?.rangee;
 }
 
+/** La ligne de la première rangée en vigueur de la règle `id` que `retient` admet, dans l'ordre de sa fiche ; `null` si aucune. */
+export function premiereLigne(id: RegleChiffree, retient: (r: RangeeDeRegleData) => boolean, cat: Catalogue): LigneDeModificateur | null {
+  const r = [...rangees(id, cat).values()].find((x) => retient(x.rangee));
+  return r ? ligne(id, r, r.mod) : null;
+}
+
 /** Ce que précise une lecture de rangée : `ajuste` transforme le modificateur LU, dans l'échelle de la rangée, quand une
  *  autre règle le module (Salve par tir, Ambidextre, Tireur embusqué) ; `canal`, la portée de l'attaque qui la lit. */
 export interface LectureDeRangee {

@@ -248,7 +248,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   if (offre.prendLeTour) get().ordonner(compagnie ?? get().compagnieDuGroupe, OCCUPER_LE_TOUR);
   const minutes = minutesDeLOffre(get(), offre, compagnie);
   const porteur = preneur ?? (acteur ? { heroId: acteur.id } : undefined);
-  const signal = runFlow(get, set, flow, nom ?? libelle, undefined, porteur);
+  const signal = runFlow(get, set, flow, nom ?? libelle, porteur);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
   cloturer(get, set, signal, [{ verbe: 'avancerHorloge', minutes }, ...clotures]);

@@ -7,6 +7,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
@@ -113,7 +114,7 @@ describe('Les Dégâts rejoués chaque Round ajoutent le DR d’Incantation', ()
   it('un effet posé sans Incantation (objet, Trait) rejoue sa valeur fixe', () => {
     const banc = ouvrirLeCombat();
     const fixe: GameOp = { op: 'perRound', ops: [{ op: 'wounds', amount: BASE, ignoreTB: true, ignoreAP: true }] };
-    applyOps(cible(banc), [fixe], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 4, defaultDurationRounds: 3 });
+    applyOps(cible(banc), [fixe], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(4), defaultDurationRounds: 3 });
     expect(cible(banc).activeEffects?.[0]).not.toHaveProperty('drDIncantation');
     expect(deuxRounds(banc)).toEqual([BASE, BASE]);
   });

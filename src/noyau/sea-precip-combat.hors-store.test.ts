@@ -93,7 +93,7 @@ describe('Précipitations Très abondantes au combat ouvert pendant un voyage en
     const role = findCrewRoleById('artilleur')!;
     expect(meteo(crewRoleTestMods(H, role, NAVIGATION))).toEqual([-30]);
     const joueur = rollCrewRole(H, 'artilleur', NAVIGATION, seq([45]))!.result;
-    const headless = resolveCrewTestByRoles([{ crew: H, roleId: 'artilleur' }], 'batterie', 'intermediaire', 80, NAVIGATION, seq([45]));
+    const headless = resolveCrewTestByRoles([{ crew: H, roleId: 'artilleur' }], 'batterie', 'intermediaire', NAVIGATION, seq([45]));
     expect(headless.contributions[0].sl).toBe(joueur.sl);
   });
 });

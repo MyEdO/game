@@ -342,7 +342,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
       'aaCriticalsTete', 'aaCriticalsBras', 'aaCriticalsCorps', 'aaCriticalsJambe',
       'crbCriticalsTete', 'crbCriticalsBras', 'crbCriticalsCorps', 'crbCriticalsJambe',
       'incidentsMonture', 'problemesVehicule', 'montures', 'tavernGames', 'obsessions', 'structureCriticals',
-      'cargoes', 'riverPerils', 'crewMoraleFactors', 'crewMoraleBands', 'steamBreakdowns',
+      'cargoes', 'riverPerils', 'crewMorale', 'jauges', 'steamBreakdowns',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -362,29 +362,12 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
     expect(traumaSec.rows.every((r) => r.t === 'ref' && r.category === 'traumas')).toBe(true);
   });
 
-  it('Moral d’équipage — Effets : le dataset PORTE ses `label` (titres de bande MDG 14) et le Codex les projette TELS QUELS — jamais l’`id`', () => {
-    const items = categoryByKey('crewMoraleBands')!.items;
-    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
-    expect(items).toHaveLength(bandes.length);
-    for (const b of bandes) {
-      const it = items.find((i) => i.id === b.id)!;
-      expect(it, `bande ${b.id} exposée au Codex`).toBeTruthy();
-      expect(it.label).toBe(b.label);
-      expect(it.label).not.toBe(b.id);
-    }
-  });
-
-  it('les 4 titres de bande de Moral sont gelés nominativement (verbatim MDG 14) — non vides et distincts de l’id', () => {
-    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
-    expect(bandes.map((b) => b.label)).toEqual([
-      'Mené de main de maître !',
-      'Un excellent équipage',
-      'Un équipage satisfait',
-      'Des canailles que je ne parviens pas à mater',
-    ]);
-    for (const b of bandes) {
-      expect(b.label.trim()).not.toBe('');
-      expect(b.label).not.toBe(b.id);
+  it('une jauge à paliers les montre tous sur sa fiche, chacun sous son libellé et sa prose (MDG 14 l.187-202)', () => {
+    const jauges = collectionDuCatalogue('jauges', catalogueDuProcessus()).filter((j) => j.paliers);
+    expect(jauges.length).toBeGreaterThan(0);
+    for (const j of jauges) {
+      const fiche = JSON.stringify(categoryByKey('jauges')!.items.find((i) => i.id === j.id));
+      for (const p of j.paliers!) for (const texte of [p.label, p.desc]) expect(fiche, `${j.id} › ${p.id}`).toContain(JSON.stringify(texte).slice(1, -1));
     }
   });
 });
@@ -727,6 +710,20 @@ describe('Codex registry — Effets de Saturation par Vent (libellé de Domaine 
       const item = rows.find((i) => i.id === w.id)!;
       expect(item.label).toBe(`${w.wind} — ${domain.label}`);
     }
+  });
+});
+
+describe('Codex registry — magie du lieu (VDM 14 ; EER 084 l.269)', () => {
+  it('« Empreint d’Aqshy » dit que son bonus ne compte que si le Test réussit ; une ligne de force ne le dit pas', () => {
+    const lignes = (id: string) => codexLookupById('arcanePhenomena', id)!.sections!.flatMap((s) => s.rows).flatMap((r) => (r.t === 'kv' ? [r.v] : []));
+    expect(lignes('empreint-d-aqshy')).toEqual([expect.stringMatching(/\+1 DR.*si le Test réussit$/)]);
+    expect(lignes('ligne-de-force-naturelle').join()).not.toContain('si le Test réussit');
+  });
+
+  it('un palier et un phénomène sous règle optionnelle renvoient à elle ; un phénomène libre n’en dit rien', () => {
+    const regle = (id: string) => codexLookupById('arcanePhenomena', id)!.meta?.find((f) => f.label === 'Règle requise')?.kref;
+    for (const id of ['basse', 'ligne-de-force-naturelle']) expect(regle(id), id).toMatchObject({ category: 'reglesOptionnelles', id: 'magie-vdm-environnementale' });
+    expect(regle('empreint-d-aqshy')).toBeUndefined();
   });
 });
 

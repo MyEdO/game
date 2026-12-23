@@ -34,6 +34,10 @@ const CAT = catalogueDeTest({
   }],
   'lieux-services.json': [{ id: 'atelier-de-test', type: 'lieux-services', label: 'Atelier du banc' }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
+  'spells.json': [{
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,
+    range: null, target: null, duration: null, desc: 'Sort du banc.', source,
+  }],
 });
 
 /** Les `kind` de Condition, lus au schéma (un `kind` refusé y est nommé dans son message). */

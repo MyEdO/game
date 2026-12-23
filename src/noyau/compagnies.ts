@@ -134,6 +134,10 @@ export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>
 export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): RefDeLieu | null =>
   compagnieParId(s, s.compagnieDuGroupe)?.position ?? null;
 
+/** Le navire de campagne est à quai (`vessel.escale`) à un lieu où le groupe n'est pas. MSRC 07 l.109-111 */
+export const navireAmarreAilleurs = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'> & { vessel?: Jeu['vessel'] }): boolean =>
+  s.vessel?.escale !== undefined && s.vessel.escale !== positionDuGroupe(s)?.lieu;
+
 /** Le refus d'un geste sur la position ou la composition de la compagnie du groupe tant qu'elle est en route
  *  (`travelPlan`), ou `null`. MyEdO/game#5474 */
 export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): RaisonDuRefus | null => (s.travelPlan ? { motif: 'enRoute' } : null);
