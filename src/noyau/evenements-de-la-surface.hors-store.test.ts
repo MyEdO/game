@@ -62,7 +62,7 @@ describe('événements du noyau — lus par la seule surface', () => {
   });
 
   it('un Test d’incantation : sa ligne nomme Langue (Magick), le sort en contexte', () => {
-    const sorcier = { ...herosDeScenario(idsDeTest, 'sorcier'), pos: { x: 1, y: 1 } };
+    const sorcier = { ...herosDeScenario(idsDeTest, 'sorcier'), pos: { x: 1, y: 1 }, spells: ['arme-aethyrique'] };
     const scene = { ...emptyScene('cabinet', 4, 4), id: 'cabinet' };
     const partie = creerPartie({ ...etatInitialDuJeu(), party: [sorcier], scene }, ENTREES);
     try {
@@ -321,7 +321,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('« Tenez votre position » : le jet figé de l’armée ennemie sort au jet du PJ, avant lui', () => {
+  it('« Tenez votre position » : le jet du PJ sort, puis celui de l’armée qui s’y oppose, chacun une fois, partie rouverte comprise', () => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const garde = surUnBancHorsTest((banc) => {
@@ -334,22 +334,23 @@ describe('événements du noyau — lus par la seule surface', () => {
     let rouverte = partie;
     try {
       partie.envoyer({ type: 'fenetreChoisir', args: ['batailleDeMasse', 'ajouterAuPoste', 'tenez-votre-position', party[0].id] });
-      expect(testsJetes(partie.envoyer({ type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', 'tenez-votre-position'] })), 'le jet ennemi ne sort pas avant celui du PJ').toEqual([]);
+      partie.envoyer({ type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', 'tenez-votre-position'] });
+      const jeter = (p: typeof partie) => {
+        const { participants, cursor } = p.etat().pendingCascade!;
+        return testsJetes(p.envoyer({ type: 'jetLancer', args: ['cascade', participants[cursor].id] }));
+      };
+      expect(jeter(partie)).toMatchObject([{ porteur: party[0].id }]);
+      partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       const figee = partie.etat();
-      const etape = figee.pendingCascade!.participants[0];
-      const armee = figee.massBattle!.ennemi.combatant.id;
-      const attendus = [
-        { porteur: armee, reference: { genre: 'puissance' }, issue: { roll: etape.meta!.opposed!.aT.roll } },
-        { porteur: party[0].id },
-      ];
-      const jetes = testsJetes(partie.envoyer({ type: 'jetLancer', args: ['cascade', etape.id] }));
+      const attendus = [{ porteur: null, reference: { genre: 'puissance' } }];
+      const jetes = jeter(partie);
       expect(jetes).toMatchObject(attendus);
-      expect(jetes).toHaveLength(2);
+      expect(jetes).toHaveLength(1);
       partie.fermer();
       rouverte = creerPartie(figee, ENTREES);
-      const jetesRouverte = testsJetes(rouverte.envoyer({ type: 'jetLancer', args: ['cascade', etape.id] }));
-      expect(jetesRouverte, 'une partie rouverte perd le jet figé de l’armée').toMatchObject(attendus);
-      expect(jetesRouverte).toHaveLength(2);
+      const jetesRouverte = jeter(rouverte);
+      expect(jetesRouverte, 'une partie rouverte ne rejoue pas le jet du PJ').toMatchObject(attendus);
+      expect(jetesRouverte).toHaveLength(1);
     } finally {
       rouverte.fermer();
     }

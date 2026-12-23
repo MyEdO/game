@@ -85,6 +85,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'manoeuvre-sur-soi': { brise: true, sonne: true },
   'attaque-zone': { brise: true, sonne: true },
   incantation: { brise: true, sonne: true },
+  'lecture-de-parchemin': { brise: true, sonne: true },
   'manoeuvre-du-navire': { brise: true, sonne: true },
   'attaque-trait': { brise: true, sonne: true },
   'pied-a-terre': { brise: true, sonne: false },
@@ -98,6 +99,8 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'determination-psychologie': { brise: false, sonne: false },
   'determination-critique': { brise: false, sonne: false },
   'determination-etat': { brise: false, sonne: false },
+  'determination-ivresse': { brise: false, sonne: false },
+  'remise-d-un-effet': { brise: true, sonne: true },
   'usage-objet': { brise: false, sonne: false },
   'abandon-poste': { brise: false, sonne: false },
 };

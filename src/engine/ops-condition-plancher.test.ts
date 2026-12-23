@@ -13,6 +13,7 @@ import { evalCondition } from './flowCore';
 import { conditionSchema } from '../data/schemas/grammaire/mecanique';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from './types';
+import { issueDeMarge } from './issueDeTest';
 
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -20,7 +21,7 @@ const cat = catalogueDeTest({
     id, type: 'etats', label: id, source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff',
   })),
 });
-const jouer = (c: Combatant, op: GameOp, sl: number) => faitsDe(applyOps(c, [op], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Fixture', sl }));
+const jouer = (c: Combatant, op: GameOp, sl: number) => faitsDe(applyOps(c, [op], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Fixture', issue: issueDeMarge(sl) }));
 const pions = (c: Combatant, id: string) => c.conditions.find((x) => x.id === id)?.value ?? 0;
 
 describe('plancher de l’op `condition` : une valeur ≤ 0 ne pose rien', () => {

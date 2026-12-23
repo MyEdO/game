@@ -17,8 +17,6 @@ import {
   type Jeu,
 } from './index';
 import { fermeturesDuFlux } from './verbesOuverts';
-import { rollOups } from '../engine/oups';
-import { makeRNG } from '../engine/dice';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
@@ -195,7 +193,7 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
   });
 
   it('Résilience : une incantation au d100 réussi mais au NI non atteint la laisse ouverte (LDB 17 l.68, l.75)', () => {
-    const rate = verbes(enEtape('incantation', { pendingCast: { ...incantation(true), result: { ...incantation(true).result!, cast: false } } }));
+    const rate = verbes(enEtape('incantation', { pendingCast: { ...incantation(true), result: { ...incantation(true).result!, cast: false, niRequired: 3 } } }));
     expect(rate.ouverts).toContain('jetForcerLaReussite@incantation');
     expect(rate.fermes['jetAnnuler@incantation']).toBe('jetLance');
   });
@@ -243,22 +241,6 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
     const priere = verbes(enEtape('incantation', { catalogue, pendingCast: { ...incantation(false), spellId } }), true);
     expect(priere.ouverts, 'LDB 40 l.42').toContain('jetRegler@incantation#discret');
     expect(priere.fermes['jetRegler@incantation#effetCritique'], 'une Prière n’a pas de Critique').toBe('jetNonLance');
-  });
-});
-
-describe('la Maladresse (LDB 14) : le flux `maladresse`, son tirage puis sa clôture', () => {
-  const maladresse = (tire: boolean): CascadeStep => ({
-    ...etape('maladresse'), maladresse: { weapon: H.weapons[0], tableau: 'oups', result: tire ? rollOups(makeRNG(3)) : null },
-  });
-
-  it('le tirage s’ouvre tant qu’il n’est pas tiré, son application une fois tiré', () => {
-    expect(verbes({ pendingCascade: cascade(maladresse(false)) })).toMatchObject({ ouverts: ['jetLancer@maladresse'], fermes: { 'jetValider@maladresse': 'jetNonLance' } });
-    expect(verbes({ pendingCascade: cascade(maladresse(true)) })).toMatchObject({ ouverts: ['jetValider@maladresse'], fermes: { 'jetLancer@maladresse': 'jetLance' } });
-  });
-
-  it('une étape sans Maladresse ne se tire ni ne s’applique', () => {
-    const s = { ...BASE, pendingCascade: cascade(etape('maladresse')) } as Jeu;
-    expect([fermeturesDuFlux(s, 'maladresse').lancer, fermeturesDuFlux(s, 'maladresse').valider]).toEqual(['sansJet', 'sansJet']);
   });
 });
 

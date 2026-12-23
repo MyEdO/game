@@ -9,7 +9,7 @@ import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { idDansLaSequence, rollSansPilote, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
-import type { PendingCascade } from '../pendings';
+import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
@@ -22,8 +22,8 @@ import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, mountMovement } from '../mount';
-import { sceneMetresPerTile } from '../../geometry/grid';
-import { distanceDeContact } from '../monde/footprint';
+import { echelleDe } from '../../geometry/grid';
+import { auContact } from '../monde/footprint';
 import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -40,6 +40,7 @@ import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
+import { effetsAgissants } from '../../engine/suspension';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -90,7 +91,7 @@ function tombeSurDesCadavresRecents(etat: ReturnType<Get>, c: Combatant): boolea
   if (!battle || isOutOfAction(c, cat) || !regle('combat-cadavre-recent', cat)) return false;
   const corps = combatGeomOf(battle, c);
   const connus = new Set([...(c.cadavresRencontres ?? []), ...(c.misHorsDeCombat ?? [])]);
-  const neufs = battle.combatants.filter((x) => x.dead && !connus.has(x.id) && distanceDeContact(scene, corps, x, cat) <= 1);
+  const neufs = battle.combatants.filter((x) => x.dead && !connus.has(x.id) && auContact(scene, corps, x, cat));
   if (!neufs.length) return false;
   c.cadavresRencontres = [...(c.cadavresRencontres ?? []), ...neufs.map((x) => x.id)];
   return true;
@@ -124,7 +125,7 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
     const enjeu = regime === 'aa' ? 'combat-aa-hemorragie' : 'combat-crb-hemorragie';
     return monoStep({
       id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `crbBleed-${c.id}`, 'upkeep'),
-      ...(!get().battle ? { meta: { differeLaSuite: true } } : {}),
+      ...(regime === 'crb' ? { meta: { differeLaSuite: true } } : {}),
       kind: 'hemorragieInconscient', icon: 'etat/hemorragique', label: t('step.perteDeSang'),
       actor: c, ligne: { test: RESISTANCE }, difficulty: 'intermediaire',
       stake: enjeuDeCombatSousCatalogue(enjeu, undefined, catalogue),
@@ -139,35 +140,37 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
   return a;
 }
 
-/** Les jets sans pilote sont déjà résolus. Seuls les pilotes suspendent la borne. AA 07 l.5 ; CRB 042 l.53 */
-function ouvrirLesTestsDePerteDeSang(
-  get: Get, set: SetFn, porteurs: readonly Combatant[], reprise?: NonNullable<PendingCascade['mortaliteDuRound']>,
-): boolean {
+/** Les Tests de perte de sang de `porteurs` : ceux d'un pilote en étapes, les autres joués sur place, leurs jets rendus à
+ *  `dire`. AA 07 l.5 ; CRB 042 l.53 */
+function testsDePerteDeSang(
+  get: Get, porteurs: readonly Combatant[], regime: 'aa' | 'crb', dire: (entree: EntreeDuJournal, c: Combatant) => void,
+): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
   for (const c of porteurs) {
-    const test = testDePerteDeSang(get, c, reprise ? 'crb' : 'aa');
-    if (!test) continue;
-    if (!Array.isArray(test)) { steps.push(test); continue; }
-    const b = get().battle;
-    if (b) b.log = prolonger(get(), b.log, test.map((entree) => ev(entree.sorte === 'jet' ? 'detail' : 'etat', entree, c.id)));
-    if (reprise && c.kind === 'heros') reprise.lignes.push(...test);
+    const test = testDePerteDeSang(get, c, regime);
+    if (Array.isArray(test)) test.forEach((entree) => dire(entree, c));
+    else if (test) steps.push(test);
   }
-  if (!steps.length) return false;
-  openSequence(get, set, {
-    title: t('step.perteDeSang'), icon: steps[0].icon, purpose: 'combat', steps,
-    borne: reprise ? { mortaliteDuRound: reprise } : 'turnBoundary',
-  });
-  return true;
+  return steps;
 }
+
+const sequenceDePerteDeSang = (steps: readonly BuiltCascadeStep[]) =>
+  ({ title: t('step.perteDeSang'), icon: steps[0]?.icon, purpose: 'combat', steps } as const);
 
 /** AA 07 l.5 */
 export function ouvrirLeTestDePerteDeSang(get: Get, set: SetFn, c: Combatant): boolean {
-  return !!get().battle && ouvrirLesTestsDePerteDeSang(get, set, [c]);
+  if (!get().battle) return false;
+  const steps = testsDePerteDeSang(get, [c], 'aa', (entree) => {
+    const b = get().battle;
+    if (b) b.log = prolonger(get(), b.log, [ev(entree.sorte === 'jet' ? 'detail' : 'etat', entree, c.id)]);
+  });
+  openSequence(get, set, { ...sequenceDePerteDeSang(steps), borne: 'turnBoundary' });
+  return steps.length > 0;
 }
 
 /** CRB 042 l.53 */
-export function ouvrirLesTestsDuRound(get: Get, set: SetFn, reprise: NonNullable<PendingCascade['mortaliteDuRound']>): boolean {
-  return ouvrirLesTestsDePerteDeSang(get, set, get().battle?.combatants ?? [], reprise);
+export function ouvrirLesTestsDuRound({ get, set, battle, sink }: CombatHookCtx): void {
+  openSequence(get, set, sequenceDePerteDeSang(testsDePerteDeSang(get, battle.combatants, 'crb', sink)));
 }
 
 /** AA 07 l.5 ; CRB 042 l.53 */
@@ -206,13 +209,13 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return out;
-  if (c.activeEffects?.some((e) => e.mouvementOuAction)) {
+  if (effetsAgissants(c).some((e) => e.mouvementOuAction)) {
     const choix = surfaceOf(get, c.id) && choixDAgir(c.id);
     if (choix) pushChoice(set, choix);
     else out.loseMovement = true;
     return out;
   }
-  const gates = (c.activeEffects ?? []).filter((e) => e.testDAgir);
+  const gates = effetsAgissants(c).filter((e) => e.testDAgir);
   const chars = [...new Set(gates.map((e) => e.testDAgir!.characteristic))];
   for (const char of chars) {
     const gate = garanti(gates.find((e) => e.testDAgir!.characteristic === char), char, 'gate d’action');
@@ -273,7 +276,7 @@ export const TABLES = {
         set({ battle: { ...battle, acted: true, reserveTenue: true } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, sceneMetresPerTile(get().scene)) } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, echelleDe(get().scene)) } });
       return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'movement' }, valeur: 1 })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

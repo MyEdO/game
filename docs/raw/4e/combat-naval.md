@@ -164,8 +164,20 @@ placement des pièces (Contenance), « Peu maniable »/« Lissage ». ⬜ Vent (
 - **Contenance** : capacité de cargaison/équipage ; au-delà → **−M, −1 DR Manœuvre** (et pire à +20/+40/+50 %).
 - **Man** : modificateur de DR des manœuvres.
 
-**Sources RAW.** `MDG 12 l.54-77` · `l.85` (table de profil). **Données.** `src/data/vehicles.json` (facette `ship`,
-`hull.rig`, E/B/Man/Contenance par navire).
+***Le Carroburg*** — bateau de patrouille rapide de la Marine impériale, profil à l'échelle fluviale (`EER 066 l.87-89`) :
+
+| Encombrement du véhicule | Contenance | Force motrice | Mouvement | Endurance | Blessures | Longueur |
+|---|---|---|---|---|---|---|
+| 180 | 120 | Avirons/Voiles | 10 | 60 | 140 | 35 m |
+
+- **Avirons** : deux rangées de sept de chaque côté (`EER 066 l.81`, `l.91`), jusqu'à 28 rameurs (`EER 066 l.5`).
+- **Règles de bateau** : celles de MSRC (`EER 066 l.7`). Les règles simplifiées de `EER 066 l.7-15`, tirées des dirigeables, ne
+  servent qu'à qui ne possède pas ce livre.
+- **Code** : `le-carroburg` (`src/data/vehicles.json`). Son profil maritime, que le livre n'imprime pas, est une valeur maison
+  écrite à l'entrée.
+
+**Sources RAW.** `MDG 12 l.54-77` · `l.85` (table de profil) · `EER 066 l.5-15`, `l.81-91` (*Le Carroburg*). **Données.**
+`src/data/vehicles.json` (facette `ship`, `hull.rig`, E/B/Man/Contenance par navire).
 
 **État du code.** ✅ BE déduit (`resolveVolley`/collision), Contenance (`placementPenalty`). ⚠️ **BB dynamique
 (dizaines des Blessures courantes)** : vérifier qu'il est relu à l'usage et pas figé. ⬜ Taille du navire dans le
@@ -192,7 +204,21 @@ distance ; le SL/DR du jet de touche s'ajoute).
 de zone (Indice)** (`l.466-472`) : Bout portant → +Indice aux Dégâts ; Courte-Longue → touche +Indice cibles
 proches ; Extrême → −Indice Dégâts.
 
-**Sources RAW.** `MDG 12 l.401-407` (pièces) · `l.410-424` (munitions) · `l.466-472` (Tir de zone).
+**Pièces du *Carroburg*** (`EER 066 l.95-98`), au profil propre, sans *Arme d'équipe* imprimée :
+
+| Pièce | Portée | Dégâts | Atouts / Défauts |
+|---|---|---|---|
+| Canon (petit) | 100 | **+10** | Dangereuse, Dévastatrice, Explosion 2, **Recharge 4** |
+| Pierrier | 30 | **+14** | Dangereuse, Explosion 2, **Recharge 4** |
+
+- **Disposition** (`EER 066 l.91`) : deux canons et huit pierriers ; quatre pierriers portent vers l'avant, quatre pierriers et un
+  canon vers chaque flanc.
+- **Servants** (`EER 066 l.100`) : groupe d'armes Ingénierie, **Projectiles (Ingénierie) de 55**.
+- **Code** : `canon-petit-eer` et `pierrier-eer` (`src/data/siege-engines.json`). Prix, Disponibilité et munitions, que le livre
+  n'imprime pas, sont ceux des pièces d'*Aux Armes* (`AA 10 l.189`, `l.193`), valeur maison. L'armement de bord se pose en scène.
+
+**Sources RAW.** `MDG 12 l.401-407` (pièces) · `l.410-424` (munitions) · `l.466-472` (Tir de zone) · `EER 066 l.91-100`
+(pièces du *Carroburg*).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalartillerie-pieces-et-munitions)
 
@@ -286,7 +312,7 @@ individuel ET la bordée :
   propagation des États par le chemin GÉNÉRIQUE `onHit` (`fireTriggers`).
 - **Tir de zone (Indice)** (`MDG 12 l.466-472`) : **Bout portant** → 1 cible, **+Indice aux Dégâts** ; **Courte à
   Longue** → la cible + les **Indice cibles visibles les plus proches** ; **Extrême** → idem mais **−Indice aux
-  Dégâts**. La bande dérive de la portée (`rangeBandName`), le rayon des mètres→cases via `sceneMetresPerTile`.
+  Dégâts**. La bande dérive de la portée (`rangeBandName`), le rayon des mètres→cases via `echelleDe`.
   « Visibles » = Ligne de Vue dégagée depuis le TIREUR (`cibleDegagee`, fumée comprise). Le rayon se mesure depuis
   la cible : la définition d'AA (`AA 08 l.93` : « si elles ne se trouvent pas à plus de (Indice) mètres de
   distance ») prime sur la reprise de MDG (`MDG 12 l.471` : « Deux cibles ne peuvent pas se trouver à plus de
@@ -303,7 +329,7 @@ n'attraperait personne (dégénéré). On compose donc, sans inventer de règle 
 → Quand la cible primaire d'une munition à aire est un **NAVIRE** (`bodyShape:'vehicule'`), les cibles secondaires
 sont l'**ÉQUIPAGE EXPOSÉ de ce navire** (`exposedCrew(crewIds)`) — **jusqu'à Indice** marins pour Tir de zone, **tous**
 pour Explosion. PAS de cas spécial « navires au contact » : un autre navire n'est touché QUE si la règle métrique
-générique (cible = personnage, distance via `sceneMetresPerTile`) l'attrape. Les Dégâts (+Indice/−Indice par bande),
+générique (cible = personnage, distance via `echelleDe`) l'attrape. Les Dégâts (+Indice/−Indice par bande),
 `woundsFromHit` et la propagation des États (`onHit`) sont COMMUNS aux deux branches.
 
 **Voir aussi.** [Critiques de navire (Éclats)](#critiques-de-navire-éclats-voie-deau-en-flammes) ·

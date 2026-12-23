@@ -29,7 +29,6 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure } from '../engine/structureCritical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
-import { makeRNG } from '../engine/dice';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { occupied } from './monde/combatGeometry';
 import { woundsFromHit } from '../engine/woundsCalc';
@@ -215,10 +214,10 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
 
   it('à 0, le coup suivant SANS double est un Critique de Structure ; au-dessus de 0, non', () => {
     const { S, H } = start('porte');
-    expect(rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', { rng: makeRNG(1595) }).critical, 'contrôle : Structure intacte').toBe(false);
+    expect(rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', {}).critical, 'contrôle : Structure intacte').toBe(false);
     S!.wounds.current = 0;
     expect(critiquesDuCoup(S!, { coupCritique: null, prise: true, current: 0, touche: true, relance: relanceLaLocalisation(S!, { coupCritique: null, prise: true, current: 0 }), blessures: 1 }).critiques.map((c) => c.origine)).toEqual(['a-zero']);
-    const res = rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', { rng: makeRNG(1595) });
+    const res = rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', {});
     expect(res.critical, 'le Coup Critique seul').toBe(false);
     applyAttackResult(banc.getState, banc.setState, H, S!, hache, res);
     expect(etapesDeCritique()).toBe(1);
@@ -614,7 +613,7 @@ describe('Structures de siège — OCCUPATION (arête ≠ case : on peut se teni
   it("la case d'ancrage de la structure n'est PAS une emprise au sol (déplacement libre), mais l'arête bloque le passage", () => {
     const { S, H, b } = start('porte');
     expect(S!.pos).toEqual({ x: 2, y: 2 });                       // pos conservée pour le CIBLAGE
-    expect(occupied(b, H, catalogueDuProcessus()).has('2,2')).toBe(false);               // case LIBRE : on s'y tient / on la traverse
+    expect(occupied(null, b, H, catalogueDuProcessus()).has('2,2')).toBe(false);               // case LIBRE : on s'y tient / on la traverse
     expect(wallBetween(banc.getState().scene!, 2, 2, 3, 2)).toBe(true); // l'ARÊTE bloque toujours le franchissement
   });
 });

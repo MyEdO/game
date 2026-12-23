@@ -46,7 +46,7 @@ const g = () => banc.getState();
 const cat = () => g().catalogue;
 /** Une sorcière du Feu, ses Caractéristiques testées à `valeur`. */
 const heros = (label: string, seed: number, valeur: number): Combatant => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' }, specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'feu' }, talentsRolled: false }, cat());
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' }, specChoices: { [adresseDeCreation.carriereCompetence(3)]: 'feu' } }, cat());
   return {
     ...h, characteristics: { ...h.characteristics, intelligence: valeur, 'force-mentale': valeur, initiative: valeur }, spells: [SORT],
     talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
@@ -361,9 +361,10 @@ describe('l’Incantation', () => {
   const incanter = (maitre: Combatant, sort = SORT) => {
     castSpell(g, banc.setState, lu(maitre.id), lu(maitre.id), sort);
     expect(g().refus?.raison).toBeUndefined();
-    return fenetreDIncantation(g())!;
+    const { ligne, ...fenetre } = fenetreDIncantation(g())!;
+    return { ...fenetre, ligne: ligne! };
   };
-  const apercu = (maitre: Combatant, sort = SORT) => previewCast(lu(maitre.id), entreeDe('spells', sort, cat())!, { ctx: { s: g(), target: lu(maitre.id) } }, cat()).target;
+  const apercu = (maitre: Combatant, sort = SORT) => previewCast(g(), { missile: false }, lu(maitre.id), lu(maitre.id), entreeDe('spells', sort, cat())!, null, cat()).target;
   const retirer = (maitre: Combatant) => g().jetRegler('incantation', 'participants', [maitre.id]);
 
   it('hors combat : +10, la même valeur au survol, à la fenêtre et au jet', () => {
@@ -395,7 +396,7 @@ describe('l’Incantation', () => {
     const { participants } = fenetreDesParticipants(g())!;
     expect([participants!.choisies, participants!.options.map((o) => o.libelle)]).toEqual([[maitre.id, 'pos-a'], [lu(maitre.id).label, lu('pos-a').label]]);
     retirer(maitre);
-    expect(fenetreDIncantation(g())!.ligne.target).toBe(45);
+    expect(fenetreDIncantation(g())!.ligne!.target).toBe(45);
     g().jetLancer('incantation');
     expect(g().pendingCast!.result!.target).toBe(45);
     draineLIncantation();
@@ -435,15 +436,15 @@ describe('l’Incantation', () => {
     banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, skills: [...h.skills, { id: 'priere', characteristic: 'sociabilite', advances: 10 }] as Combatant['skills'], talents: [...h.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }] } : h)) });
     const { ligne } = incanter(maitre, 'benediction-de-courage');
     expect(ligne.target).toBe(ligne.base);
-    expect([g().pendingCast!.support, etape().candidats]).toEqual([undefined, undefined]);
+    expect([g().pendingCast!.soutien, etape().candidats]).toEqual([undefined, undefined]);
   });
 
   it('au 5e, son aide est un Avantage du jet', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
     const maitre = poserLeMage(35);
     incanter(maitre);
-    const { avantage } = g().pendingCast!.support!;
-    expect(fenetreDIncantation(g())!.ligne.sources, 'annoncé avant le jet').toEqual(avantage);
+    const { avantage } = g().pendingCast!.soutien!;
+    expect(fenetreDIncantation(g())!.ligne!.sources, 'annoncé avant le jet').toEqual(avantage);
     g().jetLancer('incantation');
     expect(g().pendingCast!.result!.sources).toEqual(avantage);
     expect(avantage).toHaveLength(1);

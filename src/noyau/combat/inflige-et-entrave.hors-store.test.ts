@@ -34,12 +34,10 @@ const RELACHER = 'relacher-de-fixture';
 const INFLIGE = { 'a-terre': 'inflige-a-terre-de-fixture', assourdi: 'inflige-assourdi-de-fixture', 'en-flammes': 'inflige-en-flammes-de-fixture' } as const;
 
 const touche = (ops: object[]) => [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops } } }];
-const empetrer = (escapeStrength: unknown, cumul: boolean) =>
-  touche([{ op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength, ...(cumul ? {} : { unlessCondition: { id: 'empetre' } }) }]);
 const qualite = (id: string, champs: object) =>
   ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('4e'), ...champs });
 const immobilisante = (id: string, escapeStrength: unknown) =>
-  qualite(id, { effects: empetrer(escapeStrength, false), variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), effects: empetrer(escapeStrength, true) }] });
+  qualite(id, { effects: touche([{ op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength }]), variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e') }] });
 
 const SUR_UNE_JAMBE = { kind: 'any', of: [{ kind: 'location', is: 'jambeG' }, { kind: 'location', is: 'jambeD' }] };
 const FIXTURES: Omit<LivreDeTest, 'regles'> = {
@@ -106,15 +104,12 @@ describe('Immobilisante à la touche (LDB 62 l.256-258 ; CRB 086 l.236-238)', ()
     frapper(banc, w);
     expect(empetre(banc)?.escapeStrength).toBe(coeur === '4e' ? 55 : 50);
   });
-  it('deux touches : Empêtré se cumule sous 5e (CRB 042 l.79), pas sous 4e', () => {
-    const pions = (coeur: Coeur) => {
-      const w = arme('lacet', [{ id: IMMOBILISANTE }]);
-      const banc = combat(coeur, [w]);
-      frapper(banc, w);
-      frapper(banc, w);
-      return empetre(banc)?.value;
-    };
-    expect({ '4e': pions('4e'), '5e': pions('5e') }).toEqual({ '4e': 1, '5e': 2 });
+  it.each(COEURS)('%s : deux touches, deux États Empêtré (LDB 62 l.258, LDB 16 l.11 ; CRB 042 l.79)', (coeur) => {
+    const w = arme('lacet', [{ id: IMMOBILISANTE }]);
+    const banc = combat(coeur, [w]);
+    frapper(banc, w);
+    frapper(banc, w);
+    expect(empetre(banc)?.value).toBe(2);
   });
 });
 
@@ -135,7 +130,7 @@ describe('Inflict (Condition) : l’État à la touche, rien à l’échec (CRB 
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, voisin] } as never });
     const b = banc.getState().battle!;
     resolveWeaponArea(banc.getState, banc.setState, { attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, location: 'corps', distanceTiles: 1 },
-      areaTargets(b.combatants, 2), battleRng());
+      areaTargets(null, b.combatants, 2), battleRng());
     expect(hasCondition(vivant(banc, 'voisin'), 'assourdi', CAT['5e'])).toBe(true);
   });
 });

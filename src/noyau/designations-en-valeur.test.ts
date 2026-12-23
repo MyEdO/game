@@ -16,8 +16,9 @@ import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActiviti
 import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -109,7 +110,7 @@ it('valide la semaine avec l’activité ouverte dans le catalogue de la partie'
   const jour = { kmFrom: 0, kmTo: 40, hours: 24, lines: [] };
   banc.setState({
     party: [heros],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     travelPlan: {
       routeId: 'traversee', fromPlaceId: lieuDeTest('port-depart'), toPlaceId: lieuDeTest('port-arrivee'), mode: 'mer',
       km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, interrupted: false,
@@ -167,8 +168,8 @@ it('désigne chaque site et ses fouilles dans le catalogue de la partie', () => 
 
 it('nomme le dépôt choisi même après le départ du héros d’un autre dépôt', () => {
   const heros = combattantDeTest({ id: 'heros-present', label: 'Hilde', kind: 'heros' });
-  const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'bank'> & CatalogueDeLaPartie = {
-    battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe,
+  const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'bank'> & CatalogueDeLaPartie = {
+    battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe, detenus,
     bank: [
       { uid: 'depot-orphelin', heroId: 'heros-renvoye', kind: 'planque', brass: 24, rate: 0 },
       { uid: 'depot-valide', heroId: heros.id, kind: 'planque', brass: 48, rate: 0 },
@@ -385,7 +386,7 @@ it('nomme le lot en cale selon la fiche de marchandise du catalogue de la partie
   const lot = { uid: 'lot-en-cale', cargoId: 'marchandise-du-temoin', enc: 1, basePriceGold: 1 };
   const vessel = {
     uid: 'navire-1', vehicleId: 'barge-fluviale', label: 'La Mouette', cargo: [lot],
-    morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    jauges: moralDeTest(),
   } satisfies NonNullable<Jeu['vessel']>;
   const etat = { ...ouvrirLeBanc().getState(), vessel };
   const livre = (label: string) => catalogueDeTest({

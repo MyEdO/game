@@ -265,11 +265,11 @@ Et si le nouveau que le groupe vient d'embaucher faisait partie d'un culte dont 
 
 Utilisez les règles suivantes pour étoffer un PNJ mercenaire :
 
-- 0 Choisissez un profil proche du type de mercenaire que vous devez faire intervenir.
-- 0 Faites un jet dans le tableau Différents mercenaires pour voir si une variante doit être appliquée au mercenaire. Si oui, appliquez-la.
-- 0 Faites un jet dans le tableau Particularités physiques.
-- 0 Faites un jet dans le tableau Conscience professionnelle.
-- 0 Faites un jet dans le tableau Traits de personnalité.
+- Choisissez un profil proche du type de mercenaire que vous devez faire intervenir.
+- Faites un jet dans le tableau Différents mercenaires pour voir si une variante doit être appliquée au mercenaire. Si oui, appliquez-la.
+- Faites un jet dans le tableau Particularités physiques.
+- Faites un jet dans le tableau Conscience professionnelle.
+- Faites un jet dans le tableau Traits de personnalité.
 
 Ce processus aide à démontrer que les mercenaires ne sont pas de simples outils à utiliser sans complication, mais des individus qui ont leur passé et leurs habitudes.
 

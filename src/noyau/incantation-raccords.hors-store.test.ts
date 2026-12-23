@@ -7,6 +7,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
@@ -159,6 +160,7 @@ describe('Blessure Critique d’un Sort à Dégâts hors Projectile (LDB 46 l.30
     banc.getState().jetRegler('incantation', 'effetCritique', 'critique');
     banc.getState().jetValider('incantation');
     banc.reprendreTout();
+    draineCascade(banc.getState);
     const cible = banc.getState().party.find((c) => c.id === V.id)!;
     expect(cible.wounds.current, 'les Dégâts du Sort sont subis').toBeLessThan(30);
     expect(cible.criticalWounds ?? 0).toBe(1);

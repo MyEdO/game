@@ -156,6 +156,11 @@ export function etablissementAjoute(lieu: MapPlace, neuf: PlaceService): PatchDe
   return { services: [...(lieu.services ?? []), neuf] };
 }
 
+/** Le patch du lieu `lieu` où l'établissement de l'identifiant d'`ecrit` devient `ecrit`. */
+export function etablissementEcrit(lieu: MapPlace, ecrit: PlaceService): PatchDeLieu {
+  return { services: lieu.services!.map((sv) => (sv.id === ecrit.id ? ecrit : sv)) };
+}
+
 /** Le point d'intérêt du lieu `lieu` qui vise son service `id` (`PlacePoi.service`), le premier. */
 const poiQuiVise = (lieu: MapPlace, id: string): PlacePoi | undefined => lieu.poi?.find((p) => p.service?.id === id);
 
@@ -194,8 +199,7 @@ export function offreNeuve(offres: readonly Offre[] = []): Offre {
 export function offreRenommee(lieu: MapPlace, service: string, de: string, vers: string): PatchDeLieu | undefined {
   const sv = lieu.services?.find((x) => x.id === service);
   const offres = sv?.offres && offresRenommees(sv.offres, de, vers);
-  if (!offres || offres === sv?.offres) return undefined;
-  return { services: lieu.services!.map((x) => (x.id === service ? { ...x, offres } : x)) };
+  return !offres || offres === sv.offres ? undefined : etablissementEcrit(lieu, { ...sv, offres });
 }
 
 /** Les couchages d'auberge d'un hébergement : ceux qu'il vend (`vendus`) et ceux de son type (`duType`), à la source
@@ -227,11 +231,10 @@ export function couchagesChanges(h: CouchagesDUnHebergement, c: ChangementDeCouc
   return !duType || h.vendus.some((o) => o.id === c.ajouter) ? undefined : [...h.vendus, { id: c.ajouter, source: duType.source }];
 }
 
-/** Les couchages de l'établissement `id` du lieu `lieu` : ceux qu'il déclare, sinon ceux de son type (`couchagesDuType`) ;
- *  `undefined` pour un établissement absent ou qui n'héberge pas (`estUnHebergement`). */
-function couchagesDeLHebergement(lieu: MapPlace, id: string, cat: Catalogue): CouchagesDUnHebergement | undefined {
-  const service = lieu.services?.find((sv) => sv.id === id);
-  if (!service || !estUnHebergement(service, cat)) return undefined;
+/** Les couchages de l'établissement `service` : ceux qu'il déclare, sinon ceux de son type (`couchagesDuType`) ;
+ *  `undefined` s'il n'héberge pas (`estUnHebergement`). */
+function couchagesDeLHebergement(service: PlaceService, cat: Catalogue): CouchagesDUnHebergement | undefined {
+  if (!estUnHebergement(service, cat)) return undefined;
   const duType = couchagesDuType(service.kind.id, cat);
   return { vendus: service.rest?.couchages ?? duType, duType };
 }
@@ -247,17 +250,18 @@ export function couchagesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuPro
 /** Chaque couchage d'auberge vendu ou non par l'établissement `id` du lieu `lieu` (`couchagesAuChoix`) ; `undefined` pour un
  *  établissement absent ou qui n'héberge pas. #4277 */
 export function couchagesDeLEtablissement(lieu: MapPlace, id: string, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof couchagesAuChoix> | undefined {
-  const h = couchagesDeLHebergement(lieu, id, cat);
+  const service = lieu.services?.find((sv) => sv.id === id);
+  const h = service && couchagesDeLHebergement(service, cat);
   return h && couchagesAuChoix(h, cat);
 }
 
 /** Le patch du lieu `lieu` où son établissement `id` vend ses couchages changés par `c` (`couchagesChanges`) ; refusé
  *  (`undefined`) pour un établissement absent ou qui n'héberge pas, ou quand le changement est refusé. #4277 */
 function surLesCouchages(lieu: MapPlace, id: string, c: ChangementDeCouchage, cat: Catalogue): PatchDeLieu | undefined {
-  const h = couchagesDeLHebergement(lieu, id, cat);
+  const service = lieu.services?.find((sv) => sv.id === id);
+  const h = service && couchagesDeLHebergement(service, cat);
   const couchages = h && couchagesChanges(h, c);
-  if (!couchages) return undefined;
-  return { services: lieu.services!.map((sv) => (sv.id === id ? { ...sv, rest: { ...sv.rest, couchages } } : sv)) };
+  return couchages && etablissementEcrit(lieu, { ...service, rest: { ...service.rest, couchages } });
 }
 
 /** Le patch du lieu `lieu` où son établissement `id` vend en plus le couchage `couchage` (`surLesCouchages`). #4277 */
@@ -349,11 +353,12 @@ export function supprimerRoute(map: WorldMap, id: string): WorldMap {
   return sansRoutes(map, new Set([id]));
 }
 
-/** Retire le lieu `id` et, en cascade, ses routes, et le départ de la carte s'il l'est. */
+/** Retire le lieu `id` et, en cascade, ses routes, et le départ de la carte et le chef-lieu d'une région s'il l'est. */
 export function supprimerLieu(map: WorldMap, id: string): WorldMap {
   const routes = new Set(map.routes.filter((r) => r.a.id === id || r.b.id === id).map((r) => r.id));
   const { depart, ...sansDepart } = sansRoutes(map, routes);
-  return { ...sansDepart, ...(depart && depart.id !== id ? { depart } : {}), places: map.places.filter((p) => p.id !== id) };
+  const regions = map.regions?.map(({ chefLieu, ...r }) => (chefLieu && chefLieu.id !== id ? { ...r, chefLieu } : r));
+  return { ...sansDepart, ...(depart && depart.id !== id ? { depart } : {}), ...(regions && { regions }), places: map.places.filter((p) => p.id !== id) };
 }
 
 /** Un élément de la collection `C` du décor. */

@@ -44,7 +44,7 @@ export function fichiersJson(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT
   return racines.flatMap((r) => fichiersJsonDe(r, racine))
 }
 
-/** @typedef {{ fichier: string, chemin: string, id: string, ref: object, noeud: object }} Adresse */
+/** @typedef {{ fichier: string, chemin: string, id: string, ref: object, noeud: object, source?: { book: string, page?: number } }} Adresse */
 
 /**
  * Nœuds porteurs d'une adresse sous la clé `cle` (`descRef` par défaut), à toute profondeur des racines données.
@@ -52,7 +52,8 @@ export function fichiersJson(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT
  * `fichier` = chemin POSIX relatif à la racine du dépôt ; `chemin` = chemin de clés jusqu'au nœud
  * (`[3].effects[0]`) ; `id` = l'`id` STABLE de l'entrée porteuse quand elle en a un, sinon le
  * `chemin` — jamais un libellé (doctrine 2026-07-09) ; `noeud` = le nœud lui-même, que la porte
- * FAIL-CLOSED `resoudreProse` juge ENTIER (la paire `desc` + `descRef` est un refus).
+ * FAIL-CLOSED `resoudreProse` juge ENTIER (la paire `desc` + `descRef` est un refus) ;
+ * `source` = la citation du nœud, sinon celle du plus proche nœud qui le porte.
  * LÈVE, nommément, sur un `.json` qui ne parse plus : un document perdu est un rouge, pas un vide.
  * @param {string[]} [racines] @param {string} [racine] @param {string} [cle] @returns {Adresse[]}
  */
@@ -69,17 +70,18 @@ export function adressesDuDepot(racines = RACINES_PAR_DEFAUT, racine = RACINE_DE
       // laisserait une écriture qui casse un document passer pour un succès.
       throw new Error(`document illisible : ${fichier} — ${e instanceof Error ? e.message : String(e)}`, { cause: e })
     }
-    const walk = (node, chemin) => {
+    const walk = (node, chemin, citation) => {
       if (!node || typeof node !== 'object') return
       if (Array.isArray(node)) {
-        node.forEach((x, i) => walk(x, `${chemin}[${i}]`))
+        node.forEach((x, i) => walk(x, `${chemin}[${i}]`, citation))
         return
       }
+      const source = node.source?.book !== undefined ? node.source : citation
       if (node[cle] !== undefined) {
         const id = typeof node.id === 'string' ? node.id : chemin || '?'
-        out.push({ fichier, chemin, id, ref: node[cle], noeud: node })
+        out.push({ fichier, chemin, id, ref: node[cle], noeud: node, source })
       }
-      for (const [k, v] of Object.entries(node)) walk(v, chemin ? `${chemin}.${k}` : k)
+      for (const [k, v] of Object.entries(node)) walk(v, chemin ? `${chemin}.${k}` : k, source)
     }
     walk(data, '')
   }

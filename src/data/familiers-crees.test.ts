@@ -11,6 +11,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { careersForSpecies } from './schemas/catalogue/carrieresAleatoires';
 import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe } from './schemas/catalogue/catalogue';
 import { levelsForCareer } from './schemas/catalogue/porteurs';
+import { tableTotale } from '../lib/tableTotale';
 
 const cat = catalogueDuProcessus();
 const COMBAT = 'familier-de-combat';
@@ -21,7 +22,7 @@ const SORTS = 'familier-de-sorts';
 const COLLEGES = { feu: 'Aqshy', cieux: 'Azyr', metal: 'Chamon', bete: 'Ghur', vie: 'Ghyran', lumiere: 'Hysh', mort: 'Shyish', ombres: 'Ulgu' };
 /** Le Tableau des Domaines et familiers. VDM 13 l.206-210 */
 const TABLEAU: Record<string, string[]> = {
-  ...Object.fromEntries(Object.keys(COLLEGES).map((id) => [id, [COMBAT, POUVOIR, SORTS]])),
+  ...tableTotale(Object.keys(COLLEGES), () => [COMBAT, POUVOIR, SORTS]),
   sorcellerie: [POUVOIR],
   'magie-naturelle': [POUVOIR],
   necromancie: [COMBAT, POUVOIR],
@@ -71,7 +72,7 @@ function comble(refChar: keyof typeof CARRIERES, niveau: number) {
   const c: Combatant = combattantDeTest({ species: espece.id, career: carriere, careerLevel: niveau, skills: [], talents: [] });
   const avances = careerCompletionAdvances(niveau);
   const chars = availableChars(niveaux, niveau);
-  c.charAdvances = Object.fromEntries(chars.map((k) => [k, avances]));
+  c.charAdvances = tableTotale(chars, () => avances);
   const competences = skillSlots(niveaux, niveau, cat);
   const talents = talentSlots(niveaux, niveau, cat);
   const pris = new Set<string>();

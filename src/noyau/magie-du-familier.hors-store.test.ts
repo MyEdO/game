@@ -8,7 +8,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { castLandProbability, focusDRExpectation, incantationArcane } from '../engine/magic';
+import { castLandProbability, incantationArcane } from '../engine/magic';
 import type { Possession } from '../engine/possession';
 import { assistantsDe, hasSkillAdvance, peutTenter, soutienDe, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { combatSubstitute } from '../engine/skillCombatApps';
@@ -23,7 +23,9 @@ import { applyLeafOps, runFlow } from './combatEffects';
 import { buildAiInput, castSpell, etapeDeFrenesie } from './combatFlow';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
+import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { tableTotale } from '../lib/tableTotale';
 
 type Bete = Possession & { nature: 'bete' };
 type Skills = Combatant['skills'];
@@ -50,7 +52,7 @@ const SAVOIRS = [
   { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 },
 ] as Skills;
 const mage = (label: string, seed: number, valeur: number): Combatant => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, cat());
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' } }, cat());
   return {
     ...h, characteristics: { ...h.characteristics, intelligence: valeur, 'force-mentale': valeur }, spells: [SORT], skills: SAVOIRS,
     talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }],
@@ -190,7 +192,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
   const porteur = (talentId: string, vent: string): Combatant => {
     const h = mage('Porteur', 1, 30);
     return {
-      ...h, characteristics: Object.fromEntries(Object.keys(h.characteristics).map((k) => [k, 30])) as unknown as Combatant['characteristics'],
+      ...h, characteristics: tableTotale(Object.keys(h.characteristics), () => 30) as Combatant['characteristics'],
       talents: [{ talentId, times: 1 }], skills: [{ id: 'focalisation', spec: vent, characteristic: 'force-mentale', advances: 20 }] as Skills,
     };
   };
@@ -242,14 +244,14 @@ describe('l’estimation de l’IA compte le Soutien (VDM 13 l.493)', () => {
       engager(maitre, { [betes[0]]: metres });
       const { id } = maitre;
       const offert = buildAiInput(lu(id), g).spells.find((s) => s.id === SORT)!;
-      const seul = castLandProbability(lu(id), entreeDe('spells', SORT, cat())!, undefined, undefined, undefined, cat());
-      return { offert: offert.landProb!, seul, focus: offert.focusState };
+      const seul = castLandProbability(lu(id), entreeDe('spells', SORT, cat())!, { env: {} }, cat());
+      return { offert: offert.landProb(null), seul, focus: offert.focusState };
     });
     expect(loin.offert).toBe(loin.seul);
     expect(pres.offert).toBeGreaterThan(pres.seul);
     const c = lu(g().party[0].id);
     const sort = entreeDe('spells', SORT, cat())!;
-    expect(focusDRExpectation(c, sort, cat(), { count: 1, bonus: 20, ids: ['x'] })!).toBeGreaterThan(focusDRExpectation(c, sort, cat())!);
+    expect(roundsDeFocalisationAttendus(c, sort, { env: {}, soutien: { count: 1, bonus: 20, ids: ['x'] } }, cat())!).toBeLessThan(roundsDeFocalisationAttendus(c, sort, { env: {} }, cat())!);
   });
 });
 

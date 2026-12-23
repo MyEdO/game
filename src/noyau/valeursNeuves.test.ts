@@ -5,6 +5,7 @@ import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
@@ -39,10 +40,16 @@ const CAT = catalogueDeTest({
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
     poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, nombre: 1 }], source,
+  }, {
+    id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
+    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
   }],
   'classes.json': [CLASSE_DE_L_ATELIER],
+  'generateurs.json': [AFFAIRE],
+  'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
+  'traumas.json': [{ id: 'sequelle-de-l-atelier', type: 'traumas', label: 'Séquelle de l’atelier', desc: 'Séquelle de test.', source }],
   'trappings.json': [OBJET_DE_L_ATELIER, {
     id: 'armure-de-l-atelier', type: 'trappings', label: 'Armure de l’atelier', accord: 'feminin', categorie: 'armor',
     subType: { id: 'mailles' }, loc: 'Corps', pa: 1, availability: null, price: null, qualities: [], source,
@@ -67,6 +74,7 @@ const CAT = catalogueDeTest({
   'skills.json': [
     { id: 'athletisme', type: 'skills', label: 'Athlétisme du banc', acces: 'base', characteristic: 'agilite', source },
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
+    { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
@@ -79,8 +87,7 @@ const CAT = catalogueDeTest({
     types: [{ id: 'test-du-banc', label: 'Test du banc', roles: [ROLE], essential: { id: ROLE }, source }],
   },
   'crew-morale.json': {
-    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', base: 42, factors: [], source,
-    bands: [{ id: 'equipage-de-l-atelier', label: 'Équipage de l’atelier', desc: 'Bande du banc.', min: null, max: null, captainCmdDR: 0, crewTestDR: 0, source }],
+    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', jauge: { id: 'moral-d-equipage' }, paies: [], circonstances: [],
   },
   'stakes.json': [{
     id: 'test-etendu', type: 'stakes', label: 'Test étendu du banc', cascade: 'flux', form: 'descripteur', template: 'Achever le travail.', source,
@@ -111,9 +118,18 @@ const CAT = catalogueDeTest({
     }],
     tourbillonSwim: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, source },
   },
+  'jauges.json': [{
+    id: 'humeur-de-manann', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'navire', base: 0,
+    facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
+  }, {
+    id: 'moral-d-equipage', type: 'jauges', label: 'Moral de l’atelier', porteur: 'navire', base: 42, cadence: { semaines: 1 }, facteurs: [], source,
+  }, {
+    id: 'ferveur-de-l-atelier', type: 'jauges', label: 'Ferveur de l’atelier', porteur: 'personnage', base: 0,
+    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effect: { sign: 1, dice: DE }, source }], source,
+  }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
-    manann: { base: 0, portEventMod: 0, factors: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source },
+    humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: 0, source },
     boardEvents: { die: DE, entries: [ENTREE_EN_MER] },
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },
@@ -124,10 +140,14 @@ const CAT = catalogueDeTest({
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
     tables: { avirons: [], cargaison: [], coque: [], equipements: [], greement: [] },
   },
-  'tables.json': [{
+  'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, {
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
   }],
+  'contacts.json': [{
+    id: 'contact-de-l-atelier', type: 'contacts', label: 'Contact de l’atelier', statut: { tier: 'bronze', standing: 1 },
+    profil: { id: PROFIL }, evenementDInterlude: { table: { id: 'table-de-l-atelier' } }, source,
+  }] as never,
   'cargoes.json': [{
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],

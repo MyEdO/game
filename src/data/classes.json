@@ -26,7 +26,20 @@
         "id": "dejeuner"
       }
     ],
-    "desc": "Il s'agit communément de citoyens respectueux des lois qui vivent et travaillent dans les nombreuses villes et cités de l'Empire. Beaucoup de Citadins appartiennent à la classe moyenne et gagnent convenablement leur vie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "classes",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "14b50fdbb5c1cade"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 31
@@ -60,7 +73,20 @@
         "id": "vetements"
       }
     ],
-    "desc": "La Classe Côtier est une nouvelle Classe à utiliser dans **Warhammer Fantasy le Jeu de Rôle**, qui représente les Carrières suivies par les gens vivant près des littoraux du Vieux Monde. La Classe Côtier et celle des Riverains ont beaucoup en commun et certaines Carrières appartiennent aux deux Classes, par exemple Nautonier, Marin et Naufrageur.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-classe-cotier",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "73ac0a81b4f5e16a"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 63
@@ -123,7 +149,20 @@
         "id": "bourse"
       }
     ],
-    "desc": "S'appuyant sur leurs prouesses physiques, ce sont tous des combattants qualifiés, bien qu'ils ne soient pas nécessairement issus de l'armée. Les Guerriers viennent de différents milieux, aussi bien de statut élevé qu'inférieur, et tous peuvent s'imposer à des postes influents, s'ils vivent assez longtemps.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "classes",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d00725f4f5bf0977"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 31
@@ -195,7 +234,20 @@
         }
       }
     ],
-    "desc": "Ce sont des érudits qui utilisent leur éducation pour gagner leur vie. Souvent, les Lettrés sont les seuls Personnages à savoir lire et écrire. Ils commencent avec un statut inférieur mais peuvent accéder à des positions importantes s'ils progressent en grimpant les échelons.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "classes",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "1a6c2db93c8ce296"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 31

@@ -5,7 +5,20 @@
     "label": "Demeure du Sens",
     "min": 1,
     "max": 2,
-    "desc": "la **Demeure du Sens**, qui régit la façon dont une personne exprime ses émotions.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-les-demeures-celestes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "44123450fdd4f1ab"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51
@@ -17,7 +30,20 @@
     "label": "Demeure des Épreuves",
     "min": 3,
     "max": 4,
-    "desc": "la **Demeure des Épreuves**, qui régit la manière dont une personne se comporte face à l'adversité et ce contre quoi elle a tendance à lutter dans sa vie.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-les-demeures-celestes",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "0b2bb228c0ace767"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51
@@ -29,7 +55,20 @@
     "label": "Demeure de la Pensée",
     "min": 5,
     "max": 6,
-    "desc": "la **Demeure de la Pensée**, qui régit les processus de pensée et la façon dont une personne communique.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-les-demeures-celestes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "55035a25813d1c66"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51
@@ -41,7 +80,20 @@
     "label": "Demeure de l'Amour",
     "min": 7,
     "max": 8,
-    "desc": "la **Demeure de l'Amour**, qui régit l'attitude d'une personne dans ses relations interpersonnelles, y compris les relations familiales et amoureuses.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-les-demeures-celestes",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5402e7accdc9139b"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51
@@ -53,7 +105,20 @@
     "label": "Demeure de l'Argent",
     "min": 9,
     "max": 10,
-    "desc": "la **Demeure de l'Argent**, qui régit la relation d'une personne avec l'argent et les biens matériels.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-les-demeures-celestes",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "4c703c9fe2318b9a"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51

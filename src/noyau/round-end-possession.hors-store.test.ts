@@ -237,7 +237,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
     const H = setupCoop();
     H.characteristics.endurance = 45;
     poserLEtat(H, COND.sonne, 2, g().catalogue);
-    H.auraMods = [{ op: { op: 'testMod', amount: -20 } }];
+    H.passifsProjetes = [{ op: { op: 'testMod', amount: -20 } }];
     return H;
   }
   /** `base + Σ mods` — l'invariant du monteur canonique, Difficulté Intermédiaire (+0) comprise. */

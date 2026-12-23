@@ -6,7 +6,6 @@ import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
-import type { Combatant } from '../engine/types';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat } from './monde/auras';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
@@ -18,13 +17,15 @@ import { apresLeReport, ecrireActeur } from './monde/combatants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { tablesPosees } from './tablesPosees';
 import { siegeDuHeros } from './sieges';
+import { passifsDesRolesABord } from './shipCrew';
+import type { Combatant } from '../engine/types';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose huit
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les auras (`aurasSuivies`), projetées sur le combat et les héros que ces écritures rendent,
+ * Blessures réconciliées), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent,
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les six premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
@@ -32,36 +33,42 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
   const scene = chaisesLevees(prev, s);
   const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
-  Object.assign(ecriture, aurasSuivies(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, passifsProjetesSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
 }
 
-/** Ce que lit la projection des auras (`aurasSuivies`). */
-const ENTREES_DES_AURAS = ['party', 'compagnies', 'possessions', 'battle', 'scene'] as const satisfies readonly (keyof EtatDeJeu)[];
+/** Ce que lit la projection des passifs (`passifsProjetesSuivis`). */
+const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'vessel', 'travelPlan'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
- * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace une de ses entrées
- * (`ENTREES_DES_AURAS`) reprojette les auras (`aurasDuCombat`) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
- * (déplacement, lancer, dissipation, fin de Round). Les `auraMods` se posent EN PLACE sur le combattant : un flux qui tient
+ * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace une de ses entrées (`ENTREES_DES_PASSIFS`) reprojette
+ * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
+ * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202).
+ * En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
- * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
+ * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
  * Chaque héros placé hors de la file, ou reporté d'elle (`apresLeReport`), reçoit l'aura de ses bêtes liées qui sont avec
  * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15
  */
-function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
-  if (ENTREES_DES_AURAS.every((k) => s[k] === prev[k])) return {};
+function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+  if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
   const { battle, possessions } = s;
-  const memes = (c: Combatant, voulu: Combatant['auraMods']) => JSON.stringify(voulu) === JSON.stringify(c.auraMods);
+  const desRoles = passifsDesRolesABord(s);
+  const voulusPour = (c: Combatant, auras: ReturnType<typeof aurasDuCombat>): Combatant['passifsProjetes'] => {
+    const projetes = [...(auras.get(c.id) ?? []), ...(desRoles.get(c.id) ?? [])];
+    return projetes.length ? projetes : undefined;
+  };
+  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   let change = false;
   if (battle) {
     const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
     for (const c of battle.combatants) {
-      const voulu = auras.get(c.id);
-      if (memes(c, voulu)) continue;
-      c.auraMods = voulu;
+      const voulus = voulusPour(c, auras);
+      if (memes(c, voulus)) continue;
+      c.passifsProjetes = voulus;
       change = true;
     }
   }
@@ -74,8 +81,8 @@ function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   const horsRencontre = aurasDuCombat(null, [...libres.values(), ...betes].map((c) => ({ ...c, pos: undefined })), possessions);
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
-    const voulu = horsRencontre.get(c.id);
-    return memes(c, voulu) ? c : { ...c, auraMods: voulu };
+    const voulus = voulusPour(c, horsRencontre);
+    return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
   });
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }

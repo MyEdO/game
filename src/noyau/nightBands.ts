@@ -24,7 +24,7 @@ import type { Get, Set } from './flowTypes';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
-import { estReservisteHorsGroupe, porteurParId } from './monde/combatants';
+import { estMembreHorsGroupe, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
   bandStep,
@@ -69,9 +69,10 @@ export function nightBandKey(step: CascadeStep): string {
 
 /** Une étape MONO peut-elle rejoindre une bande ? Test de nuit à JET porté par un acteur — un CHOIX
  *  (`exposition-delestage`) reste MONO (`stepReady` exige `result` sur les rangées d'une bande, et le
- *  choix se pose au niveau ÉTAPE : `setCascadeChoice`), et une étape déjà en bande passe telle quelle. */
+ *  choix se pose au niveau ÉTAPE : `setCascadeChoice`), un pourcentage pur (`evaluation:'seuil'`) n'est pas un Test, et
+ *  une étape déjà en bande passe telle quelle. */
 function bandable(step: CascadeStep): boolean {
-  return isNightTestKind(step.kind) && !step.participants && !step.options
+  return isNightTestKind(step.kind) && step.evaluation !== 'seuil' && !step.participants && !step.options
     && typeof step.actorId === 'string' && step.target != null;
 }
 
@@ -125,7 +126,7 @@ export function nightBands(steps: readonly BuiltCascadeStep[], get?: Get): Built
   return bandes.map((bande) => {
     const rangs = bande.participants;
     if (entrantes.has(bande) || !rangs?.some((r) => r.interactive && surfaceOf(get, r.id))) return bande;
-    const estTemoin = (r: BatchParticipant) => r.interactive && estReservisteHorsGroupe(etat, r.id);
+    const estTemoin = (r: BatchParticipant) => r.interactive && estMembreHorsGroupe(etat, r.id);
     if (!rangs.some(estTemoin)) return bande;
     return bandStep(bandSpecOf(bande), rangs.map((r) => (estTemoin(r) ? surfaceRow(get, r.id, r) : r))) ?? bande;
   });
@@ -171,7 +172,7 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
       if (!hero || !row.result) { row.outcome = []; continue; }
       const out = rowFn(get, set, step, row, hero, ctx);
       const lines = denouerLaRangee(row, out?.applique ?? []);
-      if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree);
+      if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree, row.id);
       if (out?.insert?.length) insert.push(...out.insert);
     }
     set(touchActors(get()));

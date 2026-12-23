@@ -649,13 +649,12 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     return Array.isArray(brut) && brut.length ? (brut as Record<string, unknown>[]) : undefined;
   };
 
-  const premiereEntree = (fichier: string): Record<string, unknown> | undefined => dataset(fichier)?.[0];
-
   /**
-   * `source` RÉELLE empruntée à `classes.json` — jamais un folio inventé : elle ne sert qu'à
-   * satisfaire le refine de provenance quand la sonde ampute `maison`.
+   * `source` RÉELLE empruntée à `creatures.json` — jamais un folio inventé : elle ne sert qu'à
+   * satisfaire le refine de provenance quand la sonde ampute `maison` d'une entrée sans livre.
+   * Son livre est sans extraction : la `desc` de l'entrée n'y est pas une prose recopiée (V3, `./prose.ts`).
    */
-  const SOURCE_TEMOIN = premiereEntree('classes.json')!.source;
+  const SOURCE_TEMOIN = dataset('creatures.json')!.find((e) => (e.source as { book?: string } | undefined)?.book === 'guide-frenchy')!.source;
 
   /** La compensation de `source` pose un `maison` que chaque variante COMPLÈTE doit redéclarer (#7047) : elle le retire
    *  (`null`). Seconde lecture seulement, une variante d'un autre document ne déclarant pas `maison`. */
@@ -672,7 +671,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
   const ampute = (entree: Record<string, unknown>, cle: Cle): Record<string, unknown> => {
     const { [cle]: _retire, ...reste } = entree;
     if (cle === 'source') return { ...reste, maison: 'sonde d’exigence — provenance satisfaite pour isoler `exiges`' };
-    if (cle === 'maison') return { ...reste, source: SOURCE_TEMOIN };
+    if (cle === 'maison') return { ...reste, source: reste.source ?? SOURCE_TEMOIN };
     if (cle === 'desc') {
       const { descRef: _adresse, ...sansProse } = reste;
       return sansProse;
@@ -733,7 +732,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'milieux.json · source',
     'profils-de-voyage.json · source',
     'croissances.json · source',
-    'doctrines.json · maison',
+    'artefacts.json · source',
+    'contacts.json · source',
     'mutations.json · desc',
     'qualities.json · desc',
     'qualities.json · source',
@@ -809,6 +809,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // (MDG 15, MSRC 13).
     'cargoes.json · source',
     'siege-engines.json · source',
+    'jauges.json · source',
     // `modeles-de-batiment` : chaque modèle cite sa source.
     'modeles-de-batiment.json · source',
   ];

@@ -973,7 +973,7 @@ test('enfant : nettoyage seulement sous preuve de mort, diagnostics conservés s
   for (const [code, expiree, arret, dto] of [[1, false, mort, enDTO(images, derive)], [0, true, mort, enDTO(images, derive)], [0, false, { etat: 'indetermine' }, enDTO(images, derive)], [0, false, null, enDTO(images, derive)], [0, false, mort, null], [0, false, mort, {}]]) {
     let temp
     const lancer = async ({ argv, fichier, limiteMs }) => {
-      assert.equal(limiteMs, 180000)
+      assert.equal(limiteMs, 420000)
       temp = dirname(fichier)
       writeFileSync(fichier, 'diagnostic')
       writeFileSync(argv.at(-1), '{"stade":"lecture","module":"scripts/feuille.mjs"}')
@@ -997,7 +997,7 @@ test('enfant : le marqueur, diagnostic seul, ne masque ni ne fabrique l’échec
   const derive = deriveDe('scripts/a.test.mjs')
   assert.deepEqual(await derivationBornee({ racine: d }, { lancer: lancerAvec('{', JSON.stringify(enDTO(images, derive))) }), { ...images, ...derive }, 'enfant réussi : marqueur invalide sans effet')
   await assert.rejects(() => derivationBornee({ racine: d }, { lancer: lancerAvec('{"stade":"lec', null, { ...reussi, code: 1, sortie: 'TRACE-ENFANT' }) }),
-    (e) => /^perimetre : dérivation échouée au stade illisible \(marqueur .*stade\.json : .+\), module —, durée \d+ ms, limite 180000 ms, code 1, arrêt mort\nTRACE-ENFANT$/.test(e.message) && e.cause instanceof SyntaxError)
+    (e) => /^perimetre : dérivation échouée au stade illisible \(marqueur .*stade\.json : .+\), module —, durée \d+ ms, limite 420000 ms, code 1, arrêt mort\nTRACE-ENFANT$/.test(e.message) && e.cause instanceof SyntaxError)
   await assert.rejects(() => derivationBornee({ racine: d }, { lancer: lancerAvec('{', '{"tronqu') }),
     (e) => /^perimetre : DTO absent ou tronqué au stade illisible \(marqueur .*stade\.json : .+\), module —, durée/.test(e.message) && e.cause instanceof SyntaxError)
   await assert.rejects(() => derivationBornee({ racine: d }, { lancer: lancerAvec(null, '{"tronqu') }),

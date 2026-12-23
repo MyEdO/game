@@ -114,6 +114,14 @@ export const origineDuReleveSchema = nommerChamps(repereDEmpriseSchema.pick({ x:
   x: { label: "abscisse" }, z: { label: "profondeur au plan" },
 });
 
+/** Le lit d'un fleuve qui coule d'ouest en est : ses deux rives, en mètres du relevé, à chaque abscisse, droites de l'une à l'autre. */
+export const fleuveSchema = z.array(nommerChamps(z.strictObject({ x: z.number(), nord: z.number(), sud: z.number() }), {
+  x: { label: 'abscisse du relevé en mètres' }, nord: { label: 'rive nord en mètres' }, sud: { label: 'rive sud en mètres', neuve: 10 },
+})).min(2).superRefine((sections, ctx) => sections.forEach(({ x, nord, sud }, i) => {
+  if (nord >= sud) ctx.addIssue({ code: 'custom', path: [i, 'sud'], message: 'La rive sud du fleuve est au nord de l’autre.' });
+  if (i && x <= sections[i - 1].x) ctx.addIssue({ code: 'custom', path: [i, 'x'], message: 'Les sections du fleuve vont d’ouest en est.' });
+}));
+
 /** Un quai du relevé : son bord côté fleuve et son arrière côté terre, qui ferment un contour simple. */
 export const quaiSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
@@ -171,6 +179,9 @@ const tourDeTreuilSchema = nommerChamps(z.strictObject({
   chenalVers: { label: 'identifiant de la tour opposée', texte: { regime: 'technique' } },
 });
 
+/** Le degré d'une usure de façade ou de toit ; absent, aucune. */
+const degreDUsureSchema = enumNomme({ legere: 'Légère', forte: 'Forte' });
+
 /** Les valeurs d'une maison marchande, qui ne dépendent pas de son contour : ce qu'un modèle de bâtiment porte et
  *  copie (`modeles-de-batiment.json`, `creerEmprise`). */
 export const champsDesValeursDeMaison = {
@@ -188,11 +199,15 @@ export const champsDesValeursDeMaison = {
   cheminee: z.boolean(),
   rive: z.boolean().optional(),
   sansFenetres: z.boolean().optional(),
-  ossatureBois: enumNomme({ fieldstone: 'Moellons', clay: 'Terre', worn: 'Planches' }).optional(),
+  ossatureBois: enumNomme({ mortar: 'Enduit', fieldstone: 'Moellons', clay: 'Terre', worn: 'Planches' }).optional(),
+  motifDOssature: enumNomme({ croixDeSaintAndre: 'Croix de Saint-André' }).optional(),
   soubassementM: z.number().positive().optional(),
+  lucarnes: enumNomme({ hautesPointues: 'Hautes et pointues' }).optional(),
+  suie: degreDUsureSchema.optional(),
+  mousse: degreDUsureSchema.optional(),
   escalier: enumNomme({ tournante: 'Volées tournantes', vis: 'Vis' }).optional(),
 };
-const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" }, escalier: { label: "forme imposée à l’escalier" } };
+const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, motifDOssature: { label: "motif de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" }, lucarnes: { label: "lucarnes imposées" }, suie: { label: "suie sur les murs et le toit" }, mousse: { label: "mousse sur le toit" }, escalier: { label: "forme imposée à l’escalier" } };
 
 /** Les champs d'une maison marchande propres à son contour ou à ses liaisons dans la ville : jamais copiés d'un modèle.
  *  Une clé des deux formes ne compile pas. */
@@ -416,6 +431,10 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
     ctx.addIssue({ code: 'custom', path: ['batisseur', 'passageVoute'], message: 'Le chemin de ronde doit être à plus de 6,85 m du sol pour couvrir un passage voûté.' });
   if (bati?.type === 'maisonMarchande' && bati.soubassementM !== undefined && (!bati.ossatureBois || bati.soubassementM > bati.h))
     ctx.addIssue({ code: 'custom', path: ['batisseur', 'soubassementM'], message: 'Le soubassement en pierre exige une ossature en bois et ne peut dépasser la hauteur du mur.' });
+  if (bati?.type === 'maisonMarchande' && bati.motifDOssature && !bati.ossatureBois)
+    ctx.addIssue({ code: 'custom', path: ['batisseur', 'motifDOssature'], message: 'Le motif de l’ossature exige une ossature en bois.' });
+  if (bati?.type === 'maisonMarchande' && bati.lucarnes && bati.sansFenetres)
+    ctx.addIssue({ code: 'custom', path: ['batisseur', 'lucarnes'], message: 'Une maison sans fenêtres ne porte pas de lucarnes imposées.' });
   if (bati?.type === 'maisonMarchande' && bati.visExterieure) {
     const { niveau, cote, toursComplets } = bati.visExterieure;
     const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: ['batisseur', 'visExterieure'], message });

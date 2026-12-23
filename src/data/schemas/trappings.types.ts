@@ -9,6 +9,8 @@ import type { QualiteDObjetRef, QualityRef } from './grammaire/reference';
 import type { MatiereDArmure, SecondaryRef, SourceRef } from './grammaire/valeurs';
 import type { Availability, Weapon, WeaponEnchant } from '../../engine/types';
 import type { ConsumableDuration, PeriodeDeDose } from '../../engine/consumables';
+import type { Recharge } from '../../engine/recharge';
+import type { Id } from './grammaire/ref';
 import type { TriggeredEffect } from '../../engine/flowCore';
 import type { Money } from '../../engine/money';
 
@@ -71,7 +73,7 @@ export interface ItemCapabilities {
    *  adjacente hors de l'eau — NON gaté sur le port (on le sort du sac, comme `isRations`). */
   waterContainer?: boolean;
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'groups' | 'gatedByRule' | 'remplace' | 'valeurDeRevente' | 'consequences' | 'aliment' | 'reutilisable' | 'milieux' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'niMods' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'contre' | 'groups' | 'gatedByRule' | 'remplace' | 'valeurDeRevente' | 'consequences' | 'aliment' | 'reutilisable' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'outillage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;
@@ -202,6 +204,12 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   consumableDuration?: ConsumableDuration;
   /** Dose : la période où un même buveur n'en prend qu'une (`doseDejaPrise`). LDB 72 l.22-30 */
   dose?: PeriodeDeDose;
+  /** Usages de l'objet par période, comptés sur l'exemplaire (`engine/recharge.ts`). ADE II 04 l.465-468 */
+  recharge?: Recharge;
+  /** L'objet n'agit que tenu en main principale (`objetAgissant`). ADE II 04 l.442 */
+  enMainPrincipale?: true;
+  /** ADE II 04 l.34-36 */
+  artefact?: { id: Id<'artefact'> };
   /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
   container?: { capacity: number };
   /** NI d'énergie magique qu'UN GRAMME de cet objet apporte à un Test d'Incantation/Focalisation en

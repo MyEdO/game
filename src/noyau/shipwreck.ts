@@ -8,7 +8,7 @@ import { arriverAuLieu } from './lieuFlow';
 import { designeLeLieu, lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } from './worldMap';
 import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
-import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { hasCondition, isOutOfAction, rentrerDansLaRencontre } from '../engine/conditions';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { constaterDeces } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
@@ -172,7 +172,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
         contexte: { id: 'naufrage' },
       });
       nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
-      if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else constaterDeces(h, { genre: 'noyade' }, null, lines);
+      if (tr.success) rentrerDansLaRencontre(h); else constaterDeces(h, { genre: 'noyade' }, null, lines);
     }
     set({ party: [...get().party] });
     emitShipwreckLines(get, [...lines, ...finishShipwreck(get, set, naufrage, nages, diff)]);
@@ -246,7 +246,7 @@ export const TABLES = {
       const cat = get().catalogue;
       const diff = regle('mer-naufrage-natation', cat);
       const a: Applique = coulerLesPossessions(get, set, [hero.id]);
-      if (step.result.success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else constaterDeces(hero, { genre: 'noyade' }, null, a);
+      if (step.result.success) rentrerDansLaRencontre(hero); else constaterDeces(hero, { genre: 'noyade' }, null, a);
       set({ party: [...get().party] });
       if (ctx.steps.slice(ctx.index + 1).some((s) => s.kind === step.kind)) return { applique: a };
       const m = step.meta ?? {};

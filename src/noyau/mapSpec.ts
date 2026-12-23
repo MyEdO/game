@@ -7,7 +7,7 @@
  *
  * ORDRE DE COMPILATION (verrouillé par `mapSpec.test.ts`) :
  *   1. base       : `emptyScene(id,w,h)` + scalaires directs (id/nom/… comme les SceneProps de l'éditeur),
- *                   `metresPerTile`/`ambientLight`/`northDeg`/`flags` via leurs primitives.
+ *                   `metresPerTile`/`deplacement`/`ambientLight`/`northDeg`/`flags` via leurs primitives.
  *   2. terrain    : scan des marqueurs (`scanMarkers`) puis parse ASCII (`parseAsciiRows`) par étage,
  *                   posé via `putLayer`. Marqueurs nettoyés → base propre. Les grilles `walled` (box-drawing)
  *                   parsent tuiles + murs d'arête (`parseWalledAscii`) — les murs sont posés à l'étape 4.
@@ -185,8 +185,8 @@ export interface EncounterSpec {
   terrain?: { camp: 'groupe' | 'ennemis'; heavy?: boolean };
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;
-  /** Rencontre de SIÈGE, cf. `EncounterDef.siege`. Absent = false (l'IA ne cible aucune structure). */
-  siege?: boolean;
+  /** Cf. `EncounterDef.siege`. */
+  siege?: EncounterDef['siege'];
   /** Camp adverse tenu par une compagnie de héros, cf. `EncounterDef.adversaire`. */
   adversaire?: EncounterDef['adversaire'];
   /** Cf. `EncounterDef.butinDesVaincus`. */
@@ -231,11 +231,14 @@ export interface MapSpec {
   visibilite?: Scene['visibilite'];
   ambientLight?: string;
   metresPerTile?: number;
+  /** Déplacement sans cases (`Scene.deplacement`). */
+  deplacement?: Scene['deplacement'];
   /** NORD de la carte (`Scene.northDeg`), posé par `setNorthDeg`. */
   northDeg?: number;
   /** Origine du plan relevé (`Scene.origineDuReleve`). */
   origineDuReleve?: Scene['origineDuReleve'];
   batiments?: Scene['batiments'];
+  fleuve?: Scene['fleuve'];
   quais?: Scene['quais'];
   pontons?: Scene['pontons'];
   music?: Scene['music'];
@@ -666,11 +669,13 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.music !== undefined) s.music = spec.music;
   if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
   if (spec.batiments?.length) s.batiments = spec.batiments;
+  if (spec.fleuve !== undefined) s.fleuve = spec.fleuve;
   if (spec.quais?.length) s.quais = spec.quais;
   if (spec.pontons?.length) s.pontons = spec.pontons;
   if (spec.rest !== undefined) s.rest = spec.rest;
   if (spec.startMessage !== undefined) s.startMessage = spec.startMessage;
   if (spec.metresPerTile !== undefined) s = setSceneScalaires(s, { metresPerTile: spec.metresPerTile });
+  if (spec.deplacement !== undefined) s = setSceneScalaires(s, { deplacement: spec.deplacement });
   if (spec.ambientLight !== undefined) s = setSceneScalaires(s, { ambientLight: spec.ambientLight });
   if (spec.northDeg !== undefined) s = setNorthDeg(s, spec.northDeg);
   s = setSceneFlags(s, spec.flags ?? {});

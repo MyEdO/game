@@ -10,7 +10,6 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep, CascadeRoll } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
-import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { aDessouler, porteurDIvresse } from '../engine/drunkenness';
@@ -83,7 +82,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
     banc.getState().jetRelancer('cascadeEnBande', 'A');
     expect(banc.getState().party.find((h) => h.id === 'A')!.fortune).toBe((fortuneBefore ?? 0) - 1);
 
-    // 3. Conséquence appliquée 1× à la validation (applyFaimTest) — un seul Test compté, pas de double.
+    // 3. Conséquence appliquée 1× à la validation (`appliquerLeTestDePrivation`) — un seul Test compté, pas de double.
     forceFail(faim!.id, 'A'); // re-fige l'échec (la relance a pu réussir) pour vérifier la conséquence
     banc.getState().jetValider('cascade');
     const aEnd = banc.getState().party.find((h) => h.id === 'A')!;
@@ -94,7 +93,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
 
 describe('#253 — CONTAGION de promiscuité : étape de cascade influençable', () => {
   it('un compagnon contagieux → jet de Contraction DIFFÉRÉ pour le sain, Chance proposable, contracté 1×', () => {
-    const sick = contractDisease('verole-urticante', deFixe(1), { incubation: 0, duration: 5 })!;
+    const sick = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
     const a = hero({ id: 'A', label: 'Malade', diseases: [sick] });
     expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (l.206)
     const b = hero({ id: 'B', label: 'Sain', fortune: 2 });

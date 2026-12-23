@@ -36,6 +36,7 @@ export const MOTIFS_DE_DEPENSE = {
   planque: false,
   interlude: false,
   trainDeVie: false,
+  amende: false,
 } as const satisfies Record<string, boolean>;
 
 export type MotifDeDepense = keyof typeof MOTIFS_DE_DEPENSE;
@@ -114,8 +115,8 @@ function distanceABronzeZero(statut: Status): number {
 
 /** Points de Standing perdus par `h`. */
 export function pointsPerdus(h: Pick<Combatant, 'activeEffects'>): number {
-  const statusMod = effetActif(h, EFFET_DES_APPARENCES)?.statusMod;
-  return statusMod ? -statusMod : 0;
+  const op = effetActif(h, EFFET_DES_APPARENCES)?.passive?.find((o) => o.op === 'statusMod');
+  return typeof op?.amount === 'number' ? -op.amount : 0;
 }
 
 /** Les effets actifs de `h` après une semaine tenue (`tenue`) ou manquée, ou `null` s'ils ne changent pas. LDB 08 l.97, l.99, l.101 */
@@ -128,6 +129,6 @@ export function effetsApresLaSemaine(h: Pick<Combatant, 'career' | 'careerLevel'
   if (!m) return autres;
   return [...autres, {
     label: t('trainDeVie.effet'), effectId: EFFET_DES_APPARENCES, source: { kind: 'regle', id: 'statut' },
-    bonus: 0, duration: { scale: 'permanent' }, statusMod: -m,
+    bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'statusMod', amount: -m }],
   }];
 }

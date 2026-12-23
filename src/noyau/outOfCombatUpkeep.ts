@@ -44,6 +44,7 @@ import { libererLesPnjsHeberges } from './cascade';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
 import { TIME_COST } from '../engine/timeCost';
+import { instantDuRound } from './sortieDeLEtat';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
@@ -60,8 +61,6 @@ interface EntretienDuPorteur {
   perteDeSangTraitee?: true;
   escaladeTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
-  /** La plus forte perte de Blessures d'une Condition déjà subie ce Round (`OpsCtx.pertesDeFinDeRound`). CRB 042 l.13 */
-  perteSubie?: number;
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
@@ -118,9 +117,6 @@ function escaladeHorsCombat(c: Combatant): boolean {
   return !!c.traumas?.some((t) => escaladeEnCours(t, 'horsCombat'));
 }
 
-/** La minute où se joue le premier des `rounds` Rounds qui restent jusqu'à `fin`. */
-const instantDuRound = ({ rounds, fin }: Pick<RepriseEntretienDesRounds, 'rounds' | 'fin'>): number => fin - (rounds - 1) * TIME_COST.combatRound;
-
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
@@ -152,7 +148,7 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
 }
 
 /** Les Rounds que `minutes` font passer hors combat jusqu'à la minute `fin`, joués par l'entretien du groupe, de la
- *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des bêtes qui suivent le groupe (`betesHorsRencontre`),
+ *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des détenus, des bêtes qui suivent le groupe (`betesHorsRencontre`),
  *  puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène. #5350 ; MyEdO/game#5585 ; #6143 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number, fin: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
@@ -160,6 +156,7 @@ export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: num
   const porteurs = [
     ...get().party.map((c) => ({ id: c.id })),
     ...reserveSoumiseALEntretien(get()).map(({ heros }) => ({ id: heros.id })),
+    ...get().detenus.map(({ heros }) => ({ id: heros.id })),
     ...betesHorsRencontre(get()).map((c) => ({ id: c.id })),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
@@ -228,6 +225,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       mute = true;
       if (neuf) {
         roundActif = true;
+        delete c.perteDeFinDeRound; // CRB 042 l.13
         const soigneur = surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, soigneurs);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
         const avantLaPurge = comptePorteursDeSuite(get());
@@ -236,7 +234,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         const avant = comptePorteursDeSuite(get());
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue);
+        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, instant);
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
         if (!entretien.avecAgonie && effetsDEtatEnFinDeRound(c, catalogue).some(infligeDesDegats)) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
@@ -246,12 +244,11 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const { avecAgonie } = entretien;
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
         .filter((e) => avecAgonie || joueSansPeril(e));
-      const pertes = { subie: entretien.perteSubie ?? 0 }; // CRB 042 l.11, l.13
       for (const [position, { effet, stacks, condition }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
-        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: pertes } : {}) });
+        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
         direLEntretien(get, set, c, lignes);
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1), perteSubie: pertes.subie } }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }
       // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
       if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {

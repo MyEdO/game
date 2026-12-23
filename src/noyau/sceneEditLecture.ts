@@ -34,6 +34,7 @@ import {
   dialogueSchema,
   encounterDefSchema,
   CLES_DU_CORPS,
+  PROFILS_D_AUTEUR,
   HORS_DE_LA_FICHE_DE_HEROS,
   optionalDeSceneSchema,
   sceneEffectZoneSchema,
@@ -160,7 +161,7 @@ import { traitLisible } from '../engine/traits/dispatch';
 import { mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
-import { entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
+import { desDesEtapesSchema, entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
 import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../data/schemas/catalogue/apparences';
 import { armesDEntite, equipementDAuteurDe } from './equipementDessine';
 import { CAP_IDENTITE_PROP, capDecorAdmis } from '../data/schemas/props.types';
@@ -710,10 +711,6 @@ const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.ma
  *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son importance, son apparence, son animation. */
 const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['important'], ['appearance'], ['anim']];
 
-/** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
- *  et sa fiche de héros. */
-const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId', 'heros'];
-
 /** Ce qu'exclut la fiche de héros écrite d'un personnage : ses corps (`CLES_DU_CORPS`), ses autres profils d'auteur
  *  (`PROFILS_D_AUTEUR`) et ce que son formulaire n'offre plus (`HORS_DU_FORMULAIRE_DU_HEROS`), refusés à côté d'elle
  *  (`refusDeLEntite`). */
@@ -1056,7 +1053,7 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
-const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['grappins'], ['deroute']];
+const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['depart'], ['grappins'], ['deroute']];
 
 /** #3606, #4227 */
 function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
@@ -1077,7 +1074,8 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
  *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, sa réserve au bien d'un héros, ses factions présentes, sa scène et ses offres, son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), son niveau si sa sorte se développe, son ravitaillement en plus si son niveau en apporte
- *  (`apportDuNiveau`, Lustria 87 l.127), sa Bénédiction si sa sorte la lit (`litLaBenediction`, Lustria 86 l.82), et, s'il héberge
+ *  (`apportDuNiveau`, Lustria 87 l.127), sa Bénédiction si sa sorte la lit (`litLaBenediction`, Lustria 86 l.82), les
+ *  issues de son évasion si sa sorte est une prison (DSLF 095 l.19-27), et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
  *  ses points d'intérêt, à son rang, son icône et, s'il mène à une scène, son nom, sa position posée au plan, sa cible
@@ -1102,10 +1100,12 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'bienDeHeros'],
     ['services', i, 'presences'],
     ['services', i, 'scene'],
+    ['services', i, 'echelon'],
     ['services', i, 'offres'],
     ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),
     ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction'], ['services', i, 'dieu']] : []),
+    ...(entreeDe('lieuxServices', sv.kind.id, catalogue)?.geole === 'prison' ? [['services', i, 'evasion']] : []),
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
@@ -1125,6 +1125,10 @@ const CHAMPS_POSES_DE_LA_REGION = ['contour', 'plan'] as const satisfies readonl
  *  de son symbole (`plan.motif`). MyEdO/game#5490 MyEdO/game#4277 MyEdO/game#7024 */
 const CHAMPS_DE_LA_REGION = champsSauf(regionSchema, ['id', ...CHAMPS_POSES_DE_LA_REGION]);
 
+/** Les deux tenues d'une région, dont le schéma n'admet qu'une : poser l'une retire l'autre. MyEdO/game#7563 */
+const TENUES_DE_LA_REGION: readonly Segment[] = ['tenant', 'chefLieu'] as const satisfies readonly (keyof Region)[];
+const exclusDeLaRegion = ([champ]: readonly Segment[], valeur: unknown): CheminsOfferts =>
+  (valeur !== undefined && TENUES_DE_LA_REGION.includes(champ) ? TENUES_DE_LA_REGION.filter((tenue) => tenue !== champ).map((tenue) => [tenue]) : []);
 /** Les champs du terrain nu du décor au chemin `decor` de son porteur : son milieu et la provenance de celui-ci.
  *  MyEdO/game#7466 */
 const champsDuTerrainNu = (...decor: string[]) => (['milieu', 'provenanceDuMilieu'] as const satisfies readonly (keyof DecorDeCarte)[]).map((champ) => [...decor, champ]);
@@ -1418,11 +1422,11 @@ const formulairesDesRegistres = tableTotale(Object.keys(FORMULAIRES_DES_REGISTRE
   (registre) => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> };
 
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
- *  contexte (`choixDuPersonnage`) ; d'un décor, ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
+ *  contexte (`choixDuPersonnage`) ; d'un décor, son biais et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
  *  (`choixDuDecor`), son assise s'écrivant à ses places ; d'un départ de héros, aucun champ. */
 const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur<SceneEntity>, 'acces' | 'sel' | 'schema' | 'exclus'> } = {
   personnage: { champs: champsDuPersonnage, choix: choixDuPersonnage },
-  prop: { champs: () => [ACTIONS_DU_DECOR], choix: choixDuDecor },
+  prop: { champs: () => [['biaisDeg'], ACTIONS_DU_DECOR], choix: choixDuDecor },
   heroStart: { champs: () => [] },
 };
 
@@ -1432,7 +1436,7 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
  *  condition d'entrée et son flux ; d'une entité, celui de son type (`FORMULAIRE_DU_TYPE`) ; d'un dialogue, son nœud de
  *  départ, ses nœuds et les entrées qu'il couvre, aux choix de son contexte (`choixDuDialogue`) ; d'une rencontre, ses
  *  circonstances, sa fin et les entrées qu'elle couvre, et de ses membres leur seule monture (`CHAMPS_DE_LA_RENCONTRE`) ;
- *  de la scène, porteur singulier de son document, son message de départ, l'origine de son plan relevé, ses quais, ses pontons et ses bâtiments habités, les champs de ses emprises bâties (`champsDesElements`), aux choix de son contexte
+ *  de la scène, porteur singulier de son document, son message de départ, son état magique, l'origine de son plan relevé, ses quais, ses pontons et ses bâtiments habités, les champs de ses emprises bâties (`champsDesElements`), aux choix de son contexte
  *  (`choixDeLaScene`), et les champs de ses couchages d'auberge déclarés
  *  (`champsDesCouchages`), le couchage s'ajoutant et se retirant par son écrivain (`PatchDeScene.repos.couchage`) ; d'un lieu, ses champs (`champsDuLieu`), aux
  *  choix de son contexte (`choixDuLieu`) ; d'une route, les siens (`CHAMPS_DE_LA_ROUTE`), aux choix de son contexte
@@ -1457,7 +1461,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
-  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['origineDuReleve'], ['quais'], ['pontons'], ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
+  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
@@ -1470,6 +1474,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, choix: choixDeLaRegion,
     champs: (region) => [...CHAMPS_DE_LA_REGION, ...(region.plan ? [[...(['plan'] as const satisfies readonly (keyof Region)[]), 'motif']] : []), ...(region.plan?.decor ? champsDuTerrainNu('plan', 'decor') : [])],
     retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]),
+    exclus: exclusDeLaRegion,
   },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
@@ -1651,6 +1656,14 @@ function choixDeLaSousReference(donnee: unknown, chemin: readonly Segment[], cle
   return typeof id === 'string' ? SOUS_ENTREES_DESIGNEES[REFERENCES_NARRATIVES[parente]](narratif, id).map((e) => ({ valeur: e.id, libelle: e.label, refus: null })) : undefined;
 }
 
+/** Les clés des dés d'étapes au chemin `chemin` de la donnée `donnee`, aux nœuds `noeuds` (`desDesEtapesSchema`) : chaque
+ *  étape du générateur que désigne leur porteur, sous son libellé ; `undefined` ailleurs. MyEdO/game#7489 */
+function choixDesEtapes(noeuds: readonly unknown[], donnee: unknown, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  if (!ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
+  const { generateur } = auChemin(donnee, chemin.slice(0, -1)) as { generateur: { id: string } };
+  return entreeDe('generateurs', generateur.id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+}
+
 /** Un objet qui ouvre des portées locales (`ouvrirPortees`), avec son nœud : son schéma et sa valeur. */
 type Ouvreur = readonly [unknown, unknown];
 
@@ -1706,9 +1719,9 @@ const lecteurDuPorteur = (schema: unknown, donnee: unknown): ReturnType<typeof l
 /** Les choix que le contexte du porteur de sorte `sorte`, de donnée `donnee`, pose au chemin `chemin` de sa donnée, dans
  *  leur ordre, dans le cadre `cadre` : sous une adresse de prose, ceux de son `Source/` (`choixSousUneAdresse`) ; d'une
  *  référence narrative, chaque entrée du registre que son narratif désigne (`entreesNarratives`) ; d'une
- *  sous-référence, chaque sous-entrée de l'entrée que désigne sa référence parente (`choixDeLaSousReference`) ; d'une
- *  référence locale, chaque élément que sa portée admet, ouverte par le porteur, sa scène ou son projet
- *  (`choixDeLaReferenceLocale`, `ouvreursDuCadre`), restreints à ceux de son porteur s'il en pose (`FORMULAIRES`) ;
+ *  sous-référence, chaque sous-entrée de l'entrée que désigne sa référence parente (`choixDeLaSousReference`) ; des dés
+ *  d'un générateur, chacune de ses étapes (`choixDesEtapes`) ; d'une référence locale, chaque élément que sa portée
+ *  admet, ouverte par le porteur, sa scène ou son projet (`choixDeLaReferenceLocale`, `ouvreursDuCadre`), restreints à ceux de son porteur s'il en pose (`FORMULAIRES`) ;
  *  sinon ceux de son porteur ; `undefined` : ceux du nœud. */
 export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const cle = chemin[chemin.length - 1];
@@ -1725,6 +1738,8 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
     for (const n of ancetres) if (porteesOuvertes(n).includes(OBJETS_DU_PROJET)) ouvreursInterieursDesObjets.push([n, valeur]);
   }
   const { noeuds } = lire(chemin);
+  const etapes = choixDesEtapes(noeuds, donnee, chemin, cadre.catalogue);
+  if (etapes) return etapes;
   const porteur = sorte === 'projet' ? cadre.projet : donnee;
   const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);

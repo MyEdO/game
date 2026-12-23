@@ -245,11 +245,11 @@ scenes.push(scene({
             {
               id: 'demander-benediction-navire',
               // Aldo est prêtre initié et sans Point de Péché (texte de présentation) — sa propre bénédiction,
-              // sans offrande du capitaine, mappe sur le facteur « prêtre à bord sans péché » (sea-events.json
+              // sans offrande du capitaine, mappe sur le facteur « prêtre à bord sans péché » (jauges.json,
               // id `pretre-sans-peche`).
               label: 'Demander la bénédiction du navire',
               flow: flowOf([
-                { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'pretre-sans-peche' } }] },
+                { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id: 'pretre-sans-peche' } }] },
                 { type: 'setFlag', flag: 'ls_benediction_aldo' },
               ]),
               next: { id: 'a-benediction' },
@@ -257,19 +257,19 @@ scenes.push(scene({
             {
               id: 'faire-petit-sacrifice',
               label: 'Faire un petit sacrifice (une pièce jetée à la mer)',
-              flow: flowOf([effetDArgentDuGroupe({ gold: -1 }), { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'petit-sacrifice' } }] }]),
+              flow: flowOf([effetDArgentDuGroupe({ gold: -1 }), { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id: 'petit-sacrifice' } }] }]),
               next: { id: 'a-petit' },
             },
             {
               id: 'faire-sacrifice-moyen',
               label: 'Faire un sacrifice moyen (une gemme de votre bourse)',
-              flow: flowOf([effetDArgentDuGroupe({ gold: -20 }), { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'sacrifice-moyen' } }] }]),
+              flow: flowOf([effetDArgentDuGroupe({ gold: -20 }), { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id: 'sacrifice-moyen' } }] }]),
               next: { id: 'a-moyen' },
             },
             {
               id: 'faire-grand-sacrifice',
               label: 'Faire un grand sacrifice (une vache entière, la moitié des provisions)',
-              flow: flowOf([effetDArgentDuGroupe({ gold: -50 }), { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'grand-sacrifice' } }] }]),
+              flow: flowOf([effetDArgentDuGroupe({ gold: -50 }), { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id: 'grand-sacrifice' } }] }]),
               next: { id: 'a-grand' },
             },
             { id: 'demander-origine-ordre', label: 'Lui demander l’origine de son ordre', next: { id: 'a-origine' } },
@@ -451,7 +451,7 @@ resetIds();
 scenes.push(scene({
   id: 'ls-quai-erengrad',
   label: 'Erengrad — le port kislevite',
-  // MDG 15 l.439-506
+  // MDG 15 l.441-506
   desc:
     "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où " +
     "le chat du bord tombe malade.",
@@ -679,10 +679,11 @@ scenes.push(scene({
 const worldMap = {
   id: 'carte-loup-et-saumure',
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
-  // MDG 15 l.452, l.461 ; EDOC 08 l.27
+  // MDG 15 l.452, l.461 ; EDOC 08 l.27 ; ADE I 01 l.87
   regions: [
-    { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } } },
-    { id: 'kislev', label: 'Kislev' },
+    { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } },
+      milieux: ['foret', 'regions-cotieres', 'marais-tempere'], provenanceDesMilieux: { source: { book: 'archives-de-l-empire-1', page: 8 } } },
+    { id: 'kislev', label: 'Kislev', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'le littoral d’Erengrad, port de la mer des Griffes, valeur d’adaptation' } },
   ],
   places: [
     {

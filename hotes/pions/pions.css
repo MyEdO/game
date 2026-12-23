@@ -57,7 +57,46 @@
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
-.pion.sorti .figurine { opacity: .45; }
+:is(.pion.sorti, .pion.hors-plan) .figurine { opacity: .45; }
+.pion.hors-plan .pv-fig { opacity: .45; }
+/* la ville 3D d'un combat sans cases (`villeVueDeHaut`, `plateau.ts`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
+.ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+/* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
+.visite-de-campagne > [role], .combat-ecran > .avis-du-sol {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
+}
+.visite-de-campagne .glose, .avis-du-sol .glose { color: var(--ivoire); }
+.avis-du-sol { z-index: 5; }
+.combat-ecran > .avis-du-sol[role="alert"] { top: 64px; bottom: auto; }
+/* Le sol d'un combat sans cases (`CALQUES_DU_SOL`, `plateau.ts`) : le voile de ce que le groupe ne voit pas, les nappes, les portées du tour, la visée du curseur. */
+.sol-libre, .visee-au-sol { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; will-change: transform; }
+.zone-marche, .chemin.marche { --zone: #8fc7fa; }
+.zone-course, .chemin.course { --zone: #9b6be0; }
+.zone-intention, .chemin.charge { --zone: #3fd0c9; }
+.chemin.hors-de-portee { --zone: #777777; }
+.portees .aires { opacity: .32; }
+.portees .aires path { fill: var(--zone); stroke: var(--zone); }
+.portees .bord { fill: none; stroke: var(--zone); stroke-width: calc(var(--joint) + 4px / var(--k, 1)); stroke-linejoin: round; }
+.nappe { fill: currentColor; fill-opacity: .34; stroke: currentColor; stroke-width: calc(2px / var(--k, 1)); }
+.nappe.menace { color: #d11a1a; }
+.zone-visee { fill: #3fd0c9; fill-opacity: .34; stroke: #3fd0c9; stroke-width: calc(2.5px / var(--k, 1)); }
+.zone-visee.invalide { fill: #777777; stroke: #777777; }
+.chemin path { fill: none; stroke-linecap: round; }
+.chemin .lisere { stroke: var(--chene-nuit); stroke-width: calc(7px / var(--k, 1)); }
+.chemin .couru { stroke: var(--zone); stroke-width: calc(4px / var(--k, 1)); }
+.chemin .reste { stroke: #777777; stroke-width: calc(3px / var(--k, 1)); stroke-dasharray: calc(1px / var(--k, 1)) calc(8px / var(--k, 1)); }
+.chemin .hors-plan { opacity: .4; }
+.chemin .arret { fill: color-mix(in srgb, var(--zone) 35%, transparent); stroke: var(--zone); stroke-width: calc(3px / var(--k, 1)); }
+.mots-de-la-visee { position: absolute; z-index: 2000000; translate: -50% -100%; margin-top: calc(-18px / var(--k, 1)); padding: 0 .4em; pointer-events: none; white-space: nowrap; font: 600 calc(15px / var(--k, 1)) "Spectral", serif; color: var(--ivoire); background: color-mix(in srgb, var(--chene-nuit) 82%, transparent); }
+.mots-de-la-visee:empty { display: none; }
+.champ-de-bataille[data-jeu] { cursor: pointer; }
+.porte-du-tour {
+  position: absolute; z-index: 1000000; translate: -50% -50%; padding: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--or-eclat) 22%, transparent); border: 3px solid var(--or-eclat); border-radius: 6px;
+}
+.porte-du-tour:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--or-eclat) 48%, transparent); }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;
@@ -130,8 +169,7 @@
 .carte-du-monde .lieu.capitale .nom { fill: var(--carte-parchemin); }
 .carte-du-monde .lieu[role=button] { cursor: pointer; }
 .carte-du-monde .lieu[data-apercu]:hover use.symbole, .carte-du-monde .lieu[data-apercu]:hover circle, .carte-du-monde .lieu[data-apercu]:hover .sortie { filter: drop-shadow(0 0 3px var(--or-eclat)); }
-/* les compagnies et les tenants des lieux : la teinte de chaque faction (jetons `--carte-teinte-<n>` du kit), l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
-.carte-teinte-0 { --teinte: var(--carte-teinte-0); } .carte-teinte-1 { --teinte: var(--carte-teinte-1); } .carte-teinte-2 { --teinte: var(--carte-teinte-2); } .carte-teinte-3 { --teinte: var(--carte-teinte-3); } .carte-teinte-4 { --teinte: var(--carte-teinte-4); } .carte-teinte-5 { --teinte: var(--carte-teinte-5); } .carte-teinte-6 { --teinte: var(--carte-teinte-6); } .carte-teinte-7 { --teinte: var(--carte-teinte-7); } .carte-teinte-8 { --teinte: var(--carte-teinte-8); } .carte-teinte-9 { --teinte: var(--carte-teinte-9); } .carte-teinte-10 { --teinte: var(--carte-teinte-10); } .carte-teinte-11 { --teinte: var(--carte-teinte-11); } .carte-sans-faction { --teinte: var(--carte-sans-faction); }
+/* les compagnies et les tenants des lieux : l'écu à la teinte de sa faction (`--teinte`, `styleDeLaTeinte`) et son effectif, le trajet fléché, la marque d'une rencontre */
 .pion-de-compagnie { cursor: pointer; }
 .pion-de-compagnie .ecu, .ecu-de-compagnie .ecu, .carte-du-monde .tenant-du-lieu .ecu { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .pion-de-compagnie .ecu { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
@@ -141,11 +179,11 @@
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
 .pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: anneau 1.4s ease-in-out infinite; }
 @keyframes anneau { 50% { fill: rgba(255,226,166,.6); } }
-.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
-.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.trajet.choisie line { stroke-width: 5; }
-.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
+g.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+g.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
+g.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
+g.trajet.choisie line { stroke-width: 5; }
+g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
 .carte-du-monde .rencontre { cursor: pointer; }
 .carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: rencontre 1.6s ease-in-out infinite; }
 .carte-du-monde .rencontre path { stroke: var(--ivoire); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -179,6 +217,8 @@
 .fiche-de-la-carte .aucun { margin: 0; }
 .fiche-de-la-carte .gestes { justify-content: flex-start; }
 .fiche-de-la-carte .ligne-de-liste > svg { flex: none; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste { height: auto; min-height: 44px; }
+:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste > .n { white-space: normal; }
 .portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }
 
@@ -239,9 +279,10 @@
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 5px;
   max-width:100%; flex:1 1 auto;
 }
-.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; }
+/* des noms : jamais coupés dans un mot, à la ligne quand leur rangée ne les tient plus */
+.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; flex-wrap:wrap; }
 .barre-du-tour .reglage-du-jet .segments button {
-  white-space:normal; overflow-wrap:anywhere; min-width:0; letter-spacing:0; padding:3px 6px;
+  flex:1 1 80px; min-width:min-content; white-space:normal; letter-spacing:0; padding:3px 6px;
 }
 .barre-du-tour .reglage-du-jet .segments button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
 .barre-du-tour .duel [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
@@ -249,6 +290,8 @@
 /* Le jet simple réserve davantage de place aux conséquences. Les duels gardent deux camps égaux. */
 .fenetre-du-tour .motif-jet { font: bold 19px/1.1 "Fell",serif; }
 .fenetre-du-tour .verdict-jet { display:block; font: bold 22px/1.15 "Fell",serif; margin-top:5px; }
+/* l'issue tirée d'une table se lit, elle ne se proclame pas */
+.fenetre-du-tour .verdict-jet[data-ton="neutre"] { font: 16px/1.15 "Fell",serif; }
 .fenetre-du-tour .verdict-jet[data-ton="echec"] { color:var(--sang); }
 .fenetre-du-tour .verdict-jet[data-ton="reussite"], .fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] strong { color:#284b2e; }
 .fenetre-du-tour .enjeu-du-jet { border-left:3px solid var(--trait-encre); padding-left:9px; font-size:15px; line-height:1.15; }
@@ -265,6 +308,7 @@
     display:grid; grid-template-columns:30fr 26fr 44fr; grid-template-rows:minmax(max-content,1fr) 42px;
     padding:17px 18px 10px; gap:6px 12px;
   }
+  .fenetre-au-role #jet > .simple { grid-template-rows:minmax(0,1fr) 42px; }
   .fenetre-du-tour #jet > .simple > :is(.place,#suites) { position:static!important; width:auto!important; height:auto!important; min-width:0; }
   .fenetre-du-tour #jet > .simple > .place { align-content:safe center; }
   .fenetre-du-tour #jet > .simple > [data-place="fenetre/centre"] { grid-column:2; border-inline:1px solid var(--trait-encre); padding-inline:8px; }
@@ -277,6 +321,7 @@
   .fenetre-du-tour #jet:has(> .simple):not(:has([data-place="fenetre/droite"], #suites .plaque:nth-child(4))) { width:660px!important; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) { grid-template-columns:1fr 1fr; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) > [data-place="fenetre/centre"] { border-right:0; }
+  .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])):has(.verdict-jet[data-ton="neutre"]) { grid-template-columns:1fr 2fr; }
   .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/centre"])) > [data-place="fenetre/gauche"] { grid-column:1/3; justify-self:center; }
 }
 

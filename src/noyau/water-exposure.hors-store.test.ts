@@ -1,18 +1,21 @@
 import { projeterLesEtats } from '../engine/conditions';
+import type { Combatant } from '../engine/types';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/water-exposure';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { deMax, desEnSuite } from '../engine/dice.testkit';
+import { desEnSuite } from '../engine/dice.testkit';
 import { nomDe } from '../engine/nom';
 import { RULE_REF } from '../engine/ruleRefs';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
-import { autoExposureMods, drawWaterDisease, isWounded, sourceExposureMod, waterExposureDe } from '../engine/waterExposure';
+import { autoExposureMods, isWounded, sourceExposureMod, waterExposureDe } from '../engine/waterExposure';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
+import { appliquerEnChaine } from './cascade.testkit';
+import type { CascadeStep } from './pendings';
 import { applyEffects, etapesDExpositionHydrique, type WaterExposureKind } from './combatEffects';
 import { worldStep } from './rollSeam';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -57,8 +60,8 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
       { id: 'pions', label: 'Pions', mod: -3, appliesTo: ['immersion'], table: 'blessures-et-etats', auto: { kind: 'perCondition', condition: 'hemorragique' } },
     ],
     diseases: { die: { n: 1, sides }, entries: [
-      { min: 1, max: 4, disease: maladieBasse },
-      { min: 5, max: sides, disease: maladieHaute, rerollUnlessWounded: true },
+      { min: 1, max: 4, disease: maladieBasse, rerollUnlessWounded: true },
+      { min: 5, max: sides, disease: maladieHaute },
     ] },
   };
   const parse = parserSousCatalogue(schema, fiche, references);
@@ -116,6 +119,13 @@ function etapes(kind: WaterExposureKind, get: Banc['getState']) {
   return banc.getState().pendingCascade!.participants;
 }
 
+/** Joue le Test raté d'exposition `step` de `hero`, puis ses tirages de maladie aux dés `des` ; rend les tirages
+ *  `[naturel, retenu, maladie]` et ce que l'exposition a dit. */
+function contracter(get: Banc['getState'], step: CascadeStep, hero: Combatant, des: readonly number[]) {
+  const { etapes: jouees, applique } = appliquerEnChaine(get, banc.setState, step, desEnSuite([...des]), { hero });
+  return { tirages: jouees.flatMap(({ table }) => (table?.result ? [[table.result.roll, table.result.die, table.result.id]] : [])), applique };
+}
+
 describe('exposition hydrique', () => {
   it('la table livrée partitionne toutes les faces de son dé', () => {
     const { diseases } = waterExposureDe(banc.getState().catalogue);
@@ -145,19 +155,29 @@ describe('exposition hydrique', () => {
     }
   });
 
-  it('lit le dé et le bonus par DR, plafonne le jet modifié et relance sans blessure', () => {
+  it('lit le dé et le bonus par DR négatif, borné au dé, et retire la rangée du blessé à un porteur sain (MSRC 16 l.49-63)', () => {
     for (const { cat, version, sides } of allerRetour) {
       const basse = `maladie-basse-${version.toLowerCase()}`;
       const haute = `maladie-haute-${version.toLowerCase()}`;
-      expect(drawWaterDisease(1, true, desEnSuite([2]), cat)).toEqual(version === 'A'
-        ? { roll: 2, modified: 4, disease: basse, rerolled: 0 }
-        : { roll: 2, modified: 5, disease: haute, rerolled: 0 });
-      expect(drawWaterDisease(3, true, desEnSuite([2]), cat)).toEqual({
-        roll: 2, modified: version === 'A' ? 8 : 11, disease: haute, rerolled: 0,
-      });
-      expect(drawWaterDisease(20, true, deMax, cat)).toEqual({ roll: sides, modified: sides, disease: haute, rerolled: 0 });
-      expect(drawWaterDisease(0, false, desEnSuite([5, 2]), cat)).toEqual({ roll: 2, modified: 2, disease: basse, rerolled: 1 });
+      const tirages = (rang: 0 | 1, sl: number, ...des: number[]) => {
+        banc.setState({ party: groupe() });
+        const get = sousCatalogue(cat);
+        const step = etapes('expositionHydrique', get)[rang];
+        return contracter(get, { ...step, result: { ...echec, sl: drFixe(sl) } }, banc.getState().party[rang], des).tirages;
+      };
+      expect(tirages(0, -1, 2)).toEqual(version === 'A' ? [[2, 4, basse]] : [[2, 5, haute]]);
+      expect(tirages(0, -3, 2)).toEqual([[2, version === 'A' ? 8 : 11, haute]]);
+      expect(tirages(0, -20, sides)).toEqual([[sides, sides, haute]]);
+      expect(tirages(1, 0, 2, 5)).toEqual([[2, 2, basse], [5, 5, haute]]);
     }
+  });
+
+  it('un porteur sain retire autant de fois qu’il faut : vingt rangées refusées, puis la première admissible (MSRC 16 l.63, #5432)', () => {
+    const get = sousCatalogue(catA);
+    const step = { ...etapes('expositionHydrique', get)[1], result: { ...echec, sl: drFixe(0) } };
+    const { tirages } = contracter(get, step, banc.getState().party[1], [...Array.from({ length: 20 }, () => 3), 5]);
+    expect(tirages.map(([, , maladie]) => maladie)).toEqual([...Array.from({ length: 20 }, () => 'maladie-basse-a'), 'maladie-haute-a']);
+    expect(banc.getState().party[1].diseases).toMatchObject([{ id: 'maladie-haute-a' }]);
   });
 
   it.each(['expositionHydrique', 'fleuveExposition'] as const)('%s monte les deux héros et contracte sous A/B/A', (kind) => {
@@ -182,11 +202,11 @@ describe('exposition hydrique', () => {
       const hero = banc.getState().party[0];
       const id = `maladie-haute-${version.toLowerCase()}`;
       expect(entreeDe('maladies', id, banc.getState().catalogue)).toBeUndefined();
-      const out = applierDe(kind)!(get, banc.setState, { ...steps[0], result: echec }, hero, contexte);
+      const out = contracter(get, { ...steps[0], result: echec }, hero, [1]);
       expect(banc.getState().party[0].diseases).toMatchObject([
         { id, phase: 'incubation', minutesLeft: incubation, durationMinutes: duree },
       ]);
-      expect(out?.applique).toEqual([
+      expect(out.applique).toEqual([
         { sorte: 'fait', fait: { genre: 'maladie', cible: hero.id, camp: 'groupe', id, valeur: 1, issue: 'contractee' }, nom: nomDe(hero) },
       ]);
     }
@@ -198,9 +218,9 @@ describe('exposition hydrique', () => {
     banc.setState({ party: [immunise] });
     const get = sousCatalogue(catA);
     const [step] = etapes('expositionHydrique', get);
-    const out = applierDe('expositionHydrique')!(get, banc.setState, { ...step, result: echec }, immunise, contexte);
+    const out = contracter(get, { ...step, result: echec }, immunise, [1]);
     expect(banc.getState().party[0].diseases ?? []).toEqual([]);
-    expect(out?.applique).toEqual([
+    expect(out.applique).toEqual([
       { sorte: 'sansObjet', nom: nomDe(immunise), raison: { op: 'contractDisease', maladie: 'maladie-haute-a', cause: 'immunise' } },
     ]);
     expect(applierDe('expositionHydrique')!(get, banc.setState, { ...step, result: reussite }, immunise, contexte)?.applique).toEqual([]);
@@ -223,7 +243,6 @@ describe('exposition hydrique', () => {
     const diagnostic = /\[exposition hydrique\].*water-exposure\.json/;
     expect(() => autoExposureMods(hero, 'immersion', absent)).toThrow(diagnostic);
     expect(() => sourceExposureMod(immersion.source, absent)).toThrow(diagnostic);
-    expect(() => drawWaterDisease(0, true, deMax, absent)).toThrow(diagnostic);
     expect(etapesDExpositionHydrique([], immersion, 'expositionHydrique', absent)).toEqual([]);
     expect(() => etapesDExpositionHydrique([hero], immersion, 'expositionHydrique', absent)).toThrow(diagnostic);
     expect(tirageFluvial(get, echec)?.insert).toBeUndefined();

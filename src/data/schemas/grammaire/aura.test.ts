@@ -8,11 +8,11 @@ import { gameOpSchema } from './mecanique';
 
 const passive = [{ op: 'testMod', amount: -20 }];
 /** Perturbant tel que la donnée le porte, son aura remplacée par `aura`. */
-const avecAura = (aura: object) => traitsJson.filter((t) => t.id === 'perturbant').map((t) => ({ ...t, aura }));
+const avecAura = (aura: object) => traitsJson.filter((t) => t.id === 'perturbant').map(({ desc: _desc, ...t }) => ({ ...t, aura }));
 
 describe.each([
   ['l’aura d’un Trait', (aura: object) => validateDataset('traits.json', avecAura(aura), catalogueDuProcessus())],
-  ['l’aura d’un Talent', (aura: object) => validateDataset('talents.json', talentsJson.filter((t) => t.id === 'robuste').map((t) => ({ ...t, aura })), catalogueDuProcessus())],
+  ['l’aura d’un Talent', (aura: object) => validateDataset('talents.json', talentsJson.filter((t) => t.id === 'robuste').map(({ desc: _desc, ...t }) => ({ ...t, aura })), catalogueDuProcessus())],
   ['l’op `aura`', (aura: object) => gameOpSchema.safeParse({ op: 'aura', ...aura }).error?.message ?? null],
 ])('%s porte exactement une portée', (_, faute) => {
   it.each([

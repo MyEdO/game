@@ -6,12 +6,17 @@
  * lisent au point où il est posé.
  */
 import earcut from 'earcut';
-import { abscisseSurLeSegment, aireOrientee, carreDeLaDistanceAuSegment, contourRecule } from '../../../geometry/contour';
+import {
+  abscisseSurLeSegment,
+  aireOrientee,
+  carreDeLaDistanceAuSegment,
+  contourRecule,
+  croisement,
+  dansLeContour,
+} from '../../../geometry/contour';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { croisement, dansLeContour } from '../../decorDeCarte';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
-import { EYE_H } from '../iso';
-import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
+import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import { CONTREMARCHE_M } from '../volume/pente';
 
 export interface Point { x: number; y: number }
@@ -43,7 +48,8 @@ export interface PlancherDuPlan {
   pieces: { id: string; contour: Point[] }[];
   parois: Paroi[];
 }
-export interface PlanDuBatiment { id: string; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[] }
+/** Le plan d'un bâtiment ; `matiere`, celle de ses cloisons, habille aussi le dedans de ses façades et, de pierre, ses sols. */
+export interface PlanDuBatiment { id: string; matiere: Cloison['matiere']; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[] }
 /** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
 export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'tourelles'> & { emprise: string };
 /** Un balcon : son emprise, son étage, sa dalle, et sa baie posée sur la façade. */
@@ -137,6 +143,30 @@ export function boutsDuTrajet(trajet: readonly Point[]) {
 }
 export const boutsDeVolee = ({ troncons }: Pick<VoleeDuPlan, 'troncons'>) =>
   ({ pied: boutsDuTrajet([troncons[0].a, troncons[0].b]).pied, tete: boutsDuTrajet([troncons[troncons.length - 1].a, troncons[troncons.length - 1].b]).tete });
+
+/** L'écart (m) à la tête d'une volée où se tient sa dernière marche : au bord même, l'arrondi la perd entre marche et plancher. */
+const DERNIERE_MARCHE_M = 0.05;
+/** Un passage du plan, en points où un corps se tient tour à tour, et leurs cotes : les bouts et les coudes d'une volée,
+ *  ou les deux côtés de la baie d'une `paroi` du niveau `niveau`. */
+export interface PassageDuPlan { id: string; chaine: Point[]; cotes: number[]; baie?: { paroi: NatureDeParoi; niveau: number } }
+
+/** Les passages du plan, volées d'abord, à `recul` mètres devant une baie ou un bout de volée. */
+export function passagesDuPlan(plan: PlanDuBatiment, recul: number): PassageDuPlan[] {
+  const devant = (a: Point, b: Point, d = recul) => entrePoints(a, b, -d / distance(a, b));
+  /** Les coudes d'un palier, à une demi-largeur de ses bouts : deux s'il fait demi-tour. */
+  const coudes = (a: Point, b: Point, r: number) => distance(a, b) - 2 * r > 1e-6 ? [devant(a, b, -r), devant(b, a, -r)] : [entrePoints(a, b, 0.5)];
+  const volees = plan.volees.map(({ passage, troncons, largeur, bas, haut }): PassageDuPlan => {
+    const pied = troncons[0], tete = troncons[troncons.length - 1];
+    const places = [{ p: devant(pied.a, pied.b), h: bas }, ...troncons.flatMap((t) => (t.marches ? [t.a] : coudes(t.a, t.b, largeur / 2)).map((p) => ({ p, h: t.bas }))),
+      { p: devant(tete.b, tete.a, -DERNIERE_MARCHE_M), h: haut }, { p: devant(tete.b, tete.a), h: haut }];
+    return { id: passage, chaine: places.map(({ p }) => p), cotes: places.map(({ h }) => h) };
+  });
+  const baies = plan.planchers.flatMap(({ niveau, sol, parois }) => parois.flatMap(({ nature, a, b, baies }) => baies.map((o): PassageDuPlan => {
+    const m = entrePoints(a, b, (o.debut + o.fin) / 2 / distance(a, b)), u = direction(a, b), n = { x: -u.y * recul, y: u.x * recul };
+    return { id: o.passage, cotes: [sol, sol], chaine: [{ x: m.x + n.x, y: m.y + n.y }, { x: m.x - n.x, y: m.y - n.y }], baie: { paroi: nature, niveau } };
+  })));
+  return [...volees, ...baies.filter(({ baie }) => baie!.paroi !== 'gardeCorps')];
+}
 
 /** Les convexes que la volée ôte au plancher de la cote `y` : ce qu'elle a de plus haut que `y` moins la hauteur de tête. */
 export function tremiesDe({ troncons, largeur }: Pick<VoleeDuPlan, 'troncons' | 'largeur'>, y: number): Point[][] {
@@ -310,5 +340,5 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       if (debut < -TOLERANCE_M || fin > distance(a, q) + TOLERANCE_M) return refuser(b.id, `le passage « ${p.id} » déborde de son mur.`);
     }
   }
-  return { id: b.id, planchers, volees };
+  return { id: b.id, matiere: parDefaut.matiere, planchers, volees };
 }

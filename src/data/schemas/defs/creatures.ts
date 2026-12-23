@@ -193,6 +193,8 @@ const doc = document(
   {
     exiges: ['source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    // `harvest` : univers de la source `creatures` (`grammaire/sourcesDeSpecs.ts`).
+    espace: { marqueurs: ['harvest'] },
     /** #2993 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {

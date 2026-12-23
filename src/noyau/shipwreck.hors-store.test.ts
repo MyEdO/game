@@ -8,7 +8,7 @@ import { possessionLabel } from '../engine/possession';
 import { t } from '../i18n';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { beginShipwreck } from './shipwreck';
-import { runSeaDay, buildSeaPlan } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import { checkBattleOver } from './combatFlow';
 import { vehicleCombatant } from '../engine/vehicle';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
@@ -32,6 +32,8 @@ import { cleDeDe } from '../engine/faitsDOp';
 import { fixtureText } from '../i18n/fixtureText';
 import type { PlayerText } from '../i18n/playerText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
@@ -91,7 +93,7 @@ function freshState() {
     document: null,
     gameTime: 8 * 60,
     lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }] },
     journal: [],
     pendingCascade: null,
     suspendedCascades: [],
@@ -327,7 +329,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
   it('runSeaDay déroule la journée sur une coque à 0 : ni naufrage ni perte du navire', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: get().party.map((h) => swim(h, 200)) } as never);
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     plan.vehicle!.wounds.current = 0;
     set({ travelPlan: plan });
     runSeaDay(get, set);
@@ -339,7 +341,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
 
   it('buildSeaPlan arme une traversée sur un navire de campagne à 0 Blessure', () => {
     set({ vessel: { ...get().vessel!, wounds: { current: 0, max: 30 } } });
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0]);
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0]);
     expect(plan).not.toBeNull();
     expect(plan!.vehicle!.wounds.current).toBe(0);
   });
@@ -402,7 +404,7 @@ describe('ce qui sombre avec un navire (#6877 ; MDG 13 l.674 ; Lustria 87 l.35)'
     set({ vessel: null, possessions: [] } as never);
     const navire = ajouterLaPossession(get, set, {
       nature: 'navire', ownerId: h1.id, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('A') } },
-      items: [], vehicleId: 'cogue', naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      items: [], vehicleId: 'cogue', jauges: moralDeTest(),
     });
     const bete = mule(h2.id, { kind: 'embarquee', hostUid: navire });
     const source = { libelle: fixtureText('Incendie du port') };

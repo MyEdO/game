@@ -3,17 +3,20 @@ import { resetData, setDataset } from '../data/overrides';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { lesDesA } from './battleRng.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { checkBattleOver } from './combatFlow';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
 import { entreeDeMaladie } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const carte: WorldMap = {
   id: 'carte-test', label: 'Traversée',
@@ -59,15 +62,15 @@ it.each([
       ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'commandement', characteristic: 'sociabilite', advances: 10 }] } : {}),
     }],
     vessel: {
-      uid: 'navire-test', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+      uid: 'navire-test', vehicleId: 'cogue', jauges: moralDeTest(),
       ...(vapeur ? { upgrades: [{ id: 'propulsion-a-vapeur' }] } : {}),
     },
     gameTime: 8 * 60, lastUpkeepDay: 0,
   });
   seedBattleRng(7);
-  const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'commande' })!;
+  const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'commande' })!;
   const compteur = 5;
-  set({ travelPlan: { ...plan, kmDone: 270 } });
+  set({ travelPlan: { ...plan, kmDone: 270 }, vessel: { ...get().vessel!, daysToEvent: compteur } });
 
   if (vapeur) {
     setDataset('steamBreakdowns', [{
@@ -144,9 +147,11 @@ it.each([
   }
   expect(premierJour.sea, 'le jour porte sa météo, une fois').toMatchObject({ meteo: expect.any(Object), windFrom: expect.any(String), heading: premierSoir.sea!.heading });
 
-  get().fenetreValider('repos');
-  banc.reprendreTout();
-  jouerJusquALaHalte();
+  lesDesA(4, 1, () => {
+    get().fenetreValider('repos');
+    banc.reprendreTout();
+    jouerJusquALaHalte();
+  });
 
   const deuxiemeSoir = get().travelPlan!;
   expect([deuxiemeSoir.sea!.daysAtSea, get().vessel?.daysToEvent, deuxiemeSoir.log?.length]).toEqual([2, compteur - 2, 2]);
@@ -170,11 +175,11 @@ it('#4574 — au recap du jour de mer, la contraction du mal de mer garde le ton
   });
   set({
     party: [{ ...heros, shipRole: 'repos' }],
-    vessel: { uid: 'navire-test', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-test', vehicleId: 'cogue', jauges: moralDeTest() },
     gameTime: 8 * 60, lastUpkeepDay: 0,
   });
   seedBattleRng(7);
-  set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), traversee.routes[0], { cadence: 'commande' })! });
+  set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), traversee.routes[0], { cadence: 'commande' })! });
   const rng = battleRng();
   const tirer = rng.int;
   vi.spyOn(rng, 'int').mockImplementation((min, max) => (min === 1 && max === 100 ? 96 : tirer(min, max)));

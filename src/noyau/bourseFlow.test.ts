@@ -28,7 +28,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { etatInitialDuJeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 
-const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
+const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 // LDB 64 l.11
 const CAT = catalogueDeTest({
@@ -39,7 +39,7 @@ const CAT = catalogueDeTest({
 });
 
 function makeHarness(party: Combatant[]): { get: Get; set: Set } {
-  let state = { catalogue: CAT, party, possessions: [], compagnies, compagnieDuGroupe, flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
+  let state = { catalogue: CAT, party, possessions: [], compagnies, compagnieDuGroupe, detenus, flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   return { get, set };

@@ -10,6 +10,7 @@ import { basculerHorsDeCombat, loseWounds, poserLEtat, retirerLEtat, syncDerived
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { applyContraction, expositionSansObjet } from '../engine/disease';
 import { isHealable, raisonDeModeDeSoin } from '../engine/healing';
+import { auxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -57,7 +58,7 @@ const ORDINAIRES: Source[] = [MIRACLE, BENEDICTION, REMEDE,
   ['une arme ordinaire', () => ({ weapon: arme('dague'), source: { kind: 'qualite', id: 'taillade' } })]];
 
 const jouer = (c: Combatant, ops: GameOp[], [, ctx]: Source, cat = CAT) =>
-  applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(5), catalogue: cat, ...ctx(c) });
+  applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(5), catalogue: cat, onTempsDeMaladie: auxDes(deFixe(5), cat), ...ctx(c) });
 const pions = (c: Combatant, id: string): number => c.conditions.find((e) => e.id === id)?.value ?? 0;
 const malade = (c: Combatant): string[] => (c.diseases ?? []).map((d) => d.id);
 const poser = (id: (typeof ETATS)[number]): GameOp => ({ op: 'condition', id: { id } });
@@ -66,9 +67,9 @@ const EXPOSER: GameOp = { op: 'exposeDisease', disease: { id: MALADIE } };
 
 /** Joue l'exposition retenue par `c` comme le bilan de combat : Test dû, marqueur consommé, Test raté. */
 function denouerLExposition(c: Combatant): number {
-  const dus = contagionsDues(c, c.diseaseExposure ?? [], 0, desDuTest, CAT);
+  const { tests: dus } = contagionsDues(c, c.diseaseExposure ?? [], 0, CAT);
   c.diseaseExposure = undefined;
-  for (const { disease } of dus) applyContraction(c, disease, false, desDuTest, 0, undefined, CAT);
+  for (const { disease } of dus) applyContraction(c, disease, false, auxDes(desDuTest, CAT), 0, undefined, CAT);
   return dus.length;
 }
 
@@ -93,7 +94,7 @@ describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 13 l
 
   it('une cause sans sort ni attaquant (marche, faim, exposition) ne pose rien et le dit une fois ; les autres États se posent', () => {
     const c = bete(fiche);
-    for (const id of ETATS) expect(poserLEtat(c, id, 1, CAT, { auteur: null })).toEqual([{ sorte: 'sansObjet', nom: c.label, raison: { op: 'condition', etat: id } }]);
+    for (const id of ETATS) expect(poserLEtat(c, id, 1, CAT, { auteur: null })).toEqual([{ sorte: 'sansObjet', nom: c.label, raison: { op: 'condition', etat: id, magieSeule: true } }]);
     expect(c.conditions).toEqual([]);
     expect(expositionSansObjet(c, MALADIE, 0, CAT)).toMatchObject({ cause: 'immunise' });
     poserLEtat(c, 'sonne', 1, CAT);
@@ -104,8 +105,8 @@ describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 13 l
 it('l’État refusé se dit, une fois, sans autre changement (VDM 13 l.514)', () => {
   const c = bete(FICHES[0]);
   const dit = jouer(c, [poser('empoisonne')], REMEDE);
-  expect(dit).toMatchObject([{ sorte: 'sansObjet', raison: { op: 'condition', etat: 'empoisonne' } }]);
-  expect(humanizeSansObjet({ op: 'condition', etat: 'empoisonne' }, dataLabel(c.label), CAT)).toBe(`${c.label} ne subit pas Empoisonné : seule la magie peut le lui infliger.`);
+  expect(dit).toMatchObject([{ sorte: 'sansObjet', raison: { op: 'condition', etat: 'empoisonne', magieSeule: true } }]);
+  expect(humanizeSansObjet({ op: 'condition', etat: 'empoisonne', magieSeule: true }, dataLabel(c.label), CAT)).toBe(`${c.label} ne subit pas Empoisonné : seule la magie peut le lui infliger.`);
 });
 
 describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)', () => {

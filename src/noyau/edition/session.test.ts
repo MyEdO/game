@@ -744,7 +744,20 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     const saisi = jouer(s, surLaScene(s, ['startMessage', 'texte'], texte));
     expect(sceneEditee(saisi).startMessage).toEqual({ texte, adapteDe });
     expect('startMessage' in sceneEditee(jouer(saisi, surLaScene(saisi, ['startMessage', 'texte']))), 'vidé : le message quitte la scène, provenance comprise').toBe(false);
-    expect(jouer(saisi, surLaScene(saisi, ['desc'], 'Une salle.')), 'hors du message, la scène n’offre rien').toBe(saisi);
+    expect(jouer(saisi, surLaScene(saisi, ['desc'], 'Une salle.')), 'un champ que le formulaire n’offre pas ne s’écrit pas').toBe(saisi);
+  });
+
+  it('l’état magique : ses axes se posent puis se retirent un à un ; le dernier champ retiré, la scène ne porte plus `magie`', () => {
+    const s = ouverteSur(emptyScene('session', 4, 4));
+    const { saturationLevels, phenomena } = s.catalogue['arcane-phenomena.json'];
+    const poser = (x: SessionDEdition, chemin: (string | number)[], ...valeur: unknown[]) => jouer(x, surLaScene(x, ['magie', ...chemin], ...valeur));
+    const un = poser(poser(poser(s, [], {}), ['phenomena'], []), ['phenomena', 0], { id: phenomena[0].id });
+    const pose = poser(poser(un, ['phenomena', 0, 'dr'], 2), ['saturationLevelId'], saturationLevels[0].id);
+    expect(sceneEditee(pose).magie).toEqual({ phenomena: [{ id: phenomena[0].id, dr: 2 }], saturationLevelId: saturationLevels[0].id });
+    const sansPhenomene = poser(pose, ['phenomena', 0]);
+    expect(sceneEditee(sansPhenomene).magie?.phenomena ?? []).toEqual([]);
+    const vide = poser(poser(sansPhenomene, ['phenomena']), ['saturationLevelId']);
+    expect('magie' in sceneEditee(vide)).toBe(false);
   });
 
   it('une emprise s’ajoute à l’offre de l’inspecteur sous un identifiant frais, se renomme à son formulaire, sauf vers un identifiant vide ou pris, et se retire à son bouton', () => {
@@ -1273,7 +1286,9 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
 
   it('une action s’ajoute sous le premier identifiant libre, s’écrit champ par champ, se renomme par son geste dédié sous un identifiant libre seulement ; la dernière retirée, l’utilisable part', () => {
     const pose = poser('brasero');
-    expect(formulaireDe('entite', decor(pose), cadreDeLaSession(pose)).map((f) => f.key)).toEqual(['usable']);
+    expect(formulaireDe('entite', decor(pose), cadreDeLaSession(pose)).map((f) => f.key)).toEqual(['biaisDeg', 'usable']);
+    expect(decor(jouer(pose, valeur(pose, ['biaisDeg'], 20))).biaisDeg, 'le biais au-delà du cap s’écrit').toBe(20);
+    expect(refusDeLaValeur(pose, valeur(pose, ['biaisDeg'], 45)), 'un demi-cran se dit par le cap').not.toBeNull();
     expect(choixDuDecor(pose, ['usable']), 'l’utilisable absent se pose avec sa première action').toEqual([{ actions: [fouille('fouiller')] }]);
     const une = jouer(pose, valeur(pose, ['usable'], { actions: [fouille('fouiller')] }));
     const seconde = { ...fouille('fouiller-2'), label: 'Fouiller' };

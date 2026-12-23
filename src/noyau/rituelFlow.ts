@@ -10,9 +10,9 @@ import type { SpellData } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
-import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, casterTalents, GRIMOIRE_NI_MODS, rituelJouable } from '../engine/grimoire';
+import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, GRIMOIRE_NI_MODS, rituelJouable } from '../engine/grimoire';
 import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items';
-import { entreeDIncantation, focusDRExpectation, niRestantAFocaliser, niSansFocalisation } from '../engine/magic';
+import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
 import { isOutOfAction } from '../engine/conditions';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { spellOps, type Flow } from '../engine/flowCore';
@@ -25,6 +25,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { refusDeFocalisation } from './actionRegistry';
+import { magieDuLieu } from './magieDuLieu';
 import { payerLePrix, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE, refusDeLaBranche } from './combatEffects';
 import { castSpell, effectiveSpellOf, etapeDeFocalisation, refusDuLancer } from './combatFlow';
@@ -38,6 +39,7 @@ import { actorIn, ecrireLePorteur, porteurParId, possessionEnJeu } from './monde
 import { laBeteHorsRencontre } from './monde/spawn';
 import { depenserDesActivites } from './opsDIntermede';
 import type { CascadeStep, Cloture, FamilierDuRituel, RituelEnCours, Suite } from './pendings';
+import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { choiceStep, idDansLaSequence, openSequence, type ChoiceSpec } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { objetASpecialiser, refusDeLActivite } from './verdictsDInterlude';
@@ -127,15 +129,14 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   const nomme = { sort: { id: sort.id } };
   if (s.battle) return { motif: 'rituelEnCombat', ...nomme };
   if (isOutOfAction(lanceur, cat)) return { motif: 'unableToAct' };
-  const grimoire = canCastFromGrimoire(lanceur, sort, cat);
-  if (!grimoire && !lanceur.spells?.includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
   if (sort.cn == null) return { motif: 'rituelNoFormula', ...nomme };
+  if (!canCastFromGrimoire(lanceur, sort, cat) && !lanceur.spells?.includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
   if (!rituelJouable(sort)) return { motif: 'rituelNonJouable', ...nomme };
   if ((sort.ritual?.familier || sort.ritual?.beteEnHarmonie) && possessionEnJeu(s, lanceur.id)) return { motif: 'rituelDUnFamilier', ...nomme, qui: nomDe(lanceur) };
   const visee = cibleDuRituel(s, lanceur, sort, cibleId);
   if ('refus' in visee) return visee.refus;
   if (sort.ritual?.familier && !domainesDuRituel(lanceur, sort, cat).length) return { motif: 'rituelSansFamilier', ...nomme, qui: nomDe(lanceur) };
-  return refusDuLancer({ ...s, catalogue: cat }, lanceur, visee.cible, sort, grimoire)
+  return refusDuLancer({ ...s, catalogue: cat }, lanceur, visee.cible, sort)
     ?? refusDuPrix(s, composantsDuRituel(s, lanceur, sort))
     ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, cat, tarifSupplementaire(s, lanceur, sort)?.sacrifices);
 }
@@ -196,7 +197,7 @@ export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: Spe
 
 /** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 02 l.501-533, l.777 */
 const niDesChoix = (s: EtatDuRituel, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): number =>
-  niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...rituel }, catalogueDu(s)), sort.id, 'Rituel'), lanceur, catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel));
+  niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, catalogueDu(s)), sort.id, 'Rituel'), lanceur, magieDuLieu(s), catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel));
 
 /** Pose le prochain choix du Rituel `rituel` : la catégorie de son familier, son Domaine, son réceptacle, puis ses Traits. Un
  *  choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
@@ -314,12 +315,15 @@ function ouvrirLeChoix(get: Get, set: Set, rituel: RituelEnCours, spec: Pick<Cho
  *  reste un NI à focaliser que son Test approche. VDM 02 l.129-141 */
 function ouvrirLeTour(get: Get, set: Set, lanceur: Combatant, cible: Combatant, sort: SpellData, lu: SpellData, rituel: RituelEnCours): void {
   const cat = get().catalogue;
+  const env = magieDuLieu(get());
   const focaliser = refusDeFocalisation(lanceur, lu, cat);
-  const incanter = refusDuLancer(get(), lanceur, cible, sort, !!rituel.grimoire);
-  const avance = !focaliser && niRestantAFocaliser(lanceur, lu, cat, rituel.niMods) > 0 && (focusDRExpectation(lanceur, lu, cat) ?? 0) > 0;
+  const incanter: RaisonDuRefus | null = rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)
+    ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : refusDuLancer(get(), lanceur, cible, sort);
+  const [ni, dr] = [niSansFocalisation(lu, lanceur, env, cat, rituel.niMods), lanceur.focus?.dr ?? 0];
+  const avance = !focaliser && dr < ni && roundsDeFocalisationAttendus(lanceur, lu, { env, niMods: rituel.niMods }, cat) !== null;
   ouvrirLeChoix(get, set, rituel, {
     kind: 'tourDuRituel',
-    label: t('step.tourDuRituel', { sort: dataLabel(sort.label), ni: niSansFocalisation(lu, lanceur, cat, rituel.niMods), dr: lanceur.focus?.dr ?? 0 }),
+    label: t('step.tourDuRituel', { sort: dataLabel(sort.label), ni, dr }),
     options: [
       { key: 'focaliser', label: t('opt.rituel.focaliser'), ...(focaliser ? { refus: focaliser } : {}) },
       { key: 'incanter', label: t('opt.rituel.incanter'), ...(incanter ? { refus: incanter } : {}) },
@@ -344,7 +348,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { id: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
     return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.ritual?.echec, [], cible);
   }
-  const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...rituel }, cat), sort.id, 'Rituel');
+  const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);
   const step = etapeDeFocalisation(get, lanceur, lu, rituel);
   if (step) openSequence(get, set, { title: t('fenetre.focalisation'), purpose: 'combat', steps: [step] });
@@ -388,8 +392,8 @@ export const TABLES = {
       const cible = porteurParId(get(), rituel.cibleId);
       const reprendre = (etape: 'tour' | 'echec') => poursuivreLeRituel(get, set, { verbe: 'poursuivreLeRituel', rituel, etape });
       if (step.chosen === 'renoncer' || !cible) reprendre('echec');
-      else if (isOutOfAction(lanceur, cat) || (step.chosen === 'incanter' ? refusDuLancer(get(), lanceur, cible, sort, !!rituel.grimoire) : refusDeFocalisation(lanceur, sort, cat))) reprendre('tour');
-      else if (step.chosen === 'incanter') castSpell(get, set, lanceur, cible, rituel.sort, !!rituel.grimoire, rituel);
+      else if (isOutOfAction(lanceur, cat) || (step.chosen === 'incanter' ? (rituel.grimoire && !canCastFromGrimoire(lanceur, sort, cat)) || refusDuLancer(get(), lanceur, cible, sort) : refusDeFocalisation(lanceur, sort, cat))) reprendre('tour');
+      else if (step.chosen === 'incanter') castSpell(get, set, lanceur, cible, rituel.sort, undefined, rituel);
       else jouerPuis(get, set, lanceur, sort, sort.ritual?.chaqueRound, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'focalisation' }]);
       return {};
     },

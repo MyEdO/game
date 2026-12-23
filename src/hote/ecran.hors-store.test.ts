@@ -24,25 +24,32 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
 import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
 import { bandRowOfStep, bandStep, choiceStep, monoStep } from '../noyau/rollSeam';
-import { flowStakeRef } from '../data';
+import { ACTIVITIES, flowStakeRef, offertASonEdition } from '../data';
 import { estUneCle, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../noyau/betesDeFixture.testkit';
+import { runFlow } from '../noyau/combatEffects';
+import { testFlow } from '../noyau/monde/flow';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
-import { buildSeaPlan } from '../noyau/seaVoyageFlow';
+
 import type { CampaignVessel } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
+import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { fixtureText } from '../i18n/fixtureText';
+import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts, sortDeTest } from '../noyau/sortDeTest.testkit';
@@ -70,6 +77,8 @@ import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { planEnMer } from '../noyau/aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -113,6 +122,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
         ],
         jour: jour + 1,
       });
+      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: { ...entreeDeNarration(fixtureText('Au loin.')), ailleurs: true }, heure: lendemain }], jour), 'ce qui arrive loin du groupe n’ouvre ni ligne ni jour (MyEdO/game#7574)').toEqual({ lignes: [], jour });
     } finally {
       partie.fermer();
     }
@@ -130,7 +140,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
 describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-243)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
-    uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(),
     meteosImposees: [{ label: 'Brouillard', jusqua: 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
   });
   const zones = (etat: Jeu) => zonesDeLEcran(
@@ -180,7 +190,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     banc.setState({ party: [heroDuDuel()] });
     jouer().lancerLaScene({ ...testScene(), metresPerTile: 2 });
     banc.setState({ gameTime: 8 * 60, vessel: vessel() });
-    const plan = buildSeaPlan(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
+    const plan = planEnMer(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
     banc.setState({ travelPlan: { ...plan, interrupted: true } });
     jouer().lancerLeCombat('enc-mutants');
     jouer().fenetreValider('debutDuRound');
@@ -189,7 +199,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     H.weapons = [{ label: 'Projectile de test', type: 'distance', damage: { plusBF: false, flat: 3 }, range: 20, qualities: [] }];
     E.pos = { x: 16, y: 10 };
     banc.setState(patch);
-    expect(jouer().travelPlan?.sea?.weather.visibilite).toBe('brouillard');
+    expect(jouer().travelPlan?.sea?.weather?.visibilite).toBe('brouillard');
     jouer().cliquerLaCase(E.pos, E.id, { confirm: true });
     const jet = () => zones(jouer())['fenetre.corps'].filter((e) => e.type === 'jet').find((e) => e.id === 'jet');
     const avant = jet();
@@ -217,6 +227,23 @@ describe('la fenêtre de jet nomme les choses du catalogue par leur aperçu (MyE
     expect(jet?.type === 'jet' && jet.apercu).toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', nature: expect.any(String), texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
     const precise = jet?.type === 'jet' ? jet.modificateurs.find((m) => m.libelle === 'Précise') : undefined;
     expect(precise?.apercu).toMatchObject({ nom: 'Précise', texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
+  });
+});
+
+describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 l.61)', () => {
+  it('une bête de chasse, par son nom', () => {
+    const CHASSE = 'chasse-de-fixture';
+    const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
+      ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], source: { book: 'livre-de-base', page: 1 } }],
+    } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', kind: 'heros' })] } });
+    banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, requireSL: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
+      { heroId: 'h1', activiteDuTest: { id: CHASSE, milieux: [] } });
+    const etat = banc.getState();
+    const ecran = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+    const jets = [...ecran['fenetre.corps'], ...ecran['groupe.heros'].flatMap((h) => h.elements)].filter((e) => e.type === 'jet');
+    expect(jets.flatMap((j) => j.modificateurs.map((m) => [m.libelle, m.valeur]))).toEqual([[expect.stringMatching(/ \(Rex\)$/), '+10']]);
   });
 });
 
@@ -249,6 +276,23 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
 });
 
 describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () => {
+  it.each([['jamais vu', false], ['vu, puis perdu de vue', true]] as const)('un Griffon %s : le bilan du combat au journal le nomme comme le groupe l’a connu (MyEdO/game#7558)', (_cas, vu) => {
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
+    const battle = banc.getState().battle!;
+    const cache = battle.combatants.find((c) => c.kind === 'ennemi')!;
+    const claire = battle.combatants.find((c) => c.kind !== 'ennemi')!;
+    const mis = (pos: Combatant['pos']) => {
+      const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', kind: 'ennemi', creatureId: 'griffon', pos: { ...pos! } });
+      banc.setState({ battle: { ...battle, combatants: [...battle.combatants.filter((c) => c.kind !== 'ennemi'), griffon] } });
+    };
+    if (vu) mis(claire.pos);
+    mis(cache.pos);
+    finishVictory(banc.getState, banc.setState);
+    expect(banc.getState().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'combat' && e.jalon.moment === 'bilan' ? [e.jalon.adversaires] : [])))
+      .toEqual([[{ nom: vu ? 'Griffon' : t('vision.horsDeVue'), nombre: 1 }]]);
+  });
+
   it.each([['hors de vue', false], ['en vue', true]] as const)('un Griffon vaincu %s : la ligne et la valeur de « Dépecer » le nomment comme la vue (#4017)', (_cas, enVue) => {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
@@ -449,6 +493,25 @@ describe('l’établissement fermé à l’écran du lieu (`fenetre.corps`, #427
   });
 });
 
+it('l’établissement tiré montre les rangées vues de son tirage, et elles seules (MyEdO/game#7489)', () => {
+  const banc = ouvrirLeBanc({ catalogue: catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE] }) });
+  const place = emptyScene('place', 6, 6);
+  place.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+  banc.getState().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
+  const tirage = { generateur: { id: TAVERNE.id }, des: { situation: 1, rang: 1, nom: 3, cuisine: 1, plat: 1, lit: 3 } };
+  banc.getState().chargerLeProjet({ scenes: [place], entryId: 'place', projet: null, worldMap: {
+    id: 'carte', label: 'Carte', routes: [],
+    places: [{ id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [
+      { id: etablissementDeTest('cerf'), kind: { id: AUBERGE }, offres: [TAVERNE.sortie.offres[0]], tirage },
+    ] }],
+  } });
+  banc.getState().ouvrirLeLieu();
+  const etat = banc.getState();
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+  const cerf = zones['fenetre.corps'].find((e) => e.id === 'service/cerf') as Entite;
+  expect(cerf.elements.filter((e) => e.type === 'puce')).toEqual([expect.objectContaining({ id: 'vue/cuisine', libelle: 'Cuisine', valeur: 'Rangée 0' })]);
+});
+
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
   const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre') => {
     const banc = ouvrirLeBanc();
@@ -498,7 +561,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const meteo = cat['sea-weather.json']!.table.entries[0];
     const sea = {
       meteo: { precipitations: meteo.precipitations.id, visibilite: meteo.visibilite.id, vent: meteo.vent.id, temperature: meteo.temperature.id },
-      windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, manann: 4, waterLitres: 0, daysLeft: 2,
+      windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, humeur: 4, waterLitres: 0, daysLeft: 2,
       progression: { cause: 'affale' as const, derive: 7, vent: -1 as const }, panne: { minutes: 40, perdus: 3 },
     };
     const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });
@@ -588,7 +651,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(corps).toContainEqual(['repos/offre/chambre', null, 'neutre']);
   });
 
-  it('les jeux permettent de choisir un adversaire et de régler la mise des tables à pot', () => {
+  it('les jeux permettent de choisir un adversaire et de régler la mise de toute table, et l’effectif d’une table à pot', () => {
     const [hero] = tousLesHerosDeScenario(idsDeTest);
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), etat: { party: [hero] } });
     banc.actions.ouvrirLesJeux();
@@ -602,7 +665,8 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
       expect(f.champs[0]).toMatchObject({ type: 'fixe', valeur: hero.id });
       return f.champs[1].champs;
     };
-    expect(partie('dominos').map((c) => c.nom)).toEqual(['gameId', 'opponent']);
+    expect(partie('dominos').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass']);
+    expect([partie('dominos')[2], partie('al-zahr')[2]]).toMatchObject([{ valeur: 0, min: 0 }, { valeur: 1, min: 1 }]);
     expect(partie('al-zahr').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass', 'tablePlayers']);
   });
 
@@ -676,12 +740,26 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     return (id: string) => heros.elements.find((e): e is Choix => e.id === id)!.valeurs.map((v) => v.libelle);
   };
 
+  it.each([['4e', undefined], ['5e', '5e']] as const)('la Commande et la Faveur d’un héros %s montrent leur fiche du Codex, sous son édition (LDB 23 l.139-151, l.178-184 ; CRB 048 l.78-84, l.196-206)', (edition, progression) => {
+    const { banc, id } = bancDeLInterlude();
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, progression })) }));
+    banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
+    const elements = corps(banc.getState()).find((e): e is Entite => e.id === `repit/${id}`)!.elements;
+    for (const [choix, resolver] of [['order', 'commande'], ['faveur', 'rachatDeFaveur']] as const) {
+      const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition))!;
+      const offre = elements.find((e): e is Choix => e.id === choix)!;
+      const fiche = expect.objectContaining({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
+      expect(offre.valeurs.length, choix).toBeGreaterThan(0);
+      expect(offre.valeurs.map((v) => v.apercu), choix).toEqual(offre.valeurs.map(() => fiche));
+    }
+  });
+
   it('chaque valeur dite avec son coût, en PX ou en prix, par le même composeur que l’échoppe', () => {
     const { banc, id } = bancDeLInterlude();
     const article = (nom: string, prix: string) => t('ecran.aCout', { nom, prix });
     expect(choixDuHeros(banc.getState(), id)('order'), 'chaque Commande et son prix').toEqual(orderCatalog().map((o) => article(o.label, formatMoney(fromBrass(o.priceBrass)))));
     banc.actions.fenetreChoisir('interlude', 'activite', 'craft', id);
-    expect(choixDuHeros(banc.getState(), id)('ouvrage'), 'chaque ouvrage et ses matériaux').toEqual(craftCatalog().map((o) => article(o.label, formatMoney(fromBrass(o.materialsBrass)))));
+    expect(choixDuHeros(banc.getState(), id)('ouvrage'), 'chaque ouvrage et ses matériaux').toEqual(craftCatalog().map((o) => (o.materialsBrass === null ? o.label : article(o.label, formatMoney(fromBrass(o.materialsBrass))))));
     banc.actions.fenetreChoisir('interlude', 'activite', 'learn', id);
     const talents = learnableTalents(banc.getState().party[0]);
     expect(choixDuHeros(banc.getState(), id)('talent'), 'chaque Talent et ses PX').toEqual(talents.map((o) => article(o.label, t('ecran.px', { px: o.xpCost }))));

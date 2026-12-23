@@ -6,6 +6,7 @@
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
+import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import { rule } from '../engine/policy';
@@ -13,13 +14,15 @@ import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel
 import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
-import { activiteDuVerbe, refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { activiteDeLEdition, refusDAcquitterUneFaveur } from './verdictsDInterlude';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
 import { depenserDesActivites } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
+import { herosDeLInterlude } from './compagnies';
+import { touchActors } from './combatOrParty';
 import type { Jeu } from './etat';
 import { garanti } from '../lib/garanti';
 
@@ -29,7 +32,7 @@ export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel
   const lieu = lieuDuGroupe(get())?.id;
   const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }) };
   set({ favors: [...(get().favors ?? []), favor] });
-  const h = get().party.find((x) => x.id === heroId);
+  const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   get().ecrireAuJournal({ sorte: 'faveur', issue: sens === 'due' ? 'contractee' : 'acquise', nom: nomOuAbsence(h, 'heros', heroId), level, owedTo: dataLabel(owedTo) });
   return favor;
 }
@@ -40,18 +43,17 @@ function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pic
 }
 
 /** « Acquitter une Faveur » (l.147/149 ; CRB 048 l.202-204) : consomme UNE Activité d'interlude du héros (celle de son
- *  édition, `activiteDuVerbe`), avance
- *  `progress` — Faveur retirée dès le seuil du Niveau atteint. Verdict `refusDAcquitterUneFaveur`. l.151 */
+ *  édition, `activiteDeLEdition`), avance `progress` — Faveur retirée dès le seuil du Niveau atteint. Verdict `refusDAcquitterUneFaveur`. l.151 */
 export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, (s) => refusDAcquitterUneFaveur(s, heroId, favorId))) return;
   const itl = get().interlude;
   const st = itl?.perHero[heroId];
-  const h = get().party.find((x) => x.id === heroId);
+  const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
   const required = favor && favorRequiredActivities(favor.level);
   if (!itl || !st || !h || !favor || required == null) return;
   const progress = favor.progress + 1;
-  depenserDesActivites(get, set, heroId, activiteDuVerbe(h, 'rachatDeFaveur'), { favorProgress: [...(st.favorProgress ?? []), favorId] });
+  depenserDesActivites(get, set, heroId, activiteDeLEdition(h, 'rachatDeFaveur', get().catalogue), { favorProgress: [...(st.favorProgress ?? []), favorId] });
   if (progress >= required) return void get().ecrireAuJournal(acquitterLaFaveur(get, set, favor));
   changerLaFaveur(get, set, favorId, { progress });
   get().ecrireAuJournal({ sorte: 'faveur', issue: 'avancee', nom: nomDe(h), level: favor.level, owedTo: dataLabel(favor.owedTo), progress, required });
@@ -62,7 +64,7 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
  *  créancier (`faveurAcquittee`). LDB 23 l.147-149 ; Lustria 87 l.83 */
 export function acquitterLaFaveur(get: Get, set: Set, favor: Favor): EntreeDuJournal {
   retirerLaFaveur(get, set, favor.id);
-  const h = get().party.find((x) => x.id === favor.heroId);
+  const h = herosDeLInterlude(get()).find((x) => x.id === favor.heroId);
   return { sorte: 'faveur', issue: 'acquittee', nom: nomOuAbsence(h, 'heros', favor.heroId), level: favor.level, owedTo: dataLabel(favor.owedTo) };
 }
 
@@ -74,7 +76,7 @@ export function rabaisserLaFaveur(get: Get, set: Set, favorId: string): EntreeDu
   const requis = level && favorRequiredActivities(level);
   if (!level || (requis != null && favor.progress >= requis)) return acquitterLaFaveur(get, set, favor);
   changerLaFaveur(get, set, favorId, { level });
-  return { sorte: 'faveur', issue: 'rabaissee', nom: nomOuAbsence(get().party.find((x) => x.id === favor.heroId), 'heros', favor.heroId), level, owedTo: dataLabel(favor.owedTo) };
+  return { sorte: 'faveur', issue: 'rabaissee', nom: nomOuAbsence(herosDeLInterlude(get()).find((x) => x.id === favor.heroId), 'heros', favor.heroId), level, owedTo: dataLabel(favor.owedTo) };
 }
 
 /** Retire la Faveur `favorId` des Faveurs de la partie : acquittée (`acquitterLaFaveur`) ou rompue (`breakFavor`). */
@@ -87,8 +89,8 @@ function retirerLaFaveur(get: Get, set: Set, favorId: string): void {
  *  (LDB 23 l.149) ; la rupture par CHOIX SEUL est maison (#509 ; arbitrage utilisateur 2026-08-03,
  *  verbatim au ticket #1040) [entériné 2026-08-03] : la chaîne ne casse que si le héros AVAIT au
  *  moins un emplacement d'Activité cet interlude (`InterludeHeroState.granted`) et ne l'a pas
- *  consacré à la Faveur. Un interlude qui ne lui en octroie AUCUN (événement, devoir elfique) ne
- *  rompt rien. */
+ *  consacré à la Faveur. Un interlude qui ne lui en octroie AUCUN (événement, devoir elfique), ou dont le lieu ne lui
+ *  ouvre pas ce rachat (`activitesPermises`), ne rompt rien. */
 export function resetInterruptedFavorProgress(get: Get, set: Set): void {
   const itl = get().interlude;
   if (!itl) return;
@@ -99,6 +101,8 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
     const st = itl.perHero[f.heroId];
     if (st?.favorProgress?.includes(f.id)) return f;
     if ((st?.granted ?? 0) <= 0) return f;
+    const h = get().party.find((x) => x.id === f.heroId);
+    if (h && st?.activitesPermises && !st.activitesPermises.some((id) => id === activiteDeLEdition(h, 'rachatDeFaveur', get().catalogue).id)) return f;
     changed = true;
     return { ...f, progress: 0 };
   });
@@ -111,7 +115,7 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
 export function breakFavor(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, (s) => refusDeRompreUneFaveur(s))) return;
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId && f.sens === 'due');
-  const h = get().party.find((x) => x.id === heroId);
+  const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   if (!favor || !h) return;
   retirerLaFaveur(get, set, favorId);
   // Lustria 86 l.38
@@ -119,12 +123,12 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
   const rompue = { sorte: 'faveur', issue: 'rompue', nom: nomDe(h), level: favor.level, owedTo: dataLabel(favor.owedTo) } as const;
   if (modeleDe(h).intermede.faveurRompue === 'echelon') {
     h.activeEffects = [...(h.activeEffects ?? []), { label: t('favor.parjure'), bonus: 0, duration: { scale: 'permanent' }, echelonMod: -1 }];
-    set({ party: [...get().party] });
+    set(touchActors(get()));
     return void get().ecrireAuJournal({ ...rompue, statut: actorStatus(h, get().catalogue) });
   }
   const avant = h.careerLevel ?? 1;
-  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max(0, avant - 1);
-  set({ party: [...get().party] });
+  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.level ?? 1) - 1, avant - 1);
+  set(touchActors(get()));
   get().ecrireAuJournal(rompue);
   const niveau = h.careerLevel ?? 1;
   if (niveau < avant) get().ecrireAuJournal(entreeDeFait(h, { genre: 'niveauDeCarriere', cible: h.id, camp: campOf(h), valeur: -1, niveau, raison: 'parjure' }));

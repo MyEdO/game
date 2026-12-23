@@ -1,15 +1,17 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import {
-  resolveShoreLeaveDesertion,
+  desDeLaDesertion,
+  deserter,
   semainesDuConseil,
   choixDePaieOuverts,
   resolveVesselWeek,
   porteursABord,
   applyVesselCrewLoss,
-  applyShipMoraleDelta,
+  varierLaJaugeDuNavire,
   nombreDInscrits,
 } from './shipCrew';
 import { navireVise } from './navireOps';
@@ -18,20 +20,22 @@ import { entreeDeRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { MINUTES_PER_DAY, campaignStart, dayIndex } from '../engine/clock';
+import { MINUTES_PER_DAY, campaignStart, dayIndex, minutesParSemaine } from '../engine/clock';
 import { applyEffects } from './combatEffects';
-import { makeRNG } from '../engine/dice';
+import { makeRNG, type RNG } from '../engine/dice';
+import { roulerLeDeNu } from './cascade';
 import { toBrass, fromBrass, type Money } from '../engine/money';
 
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setCadence } from '../engine/cadence';
 import { fixtureText } from '../i18n/fixtureText';
 import { contractDisease, contagiousDiseases, applyContraction } from '../engine/disease';
-import { deFixe } from '../engine/dice.testkit';
-import { findMoraleFactor, moraleBand } from '../engine/crewMorale';
+import { jaugeDuMoral } from '../engine/crewMorale';
+import { facteurDeLaJauge, palierDeLaJauge } from '../engine/jauges';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { moralDe, moralDeTest, semaineDuMoral } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,8 +46,11 @@ const faitsDuJournal = (): FaitApplique[] => faitsDe(banc.getState().journal);
 const facteursJoues = (): string[] => faitsDuJournal().flatMap((f) => (f.genre === 'jauge' && f.facteur ? [f.facteur.id] : []));
 /** La coque que visent les faits du navire de campagne. */
 const coqueDuNavire = () => garanti(navireVise(banc.getState()), 'navire', 'navire de campagne').coque;
-/** La bande « canailles » telle qu'un fait la désigne. MDG 14 l.199 */
-const canailles = () => ({ id: 'canailles', nom: moraleBand(0, banc.getState().catalogue).label });
+const jaugeDuBord = () => jaugeDuMoral(banc.getState().catalogue);
+/** Le Moral, un de ses facteurs et son palier le plus bas, tels qu'un fait les désigne. MDG 14 l.199 */
+const moral = () => ({ id: jaugeDuBord().id, nom: jaugeDuBord().label });
+const facteur = (id: string) => ({ id, nom: facteurDeLaJauge(jaugeDuBord(), id).label });
+const palierDuBas = () => { const { id, label } = palierDeLaJauge(jaugeDuBord(), 0)!; return { id, nom: label }; };
 
 function desactiverLeMoralDeLaContagion(): void {
   const { catalogue } = banc.getState();
@@ -64,61 +71,62 @@ beforeEach(() => {
 
 describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entretien quotidien', () => {
   it('moins d’une semaine écoulée → Moral inchangé', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: ['pas-de-paie'] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() } });
     banc.getState().avancerLeTemps(3 * MINUTES_PER_DAY);
-    expect(banc.getState().vessel!.morale.score).toBe(75);
-    expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(0);
+    expect(moralDe(banc.getState().vessel).score).toBe(75);
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(0);
   });
 
   it('franchissement de semaine → Moral recalculé (pas-de-paie −3d10), un fait de jauge par facteur', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: ['pas-de-paie'] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ notes: ['pas-de-paie'] }) } });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     const v = banc.getState().vessel!;
-    expect(v.morale.lastMoraleWeek).toBe(1);
-    expect(v.morale.score).toBeLessThan(75); // « Pas de paie » fait toujours chuter le Moral
+    expect(semaineDuMoral(v)).toBe(1);
+    expect(moralDe(v).score).toBeLessThan(75); // « Pas de paie » fait toujours chuter le Moral
     expect(faitsDuJournal().filter((f) => f.genre === 'jauge')).toEqual([expect.objectContaining({
-      genre: 'jauge', jauge: 'moral', valeur: v.morale.score - 75, total: v.morale.score, facteur: { id: 'pas-de-paie', nom: findMoraleFactor('pas-de-paie')!.label },
+      genre: 'jauge', jauge: moral(), valeur: moralDe(v).score - 75, total: moralDe(v).score, facteur: facteur('pas-de-paie'),
     })]);
   });
 
   it('C3 — un recalcul à deux facteurs : deux faits, chacun son facteur, le total cumulé, la bande atteinte sur le dernier (MDG 14 l.143, l.187-202)', () => {
-    const vessel = { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 60, lastMoraleWeek: 0, factors: ['pas-de-paie', 'capitaine-lache'] } };
+    const vessel = { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ score: 60, notes: ['pas-de-paie', 'capitaine-lache'] }) };
     banc.setState({ vessel });
     const coque = coqueDuNavire();
-    const { lines } = resolveVesselWeek(vessel, coque, [], null, 1, [], { int: () => 2 }, banc.getState().catalogue);
+    const { lines } = resolveVesselWeek(vessel, coque, [], null, minutesParSemaine(), [], { int: () => 2 }, banc.getState().catalogue);
     expect(lines).toEqual([
-      entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: 'moral', valeur: -6, total: 54, facteur: { id: 'pas-de-paie', nom: findMoraleFactor('pas-de-paie')!.label } }),
-      entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: 'moral', valeur: -4, total: 50, facteur: { id: 'capitaine-lache', nom: findMoraleFactor('capitaine-lache')!.label }, bande: canailles() }),
+      entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: moral(), valeur: -6, total: 54, facteur: facteur('pas-de-paie') }),
+      entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: moral(), valeur: -4, total: 50, facteur: facteur('capitaine-lache'), bande: palierDuBas() }),
     ]);
   });
 
   it('C3 — un delta de Moral qui franchit une bande : son fait de jauge, la bande atteinte (MDG 14 l.110, l.187-202)', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ score: 60 }) } });
     const coque = coqueDuNavire();
-    expect(applyShipMoraleDelta(banc.getState, banc.setState, coque, -12)).toEqual([
-      entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: 'moral', valeur: -12, total: 48, bande: canailles() }),
+    expect(varierLaJaugeDuNavire(banc.getState, banc.setState, coque, jaugeDuBord(), -12)).toEqual([
+      entreeDeFait(coque, { genre: 'jauge', cible: coque.id, camp: 'groupe', jauge: moral(), valeur: -12, total: 48, bande: palierDuBas() }),
     ]);
-    expect(banc.getState().vessel!.morale.score).toBe(48);
+    expect(moralDe(banc.getState().vessel).score).toBe(48);
   });
 
   it('#1652 — le facteur « nourriture-biscuits-de-mer » tire −1d10 au recalcul hebdomadaire (MDG 14 l.143, l.166)', () => {
-    const vessel = { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-biscuits-de-mer'] } };
+    const vessel = { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ notes: ['nourriture-biscuits-de-mer'] }) };
     const a = banc.getState().catalogue;
-    const document = a['crew-morale.json'];
     const b = catalogueDeTest({
       ...livreDe(a),
-      'crew-morale.json': { ...document, factors: document.factors.map((f) => f.id === 'nourriture-biscuits-de-mer'
+      'jauges.json': a['jauges.json'].map((j) => ({ ...j, facteurs: j.facteurs.map((f) => f.id === 'nourriture-biscuits-de-mer'
         ? { ...f, label: 'Biscuits du catalogue B', effect: { ...f.effect, dice: { n: 2, sides: 10 } } }
-        : f) },
+        : f) })),
     });
     banc.setState({ vessel });
     const coque = coqueDuNavire();
-    const [semaineA, semaineB, retour] = [a, b, a].map((cat) => resolveVesselWeek(
-      vessel, coque, [], null, 1, [], { int: () => 4 }, cat,
+    const semaines = [a, b, a].map((cat) => resolveVesselWeek(
+      vessel, coque, [], null, minutesParSemaine(), [], { int: () => 4 }, cat,
     ));
-    expect(semaineA.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'La nourriture est uniquement composée de biscuits de mer', rolled: -4 }]);
-    expect(semaineB.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'Biscuits du catalogue B', rolled: -8 }]);
-    expect([semaineA.after, semaineB.after, retour.after]).toEqual([71, 67, 71]);
+    const dits = semaines.map((o) => faitsDe(o.lines).map((f) => f.genre === 'jauge' && [f.facteur?.nom, f.valeur]));
+    const biscuits = facteur('nourriture-biscuits-de-mer').nom;
+    expect(dits).toEqual([[[biscuits, -4]], [['Biscuits du catalogue B', -8]], [[biscuits, -4]]]);
+    expect(semaines.map((o) => o.after)).toEqual([71, 67, 71]);
+    expect(semaines[0].vessel.jauges, 'la note jouée se vide').toEqual(moralDeTest({ score: 71, semaine: 1 }));
   });
 
   it('sans navire (vessel null) → aucun effet, aucun plantage', () => {
@@ -133,8 +141,8 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   function uneSemaineMalade(maladie: string, incubation: number): void {
     const [pj] = banc.getState().party;
     banc.setState({
-      party: [{ ...pj, diseases: [contractDisease(maladie, deFixe(1), { incubation, duration: 30 })!] }],
-      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      party: [{ ...pj, diseases: [contractDisease(maladie, { incubation, duration: 30 })!] }],
+      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() },
     });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
   }
@@ -143,24 +151,24 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
     uneSemaineMalade('verole-urticante', 0);
     expect(contagiousDiseases(banc.getState().party[0]).length).toBe(1);
     const v = banc.getState().vessel!;
-    expect(v.morale.lastMoraleWeek).toBe(1);
-    expect(v.morale.score).toBeLessThan(75);
+    expect(semaineDuMoral(v)).toBe(1);
+    expect(moralDe(v).score).toBeLessThan(75);
     expect(facteursJoues()).toContain(MALADIE);
-    expect(v.morale.factors).toEqual([]);
+    expect(moralDe(v)).not.toHaveProperty('notes');
   });
 
   it('maladie non contagieuse → aucun facteur de maladie', () => {
     uneSemaineMalade('courante-galopante', 0);
     expect(banc.getState().party[0].diseases).toHaveLength(1);
     expect(contagiousDiseases(banc.getState().party[0])).toEqual([]);
-    expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(1);
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
   });
 
   it('maladie contagieuse encore en incubation → aucun facteur de maladie', () => {
     uneSemaineMalade('verole-urticante', 20);
     expect(banc.getState().party[0].diseases?.[0]?.phase).toBe('incubation');
-    expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(1);
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
   });
 
@@ -168,7 +176,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
     desactiverLeMoralDeLaContagion();
     uneSemaineMalade('verole-urticante', 0);
     expect(contagiousDiseases(banc.getState().party[0]).length).toBe(1);
-    expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(1);
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
   });
 });
@@ -179,10 +187,10 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   /** L'équipage collectif contracte `maladie` par la couture de bord (incubation de `incubationJours` quand elle est
    *  posée), puis une semaine passe, la maladie avançant avec l'horloge. */
   function equipageMalade(maladie: string, incubationJours?: number): void {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, makeRNG(1), 0);
-    else e.porteur.diseases = [contractDisease(maladie, makeRNG(1), { incubation: incubationJours })!];
+    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, auxDes(makeRNG(1)), 0);
+    else e.porteur.diseases = [maladieAuxDes(maladie, makeRNG(1), { incubation: incubationJours })!];
     e.ecrire();
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
   }
@@ -192,22 +200,22 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
     equipageMalade('scorbut');
     const v = banc.getState().vessel!;
     expect(v.porteurDeLEquipage?.diseases?.map((d) => `${d.id}/${d.phase}`)).toEqual(['scorbut/active']);
-    expect(v.morale.lastMoraleWeek).toBe(1);
+    expect(semaineDuMoral(v)).toBe(1);
     expect(facteursJoues()).toContain(MALADIE);
-    expect(v.morale.factors).toEqual([]);
+    expect(moralDe(v)).not.toHaveProperty('notes');
   });
 
   it('maladie du collectif encore en incubation → aucun facteur de maladie', () => {
     equipageMalade('verole-urticante', 30);
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases?.[0]?.phase).toBe('incubation');
-    expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(1);
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues()).not.toContain(MALADIE);
   });
 
   it('effectif PNJ à 0 → le collectif est vidé et n’est plus énuméré', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    applyContraction(e.porteur, 'scorbut', false, makeRNG(1), 0);
+    applyContraction(e.porteur, 'scorbut', false, auxDes(makeRNG(1)), 0);
     e.ecrire();
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases).toHaveLength(1);
     applyVesselCrewLoss(banc.getState, banc.setState, 1000, () => 0, 'perte');
@@ -224,7 +232,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
 
   /** Un navire de campagne (cogue, (É) voile 8) à un héros et `mousses` inscrits, sans bourse : sa semaine se règle. */
   const facteursDeLaSemaine = (mousses: number): string[] => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: mousses }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: mousses }] } });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     return facteursJoues();
   };
@@ -239,21 +247,21 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
 
   it('bourse suffisante → solde prélevée + facteur paie-reguliere (+1d10), aucune dette', () => {
     banc.setState({
-      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] },
+      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] },
     });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 }); // Mousse hebdo = 288 sc, largement couvert
     const bourseInitiale = toBrass(partyMoneyTotal(banc.getState));
     const mesure = () => ({
       bourse: toBrass(partyMoneyTotal(banc.getState)),
-      moral: banc.getState().vessel!.morale,
+      moral: moralDe(banc.getState().vessel),
       paies: faitsDuJournal().filter((f) => f.genre === 'gages' && f.valeur === 288).length,
     });
     banc.getState().avancerLeTemps(7 * MINUTES_PER_DAY);
-    expect(mesure()).toEqual({ bourse: bourseInitiale, moral: { score: 75, lastMoraleWeek: 0, factors: [] }, paies: 0 });
+    expect(mesure()).toEqual({ bourse: bourseInitiale, moral: moralDe({ jauges: moralDeTest() }), paies: 0 });
 
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     const jourHuit = mesure();
-    expect(jourHuit).toEqual({ bourse: bourseInitiale - 288, moral: { score: expect.any(Number), lastMoraleWeek: 1, factors: [] }, paies: 1 });
+    expect(jourHuit).toEqual({ bourse: bourseInitiale - 288, moral: { score: expect.any(Number), depuis: minutesParSemaine() }, paies: 1 });
     expect(jourHuit.moral.score).toBeGreaterThan(75); // MDG 14 l.158
     expect(banc.getState().vessel!.wagesOwed).toBeUndefined();
 
@@ -261,17 +269,17 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
     banc.getState().avancerLeTemps(7 * MINUTES_PER_DAY);
     expect(mesure()).toEqual(jourHuit);
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-    expect(mesure()).toMatchObject({ bourse: bourseInitiale - 576, moral: { lastMoraleWeek: 2 }, paies: 2 });
+    expect(mesure()).toMatchObject({ bourse: bourseInitiale - 576, moral: { depuis: 2 * minutesParSemaine() }, paies: 2 });
   });
 
   it('bourse insuffisante → pas-de-paie (−3d10) + dette accumulée, bourse intacte', () => {
     banc.setState({
-      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] },
+      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] },
     });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 0, silver: 10, brass: 0 }); // 120 sc < 288
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     const v = banc.getState().vessel!;
-    expect(v.morale.score).toBeLessThan(75); // « Pas de paie »
+    expect(moralDe(v).score).toBeLessThan(75); // « Pas de paie »
     expect(v.wagesOwed).toBe(288); // solve due cumulée en sous de cuivre
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(120); // rien n'est prélevé
     const coque = coqueDuNavire();
@@ -281,13 +289,13 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
 
   it('sans équipage salarié → aucun prélèvement, Moral inchangé (non-régression)', () => {
     banc.setState({
-      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() },
     });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5, silver: 0, brass: 0 });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     const v = banc.getState().vessel!;
-    expect(v.morale.lastMoraleWeek).toBe(1);
-    expect(v.morale.score).toBe(75); // aucun facteur actif → delta 0
+    expect(semaineDuMoral(v)).toBe(1);
+    expect(moralDe(v).score).toBe(75); // aucun facteur actif → delta 0
     expect(v.wagesOwed).toBeUndefined();
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(toBrass({ gold: 5, silver: 0, brass: 0 })); // bourse intacte
   });
@@ -299,7 +307,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
     banc.setState({
       battle: null, mode: 'exploration', journal: [], travelPlan: null, pendingRest: null,
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), gameTime: 8 * MINUTES_PER_DAY - 100, lastUpkeepDay: 7,
-      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] },
+      vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] },
     });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
@@ -312,7 +320,7 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
   // Cadence manuelle par défaut (aucune surcharge) : un équipage salarié convoque le conseil au lieu de
   // prélever la solde en silence.
   const withCrew = (money: Money = { gold: 10, silver: 0, brass: 0 }) => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, money);
   };
 
@@ -322,8 +330,8 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
     const s = banc.getState();
     expect(s.pendingCouncil?.phase).toBe('choix');
     expect(s.pendingCouncil?.wageBrass).toBe(288); // barème mousse (paie régulière)
-    expect(s.vessel!.morale.score).toBe(75); // Moral NON recalculé
-    expect(s.vessel!.morale.lastMoraleWeek).toBe(0); // semaine NON avancée
+    expect(moralDe(s.vessel).score).toBe(75); // Moral NON recalculé
+    expect(semaineDuMoral(s.vessel)).toBe(0); // semaine NON avancée
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 })); // bourse intacte
   });
 
@@ -333,8 +341,8 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
     banc.getState().fenetreChoisir('conseil', 'paie', 'paie-chiche');
     const s = banc.getState();
     expect(s.pendingCouncil?.phase).toBe('bilan');
-    expect(s.vessel!.morale.score).toBeLessThan(75); // « La paie est chiche » fait chuter le Moral
-    expect(s.vessel!.morale.lastMoraleWeek).toBe(1); // semaine avancée à la validation
+    expect(moralDe(s.vessel).score).toBeLessThan(75); // « La paie est chiche » fait chuter le Moral
+    expect(semaineDuMoral(s.vessel)).toBe(1); // semaine avancée à la validation
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 }) - 144); // ½ de 288
     expect((s.pendingCouncil?.results ?? []).some((e) => e.label.includes('chiche'))).toBe(true);
     banc.getState().fenetreFermer('conseil');
@@ -354,20 +362,20 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
   });
 
   it('sans équipage salarié → pas de conseil même en manuel (recalcul immédiat, non-régression)', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: ['pas-de-paie'] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() } });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     expect(banc.getState().pendingCouncil).toBeNull();
-    expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(1); // recalculé sur place
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(1); // recalculé sur place
   });
 });
 
 describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque semaine franchie se règle', () => {
   // Un saut de N semaines règle N semaines, comme N sauts d'une semaine : même solde, mêmes recalculs.
   /** Un recalcul par semaine : la paie du mousse y joue son seul facteur de Moral. */
-  const recalcs = () => faitsDuJournal().filter((f) => f.genre === 'jauge' && f.jauge === 'moral').length;
+  const recalcs = () => faitsDuJournal().filter((f) => f.genre === 'jauge' && typeof f.jauge === 'object' && f.jauge.id === jaugeDuBord().id).length;
   const soldes = () => faitsDuJournal().flatMap((f) => (f.genre === 'gages' ? [f.valeur] : []));
   const sauter = (pas: number[], conseil?: string) => {
-    banc.setState({ gameTime: 0, lastUpkeepDay: 0, journal: [], pendingCouncil: null, pendingCascade: null, suspendedCascades: [], vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] } });
+    banc.setState({ gameTime: 0, lastUpkeepDay: 0, journal: [], pendingCouncil: null, pendingCascade: null, suspendedCascades: [], vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     const avant = toBrass(partyMoneyTotal(banc.getState));
     let jetsAuConseil = 0;
@@ -381,7 +389,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
     const s = banc.getState();
     return {
       paye: avant - toBrass(partyMoneyTotal(banc.getState)),
-      semaine: s.vessel!.morale.lastMoraleWeek,
+      semaine: semaineDuMoral(s.vessel),
       soldes: soldes(),
       recalcs: recalcs(),
       jetsAuConseil,
@@ -404,14 +412,14 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
   });
 
   it('cadence manuelle : les semaines qui passent pendant que le Conseil siège rejoignent son bloc', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     expect(semainesDuConseil(banc.getState())).toBe(1);
     banc.getState().avancerLeTemps(16 * MINUTES_PER_DAY);
     expect(semainesDuConseil(banc.getState())).toBe(3);
     banc.getState().fenetreChoisir('conseil', 'paie', 'paie-reguliere');
-    expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(3);
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(3);
     expect(recalcs()).toBe(3);
     expect(banc.getState().pendingCouncil?.semaines).toBe(3);
     expect(toBrass({ gold: 5000, silver: 0, brass: 0 }) - toBrass(partyMoneyTotal(banc.getState))).toBe(3 * 288);
@@ -420,7 +428,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
 
   it('cadence auto : la solvabilité se juge semaine par semaine (trois soldes payées, la quatrième due)', () => {
     setCadence('rapide');
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288));
     banc.getState().avancerLeTemps(32 * MINUTES_PER_DAY);
     const s = banc.getState();
@@ -446,7 +454,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
   });
 
   it('cadence manuelle : un choix dont la bourse ne couvre pas la solde du bloc est refusé', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] } });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288)); // trois soldes, bloc de quatre
     banc.getState().avancerLeTemps(32 * MINUTES_PER_DAY);
     expect(choixDePaieOuverts(banc.getState())).not.toContain('paie-reguliere');
@@ -454,25 +462,31 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
   });
 });
 
-describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — seuil = bande de Moral', () => {
-  const lowVessel = () => banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 40, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] } });
+describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — seuil du palier de Moral', () => {
+  const lowVessel = () => banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 40 }), crew: [{ roleId: 'mousse', count: 15 }] } });
+
+  /** Joue les dés de la relâche accordée sur `rng`. */
+  const relacher = (rng: RNG) => {
+    const des = desDeLaDesertion(banc.getState);
+    return des ? deserter(banc.getState, banc.setState, garanti(roulerLeDeNu(des, rng).rangs, 'desertion', 'rangs')) : [];
+  };
 
   it('bande basse (canailles, seuil 16) → désertions DÉTERMINISTES au RNG semé, des inscrits en moins + ligne visible', () => {
     lowVessel();
-    const lines = resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
+    const lines = relacher(makeRNG(1));
     const deserters = 15 - nombreDInscrits(banc.getState().vessel!);
     expect(deserters).toBeGreaterThan(0); // 15 inscrits × d100 ≤ 16
     const coque = coqueDuNavire();
     expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-35)
     // même graine → même compte (déterminisme)
     lowVessel();
-    resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
+    relacher(makeRNG(1));
     expect(nombreDInscrits(banc.getState().vessel!)).toBe(15 - deserters);
   });
 
   it('bande haute (excellent équipage, sans seuil au-dessus de 75) → AUCUNE désertion', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 90, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] } });
-    const lines = resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ score: 90 }), crew: [{ roleId: 'mousse', count: 15 }] } });
+    const lines = relacher(makeRNG(1));
     expect(lines).toEqual([]);
     expect(nombreDInscrits(banc.getState().vessel!)).toBe(15);
   });
@@ -488,7 +502,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
       expect([min, max]).toEqual([1, 100]);
       return ++jets === 2 ? 1 : 100;
     } };
-    resolveShoreLeaveDesertion(banc.getState, banc.setState, rng);
+    relacher(rng);
     expect(jets).toBe(3);
     expect(banc.getState().vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 1 }],
       recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
@@ -498,7 +512,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
 
 it('une perte anonyme tire sans remise parmi les inscrits (MDG 14 l.293-302)', () => {
   banc.setState({ vessel: {
-    uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(),
     crew: [{ roleId: 'timonier', count: 1 }, { roleId: 'timonier', count: 1 }],
     recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
   } });

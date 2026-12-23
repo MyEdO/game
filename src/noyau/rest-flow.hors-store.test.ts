@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Modale de REPOS (noyau/restFlow) : offre par lieu/zone, choix PAR HÉROS (couchage + pitance,
  * orthogonaux), coût RAW (LDB 66), Exposition d'un campement (LDB 18 l.327-334). UNE NUIT comme
@@ -16,8 +17,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { couchagesDeLAubergeDeScene } from './worldMap';
+import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
+import { reposEnVue } from './reposEnVue';
 import { restPlacesHere, lodgingOptions, prixDuCouchage } from './restFlow';
-import { makeRNG } from '../engine/dice';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { addRestZone } from './sceneEdit';
 import { restSchema } from '../data/schemas/defs-scenes/effets';
@@ -36,14 +38,14 @@ import { stacks, poserLEtat } from '../engine/conditions';
 import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
-import { deFixe } from '../engine/dice.testkit';
 import { setCadence } from '../engine/cadence';
-import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, draineEtapes, exposesAuRisque, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,7 +62,7 @@ function setGroupPurse(m: Money): void {
 }
 
 /** Verrouille un ÉCHEC garanti (dé 100, DR négatif) sur l'étape COURANTE — BANDE (une rangée par
- *  héros, #1117 L3) ou étape mono. No-op sur une étape sans jet. */
+ *  héros, #1117 L3) ou étape mono ; le dé d'une étape de dé se lance. No-op sur une étape sans jet. */
 function failCurrent(): void {
   const p = banc.getState().pendingCascade!;
   const cur = p.participants[p.cursor];
@@ -69,14 +71,7 @@ function failCurrent(): void {
     banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === p.cursor ? { ...s, ...patch } as CascadeStep : s)) } });
   if (cur.participants) at({ participants: cur.participants.map((r) => (r.result ? r : { ...r, result: ko(r.target) })) });
   else if (cur.target != null && !cur.result) at({ result: ko(cur.target) });
-}
-
-/** Lance l'étape COURANTE au RNG — bande (chaque rangée) ou mono. */
-function rollCurrent(): void {
-  const p = banc.getState().pendingCascade!;
-  const cur = p.participants[p.cursor];
-  if (cur.participants) { for (const r of cur.participants) if (!r.result) banc.getState().jetLancer('cascadeEnBande', r.id); }
-  else if (cur.target != null && !cur.result) banc.getState().jetLancer('cascade', cur.id);
+  else if (cur.de && !cur.de.result) banc.getState().jetLancer('cascadeTirage', cur.id);
 }
 
 /** Déroule la cascade de nuit (lance + valide chaque étape) jusqu'à la fin ; renvoie les `kind` vus
@@ -86,8 +81,7 @@ function walkCascade(): string[] {
   let guard = 0;
   while (banc.getState().pendingCascade && guard++ < 60) {
     kinds.push(banc.getState().pendingCascade!.participants[banc.getState().pendingCascade!.cursor].kind);
-    rollCurrent();
-    banc.getState().jetValider('cascade');
+    avanceEtapeCascade(banc.getState);
   }
   return kinds;
 }
@@ -189,7 +183,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     // DERNIER maillon de prod : la bande est verrouillée par `jetValider('cascade')`, l'applier `maladie-test-quotidien`
     // lit `row.meta.onFail` et le passe à `applyOps`. Aucun appel direct au moteur ici.
     const { party: [h], catalogue } = banc.getState();
-    h.diseases = [contractDisease('pneumonie', battleRngFor(), undefined, catalogue)!];
+    h.diseases = [maladieAuxDes('pneumonie', battleRngFor(), undefined, catalogue)!];
     banc.setState((s) => ({ party: [...s.party] }));
     const onFail = spellOps(diseaseDefs(catalogue)['pneumonie'].dailyTest!.test.echec, 'target');
     const bande = (id: string) => cascadeDeTest([
@@ -258,7 +252,7 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
     poserLEtat(solo, 'extenue', 1, catalogueDuProcessus());
     banc.setState({
       party: [solo], battle: null, pendingRest: null, scene: emptyScene('scene-test', 10, 10),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 1 }] },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 1 }] },
       gameTime: 7 * MINUTES_PER_DAY + 6 * 60, lastUpkeepDay: 7, // veille d'un franchissement de semaine (MDG 14)
     });
     creditBourse(banc.getState, banc.setState, 'h1', { gold: 10, silver: 0, brass: 0 }); // couvre largement le gage du Mousse (288 sc)
@@ -358,6 +352,32 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     if (cas2) expect(cas2.restNights?.nightsLeft).toBeLessThan(3);
   });
 
+  it('trois nuits au logis, sa pitance comprise : chaque nuit nourrit, aucun jour de faim ni Test (LDB 18 l.337-343)', () => {
+    expect(momentDeLaRecuperation(banc.getState().catalogue), 'la récupération du LDB').toBe('apresLeSommeil');
+    banc.setState({ party: [hero({ id: 'h1', label: 'Hilda' })], scene: emptyScene('scene-test', 10, 10), pendingRest: null });
+    const depart = banc.getState().gameTime;
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, days: 3 });
+    expect(banc.getState().pendingRest?.perHero.h1.food).toBe('maison');
+    banc.getState().fenetreValider('repos');
+    const etapes = draineEtapes(banc.getState);
+    expect(dayIndex(banc.getState().gameTime) - dayIndex(depart)).toBe(3);
+    expect(etapes.filter((e) => e.kind === 'faim')).toEqual([]);
+    expect(banc.getState().party[0].hunger?.days ?? 0).toBe(0);
+  });
+
+  it.each([
+    ['le repas du jour pris, une nuit', { days: 0, tests: 0, failures: 0, coveredDay: true }, 1, 'rien', false],
+    ['le repas du jour pris, deux nuits', { days: 0, tests: 0, failures: 0, coveredDay: true }, 2, 'maison', true],
+    ['la journée tenue d’un en-cas', { days: 0, tests: 0, failures: 0, enCas: 1, coveredDay: { repas: undefined } }, 1, 'maison', false],
+    ['la journée à jeun', undefined, 1, 'maison', true],
+  ] as const)('%s : la pitance proposée, et le ventre vide si on la refuse', (_titre, hunger, days, food, vide) => {
+    banc.setState({ party: [hero({ id: 'h1', label: 'Hilda', hunger })], scene: emptyScene('scene-test', 10, 10), pendingRest: null });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { maison: true }, days });
+    expect(banc.getState().pendingRest?.perHero.h1.food).toBe(food);
+    banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'h1');
+    expect(reposEnVue(banc.getState())?.dormeurs[0].alertes.some((a) => a.genre === 'ventreVide')).toBe(vide);
+  });
+
   it('escalade CUMULATIVE de la Faim PORTÉE d’une nuit à l’autre (compteur persisté sur le héros)', () => {
     const starving = hero({ id: 'h1', label: 'Hilda', hunger: { days: 0, tests: 0, failures: 0 } });
     banc.setState({ party: [starving], scene: emptyScene('scene-test', 10, 10), pendingRest: null }); // camp (gratuit) → aucune bourse à semer
@@ -394,33 +414,14 @@ describe('qualité de l’hébergement — prix et Courante galopante (LDB 66 l.
   });
 
   it('seul le repas de piètre qualité expose à la Courante galopante, sur le d100 ≤ 10', () => {
-    const graine = Array.from({ length: 1000 }, (_, i) => i + 1).find((s) => makeRNG(s).int(1, 100) <= 10)!;
-    const exposes = (quality: QualiteDeRepos): string[] => {
+    const exposes = (quality: QualiteDeRepos, de: number): string[] => {
       banc.setState({ party: [hero(), hero({ id: 'h2', label: 'Bruno' })] });
       setGroupPurse({ gold: 2, silver: 0, brass: 0 });
-      seedBattleRng(graine);
       nuitALAuberge(quality);
-      const steps = banc.getState().pendingCascade!.participants;
-      const ids = steps.filter((s) => s.kind === 'contagion' && s.meta?.diseaseName === 'courante-galopante')
-        .flatMap((s) => s.participants?.map((r) => r.id) ?? (s.actorId ? [s.actorId] : []));
-      walkCascade();
-      return ids;
+      return exposesAuRisque(banc.getState, 'courante-galopante', de);
     };
-    expect(exposes('pietre')).toContain('h1');
-    expect([exposes('normale'), exposes('grande')]).toEqual([[], []]);
-  });
-
-  it('le seuil du risque est 10 % : le d100 à 11 n’expose pas le premier dormeur de piètre qualité', () => {
-    expect(makeRNG(65).int(1, 100)).toBe(11);
-    banc.setState({ party: [hero(), hero({ id: 'h2', label: 'Bruno' })] });
-    setGroupPurse({ gold: 2, silver: 0, brass: 0 });
-    seedBattleRng(65);
-    nuitALAuberge('pietre');
-    const exposes = banc.getState().pendingCascade!.participants
-      .filter((s) => s.kind === 'contagion' && s.meta?.diseaseName === 'courante-galopante')
-      .flatMap((s) => s.participants?.map((r) => r.id) ?? (s.actorId ? [s.actorId] : []));
-    walkCascade();
-    expect(exposes).not.toContain('h1');
+    expect(exposes('pietre', 10)).toEqual(['h1', 'h2']);
+    expect([exposes('pietre', 11), exposes('normale', 1), exposes('grande', 1)]).toEqual([[], [], []]);
   });
 });
 
@@ -509,10 +510,10 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
   function malade(): Combatant {
     const { party: [h], catalogue } = banc.getState();
     seedBattleRng(7);
-    const dz = contractDisease('blessure-purulente', battleRngFor(), undefined, catalogue)!;
+    const dz = maladieAuxDes('blessure-purulente', battleRngFor(), undefined, catalogue)!;
     h.diseases = [...(h.diseases ?? []), dz];
     // Comme le helper de recette `__wfrp.disease(..., { phase:'active' })` : on AVANCE le vrai cycle.
-    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, battleRngFor(), () => {}, undefined, undefined, catalogue);
+    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, auxDes(battleRngFor(), catalogue), () => {}, undefined, undefined, catalogue);
     banc.setState((s) => ({ party: [...s.party] }));
     return h;
   }
@@ -545,7 +546,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
 });
 
 describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
-  const verole = () => contractDisease('verole-urticante', deFixe(1), { incubation: 0, duration: 5 }, banc.getState().catalogue)!;
+  const verole = () => contractDisease('verole-urticante', { incubation: 0, duration: 5 }, banc.getState().catalogue)!;
 
   const aube = () => {
     const { gameTime, catalogue } = banc.getState();
@@ -634,7 +635,7 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
   function dormirABord(party: Combatant[], places: { bord?: boolean; camp?: boolean }, equipage?: { diseases: ReturnType<typeof verole>[] }): void {
     banc.setState({
       party, scene: emptyScene('scene-test', 6, 6),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }], porteurDeLEquipage: equipage },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }], porteurDeLEquipage: equipage },
     } as never);
     ouvrirLeCouchage(places, 61);
     banc.getState().fenetreValider('repos');

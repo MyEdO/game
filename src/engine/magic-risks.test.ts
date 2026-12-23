@@ -12,6 +12,8 @@ import {
   incantationArcane, incantationCritique,
   focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
+import { makeRNG } from './dice';
 import { deSelonLaPlage } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -77,11 +79,31 @@ describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
     const c = wiz();
     expect(focusSkillFor(c, SORT_FEU)).toBeTruthy();
     expect(focusSkillFor(c, SORT_OMBRES)).toBeUndefined();
+    const r = resolveFocus(c, SORT_OMBRES, makeRNG(1), undefined, undefined, undefined, undefined, {}, CATALOGUE);
+    expect(r.roll).toBe(0);
   });
   it('un sort d\'Arcane commun accepte n\'importe quel Vent ; une compétence sans spec accepte tout', () => {
     expect(focusSkillFor(wiz(), SORT_COMMUN)).toBeTruthy();
     const sansSpec = wiz({ skills: [{ id: 'focalisation', advances: 8 }] as never }); // creatures.json, careerLevels.json
     expect(focusSkillFor(sansSpec, SORT_FEU)).toBeTruthy();
+  });
+});
+
+describe('Focalisation — maladresse élargie (l.140)', () => {
+  it('un échec se terminant par 0 (non-double) est une Maladresse ; un échec quelconque non', () => {
+    // FM 45 + 10 → valeur 55. roll 90 (échec, finit par 0) → fumble ; roll 87 (échec) → non.
+    const c = wiz();
+    // On force les jets via un RNG stub.
+    const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
+    const f90 = resolveFocus(c, SORT_FEU, rngFor(90), undefined, undefined, undefined, undefined, {}, CATALOGUE);
+    expect(f90.isFumble).toBe(true);
+    const f87 = resolveFocus(c, SORT_FEU, rngFor(87), undefined, undefined, undefined, undefined, {}, CATALOGUE);
+    expect(f87.isFumble).toBe(false);
+    const f99 = resolveFocus(c, SORT_FEU, rngFor(99), undefined, undefined, undefined, undefined, {}, CATALOGUE); // double raté
+    expect(f99.isFumble).toBe(true);
+    const f44 = resolveFocus(c, SORT_FEU, rngFor(44), undefined, undefined, undefined, undefined, {}, CATALOGUE); // double RÉUSSI → critique, pas maladresse
+    expect(f44.isFumble).toBe(false);
+    expect(f44.isCritical).toBe(true);
   });
 });
 
@@ -131,7 +153,7 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
     // Valeur 60 (Int 50 + 10) ; jet 10 → DR +5 ; armure 2 PA → DR +3.
     const c = wiz({ items: [mailles] });
     const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
-    const res = resolveCasting(c, SORT_COMMUN, rngFor(10), undefined, undefined, undefined, undefined, undefined, undefined, CATALOGUE);
+    const res = resolveCasting(c, SORT_COMMUN, rngFor(10), undefined, undefined, undefined, undefined, {}, undefined, CATALOGUE);
     expect(res.sl).toBe(3);
     expect(res.cast).toBe(true); // DR 3 ≥ NI 2
   });
@@ -158,7 +180,7 @@ describe('Avantage et magie (l.125)', () => {
     c.characteristics['force-mentale'] = 10;
     expect(castingBaseValue(c, incantationArcane(), CATALOGUE)).toBe(50);
     const range = { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' } as const;
-    expect(effectiveSpellRangeTiles(range, c, 'arcane', 0, 1, CATALOGUE)).toBe(30);
+    expect(effectiveSpellRangeTiles({ range }, c, 0, 1, CATALOGUE)).toBe(30);
   });
 });
 

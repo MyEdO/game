@@ -45,9 +45,9 @@ V
 
 La compétition entre les musiciens de rue pendant le Carnaval est rude, voire féroce. Les musiciens originaires de Middenheim font tout pour s'approprier les meilleurs emplacements, mais il y a tellement de divertissements offerts aux passants que la plupart d'entre eux sont difficiles à impressionner. Seuls les meilleurs artistes, ou ceux qui présentent des spectacles plus exotiques, sauront suffisamment les émouvoir pour qu'ils se délestent de quelques pièces. Certains Tests sont donc modifiés comme suit :
 
-- 0 **Divertissements communs (-20) :** Divertissement (Comédie, Chant, Narration) ; Représentation (Danse locale) ; Musicien (instrument ordinaire) ; Escamotage.
-- 0 **Divertissements peu communs (-10) :** Divertissement (Interprétation) ; Représentation (Acrobaties, Pitreries, Jonglage, Mime, Danse artistique), Musicien (instrument inhabituel).
-- 0 **Divertissements exotiques (pas de malus) :** Représentation (Cracheur de feu, Danse étrangère, Funambule) ; Musicien (instrument étranger).
+- **Divertissements communs (-20) :** Divertissement (Comédie, Chant, Narration) ; Représentation (Danse locale) ; Musicien (instrument ordinaire) ; Escamotage.
+- **Divertissements peu communs (-10) :** Divertissement (Interprétation) ; Représentation (Acrobaties, Pitreries, Jonglage, Mime, Danse artistique), Musicien (instrument inhabituel).
+- **Divertissements exotiques (pas de malus) :** Représentation (Cracheur de feu, Danse étrangère, Funambule) ; Musicien (instrument étranger).
 
 C'est à vous de juger si un instrument ou un style de danse est suffisamment méconnu et intéressant pour mériter une réduction de malus. La même chose s'applique également aux Personnages souhaitant utiliser d'autres Compétences pour faire un spectacle.
 
@@ -449,9 +449,9 @@ Plus d'un siècle auparavant, le duc Reiner von Bildhofen, l'arrière-grand-pèr
 
 Le Middenball, aussi connu sous le nom de foot de snotling, ou « Snotball », est très populaire à Middenheim. Cette popularité a gagné tout l'Empire et certains spectateurs viennent au Carnaval uniquement pour assister aux matchs de ce sport vieux comme le monde. Deux équipes de 11 joueurs essaient de s'emparer de la balle, qui est, à l'occasion du Carnaval, un snotling emprisonné dans une cage sphérique en osier, et de la faire entrer dans le but adverse par tous les moyens à leur Il y a trois règles principales à respecter :
 
-- 0 La première : pas d'arme ni de magie.
-- 0 La deuxième : aucun joueur n'a le droit de toucher la balle une fois qu'elle a traversé la ligne de but.
-- 0 La troisième : pas de coups tordus.
+- La première : pas d'arme ni de magie.
+- La deuxième : aucun joueur n'a le droit de toucher la balle une fois qu'elle a traversé la ligne de but.
+- La troisième : pas de coups tordus.
 
 **Attention** : cette dernière règle est un fourre-tout qui permet à l'arbitre de renvoyer des joueurs pour violence excessive, comme le fait d'arracher les yeux de manière répétée, d'étrangler avec les deux mains, ou d'utiliser des couteaux plus longs que le pouce, etc. Des règles plus détaillées du Middenball se trouvent dans **Middenheim : La Cité du Loup Blanc.**
 
@@ -750,13 +750,13 @@ Dieter n'a jamais été vaincu en quatre ans, ce qui explique le faible nombre d
 
 ### LES RÈGLES DE COMBAT
 
-0 **Pas de magie.** Les deux combattants doivent être inspectés par un sorcier avant le début du combat. Sa baguette ornementée, noire à bandes argentées, émettra une lueur bleue si l'un des deux combattants est sous l'effet d'un sortilège, d'un enchantement ou d'un objet magique. Si cela venait à arriver, le tricheur se verrait disqualifié et bombardé de fruits par une foule enflammée.
+- **Pas de magie.** Les deux combattants doivent être inspectés par un sorcier avant le début du combat. Sa baguette ornementée, noire à bandes argentées, émettra une lueur bleue si l'un des deux combattants est sous l'effet d'un sortilège, d'un enchantement ou d'un objet magique. Si cela venait à arriver, le tricheur se verrait disqualifié et bombardé de fruits par une foule enflammée.
 
-0 **Armure.** Les deux combattants doivent porter une cotte de mailles à manches, une coiffe de mailles et un heaume. Si tous deux se mettent d'accord sur l'utilisation d'une arme simple (voir ci-dessous), ils seront alors autorisés à prendre un bouclier.
+- **Armure.** Les deux combattants doivent porter une cotte de mailles à manches, une coiffe de mailles et un heaume. Si tous deux se mettent d'accord sur l'utilisation d'une arme simple (voir ci-dessous), ils seront alors autorisés à prendre un bouclier.
 
-0 **Armes.** Toutes les armes de corps-à-corps sont autorisées, mais les deux combattants doivent employer le même type d'arme, les épées et les bâtons de combat étant la norme. Si les deux concurrents ne parviennent pas à se mettre d'accord sur le choix d'une arme, un haut responsable de la Garde de Middenheim tranchera, souvent en faveur de l'actuel Champion du Graf.
+- **Armes.** Toutes les armes de corps-à-corps sont autorisées, mais les deux combattants doivent employer le même type d'arme, les épées et les bâtons de combat étant la norme. Si les deux concurrents ne parviennent pas à se mettre d'accord sur le choix d'une arme, un haut responsable de la Garde de Middenheim tranchera, souvent en faveur de l'actuel Champion du Graf.
 
-0 **Capitulation.** Il ne s'agit pas d'un combat à mort. Les participants doivent « retenir leurs coups » (**WFJDR**, p. 173), ce qui signifie qu'ils ne pourront pas faire de Blessures critiques. Un combattant est vaincu lorsque ses Points de Blessures tombent à zéro ; les arbitres sont
+- **Capitulation.** Il ne s'agit pas d'un combat à mort. Les participants doivent « retenir leurs coups » (**WFJDR**, p. 173), ce qui signifie qu'ils ne pourront pas faire de Blessures critiques. Un combattant est vaincu lorsque ses Points de Blessures tombent à zéro ; les arbitres sont
 
 très expérimentés et sauront déterminer quand un participant a atteint ses limites. Si une attaque est clairement lancée sous le coup de la colère ou avec l'intention de mutiler ou de tuer l'adversaire, une demi-douzaine de membres de la Garde sépareront les participants et traîneront le coupable dans une cellule.
 

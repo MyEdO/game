@@ -3,7 +3,7 @@
  * d'effet (#3783) et chaque son que l'appel a émis sur le bus (`EVT.ANIM_ATTACK`, `EVT.ANIM_AOE`, `EVT.SFX`), son rendu
  * résolu au catalogue `rendus.json` ; les flottants d'un coup, d'une incantation et du bus (`EVT.ANIM_FLOAT`), le chemin
  * (#3822), la traînée de son allure (#5871) et les pas d'un déplacement, le heurt d'un pas refusé, le gong de la victoire et les dés du joueur (#3825). Le rendu d'une arme est celui de son objet, à défaut celui de sa forme (`shape`, #5821), à défaut celui de la manœuvre de sa sorte d'attaque naturelle (`attackKind`, #5928), à défaut celui de son Groupe (`subType`) ;
- * celui d'un sort, celui de son Domaine ; une Prière a le sien ; une incantation ratée, le rendu commun de l'échec, teint
+ * celui d'un sort, celui du Domaine où il est lancé ; une Prière a le sien ; une incantation ratée, le rendu commun de l'échec, teint
  * du sort, sur son seul lanceur (#5929) ; celui d'une manœuvre de zone, le sien, celui d'un Souffle
  * celui de son Type ; celui de l'allure d'un déplacement, le rendu de son action (`actions.json › rendu`). L'hôte ne décide rien : il dessine la phase et
  * joue le son qu'il reçoit. Aucune conséquence de règle.
@@ -20,8 +20,9 @@ import type { ActionId } from '../data/index';
 import { sonDEffet, sonsDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
+import { domaineDuLancement } from '../engine/grimoire';
 import { castInfoIsPrayer } from '../engine/magic';
-import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type EffectSourceKind, type Weapon } from '../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type Combatant, type EffectSource, type EffectSourceKind, type Weapon } from '../engine/types';
 import { t as tr } from '../i18n';
 import type { ChargeDAttaque, ChargeDeZone, ChargesDuBus } from './bus';
 import { sourceDuTon, type SourceDeLumiere } from './lumiereDeLaScene';
@@ -30,13 +31,13 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { musiqueDeLaSelection, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { marqueDeLEntite, type MarqueDEtat } from './marquesDesEtats';
-import { hauteurDe } from './monde/scene';
+import { positionPosee } from './monde/spawn';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { meteoSurLesBandes, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import { visibilityDef } from '../engine/seaWeather';
 import { FLAME_LIFT_M } from './monde/vision';
-import { discTiles, type BattleZone } from './monde/zones';
+import { discTiles, semisDeLaPart, type BattleZone } from './monde/zones';
 import { campOf } from '../engine/relations';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie';
@@ -175,7 +176,7 @@ export type CaseDEffet = ChargeDeZone['centre'];
 type EffetEmis = Exclude<Effet, { de: string | null }> | (Extract<Effet, { de: string | null }> & { de: string });
 
 /** Une case du chemin d'un déplacement, et les mètres qui la séparent de la précédente : la distance de leurs sols
- *  (`hauteurDe`), 0 pour la première. */
+ *  (`positionPosee`), 0 pour la première. */
 export type CaseDuChemin = CaseDEffet & { metres: number };
 
 /** Le genre d'un flottant : celui d'un retour du bus (`EVT.ANIM_FLOAT`), ou l'issue d'un coup (`encaisse`, `defense` : paré
@@ -295,10 +296,13 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
   return { rendu, couleur: rendu.couleur };
 }
 
-/** Le rendu du sort d'id `id` et sa teinte : la Prière a le sien ; un Sort, celui de son Domaine. */
-export function renduDuSort(id: string, cat: Catalogue): { rendu: RenduDef; couleur: string } {
+/** Le rendu du sort d'id `id` et sa teinte : la Prière a le sien ; un Sort, celui du Domaine où `lanceur` le lance
+ *  (`domaineDuLancement`), de son Domaine sans lanceur connu. LDB 47 l.309 */
+export function renduDuSort(id: string, lanceur: Combatant | undefined, cat: Catalogue): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
-  return sort && castInfoIsPrayer(sort) ? renduDeLaPriere(cat) : renduDuDomaine(entreeDe('domains', sort?.domainId?.id, cat), cat);
+  if (sort && castInfoIsPrayer(sort)) return renduDeLaPriere(cat);
+  const domaine = sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domainId?.id;
+  return renduDuDomaine(entreeDe('domains', domaine, cat), cat);
 }
 
 /** Le rendu de l'action d'id `id` (`actions.json › rendu`), `null` sans lui. */
@@ -368,10 +372,10 @@ function zone(rendu: RenduDef, couleur: string, z: ChargeDeZone, distanceM: numb
   };
 }
 
-/** Le rendu de la zone `z` et sa teinte : celui de son sort, celui de sa manœuvre, à défaut le repli d'un sort hors
- *  Domaine. */
-export function renduDeLaZone(z: Pick<ChargeDeZone, 'sort' | 'rendu'>, cat: Catalogue = catalogueDuProcessus()): { rendu: RenduDef; couleur: string } {
-  if (z.sort) return renduDuSort(z.sort, cat);
+/** Le rendu de la zone `z` que pose `auteur` et sa teinte : celui de son sort, celui de sa manœuvre, à défaut le repli
+ *  d'un sort hors Domaine. */
+function renduDeLaZone(z: Pick<ChargeDeZone, 'sort' | 'rendu'>, auteur: Combatant | undefined, cat: Catalogue): { rendu: RenduDef; couleur: string } {
+  if (z.sort) return renduDuSort(z.sort, auteur, cat);
   const rendu = renduParId(z.rendu ?? REPLI.sort, cat);
   return { rendu, couleur: rendu.couleur };
 }
@@ -398,10 +402,11 @@ export interface ZoneQuiDure {
 }
 
 /** Le rendu de la zone persistante `z` et sa teinte : le sien (une zone de scène, la fumée d'un Souffle), celui de son
- *  sort ; `null` sans l'un ni l'autre, une zone qui ne se voit pas. */
+ *  sort au Domaine figé à sa pose ; `null` sans l'un ni l'autre, une zone qui ne se voit pas. */
 function renduDeLaZoneQuiDure(z: BattleZone, cat: Catalogue): { rendu: RenduDef; couleur: string } | null {
-  if (z.rendu) return renduDeLaZone({ rendu: z.rendu.id }, cat);
-  return z.source?.kind === 'sort' ? renduDuSort(z.source.id, cat) : null;
+  if (z.rendu) return renduDeLaZone({ rendu: z.rendu.id }, undefined, cat);
+  if (z.source?.kind !== 'sort') return null;
+  return z.domainId ? renduDuDomaine(entreeDe('domains', z.domainId.id, cat), cat) : renduDuSort(z.source.id, undefined, cat);
 }
 
 /** La case des cases `cases` la plus proche de leur barycentre. */
@@ -439,14 +444,15 @@ function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) =
 }
 
 /** L'effet de l'attaque `a`, entre deux combattants posés à `distanceM` mètres l'un de l'autre : l'attaque spéciale d'une
- *  créature sur sa cible, le coup du rendu de sa manœuvre, touché quand ses effets s'appliquent, manqué sinon. */
-function effetDeLAttaque(a: ChargeDAttaque, distanceM: number, cat: Catalogue): EffetEmis {
+ *  créature sur sa cible, le coup du rendu de sa manœuvre, touché quand ses effets s'appliquent, manqué sinon ; un sort,
+ *  au rendu du Domaine où le lance `auteur`. */
+function effetDeLAttaque(a: ChargeDAttaque, auteur: Combatant | undefined, distanceM: number, cat: Catalogue): EffetEmis {
   if (a.kind === 'creature') {
     const rendu = renduParId(renduDeLaSorte(a.creatureAttack, cat)?.id ?? REPLI.naturelle, cat);
     return coup(rendu, rendu.couleur, a.result.hit ? 'touche' : 'manque', a.from, a.to, distanceM, null, []);
   }
   if (a.kind === 'spell') {
-    const { rendu, couleur } = renduDuSort(a.spell, cat);
+    const { rendu, couleur } = renduDuSort(a.spell, auteur, cat);
     if (!a.projectile) return incantation(rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
     return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', false));
@@ -506,14 +512,15 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     }
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
-      if (e.payload.kind === 'spell' && !e.payload.result.cast) return caseDuPorteur(etat, e.payload.from) ? [incantationRatee(renduDuSort(e.payload.spell, cat).couleur, e.payload.from, cat)] : [];
+      const auteur = porteurParId(etat, e.payload.from);
+      if (e.payload.kind === 'spell' && !e.payload.result.cast) return caseDuPorteur(etat, e.payload.from) ? [incantationRatee(renduDuSort(e.payload.spell, auteur, cat).couleur, e.payload.from, cat)] : [];
       const distanceM = distanceDesCombattants(etat, e.payload.from, e.payload.to);
-      return distanceM === null ? [] : [effetDeLAttaque(e.payload, distanceM, cat)];
+      return distanceM === null ? [] : [effetDeLAttaque(e.payload, auteur, distanceM, cat)];
     }
     if (e.evt === 'anim_aoe') {
       const auteur = caseDuPorteur(etat, e.payload.de);
       if (!auteur) return [];
-      const { rendu, couleur } = renduDeLaZone(e.payload, cat);
+      const { rendu, couleur } = renduDeLaZone(e.payload, porteurParId(etat, e.payload.de), cat);
       const distanceM = Math.hypot(e.payload.centre.x - auteur.x, e.payload.centre.y - auteur.y) * sceneMetresPerTile(etat.scene);
       return [zone(rendu, couleur, e.payload, distanceM)];
     }
@@ -521,7 +528,7 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     if (e.evt === 'anim_move') {
       const { scene } = etat;
       const allure = e.payload.allure ?? null;
-      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => hauteurDe(scene, c), allure, traineeDeLAllure(allure, cat), e.payload.emportePar ?? null)] : [];
+      const parcours = scene && e.payload.path.length > 1 ? [deplacement(e.payload.id, e.payload.path, sceneMetresPerTile(scene), (c) => positionPosee(scene, c, cat).h ?? 0, allure, traineeDeLAllure(allure, cat), e.payload.emportePar ?? null)] : [];
       return [...parcours, son(SONS_DE_LA_PARTIE.pas, Math.min(PAS_MAX, Math.max(1, Math.floor(e.payload.path.length / CASES_PAR_PAS))), ECART_DES_PAS_S)];
     }
     if (e.evt === 'move_blocked') return [son(SONS_DE_LA_PARTIE.heurt)];
@@ -549,7 +556,7 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
       const cases = e.cases.filter(caseDeZoneEnVue(etat));
       if (!cases.length) return [];
       const auteur = enVue(e.de) ? {} : { de: null, depart: null, trajet: null };
-      return [{ ...e, ...auteur, cases }];
+      return [{ ...e, ...auteur, cases: cases.flatMap(semisDeLaPart) }];
     }
     case 'flottant':
       if (e.sur !== null) return enVue(e.sur) ? [e] : [];
@@ -683,7 +690,7 @@ const flottantsDeLaVitrine = (issue: IssueDuCoup): Flottant[] =>
  *  `distanceM` mètres du centre. */
 function zoneDeLaVitrine(de: string, centre: CaseDEffet, origine: Pick<ChargeDeZone, 'sort' | 'rendu'>, distanceM: number, cat: Catalogue): Effet {
   const z: ChargeDeZone = { de, centre, tiles: discTiles(centre, RAYON_DE_ZONE_DE_LA_VITRINE), ...origine };
-  const { rendu, couleur } = renduDeLaZone(z, cat);
+  const { rendu, couleur } = renduDeLaZone(z, undefined, cat);
   return zone(rendu, couleur, z, distanceM);
 }
 

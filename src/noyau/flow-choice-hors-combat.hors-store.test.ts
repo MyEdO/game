@@ -73,7 +73,7 @@ describe('choix dû (`alternative`) : une branche se paie, sans renoncer (VDM 02
     const [h] = groupeDeScenario(idsDeTest, 'soldat');
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [Object.assign(h, reserves)] } });
     const H = banc.getState().party[0];
-    if (scene) runFlow(banc.getState, banc.setState, du('heros'), 'Fixture', undefined, { heroId: H.id });
+    if (scene) runFlow(banc.getState, banc.setState, du('heros'), 'Fixture', { heroId: H.id });
     else runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Fixture' }, du('caster'));
     return banc;
   };
@@ -108,7 +108,7 @@ describe('choix dû (`alternative`) : une branche se paie, sans renoncer (VDM 02
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [Object.assign(h, { fortune: 1, resolve: 1, fate: 1 })] } });
     const H = banc.getState().party[0];
     const flux: Flow = { kind: 'choix', invite: 'Prendre', oui: poser('sonne'), non: du(scene ? 'heros' : 'caster') };
-    if (scene) runFlow(banc.getState, banc.setState, flux, 'Fixture', undefined, { heroId: H.id });
+    if (scene) runFlow(banc.getState, banc.setState, flux, 'Fixture', { heroId: H.id });
     else runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Fixture' }, flux);
     const vues = draineEtapes(banc.getState, 5, undefined, (e) => (e.options!.length === 2 ? 'non' : 'non.oui'));
     expect(vues.map((v) => v.options?.map((o) => o.key))).toEqual([['oui', 'non'], ['oui', 'non.oui', 'non.non']]);

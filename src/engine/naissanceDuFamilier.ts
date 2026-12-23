@@ -8,9 +8,9 @@ import {
   augmenterLaCompetence, poolDuJoker, rollCharacteristics, skillCharacteristicById, speciesSkillDefaults, variationDEspece,
 } from './character';
 import { doterLePorteur } from './bourse';
-import type { RNG } from './dice';
+import { rollDice, type RNG } from './dice';
 import { estDisponibiliteTestee } from './disponibilite';
-import { contexteDeNaissanceDObjet, itemFromTrappingById } from './items';
+import { contexteDeNaissanceDObjet, itemFromTrappingById, resoudreLesDotations } from './items';
 import { estNeeEnPersonnage, profilDeLaBete, type Possession } from './possession';
 import { sizeFromTraits, type SizeCategory } from './size';
 import { isOptionalNote } from './statEntry';
@@ -240,9 +240,11 @@ export function choixDesEmplacements(bete: Bete, pris: readonly string[], cat: C
   const emplacements = emplacementsDe(espece, pris, cat);
   const de = (emplacement: EmplacementDeNaissance) => pris.filter((_, i) => emplacements[i] === emplacement);
   const [taille] = de('taille');
+  const armes = de('armes');
+  const arret = armes.indexOf(AUCUNE_ARME);
   return {
     plus5: de('plus5').map(parseRefKey), plus3: de('plus3').map(parseRefKey), talents: de('talents').map(parseRefKey),
-    ...(espece.armesDeNaissance ? { armes: de('armes').filter((id) => id !== AUCUNE_ARME) } : {}),
+    ...(espece.armesDeNaissance ? { armes: arret < 0 ? armes : armes.slice(0, arret) } : {}),
     ...(taille !== undefined ? { taille: taille as SizeCategory } : {}),
   };
 }
@@ -305,7 +307,7 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG
   const contexte = contexteDeNaissanceDObjet(porteur, cat);
   let n = 0;
   const uidNeuf = () => `${bete.uid}-depart-${++n}`;
-  const dotees = doterLePorteur(fiche.trappings.filter(estDotationDObjet), rng, uidNeuf, contexte, undefined, cat).items
+  const dotees = doterLePorteur(resoudreLesDotations(fiche.trappings.filter(estDotationDObjet), (de) => rollDice(de, rng)), uidNeuf, contexte, undefined, cat).items
     .filter((i) => !espece.armesDeNaissance || (i.kind !== 'melee' && i.kind !== 'distance'));
   const armes = (choix.armes ?? []).map((id) => garanti(itemFromTrappingById(id, uidNeuf, undefined, contexte, cat), id, 'arme de naissance'));
   const valeurs = Object.entries(bete.valeursDesTraitsAppris ?? {}).filter(([id]) => !entreeDe('traits', id, cat)?.bonusDeCaracteristiqueAppris);

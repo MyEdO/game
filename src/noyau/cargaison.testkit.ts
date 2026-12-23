@@ -19,6 +19,7 @@ import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { PortProfile } from '../engine/seaVoyage';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
  *  le verbe du noyau) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
@@ -139,7 +140,7 @@ export function auPortDeTest(get: Get, set: Set, party: Combatant[]): void {
   set({
     party, battle: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT_DE_TEST }], routes: [] },
-    vessel: { uid: NAVIRE_DE_TEST, vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }], lastVoyageMilles: 0 },
+    vessel: { uid: NAVIRE_DE_TEST, vehicleId: 'cogue', jauges: moralDeTest(), cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(PORT_DE_TEST), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
   } as never);
   creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
@@ -152,7 +153,7 @@ export function aLaHalleDeTest(get: Get, set: Set, party: Combatant[]): void {
   set({
     party, battle: null, vessel: null, worldMap: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE, tradeRumours: [],
     possessions: [{ uid: CONVOI_DE_TEST, ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }],
-    landMarket: { placeId: 'L', label: 'Halle', market: { taille: 10, richesse: 4, produits: [] }, offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 20, basePrice: 10, wine: false }] },
+    landMarket: { placeId: 'L', label: 'Halle', market: { taille: 10, richesse: 4, produits: [] }, offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 20, basePrice: 10, wine: false }] },
   } as never);
   set(persistCarriersCargo(get(), [{ carrierId: CONVOI_DE_TEST, cargo: [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 20, basePriceGold: 10 }] }]));
   creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });

@@ -127,7 +127,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       { id: 'place-2', anchor: { xM: -1, yM: -0.4, hM: 0.46 }, facing: 'S', approach: { x: 0, y: -1 } },
     ]);
     // Une place PAR CASE : deux sièges distincts, donc deux abords distincts, hors de l'empreinte 2×1.
-    expect(placesLocalesDuProp(entreeDe('props', 'table-murale-2-tabourets', CAT), CAP_IDENTITE_PROP, METRES_PAR_CASE)
+    expect(placesLocalesDuProp(entreeDe('props', 'table-murale-2-tabourets', CAT), { facing: CAP_IDENTITE_PROP }, METRES_PAR_CASE)
       .map((p) => `${p.slot.id}: siège ${p.siege.x},${p.siege.y} abord ${p.abord.x},${p.abord.y}`))
       .toEqual(['place-1: siège 1,0 abord 1,-1', 'place-2: siège 0,0 abord 0,-1']);
   });
@@ -161,7 +161,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
   // ne monte pas plus haut que cette assise ; un plateau qui survole l'ancre reste du corps.
   /** Demi-empreinte DÉRIVÉE du type à ce cap, en cases — la borne du repère local (1×1 ⇒ 0,5 × 0,5). */
   const demiAuCap = (id: string, facing: Dir4) => {
-    const { w, h } = empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, facing, METRES_PAR_CASE);
+    const { w, h } = empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, { facing }, METRES_PAR_CASE);
     return { x: w / 2, y: h / 2 };
   };
 
@@ -234,15 +234,30 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
       // #7260 — la Boulangerie des Deux Sœurs.
       'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
+      // #7260 — la Hache et le Marteau.
+      'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
+      // #7260 — l'auberge de la Lune Rouge.
+      'rideau-de-box',
+      // #7260 — les forges des guildes d'Ubersreik.
+      'bac-de-trempe', 'meule-de-remouleur', 'outils-muraux', 'presentoir-de-lames', 'bas-fourneau',
+      // #7260 — les tavernes et les auberges d'Ubersreik.
+      'lustre-a-bougies', 'vaisselier', 'table-de-cuisine', 'diable-de-debardeur', 'crochets-de-debardeur',
+      'tableau-des-equipes', 'casiers-a-lettres', 'lits-superposes', 'paillasse',
+      'guichet-de-poste', 'harnais-au-mur', 'table-de-jeu', 'latrines', 'soue-a-cochons',
+      'alcove-a-banquettes', 'table-de-des', 'oratoire-de-ranald', 'table-de-comptable', 'butin-recele', 'jambons-pendus',
       // #7460 — la jungle et les cités-temples de Lustrie.
       'fromager', 'fougere-arborescente', 'palmier', 'bananier', 'fougeres', 'blocs-moussus', 'stele-glyphee',
       'serpent-de-pierre', 'pilier-glyphe', 'poteau-sculpte', 'pierre-runique', 'recif-de-corail', 'recif-d-ossements',
       'torche-plantee', 'paletuvier', 'nid-de-rapace', 'mais',
+      // #7553 — les décors qui manquaient aux plateaux du duché d'Ubersreik.
+      'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
+    'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.
     'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
@@ -258,7 +273,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     const attendu = EMPREINTES_ATTENDUES[id];
     for (const facing of DIR4_ORDER) {
       const [w, h] = facing === 'E' || facing === 'O' ? attendu.eo : attendu.ns;
-      expect(empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, facing, METRES_PAR_CASE), `${id} cap ${facing}`).toEqual({ w, h });
+      expect(empreinteDeriveeDuProp(entreeDe('props', id, CAT)!, { facing }, METRES_PAR_CASE), `${id} cap ${facing}`).toEqual({ w, h });
     }
   });
 
@@ -300,8 +315,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     const ecarts = instances.filter((e) => {
       const prop = entreeDe('props', e.decor?.id, CAT)!;
       const cap = (e.facing ?? CAP_IDENTITE_PROP) as Dir4;
-      const chezElle = empreinteDeriveeDuProp(prop, cap, e.mpt);
-      const auCatalogue = empreinteDeriveeDuProp(prop, cap, METRES_PAR_CASE);
+      const chezElle = empreinteDeriveeDuProp(prop, { facing: cap }, e.mpt);
+      const auCatalogue = empreinteDeriveeDuProp(prop, { facing: cap }, METRES_PAR_CASE);
       return chezElle.w !== auCatalogue.w || chezElle.h !== auCatalogue.h;
     });
     expect(ecarts.map((e) => `${e.source}/${e.id} (${e.decor?.id}, cap ${e.facing ?? CAP_IDENTITE_PROP}, ${e.mpt} m/case)`)).toEqual([]);

@@ -25,13 +25,13 @@
 
 **La Mer des Griffes est un guide indispensable pour des aventures palpitantes sur les mers du Vieux Monde et comprend :**
 
-- 0 Un périple le long de la Mer des Griffes, depuis les Marches de la Couronne, aux rivages corrompus du Pays des Trolls et enfi n aux terres gelées des Bjornlings.
-- 0 Un guide sur l'armement d'un navire de haute mer, les combats navals et les nouvelles approches commerciales.
-- 0 Un bestiaire de créatures marines, du minuscule crabe boxeur au colossal léviathan noir.
-- 0 La Classe des Marins : huit carrières pour ceux qui vivent sur l'océan ou le long de la côte.
-- 0 Des règles pour les événements passionnants, des Activités mémorables et des rencontres mortelles lors de longs voyages en mer.
-- 0 Des informations sur le culte de Manann et celui de Stromfels.
-- 0 Des marins célèbres tels que l'Archimage Vrisk Gratte-le-Fer, Wulfrik le vagabond, Jaego Roth et Long Drong, avec les profi ls de ces grands capitaines et des conseils pour les intégrer dans les aventures.
+- Un périple le long de la Mer des Griffes, depuis les Marches de la Couronne, aux rivages corrompus du Pays des Trolls et enfi n aux terres gelées des Bjornlings.
+- Un guide sur l'armement d'un navire de haute mer, les combats navals et les nouvelles approches commerciales.
+- Un bestiaire de créatures marines, du minuscule crabe boxeur au colossal léviathan noir.
+- La Classe des Marins : huit carrières pour ceux qui vivent sur l'océan ou le long de la côte.
+- Des règles pour les événements passionnants, des Activités mémorables et des rencontres mortelles lors de longs voyages en mer.
+- Des informations sur le culte de Manann et celui de Stromfels.
+- Des marins célèbres tels que l'Archimage Vrisk Gratte-le-Fer, Wulfrik le vagabond, Jaego Roth et Long Drong, avec les profi ls de ces grands capitaines et des conseils pour les intégrer dans les aventures.
 
 **La Mer des Griffes est le parfait point de départ pour une nouvelle campagne en haute mer, ou l'ouvrage idéal pour ceux qui souhaitent mener une campagne hors de l'Empire, vers des terres lointaines au-delà des mers.**
 

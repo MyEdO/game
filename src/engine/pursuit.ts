@@ -24,18 +24,40 @@ import type { PlayerText } from '../i18n/playerText';
 /** Seuil d'évasion terrestre RAW : « Si la Distance atteint 10+, les poursuivants ont perdu leur proie » (l.94). */
 export const PURSUIT_ESCAPE_DISTANCE = 10;
 
-/** Les rôles du groupe dans une poursuite. LDB 15 l.90 */
-export const ROLES_DANS_LA_POURSUITE = ['fleeing', 'pursuing'] as const;
-/** Un rôle du groupe dans une poursuite (`ROLES_DANS_LA_POURSUITE`). */
-export type RoleDansLaPoursuite = (typeof ROLES_DANS_LA_POURSUITE)[number];
 /** LDB 15 l.94 ; MDG 13 l.362, l.420 */
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
+
+/** La Distance d'avance d'un combattant qui a rompu le combat par une Esquive ou par une Fuite ; moindre quand
+ *  son adversaire renonce à le frapper pour le poursuivre ; celle qui sacrifie son Avantage vaut les points dépensés.
+ *  AA 10 l.422-434 */
+export const AVANCE_DE_RUPTURE = { esquive: 1, fuite: 3, fuiteSansCoup: 1 } as const;
+/** Les Distances de départ d'une poursuite, de la proie presque à portée à la proie presque hors de portée. LDB 15 l.90 */
+export const DISTANCES_DE_DEPART = { min: 1, max: 8 } as const;
 
 /** Issue d'un Round de poursuite selon la Distance courante — SOURCE UNIQUE partagée terrestre/navale. */
 export function pursuitOutcome(distance: number, escapeAt: number = PURSUIT_ESCAPE_DISTANCE): Exclude<IssueDePoursuite, 'abandon'> | 'ongoing' {
   if (distance <= 0) return 'caught';
   if (distance >= escapeAt) return 'escaped';
   return 'ongoing';
+}
+
+/** Les Facteurs d'une poursuite, favorables au camp des personnages. CRB 032 l.89-95 */
+export const FACTEURS_DE_POURSUITE = ['oppose', 'terrain', 'allure'] as const;
+export type FacteurDePoursuite = (typeof FACTEURS_DE_POURSUITE)[number];
+
+/** Le nombre de personnages, sur `coureurs`, qui doivent franchir leur Obstacle sous `facteurs` favorables. CRB 032 l.101-106 */
+export function obstaclesAFranchir(facteurs: number, coureurs: number): number {
+  return facteurs === 0 ? coureurs : facteurs < FACTEURS_DE_POURSUITE.length ? Math.ceil(coureurs / 2) : 1;
+}
+
+/** Les DR qui concluent le Test opposé d'une poursuite, et ceux de la réussite qui laisse du temps à un autre. CRB 032 l.83, l.112 */
+export const DR_DECISIFS = 6;
+
+/** L'issue que donne d'office la vitesse, aux Mouvements des `poursuivis` et des `poursuivants` : le plus lent d'un camp
+ *  va au moins deux fois plus vite que le plus rapide de l'autre. CRB 032 l.83 */
+export function issueParLaVitesse(poursuivis: readonly number[], poursuivants: readonly number[]): Exclude<IssueDePoursuite, 'abandon'> | undefined {
+  const double = (a: readonly number[], b: readonly number[]) => Math.min(...a) >= 2 * Math.max(...b);
+  return double(poursuivis, poursuivants) ? 'escaped' : double(poursuivants, poursuivis) ? 'caught' : undefined;
 }
 
 /** Bonus de DR de vitesse (l.104-108) : différence de Mouvement avec le plus lent de la course. */
@@ -52,15 +74,22 @@ export interface PursuitRunner {
   total: number;
 }
 
-/** Un adversaire de la poursuite (côté opposé au groupe) — Mouvement (bonus de DR de vitesse, l.105-108)
- *  et valeur de Test de Mouvement. `label` = affichage (aucune logique keyée dessus) ; `id` est posé à
- *  l'ouverture (`resolvePursuitFoe`, `noyau/pursuitFlow.ts`), jamais par l'auteur. */
+/** La fiche projetée d'un FIGURANT de la poursuite, sans porteur dans l'état : son Mouvement (bonus de DR de vitesse, l.105-108)
+ *  et sa valeur de Test de Mouvement. */
 export interface PursuitFoe {
-  id?: string;
   /** Nommé par `nomDe` sur sa fiche (#4017). */
   label: PlayerText;
   movement: number;
   skill: number;
+}
+
+/** Le verdict d'une poursuite, pour qui l'a ouverte : les poursuivis encore en course (`fuyards`) sont-ils rejoints par les
+ *  `poursuivants`, et les poursuivis abandonnés, chacun face au poursuivant qui s'est arrêté pour lui. LDB 15 l.94 */
+export interface VerdictDePoursuite {
+  rejoints: boolean;
+  fuyards: string[];
+  poursuivants: string[];
+  abandonnes: { id: string; face?: string }[];
 }
 
 /** « le plus lent d'entre eux » (l.94) : le coureur au plus petit Mouvement du camp ; à Mouvement égal,

@@ -21,8 +21,9 @@ describe('fiche Codex — chaque rubrique admise atteint le lecteur', () => {
       expect(item, r.id).toBeTruthy();
       const md = textOf(item);
       for (const k of ['type', 'components', 'conditions', 'sacrifices', 'consequences'] as const) {
-        if (k !== 'type' && r.descRef) expect(r.ritual![k], `${r.id}.${k}`).toBeUndefined();
-        else expect(md, `${r.id}.${k}`).toContain(r.ritual![k]);
+        const prose = r.ritual![k];
+        if (prose === undefined) expect([k === 'type', r.descRef !== undefined], `${r.id}.${k}`).toEqual([false, true]);
+        else expect(md, `${r.id}.${k}`).toContain(prose);
       }
     }
   });

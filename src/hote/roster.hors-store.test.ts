@@ -12,6 +12,7 @@ import {
   type RosterDuJeu,
 } from './roster';
 import { ESPECE_DU_LIVRE, ETAT_DU_LIVRE, LIVRE_D_UN_HEROS, LIVRE_D_UNE_ESPECE } from './catalogue.testkit';
+import { zonesDeLEtat } from './ecran.testkit';
 import { panneauApres } from './jouerLeJeu';
 import { nouvellesEntrees, ouvrirAuGroupe, type JeuOuvert } from './partie';
 import type { Livre } from '../data/schemas/catalogue/composition';
@@ -19,7 +20,12 @@ import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { especesOffertes, refusDuBrouillon, withSpecies } from '../noyau/creation/brouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { pagesDeCreation } from '../noyau/creation/vueDeLaCreation';
-import { humanizeRefus, snapshotSave } from '../noyau/index';
+import {
+  herosDuRosterOfferts,
+  herosPlaces,
+  snapshotSave,
+  humanizeRefus,
+} from '../noyau/index';
 import { engagerSurLeJeu } from './roster.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, surUnBancHorsTest } from '../noyau/banc.testkit';
 import { newDraft } from '../noyau/creation/brouillon';
@@ -205,7 +211,7 @@ describe('engager un brouillon de création (#3059)', () => {
     expect(chargerLeRoster(r(s), CAT).map((e) => e.hero.label)).toEqual(['Alda', 'Bruno']);
   });
 
-  it('en édition, le héros remplace en place celui qu’il modifie ; son id de roster, ou de pré-tiré, est conservé', () => {
+  it('en édition, le héros remplace en place celui qu’il modifie ; son entrée de roster est conservée, un pré-tiré en reçoit une à lui (#6079)', () => {
     const s = stockageEnMemoire();
     const auRoster = { ...membre(1), id: rosterDeTest('avant')('hero') };
     ajouterAuRoster(r(s), CAT, { hero: auRoster, wealth: { gold: 0, silver: 0, brass: 0 }, draft: brouillonComplet() });
@@ -213,9 +219,40 @@ describe('engager un brouillon de création (#3059)', () => {
     const pretire = { ...membre(2), id: idDuPretire(PRETIRE_DE_TEST.id) };
     const banc = ouvrirLeBanc({ etat: { party: [auRoster, pretire] } });
     for (const h of [auRoster, pretire]) expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet(), rosterDeTest('session'), h.id)).toBeNull();
-    expect(banc.getState().party.map((h) => h.id)).toEqual([auRoster.id, pretire.id]);
+    const neuf = rosterDeTest('session')('hero');
+    expect(banc.getState().party.map((h) => [h.id, h.idDeRoster])).toEqual([[auRoster.id, undefined], [pretire.id, neuf]]);
     expect(banc.getState().party.map((h) => h.label)).toEqual([brouillonComplet().label, brouillonComplet().label]);
-    expect(chargerLeRoster(r(s), CAT).map((e) => e.hero.id)).toEqual([auRoster.id, pretire.id]);
+    expect(chargerLeRoster(r(s), CAT).map((e) => e.hero.id)).toEqual([auRoster.id, neuf]);
+    expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet('Réédité'), rosterDeTest('autre'), pretire.id)).toBeNull();
+    expect(chargerLeRoster(r(s), CAT).map((e) => [e.hero.id, e.hero.label]), 'réédité, il garde la sienne').toEqual([[auRoster.id, brouillonComplet().label], [neuf, 'Réédité']]);
+  });
+
+  it('un héros édité se refuse comme doublon depuis son entrée de roster, au groupe comme en réserve, au recrutement comme au remplacement (#6079)', () => {
+    const s = stockageEnMemoire();
+    const [a, b] = [membre(1), membre(2)];
+    const banc = ouvrirLeBanc({ etat: { party: [a, b], tientUneReserve: true } });
+    expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet('Alda'), rosterDeTest('alda'), a.id)).toBeNull();
+    const [entree] = chargerLeRoster(r(s), CAT);
+    const recrue = { brouillon: entree.draft, id: entree.hero.id };
+    const doublon = { motif: 'partyDuplicate', qui: 'Alda' };
+    const places = () => herosPlaces(banc.getState()).map((h) => h.id);
+    const refuse = () => {
+      expect(herosDuRosterOfferts(banc.getState(), [entree])[0].refus).toEqual(doublon);
+      banc.actions.recruterLeHeros(recrue);
+      expect(banc.getState().refus?.raison).toEqual(doublon);
+      banc.actions.remplacerLeHeros(b.id, recrue);
+      expect([banc.getState().refus?.raison, places().sort()]).toEqual([doublon, [a.id, b.id].sort()]);
+    };
+    refuse();
+    banc.actions.mettreEnReserve(a.id);
+    expect(banc.getState().party.map((h) => h.id), 'témoin : en réserve').toEqual([b.id]);
+    refuse();
+  });
+
+  it('un hôte sans roster : la carte d’un héros du groupe offre « Renvoyer », jamais « Modifier » (#6079)', () => {
+    const banc = ouvrirLeBanc({ etat: { party: [membre(1)] } });
+    const boutons = zonesDeLEtat(banc.getState())['groupe.heros'][0].elements.filter((e) => e.type === 'bouton').map((b) => b.id.split('/')[0]);
+    expect(boutons).toEqual(['fiche', 'renvoyer']);
   });
 
   it('en édition, un héros sans id de roster garde son id : ce que l’état cite de lui pointe toujours vers lui ; une seule entrée de roster', () => {

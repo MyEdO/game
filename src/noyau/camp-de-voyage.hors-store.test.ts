@@ -1,3 +1,4 @@
+import { auxDes } from '../engine/maladie.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { t } from '../i18n';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -50,7 +51,7 @@ function preparerVoyage(options: {
   if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
   if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
   if (options.malaise) {
-    contractDiseaseOnce(marcheur, 'rhume-commun', deFixe(5), undefined, catalogue);
+    contractDiseaseOnce(marcheur, 'rhume-commun', auxDes(deFixe(5), catalogue), undefined, catalogue);
     syncDerivedConditions(marcheur, catalogue);
   }
   const profilDuBlesse = { id: 'blesse', label: 'Blessé', kind: 'heros' } as const;

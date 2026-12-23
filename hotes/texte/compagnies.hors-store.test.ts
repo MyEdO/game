@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
 import { lireLeFichier, rejouer } from './partieTexte';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
-import { engage } from '../../src/noyau/creation/engagement.testkit';
+import { brouillonComplet, engage } from '../../src/noyau/creation/engagement.testkit';
 import { effectifDeLaCompagnie, herosPlaces } from '../../src/noyau/compagnies';
 import { refusDeChangerDeCompagnie } from '../../src/noyau/partyFlow';
 import type { Jeu } from '../../src/noyau/etat';
@@ -47,7 +47,7 @@ function partie() {
 }
 
 /** Chaque id placé n'a qu'une place (`herosPlaces`). */
-const placesUniques = (s: Pick<Jeu, 'party' | 'compagnies'>) => {
+const placesUniques = (s: Pick<Jeu, 'party' | 'compagnies' | 'detenus'>) => {
   const places = herosPlaces(s).map((h) => h.id);
   expect(new Set(places).size).toBe(places.length);
 };
@@ -118,7 +118,7 @@ describe('les compagnies à l’hôte texte', () => {
     const { jouer, etat } = partie();
     jouer(verbe('creerLaCompagnie', 'Candidats'));
     const [bande, candidats] = etat().compagnies.map((c) => c.id);
-    jouer(verbe('recruterLeHeros', { ...engage('n3'), niveau: 3 }, candidats));
+    jouer(verbe('recruterLeHeros', { brouillon: { ...brouillonComplet(), facesDeLaBourse: Array.from({ length: 10 }, () => 5) }, id: 'n3', niveau: 3 }, candidats));
     placesUniques(etat());
     expect(effectifDeLaCompagnie(etat(), candidats).find((h) => h.id === 'n3')?.careerLevel).toBe(3);
 

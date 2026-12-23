@@ -9,7 +9,7 @@ import { capaciteDObjetSchema, charKeySchema, enumNomme, specsSchema, specsSourc
 import { document, exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { senseSchema } from '../grammaire/mecanique';
-import { ref, refOuSpec } from '../grammaire/ref';
+import { ref } from '../grammaire/ref';
 
 export const file = 'skills.json';
 export const famille = 'entite';
@@ -27,7 +27,7 @@ const doc = document(
     /** LDB 09 l.571 */
     specsSoeursDeBase: z.boolean().optional(),
     /** LDB 09 l.312 */
-    connuesDeTous: z.array(refOuSpec('skill', undefined, 'specSeule')).optional(),
+    specsDeBase: z.array(z.string()).optional(),
     /** CRB 038 l.218-302. Sollicitation particulière, en plus de movement et senses. */
     sollicitation: enumNomme({
       appuis: 'Appuis au sol', appuisIndispensables: 'Évitement sur les deux appuis', priseDouble: 'Prise des deux mains',
@@ -78,10 +78,7 @@ const doc = document(
       label: 'Autres Spécialisations de Base',
       hint: 'Posséder une Spécialisation de cette Compétence rend les autres de Base pour le porteur',
     },
-    connuesDeTous: {
-      label: 'Spécialisations connues de tous',
-      hint: 'Spécialisations de cette Compétence que tout Personnage connaît sans Augmentation',
-    },
+    specsDeBase: { label: 'Spécialisations de Base', hint: 'Spécialisations que tout personnage possède sans Augmentation' },
     sollicitation: { label: 'Sollicitation particulière du Test' },
     movement: {
       label: 'Compétence de déplacement',
@@ -111,9 +108,16 @@ const doc = document(
   /** LDB 09 l.40 */
   {
     exiges: ['desc', 'source'],
-    variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage', 'connuesDeTous'],
+    variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage', 'specsDeBase'],
     espace: { marqueurs: ['specsOpen'] },
-    affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']])),
+    affinerEntree: (entree) => entree
+      .superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']]))
+      .superRefine((v, ctx) => {
+        const { specs, specsDeBase } = v as { specs?: readonly { id: string }[]; specsDeBase?: readonly string[] };
+        specsDeBase?.forEach((spec, i) => {
+          if (!specs?.some((s) => s.id === spec)) ctx.addIssue({ code: 'custom', path: ['specsDeBase', i], message: `« ${spec} » n’est pas une spécialisation de la Compétence` });
+        });
+      }),
   },
 );
 

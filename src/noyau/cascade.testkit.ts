@@ -5,7 +5,10 @@
  * suite ou kit au sens d'`estSuiteVitest`/`estKitDeTest` (`scripts/guards/lib/fichierVitest.mjs`) —
  * module de test, pas de périmètre runtime.
  */
-import type { CascadeApplier } from './cascade';
+import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
+import type { Get, Set } from './flowTypes';
+import type { RNG } from '../engine/dice';
+import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lectureDuTotal } from './jetsEnVue';
 import type { Jeu } from './etat';
@@ -19,6 +22,16 @@ import type { IdDeCombattant } from './designations';
 import { findEffectTableById } from '../data/effectTables';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+
+/** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
+export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
+  const p = get().pendingCascade;
+  const st = p?.participants[p.cursor];
+  if (st?.kind !== 'jetDeMaladresse') throw new Error(`l’étape courante « ${st?.kind} » n’est pas une Maladresse`);
+  if (die !== undefined) get().jetImposerLeResultat('cascadeTirage', die, st.id);
+  else if (!st.table?.result) get().jetLancer('cascadeTirage', st.id);
+  get().jetValider('cascade');
+}
 
 /** Retient les participants du Test de l'étape courante (réglage `participants`). LDB 12 l.193-198 */
 export function retenirLesParticipants(get: () => Jeu, ids: readonly IdDeCombattant[]): void {
@@ -150,7 +163,7 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   const p = get().pendingCascade;
   if (!p) return undefined;
   const cur = p.participants[p.cursor];
-  if (cur?.jet === 'maladresse' || cur?.jet === 'test') {
+  if (cur?.jet === 'test') {
     get().jetLancer(cur.jet);
     get().jetValider(cur.jet);
     return cur.kind;
@@ -183,6 +196,27 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   return cur?.kind;
 }
 
+/** Applique `step` puis, dans l'ordre, chaque étape de MONDE que ses appliers insèrent, ses dés lus sur `rng` (derrière
+ *  les étapes `avant` du jour) ; rend les étapes résolues, ce que leurs applications ont dit, et les étapes insérées
+ *  qui attendent un joueur. */
+export function appliquerEnChaine(get: Get, set: Set, step: CascadeStep, rng: RNG, { hero, avant = [] }: { hero?: Combatant; avant?: CascadeStep[] } = {}): { etapes: CascadeStep[]; applique: EntreeDuJournal[]; ouvertes: CascadeStep[] } {
+  const file = [step];
+  const etapes: CascadeStep[] = [];
+  const ouvertes: CascadeStep[] = [];
+  const applique: EntreeDuJournal[] = [];
+  for (let cur = file.shift(); cur; cur = file.shift()) {
+    if (cur !== step && !cur.worldOwner && !cur.table && !cur.de) { ouvertes.push(cur); continue; }
+    const etape = cur.table ? tableStepResolved(cur, cur.table, rollTableStep(cur.table, rng, { get }), get)
+      : cur.de ? deStepResolved(cur, cur.de, roulerLeDeNu(cur.de, rng))
+        : cur.target != null && !cur.result ? { ...cur, result: roulerDeEtape(cur as Parameters<typeof roulerDeEtape>[0], rng) } : cur;
+    etapes.push(etape);
+    const sortie = applierDe(etape.kind!)!(get, set, etape, hero, { steps: [...avant, etape], index: avant.length });
+    applique.push(...(sortie?.applique ?? []));
+    file.unshift(...(sortie?.insert ?? []));
+  }
+  return { etapes, applique, ouvertes };
+}
+
 /** DRAINE la cascade active jusqu'à sa clôture (ou `max` étapes — garde d'emballement), en jouant
  *  chaque étape par `avanceEtapeCascade`. Rend les étapes jouées, telles que la fenêtre les OFFRAIT, dans
  *  l'ordre. */
@@ -195,6 +229,27 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
     avanceEtapeCascade(get, poser, choisir);
   }
   return etapes;
+}
+
+/** Joue la cascade ouverte jusqu'au bout, le d100 de chaque risque de contagion posé à `de` ; rend les héros exposés à
+ *  `maladie`, dans l'ordre des Tests de Contraction ouverts. */
+export function exposesAuRisque(get: () => Jeu, maladie: string, de: number): string[] {
+  return draineEtapes(get, 200, (e) => (e.kind === 'risque-de-contagion' ? de : undefined))
+    .filter((e) => e.kind === 'contagion' && e.meta?.diseaseName === maladie)
+    .flatMap((e) => e.participants?.map((r) => r.id) ?? []);
+}
+
+/** Les expositions que la cascade ouverte tient encore à un d100 : qui, quelle maladie. */
+export const risquesDeContagion = (get: () => Jeu): [string, string][] => (get().pendingCascade?.participants ?? [])
+  .flatMap((e) => (e.kind === 'risque-de-contagion' ? [[e.meta!.expositionDue!.porteurId, e.meta!.expositionDue!.diseaseName] as [string, string]] : []));
+
+const LOCALISATIONS: ReadonlySet<string> = new Set(['localisationDuCoup', 'localisationDuCritiqueSansTouche']);
+
+/** Joue chaque tirage de nouvelle Localisation que la cascade présente, son dé posé à `de` ou lancé. LDB 18 l.53 */
+export function tirerLesLocalisations(get: () => Jeu, de?: number): void {
+  for (let p = get().pendingCascade; p && LOCALISATIONS.has(p.participants[p.cursor]?.kind ?? ''); p = get().pendingCascade) {
+    avanceEtapeCascade(get, () => de);
+  }
 }
 
 /** Joue les étapes de la cascade ouverte, dés posés par `poser`, jusqu'à la première du genre `kind`, qu'il rend. */
@@ -275,7 +330,7 @@ export function spyApplier<T>(
 }
 
 /** Le dé au milieu de la dizaine qui donne le DR voulu contre la cible de la Course. */
-export function deAuDR(st: CascadeStep, dr: number) {
+export function deAuDR(st: { target?: number }, dr: number) {
   if (st.target == null) throw new Error('Test de Course sans cible');
   return (Math.floor(st.target / 10) - dr) * 10 + 5;
 }

@@ -1,14 +1,16 @@
+import { auxDes } from './maladie.testkit';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
-  HEAL_SKILL, isHealable, availableHealModes, healableTargets,
+  HEAL_SKILL, isHealable, availableHealModes,
   healWoundsDelta, pionsRetiresParSoins, applyHealWounds, resolveSoinDEtat, retraitParSoins,
   blessuresRetenues, healDifficulty, soinMagiqueOperant, resolveWoundsHeal, type ParametresDeSoin,
   raisonDeModeDeSoin, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin,
 } from './healing';
 import type { RaisonDuRefus } from './journal';
+import type { Flow } from './flowCore';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/etats';
 import { applyOps } from './ops';
 import { stacks } from './conditions';
@@ -160,16 +162,14 @@ describe('engine/healing — gate compétence & cibles', () => {
     expect(availableHealModes({ ...t, soinRencontreUtilise: true }, cat)).toEqual(['hemorragique']);
   });
 
-  it('healableTargets : les soignables du pool, inconscient inclus', () => {
+  it('isHealable : le blessé inconscient, jamais l’indemne', () => {
     const healer = hero({ wounds: blessuresDeBase(12) }); // plein PB → pas auto-soignable
     const blesse = hero({ id: 'a', wounds: blessuresDeBase(12, 0), conditions: [{ id: 'inconscient', value: 1 }] });
-    const ids = healableTargets([healer, blesse], cat).map((c) => c.id);
-    expect(ids).toEqual(['a']);
+    expect([healer, blesse].map((c) => isHealable(c, cat))).toEqual([false, true]);
   });
 
-  it('healableTargets : un soigneur blessé peut se soigner lui-même (auto-soin)', () => {
-    const healer = hero({ wounds: blessuresDeBase(12, 8) });
-    expect(healableTargets([healer], cat).map((c) => c.id)).toContain('h');
+  it('isHealable : l’indemne, sous un remède à sa portée', () => {
+    expect(isHealable(hero({ wounds: blessuresDeBase(12) }), cat, true)).toBe(true);
   });
 });
 
@@ -367,7 +367,7 @@ describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’
   };
   const infecte = (catalogue: Catalogue): boolean => {
     const patient = hero({ id: 'patient' });
-    resolveWoundsHeal(patient, 0, -6, false, desDuTest, 0, { test: 'guerison', bandages: false }, catalogue);
+    resolveWoundsHeal(patient, 0, -6, false, auxDes(desDuTest, catalogue), 0, { test: 'guerison', bandages: false }, catalogue);
     return (patient.diseases ?? []).some((d) => d.id === 'infection-mineure');
   };
 
@@ -396,6 +396,9 @@ describe('le refus d’un soin rend sa raison', () => {
   const patient = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient', wounds: blessuresDeBase(12, 3), skills: [], ...p });
   const dexterite = { test: 'dexterite', bandages: false } as const;
   const guerison = { test: 'guerison', bandages: false } as const;
+  const rien: Flow = { kind: 'sequence', etapes: [] };
+  const sansTest: Flow = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'heal', amount: 1 }] } };
+  const parMetier: Flow = { kind: 'test', test: { skill: { id: 'metier', spec: 'empoisonneur' }, label: 'Remède' }, reussite: rien, echec: rien };
   it.each<[RaisonDuRefus, () => RaisonDuRefus | null]>([
     [{ motif: 'sansFournitures' }, () => refusDuTestDeSoin(sansFiche, 'blessures', guerison, patient(), sous('5e'))],
     [{ motif: 'sansGuerison' }, () => refusDuTestDeSoin(sansFiche, 'blessures', guerison, patient(), sous('4e'))],
@@ -406,6 +409,11 @@ describe('le refus d’un soin rend sa raison', () => {
     [{ motif: 'bandageAEngager' }, () => refusDuTestDeSoin(sansFiche, 'hemorragique', dexterite, patient(), sous('5e'))],
     [{ motif: 'dexteriteHorsEtatPanse' }, () => refusDuTestDeSoin(sansFiche, 'blessures', dexterite, patient(), sous('4e'))],
     [{ motif: 'dexteriteSansBandages' }, () => refusDuTestDeSoin(sansFiche, 'hemorragique', dexterite, patient(), sous('4e'))],
+    [{ motif: 'remedeAEngager' }, () => refusDuTestDeSoin(sansFiche, 'remede', dexterite, patient(), sous('4e'))],
+    [{ motif: 'remedeSansTest' }, () => refusDuTestDeSoin(sansFiche, 'remede', { ...guerison, remede: sansTest }, patient(), sous('4e'))],
+    [{ motif: 'remedeASoi' }, () => refusDuTestDeSoin(sansFiche, 'remede', { ...dexterite, remede: sansTest }, sansFiche, sous('4e'))],
+    [{ motif: 'testHorsDuRemede' }, () => refusDuTestDeSoin(sansFiche, 'remede', { ...guerison, remede: parMetier }, patient(), sous('5e'))],
+    [{ motif: 'sansMetierDEmpoisonneur' }, () => refusDuTestDeSoin(sansFiche, 'remede', { test: 'metier-empoisonneur', bandages: false, remede: parMetier }, patient(), sous('5e'))],
     [{ motif: 'soinDejaRecu' }, () => raisonDeModeDeSoin(patient({ soinRencontreUtilise: true }), 'blessures', sous('4e'))],
     [{ motif: 'soinHorsCombat' }, () => raisonDeModeDeSoinEnCombat(patient(), 'chirurgie', sous('4e'))],
   ])('%o', (raison, verdict) => {

@@ -68,7 +68,7 @@ const ecarter = (uid: string, ownerId: string, cases: number) => {
   banc.setState({ battle: { ...battle } });
 };
 const lu = (id: string) => porteurParId(g(), id)!;
-const octrois = (id: string) => (lu(id).auraMods ?? []).flatMap(({ op, de }) => (op.op === 'grantTalent' ? [`${de}:${op.talent.id}`] : []));
+const octrois = (id: string) => (lu(id).passifsProjetes ?? []).flatMap(({ op, de }) => (op.op === 'grantTalent' ? [`${de}:${op.talent.id}`] : []));
 const RESILIENCE = ['robuste', 'perseverant'];
 const talents = (id: string) => effectiveTalents(lu(id), cat()).map((t) => t.talentId);
 const DE_LA_BETE = RESILIENCE.map((t) => `pos-a:${t}`);
@@ -80,8 +80,8 @@ describe('en scène', () => {
     expect(octrois(maitre.id)).toEqual(DE_LA_BETE);
     expect(talents(maitre.id)).toEqual(RESILIENCE);
     expect(lu(maitre.id).talents).toEqual([]);
-    expect(g().party[1].auraMods).toBeUndefined();
-    expect(maitre.auraMods, 'le héros est copié, jamais muté').toBeUndefined();
+    expect(g().party[1].passifsProjetes).toBeUndefined();
+    expect(maitre.passifsProjetes, 'le héros est copié, jamais muté').toBeUndefined();
   });
 
   it.each([
@@ -93,7 +93,7 @@ describe('en scène', () => {
     poser(maitre, familier(maitre.id));
     expect(octrois(maitre.id)).toEqual(DE_LA_BETE);
     banc.setState({ possessions: [{ ...familier(maitre.id), ...plus } as Bete] });
-    expect(lu(maitre.id).auraMods).toBeUndefined();
+    expect(lu(maitre.id).passifsProjetes).toBeUndefined();
   });
 
   it('bête Inconsciente : rien, puis l’aura revient', () => {
@@ -113,7 +113,7 @@ describe('en scène', () => {
       party: [heros('Autre', 2)], possessions: [familier(maitre.id)],
       compagnies: g().compagnies.map((c) => (c.id === ID_DE_LA_COMPAGNIE_DU_GROUPE ? { ...c, reserve: [{ heros: maitre }] } : c)),
     } as Partial<Etat>);
-    expect(g().compagnies.flatMap((c) => c.reserve).map((m) => m.heros.auraMods?.length)).toEqual([2]);
+    expect(g().compagnies.flatMap((c) => c.reserve).map((m) => m.heros.passifsProjetes?.length)).toEqual([2]);
   });
 
   it('rejouée sans changement, l’observation ne rend rien', () => {
@@ -132,7 +132,7 @@ describe('en combat', () => {
     engager();
     ecarter('pos-a', maitre.id, metres);
     expect(octrois(maitre.id)).toEqual(attendu);
-    expect(g().battle!.combatants.filter((c) => c.auraMods).map((c) => c.id)).toEqual(attendu.length ? [maitre.id] : []);
+    expect(g().battle!.combatants.filter((c) => c.passifsProjetes).map((c) => c.id)).toEqual(attendu.length ? [maitre.id] : []);
   });
 
   it('bête Inconsciente ou sans lien : rien', () => {
@@ -215,12 +215,12 @@ describe('sauvegarde', () => {
     const maitre = heros('Maître', 1);
     poser(maitre, familier(maitre.id));
     const texte = sauverLeBanc(banc);
-    expect(texte).not.toContain('auraMods');
+    expect(texte).not.toContain('passifsProjetes');
     const { etat } = chargerLaSave(lireSave(texte, null, cat()) as SaveGame, cat());
-    expect(etat.party[0].auraMods).toBeUndefined();
+    expect(etat.party[0].passifsProjetes).toBeUndefined();
     const partie = creerPartie(etat, { graine: 1, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {}, catalogue: cat() });
     try {
-      expect(partie.etat().party[0].auraMods?.map((m) => m.de)).toEqual(['pos-a', 'pos-a']);
+      expect(partie.etat().party[0].passifsProjetes?.map((m) => m.de)).toEqual(['pos-a', 'pos-a']);
     } finally {
       partie.fermer();
     }
@@ -230,7 +230,7 @@ describe('sauvegarde', () => {
     const maitre = heros('Maître', 1);
     poser(maitre, familier(maitre.id));
     engager();
-    expect(JSON.stringify(snapshotSave(g(), 'x'))).not.toContain('auraMods');
+    expect(JSON.stringify(snapshotSave(g(), 'x'))).not.toContain('passifsProjetes');
     chargerSurLeBanc(banc, sauverLeBanc(banc));
     expect(octrois(maitre.id)).toEqual(DE_LA_BETE);
   });

@@ -1,4 +1,4 @@
-import { nommerChamps } from '../grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
  * ADE II 8 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
@@ -7,7 +7,7 @@ import { nommerChamps } from '../grammaire/meta';
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `prix` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
- * l'affichage, `contexts`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
+ * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
  */
 import { z } from 'zod';
@@ -19,18 +19,32 @@ import {
   enumNomme,
   equipeSchema,
   foyerDeRegleSchema,
+  methodeDeFourrageSchema,
   moneyPartialSchema,
   enjeuParIssueSchema,
   stakeFormSchema,
-  statutSchema,
+  statutDesGainsSchema,
 } from '../grammaire/valeurs';
-import { executeesDe, prixDActiviteSchema, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
+import {
+  REGIMES_DU_MONDE,
+  executeesDe,
+  mecaniqueDe,
+  prixDActiviteSchema,
+  REGIMES_DES_HEROS_VISES,
+  stageOutcomeSchema,
+  testFixeSchema,
+} from '../grammaire/mecanique';
+import { activiteEnGeoleSchema, evasionSchema } from '../grammaire/geole';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { sceneFlowSchema } from '../defs-scenes/effets';
-import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import { estOpDuMonde } from '../../../engine/faitsDOp';
+import { walkConditionLeaves } from '../../../engine/flowCore';
+import type { GameOp } from '../../../engine/ops';
+import { recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
 import type { SLTier } from '../../../engine/tests';
+import type { ConditionCondCtx } from '../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
 /** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */
@@ -43,7 +57,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -107,6 +121,10 @@ const activityResolverSchema = z.enum([
   'dissensionEmeute', 'invention', 'dressageAnimal',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
+  // Interlude — Test étendu ouvert à part (DSLF 095)
+  'evasion',
+  // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
+  'amende',
   // Voyage (EDOC 8) · Mer (MDG)
   'forage', 'seaChart', 'opportunityTrade', 'crewTraining', 'shipMaintenance',
 ]);
@@ -132,20 +150,26 @@ const outcomeBandSchema = nommerChamps(z.strictObject({
   maxSL: z.number().optional(),
   palier: palierDeBandeSchema.optional(),
   jet: z.number().int().min(1).max(100).optional(),
-  ops: executeesDe().optional(),
+  /** Les ops du monde y sont jouées sur le héros qui pratique (`appliquerLActivite`, `noyau/interludeFlow.ts`), en
+   *  interlude seul. LSS 41 l.33 */
+  ops: executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp).optional(),
+  /** Ce que la bande joue par `runFlow`, porté par le destinataire, après son constat. ADE II 04 l.104-115 */
+  consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
   resolver: activityResolverSchema.optional(),
   payoutPct: z.number().optional(),
   note: z.string().optional(),
   battle: z.array(battleOutcomeSchema).optional(),
   when: battleCondSchema.optional(),
   chains: refs('sceneDeBataille').optional(),
-}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
+}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, consequence: { label: "conséquence" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
 
 const doc = document(
   'activities',
   famille,
   {
     contexts: z.array(activityContextSchema),
+    /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
+    service: ref('serviceDeLieu').optional(),
     /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
     tests: z.array(testFixeSchema).min(1).optional(),
     /** Difficulté du Test dont la donnée ne nomme pas le sujet (`freeSkill`, résolveur qui le dérive
@@ -160,6 +184,8 @@ const doc = document(
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
+    /** LDB 09 l.562-564 */
+    fourrage: methodeDeFourrageSchema.optional(),
     /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
     voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     onSuccess: executeesDe().optional(),
@@ -168,10 +194,12 @@ const doc = document(
     minInvest: moneyPartialSchema.optional(),
     /** Activités que coûte cette Activité d'interlude ; absent : une. CRB 048 l.131 */
     endeavours: z.number().int().min(0).optional(),
-    /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang). CRB 048 l.131 */
-    compteCommeRevenus: refs('career', { min: 1 }).optional(),
-    /** Le Statut que le héros peut compter pour cette Activité à `income`, quand il passe le sien. Lustria 88 l.52 */
-    statut: statutSchema.optional(),
+    /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang), ou toutes. CRB 048 l.131 ;
+     *  LSS 41 l.9, l.53 */
+    compteCommeRevenus: z.union([nommerNoeud(z.literal('toutes'), { label: 'Toutes les carrières' }), nommerNoeud(refs('career', { min: 1 }), { label: 'Carrières nommées' })]).optional(),
+    /** Le Statut que le héros compte pour cette Activité à `income`, quand il passe le sien, ou toujours s'il s'impose
+     *  (`impose`). Lustria 88 l.52 ; LSS 41 l.9 */
+    statut: statutDesGainsSchema.optional(),
     /** L'expert que l'Activité d'interlude exige de connaître (`Combatant.expertConnu`) : `requis`, toujours ;
      *  `pourAvancee`, pour une Compétence avancée. CRB 048 l.80, l.216 ; CRB 046 l.21 */
     expert: enumNomme({ requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
@@ -231,6 +259,8 @@ const doc = document(
     /** FOYER de la règle derrière le jet — l'entité qui la PORTE. Absent : le foyer est
      *  l'Activité elle-même (sa `desc` verbatim, catégorie Codex `activities`). */
     rule: foyerDeRegleSchema.optional(),
+    enGeole: activiteEnGeoleSchema.optional(),
+    evasion: evasionSchema.optional(),
     // ── OFFRE (`grammaire/offre.ts`) — l'entrée d'offre est jouée par son Flow, porté par le héros qui la prend.
     flow: sceneFlowSchema.optional(),
     temps: tempsDActiviteSchema.optional(),
@@ -242,6 +272,7 @@ const doc = document(
       label: 'Contextes d’offre',
       hint: 'Situations (interlude, voyage, mer, bataille…) où l’Activité est proposée',
     },
+    service: { label: 'Service où elle se mène', hint: 'Lieu de la ville où l’interlude montre l’Activité ; absent = aucun en particulier' },
     tests: { label: 'Tests au choix', hint: 'Le Test que tente l’acteur, au choix parmi ceux-ci, chacun avec sa Difficulté' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test dont la Compétence est libre ou dérivée du héros' },
     combined: {
@@ -256,6 +287,7 @@ const doc = document(
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
+    fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
     voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     onSuccess: { label: 'Effets de réussite' },
     outcomes: {
@@ -269,7 +301,7 @@ const doc = document(
     minInvest: { label: 'Mise minimale', hint: 'Montant minimal engagé (dépôt bancaire…)' },
     endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },
     compteCommeRevenus: { label: 'Compte comme les Revenus', hint: 'Carrières pour qui cette Activité vaut les Revenus' },
-    statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien' },
+    statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien ou s’impose' },
     expert: { label: 'Expert', hint: 'L’expert que le héros doit connaître pour pratiquer l’Activité' },
     consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
     recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
@@ -324,6 +356,8 @@ const doc = document(
       label: 'Règle associée',
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
+    enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
+    evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
     prix: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
@@ -337,11 +371,15 @@ const doc = document(
   {
     exiges: ['source', 'icon'],
     espace: { marqueurs: ['sceneKind'] },
+    variantes: ['tests', 'stake', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; resolver?: string; contexts: string[]; sceneKind?: string; tests?: { skill?: unknown; characteristic?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string };
+        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
+        }
+        if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
         }
         if (a.resolver === 'shipMaintenance') {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });
@@ -350,13 +388,17 @@ const doc = document(
           }
           if (!a.stake) ctx.addIssue({ code: 'custom', path: ['stake'], message: `${a.id} : l’Entretien du navire exige un enjeu de Test` });
         }
-        if (a.tests && a.difficulty) {
+        const variantes = a.variants ?? [];
+        if ((a.tests || variantes.some((x) => x.tests)) && a.difficulty) {
           ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : la Difficulté d’un Test au choix vit dans chacun de ses Tests (\`tests[].difficulty\`), pas à l’Activité` });
         }
-        (a.tests ?? []).forEach((o, i) => {
+        [{ tests: a.tests, chemin: [] as (string | number)[] }, ...variantes.map((x, k) => ({ tests: x.tests, chemin: ['variants', k] }))].forEach(({ tests, chemin }) => (tests ?? []).forEach((o, i) => {
           if (o.skill && o.characteristic)
-            ctx.addIssue({ code: 'custom', path: ['tests', i, 'characteristic'], message: `${a.id} : un Test au choix nomme une Compétence OU une Caractéristique, pas les deux` });
-        });
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'tests', i, 'characteristic'], message: `${a.id} : un Test au choix nomme une Compétence OU une Caractéristique, pas les deux` });
+        }));
+        if (a.contexts.some((c) => c !== 'interlude')) (a.outcomes ?? []).forEach((b, i) => (b.ops ?? []).forEach((o, j) => {
+          if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['outcomes', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
+        }));
         if (a.freeSkill && a.contexts.includes('mer')) {
           ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 15 l.266-300)` });
         }
@@ -367,13 +409,17 @@ const doc = document(
         if (garde.adversaires && !garde.defense && !garde.poursuite) {
           ctx.addIssue({ code: 'custom', path: ['adversaires'], message: `${a.id} : des adversaires tiennent une défense ou une poursuite de site (« defense » ou « poursuite »).` });
         }
-        if (a.stake && !a.stakeForm) {
+        if ((a.stake || variantes.some((x) => x.stake)) && !a.stakeForm) {
           ctx.addIssue({ code: 'custom', message: `${a.id} : enjeu sans forme déclarée (stakeForm)` });
         }
         if (a.stakeForm && !a.stake) {
           ctx.addIssue({ code: 'custom', message: `${a.id} : forme d’enjeu déclarée sans enjeu` });
         }
-        const offre = v as { flow?: unknown; temps?: unknown; when?: unknown; refus?: { texte: string } };
+        const offre = v as { flow?: unknown; temps?: unknown; when?: ConditionCondCtx; refus?: { texte: string } };
+        if (offre.when && a.contexts.includes('voyage')) walkConditionLeaves(offre.when, (feuille) => {
+          if (feuille.kind !== 'hasItem' || feuille.portee !== undefined || feuille.duTrajet !== undefined)
+            ctx.addIssue({ code: 'custom', path: ['when'], message: `${a.id} : l’accès d’une Activité de voyage se lit sur le héros seul — ce qu’il porte (« hasItem », sans portée ni trajet), composé par « any », « all » et « not ».` });
+        });
         if (offre.flow === undefined) {
           for (const cle of CHAMPS_D_OFFRE) if (cle in offre) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » est un champ d’offre, réservé à l’entrée qui porte son enchaînement (« flow »).` });
           refuserLAccesMuet(offre, ctx, 'une Activité');
@@ -383,8 +429,8 @@ const doc = document(
         for (const cle of Object.keys(offre)) if (!ADMIS_A_L_OFFRE.has(cle)) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » appartient à l’entrée à résolveur ; une entrée d’offre se joue par son enchaînement.` });
         refuserLAccesMuet(offre, ctx, 'une Activité');
       }).refine((e): e is { tests?: TestDOption[] } => {
-        const tests: unknown = Reflect.get(e, 'tests');
-        return tests === undefined || (Array.isArray(tests) && tests.every(designeSaVoie));
+        const { tests, variants = [] } = e as { tests?: TestFixe[]; variants?: { tests?: TestFixe[] }[] };
+        return [tests, ...variants.map((x) => x.tests)].every((liste) => (liste ?? []).every(designeSaVoie));
       }, { path: ['tests'], error: 'un Test au choix nomme sa Compétence ou sa Caractéristique.', when: (p) => p.issues.length === 0 })
         .refine((e): e is { tests?: TestDOption[] } & (EntreeAResolveur | EntreeDOffre) => Reflect.get(e, 'flow') === undefined || Reflect.get(e, 'temps') !== undefined, { path: ['temps'], error: 'une entrée d’offre dit les Activités qu’elle coûte.', when: (p) => p.issues.length === 0 }),
   },
@@ -394,3 +440,6 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;

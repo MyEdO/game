@@ -14,7 +14,7 @@ import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { composeRollLabel, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
@@ -45,8 +45,11 @@ import {
   isHelplessTarget,
   coupAuJet,
   coupAApplique,
+  ligneDeLocalisationVisee,
+  localisationDuCoup,
   penaliteDeMainSecondaire,
   substitutionJetee,
+  localisationRelanceeDe,
 } from '../engine/combat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
@@ -60,7 +63,6 @@ import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libel
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { libelleDuJet, libelleDuReglage } from './libelles';
 import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages';
 import type { ReglageDu } from './reglagesDuJet';
@@ -205,7 +207,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const bonusDuTas = crowdMod(auContact.length, cat);
   // LDB 14 l.70 ; l.106 ; l.116
   const immobileALaConsole = !!battle.stances?.[attaquant.id]?.tirImmobile;
-  const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, sceneMetresPerTile(s.scene), arme) : null;
+  const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, echelleDe(s.scene), arme) : null;
   const immobileSansObjet = !pa.tirImmobile && immobileALaConsole && !!raisonImmobile;
   const tasALaConsole = !!battle.stances?.[attaquant.id]?.dansLeTas;
   const raisonTas = !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible, cat) : null;
@@ -238,9 +240,11 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
-  const viser = ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat);
-  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } =>
-    ({ valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) });
+  const visee = localisationDuCoup(attaquant, arme, pa.location) ?? null;
+  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } => {
+    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, l, apercu?.soldeAttendu, cat);
+    return { valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) };
+  };
 
   return {
     attaquantId: attaquant.id,
@@ -262,7 +266,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       : null,
     localisation: res || isInanimate(cible)
       ? null
-      : choix('localisation', pa.location ?? null, [{ valeur: null, libelle: t('attaque.auHasard') }, ...LOCALISATIONS_A_L_ECRAN.map(localisations)]),
+      : choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...LOCALISATIONS_A_L_ECRAN.map(localisations)]),
     tirDansLeTas: !res && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {
           armee: !!pa.dansLeTas,
@@ -334,7 +338,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,
     // LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1.
     critiqueALocaliser: res && pa.forcee && coup?.compte.relance
-      ? choix('localisationDuCritique', res.critLocation ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
+      ? choix('localisationDuCritique', localisationRelanceeDe(res) ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
       : null,
     annulation: refusDAnnulerLAttaque(pa),
   };

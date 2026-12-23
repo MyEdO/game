@@ -22,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); g().ensemencerLeTirage(7); });
 const g = () => banc.getState();
 const lu = (id: string) => porteurParId(g(), id)!;
 const mage = (label: string, seed: number): Combatant => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, g().catalogue);
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label, seed, careerTalent: { id: 'magie-mineure' } }, g().catalogue);
   return { ...h, characteristics: { ...h.characteristics, intelligence: 60, 'force-mentale': 50 }, spells: [SORT],
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
 };
@@ -44,23 +44,24 @@ const poser = (enCombat: boolean) => {
   banc.setState({ possessions: g().possessions.map((p) => (p.uid === 'sien' ? { ...p, blessures: 1 } as Possession : p)) });
   return { maitre, autre };
 };
-const lancer = (maitre: Combatant, cible: string, enCombat: boolean, de: number) => {
+const lancer = (maitre: Combatant, cible: string, enCombat: boolean, de: number, double = false) => {
   if (enCombat) castSpell(g, banc.setState, lu(maitre.id), lu(cible), SORT);
   else g().incanterLeSort(maitre.id, SORT, cible);
   if (g().refus) return g().refus!.raison.motif;
   imposerLesD100(de);
   g().jetLancer('incantation');
+  if (double) g().jetRegler('incantation', 'surincantationOption', 3);
   g().jetValider('incantation');
   draineEtapes(g);
   return lu(cible).wounds.current;
 };
 
 describe.each([['hors combat', false], ['en combat', true]] as const)('%s', (_nom, enCombat) => {
-  it('rend le Bonus d’Endurance au familier du lanceur, le double à +3 DR', () => {
+  it('rend le Bonus d’Endurance au familier du lanceur, le double quand le lanceur prend l’option à +3 DR', () => {
     poser(enCombat);
     const be = Math.floor(lu('sien').characteristics.endurance / 10);
     expect(lancer(poser(enCombat).maitre, 'sien', enCombat, 57)).toBe(1 + be);
-    expect(lancer(poser(enCombat).maitre, 'sien', enCombat, 21)).toBe(1 + 2 * be);
+    expect(lancer(poser(enCombat).maitre, 'sien', enCombat, 21, true)).toBe(1 + 2 * be);
   });
 
   it('ni le familier d’un autre, ni un animal, ni un héros, ni soi', () => {

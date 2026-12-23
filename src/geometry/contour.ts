@@ -6,7 +6,7 @@
  */
 
 /** Un sommet du plan. */
-interface Sommet { readonly x: number; readonly y: number }
+export interface Sommet { readonly x: number; readonly y: number }
 
 /** La tolérance sous laquelle un écart signé est nul (`coupeSelonLEcart`). */
 const EPS = 1e-9;
@@ -134,6 +134,16 @@ const sens = (a: Sommet, b: Sommet, c: Sommet): number => Math.sign((b.x - a.x) 
 const surLeSegment = (a: Sommet, b: Sommet, c: Sommet): boolean =>
   Math.min(a.x, b.x) <= c.x && c.x <= Math.max(a.x, b.x) && Math.min(a.y, b.y) <= c.y && c.y <= Math.max(a.y, b.y);
 
+/** `p` est-il dans le polygone `sommets` (parité des croisements d'une demi-droite horizontale) ? */
+export function dansLeContour(p: Sommet, sommets: readonly Sommet[]): boolean {
+  let dedans = false;
+  for (let i = 0, j = sommets.length - 1; i < sommets.length; j = i++) {
+    const [a, b] = [sommets[i], sommets[j]];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) dedans = !dedans;
+  }
+  return dedans;
+}
+
 /** L'abscisse, dans [0, 1], de la projection du point `p` sur le segment fermé [`a`, `b`] : le point du segment le plus
  *  proche de `p` est `a + t (b − a)` (0, donc `a`, si le segment est nul). PUR. */
 export function abscisseSurLeSegment(p: Sommet, a: Sommet, b: Sommet): number {
@@ -155,6 +165,10 @@ export function seCoupent(a: Sommet, b: Sommet, c: Sommet, d: Sommet): boolean {
   return (s1 === 0 && surLeSegment(a, b, c)) || (s2 === 0 && surLeSegment(a, b, d))
     || (s3 === 0 && surLeSegment(c, d, a)) || (s4 === 0 && surLeSegment(c, d, b));
 }
+
+/** Le carré de l'écart de deux segments, nul s'ils se coupent. */
+export const carreDeLEcart = (s: { a: Sommet; b: Sommet }, t: { a: Sommet; b: Sommet }): number => seCoupent(s.a, s.b, t.a, t.b) ? 0 : Math.min(
+  carreDeLaDistanceAuSegment(s.a, t.a, t.b), carreDeLaDistanceAuSegment(s.b, t.a, t.b), carreDeLaDistanceAuSegment(t.a, s.a, s.b), carreDeLaDistanceAuSegment(t.b, s.a, s.b));
 
 /** Le contour fermé `contour` se croise-t-il : deux de ses côtés NON ADJACENTS ont un point commun (le côté du
  *  dernier sommet au premier compris). Un triangle ne se croise jamais. PUR. */
@@ -361,3 +375,101 @@ export function contourRecule(contour: readonly Sommet[], retrait: number): Bord
   }
   return boucles;
 }
+
+/** L'enveloppe convexe des points `points` (chaîne monotone), ses sommets dans le sens des angles croissants du cadre,
+ *  sans sommet aligné ni doublon : un seul sommet pour des points confondus. */
+export function enveloppeConvexe(points: readonly Sommet[]): Sommet[] {
+  const tries = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const croix = (o: Sommet, a: Sommet, b: Sommet) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const demi = (suite: readonly Sommet[]) => suite.reduce<Sommet[]>((h, p) => {
+    while (h.length >= 2 && croix(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
+    return [...h, p];
+  }, []);
+  const bas = demi(tries);
+  const haut = demi([...tries].reverse());
+  const tour = [...bas.slice(0, -1), ...haut.slice(0, -1)];
+  return tour.length ? tour : tries.slice(0, 1);
+}
+
+/** Où le segment `a`–`b` croise le segment `c`–`d` : la fraction de `a` vers `b`, `undefined` sans croisement. */
+export function croisement(a: Sommet, b: Sommet, c: Sommet, d: Sommet): number | undefined {
+  if (Math.max(c.x, d.x) < Math.min(a.x, b.x) || Math.min(c.x, d.x) > Math.max(a.x, b.x) || Math.max(c.y, d.y) < Math.min(a.y, b.y) || Math.min(c.y, d.y) > Math.max(a.y, b.y)) return undefined;
+  const det = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
+  if (det === 0) return undefined;
+  const t = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / det;
+  const u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / det;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : undefined;
+}
+
+/** Les parts du segment `a`–`b` dans le contour, en fractions de `a` vers `b`. */
+export function cordesDuContour(contour: readonly Sommet[], a: Sommet, b: Sommet): [number, number][] {
+  const bornes = [0, 1];
+  for (let i = 0; i < contour.length; i++) {
+    const t = croisement(a, b, contour[i], contour[(i + 1) % contour.length]);
+    if (t !== undefined) bornes.push(t);
+  }
+  if (bornes.length === 2 && !dansLeContour(a, contour)) return [];
+  bornes.sort((s, t) => s - t);
+  return bornes.slice(1).flatMap((fin, i): [number, number][] => {
+    const debut = bornes[i], m = (debut + fin) / 2;
+    return fin - debut > 1e-9 && dansLeContour({ x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m }, contour) ? [[debut, fin]] : [];
+  });
+}
+
+/** Le secteur que `libre` ouvre autour de `centre`, `centre` compris : le long de chacun des `caps` (radians, croissants) et
+ *  des caps qu'il faut entre deux d'entre eux pour que son bord suive à `finesse` près ce qui l'arrête, jusqu'à
+ *  `portee(cap)` au plus. */
+export function eventail(centre: Sommet, caps: readonly number[], portee: (cap: number) => number, libre: (p: Sommet) => boolean, finesse: number): Sommet[] {
+  const a = (cap: number, r: number): Sommet => ({ x: centre.x + r * Math.cos(cap), y: centre.y + r * Math.sin(cap) });
+  function rayonDe(cap: number, attendu?: number): number {
+    const max = portee(cap);
+    if (max <= 0) return 0;
+    if (libre(a(cap, max))) return max;
+    let [dedans, dehors] = [0, max];
+    if (attendu !== undefined && attendu + finesse / 2 < max) {
+      if (libre(a(cap, Math.max(0, attendu - finesse / 2)))) dedans = Math.max(0, attendu - finesse / 2);
+      else dehors = Math.max(0, attendu - finesse / 2);
+      if (dedans && !libre(a(cap, attendu + finesse / 2))) return attendu;
+    }
+    while (dehors - dedans > finesse / 2) {
+      const milieu = (dedans + dehors) / 2;
+      if (libre(a(cap, milieu))) dedans = milieu;
+      else dehors = milieu;
+    }
+    return dedans;
+  }
+  const bord: Sommet[] = [];
+  function entre(c: number, r: number, d: number, s: number) {
+    if ((d - c) * Math.max(r, s) <= 2 * finesse) return;
+    const m = (c + d) / 2, droit = r * Math.sin(m - c) + s * Math.sin(d - m), corde = droit ? r * s * Math.sin(d - c) / droit : 0;
+    const rayon = rayonDe(m, corde);
+    if (Math.abs(rayon - corde) <= finesse && Math.abs(r - s) <= Math.max(r, s) / 2) return;
+    entre(c, r, m, rayon);
+    bord.push(a(m, rayon));
+    entre(m, rayon, d, s);
+  }
+  let precedent: { cap: number; r: number } | undefined;
+  for (const cap of caps) {
+    const r = rayonDe(cap);
+    if (precedent) entre(precedent.cap, precedent.r, cap, r);
+    bord.push(a(cap, r));
+    precedent = { cap, r };
+  }
+  return [{ x: centre.x, y: centre.y }, ...bord];
+}
+
+/** La part du segment `a`–`b` dans le disque, en fractions de `a` vers `b`. */
+export function cordeDuDisque(centre: Sommet, rayon: number, a: Sommet, b: Sommet): [number, number][] {
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy, ecart = Math.hypot(a.x - centre.x, a.y - centre.y);
+  if (!l2) return ecart <= rayon ? [[0, 1]] : [];
+  const milieu = ((centre.x - a.x) * dx + (centre.y - a.y) * dy) / l2;
+  const demi2 = (rayon ** 2 - (a.x + dx * milieu - centre.x) ** 2 - (a.y + dy * milieu - centre.y) ** 2) / l2;
+  if (demi2 <= 0) return [];
+  const debut = Math.max(0, milieu - Math.sqrt(demi2)), fin = Math.min(1, milieu + Math.sqrt(demi2));
+  return fin > debut ? [[debut, fin]] : [];
+}
+
+/** Le recul (cases, en plan) d'une arête à un nœud, quand elle y fait l'angle `angle` (radians, en plan) avec la plus
+ *  proche des lignes de toit qui y aboutissent : ce dont sa pose, large de `demi` de chaque côté, y déborderait sur le
+ *  pan de la voisine ; nul passé l'angle droit. */
+export const reculAuNoeud = (angle: number, demi: number): number => (angle >= Math.PI / 2 - 1e-6 ? 0 : demi / Math.tan(angle));

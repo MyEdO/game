@@ -13,6 +13,7 @@ import { etatInitialDuJeu, initialNet } from './etat';
 import { avecLaPosition } from './compagnies';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
  * RECRUTEMENT à quai (#228, escale-hub) — embauche/débarquement salariés (MDG 14 l.293-302).
@@ -38,7 +39,7 @@ function mkStore(vessel: CampaignVessel | null) {
 }
 
 const baseVessel = (crew?: CampaignVessel['crew']): CampaignVessel => ({
-  uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), ...(crew ? { crew } : {}),
+  uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: lieuDeTest('A'), ...(crew ? { crew } : {}),
 });
 
 describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {

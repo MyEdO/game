@@ -166,7 +166,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
   it.each<[string, (b: Banc) => void]>([
     ['la bête', (b) => detruireLaPossession(b.getState, b.setState, 'pos-chat', undefined, { genre: 'agonie' })],
     ['le maître', (b) => { mage(b).dead = true; b.setState((s) => ({ party: [...s.party] })); }],
-  ])('%s meurt du contrecoup de l’Incantation Critique : la naissance ne lie plus rien', (_cas, tuer) => {
+  ])('%s meurt avant la réponse à sa naissance : elle ne lie plus rien, et le contrecoup de l’Incantation Critique se joue', (_cas, tuer) => {
     const { banc, id } = ouvrir();
     banc.actions.incanterLeSort(id, RITUEL, 'pos-chat');
     focaliser(banc, NI);
@@ -175,8 +175,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     banc.actions.jetImposerLeResultat('incantation', CRITIQUE);
     banc.actions.jetRegler('incantation', 'effetCritique', 'ineluctable');
     banc.actions.jetValider('incantation');
-    expect(etape(banc)?.kind).toBe('tableDIncantationImparfaite');
-    jouer(banc, undefined, 50);
+    expect(etape(banc)?.kind).toBe('naissanceDuFamilier');
     tuer(banc);
     draineCascade(banc.getState);
     expect(bete(banc).learnedTraits).toEqual(['dresse-dompte', 'dresse-magie']);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -7,16 +7,16 @@ import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
-import type { SeaVoyageState } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',
   vehicleId: 'cogue',
-  morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+  jauges: moralDeTest(),
   ...(daysToEvent === undefined ? {} : { daysToEvent }),
 });
 
@@ -52,7 +52,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
     const get = banc.getState;
     const h = get().party[0];
     h.infectionsDePlaie = 1;
-    banc.setState({ vessel: { ...get().vessel!, manann: { score: 1000, applied: [] }, waterLitres: 1000 } });
+    banc.setState({ vessel: { ...get().vessel!, jauges: { 'humeur-de-manann': { score: 1000 } }, waterLitres: 1000 } });
     const debut = get().gameTime;
     get().partirEnVoyage('mer', 'mer', { fast: true });
     const jours = get().travelPlan!.sea!.fast!.days;
@@ -67,31 +67,29 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
   it.each([undefined, 3])('sur 800 milles en rapide, une Rude épreuve et un palier couvrent 9 jours (compteur %s)', (daysToEvent) => {
     const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 800, modes: ['mer'], sea: true, seaHeading: 'est' }, daysToEvent);
     const get = banc.getState;
+    const releve: { dr: number | undefined; mod: number | undefined }[] = [];
     const debut = get().gameTime;
-    const paliersAppliques = new Set<NonNullable<SeaVoyageState['fast']>>();
-    const arreterDObserver = banc.subscribe(({ travelPlan }) => {
-      const rapide = travelPlan?.sea?.fast;
-      if (rapide?.palierId && rapide.pendingFinalize === false) paliersAppliques.add(rapide);
-    });
-
     get().partirEnVoyage('mer', 'mer', { fast: true });
     const planAuDepart = get().travelPlan?.sea;
     expect(planAuDepart?.fast).toEqual({ days: 9, weeks: 1 });
     expect(planAuDepart?.daysAtSea).toBe(0);
     expect(planAuDepart).not.toHaveProperty('daysToEvent');
     expect(get().vessel?.daysToEvent).toBe(daysToEvent);
-    const etapes = draineCascade(get);
-    expect(etapes.filter((kind) => kind === 'equipage-voyage-rapide')).toHaveLength(1);
-    expect(etapes).not.toContain('mer-evenement-de-bord');
+    const genres = draineCascade(get, 100, (etape) => {
+      if (etape.kind !== 'mer-voyage-rapide') return undefined;
+      const epreuve = get().pendingCascade!.participants.find((p) => p.kind === 'equipage-voyage-rapide');
+      releve.push({ dr: epreuve?.result?.sl, mod: etape.table?.mod });
+      return 7;
+    });
+    expect(genres.filter((kind) => kind === 'equipage-voyage-rapide' || kind === 'mer-voyage-rapide')).toEqual(['equipage-voyage-rapide', 'mer-voyage-rapide']);
+    expect(genres).not.toContain('mer-evenement-de-bord');
     banc.reprendreTout();
-    arreterDObserver();
 
     const arrive = get();
-    const [palier] = [...paliersAppliques];
-    expect(paliersAppliques.size).toBe(1);
-    expect(palier.result).toBe(palier.roll! - 1 + palier.crewDR! + palier.manannTens!);
+    expect(releve, 'les DR de la Rude épreuve, moins une semaine en mer').toEqual([{ dr: expect.any(Number), mod: releve[0].dr! - 1 }]);
     expect(arrive.gameTime - debut).toBe(9 * MINUTES_PER_DAY);
     expect(arrive.pendingShoreLeave).toBeTruthy();
+    expect(arrive.compagnies[0].routesFinies, 'la route finie').toEqual([{ route: arrive.worldMap!.routes[0].id, jour: dayIndex(arrive.gameTime - 1) }]);
     expect(arrive.travelPlan).toBeNull();
     expect(arrive.vessel?.daysToEvent).toBe(daysToEvent);
   });

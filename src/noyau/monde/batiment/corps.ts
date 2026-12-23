@@ -1,13 +1,17 @@
 /** Les niveaux et les balcons que les emprises donnent au plan d'un bâtiment, et les plans de toutes les maisons où l'on monte. MyEdO/game#7260 */
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
+import { tremie } from '../bati/escalierEnBois';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from '../bati/angles';
 import { type Comble, combleDuPlan, interieursDesTourelles } from '../bati/combleHabitable';
 import { toursDeLEnceinte } from '../bati/enceinte';
-import { desservirLesTourelles, type EscalierDeTour, estTourAVis, tourellesAGravir } from '../bati/escaliersDuBati';
+import { desservirLesTourelles, type EscalierDeTour, type EscalierDuBati, estTourAVis, tourellesAGravir } from '../bati/escaliersDuBati';
 import { lotDe } from '../bati/lot';
 import type { PorteDuBati } from '../bati/portesDuBati';
+import { HAUTEUR_DE_BAIE_M, PARAPET, type PlanDeRonde } from '../bati/ronde';
+import { largeurDeBaie } from '../bati/visExterieure';
 import type { Emprise, Scene } from '../scene';
-import { type BalconDuCorps, boutsDeVolee, type CorpsDuNiveau, dansUn, planDuBatiment, type PlanDuBatiment, PlanRefuse, tremiesDe } from './plan';
+import { pendreLesPortesDuRez } from './batir';
+import { type BalconDuCorps, boutsDeVolee, type CorpsDuNiveau, dansUn, planDuBatiment, type PlanDuBatiment, PlanRefuse, type Paroi, tremiesDe } from './plan';
 import { desservir, type Vitre } from './volees';
 
 const enPoints = (plan: Emprise3) => plan.anneau.map(([x, y]) => ({ x, y }));
@@ -47,7 +51,7 @@ function maisonDe(e: Emprise, scene: Scene, plan: Emprise3): Maison | undefined 
 const estDecrit = (b: Batiment) => !!(b.pieces?.length || b.passages?.length);
 
 /** Le dedans de toutes les maisons où l'on monte : les bâtiments décrits, et ceux dont l'escalier se calcule, que leurs
- *  emprises soient ou non réunies par un bâtiment. `sansAcces` nomme les niveaux qu'aucune volée n'atteint. */
+ *  emprises soient ou non réunies par un bâtiment. Une porte qui barrerait l'escalier y change de gond. `sansAcces` nomme les niveaux qu'aucune volée n'atteint. */
 export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], { vitres, souches }: {
   vitres: ReadonlyMap<string, readonly Vitre[]>; souches: readonly { emprise: string; centre: readonly [number, number] }[];
 }) {
@@ -67,7 +71,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     for (const { emprise: e, corps: niveaux, comble } of siennes) {
       const rez = niveaux[0].contour;
       if (niveaux.length < 2 || b.passages?.some((p) => p.type === 'volee' && dansUn({ x: p.trajet[0].x, y: p.trajet[0].z }, [rez]))) continue;
-      const { passages, manque } = desservir({
+      const { passages, manque, gondOppose } = desservir({
         base: complet, emprise: e.id, corps, balcons, portes: seuils, vitres: vitres.get(e.id) ?? [], aveugles: e.cotesAveugles ?? [], comble,
         souches: souches.filter((s) => s.emprise === e.id).map(({ centre: [x, y] }) => ({ x, y })),
         ...(comble && tourellesAGravir(e, scene) && { tourelles: {
@@ -76,10 +80,13 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
         tournante: e.batisseur?.type === 'maisonMarchande' && e.batisseur.escalier === 'tournante',
       });
       complet = { ...complet, passages: [...complet.passages ?? [], ...passages] };
+      if (gondOppose?.gondADroite) delete gondOppose.gondADroite;
+      else if (gondOppose) gondOppose.gondADroite = true;
       if (manque.length) sansAcces.push({ emprise: e.id, niveaux: manque });
     }
     if (!complet.passages?.length && !complet.pieces?.length) continue;
     const plan = planDuBatiment(complet, corps, seuils, balcons);
+    if (complet.pieces?.length) pendreLesPortesDuRez(plan, seuils.filter((p) => b.emprises.includes(p.emprise)));
     batiments.push(complet);
     plans.push(plan);
     for (const { emprise: e, comble } of siennes) {
@@ -89,4 +96,27 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     }
   }
   return { batiments, plans, tourelles, sansAcces };
+}
+
+/** Le plan des tours qu'une vis dessert, une salle par étage ; une ronde tient à l'étage où ses tours s'ouvrent. */
+export function dedansDesTours(scene: Scene, vis: readonly EscalierDuBati[], portes: readonly PorteDuBati[], ronde: PlanDeRonde): PlanDuBatiment[] {
+  const parId = new Map(scene.emprises?.map((e) => [e.id, e])), plansDuBati = emprisesDuBati({ ...scene, emprises: vis.map((v) => parId.get(v.emprise)!) });
+  return vis.map((v) => {
+    const id = v.emprise, corps = maisonDe(parId.get(id)!, scene, plansDuBati.get(id)!)!.corps.slice(0, v.niveaux)
+      .map((c, i) => ({ ...c, contour: v.contoursParNiveau?.[i] ?? c.contour }));
+    const baies = ronde.baies.filter((b) => b.emprise === id).map(({ debut, fin }) =>
+      ({ niveau: v.ronde!.niveau, x: (debut.x + fin.x) / 2, z: (debut.y + fin.y) / 2, largeurM: Math.hypot(fin.x - debut.x, fin.y - debut.y) }));
+    if (v.visExterieure) {
+      const { niveau, demiLargeur, trajet } = v.visExterieure, [x, , z] = trajet[trajet.length - 2];
+      baies.push({ niveau, x, z, largeurM: largeurDeBaie(2 * demiLargeur) });
+    }
+    const plan = planDuBatiment({ id, emprises: [id], passages: baies.map((b, i) => ({ type: 'baie', id: `palier-${i}`, hauteurM: HAUTEUR_DE_BAIE_M, ...b })) }, corps, portes.filter((p) => p.emprise === id || p.voisine?.emprise === id));
+    const [centre, ...bord] = tremie(v).map(([x, y]) => ({ x, y })), milieu = bord.length >> 1;
+    for (const c of plan.planchers) if (c.niveau) c.trous.push([centre, ...bord.slice(0, milieu + 1)], [centre, ...bord.slice(milieu)]);
+    for (const { niveau, sol, contour, parapets } of ronde.tabliers.filter((t) => t.emprise === id)) plan.planchers.push({
+      niveau, sol, plafond: corps[niveau].plafond, contour, trous: [], pieces: [],
+      parois: parapets.flatMap((axe) => axe.slice(1).map((b, i): Paroi => ({ nature: 'gardeCorps', a: axe[i], b, epaisseur: PARAPET.epaisseurM, bas: sol, haut: sol + PARAPET.hauteurM, baies: [] }))),
+    });
+    return plan;
+  });
 }

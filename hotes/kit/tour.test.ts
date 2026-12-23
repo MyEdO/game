@@ -64,6 +64,12 @@ describe('la fenêtre de combat du kit', () => {
       offres.map((o, k) => [o.id, `${153 * (k % 3)}px`, `${46 * Math.floor(k / 3)}px`]));
   });
 
+  it('une plaque de la rangée garde la taille moyenne tant que son libellé tient sur une ligne, sinon la taille `geste`, qui le replie (MyEdO/game#7448)', () => {
+    const offres = ['a'.repeat(16), 'a'.repeat(17)].map((libelle, k) => ({ ...geste, id: `offre-${k}`, libelle, focus: false, place: 'action' as const }));
+    const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.offres': [choix('economie/action', 'Action', offres)] }, dessins));
+    expect([...page.querySelectorAll('#gestes .plaque')].map((p) => ['moyenne', 'geste'].filter((c) => p.classList.contains(c)))).toEqual([['moyenne'], ['geste']]);
+  });
+
   it('un onglet de 27 plaques ou de 12 gestes tient dans le socle : sa rangée garde son rect et défile, chaque offre au pas de son rang', () => {
     const mira: Entite = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] };
     const offres = [
@@ -378,6 +384,16 @@ describe('les variantes du jet de combat', () => {
     expect([...ouvert.querySelectorAll('[data-primitive="moinsPlus"] [data-jeu]')].map(jeuDuClic)).toEqual([cibles.valeurs[0].jeu, cibles.valeurs[2].jeu]);
     expect([ferme.classList.contains('ferme'), ferme.querySelector('em')?.textContent]).toEqual([true, 'sans objet']);
     expect(page.querySelector('[data-place="fenetre/droite"] .cibles-du-sort [data-portrait="kurt"]')?.getAttribute('data-taille')).toBe('petit');
+  });
+
+  it('les options à prix fixe tiennent à droite de la Surincantation : la prise est armée, la refusée dit sa raison', () => {
+    const portee = axe('incantation', 'surincantationPortee', 'Portée', [['0', 0], ['1', 1]]);
+    const options = axe('incantation', 'optionsDeSurincantation', 'Options de Surincantation', [['Aveugler', 'a'], ['Assourdir', 'b']]);
+    options.valeurs[1].refus = 'Condition non tenue';
+    const page = fenetre({ ...zones, 'fenetre.corps': [jet, ligne('sort', 'Dôme'), puce('surincantation', 'Pas', '1 DR sur 1')], 'fenetre.reglages': [portee, options] });
+    const droite = page.querySelector('[data-place="fenetre/droite"]')!;
+    expect(['Aveugler', 'Assourdir', 'Condition non tenue'].map((x) => droite.outerHTML.includes(x))).toEqual([true, true, true]);
+    expect(page.querySelector('[data-place="fenetre/centre"] .surinc .axe')).not.toBeNull();
   });
 
   it('la Surincantation sans personne à droite prend la place large, chaque axe sans la rubrique qui l’ouvre', () => {

@@ -24,7 +24,7 @@ describe('empreinte dérivée — aucune dégénérescence', () => {
       for (const facing of DIR4_ORDER) {
         const scene = emptyScene('scene-test', 14, 14);
         scene.entities = [{ id: 'd', kind: 'prop', pos: POS, decor: { id: id }, facing }];
-        const cases = propFootTiles(id, POS, facing, sceneMetresPerTile(scene));
+        const cases = propFootTiles(id, POS, { facing }, sceneMetresPerTile(scene));
         expect(cases.length, `${id} cap ${facing}`).toBeGreaterThan(0);
         for (const c of cases) expect(isWalkable(scene, c.x, c.y), `${id} cap ${facing} case ${c.x},${c.y}`).toBe(false);
       }
@@ -41,7 +41,7 @@ describe('empreinte dérivée — aucune dégénérescence', () => {
       seatSlots: [{ id: 'place-1', anchor: { xM: assise.center.xM, yM: assise.center.yM, hM: 2 }, facing: 'S', approach: { x: 0, y: -1 } }],
     };
     for (const facing of DIR4_ORDER) {
-      const { w, h } = empreinteDeriveeDuProp(toutSiege, facing, 2);
+      const { w, h } = empreinteDeriveeDuProp(toutSiege, { facing }, 2);
       expect(w * h, `cap ${facing}`).toBeGreaterThanOrEqual(1);
     }
   });

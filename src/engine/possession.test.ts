@@ -21,6 +21,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { CustomStatblock } from './statblock';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { moralDeTest } from './moralDeTest.testkit';
 
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 24 };
 type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
@@ -118,7 +119,7 @@ describe('possessionCapacity — source par nature (§4.2/§5)', () => {
   it('navire : Contenance de la coque (MDG 12)', () => {
     const p: Possession = {
       uid: 'pos-3', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'navire',
-      vehicleId: BARGE, naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+      vehicleId: BARGE, jauges: moralDeTest({ score: 0 }),
     };
     expect(possessionCapacity(p, cat)).toBe(300);
   });
@@ -268,7 +269,7 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
   it('embarquée sur un navire : le corps compte TOUJOURS dans la cale (embarkedEnc/possessionTotalEnc, INCHANGÉS)', () => {
     const navire: Possession = {
       uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
-      nature: 'navire', vehicleId: BARGE, naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+      nature: 'navire', vehicleId: BARGE, jauges: moralDeTest({ score: 0 }),
     };
     const muleVideEmbarquee: Possession = { ...bete(), location: { kind: 'embarquee', hostUid: 'pos-navire' } };
     const fleetRegistry = [navire, muleVideEmbarquee];
@@ -280,7 +281,7 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
 describe('canEmbark — bornes de chaîne par nature (§5)', () => {
   const navire: Possession = {
     uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
-    nature: 'navire', vehicleId: BARGE, naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+    nature: 'navire', vehicleId: BARGE, jauges: moralDeTest({ score: 0 }),
   };
   const vehicule: Possession = {
     uid: 'pos-vehicule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: CHARRETTE,

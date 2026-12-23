@@ -1,7 +1,7 @@
 /**
  * LA BATAILLE DE MASSE PAR LE PONT (#3328) : « Bataille de masse » joué comme Godot le joue, l'interlude clos. Chaque
  * armée et sa Puissance, chaque Scène du Round, son effet, ses postes et son engagement fermé par son verdict
- * (`batailleEnVue`) ; une Scène résolue tient la main par son jet, puis se ferme ; le Test spectaculaire ouvre
+ * (`batailleEnVue`) ; une Scène résolue tient la main par son jet, puis se ferme ; le Test spectaculaire, au dé de chaque armée, ouvre
  * l'entre-deux-Rounds, et le Round suivant revient.
  */
 import { describe, it, expect } from 'vitest';
@@ -44,6 +44,11 @@ describe('la bataille de masse par le pont', () => {
     expect((parId(c['scene/motivation'] as Entite).engager as Bouton).refus, 'la Scène résolue se ferme').toBe('Cette Scène est déjà résolue.');
 
     suite = jouer(c['bataille/geste/0'] as Bouton);
+    for (const armee of ['alliée', 'ennemie']) {
+      expect(suite.vue.projection.fenetre?.cle, `le Test de Puissance de l’armée ${armee} tient la main`).toBe('cascade');
+      suite = jouer(focus(suite));
+      suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Continuer')!);
+    }
     c = corps(suite);
     expect(c['bataille/geste/0'], 'le Rassemblement entre deux Rounds').toMatchObject({ libelle: 'Rassemblement', refus: null });
     expect((parId(c['scene/tenez-votre-position'] as Entite).engager as Bouton).refus, 'le Round joué ferme ses Scènes').toBe('Le Test spectaculaire est joué : le Round suivant attend.');

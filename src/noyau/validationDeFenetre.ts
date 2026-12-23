@@ -32,11 +32,10 @@ export type ValidationsDeFenetre = { readonly [F in FenetreAValider]: () => void
 type JeuAValider = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Ce qui ferme maintenant la validation d'une fenêtre ouverte, au-delà de son quorum : la note de la halte que les
- *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), l'échoppe ou la
- *  modale ouverte par-dessus l'interlude (`modalHolds`), une échoppe sans achat à répartir, les Revenus qu'un héros doit et
- *  peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), la fin de séance que le récap de chapitre termine, la
- *  semaine en mer dont un choix n'est plus ouvert
- *  (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
+ *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), les Revenus qu'un
+ *  héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), l'échoppe ou la modale ouverte par-dessus
+ *  l'interlude (`modalHolds`), une échoppe sans achat à répartir, la fin de séance que le récap de chapitre termine, la semaine en mer dont
+ *  un choix n'est plus ouvert (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
 export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: JeuAValider) => FermetureDuJet | null } = {
   repos: (s) => (noteDAubergeCouverte(s, catalogueDu(s)) ? null : 'noteNonCouverte'),
   interlude: (s) => {

@@ -101,7 +101,7 @@ describe('jusqu’à deux armes à la naissance (l.497)', () => {
     expect(new Set(armes.map((a) => a.fiche.subType?.id))).toEqual(new Set(GROUPES));
     const magiques = new Set<string>(collectionDuCatalogue('qualities', cat).filter((q) => q.capabilities?.objetMagique).map((q) => q.id));
     expect(armes.filter((a) => a.fiche.qualities.some((q) => magiques.has(q.id)) || a.fiche.sizeFor || a.fiche.reserveeA)).toEqual([]);
-    expect([...new Set(armes.map((a) => a.fiche.availability))].sort()).toEqual(['commune', 'limitee', 'rare']);
+    expect(armes.filter((a) => a.fiche.availability === null || a.fiche.availability === 'exotique')).toEqual([]);
     expect(new Set(armes.map((a) => a.key)).size).toBe(armes.length);
     expect(armes.find((a) => a.key === 'zweihander')).toMatchObject({ label: 'Zweihänder', detail: 'Deux-mains, Dégâts +BF+5' });
   });

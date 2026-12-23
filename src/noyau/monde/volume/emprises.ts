@@ -18,17 +18,25 @@ import type { MaterialRef } from '../../../data/schemas/materials.types';
 import { entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { FACADES_DES_KITS, LONGUEUR_DE_PAN_M, RETOUR_DE_POSE_M, SAILLIE_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { aireCommune, aireOrientee, carreDeLaDistanceAuSegment, contourRecule, seCoupent, type BordRecule } from '../../../geometry/contour';
+import {
+  aireCommune,
+  aireOrientee,
+  type BordRecule,
+  carreDeLaDistanceAuSegment,
+  contourRecule,
+  dansLeContour,
+  enveloppeConvexe,
+  reculAuNoeud,
+  seCoupent,
+} from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { hash32, seedStream } from '../../../lib/hash';
-import { dansLeContour, enveloppeConvexe } from '../../decorDeCarte';
 import { heightAt, type Emprise, type Scene } from '../scene';
 import { memoByRefDeps } from '../sceneMemo';
 import { inMapBounds } from '../zones';
 import { partsDesCases, type PartsDesCases } from './partsDesCases';
 import { hauteurDeLApparence, structureAppearance } from './structures';
 import { gpToWorld, polyNormal } from './worldTris';
-import { reculAuNoeud } from '../piecesDeToit';
 
 type Point = { readonly x: number; readonly y: number };
 type CaseDuPlan = { x: number; y: number };

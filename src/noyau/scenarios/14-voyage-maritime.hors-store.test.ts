@@ -12,6 +12,8 @@ import { spellEffectOps } from '../../engine/flowCore';
 import { avanceEtapeCascade, draineCascade } from '../../noyau/cascade.testkit';
 import { lotPerime, rationsDuVivre } from '../../engine/provisions';
 import { positionDuGroupe } from '../compagnies';
+import { setVesselHull } from '../seaVoyageFlow';
+import { moralDe, semaineDuMoral } from '../../engine/moralDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -158,13 +160,13 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
   });
 
   it('#1652 — la cale passe aux biscuits de mer : le facteur de Moral est posé avant le premier recalcul hebdomadaire (MDG 14 l.143, l.166)', () => {
-    const semaine = get().vessel!.morale.lastMoraleWeek;
+    const semaine = semaineDuMoral(get().vessel);
     get().partirEnVoyage('route-marienburg', 'mer', { cadence: 'jourParJour' });
     sailToPort();
     const v = get().vessel!;
-    expect(v.morale.lastMoraleWeek).toBe(semaine);
+    expect(semaineDuMoral(v)).toBe(semaine);
     expect(rationsDuVivre(v.provisions, 'nourriture-courses-journee')).toBe(0);
-    expect(v.morale.ponctuels).toContain('nourriture-biscuits-de-mer');
+    expect(moralDe(v).notes).toContain('nourriture-biscuits-de-mer');
   });
 
   it('à quai : l’écran Port ouvre et propose réparation + offres de commerce', () => {
@@ -172,9 +174,8 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     sailToPort();
     expect(positionDuGroupe(get())?.lieu).toBe('p-marienburg');
 
-    // Coque endommagée persistée sur le navire de campagne → réparable au chantier (1 CO/Blessure).
-    const woundsBefore = get().vessel!.wounds!.current;
-    expect(woundsBefore).toBeLessThan(get().vessel!.wounds!.max);
+    // MDG 13 l.643
+    setVesselHull(get, banc.setState, get().vessel!.wounds!.max - 5, get().vessel!.wounds!.max);
     const goldBefore = partyMoneyTotal(get).gold;
     get().reparerLeNavire();
     draineCascade(get);

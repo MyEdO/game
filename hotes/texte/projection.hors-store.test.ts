@@ -190,6 +190,14 @@ describe('le journal', () => {
     expect(premiere.slice(0, -1).map((l) => l.replace(/^1 \[pas 1\] /, ''))).toEqual(haute.split('\n').slice(0, m));
     expect(rendreLeJournal(journal, 1, m)).toEqual([...haute.split('\n').slice(m), '2 [pas 1] C']);
   });
+  it('une page se compte en lignes à lire : ce qui arrive loin du groupe ne la vide pas (MyEdO/game#7574)', () => {
+    const entree = (n: number, ailleurs: boolean): LigneNumerotee => ({ n, pas: 1, ligne: { de: 'journal', entree: { ...entreeDeNarration(fixtureText(`l${n}`)), ...(ailleurs ? { ailleurs: true as const } : {}) }, heure: 0 }, differee: false });
+    const loin = 2 * BORNES.page;
+    const journal = Array.from({ length: loin + 2 }, (_, n) => entree(n, n < loin));
+    const lues = [`${loin} [pas 1] l${loin}`, `${loin + 1} [pas 1] l${loin + 1}`];
+    expect([rendreLeJournal(journal, 0), rendreLeJournal(journal)]).toEqual([lues, lues]);
+    expect(rendreLeJournal(journal.slice(0, loin))).toEqual(['journal vide']);
+  });
   it('un saut de ligne interne se coupe comme une ligne', () => {
     expect(borner(['un\ndeux', 'trois'], 'journal')).toEqual(['un', 'deux', 'trois']);
   });

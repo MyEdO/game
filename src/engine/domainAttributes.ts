@@ -9,6 +9,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { applyOps } from './ops';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { resolveFormula } from './formule';
 import type { EntreeDuJournal } from './journal';
 
@@ -53,11 +54,9 @@ export function domainOnHitEffects(spell: SpellDomainRef, cat: Catalogue = catal
   return entreeDe('domains', spell.domainId?.id, cat)?.effects ?? [];
 }
 
-/** Bonus d'incantation lié à l'ENVIRONNEMENT (LDB 48 l.690 — Vie/Ghyran : « Recevez un bonus de +10 aux
- *  lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage »). Lu en DONNÉE
- *  (`DomainData.environmentBonus`) ; `env` = classification de la Scène (`Scene.environment`). 0 si le
- *  Domaine n'a pas d'attribut d'environnement ou si l'environnement courant n'y figure pas. */
-export function domainEnvironmentBonus(spell: SpellDomainRef, env: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+/** Le bonus d'incantation que le Domaine du Sort tire de l'environnement `env` de la Scène
+ *  (`DomainData.environmentBonus`), 0 hors de ceux qu'il nomme. LDB 48 l.690 */
+export function domainEnvironmentBonus(spell: SpellDomainRef, env: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const eb = entreeDe('domains', spell.domainId?.id, cat)?.environmentBonus;
   if (!eb || !env) return 0;
   return eb.environments.includes(env) ? eb.mod : 0;

@@ -81,11 +81,16 @@ export const sitesDeTitresDeNiveau = (texte) => titresDeNiveau(texte).filter((t)
 /** Le niveau (1 à 5) que dit le glyphe d'un titre. */
 const NIVEAU_DU_GLYPHE = new Map([...MARQUES_DE_NIVEAU_1.map((g) => [g, 1]), ...Object.entries(GLYPHES_DE_NIVEAU).map(([n, g]) => [g, Number(n)])])
 
+/** La phrase qui annonce un NIVEAU DE RECHANGE et dit lequel (*Dwarf Player's Guide* folios 56 à 61). La même
+ *  règle au relevé PDF : `scripts/raw/releve-schemas-de-progression.py#RECHANGE`. */
+const RECHANGE = /\breplaces?\s+the\s+([1-5])(?:st|nd|rd|th)\s+level\b/
+
 /**
  * Les ruptures du CYCLE des titres de niveau d'un texte (LDB 07 l.41), dans l'ordre du fichier : chaque
  * titre porte le glyphe de son niveau ; une table de schéma de progression (`tablesDeSchema`)
  * ramène l'attendu à son premier niveau et borne le cycle à son dernier (1 à 4 sans schéma, ou sous un
- * schéma hors de sa forme), sinon l'attendu est le successeur du titre précédent. La même règle juge le relevé PDF (`scripts/raw/releve-schemas-de-progression.py`). PURE.
+ * schéma hors de sa forme) ; une phrase de `RECHANGE` ouvre de même le cycle du seul niveau qu'elle dit, et
+ * le titre qui la suit ramène l'attendu à 1 ; sinon l'attendu est le successeur du titre précédent. La même règle juge le relevé PDF (`scripts/raw/releve-schemas-de-progression.py`). PURE.
  * @param {string} texte
  * @returns {{ ligne: number, texte: string, motif: string }[]}
  */
@@ -102,12 +107,17 @@ export function rupturesDeCycle(texte) {
       [premier, dernier] = schemas.get(i)
       attendu = premier
     }
+    const rechange = RECHANGE.exec(l)
+    if (rechange) attendu = premier = dernier = Number(rechange[1])
     const lu = lireTitreDeNiveau(l)
     if (!lu) return
     const n = NIVEAU_DU_GLYPHE.get(lu.glyphe)
     if (n == null) out.push({ ligne: i + 1, texte: l, motif: 'sans glyphe de niveau' })
     else if (n !== attendu) out.push({ ligne: i + 1, texte: l, motif: `niveau ${n} où le cycle attend le niveau ${attendu}` })
-    attendu = (n ?? attendu) >= dernier ? premier : (n ?? attendu) + 1
+    if (premier === dernier) {
+      [premier, dernier] = [1, 4]
+      attendu = premier
+    } else attendu = (n ?? attendu) >= dernier ? premier : (n ?? attendu) + 1
   })
   return out
 }

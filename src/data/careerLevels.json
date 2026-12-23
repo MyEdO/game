@@ -5003,7 +5003,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "characteristics": [
@@ -7892,7 +7892,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Fabricant d'arcs"
+        "spec": "fabricant-d-arcs"
       }
     ],
     "characteristics": [
@@ -8566,7 +8566,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Bricoleur"
+        "spec": "bricoleur"
       }
     ],
     "characteristics": [
@@ -9576,7 +9576,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       }
     ],
     "characteristics": [
@@ -11402,7 +11402,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Boucher"
+        "spec": "boucher"
       }
     ],
     "characteristics": [
@@ -16399,6 +16399,41 @@
     "source": {
       "book": "livre-de-base",
       "page": 103
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Chef de bande mène une bande : formez la vôtre d’abord.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
     }
   },
   {
@@ -16457,6 +16492,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 103
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true,
+          "niveau": 2,
+          "marque": {
+            "id": "antre"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Roi des bandits règne sur un fief de deux bandes, depuis son repaire.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
     }
   },
   {
@@ -16677,8 +16751,7 @@
         "id": "corde"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "Voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
@@ -17725,8 +17798,7 @@
     ],
     "trappings": [
       {
-        "id": "outils-professionnels",
-        "spec": "Voleur"
+        "id": "outils-professionnels-voleur"
       },
       {
         "id": "corde"
@@ -18701,7 +18773,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       }
     ],
     "characteristics": [
@@ -20780,7 +20852,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21081,7 +21153,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21389,7 +21461,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -21690,7 +21762,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       },
       {
         "id": "selle-et-harnais"
@@ -36094,8 +36166,7 @@
         "id": "bache-de-toile"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [
@@ -38057,7 +38128,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "characteristics": [
@@ -40644,6 +40715,41 @@
       "book": "core-rulebook-5e",
       "page": 78,
       "note": "CRB 018 l.2095"
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Chef de bande mène une bande : formez la vôtre d’abord.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
     }
   },
   {
@@ -40702,6 +40808,45 @@
       "book": "core-rulebook-5e",
       "page": 78,
       "note": "CRB 018 l.2103"
+    },
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "mener-une-bande"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "regle",
+          "regle": {
+            "id": "interlude-actif"
+          },
+          "valeur": false
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "partout": true,
+          "niveau": 2,
+          "marque": {
+            "id": "antre"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Un Roi des bandits règne sur un fief de deux bandes, depuis son repaire.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
     }
   },
   {
@@ -46783,8 +46928,7 @@
         "id": "corde"
       },
       {
-        "id": "outils-professionnels",
-        "spec": "voleur"
+        "id": "outils-professionnels-voleur"
       }
     ],
     "characteristics": [

@@ -19,7 +19,7 @@ import {
   setClotureDeCascade,
   compteurDeSequence,
 } from './cascade';
-import { buildSeaPlan } from './seaVoyageFlow';
+
 import { monoStep, displayStep, buildBand } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
@@ -39,6 +39,8 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -726,6 +728,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   const appliers: Record<string, CascadeApplier> = {
     repriseNeutre: () => {},
     repriseCombat: (_get, set) => { set({ battle: batailleDeTest([]) }); },
+    repriseConfie: (_get, set) => { confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: 5 }]); },
   };
   beforeEach(() => {
     s({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], net: { ...g().net, mode: 'local', ownership: {} } } as never);
@@ -738,8 +741,8 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   const aBord = () => {
     g().ensemencerLeTirage(5);
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brawn', seed: 1 });
-    s({ party: [h], vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
-    s({ travelPlan: buildSeaPlan(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
+    s({ party: [h], vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } });
+    s({ travelPlan: planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
     return h;
   };
   const bande = (h: Combatant, label: string) => buildBand(g, { id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;
@@ -808,6 +811,16 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
 
     g().jetRegler('cascade', 'choix', 'a', 'decision-2');
     expect(advanceCascade(g, s)?.apresSequence, 'la séquence close ne rend pas sa suite').toEqual(suite);
+  });
+
+  it('la suite confiée pendant la dernière étape d’une séquence dont une étape validée attendait revient à la séquence, pas à l’étape validée (#6048)', () => {
+    startCascade(g, s, { title: 'Jour', purpose: 'test', steps: [
+      { id: 'attendait', kind: cleDeFixture('repriseNeutre'), label: fixtureText('Attendait'), meta: { differeLaSuite: true } },
+      { id: 'confie', kind: cleDeFixture('repriseConfie'), label: fixtureText('Confie') },
+    ] });
+    advanceCascade(g, s);
+    expect(g().pendingCascade!.participants[0].committed, 'prémisse : l’étape qui attendait est validée').toBe(true);
+    expect(advanceCascade(g, s)?.apresSequence, 'la suite est perdue').toEqual([{ verbe: 'avancerHorloge', minutes: 5 }]);
   });
 
   it('lancé SANS contexte : un combat ouvert en plein vol après la décision arrête la boucle sans rien empiler', () => {

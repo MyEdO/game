@@ -105,7 +105,7 @@ export const ADRESSES = Object.freeze({
   'tests-etendus': { ch: '12', parts: [{ sec: 'tests-etendus', secOcc: 1, b0: 0, b1: 1 }] },
   'embuscade-surprise': { ch: '13', parts: [{ sec: 'talents-de-surprise', secOcc: 1, b0: 2, b1: 4 }] },
   'combiner-les-difficultes': { ch: '14', parts: [{ sec: 'combiner-les-difficultes', secOcc: 1, b0: 0, b1: 1 }] },
-  statut: { ch: '08', parts: [{ sec: 'charme', secOcc: 1, b0: 0, b1: 1 }] },
+  statut: { ch: '08', parts: [{ sec: 'charme', secOcc: 1, b0: 0, finSec: 'commandement', finSecOcc: 1, b1: 1 }] },
   'meteo-etape': { ch: '08', parts: [{ sec: 'meteo', secOcc: 1, b0: 0, b1: 1 }] },
   'evenements-de-bord': { ch: '15', parts: [{ sec: 'evenements-en-mer', secOcc: 1, b0: 3, b1: 3 }] },
   'disponibilite-des-biens': { ch: '13', parts: [{ sec: '1-disponibilite-des-biens', secOcc: 1, b0: 0, b1: 1 }] },

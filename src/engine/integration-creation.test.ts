@@ -8,9 +8,9 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { featuresOf } from './combatFeatures/dispatch';
-import { rationCount, dailyFoodUpkeep, rationsDuSac } from './provisions';
+import { jourDeVivres } from './privation.testkit';
+import { rationCount, rationsDuSac } from './provisions';
 import { itemLabel, unitesDuTrapping } from './items';
-import { bonus } from './characteristics';
 import { dotationsDuHeros, emplacementsDeDotation } from './trappingChoices';
 import { adresseDeCreation } from './adresseDeCreation';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/schemas/catalogue/dotationsDeTest.testkit';
@@ -56,7 +56,7 @@ describe('création ↔ règles 2.5 (registre combatFeatures, LDB 10)', () => {
       careerTalent: { id: 'coup-puissant' },
     }, cat);
     expect(h.talents.some((t) => refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat) === 'Coup puissant')).toBe(true);
-    expect(featuresOf(h).some(({ def }) => def.meleeDamageBonus)).toBe(true); // câblé, pas juste affiché
+    expect(featuresOf(h).some(({ def }) => def.degatsEnPlus?.some((d) => d.canal === 'melee'))).toBe(true); // câblé, pas juste affiché
   });
 });
 
@@ -66,7 +66,7 @@ describe('création ↔ Voyage & Nourriture (#T2, LDB 18 l.337-343)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'villageois', label: 'V', seed: 7 }, cat);
     const before = rationCount(h);
     expect(before).toBeGreaterThan(0); // le créateur produit des objets compatibles isRation
-    const r = dailyFoodUpkeep(h, rationsDuSac(h), 50, bonus(h.characteristics.endurance), makeRNG(1));
+    const r = jourDeVivres(h, rationsDuSac(h), 50, makeRNG(1));
     expect(r.ate).toBe(true);
     expect(r.rationConsumed).toBe(true);
     expect(rationCount(h)).toBe(before - 1);
@@ -86,7 +86,7 @@ describe('création ↔ dotation spécialisée (LDB 08 l.1130)', () => {
   it('l’Écuyer sort du créateur avec la spéc PORTÉE PAR L’OBJET, et l’affiche', () => {
     const outils = (ecuyer().items ?? []).find((i) => i.trappingId === 'outils-professionnels');
     expect(outils, 'la dotation `outils-professionnels` de chevalier-1 n’est pas matérialisée').toBeTruthy();
-    expect(outils!.spec, 'la spéc de la dotation tombe entre la ref résolue et l’objet de sac').toBe('Maréchal-ferrant');
+    expect(outils!.spec, 'la spéc de la dotation tombe entre la ref résolue et l’objet de sac').toBe('marechal-ferrant');
     expect(itemLabel(outils!, cat)).toBe('Outils professionnels (Maréchal-ferrant)');
   });
 
@@ -101,7 +101,7 @@ describe('création ↔ dotation spécialisée (LDB 08 l.1130)', () => {
   it('la spéc SURVIT à la sérialisation d’une save (copie JSON profonde, `noyau/persistance/save.ts`)', () => {
     const relu = JSON.parse(JSON.stringify(ecuyer())) as ReturnType<typeof ecuyer>;
     const outils = (relu.items ?? []).find((i) => i.trappingId === 'outils-professionnels');
-    expect(outils!.spec).toBe('Maréchal-ferrant');
+    expect(outils!.spec).toBe('marechal-ferrant');
     expect(itemLabel(outils!, cat)).toBe('Outils professionnels (Maréchal-ferrant)');
   });
 });

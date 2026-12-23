@@ -7,16 +7,15 @@
  * réconciliation (`syncDerivedConditions`) et reviennent d'office à l'expiration (l'effet quitte la
  * liste ; `LDB 16 l.117`).
  *
- * Trois porteurs aujourd'hui, un seul mécanisme : l'op `suppressSymptom` (Racine de terre,
- * `LDB 72 l.28`) et l'op `suppressTalents` (Colère des dieux, `LDB 40 l.80`, `l.82`), qui suspendent la source
- * ENTIÈRE — un Talent suspendu manque aussi à la porte de possession `effectiveTalents` —, et la dépense
- * de Détermination sur un État porté (`LDB 17 l.61`, fenêtre `ResolveWindow`), qui ne suspend que l'ÉTAT
- * nommé (`suppressedCondition`).
+ * Un seul mécanisme : les ops `suppressSymptom` (`LDB 72 l.28`), `suppressTalents` (`LDB 40 l.80`, `l.82`) et
+ * `suspendreLObjet` (`MSRC 04 l.211`), et la dépense de Détermination contre l'ivresse (`LDB 09 l.487`), qui suspendent la
+ * source ENTIÈRE — un Talent suspendu manque aussi à la porte de possession `effectiveTalents` —, et celle sur un État
+ * porté (`LDB 17 l.61`, fenêtre `ResolveWindow`), qui ne suspend que l'ÉTAT nommé (`suppressedCondition`).
  *
  * LIMITE MESURÉE : seules les sources qui s'ANNONCENT (`PassiveMod.src`) sont suspendables. Les
  * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
  */
-import type { Combatant, ActiveEffect } from './types';
+import { effectRef, type Combatant, type ActiveEffect } from './types';
 import type { Duration } from './duration';
 import type { CodexTarget } from './ruleRefs';
 
@@ -31,11 +30,30 @@ export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefine
  * de la source reste émis ; une suspension PLEINE (`suppressedCondition` absent, op `suppressSymptom`) écarte tout ce
  * que la source émet. LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
  */
-export function sourceSuspended(c: { readonly activeEffects?: readonly ActiveEffect[] }, src: CodexTarget | undefined, conditionId?: string): boolean {
+export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSuspendable[] }, src: CodexTarget | undefined, conditionId?: string): boolean {
   if (!src) return false;
   return (c.activeEffects ?? []).some((e) => memeSource(e.suppressedSource, src)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
+
+/** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
+export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId'>>;
+
+/** Les effets actifs de `c` qui agissent : tous, hors ceux dont la source est suspendue (`sourceSuspended`) ; l'effet qui
+ *  porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
+ *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.80 */
+export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }): readonly E[] {
+  const effets = c.activeEffects ?? [];
+  if (!effets.some((e) => e.suppressedSource)) return effets;
+  return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
+}
+
+/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[] }, effectId: string): E | undefined =>
+  effetsAgissants(c).find((e) => e.effectId === effectId);
+
+/** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
+export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.

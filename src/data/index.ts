@@ -90,7 +90,6 @@ import {
   sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
-  libelleDeSource,
   libelleDeSpecSource,
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
@@ -133,6 +132,7 @@ import type * as careerLevelsDef from './schemas/defs/careerLevels';
 import type * as speciesDef from './schemas/defs/species';
 import type { TirageDeTalents } from './schemas/grammaire/avancement';
 import type * as disponibiliteDef from './schemas/defs/disponibilite';
+import type * as recolteDef from './schemas/defs/recolte';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
 import type * as lieuxServicesDef from './schemas/defs/lieux-services';
@@ -152,7 +152,11 @@ import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
+import type * as generateursDef from './schemas/defs/generateurs';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as artefactsDef from './schemas/defs/artefacts';
+import type * as jaugesDef from './schemas/defs/jauges';
+import type * as contactsDef from './schemas/defs/contacts';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -270,7 +274,11 @@ import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
+import generateursJson from './generateurs.json';
 import croissancesJson from './croissances.json';
+import artefactsJson from './artefacts.json';
+import jaugesJson from './jauges.json';
+import contactsJson from './contacts.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -301,6 +309,7 @@ import grappleJson from './grapple.json';
 import type * as grappleDef from './schemas/defs/grapple';
 import reglesJson from './regles.json';
 import disponibiliteJson from './disponibilite.json';
+import recolteJson from './recolte.json';
 import waterExposureJson from './water-exposure.json';
 import stakesJson from './stakes.json';
 import activitiesStakeJson from './activities.json';
@@ -318,10 +327,13 @@ import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
 import seaCargoJson from './sea-cargo.json';
+import crewMoraleJson from './crew-morale.json';
 import landCargoJson from './land-cargo.json';
+import contrebandeJson from './contrebande.json';
 import { CharKey, type HitLocation, VehicleData, StructureData } from '../engine/types';
 import type * as seaNavigationDef from './schemas/defs/sea-navigation';
 import type * as seaCargoDef from './schemas/defs/sea-cargo';
+import type * as crewMoraleDef from './schemas/defs/crew-morale';
 import type * as propsDef from './schemas/defs/props';
 import type * as reglesDef from './schemas/defs/regles';
 import type * as waterExposureDef from './schemas/defs/water-exposure';
@@ -330,8 +342,9 @@ import type * as seaShantiesDef from './schemas/defs/sea-shanties';
 import type * as seaEventsDef from './schemas/defs/sea-events';
 import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
+import type * as contrebandeDef from './schemas/defs/contrebande';
 
-/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.sl = DR` par
+/** La donnée de l'Empoignade : `init` à la touche déclarée, `win` par issue du Test gagné, jouée avec `ctx.issue` au DR par
  *  l'étape `issueDEmpoignade`. LDB 14 l.159-169 */
 export const GRAPPLE = datasetDe<typeof grappleDef>(grappleJson);
 
@@ -444,10 +457,14 @@ const STAKE_ENTRY_POOLS = {
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
+  // La RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux.
+  imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
+  // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
+  lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -725,6 +742,8 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.276-316, l.388-405 */
+export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
 export const maladies = datasetDe<typeof maladiesDef>(maladiesJson);
@@ -893,7 +912,7 @@ const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 export function findNavalTrait(id: string): NavalTraitData | undefined {
   return traitNavalParId(id);
 }
-/** Index des ports de la Mer des Griffes (#217, MDG 15 l.439-506) — catalogue app-owned éditable au
+/** Index des ports de la Mer des Griffes (#217, MDG 15 l.441-506) — catalogue app-owned éditable au
  *  Codex, consommé PAR RÉFÉRENCE depuis un lieu de la carte du monde (`MapPlace.port.ref`,
  *  `noyau/worldMap.ts`). `production`/`surplus`/`demande` sont keyés par id de la voie `mer` de `cargoes.json`
  *  (+ marqueurs `commerce-mer`/`minimum-vital`), même vocabulaire que `PortProfile` (`engine/seaVoyage.ts`). */
@@ -914,7 +933,7 @@ export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Humeur de Manann, événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
+/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 /** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
@@ -928,7 +947,11 @@ export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigat
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
+/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-179 */
+export const crewMorale = datasetDe<typeof crewMoraleDef>(crewMoraleJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
+/** Règles de la contrebande. Salzenmund 69 l.35-42 ; Salzenmund 71 l.9-113 */
+export const contrebande = datasetDe<typeof contrebandeDef>(contrebandeJson);
 
 /** Vocabulaire des SERVICES de lieu (#343, `lieux-services.json`) — catalogue EXTENSIBLE désigné par
  *  `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par `placeServices`
@@ -1114,8 +1137,16 @@ export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
+/** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
+export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
+export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
+/** Les jauges nommées (`jauges.json`). */
+export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
+/** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
+export const contacts = datasetDe<typeof contactsDef>(contactsJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
@@ -1278,7 +1309,7 @@ export type { PorteurDeSexe } from './schemas/catalogue/libelles';
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
   return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
-export function levelsForCareer(careerId: string): readonly CareerLevelData[] {
+export function levelsForCareer(careerId: string): readonly porteursSousCatalogue.NiveauDeCarriere[] {
   return porteursSousCatalogue.levelsForCareer(careerId, catalogueDuProcessus());
 }
 export function skillIdByLabel(label: string, cat: Catalogue): string {
@@ -1521,7 +1552,7 @@ export const SPEC_SOURCES = tableTotale(
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
       pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
-      label: libelleDeSource(decl, entree),
+      label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()),
       entree,
       admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
     };

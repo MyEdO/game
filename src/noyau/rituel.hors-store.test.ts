@@ -243,7 +243,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     banc.actions.jetLancer('incantation');
     banc.actions.jetImposerLeResultat('incantation', MANQUE);
     const pc = banc.getState().pendingCast!;
-    resoudreLeSortDeZone(banc.getState, banc.setState, pc, heros(banc), effectiveSpellOf(pc, banc.getState().catalogue)!, pc.result!, []);
+    resoudreLeSortDeZone(banc.getState, banc.setState, pc, heros(banc), effectiveSpellOf(pc, heros(banc), banc.getState().catalogue)!, pc.result!, []);
     draineCascade(banc.getState);
     expect(rituelAuJournal(banc)).toBe(1);
   });

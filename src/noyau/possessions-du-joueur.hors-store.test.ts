@@ -50,7 +50,7 @@ type VerbeDuProprietaire = ActionDeClasse<'invité'>;
 /** Chaque verbe de ce que possède un héros, et la cible de Bruna qu'il désigne en 1ᵉʳ argument. */
 const CIBLE_DE_BRUNA: Readonly<Partial<Record<VerbeDuProprietaire, string>>> = {
   acheterLaCaracteristique: BRUNA.id, acheterLaCompetence: BRUNA.id, acheterLeTalent: BRUNA.id, acheterLeTrait: BRUNA.id, acheterLeSort: BRUNA.id,
-  acheterLaComposante: BRUNA.id, designerLeCreneau: BRUNA.id, changerDeCarriere: BRUNA.id, ecrireLHistorique: BRUNA.id,
+  acheterLaComposante: BRUNA.id, prendreDansSesPoches: BRUNA.id, designerLeCreneau: BRUNA.id, changerDeCarriere: BRUNA.id, ecrireLHistorique: BRUNA.id,
   rompreLaFaveur: BRUNA.id, creerLaPanoplie: BRUNA.id, supprimerLaPanoplie: BRUNA.id, garnirLaPanoplie: BRUNA.id,
   prendreLaPanoplie: BRUNA.id,
   donnerDesPx: CHIEN.uid, renommerLaPossession: MULE.uid, remiserLaPossession: CHIEN.uid, recupererLaPossession: MULE.uid, debarquer: MULE.uid,

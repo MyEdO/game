@@ -3,10 +3,17 @@ import earcut from 'earcut';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { champsDesValeursDeMaison, empriseSchema } from '../../../data/schemas/grammaire/bati';
-import { aireCommune, aireOrientee, carreDeLaDistanceAuSegment, contourDuNiveau, contourSeCroise, coupeSelonLEcart } from '../../../geometry/contour';
+import {
+  aireCommune,
+  aireOrientee,
+  carreDeLaDistanceAuSegment,
+  contourDuNiveau,
+  contourSeCroise,
+  coupeSelonLEcart,
+  dansLeContour,
+} from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
 import { hash32 } from '../../../lib/hash';
-import { dansLeContour } from '../../decorDeCarte';
 import type { Emprise } from '../scene';
 import { emprisesDuBati } from './angles';
 import { atelierDeBati } from './atelier';

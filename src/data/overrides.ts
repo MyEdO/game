@@ -51,6 +51,7 @@ import {
   milieux,
   lisieres,
   profilsDeVoyage,
+  generateurs,
   plansDeCarriere,
   creatureTemplates,
   books,
@@ -108,9 +109,12 @@ import {
   seaWeather,
   shipConstruction,
   disponibilite,
+  recolte,
   riverNavigation,
   seaCargo,
+  crewMorale,
   landCargo,
+  contrebande,
   GRAPPLE,
   STAKES,
   ACTIONS,
@@ -122,6 +126,9 @@ import {
   doctrines,
   lieuxServices,
   croissances,
+  artefacts,
+  jauges,
+  contacts,
 } from './index';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
@@ -201,8 +208,8 @@ const crbCriticalsCorps = critiqueEntries('criticals-crb-corps');
 const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
-  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
-  | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
+  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils'
+  | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
   | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
   | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
 
@@ -214,9 +221,6 @@ function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): C
 const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
 const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
-const MORALE_FACTORS = collectionVivanteDeVoyage('crewMoraleFactors');
-const MORALE_BANDS = collectionVivanteDeVoyage('crewMoraleBands');
-const MANANN_FACTORS = collectionVivanteDeVoyage('seaManannFactors');
 const BOARD_EVENTS = collectionVivanteDeVoyage('seaBoardEvents');
 const PORT_EVENTS = collectionVivanteDeVoyage('seaPortEvents');
 const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
@@ -225,7 +229,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, lisieres, profilsDeVoyage, croissances, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, jauges, contacts, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -272,7 +276,7 @@ const ARRAYS = {
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
   // VUE, `noyau/codex/registry.ts`).
   cargoes: CARGO_ENTRIES, riverPerils: RIVER_PERILS,
-  crewMoraleFactors: MORALE_FACTORS, crewMoraleBands: MORALE_BANDS, steamBreakdowns: STEAM_BREAKDOWNS,
+  steamBreakdowns: STEAM_BREAKDOWNS,
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
@@ -288,9 +292,9 @@ const ARRAYS = {
   riverCriticalsGouvernail: collectionVivanteDeVoyage('riverCriticalsGouvernail'),
   riverCriticalsCoque: collectionVivanteDeVoyage('riverCriticalsCoque'),
   riverCriticalsSuperstructure: collectionVivanteDeVoyage('riverCriticalsSuperstructure'),
-  // Longs voyages en mer (MDG 15) : Humeur de Manann (facteurs) + Événements de bord/de port + paliers
-  // du Voyage rapide — 4 tableaux frères NICHÉS dans `sea-events.json`.
-  seaManannFactors: MANANN_FACTORS, seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
+  // Longs voyages en mer (MDG 15) : Événements de bord/de port + paliers du Voyage rapide — 3 tableaux
+  // frères NICHÉS dans `sea-events.json`.
+  seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
   // #422 : Ports (MDG 15), Progression de navire (MDG 13), Construction navale (MDG 12) — les 4
   // derniers NICHÉS dans leur document, dont la racine vivante est réécrite au save.
   navalPorts,
@@ -308,13 +312,8 @@ const ARRAYS = {
   reactionAuStatut: rangeesDe<typeof reactionAuStatut>(reactionAuStatutJson),
   tableauCapricieux: rangeesDe<typeof capricieux>(capricieuxJson),
   encumbranceTiers: encumbranceTiersRawJson,
-  // Incantations Imparfaites Mineures/Majeures (LDB 46 ; VDM 02 l.218-263) + Colère des dieux (LDB 40)
-  // — les rangées des 5 DOCUMENTS de `miscast.json`, adressées par leur id (#1467 L1b, #1667).
-  imparfaiteMineure: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure'),
-  imparfaiteMajeure: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure'),
-  imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
-  imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
-  colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+  // Les tables d'Incantations Imparfaites et de Colère des dieux (`miscast.json`, tableau RACINE). LDB 46 ; VDM 02 l.218-263 ; LDB 40
+  imparfaites: datasetDe<typeof imparfaites>(miscastRawJson),
   citesTemples: rangeesDesSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
@@ -355,10 +354,16 @@ const OBJECTS = {
   seaNavigation, seaPerils, seaWeather,
   // #422 (suite) : Disponibilité & Troc (LDB 59) — fiche de règle UNIQUE, même patron.
   disponibilite,
+  // #738 : récolte d'une créature (ZI 13) — fiche de règle UNIQUE, même patron.
+  recolte,
   // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
   riverNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
+  // #7473 : règles de la contrebande (Salzenmund 69, 71) — fiche de règle UNIQUE, même patron.
+  contrebande,
+  // Paies et constats du Moral d'équipage (MDG 14) — fiche de règle UNIQUE, même patron.
+  crewMorale,
   // #422 (FINAL) : Empoignade (LDB 14) — fiche de règle UNIQUE, même patron.
   grapple: GRAPPLE,
   // Barres par catégorie de Taille (mod de tir LDB 14, Enc à bord MDG 12, empreinte de grille MAISON) —

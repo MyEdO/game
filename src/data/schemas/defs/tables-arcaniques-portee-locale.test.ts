@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { ESPACES_DU_FICHIER } from '../_cles-de-dataset.generated';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue, lecteurDe, parserSousCatalogue } from '../catalogue/references';
-import { collectionsDuDocument, listeCle, ouvrirPortees } from '../grammaire/collection-cle';
+import { collectionsDuDocument, listeCle, ouvrirPortees, porteesOuvertes, sitesDeLaPortee } from '../grammaire/collection-cle';
 import { espaceDe, mesureDuParse, ref, type PorteeLocale } from '../grammaire/ref';
 import { file, schema } from './arcane-phenomena';
 
@@ -94,13 +94,23 @@ describe('#2968 P-local — les tables arcaniques désignées par ref(portee)', 
   });
 
   it('un id local n’entre dans aucun espace de l’index des ids', () => {
-    expect(collectionsDuDocument(schema, document).filter(({ marque }) => marque.espace)).toEqual([]);
-    expect(ESPACES_DU_FICHIER[file] ?? []).toEqual([]);
+    expect(collectionsDuDocument(schema, document).filter(({ marque }) => marque.espace).map(({ suite }) => suite)).toEqual(['saturationLevels', 'phenomena']);
+    expect(ESPACES_DU_FICHIER[file]?.map(({ pas }) => pas)).toEqual([[{ champ: 'saturationLevels' }], [{ champ: 'phenomena' }]]);
   });
 
   it('la collection d’une portée est une liste à clé et refuse une table en double', () => {
     expect(messages({ ...document, tables: [...document.tables, document.tables[0]] })).toContain('dupliqué');
   });
+});
+
+it('un ouvreur ouvert de nouveau garde ses portées, et en juge les sites', () => {
+  const liste: PorteeLocale = { collection: 'liste', catalogue: 'éléments' };
+  const absente: PorteeLocale = { collection: 'ailleurs', catalogue: 'éléments d’ailleurs' };
+  const element = z.strictObject({ id: z.string() });
+  const objet = ouvrirPortees(z.strictObject({ liste: listeCle(element, 'id'), cible: ref(liste), autre: ref(absente).optional() }), [liste]);
+  const deNouveau = ouvrirPortees(objet, [absente], 'vide');
+  expect(porteesOuvertes(deNouveau)).toEqual([liste, absente]);
+  expect(sitesDeLaPortee(deNouveau, { liste: [{ id: 'a' }], cible: { id: 'a' } }, liste).map((s) => s.id)).toEqual(['a']);
 });
 
 describe('ouvrirPortees refuse une portée invalide à la construction', () => {

@@ -35,6 +35,7 @@ import { interludeEnVue } from './interludeEnVue';
 import { porteurParId } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
 import { coutDeLActivite, refusDeLaComposition, offreDe, preJetDActivite, refusDeLActivite } from './verdictsDInterlude';
+import { tableTotale } from '../lib/tableTotale';
 
 type Bete = Possession & { nature: 'bete' };
 const COMBAT = 'familier-de-combat';
@@ -57,7 +58,7 @@ const animaux = (id: string) => reglageDuChoixDeFenetre(g(), 'interlude', 'anima
 /** Un sorcier qui sait la Recherche, ses familiers `fiches` nés par l'op du Rituel, chacun ses Compétences remplacées par
  *  `sues`, et son interlude ouvert. */
 function poser(fiches: readonly Fiche[], sues: object[] = [], autres: (ownerId: string) => Bete[] = () => []): Combatant {
-  const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, cat());
+  const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' } }, cat());
   const maitre = { ...nu, characteristics: { ...nu.characteristics, intelligence: 45 }, skills: [RECHERCHE, { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 }] } as Combatant;
   banc.setState({ party: [{ ...maitre, aiControlled: true }], possessions: [] });
   for (const id of fiches) {
@@ -374,7 +375,7 @@ describe('l’échec d’Apprentissage dure (LDB 23 l.72)', () => {
 describe('sous l’édition 5e, la progression du familier reste celle de la 4e', () => {
   it.each([COMBAT, SORTS, POUVOIR] as const)('%s naît, chacune de ses Compétences une fois, sous son id 5e', (fiche) => {
     banc = ouvrirLeBanc({ graine: 7, catalogue: catalogueDuJeu5e() });
-    const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, cat());
+    const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' } }, cat());
     banc.setState({ party: [{ ...nu, aiControlled: true }], possessions: [] });
     applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
       { idNeuf: idsDeTest, rng: desDuTest, auteurId: nu.id });
@@ -387,7 +388,7 @@ describe('sous l’édition 5e, la progression du familier reste celle de la 4e'
   it.each([[COMBAT, ARME, 'noWeaponToMaster'], [SORTS, OBJETS, 'noArtefact'], [POUVOIR, OBJETS, 'noArtefact']] as const)('%s : ses trois Activités s’ouvrent ou disent ce qui leur manque, et l’Apprentissage le change', (fiche, sienne, motif) => {
     banc = ouvrirLeBanc({ graine: 7, catalogue: catalogueDuJeu5e() });
     const { uid } = offrir(fiche);
-    const refus = Object.fromEntries([...COMMUNES, sienne].map((id) => [id, refusDeLaComposition(g(), uid, { activite: id, cibles: {}, atouts: [], defauts: [] }, false)]));
+    const refus = tableTotale([...COMMUNES, sienne], (id) => refusDeLaComposition(g(), uid, { activite: id, cibles: {}, atouts: [], defauts: [] }, false));
     expect(refus).toEqual({ entrainement: null, learn: null, [sienne]: expect.objectContaining({ motif }) });
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
     tester(true, 1);

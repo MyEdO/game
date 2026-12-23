@@ -11,13 +11,16 @@
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { villesParentesDe } from '../data/schemas/grammaire/region';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
+import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import {
   calqueOuvert,
@@ -129,13 +132,16 @@ import {
   formulaireDe,
   refusDeLaValeur,
   refusDuRenommage,
+  refusDuTirage,
+  tirageOffert,
+  rangeesImposables,
   editer,
   memoByRef,
   allMusicDefs,
   apparencesDeLOuverture,
   ciblesDAncreDeBataille,
   groupesDuLieu,
-  isWearable,
+  seMetEnUsage,
   objetsDeLInventaire,
   objetDuNarratif,
   objetsInstanciablesDuProjet,
@@ -151,6 +157,8 @@ import {
   libelleDeLaValeur,
   parcoursDe,
   parcoursRetouche,
+  refusDuParcours,
+  texteDeLaFaute,
   parseRefKey,
   prisParLesAutres,
   refKey,
@@ -208,7 +216,19 @@ import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { garanti } from '../lib/garanti';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
-import { attenteDuChoix, bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
+import {
+  attenteDuChoix,
+  bouton,
+  choix,
+  ligne,
+  type Bouton,
+  type Choix,
+  type EsquisseDuPlan,
+  type Formulaire,
+  type Ligne,
+  type Plan,
+  type Saisie,
+} from './elements';
 import { planDeLaCarte } from './ecran';
 import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
@@ -277,6 +297,15 @@ import { terrainDeLaScene, type TerrainEnVue } from './projection';
  * son id ; son inventaire, son parcours de carrière, son apparence et son embuscade hérités, et chaque rencontre de
  * l'original au même titre, sans la monture qu'il chevauche ; moins de copies quand la couche manque de cases, la
  * session telle quelle sans aucune ; l'original reste sélectionné, la troupe entière sur un seul cran de l'historique.
+ *
+ * `{ geste: 'tirer', generateur, etablissement?, des? }` fait du personnage sélectionné le PNJ que tire ce générateur du
+ * catalogue de la session (`avecLePnj`, `src/noyau/generateur.ts`), ou de l'établissement `etablissement` du lieu
+ * sélectionné celui qu'il tire (`etablissementTire`), les dés `des` de ses étapes imposés ; `{ geste: 'relancer', etape,
+ * etablissement? }` rejette le dé de cette seule étape de son tirage, et `{ geste: 'figer', etablissement? }` ôte ce tirage
+ * et garde le reste, chacun sur un cran de l'historique ; les dés se sèment de la cible, du générateur et des dés en place.
+ * Le formulaire `{ type: 'tirer', args: [etablissement?, generateur, des] }` impose la rangée de certaines étapes, une
+ * étape `null` ou absente laissée au hasard, refusé en `validation` hors de ce qu'il offre. Un tirage qui ne s'admet pas se
+ * refuse en `regle`, avec sa raison (`refusDuTirage`). MyEdO/game#7489
  *
  * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/sceneEditLecture.ts`, décrit par `inferFields`) se joue `{
  * type: 'valeur', args: [porteur, chemin, valeur?] }`, en `{ geste: 'valeur', porteur, chemin, valeur }`
@@ -444,8 +473,8 @@ export interface ZonesDeLEditeur {
    * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, sa musique d'ambiance et de
    * combat en liste, chacune automatique, silence ou l'une du catalogue
    * (`allMusicDefs`), le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'scene', id }`), son message de
-   * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, la matière de
-   * chaque partie de relief (`PARTS_RELIEF`) en liste parmi `matieresDe('relief')`,
+   * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, puis son état
+   * magique (`magie`), retiré avec son dernier champ, la matière de chaque partie de relief (`PARTS_RELIEF`) en liste parmi `matieresDe('relief')`,
    * sa toiture par défaut, couverture en liste, pente et comble à la réglette, son repos sur place, ses lieux et sa
    * qualité (`QUALITES_DE_REPOS`), et, quand la scène offre l'auberge (`couchagesDeLaScene`),
    * `scene/repos/couchage/<couchage>/retirer` par couchage qu'elle vend puis `scene/repos/couchage/ajouter`, en liste,
@@ -457,7 +486,7 @@ export interface ZonesDeLEditeur {
    * en liste chaque Scène de Round à ancrer.
    *
    * Chaque bouton joue `{ geste: 'scene', patch }` (`PatchDeScene`), `patch` portant `scalaires` (`desc`, `ambiance`,
-   * `weather`, `couvre`, `groups`, `metresPerTile`, `ambientLight`, `environment`, `null` retirant le champ),
+   * `weather`, `couvre`, `groups`, `metresPerTile`, `deplacement`, `ambientLight`, `environment`, `null` retirant le champ),
    * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`,
    * `repos` (`lieux`, `qualite`, `couchage` : `{ ajouter }` ou `{ retirer }`, `couchages: null`), `drapeaux`
    * (`null` retirant le drapeau), `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique) ou `stations` (`{ ajouter }`, `{ rang, sceneId?, pos? }`
@@ -481,7 +510,7 @@ export interface ZonesDeLEditeur {
    *
    * d'un personnage, son inventaire d'auteur (`inventaire`, chaque objet du projet par son id, vrai s'il est
    * porté) : chaque objet sur sa ligne `inventaire/<id>`, nommé du catalogue, « Porté » pour un objet qui se porte
-   * (`isWearable`), pressé s'il l'est, que sa pression bascule en ôtant les pièces qu'il chevauche (`inventaireApres`,
+   * (`seMetEnUsage`), pressé s'il l'est, que sa pression bascule en ôtant les pièces qu'il chevauche (`inventaireApres`,
    * `equipConflicts`), et « Retirer », ou une ligne qui dit qu'il n'en a aucun, puis, en liste, chaque objet du
    * catalogue et du narratif (`objetsInstanciablesDuProjet`) qu'il n'a pas, à ajouter, non porté ;
    *
@@ -491,7 +520,7 @@ export interface ZonesDeLEditeur {
    * choisies ; pour chaque Niveau atteint, en liste, chaque Talent qu'il offre (`talentsDuParcours` : ses emplacements,
    * et ce qu'ajoute un Talent désigné à un Niveau antérieur), pressé s'il est désigné ; chaque emplacement de
    * Compétence « Au choix » des Niveaux atteints, en liste, « Tiré » ou chaque Compétence qu'il admet et qu'un autre
-   * emplacement ne tient pas (`prisParLesAutres`) ; en liste, chaque carrière qu'il ne porte pas, à ajouter au Niveau 1
+   * emplacement ne tient pas (`prisParLesAutres`) ; en liste, chaque carrière qu'il ne porte pas, à ajouter à son premier Niveau
    * comme l'actuelle, les dotations choisies retirées, refusé avec la raison s'il porte une tenue d'auteur ; chaque
    * dotation au choix des Niveaux atteints de la carrière actuelle (`dotationsDuPnj`, `emplacementsDeDotation`), d'id
    * `carriere/dotation/<adresse>`, « Tiré » ou chacune de ses valeurs (`valeursDeLEmplacement`), la branche choisie
@@ -512,6 +541,11 @@ export interface ZonesDeLEditeur {
    *
    * le formulaire qui en pose une troupe, `{ type: 'troupe', args: [nombre] }`, sa saisie `saisieNombre` de 2 à 30
    * copies (`BORNES_DE_LA_TROUPE`) ;
+   *
+   * d'un personnage encore, `tirage/tirer/<générateur>` pour chaque générateur du catalogue à sortie « PNJ », suivi, s'il a
+   * des étapes à rangées imposables, du formulaire `tirage/imposer/<générateur>` ; s'il porte un tirage, `tirage/figer`, et,
+   * si son générateur est au catalogue et que chaque étape qu'il tire a son dé, par étape tirée sa rangée sur la ligne
+   * `tirage/etape/<étape>`, suivie de `tirage/etape/<étape>/relancer` ;
    *
    * de toute entité, les entrées de fiche qu'elle couvre, comme celles d'une zone, sous `entite/couvre` ;
    *
@@ -581,10 +615,13 @@ export interface ZonesDeLEditeur {
    * `lieu/poi/cible/service/<id>`, la courante pressée (`{ geste: 'ciblerPoi', cible }`) ;
    * `lieu/etablissements`, le compte de ses établissements ; de chacun, `lieu/etablissement/<id>`, son nom et son
    * type, et `lieu/etablissement/<id>/retirer`, refusé tant qu'un point d'intérêt le vise (`{ geste: 'supprimer',
-   * element }`), et, d'un établissement d'hébergement, `lieu/etablissement/<id>/couchage/<couchage>/retirer` par couchage qu'il vend
-   * (`{ geste: 'retirerCouchage', etablissement, couchage }`) puis `lieu/etablissement/<id>/couchage/ajouter`, en liste,
-   * `lieu/etablissement/<id>/couchage/ajouter/<couchage>` par couchage qu'il ne vend pas (`{ geste: 'ajouterCouchage', etablissement,
-   * couchage }`, `couchagesDeLEtablissement`) ; `lieu/etablissement/ajouter`, en liste, `lieu/etablissement/ajouter/<type>` par type du catalogue
+   * element }`), et, d'un établissement d'hébergement, `lieu/etablissement/<id>/couchage/<couchage>/retirer` par
+   * couchage qu'il vend (`{ geste: 'retirerCouchage', etablissement, couchage }`) puis
+   * `lieu/etablissement/<id>/couchage/ajouter`, en liste, `lieu/etablissement/<id>/couchage/ajouter/<couchage>` par
+   * couchage qu'il ne vend pas (`{ geste: 'ajouterCouchage', etablissement, couchage }`,
+   * `couchagesDeLEtablissement`) ; de chacun encore, sous `lieu/etablissement/<id>/tirage`, les éléments du tirage
+   * d'un personnage, pour chaque générateur à sortie « Établissement » de sa sorte ; `lieu/etablissement/ajouter`, en
+   * liste, `lieu/etablissement/ajouter/<type>` par type du catalogue
    * (`{ geste: 'ajouterEtablissement', kind }`) ;
    * son formulaire tiré du schéma, sa position et la position de ses points d'intérêt exceptées, qui se glissent au
    * plan, ses établissements par leur nom et leur repos ; le supprimer, ses routes avec lui.
@@ -965,6 +1002,61 @@ const formulaireDeLaTroupe = (): Formulaire => ({
   champs: [{ type: 'saisieNombre', id: 'troupe/nombre', ton: 'neutre', nom: 'nombre', optionnel: false, libelle: t('ecran.editeur.troupe.nombre'), valeur: BORNES_DE_LA_TROUPE.min, ...BORNES_DE_LA_TROUPE, pas: 1 }],
 });
 
+/** Le libellé de la rangée que l'étape `etape` tire dans `rangees`, lu à la collection de sa table. */
+function libelleDeLaRangeeTiree({ id, tirage }: EntreeDuDataset<'generateurs'>['etapes'][number], rangees: Readonly<Record<string, string>>, cat: Catalogue): string {
+  const rangee = rangees[id];
+  if (tirage.sur === 'carrieres') return garanti(entreeDe('careers', rangee, cat), rangee, 'carrière tirée').label;
+  const table = tirage.sur === 'table' ? tirage.table : tirage.tables[rangees[tirage.etape.id]];
+  if (table.type === 'especesAleatoires') return garanti(entreeDe('species', rangee, cat), rangee, 'espèce tirée').label;
+  return rangeesNommees(cat).find((r) => r.table.id === table.id && r.rangee.id === rangee)?.rangee.label ?? rangee;
+}
+
+/** Le formulaire qui tire du générateur `gen` en imposant la rangée de certaines étapes (`{ type: 'tirer', args:
+ *  [etablissement?, generateur, des] }`), sous l'id `id` : le générateur et l'établissement `etablissement` posés, puis,
+ *  par étape à rangées imposables (`rangeesImposables`), laissée au hasard ou choisie, son dé ; aucun sans une telle étape. */
+function formulaireDuTirage(id: string, gen: EntreeDuDataset<'generateurs'>, etablissement: string | undefined, cat: Catalogue): Formulaire[] {
+  const champs = gen.etapes.flatMap((e): Saisie[] => {
+    const rangees = rangeesImposables(e, cat);
+    return rangees.length ? [{
+      type: 'saisieChoix', id: `${id}/des/${e.id}`, ton: 'neutre', nom: e.id, optionnel: true, libelle: e.label, attente: attenteDuChoix(e.label),
+      valeurs: [
+        { libelle: t('ecran.editeur.tirage.auHasard'), valeur: null, presse: true, refus: null },
+        ...rangees.map((r) => ({ libelle: libelleDeLaRangeeTiree(e, { [e.id]: r.id }, cat), valeur: r.de, presse: false, refus: null })),
+      ],
+    }] : [];
+  });
+  return champs.length ? [{
+    type: 'formulaire', id, libelle: t('ecran.editeur.tirage.imposer', { generateur: gen.label }), verbe: 'tirer', focus: false, refus: null,
+    champs: [
+      ...(etablissement === undefined ? [] : [{ type: 'fixe' as const, id: `${id}/etablissement`, nom: 'etablissement', optionnel: false, valeur: etablissement }]),
+      { type: 'fixe', id: `${id}/generateur`, nom: 'generateur', optionnel: false, valeur: gen.id },
+      { type: 'saisieObjet', id: `${id}/des`, ton: 'neutre', nom: 'des', optionnel: false, libelle: t('ecran.editeur.tirage.des'), champs },
+    ],
+  }] : [];
+}
+
+/** Le tirage de la session `s` sous l'id `prefixe` (`tirageOffert`), celui du personnage sélectionné ou de l'établissement
+ *  `etablissement` du lieu sélectionné : le tirer de chaque générateur qui convient, toutes ses étapes au hasard ou
+ *  certaines imposées (`formulaireDuTirage`) ; s'il porte un tirage, chaque rangée tirée et la relancer, s'il se relit,
+ *  et le figer. */
+function elementsDuTirage(s: SessionDEdition, prefixe: string, etablissement?: string): (Ligne | Bouton | Formulaire)[] {
+  const offert = tirageOffert(s, etablissement);
+  if (!offert) return [];
+  const { generateurs, tirage, lu } = offert;
+  const cible = etablissement === undefined ? {} : { etablissement };
+  return [
+    ...generateurs.flatMap((g) => [
+      boutonDEdition(`${prefixe}/tirer/${g.id}`, t('ecran.editeur.tirage.tirer', { generateur: g.label }), { geste: 'tirer', generateur: g.id, ...cible }),
+      ...formulaireDuTirage(`${prefixe}/imposer/${g.id}`, g, etablissement, s.catalogue),
+    ]),
+    ...(lu ? lu.gen.etapes.filter((e) => lu.rangees[e.id] !== undefined).flatMap((e) => [
+      ligne(`${prefixe}/etape/${e.id}`, t('ecran.editeur.tirage.etape', { etape: e.label, rangee: libelleDeLaRangeeTiree(e, lu.rangees, s.catalogue) })),
+      boutonDEdition(`${prefixe}/etape/${e.id}/relancer`, t('ecran.editeur.tirage.relancer', { etape: e.label }), { geste: 'relancer', etape: e.id, ...cible }),
+    ]) : []),
+    ...(tirage ? [boutonDEdition(`${prefixe}/figer`, t('ecran.editeur.tirage.figer'), { geste: 'figer', ...cible })] : []),
+  ];
+}
+
 /** Le formulaire qui change l'identifiant `id` de la sélection, ou du porteur singulier du document ouvert sans elle. */
 const formulaireDeLIdentifiant = (id: string): Formulaire =>
   formulaireAUnChamp('identifier', t('ecran.editeur.identifier'), 'id', t('ecran.editeur.identifiant'), id, false);
@@ -1038,7 +1130,7 @@ const choixDeLaCouche = (s: SessionDEdition, id: string, z: number, jeu: (z: num
  *  bestiaire ; son cap parmi ceux que son type admet (`capsDeLaPose`) ; sa couche ; la lumière, les places et l'identifiant
  *  de chaque action d'un décor ;
  *  le poste d'un emplacement de siège et l'équipage exposé d'une coque ; l'inventaire d'un personnage, son parcours de carrière, son
- *  profil porté, ses sorts, ses rencontres, et le formulaire qui en pose une troupe ; les entrées de fiche qu'elle
+ *  profil porté, ses sorts, ses rencontres, le formulaire qui en pose une troupe, et son tirage ; les entrées de fiche qu'elle
  *  couvre ; le formulaire tiré du schéma de son type (`formulaireDe`) ; la supprimer. */
 function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const fiches = fichesDePersonnage(s.catalogue);
@@ -1059,7 +1151,7 @@ function inspecteurDEntite(s: SessionDEdition, ent: Scene['entities'][number], b
     ...(ent.postes?.length || ent.vehicule
       ? equipe(s, ent, 'equipage', ent.crewIds ?? [], (crewIds) => ({ geste: 'entite', patch: { crewIds } }))
       : []),
-    ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe()] : []),
+    ...(ent.kind === 'personnage' ? [...inventaire(s, ent), ...carrieres(s, ent), ...profilDeLEntite(s, ent), ...sorts(s, ent), ...rencontres(s, ent), formulaireDeLaTroupe(), ...elementsDuTirage(s, 'tirage')] : []),
     ...couverture(s, 'entite/couvre', ent.couvre, (couvre) => ({ geste: 'entite', patch: { couvre } })),
     ...formulaireDuPorteur(s, { sorte: 'entite', id: ent.id }, ent, branches),
     retirerLEntite(),
@@ -1165,7 +1257,7 @@ function poste(s: SessionDEdition, ent: Scene['entities'][number], p: NonNullabl
   ];
 }
 
-/** L'inventaire du personnage `ent` : chaque objet, par son id, à retirer et, s'il se porte (`isWearable`), porté ou
+/** L'inventaire du personnage `ent` : chaque objet, par son id, à retirer et, s'il se porte (`seMetEnUsage`), porté ou
  *  non ; ou la ligne qui dit qu'il n'en a aucun ; puis, en liste, chaque objet du projet (`objetsInstanciablesDuProjet`)
  *  qu'il n'a pas, à y ajouter. Chaque bouton écrit son intention sur l'objet (`inventaireApres`). */
 function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne)[] {
@@ -1181,7 +1273,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
         const objet = instances.get(trappingId);
         const id = `inventaire/${trappingId}`;
         return choix(id, objet?.label ?? resolveTrapping(trappingId)?.label ?? trappingId, [
-          ...(objet && isWearable(objet, s.catalogue) ? [boutonDEdition(`${id}/porte`, t('ecran.editeur.inventaire.porte'), ecrire({ porter: trappingId }), objet.equipped)] : []),
+          ...(objet && seMetEnUsage(objet, resolveTrapping, s.catalogue) ? [boutonDEdition(`${id}/porte`, t('ecran.editeur.inventaire.porte'), ecrire({ porter: trappingId }), objet.equipped)] : []),
           boutonDEdition(`${id}/retirer`, t('ecran.editeur.inventaire.retirer'), ecrire({ retirer: trappingId })),
         ]);
       })
@@ -1197,7 +1289,8 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
  *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
  *  en a une (`carriereOuverteA`, ADE3 68 l.5), qui n'offre ni Compétence ni Talent interdit à cette espèce (`interditALEspece`) ; chaque emplacement de dotation de l'actuelle, l'emplacement
  *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
- *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`). */
+ *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`) ; fermé, celui qui laisserait une carrière avant
+ *  le rang de celle qu'elle prolonge (`refusDuParcours`, #7492). */
 function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne | Bouton)[] {
   const cat = s.catalogue;
   const fiche = ficheDePersonnage(ent.creature?.id, cat);
@@ -1211,6 +1304,11 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const refusDeTenue = ent.appearance?.tenue ? t('ecran.editeur.carriere.tenue') : null;
   const tiree = (id: string, choisi: boolean, jeu: GesteDEdition) => boutonDEdition(`${id}/tiree`, t('ecran.editeur.carriere.tiree'), jeu, choisi);
   const parTalents = talentsDuParcours(p, cat).niveaux;
+  const refusDuRang = (carrieres: ParcoursDeCarriere['carrieres']): string | null => {
+    const faute = refusDuParcours({ carrieres }, porteur, cat);
+    const nom = (id: string) => entreeDe('careers', id, cat)?.label ?? id;
+    return faute?.motif === 'parcoursCarriereAProlonger' ? texteDeLaFaute({ ...faute, carriere: nom(faute.carriere), prolongee: nom(faute.prolongee) }) : null;
+  };
   const etapes = Object.entries(p.carrieres).flatMap(([id, niveau]) => {
     const levels = levelsForCareer(id, cat);
     const cle = `carriere/${id}`;
@@ -1221,17 +1319,17 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const sans = <T>(table: Readonly<Record<string, T>> | undefined, cle: string) => Object.fromEntries(Object.entries(table ?? {}).filter(([c]) => c !== cle));
     return [
       choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: entreeDe('careers', id, cat)!.label }), [
-        ...levels.map((l) => boutonDEdition(`${cle}/niveau/${l.level}`, t('ecran.editeur.carriere.niveau', { n: l.level, niveau: l.label }), ecrire({ ...p, carrieres: { ...p.carrieres, [id]: l.level } }), l.level === niveau)),
-        boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) })),
+        ...levels.map((l) => {
+          const carrieres = { ...p.carrieres, [id]: l.level };
+          return boutonDEdition(`${cle}/niveau/${l.level}`, t('ecran.editeur.carriere.niveau', { n: l.level, niveau: l.label }), ecrire({ ...p, carrieres }), l.level === niveau, refusDuRang(carrieres));
+        }),
+        boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) }), false, refusDuRang(sans(p.carrieres, id))),
       ]),
-      ...levels.filter((l) => l.level <= niveau).map((l) => {
-        const { offerts } = parTalents[id][l.level - 1];
-        return choix(`${cle}/talents/${l.level}`, t('ecran.editeur.carriere.talents', { n: l.level }), offerts.filter(permis('talent')).map((k) => {
+      ...parTalents[id].map(({ niveau: n, offerts }) => choix(`${cle}/talents/${n}`, t('ecran.editeur.carriere.talents', { n }), offerts.filter(permis('talent')).map((k) => {
           const pris = talents.some((r) => refKey(r.id, r.spec) === k);
           const autres = talents.filter((r) => refKey(r.id, r.spec) !== k);
-          return boutonDEdition(`${cle}/talents/${l.level}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
-        }), 'liste');
-      }),
+          return boutonDEdition(`${cle}/talents/${n}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
+      }), 'liste')),
       ...slots.filter((sl) => sl.needsChoice).map((sl) => {
         const designee = designations[sl.key];
         const pris = prisParLesAutres(sl, slots, designations);
@@ -1260,7 +1358,10 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   return [
     ...etapes,
     choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres) && (!espece || carriereOuverteA(c, espece, cat)))
-      .map((c) => boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres: { ...p.carrieres, [c.id]: 1 }, dotationsDeCarriere: undefined }), false, refusDeTenue)), 'liste'),
+      .map((c) => {
+        const carrieres = { ...p.carrieres, [c.id]: garanti(premierNiveau(c.id, cat), c.id, 'premier niveau de la carrière').level };
+        return boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres, dotationsDeCarriere: undefined }), false, refusDeTenue ?? (c.prolonge ? refusDuRang(carrieres) : null));
+      }), 'liste'),
     ...(actuelle ? emplacementsDeDotation(dotationsDuPnj(actuelle.id, actuelle.niveau, cat)).filter(estEmplacementRacine).flatMap(dotation) : []),
   ];
 }
@@ -1870,7 +1971,7 @@ function boutonsDesCouchages(prefixe: string, couchages: ReturnType<typeof couch
  *  du lieu (`placeServices`), la courante pressée (`{ geste: 'ciblerPoi', cible }`) ; ses établissements (`MapPlace.services`),
  *  chacun nommé avec son type, le bouton qui le retire, refusé avec sa raison (`{ geste: 'supprimer', element }`,
  *  `refusDeRetrait`), et, s'il héberge, chaque couchage qu'il vend, à retirer, et le choix de celui à ajouter
- *  (`couchagesDeLEtablissement`), et le formulaire qui change l'identifiant de chacune de ses offres, adressée par lui
+ *  (`couchagesDeLEtablissement`), son tirage (`elementsDuTirage`), et le formulaire qui change l'identifiant de chacune de ses offres, adressée par lui
  *  (`identifiantsDesElements`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
  *  kind }`). #3606 #4277 #5476 */
 function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton | Formulaire)[] {
@@ -1895,6 +1996,7 @@ function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choi
         ligne(`lieu/etablissement/${e.id}`, t('ecran.editeur.lieu.etablissement', { nom, type: nomDuType(e.kind.id) })),
         boutonDEdition(`lieu/etablissement/${e.id}/retirer`, t('ecran.editeur.lieu.etablissement.retirer', { nom }), { geste: 'supprimer', element: e.id }, false, refusDeRetrait(s, e.id)),
         ...boutonsDesCouchages(`lieu/etablissement/${e.id}`, couchagesDeLEtablissement(lieu, e.id, s.catalogue) ?? [], (c) => ('ajouter' in c ? { geste: 'ajouterCouchage', etablissement: e.id, couchage: c.ajouter } : { geste: 'retirerCouchage', etablissement: e.id, couchage: c.retirer })),
+        ...elementsDuTirage(s, `lieu/etablissement/${e.id}/tirage`, e.id),
         ...identifiantsDesElements('offre', (e.offres ?? []).map((o) => o.id), (id) => t('ecran.editeur.offre.identifier', { id }), e.id),
       ];
     }),
@@ -2073,7 +2175,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
 
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
- *  (`groupesDuLieu`) ; son ambiance, son échelle, sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
+ *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ et ses emprises ; de
  *  chacune de ses emprises, le formulaire qui change son identifiant (`identifiantsDesElements`) et le bouton qui la retire ; de
  *  chacun de ses bâtiments, de ses quais et de ses pontons, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
@@ -2102,6 +2204,10 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...listeDIds('scene/groupes', 'scene.groupes', scene.groups, new Map(groupesDuLieu(s.catalogue).map((g) => [String(g.valeur), g.libelle])), (groups) => scalaire({ groups })),
     choix('scene/ambiance', t('ecran.editeur.scene.ambiance'), AMBIANCES.map((a) => boutonDEdition(`scene/ambiance/${a}`, t(`ecran.editeur.scene.ambiance.${a}`), scalaire({ ambiance: a }), (scene.ambiance ?? 'exterieur') === a))),
     ...reglette('scene/echelle', t('ecran.editeur.scene.echelle', { v: echelle }), echelle, PAS_D_ECHELLE, (v) => scalaire({ metresPerTile: v })),
+    choix('scene/deplacement', t('ecran.editeur.scene.deplacement'), [
+      boutonDEdition('scene/deplacement/cases', t('ecran.editeur.scene.deplacement.cases'), scalaire({ deplacement: null }), scene.deplacement === undefined),
+      boutonDEdition('scene/deplacement/libre', t('ecran.editeur.scene.deplacement.libre'), scalaire({ deplacement: 'libre' }), scene.deplacement === 'libre'),
+    ]),
     choix('scene/lumiere', t('ecran.editeur.scene.lumiere'), [
       boutonDEdition('scene/lumiere/auto', t('ecran.editeur.scene.lumiere.auto'), scalaire({ ambientLight: null }), scene.ambientLight === undefined),
       ...lightLevels.map((l) => boutonDEdition(`scene/lumiere/${l.id}`, l.label, scalaire({ ambientLight: l.id }), scene.ambientLight === l.id)),
@@ -2109,7 +2215,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
     ...reglette('scene/nord', scene.northDeg === undefined ? t('ecran.editeur.scene.nord.haut') : t('ecran.editeur.scene.nord', { v: scene.northDeg }), scene.northDeg ?? 0, PAS_DU_NORD,
       (v) => sur({ nord: v }), { libelle: t('ecran.editeur.scene.nord.defaut'), jeu: sur({ nord: null }), presse: scene.northDeg === undefined }),
     choix('scene/environnement', t('ecran.editeur.scene.environnement'), [null, ...ENVIRONNEMENTS].map((e) =>
-      boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? t(`ecran.editeur.scene.environnement.${e}`) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
+      boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? libelleDeValeur(environnementDeSceneSchema, e) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
     choix('scene/meteo', t('ecran.editeur.scene.meteo'), [
       boutonDEdition('scene/meteo/aucune', nonDit, scalaire({ weather: null }), scene.weather === undefined),
       ...collectionDuCatalogue('weatherConditions', s.catalogue).map((m) => boutonDEdition(`scene/meteo/${m.id}`, m.label, scalaire({ weather: { id: m.id as Id<'weatherCondition'> } }), scene.weather?.id === m.id)),
@@ -2651,7 +2757,8 @@ const estNombre = (v: unknown): v is number => typeof v === 'number' && Number.i
  *  formulaire des zones sont exactement les arguments qui précèdent l'identifiant ; celui
  *  qui décrit la scène, sa description, retirée si elle est laissée vide ; celui qui ajoute un drapeau de départ à la
  *  scène, vrai ; celui qui pose une troupe du personnage sélectionné, `{ geste: 'troupe', nombre }`, un entier entre
- *  `BORNES_DE_LA_TROUPE` ; celui qui écrit une valeur d'un formulaire tiré du schéma (`valeurDuFormulaire`), `args` son porteur,
+ *  `BORNES_DE_LA_TROUPE` ; celui qui tire d'un générateur en imposant des étapes (`formulaireDuTirage`), `{ geste: 'tirer',
+ *  generateur, etablissement?, des? }`, chaque dé l'un de ceux qu'offre son étape, une étape au hasard sans dé ; celui qui écrit une valeur d'un formulaire tiré du schéma (`valeurDuFormulaire`), `args` son porteur,
  *  son chemin et la valeur saisie, `{ geste: 'valeur', porteur, chemin, valeur }`, quand un formulaire des zones porte
  *  ce porteur et ce chemin, ou qu'une valeur d'un de leurs choix joue ce geste même ; `undefined` si les zones ne
  *  portent pas ce formulaire ou si `args` n'est pas ce qu'il saisit. */
@@ -2675,6 +2782,18 @@ export function gesteDuFormulaire(z: Pick<ZonesDeLEditeur, 'editeur.inspecteur'>
     const [nombre, ...reste] = jeu.args as unknown[];
     const borne = estEntier(nombre) && nombre >= BORNES_DE_LA_TROUPE.min && nombre <= BORNES_DE_LA_TROUPE.max;
     return formulaires.length && !reste.length && borne ? { geste: 'troupe', nombre } : undefined;
+  }
+  if (jeu.type === 'tirer') {
+    const designe = (jeu.args as unknown[]).slice(0, -1);
+    const des: unknown = jeu.args[jeu.args.length - 1];
+    const offert = formulaires.find((f) => memeJsonCanonique(f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : [])), designe));
+    const saisies = offert?.champs.flatMap((c) => (c.type === 'saisieObjet' ? c.champs : []));
+    if (!saisies || !estObjet(des)) return undefined;
+    const offre = ([etape, de]: [string, unknown]) => saisies.some((c) => c.type === 'saisieChoix' && c.nom === etape && c.valeurs.some((v) => v.valeur === de));
+    if (!Object.entries(des).every(offre)) return undefined;
+    const imposes = Object.fromEntries(Object.entries(des as Record<string, number | null>).flatMap(([etape, de]) => (de === null ? [] : [[etape, de]])));
+    const [generateur, etablissement] = [...designe].reverse() as [string, string?];
+    return { geste: 'tirer', generateur, ...(etablissement === undefined ? {} : { etablissement }), ...(Object.keys(imposes).length ? { des: imposes } : {}) };
   }
   const [valeur, ...reste] = jeu.args as unknown[];
   const vide = valeur === undefined || valeur === null;
@@ -2701,8 +2820,14 @@ function refusDeLaValeurDit(s: SessionDEdition, g: Extract<GesteDEdition, { gest
   return refus === null ? null : refusDeValeurDit(refus, g.chemin);
 }
 
+/** Pourquoi la session `s` ne joue pas le tirage du geste `g` (`refusDuTirage`), dit à l'auteur ; `null` si elle le joue. */
+function refusDuTirageDit(s: SessionDEdition, g: Parameters<typeof refusDuTirage>[1]): string | null {
+  const refus = refusDuTirage(s, g);
+  return refus === null ? null : refusDeValeurDit(refus, ['tirage']);
+}
+
 /** Les verbes des formulaires de l'inspecteur. */
-export const VERBES_DE_FORMULAIRE = ['nommer', 'identifier', 'decrire', 'drapeau', 'valeur', 'troupe'] as const;
+export const VERBES_DE_FORMULAIRE = ['nommer', 'identifier', 'decrire', 'drapeau', 'valeur', 'troupe', 'tirer'] as const;
 
 /** Si `g` est l'issue de l'écriture d'un enregistrement au dépôt : `{ geste: 'enregistrement', reussi }`, rien de plus. */
 function estLIssueDUnEnregistrement(g: unknown): g is Extract<GesteDEdition, { geste: 'enregistrement' }> {
@@ -2741,14 +2866,15 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
  *  coller (`{ geste: 'coller', entite }`), refusée en `regle` sans case pointée sur la couche (`refusHorsCouche`) ou de sa
  *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
- *  (`refusDeLaValeurDit`) ou un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) se refuse en `regle`. Les
+ *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`) ou un tirage qu'elle ne joue pas
+ *  (`refusDuTirageDit`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
 export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
   let geste: GesteDEdition;
   if ('type' in jeu) {
     const zones = zonesDeLEditeur(s);
     const nomme = gesteDuFormulaire(zones, jeu);
-    valider(nomme, 'editer : un formulaire des zones editeur.*, { type: nommer | identifier | decrire | drapeau, args: [texte] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
+    valider(nomme, 'editer : un formulaire des zones editeur.*, { type: nommer | identifier | decrire | drapeau, args: [texte] }, { type: tirer, args: [etablissement?, generateur, des] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
     const refuse = refusDuFormulaire(zones, jeu.type);
     if (refuse) throw new ErreurDeGeste('regle', refuse);
     geste = nomme!;
@@ -2773,7 +2899,7 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
     }
     geste = edition as GesteDEdition;
   }
-  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : null;
+  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : geste.geste === 'tirer' || geste.geste === 'relancer' ? refusDuTirageDit(s, geste) : null;
   if (refus) throw new ErreurDeGeste('regle', refus);
   return geste;
 }

@@ -2,11 +2,18 @@
  * Verdicts de la DÉPENSE DE PX, en module FEUILLE : la couture `depenserPx` (`noyau/partyFlow.ts`) et la
  * vue d'avancement (`noyau/monde/advancement.ts`) les lisent toutes deux, sans que l'une importe l'autre.
  */
-import { coutDeLAugmentation, mentorBlocks, validateCareerChange, type CareerChangeContext, type CibleDAugmentation } from '../engine/advancement';
+import {
+  coutDeLAugmentation,
+  mentorBlocks,
+  prolongementManquant,
+  validateCareerChange,
+  type CareerChangeContext,
+  type CibleDAugmentation,
+} from '../engine/advancement';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { carriereOuverteA, careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { interditALEspece, talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
 import {
@@ -131,23 +138,35 @@ function especeFermee(hero: Combatant, careerId: string, cat: Catalogue): boolea
   return carriere !== undefined && !(espece ? carriereOuverteA(carriere, espece, cat) : careersForSpecies(undefined, true, cat).some((c) => c.id === careerId));
 }
 
+/** Le Niveau `niveau` est-il réservé (`races`) à d'autres peuples que celui de `hero` ? #7492 */
+export function niveauFerme(hero: Combatant, niveau: NiveauDeCarriere, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const espece = entreeDe('species', hero.species, cat);
+  return niveau.races !== undefined && !(espece && niveau.races.some((race) => race === espece.refChar));
+}
+
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par
- *  l'appelant), même Classe, niveau cible existant, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 */
-export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus()): CareerChangeContext {
+ *  l'appelant), même Classe, entrée visée (`alternatif` : son id, absent pour le niveau d'origine) existante et ouverte, carrière
+ *  prolongée à son rang, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 ; #7492 */
+export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): CareerChangeContext {
+  const cible = niveauVise(newCareer, newLevel, alternatif, cat);
   return {
     completed,
     sameClass: entreeDe('careers', hero.career, cat)?.class.id === entreeDe('careers', newCareer, cat)?.class.id,
-    targetLevelExists: levelsForCareer(newCareer, cat).some((l) => l.level === newLevel),
+    targetLevelExists: cible !== undefined,
+    premierNiveau: premierNiveau(newCareer, cat)?.level,
+    prolongement: prolongementManquant(hero, newCareer, cat),
+    autreEntree: cible !== undefined && ligneDuHeros(hero, newCareer, cat).find((l) => l.level === newLevel)?.id !== cible.id,
+    niveauFerme: cible !== undefined && niveauFerme(hero, cible, cat),
     gmJump: regleDeProgression(hero, 'progression-saut-de-niveau', cat),
     especeFermee: especeFermee(hero, newCareer, cat),
   };
 }
 
-/** Refus de changer de Carrière : combat, cible fermée (`validateCareerChange`), puis PX — la raison que
- *  rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
+/** Refus de changer de Carrière vers l'entrée visée (`contexteDeChangement`) : combat, cible fermée (`validateCareerChange`),
+ *  puis PX — la raison que rend `changerDeCarriere`, ou `null`. Verdict UNIQUE du geste et de la vue d'avancement. */
 export function refusDeChangerDeCarriere(
-  s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean,
+  s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string,
 ): RaisonDuRefus | null {
-  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s)));
+  const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s), alternatif));
   return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : { motif: 'careerRefused', qui: nomDe(hero), raison: v.reason });
 }

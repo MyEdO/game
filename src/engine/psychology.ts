@@ -38,13 +38,15 @@ import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, t
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
 import { elanDe } from './elan';
-import { featuresOf } from './combatFeatures/dispatch';
+import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
+import { passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
+import { effetsAgissants } from './suspension';
 
 export { PSY } from './psych/registry';
 
@@ -217,7 +219,8 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    if (foe.causesPeur) cands.push({ kind: PSY.peur, indice: foe.causesPeur });
+    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat));
+    if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
   cands.push(...targetCausedSourcesFor(self, s, cat));
@@ -277,7 +280,8 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   }
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
-  if (featuresOf(self, cat).some(({ def, ctx }) => def.immunitePsyEnvers?.includes(channel) && specVise(ctx.spec, s, self, cat))) return true;
+  // ADE II 04 l.484 ; CRB 021 l.258
+  if (passiveMods(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psych.includes(channel) && specVise(m.spec, s, self, cat))) return true;
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
 }
 
@@ -483,7 +487,7 @@ export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined
   // (`ActiveEffect.psychImmune`), OU un état psy porté qui l'accorde (Frénésie → `psychology.json`
   // `psychImmune:true`, LDB 21 l.33) — lu GÉNÉRIQUEMENT, jamais par-nom.
   return !!c.psychImmune
-    || (c.activeEffects ?? []).some((e) => e.psychImmune)
+    || effetsAgissants(c).some((e) => e.psychImmune)
     || (c.psychState ?? []).some((p) => entreeDe('psychologies', p.type, cat)?.psychImmune);
 }
 
@@ -623,7 +627,7 @@ export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuP
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsConferes(c, cat), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
   const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
-  if ((c.activeEffects ?? []).some((e) => e.ignoreAnimosity)) {
+  if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
   }
   return all;

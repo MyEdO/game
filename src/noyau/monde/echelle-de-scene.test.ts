@@ -8,7 +8,7 @@
  * son rôle, ou il sort ROUGE et NOMMÉ.
  *
  * CE QUE CE DÉTECTEUR VOIT, ET LUI SEUL : une DIVISION dont le diviseur est écrit `mpt` / `MPT` /
- * `metresPerTile` / `sceneMetresPerTile(…)`, ou une RECOPIE du défaut (`metresPerTile ?? 2`), dans le
+ * `metresPerTile` / `echelle.metresParUnite` / `sceneMetresPerTile(…)`, ou une RECOPIE du défaut (`metresPerTile ?? 2`), dans le
  * code de PRODUCTION de `src` (les tests, les snapshots et les commentaires sont hors mesure).
  * Il ne voit PAS : une division par une variable intermédiaire (`const e = mpt; x / e`), une
  * multiplication (le sens cases→mètres, qui n'a qu'un site canonique, `gpToWorld`), ni un littéral
@@ -23,7 +23,7 @@ const sansCommentaire = (s: string): string =>
   s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
     .split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
 
-const DIVISION = /\/\s*(?:opts\.mpt\b|mpt\b|MPT\b|metresPerTile\b|sceneMetresPerTile\()/;
+const DIVISION = /\/\s*(?:opts\.mpt\b|mpt\b|MPT\b|metresPerTile\b|echelle\.metresParUnite\b|sceneMetresPerTile\()/;
 const RECOPIE = /metresPerTile\s*\?\?\s*2/;
 
 /**
@@ -35,20 +35,15 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
   { fichier: 'geometry/grid.ts', texte: 'return scene?.metresPerTile ?? 2;', role: 'sceneMetresPerTile — LE défaut du monde (LDB 15 l.12), lu par tous les autres' },
 
   // ── LES COUTURES du décor volumique (#1507) : une par CONCEPT, jamais deux pour le même
-  { fichier: 'noyau/monde/volume/propVolumes.ts', texte: 'const [rx, ry] = rotatePropLocal(p.xM / mpt, p.yM / mpt, facing);', role: 'GÉOMÉTRIE d’une recette de décor → cases du monde' },
-  { fichier: 'data/schemas/props.types.ts', texte: 'const [ax, ay] = rotatePropLocal(slot.anchor.xM / mpt, slot.anchor.yM / mpt, cap);', role: 'ANCRE d’une place assise → case du corps assis' },
-  { fichier: 'noyau/monde/vision.ts', texte: 'const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent.facing ?? CAP_IDENTITE_PROP) : [0, 0];', role: 'FOYER d’une lampe (centre de la primitive émettrice) → offset en cases' },
+  { fichier: 'noyau/monde/volume/propVolumes.ts', texte: 'const [rx, ry] = rotatePropLocal(p.xM / mpt, p.yM / mpt, ancrage);', role: 'GÉOMÉTRIE d’une recette de décor → cases du monde' },
+  { fichier: 'data/schemas/props.types.ts', texte: 'const [ax, ay] = rotatePropLocal(slot.anchor.xM / mpt, slot.anchor.yM / mpt, orientation);', role: 'ANCRE d’une place assise → case du corps assis' },
+  { fichier: 'noyau/monde/vision.ts', texte: 'const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent) : [0, 0];', role: 'FOYER d’une lampe (centre de la primitive émettrice) → offset en cases' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const axe = (c: number, [lo, hi]: readonly [number, number]) => (c >= 0 ? c * hi : -c * lo) / mpt;', role: 'CALAGE d’un décor (part de son jeu libre, en mètres) → décalage de son ancre en cases' },
   { fichier: 'noyau/monde/vision.ts', texte: 'export const rayonEnCases = (radiusM: number, mpt: number): number => radiusM / mpt;', role: 'RAYON d’une source de lumière → cases (RÉEL : le dégradé le lit comme une longueur)' },
   { fichier: 'data/schemas/props.types.ts', texte: 'const enCases = (metres: number): number => Math.max(1, Math.ceil(metres / mpt - 1e-9));', role: 'EMPRISE du corps tourné d’un décor → cases de son empreinte (#1509, arrondi haut, plancher 1)' },
 
   // ── LES PORTÉES de règle chiffrées en mètres
-  { fichier: 'engine/grid.ts', texte: 'export const casesDansLaPortee = (metres: number, metresPerTile: number): number => (metres <= 0 ? 0 : Math.max(1, Math.floor(metres / metresPerTile)));', role: 'PORTÉE sans dépassement (sort, Allonge, Dissipation, poussée, téléport, budget de Marche, Vol, portée de Charge, Fuite) → cases (arrondi bas, plancher 1, 0 à 0 m)' },
-  { fichier: 'engine/grid.ts', texte: 'export const casesDansLaPorteeSansPlancher = (metres: number, metresPerTile: number): number => Math.max(0, Math.floor(metres / metresPerTile));', role: 'PORTÉE STRICTE (gabarit d’un sort de zone, Course, saut, repoussement de Perturbante) → cases (arrondi bas, plancher 0)' },
-  { fichier: 'engine/grid.ts', texte: 'export const porteeEnCases = (metres: number, metresPerTile: number): number => Math.max(1, Math.ceil(metres / metresPerTile));', role: 'SEUIL « au moins » (Avantage de Charge) et PORTÉE d’une aura/d’un effet d’aire → cases (arrondi haut, plancher 1)' },
-  { fichier: 'noyau/combat/porteBouclier.ts', texte: 'export const casesDeLaPoussee = (scene: Scene | null): number => Math.max(1, Math.round(METRES_DE_LA_POUSSEE / sceneMetresPerTile(scene)));', role: 'recul de 2 m de la poussée au bouclier → cases' },
-  { fichier: 'engine/movement.ts', texte: 'return Math.ceil((2 * Math.max(0, metres)) / metresPerTile);', role: 'coût d’ESCALADE (mètres de dénivelé) → budget de Marche en cases' },
-  { fichier: 'engine/scatter.ts', texte: 'const distTiles = Math.max(0, Math.round(distanceM / metresPerTile));', role: 'DISPERSION d’un tir (mètres) → cases' },
+  { fichier: 'engine/grid.ts', texte: 'estContinue(echelle) ? Math.max(0, metres) / echelle.metresParUnite : enCases(metres / echelle);', role: 'PORTÉE et SEUIL de règle, escalade, dispersion, poussée → cases arrondies par la conversion qui l’appelle, exacts sur une scène au déplacement libre' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
   // ── LE MONDE NAVAL (portées de coque, en mètres au RAW)
@@ -76,7 +71,7 @@ describe('échelle de la scène — les sites de traduction mètres ⇄ cases so
   it('aucun site de division par l’échelle qui ne soit DÉCLARÉ (et aucune déclaration morte)', () => {
     const vus = mesures().map(cle).sort();
     const declares = SITES.map(cle).sort();
-    expect(vus.length, 'aucun site lu : ce contrat ne mesurerait plus rien').toBeGreaterThan(15);
+    expect(vus.length, 'aucun site lu : ce contrat ne mesurerait plus rien').toBeGreaterThan(10);
     expect(vus).toEqual(declares);
   });
 

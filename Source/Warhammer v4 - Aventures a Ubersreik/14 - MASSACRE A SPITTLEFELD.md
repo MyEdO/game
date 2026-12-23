@@ -47,9 +47,9 @@ La maladie qui afflige Spittlefeld est l'Infection du sang, une septicémie caus
 
 *Massacre à Spittlefeld* est spécialement conçu pour s'adapter à toute campagne en cours, ou pour être joué comme un scénario indépendant. Les accroches suivantes peuvent être utilisées pour amener les Personnages vers l'aventure.
 
-- 0 Les Personnages sont récemment arrivés à Ubersreik et ont besoin d'un endroit bon marché où dormir. Gino (voir page 82) gère un refuge peu onéreux, mais très sale, au rez-de-chaussée du bâtiment. Cela ne coûte que 5 sous de cuivre par nuit, mais c'est dans un quartier mal famé.
-- 0 Les Personnages se sont saoulés la veille et se retrouvent à Spittlefeld par erreur alors qu'ils rentraient chez eux. Gino prend pitié d'eux et les héberge pour la nuit dans son refuge, pour la modique somme de 5 sous par nuit, il insistera pour être payé.
-- 0 La nuit précédente, une substance a été versée dans les boissons des Personnages. Ils ont été kidnappés par Srulem et Sreluc (voir page 88) pour une demande de rançon, mais depuis les choses ont mal tourné. Maintenant, les deux frères ont de plus gros problèmes à résoudre, et ils ont complètement oublié les Personnages.
+- Les Personnages sont récemment arrivés à Ubersreik et ont besoin d'un endroit bon marché où dormir. Gino (voir page 82) gère un refuge peu onéreux, mais très sale, au rez-de-chaussée du bâtiment. Cela ne coûte que 5 sous de cuivre par nuit, mais c'est dans un quartier mal famé.
+- Les Personnages se sont saoulés la veille et se retrouvent à Spittlefeld par erreur alors qu'ils rentraient chez eux. Gino prend pitié d'eux et les héberge pour la nuit dans son refuge, pour la modique somme de 5 sous par nuit, il insistera pour être payé.
+- La nuit précédente, une substance a été versée dans les boissons des Personnages. Ils ont été kidnappés par Srulem et Sreluc (voir page 88) pour une demande de rançon, mais depuis les choses ont mal tourné. Maintenant, les deux frères ont de plus gros problèmes à résoudre, et ils ont complètement oublié les Personnages.
 
 
 #### <span id="page-82-0"></span>LE CONCIERGE DE L'IMMEUBLE
@@ -99,17 +99,17 @@ Sans surprise, les locataires de Gino sont terrifiés par ce qui se passe. Certa
 
 Si vous souhaitez que les choses demeurent simple, un Test de **Ragot Facile (+40)** révèle les détails suivants sur l'épidémie auprès des locataires inquiets. Des Degrés de Réussite supplémentaires révèlent des informations en sus. Chacune des rumeurs est associée à un PNJ en exemple, mais n'hésitez pas à le modifier à votre guise. Si vous préférez, vous pouvez aussi jouer ces conversations sans Test de **Ragot** si cela fonctionne mieux avec votre groupe.
 
-- 0 *« Le premier à mourir fut Argus Finkel. Il vivait au quatrième étage, et il est décédé il y a quatre semaines. C'est vraiment dommage. Il chantait de merveilleuses ballades. Soudain, sa gorge s'est couvertes de bleus, ses yeux étaient exorbités, et il est mort le lendemain. »*
+- *« Le premier à mourir fut Argus Finkel. Il vivait au quatrième étage, et il est décédé il y a quatre semaines. C'est vraiment dommage. Il chantait de merveilleuses ballades. Soudain, sa gorge s'est couvertes de bleus, ses yeux étaient exorbités, et il est mort le lendemain. »*
   - Godfrey Schott, blanchisseur
-- 0 *« Il en tombe seulement quatre par jour. Pas si terrible, au regard de la plupart des épidémies que j'ai vécues, mais c'est déjà assez pour que les shalléens grincent des dents. »*
+- *« Il en tombe seulement quatre par jour. Pas si terrible, au regard de la plupart des épidémies que j'ai vécues, mais c'est déjà assez pour que les shalléens grincent des dents. »*
   - Henrietta Morrhandler, conductrice de corbillard à la retraite
-- 0 *« Ces personnes décédées, toutes n'habitaient pas Spittlefeld… Mais la plupart d'entre elles, si. Les gens quartiers environnants ont également été atteints, mais nous avons essuyé le pire de cette épidémie, comme d'habitude. »*
+- *« Ces personnes décédées, toutes n'habitaient pas Spittlefeld… Mais la plupart d'entre elles, si. Les gens quartiers environnants ont également été atteints, mais nous avons essuyé le pire de cette épidémie, comme d'habitude. »*
   - Kurt Sprecher, bon-à-rien
-- 0 *« Avant, plus de gens vivaient ici. Pour chaque personne que vous voyez maintenant, il y en avait trois de plus. Impossible de se faufiler alors sans bousculer quelqu'un. Surtout avec tous ces gamins des rues aux bons soins de Passerine. Beaucoup d'entre eux se sont enfuis lorsque la maladie a commencé, mais beaucoup en sont morts aussi. »*
+- *« Avant, plus de gens vivaient ici. Pour chaque personne que vous voyez maintenant, il y en avait trois de plus. Impossible de se faufiler alors sans bousculer quelqu'un. Surtout avec tous ces gamins des rues aux bons soins de Passerine. Beaucoup d'entre eux se sont enfuis lorsque la maladie a commencé, mais beaucoup en sont morts aussi. »*
   - Bella Schnatzer, voleuse de chats
-- 0 *« Ça te prend vite, tu vois. Ça te brûle direct en une fraction de seconde, c'est la vérité. Tu vas te coucher, en pleine santé, la minute suivante tu te réveilles malade comme un chien avec le cou meurtri et avec la pire fièvre que tu n'aies jamais eue. Certains s'en vont en un jour, d'autres tiennent une semaine. »*  - Gudrun Drexler, manouvrier
-- 0 *« Ce matin, Gino a trouvé le doktor Gilani avec de la fièvre. Elle qui a été envoyée pour nous sauver est tombée aux mains du Seigneur des Fléaux. Nous sommes condamnés, je vous le dis ! Shallya devrait être avec nous, et pas en train de nous isoler ! »* - Nikolas Krud, parieur
-- 0 *« J'ai entendu ce bon à rien de Srulem crier plus tôt que l'elfe à l'étage ne sert à rien, qu'il est responsable de tout ça, et qu'il va le tuer ; je l'ai entendu, je le jure. Bien sûr, Srulem est comme son frère Sreluc, c'est une grande gueule, donc je doute qu'il y ait quoi que ce soit de vrai dans ce qu'il raconte. »* 
+- *« Ça te prend vite, tu vois. Ça te brûle direct en une fraction de seconde, c'est la vérité. Tu vas te coucher, en pleine santé, la minute suivante tu te réveilles malade comme un chien avec le cou meurtri et avec la pire fièvre que tu n'aies jamais eue. Certains s'en vont en un jour, d'autres tiennent une semaine. »*  - Gudrun Drexler, manouvrier
+- *« Ce matin, Gino a trouvé le doktor Gilani avec de la fièvre. Elle qui a été envoyée pour nous sauver est tombée aux mains du Seigneur des Fléaux. Nous sommes condamnés, je vous le dis ! Shallya devrait être avec nous, et pas en train de nous isoler ! »* - Nikolas Krud, parieur
+- *« J'ai entendu ce bon à rien de Srulem crier plus tôt que l'elfe à l'étage ne sert à rien, qu'il est responsable de tout ça, et qu'il va le tuer ; je l'ai entendu, je le jure. Bien sûr, Srulem est comme son frère Sreluc, c'est une grande gueule, donc je doute qu'il y ait quoi que ce soit de vrai dans ce qu'il raconte. »* 
   - Klaus Unhöfich, « commère »
 
 
@@ -117,18 +117,18 @@ Si vous souhaitez que les choses demeurent simple, un Test de **Ragot Facile (+4
 
 Une douzaine de familles demeure encore à Spittlefeld, mais les détails de leur composition sont laissés à votre appréciation.
 
-- 0 Les Drexler, qui prétendent être bien plus riches qu'ils ne le sont réellement.
-- 0 Les Händescheim, une famille de ramasseurs d'excréments (ils les ramassent et ils les vendent, oui, oui, c'est un métier).
-- 0 Les Loserboden, une famille qui a l'habitude de cuisiner des ragoûts qui empestent tout le bâtiment. Ce sont également les meilleurs clients des Händescheim.
-- 0 Les Krud, une famille avec tant de gosses, qu'on jurerait des halflings.
-- 0 Les Morrhandler, qui ont toujours rêvé de devenir membres de la Guilde des Pleureurs.
-- 0 Les pupilles de Passerine, un troupeau de gamins des rues et orphelins sous la protection d'Annika Passerine.
-- 0 Les Schnatzer, ce sont des petits criminels avec un bon fond, mais sans les fonds.
-- 0 Les Schott, qui exploitent une laverie répugnante au rez-de-chaussée.
-- 0 Les Échardes de Spittlefeld, une famille de mendiants halflings souvent confondus avec les orphelins de Passerine.
-- 0 Les Sprecher, une famille extrêmement pauvre qui fait remonter l'origine de sa lignée à la fondation de Spittlefeld.
-- 0 Les Unhöflich, des commères notoires peu appréciées parce qu'elles ont la mémoire longue.
-- 0 Les von Adelbergheimdorf, une petite famille qui ment sur ses origines soi-disant nobles.
+- Les Drexler, qui prétendent être bien plus riches qu'ils ne le sont réellement.
+- Les Händescheim, une famille de ramasseurs d'excréments (ils les ramassent et ils les vendent, oui, oui, c'est un métier).
+- Les Loserboden, une famille qui a l'habitude de cuisiner des ragoûts qui empestent tout le bâtiment. Ce sont également les meilleurs clients des Händescheim.
+- Les Krud, une famille avec tant de gosses, qu'on jurerait des halflings.
+- Les Morrhandler, qui ont toujours rêvé de devenir membres de la Guilde des Pleureurs.
+- Les pupilles de Passerine, un troupeau de gamins des rues et orphelins sous la protection d'Annika Passerine.
+- Les Schnatzer, ce sont des petits criminels avec un bon fond, mais sans les fonds.
+- Les Schott, qui exploitent une laverie répugnante au rez-de-chaussée.
+- Les Échardes de Spittlefeld, une famille de mendiants halflings souvent confondus avec les orphelins de Passerine.
+- Les Sprecher, une famille extrêmement pauvre qui fait remonter l'origine de sa lignée à la fondation de Spittlefeld.
+- Les Unhöflich, des commères notoires peu appréciées parce qu'elles ont la mémoire longue.
+- Les von Adelbergheimdorf, une petite famille qui ment sur ses origines soi-disant nobles.
 
 # **Le bon Doktor**
 
@@ -278,11 +278,11 @@ Si les Personnages entrent dans le sous-sol pendant la journée, il y a 10% de c
 
 Les Personnages peuvent se sentir mal à l'aise à l'idée de combattre seuls un vampire, et demander aux autres locataires de les aider. Mais chacun trouvera une excuse, plus ou moins valable, pour décliner l'offre.
 
-- 0 Malheureusement, Gino est beaucoup trop grand pour passer dans l'escalier et ce serait encore pire pour lui dans l'étroit sous-sol.
-- 0 Annika Passerine refuse de laisser seuls ses enfants, surtout si les Personnages sont assez stupides pour lui dire qu'il y a un vampire en liberté.
-- 0 Sreluc Yeux-Blancs refuse également de quitter son frère. Srulem, par contre, est déterminé à venir avec les Personnages, mais ne peut même pas tenir debout sans que deux personnes l'aident.
-- 0 Eluharath Crêtedevague ne prendra même pas la peine de répondre à leurs appels à l'aide : se protéger lui-même, et c'est tout.
-- 0 Les autres locataires s'agglutinent tous nerveusement au sommet des escaliers si on leur dit ce qui se passe au sous-sol. Aucun d'eux n'est assez courageux pour partir à la recherche d'un vampire.
+- Malheureusement, Gino est beaucoup trop grand pour passer dans l'escalier et ce serait encore pire pour lui dans l'étroit sous-sol.
+- Annika Passerine refuse de laisser seuls ses enfants, surtout si les Personnages sont assez stupides pour lui dire qu'il y a un vampire en liberté.
+- Sreluc Yeux-Blancs refuse également de quitter son frère. Srulem, par contre, est déterminé à venir avec les Personnages, mais ne peut même pas tenir debout sans que deux personnes l'aident.
+- Eluharath Crêtedevague ne prendra même pas la peine de répondre à leurs appels à l'aide : se protéger lui-même, et c'est tout.
+- Les autres locataires s'agglutinent tous nerveusement au sommet des escaliers si on leur dit ce qui se passe au sous-sol. Aucun d'eux n'est assez courageux pour partir à la recherche d'un vampire.
 
 
 #### TABLEAU DES RENCONTRES ALÉATOIRES DANS LE LABYRINTHE
@@ -344,10 +344,10 @@ Une fois que les Personnages se sont occupés de Maria Melone, ils peuvent capte
 
 Les Points d'Expérience suivants doivent être attribués à la fin de l'aventure :
 
-- 0 50 à 75 points chacun pour une bonne interprétation de leur rôle.
-- 0 25 points chacun pour avoir aidé Annika Passerine à obtenir des médicaments.
-- 0 25 points chacun pour avoir aidé Sreluc à retrouver son frère et désamorcé la situation avec Eluharath.
-- 0 50 points chacun pour avoir tué le vampire.
+- 50 à 75 points chacun pour une bonne interprétation de leur rôle.
+- 25 points chacun pour avoir aidé Annika Passerine à obtenir des médicaments.
+- 25 points chacun pour avoir aidé Sreluc à retrouver son frère et désamorcé la situation avec Eluharath.
+- 50 points chacun pour avoir tué le vampire.
 
 #### **Conséquences**
 

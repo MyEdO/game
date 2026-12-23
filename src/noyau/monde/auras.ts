@@ -19,6 +19,7 @@ import type { CodexTarget } from '../../engine/ruleRefs';
 import { distanceDeCombat } from './footprint';
 import { type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { effetsAgissants } from '../../engine/suspension';
 
 type AuraPortee = NonNullable<Combatant['activeEffects']>[number]['aura'] & {};
 
@@ -30,11 +31,11 @@ function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undef
       const aura = entreeDe('talents', talentId, catalogueDuProcessus())?.aura;
       return aura ? [{ aura: aura as AuraPortee, src: { category: 'talents', id: talentId } as CodexTarget }] : [];
     }),
-    ...(c.activeEffects ?? []).flatMap((e) => (e.aura ? [{ aura: e.aura, src: effectRef(e) }] : [])),
+    ...effetsAgissants(c).flatMap((e) => (e.aura ? [{ aura: e.aura, src: effectRef(e) }] : [])),
   ];
 }
 
-/** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
+/** Les `passifsProjetes` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
  *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
  *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source.
  *  ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 */

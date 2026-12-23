@@ -53,6 +53,8 @@ export const empreinteDe = (textes) => createHash('sha256').update(JSON.stringif
  *  qui tourne ne change pas ; la résolution des sites contre le disque se refait à chaque fermeture. */
 const SITES_DU_PROCESSUS = new Map()
 const cleDeSites = (abs, texte) => `${extname(abs)}:${createHash('sha256').update(texte).digest('hex')}`
+const lireLesSites = (abs, texte) => SITES_DU_PROCESSUS.get(cleDeSites(abs, texte))
+const ecrireLesSites = (abs, texte, sites) => { SITES_DU_PROCESSUS.set(cleDeSites(abs, texte), sites) }
 
 /**
  * La fermeture d'imports de `module` sur le disque de `racine` : `[chemin, texte][]`, chaque texte tel que
@@ -70,13 +72,13 @@ export function fermetureSurDisque(module, racine = RACINE_DU_CODE, { specificat
       lus.set(abs, texte)
       const memoises = specificateurs?.lire(abs, texte)
       if (memoises) return memoises
-      const extraits = SITES_DU_PROCESSUS.get(cleDeSites(abs, texte))
+      const extraits = lireLesSites(abs, texte)
       if (extraits) specificateurs?.ecrire(abs, texte, extraits)
       return extraits
     },
     ecrire: (abs, texte, sites) => {
       lus.set(abs, texte)
-      SITES_DU_PROCESSUS.set(cleDeSites(abs, texte), sites)
+      ecrireLesSites(abs, texte, sites)
       specificateurs?.ecrire(abs, texte, sites)
     },
   } })
@@ -96,7 +98,8 @@ function fermetureDuDisque(racine, module) {
 /**
  * La fermeture de `module` dans l'arbre `ere` de `depot` : `null` si `listerImage` n'y trouve pas le
  * chemin. La liste des chemins sert à résoudre les imports. `lireEnLot` ne lit que les textes demandés
- * par la fermeture et chaque texte lu est mémorisé pour la suite du parcours (#2586).
+ * par la fermeture et chaque texte lu est mémorisé pour la suite du parcours (#2586). Les sites d'un texte déjà
+ * extraits dans ce processus ne se ré-analysent pas (`SITES_DU_PROCESSUS`).
  */
 function fermetureDeLEre(depot, ere, racine, module) {
   const base = resolve(racine).split(sep).join('/')
@@ -112,6 +115,7 @@ function fermetureDeLEre(depot, ere, racine, module) {
   const membres = clotureDImports([module], {
     racine,
     dynamiques: true,
+    specificateurs: { lire: lireLesSites, ecrire: ecrireLesSites },
     arbre: {
       existe: (abs) => presents.has(rel(abs)),
       lire: (abss) => {
@@ -210,13 +214,10 @@ function ereSousLesUrlsDuDepot() {
   })
 }
 
-/** Sert la fermeture `textes` de l'ère `ere` sous les URL de `racine` ; rend l'URL marquée d'un membre. */
-function servirLEre(depot, ere, racine, textes) {
+/** Sert la fermeture `textes` de l'ère `ere`, au verrou `verrou`, sous les URL de `racine` ; rend l'URL marquée d'un membre. */
+function servirLEre(ere, racine, textes, verrou) {
   ereSousLesUrlsDuDepot()
-  if (!VERROUS_DES_ERES.has(ere)) {
-    const verrou = lireEnLot(depot, ere, [VERROU]).get(VERROU)
-    VERROUS_DES_ERES.set(ere, { racine, paquets: verrou ? JSON.parse(verrou).packages : {} })
-  }
+  if (!VERROUS_DES_ERES.has(ere)) VERROUS_DES_ERES.set(ere, { racine, paquets: verrou ? JSON.parse(verrou).packages : {} })
   if (!TEXTES_DES_ERES.has(ere)) TEXTES_DES_ERES.set(ere, new Map())
   const servis = TEXTES_DES_ERES.get(ere)
   for (const [rel, texte] of textes) if (texte !== null) servis.set(join(racine, rel), texte)
@@ -229,7 +230,8 @@ const memoParVie = new WeakMap()
 /**
  * Le juge de l'ère `ere` : le module `module` de son arbre, ses `exports` vérifiés, sa `vie` sondée.
  * `vie({ module, charger })` rend vrai si la porte vit ; `charger(rel)` importe un membre de la même
- * fermeture. Mémoïsé par ère dans le processus.
+ * fermeture. Mémoïsé dans le processus, par ère et par fermeture : deux ères au même code et au même verrou ont le même
+ * juge (#5041).
  * @param {import('./gitPorte.mjs').Depot} depot @param {string} ere
  * @param {{ racine?: string, module: string, exports: string[], vie: (p: { module: object, charger: (rel: string) => Promise<object> }) => unknown | Promise<unknown> }} porte
  * @returns {Promise<{ juge: object | null, note: string | null, source: 'disque' | 'arbre' | null }>}
@@ -281,15 +283,29 @@ async function chargerLaPorte(depot, ere, { racine, module, exports, vie }) {
   }
   if (!textes) return { juge: null, note: `${ere9} sans la porte \`${module}\` : jugé(s) par la porte actuelle`, source: null }
   const source = fermetureDuDisque(racine, module) === empreinteDe(textes) ? 'disque' : 'arbre'
+  const verrou = source === 'disque' ? null : lireEnLot(depot, ere, [VERROU]).get(VERROU)
+  const memo = memoParVie.get(vie)
+  const cle = JSON.stringify([racine, module, exports, source, source === 'disque' ? null : empreinteDe([...textes, [VERROU, verrou]])])
+  if (!memo.has(cle)) {
+    const urlDe = () => (source === 'disque' ? (rel) => pathToFileURL(join(racine, rel)).href : servirLEre(ere, racine, textes, verrou))
+    memo.set(cle, sonderLaPorte(urlDe, { module, exports, vie }))
+  }
+  const { juge, raison } = await memo.get(cle)
+  return juge ? { juge, note: null, source } : inchargeable(raison)
+}
+
+/** Le module `module` chargé sous les URL que rend `urls`, ses `exports` vérifiés et sa `vie` sondée : `juge`, ou la
+ *  `raison` qui l'interdit. */
+async function sonderLaPorte(urls, { module, exports, vie }) {
   try {
-    const urlDe = source === 'disque' ? (rel) => pathToFileURL(join(racine, rel)).href : servirLEre(depot, ere, racine, textes)
+    const urlDe = urls()
     const charger = (rel) => import(urlDe(rel))
     const juge = await charger(module)
     const manquants = exports.filter((nom) => typeof juge[nom] !== 'function')
-    if (manquants.length) return inchargeable(`export(s) absent(s) de \`${module}\` : ${manquants.join(', ')}`)
-    if (!(await vie({ module: juge, charger }))) return inchargeable('sonde de vie négative')
-    return { juge, note: null, source }
+    if (manquants.length) return { juge: null, raison: `export(s) absent(s) de \`${module}\` : ${manquants.join(', ')}` }
+    if (!(await vie({ module: juge, charger }))) return { juge: null, raison: 'sonde de vie négative' }
+    return { juge, raison: null }
   } catch (e) {
-    return inchargeable(e?.message ?? String(e))
+    return { juge: null, raison: e?.message ?? String(e) }
   }
 }

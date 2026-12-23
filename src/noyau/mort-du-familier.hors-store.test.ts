@@ -9,10 +9,11 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 import { contractDisease } from '../engine/disease';
 import { cleDeDe } from '../engine/faitsDOp';
 import { constaterDeces } from '../engine/fortune';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -215,7 +216,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
   it.each([['la bête', 'pos-a'], ['le maître', 'maitre']] as const)('%s meurt de maladie : le Test de Calme reste dû à l’autre, sans Trauma', (_cas, qui) => {
     const maitre = heros('Maître', 1);
     maitre.fate = 0;
-    const maladie = contractDisease('infection-du-sang', deFixe(1), { incubation: 0, duration: 30 }, cat())!;
+    const maladie = contractDisease('infection-du-sang', { incubation: 0, duration: 30 }, cat())!;
     const parLaBete = qui === 'pos-a';
     if (!parLaBete) maitre.diseases = [maladie];
     poser(maitre, sansDestin(familier(maitre.id), parLaBete ? { diseases: [maladie] } : {}));
@@ -244,7 +245,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
 
   const naufrager = (maitre: Combatant, de: number) => {
     const jouees: CascadeStep[] = [];
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] } });
     beginShipwreck(banc.getState, banc.setState);
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     expect(duLien(maitre.id), 'rien avant que le sort du maître soit joué').toEqual([]);
@@ -281,7 +282,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
     poser(maitre, familier(maitre.id));
     const coque: Possession = {
       uid: 'pos-n', nature: 'navire', ownerId: maitre.id, location: AU_LIEU, items: [], vehicleId: 'cogue',
-      naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      jauges: moralDeTest(),
     };
     banc.setState({ ...avecLaPosition(g(), AU_LIEU.ref), possessions: [coque, { ...possession()!, location: { kind: 'embarquee', hostUid: 'pos-n' } }] });
     sinistrerLesCoques(banc.getState, banc.setState, 100, new Map([[cleDeDe(0, 'coque'), 1]]), undefined);
@@ -370,9 +371,11 @@ describe('la survivante (ADE3 70 l.49)', () => {
     expect(jouees.map((e) => e.kind)).toContain('destinDeLaSurvivante');
     expect(possession()).toMatchObject({ destroyed: true });
     expect(possession()!.corps?.dead).toBeFalsy();
-    expect(possession()!.corps?.fate ?? 0).toBe(0);
     if (enCombat && !plus.location) expect(inBattleId(g().battle, 'pos-a')?.outOfRencontre).toBeTruthy();
     expect(g().journal.concat((g().battle?.log ?? []).map((l) => l.entree)).filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession')).toHaveLength(1);
+    if (enCombat) finalizeBattle(banc.getState, banc.setState);
+    expect(possession()!.corps?.fate ?? 0).toBe(0);
+    expect(possession()!.corps?.dead).toBeFalsy();
   });
 
   it.each([['sans Destin', 0], ['qui garde son Destin', 1]] as const)('%s reste, et passe à l’héritier en bête ordinaire', (_cas, fate) => {

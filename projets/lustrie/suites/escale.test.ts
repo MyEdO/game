@@ -23,7 +23,7 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
     jouerLeResultat(o, o.partie.lancer({
       ...depart, bourse: { gold: 100, silver: 0, brass: 0 },
       vessel: {
-        vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        vehicleId: 'cogue',
         wounds: { current: 45, max: 50 }, waterLitres: 145, provisions: [],
       },
     }), null);

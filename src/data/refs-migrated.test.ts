@@ -81,7 +81,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
       ...careerLevels.flatMap((l) => [l.skills, l.talents]),
     ];
     for (const list of advLists) for (const a of list) expect(isObj(a)).toBe(true);
-    for (const l of careerLevels) for (const k of l.characteristics) expect(CHAR_KEYS as readonly string[]).toContain(k);
+    for (const l of careerLevels) for (const k of l.characteristics ?? []) expect(CHAR_KEYS as readonly string[]).toContain(k);
   });
 
   it('etats et maladies portent un id', () => {
@@ -513,15 +513,15 @@ describe('GameOp — les références de la donnée sont jugées au parse (#847,
     expect(refus.error?.issues.map((i) => i.path)).toEqual([['ops', 0, 'exceptSkills', 0, 'id']]);
   });
 
-  it('une op Manann juge son facteur dans son catalogue', () => {
-    const manann = (id: string) => ({ op: 'manann', facteur: { id } });
-    const valide = manann('vaincre-stromfels');
+  it('une op `jauge` juge son facteur parmi ceux de sa jauge', () => {
+    const compter = (id: string) => ({ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } });
+    const valide = compter('vaincre-stromfels');
     const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
     expect(parserSousCatalogue(opDeScene, valide, catalogueDuProcessus())).toMatchObject({ success: true, data: valide });
-    const refus = parserSousCatalogue(opDeScene, manann('facteur-fantome'), catalogueDuProcessus());
+    const refus = parserSousCatalogue(opDeScene, compter('facteur-fantome'), catalogueDuProcessus());
     expect(refus.success).toBe(false);
     expect(refus.error?.issues).toEqual([
-      expect.objectContaining({ path: ['facteur', 'id'], message: expect.stringContaining('sea-events.json#manann.factors') }),
+      expect.objectContaining({ path: ['facteur', 'id'], message: expect.stringContaining('n’est pas un facteur de la jauge « Humeur de Manann »') }),
     ]);
   });
 });

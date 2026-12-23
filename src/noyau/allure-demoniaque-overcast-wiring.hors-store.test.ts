@@ -50,7 +50,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     // modale `jetRegler('incantation', 'surincantationDuree', …)` (jamais `pendingCast.result`/`extras` composé pour l'occasion).
     banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: { cast: true, roll: 20, target: 90, sl: 12, isCritical: false, isFumble: false } as CastResult } }));
     banc.getState().jetRegler('incantation', 'surincantationDuree', 2);
-    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0 });
+    expect(banc.getState().pendingCast!.overcast).toEqual({ range: 0, zone: 0, duration: 2, targets: 0, damage: 0, option: 0 });
     banc.getState().jetValider('incantation'); // « Appliquer » — VRAI applyCast → runCastFlow (site sous test)
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroC.id) ?? banc.getState().party.find((h) => h.id === heroC.id)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
@@ -143,14 +143,14 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     jeu().jetValider('incantation');
     const choix = etape()!;
     const domaines = choix.options?.map(({ key }) => key);
-    expect(choix).toMatchObject({ kind: 'choixDeTrait', actorId: porteur().id, meta: { opsDeCtx: { gele: { rolled: 10 } } } });
+    expect(choix).toMatchObject({ kind: 'choixDOp', actorId: porteur().id, meta: { opsDeCtx: { gele: { rolled: 10 } } } });
     expect(domaines).toEqual(expect.arrayContaining(['feu', 'vie', 'nurgle', 'slaanesh', 'tzeentch']));
     expect(domaines).not.toEqual(expect.arrayContaining(['gueule']));
     expect(domaines).not.toEqual(expect.arrayContaining(['indivisible']));
     expect(porteur().traits?.some((trait) => trait.id === 'lanceur-de-sorts')).toBeFalsy();
     expect(sortsDisponibles(porteur())).toEqual([SORT]);
     const projection = projeter(jeu(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-    expect(projection.fenetre?.etape).toEqual({ id: choix.id, genre: 'choixDeTrait', interaction: 'choix', choix: domaines });
+    expect(projection.fenetre?.etape).toEqual({ id: choix.id, genre: 'choixDOp', interaction: 'choix', choix: domaines });
 
     const json = exporterLaSauvegarde(snapshotSave(jeu(), '2026-11-21T00:00:00.000Z'));
     const lue = lireSave(json, null);
@@ -192,7 +192,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     jeu().jetRegler('cascade', 'choix', 'feu', premier.id);
     jeu().jetValider('cascade');
     const second = etape()!;
-    expect(second.kind).toBe('choixDeTrait');
+    expect(second.kind).toBe('choixDOp');
     expect(second.id).not.toBe(premier.id);
     expect(second.chosen).toBeUndefined();
     jeu().jetRegler('cascade', 'choix', 'mort', second.id);

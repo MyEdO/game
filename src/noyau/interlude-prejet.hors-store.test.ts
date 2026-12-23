@@ -22,7 +22,7 @@ import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
@@ -49,7 +49,7 @@ function vétéran(seed = 1601, instruit = false): Combatant {
   h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 8 } as never);
   h.xp = 1000;
   if (instruit) for (const [id, spec] of INSTRUCTION) h.skills.push({ id, ...(spec ? { spec } : {}), characteristic: skillCharacteristicById(id), advances: 5 } as never);
-  return h;
+  return outiller(h);
 }
 
 /** Un banc à Altdorf, dés d'Événement posés, sur `party`. */

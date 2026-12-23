@@ -4,7 +4,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { applyEffects, nePeutPasDifferer } from './combatEffects';
+import { applyEffects, jouerFlowEntier } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
@@ -38,7 +38,7 @@ function entrerEnCombat(): void {
   banc.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
 }
 
-const jouer = (e: Effect) => nePeutPasDifferer(applyEffects(() => banc.getState(), banc.setState, [e]), 'ecrire-acteur.hors-store.test');
+const jouer = (e: Effect) => jouerFlowEntier(applyEffects(() => banc.getState(), banc.setState, [e]));
 const auGroupe = (id: string) => banc.getState().party.find((h) => h.id === id)!;
 const auCombat = (id: string) => inBattleId(banc.getState().battle, id)!;
 
@@ -52,9 +52,8 @@ const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combata
     effet: () => ({ type: 'restoreFortune' }),
     ecrit: (c) => c.fortune,
   },
-  { nom: 'mealParty', effet: () => ({ type: 'mealParty' }), ecrit: (c) => c.hunger?.coveredDay === true },
   { nom: 'inflictDisease', effet: (id) => ({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id }), ecrit: (c) => (c.diseases ?? []).some((d) => d.id === 'vers-de-carie') },
-  { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
+  { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', trauma: { id: 'dechirure-autre-mineure' }, location: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
   { nom: 'inflictNightmares', effet: (id) => ({ type: 'inflictNightmares', heroId: id }), ecrit: (c) => c.nightmares === true },
   { nom: 'giveSin', effet: (id) => ({ type: 'giveSin', amount: 2, heroId: id }), ecrit: (c) => c.sinPoints },
   { nom: 'money au groupe', effet: () => effetDArgentDuGroupe({ gold: 3 }), ecrit: (c) => bourseOf(c).gold },
@@ -97,6 +96,15 @@ describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#231
     expect(auCombat(hero.id).psychTraits).toEqual(haine);
     finalizeBattle(() => banc.getState(), banc.setState);
     expect(auGroupe(hero.id).psychTraits).toEqual(haine);
+  });
+
+  it('un repas donné au groupe en combat nourrit le combattant, puis le héros après finalizeBattle', () => {
+    const hero = poserGroupe();
+    entrerEnCombat();
+    jouer({ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] });
+    expect(auCombat(hero.id).hunger?.coveredDay).toBe(true);
+    finalizeBattle(() => banc.getState(), banc.setState);
+    expect(auGroupe(hero.id).hunger?.coveredDay).toBe(true);
   });
 
   it('un objet donné en combat est sur le combattant, puis sur le héros après finalizeBattle', () => {

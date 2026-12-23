@@ -20,8 +20,8 @@ import {
 } from './index';
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items';
-import { isMagicWeapon } from '../engine/qualities/dispatch';
-import { isConsumable } from '../engine/consumables';
+import { estMagique } from '../engine/qualities/dispatch';
+import { isConsumable, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
 import { weaponFromItem } from '../engine/items';
 import type { RNG } from '../engine/dice';
@@ -149,7 +149,7 @@ describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () 
   });
 
   it.each(['broyeur-d-os', 'silence', 'vision-de-vie', 'baton-enchante'])('%s, instanciée, est une arme magique', (id) => {
-    expect(isMagicWeapon(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
+    expect(estMagique(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
   });
 });
 
@@ -255,10 +255,10 @@ describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16
 });
 
 describe('consommables du catalogue livré', () => {
-  it('chaque objet à `consumable` offre un usage (Flow non vide)', () => {
+  it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre', () => {
     const vides = trappings
       .filter((t) => t.consumable)
-      .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById))
+      .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById) && !usagesCuratifs(t).length)
       .map((t) => t.id);
     expect(vides).toEqual([]);
   });

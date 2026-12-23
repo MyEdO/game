@@ -21,7 +21,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
 import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import type { CascadeStep } from './pendings';
 import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
 import { campDuJet, entreeDeDonnee, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
@@ -54,6 +54,8 @@ import { deDeLaTableTiree } from '../engine/tables';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -84,7 +86,7 @@ type Surface = ReturnType<typeof surfaceDeLEtape>;
  *  ouvreurs (`surfaceDeLEtape`, cf. `ouvrirLEtape`). */
 const surfaceMonde = (): Surface => surfaceDeLEtape(get, worldStep({
   id: 'x', kind: cleDeFixture('x'), worldOwner: true, label: fixtureText('Trouver un acheteur'), cible: 40,
-  verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') },
+  verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') },
 }));
 
 /** Le jet d'un HÉROS tel que `openRoll` le monte pour un côté `actorId` (`monoStep`, porteur = le héros),
@@ -514,7 +516,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
   it('la TRACE d’un seuil résolu sans fenêtre dit le VERDICT de l’étape, jamais « réussi/échec » (#2389)', () => {
     seedBattleRng(3);
     set({ battle: null, party: [], pendingCascade: null, suspendedCascades: [], journal: [] } as never);
-    const verdict = { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') };
+    const verdict = { reussite: t('seuil.survient'), echec: t('seuil.evite') };
     const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-trace'), worldOwner: true, label: fixtureText('Désertion'), rollLabel: 'Désertion', cible: 50, verdict });
     const [joue] = runCascadeImmediate(get, set, [st])!;
     const traces = get().journal.filter((x) => x.sorte === 'jet');
@@ -525,7 +527,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
   });
 
   it('un seuil sans intitulé de dé porte le libellé de sa situation sur sa rangée (MyEdO/game#7392)', () => {
-    const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-intitule'), worldOwner: true, label: fixtureText('Désertion'), cible: 50, verdict: { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') } });
+    const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-intitule'), worldOwner: true, label: fixtureText('Désertion'), cible: 50, verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') } });
     expect(st.rollLabel).toBe('Désertion');
   });
 });
@@ -797,9 +799,9 @@ function prepareJourMaritime(seed: number): void {
     battle: null, worldMap: carteMer, travelPlan: null, travelRecap: null,
     pendingRest: null, pendingCascade: null, suspendedCascades: [],
     gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
   } as never);
-  const plan = buildSeaPlan(get, 'rmer', lieuDeTest('A'), lieuDeTest('B'), carteMer.routes[0], { cadence: 'jourParJour' })!;
+  const plan = planEnMer(get, 'rmer', lieuDeTest('A'), lieuDeTest('B'), carteMer.routes[0], { cadence: 'jourParJour' })!;
   set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
 }
 const ouvreJourMaritime = (seed: number): void => { prepareJourMaritime(seed); runSeaDay(get, set); };

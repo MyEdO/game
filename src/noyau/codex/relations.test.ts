@@ -1,11 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { reverseGroups, bookContents, labelIndex, tokenizeLinks } from './relations';
+import { categoryByKey } from './registry';
 import { datasetArray, setDataset } from '../../data/overrides';
 import { replier } from '../../lib/ordre.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { lignesDeTest } from '../../data/carriereDeTest.testkit';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { bibliothequeDe, collectionDuCatalogue, entreeDuCoeurDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/characteristics';
 import { file as fichierDesEtats } from '../../data/schemas/defs/etats';
 import { file as fichierDesManoeuvres } from '../../data/schemas/defs/maneuvers';
@@ -73,13 +77,28 @@ describe('relations — graphe inverse id-based', () => {
 
   it('compétence → carrière par rang, détail « N{level} » fusionné', () => {
     // Une compétence d'un niveau de carrière → l'inverse liste la CARRIÈRE avec son rang.
-    const lv = collectionDuCatalogue('careerLevels', cat).find((l) => l.skills.some((a) => 'id' in a))!;
+    const lv = collectionDuCatalogue('careers', cat).flatMap((c) => levelsForCareer(c.id, cat)).find((l) => l.skills.some((a) => 'id' in a))!;
     const career = entreeDuCoeurDe('careers', lv.career.id, cat)!;
     const skillId = lv.skills.flatMap((a) => ('id' in a ? [a.id] : []))[0];
     const groups = reverseGroups('skills', skillId, bibliotheque, cat);
     const careerRef = groups.find((g) => g.category === 'careers')?.referrers.find((r) => r.label === career.label);
     expect(careerRef).toBeTruthy();
     expect(careerRef!.detail).toMatch(/N\d/);
+  });
+
+  it('niveau alternatif : un référent par carrière, à son rang ; l’onglet Progression le montre après le niveau remplacé', () => {
+    const { etude, autre, variante, livre } = lignesDeTest();
+    const skill = collectionDuCatalogue('skills', cat)[0].id;
+    const niveaux = livre['careerLevels.json'].map((n) => (n.id === variante ? { ...n, skills: [{ id: skill }] } : n));
+    const avec = catalogueAvec({ ...livre, 'careerLevels.json': niveaux });
+    const biblio = bibliothequeDe(avec);
+    const referents = reverseGroups('skills', skill, biblio, avec).find((g) => g.category === 'careers')!.referrers;
+    expect(referents.filter((r) => [etude, autre].some((c) => c === r.id)).map((r) => [r.id, r.detail]).sort()).toEqual([[autre, 'N2'], [etude, 'N2']]);
+    const fiche = categoryByKey('careers', biblio, avec)!.items.find((i) => i.id === etude)!;
+    const titres = fiche.tabs![0].sections.map((s) => s.title);
+    expect(titres.map((titre) => /Rang \d|Variante/.exec(String(titre))?.[0])).toEqual(['Rang 1', 'Rang 2', 'Variante', 'Rang 3', 'Rang 4', 'Rang 5']);
+    expect(JSON.stringify(fiche.meta)).toContain('Bronze 1 → Bronze 5');
+    expect(categoryByKey('careerLevels', biblio, avec)!.items.find((i) => i.id === variante)?.group).toBe(`${etude} ou ${autre}`);
   });
 
   it('lieux : tout `parent` est un id qui RÉSOUT (migration id-based, zéro orphelin)', () => {

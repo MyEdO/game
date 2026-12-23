@@ -32,7 +32,7 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { applierDe } from './cascade';
 import { buildStageSteps } from './travelPostes';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
@@ -221,7 +221,7 @@ describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son 
     const bib = bibliothequeDe(catalogueDuBanc());
     banc = ouvrirLeBanc({ catalogue: composer({ ...bib, 'spells.json': [...(bib['spells.json'] as readonly unknown[]), DOME] as never }, { regles }) });
     g().ensemencerLeTirage(21);
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Ilyanwe la Voilée', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Ilyanwe la Voilée', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = [DOME.id];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     w.characteristics['force-mentale'] = 35;
@@ -278,7 +278,7 @@ function interlude(fixtures: Partial<Record<'trappings.json' | 'spells.json', re
   const cat = composer({ ...bib, ...livre } as never, { regles: {}, ...(coeur ? { coeur } : {}) });
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'artisan', label: 'Forgeron', seed: 1602, ...(coeur ? { progression: coeur } : {}) }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
   h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
-  banc = ouvrirLeBanc({ catalogue: cat, graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude' } });
+  banc = ouvrirLeBanc({ catalogue: cat, graine: 7, desFixes: false, etat: { party: [outiller(h)], screen: 'interlude' } });
   g().ouvrirLInterlude(1);
   tirerSansEffet(g);
   const itl = g().interlude!;
@@ -483,7 +483,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
     const cartographe = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({
       party: [cartographe('h'), cartographe('o')],
-      worldMap: { routes: [{ id: 'r' }] } as never,
+      worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 2, postes: { h: { activityId: CARTES }, o: { activityId: CARTES } }, extendedProgress: 0 } as never,
     });
   }

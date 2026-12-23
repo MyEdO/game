@@ -37,11 +37,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
     demarrer(page, stockage);
-    clic('[data-id="jouer"]');
-    clic('[data-panneau=lieux]');
-    [...page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')].find((e) => e.textContent?.includes('Eriksson'))!.querySelector('button')!.click();
-    clic('[data-jouer-ici]');
-    clic('[data-reprendre]');
+    clic('[data-id="continuer"]');
     jouer({ page, $, clic, catalogue, gameTime });
   } finally {
     page.remove();
@@ -90,7 +86,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       return rang!.querySelector<HTMLButtonElement>('button:enabled')!;
     };
     const repondre = () => {
-      const geste = ['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
+      const geste = ['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer', 'jetRegler'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
       expect(geste, 'chaque fenêtre offre son geste').toBeDefined();
       clic(geste!);
     };

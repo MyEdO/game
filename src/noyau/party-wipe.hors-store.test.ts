@@ -57,7 +57,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
 
   it('un damné quitte le groupe, son bien au doyen ; il ne se réengage plus (LDB 19 l.89)', () => {
     const damne = hero({ id: 'h2', label: 'Bruno', damned: true, outOfRencontre: true });
-    banc.setState({ party: [hero(), damne], possessions: [{ uid: 'pos-1', ownerId: 'h2' }] as never });
+    banc.setState({ party: [hero(), damne], possessions: [{ uid: 'pos-1', ownerId: 'h2', location: { kind: 'avec-son-proprietaire' } }] as never });
     expect(checkPartyWiped(banc.getState, banc.setState)).toBe(false);
     const s = banc.getState();
     expect(s.party.map((h) => h.id)).toEqual(['h1']);

@@ -1,0 +1,107 @@
+/**
+ * LE VERDICT D'USAGE d'un consommable : ce qu'il poserait à qui le prend ou le reçoit, sa Dose, la Compétence de sa
+ * préparation. PUR : le consommable pris (`utiliserLObjet`) et l'acte de soin `remede` le lisent ; `consumableFlow` le joue.
+ */
+import type { RaisonDuRefus } from '../engine/journal';
+import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
+import { cleDeDose, doseDejaPrise, refusDUsage, seDepece, usageDe, type PeriodeDeDose } from '../engine/consumables';
+import { catalogueDu } from '../engine/catalogueDu';
+import { ficheDObjetPorte } from '../engine/items';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
+import { resoudreFlowTest } from '../engine/decisionDuTest';
+import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
+import type { PreparationId } from '../data/schemas/grammaire/valeurs';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { buildActorView } from '../engine/actorView';
+import { reussiteSansObjet, type GameOp } from '../engine/ops';
+import { nomDe } from '../engine/nom';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { dayIndex } from '../engine/clock';
+import type { Jeu } from './etat';
+import { acteursEnJeu } from './monde/combatants';
+
+/** ConditionCtx de SCÈNE augmenté du BUVEUR comme acteur (`target` ET `caster`) — les Conditions
+ *  d'acteur (`has group elfe` de la Fleur de lune, `compare woundsCurrent` de la Potion de guérison)
+ *  s'évaluent sur LUI, les Conditions de scène (flags/horloge/bourse) restent celles du monde. */
+export function drinkerCtx(s: EtatDesConditions, hero: Combatant): ConditionCtx {
+  const view = buildActorView(hero, catalogueDu(s));
+  return { ...conditionCtxDe(s), roundDeCombat: !!s.battle, target: view, caster: view };
+}
+
+/** Les ops que le Flow d'un consommable pose à son buveur, chaque `si` jugé sur lui (`cc`), chaque Test qu'il ne joue pas
+ *  (`joue`) sauté et chaque `choix` par ses deux branches : à la réussite de ses Tests (`issues: 'reussite'`), ou à l'une quelconque de leurs issues
+ *  (`'toutes'`) ; `null` si une feuille atteinte n'est pas une op : son effet ne se lit pas en ops. */
+function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', joue: (test: FlowTest) => boolean): GameOp[] | null {
+  const de = (fs: (Flow | undefined)[]): GameOp[] | null => {
+    const parts = fs.filter((x): x is Flow => !!x).map((x) => opsAtteintes(x, cc, issues, joue));
+    return parts.some((p) => p == null) ? null : parts.flatMap((p) => p!);
+  };
+  switch (f.kind) {
+    case 'effet': return f.effet.type === 'ops' ? f.effet.ops : null;
+    case 'sequence': return de(f.etapes);
+    case 'si': return de([evalCondition(f.condition, cc) ? f.alors : f.sinon]);
+    case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
+    case 'choix': return de([f.oui, f.non]);
+  }
+}
+
+/** État que lit le verdict de consommation : les conditions du monde, l'horloge, la fiche courante de l'objet et les
+ *  héros en jeu (`acteursEnJeu`). */
+export type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
+
+/** La provenance de ce que pose l'usage `preparation` de l'objet `item`, `undefined` hors catalogue. MSRC 04 l.77-93 */
+export const sourceDeLUsage = (item: ItemInstance, preparation: PreparationId | undefined): EffectSource | undefined =>
+  item.trappingId ? { kind: 'objet', id: item.trappingId, ...(preparation ? { preparation } : {}) } : undefined;
+
+/** Clé (`cleDeDose`), période de la Dose de l'usage `preparation` de `item` et jour de jeu qui la date, lus de sa fiche
+ *  courante (`usageDe`) ; `null` sans Dose. */
+export function doseDe(s: EtatDeConsommation, item: ItemInstance, preparation: PreparationId | undefined): { cle: string; periode: PeriodeDeDose; jour: number } | null {
+  const periode = usageDe(ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s))), preparation)?.dose;
+  return periode && item.trappingId ? { cle: cleDeDose({ ...item, trappingId: item.trappingId }, preparation), periode, jour: dayIndex(s.gameTime) } : null;
+}
+
+/** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la
+ *  rencontre, ou en réserve d'une compagnie ; `null` s'il est en jeu. MyEdO/game#5251 */
+export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant): RaisonDuRefus | null {
+  if (acteursEnJeu(s).some((c) => c.id === hero.id)) return null;
+  return s.party.some((h) => h.id === hero.id) ? { motif: 'consommableHorsRencontre', qui: nomDe(hero) } : { motif: 'objetHorsDesHeros' };
+}
+
+/** La Compétence qu'exige la première branche de `f` que `cc` ferme sans rien poser à la place, `undefined` sans elle.
+ *  MSRC 04 l.81, l.85, l.89 */
+function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { kind: 'skill' }> | undefined {
+  if (f.kind === 'sequence') return f.etapes.map((x) => competenceManquante(x, cc)).find((x) => x);
+  if (f.kind !== 'si') return undefined;
+  if (evalCondition(f.condition, cc)) return competenceManquante(f.alors, cc);
+  return f.sinon ? competenceManquante(f.sinon, cc) : f.condition.kind === 'skill' ? f.condition : undefined;
+}
+
+/** Refus d'user de `item` sur `patient`, qui le prend ou le reçoit, sous sa préparation `preparation` : quand il en a déjà pris sa dose dans
+ *  la période en cours (LDB 72 l.22-30), quand la Compétence de sa préparation manque
+ *  (`competenceManquante`), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
+ *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test) : l'objet n'est pas
+ *  perdu pour rien. LDB 72 l.24 */
+export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
+  const dose = doseDe(s, item, preparation);
+  if (dose && doseDejaPrise(patient, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(patient), objet: dataLabel(item.label), periode: dose.periode };
+  const cc = drinkerCtx(s, patient);
+  const competence = competenceManquante(flow, cc);
+  if (competence) return { motif: 'preparationSansCompetence', objet: dataLabel(item.label), competence: { id: competence.id, ...(competence.spec ? { spec: competence.spec } : {}) } };
+  const joue = (test: FlowTest): boolean => resoudreFlowTest(test, { cc, sujet: patient, catalogue: catalogueDu(s) }).joue;
+  if (opsAtteintes(flow, cc, 'toutes', joue)?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
+  const ops = opsAtteintes(flow, cc, 'reussite', joue);
+  const source = sourceDeLUsage(item, preparation);
+  const sansObjet = ops ? reussiteSansObjet(patient, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
+  return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(patient), objet: dataLabel(item.label), sansObjet };
+}
+
+/** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), un gibier à dépecer en plein combat (`seDepece`),
+ *  un objet ni porté, ni tenu, ni chargé (`refusDUsage`), ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
+export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
+  const horsDuJeu = refusHorsDuJeu(s, hero);
+  if (horsDuJeu) return horsDuJeu;
+  const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
+  if (s.battle && seDepece(item, resoudre)) return { motif: 'depecageEnCombat' };
+  return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDUsageSur(s, hero, item, flow, preparation);
+}

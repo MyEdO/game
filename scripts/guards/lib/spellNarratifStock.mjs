@@ -80,7 +80,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'empathie-parfaite', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'en-bon-ordre', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'en-catimini', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'en-terrain-dangereux', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'encalmine', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'endurer-l-exces', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'enfants-de-rhya', occurrence: 1 },

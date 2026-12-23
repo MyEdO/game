@@ -10,28 +10,29 @@
  *
  * Le collecteur `passiveMods` lit les pénalités dans `passifsDePrivation`.
  */
-import { nomDe } from './nom';
 import { Combatant, estLigneDeDR, ItemInstance, UpkeepDeferTest, type TestIds } from './types';
-import { RNG, d10 } from './dice';
-import { rollTest, type TestResult } from './tests';
+import type { DiceSpec } from './dice';
+import { bonus, effectiveChar } from './characteristics';
 import { hasActiveFlag } from './activeFlags';
 import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { loseWounds, reconcilierLesBlessures } from './conditions';
+import { isOutOfAction, loseWounds, reconcilierLesBlessures } from './conditions';
+import { valeurSansTirage } from './formule';
+import type { OpPassive } from './ops';
 import { perdreLaBase } from './perteDeBase';
 import { fateSaveOrDie } from './fortune';
-import { chuteSansCritique, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';
+import { chuteSansCritique, deDePrivation, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';
 import { dayIndex, MINUTES_PER_DAY } from './clock';
 import { ligneDeRegle } from './reglesChiffrees';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
-import { campDuJet, type ContexteDuJet, type EntreeDuJournal, type SourceDuFait, type SujetDuCamp } from './journal';
+import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods } from './trauma';
-import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet } from './items';
+import { contexteDeNaissanceDObjet, isRation, itemFromGive, recevoirLObjet, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
 
@@ -41,13 +42,6 @@ export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
  *  au lieu de ne transmettre qu'un nombre laisse le monteur de ligne décomposer `resVal` en Niveau
  *  de Compétence nu + composantes nommées (un héros Empoisonné lit « −10 Empoisonné » sur l'étape). */
 const RESISTANCE_TEST = Object.freeze({ skill: { id: 'resistance' }, characteristic: 'endurance' } as const satisfies TestIds); // #2097
-/** Le Test d'un jour sans vivres ou sans eau, résolu sans fenêtre. LDB 18 l.338 */
-const TEST_D_ENTRETIEN = { teste: { skill: RESISTANCE_TEST.skill }, difficulte: 'intermediaire' } as const satisfies SujetDuCamp;
-
-/** L'entrée du Test d'entretien de `c` dans sa situation `contexte`. */
-const jetDEntretien = (c: Combatant, jet: TestResult, contexte: Extract<ContexteDuJet, { id: 'faim' | 'soif' }>): EntreeDuJournal => ({
-  sorte: 'jet', camp: campDuJet(nomDe(c), TEST_D_ENTRETIEN, jet), reussi: jet.success, contexte,
-});
 
 /** État de faim d'un personnage (absent = nourri normalement). */
 export interface HungerState {
@@ -57,9 +51,13 @@ export interface HungerState {
   tests: number;
   /** Échecs cumulés : 1ᵉʳ → −10 F/E ; 2ᵉ et suivants → −10 autres caracs + 1d10 dégâts (LDB 18 l.342). */
   failures: number;
-  /** Journée DÉJÀ couverte : `true` pour un repas pris (effet `mealParty`), la seconde moitié de la demi-ration
-   *  de Brouet sinon (LDB 10 l.139), avec le vivre qui la fait (`RepasDuJour`). */
+  /** Journée DÉJÀ couverte : `true` par un repas (`feedFromMeal`) ; sinon par le vivre dit (`RepasDuJour`), la seconde
+   *  moitié de la demi-ration de Brouet (LDB 10 l.139), ou par des en-cas, qui n'en disent aucun (TAV 16 l.89). */
   coveredDay?: true | { repas: RepasDuJour };
+  /** Journées de suite couvertes par des en-cas. TAV 16 l.89 */
+  enCas?: number;
+  /** Les portions mangées du jour (`mangerUnePortion`). ADE II 02 l.751 */
+  portions?: ('repas' | 'enCas')[];
 }
 
 /** État de soif d'un personnage (absent = désaltéré). Miroir de `HungerState` (LDB 18 l.340). */
@@ -95,7 +93,7 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
-  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0]), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
+  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0], cat), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
 }
 
 /** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.338. */
@@ -113,12 +111,25 @@ export function isDeprived(c: Combatant): boolean {
   return isStarving(c) || isThirsty(c);
 }
 
-/** Repas pris (auberge, hôte — effet `mealParty`) : nourri pour la journée SANS ration, et les
+/** Repas pris (auberge, hôte, portions du jour) : nourri pour la journée SANS ration, et les
  *  compteurs/malus de faim se dissipent (choix documenté : manger efface la faim). Mute `c`. */
 export function feedFromMeal(c: Combatant): Applique {
   const affame = (c.hunger?.days ?? 0) > 0 || (c.hunger?.failures ?? 0) > 0;
   c.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
   return affame ? [entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))] : [];
+}
+
+/** `c` mange une portion, repas ou en-cas (`enCas`), jugée non sans objet (`opSansObjet`). La journée se couvre à la
+ *  dernière des portions dues (`traitConsumptionFactor`) : par un repas (`feedFromMeal`) si toutes en sont, sinon par des
+ *  en-cas. Mute `c`. TAV 16 l.89 ; ADE II 02 l.751 */
+export function mangerUnePortion(c: Combatant, enCas: boolean, cat: Catalogue): Applique {
+  if (c.dead) return [];
+  const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
+  const portions: HungerState['portions'] = [...(h.portions ?? []), enCas ? 'enCas' : 'repas'];
+  const dues = traitConsumptionFactor(c, cat);
+  if (portions.filter((p) => p === 'repas').length >= dues) return feedFromMeal(c);
+  c.hunger = { ...h, portions, ...(portions.length >= dues && !h.coveredDay ? { coveredDay: { repas: undefined }, enCas: (h.enCas ?? 0) + 1 } : {}) };
+  return [];
 }
 
 /** `c` se nourrit-il du fourrage que son groupe cherche (`nourriParLeFourrage`) ? CRB 021 l.618-620 */
@@ -135,88 +146,99 @@ export function jourSansSoins(c: Combatant): void {
   c.hunger = { days: (c.hunger?.days ?? 0) + 1, tests: 0, failures: 0 };
 }
 
+/** L'op passive d'un Talent qui nourrit son porteur et les siens. */
+export type OpDeSubsistance = Extract<OpPassive, { op: 'nourrirLesSiens' }>;
+
+/** Ceux de `bouches` que nourrissent ce jour-là les porteurs valides (`isOutOfAction`) de `nourrirLesSiens` parmi `membres`, là où
+ *  `permise` admet l'op, un de ses outils au sac du porteur (`unitesDuTrapping`) : l'id de chacun et le porteur qui le
+ *  nourrit. Un porteur se nourrit, puis `autres` personnes par niveau de son Talent, celles qui ont le moins de vivres
+ *  d'abord (`joursDeVivres`) ; qui a déjà mangé (`coveredDay`) ou ne connaît pas la faim ne prend aucune place.
+ *  LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 */
+export function nourrisParLesSiens(membres: readonly Combatant[], bouches: readonly Combatant[], permise: (op: OpDeSubsistance) => boolean, cat: Catalogue): Map<string, Combatant> {
+  const sources = membres.filter((c) => !isOutOfAction(c, cat)).flatMap((porteur) => {
+    const ops = passiveMods(porteur, cat).flatMap(({ op }) => (op.op === 'nourrirLesSiens' && permise(op) && op.outils.some((id) => unitesDuTrapping([porteur], id)) ? [op] : []));
+    return ops.length ? [{ porteur, autres: ops.reduce((n, op) => n + valeurSansTirage(op.autres, porteur, cat), 0) }] : [];
+  });
+  const nourris = new Map<string, Combatant>();
+  if (!sources.length) return nourris;
+  const affames = bouches.filter((c) => !c.dead && !hasActiveFlag(c, 'noHunger') && !c.hunger?.coveredDay);
+  for (const { porteur } of sources) if (affames.includes(porteur)) nourris.set(porteur.id, porteur);
+  const reste = affames.filter((c) => !nourris.has(c.id)).sort((a, b) => joursDeVivres(a, cat) - joursDeVivres(b, cat));
+  for (const { porteur, autres } of sources) for (const c of reste.splice(0, autres)) nourris.set(c.id, porteur);
+  return nourris;
+}
+
 export interface FoodUpkeepResult {
   /** A mangé aujourd'hui (ration consommée, ou jour « gratuit » de Brouet). */
   ate: boolean;
   /** Le garde-manger a fourni le repas (et non une journée déjà couverte). */
   rationConsumed: boolean;
-  /** Dégâts nets déjà appliqués par `loseWounds`. */
-  damage: number;
-  /** Journal (Tests de faim, malus). */
+  /** Journal (privation quittée). */
   log: EntreeDuJournal[];
   /** Ce que le repas a pris aux biens du héros (`GardeManger`). */
   vivres: Applique;
 }
 
-type Besoin = 'faim' | 'soif';
-type IssueDuTest = { log: Applique; damage: number };
+export type Besoin = 'faim' | 'soif';
+
+/** L'état de privation que `c` porte pour `besoin`. */
+const etatDe = (c: Combatant, besoin: Besoin): HungerState | ThirstState | undefined => (besoin === 'faim' ? c.hunger : c.thirst);
 
 /** Soif à zéro. L'eau interrompt le délai en effaçant la privation. CRB 037 l.65 */
 function mourirDeSoif(c: Combatant, log: Applique, cat: Catalogue): void {
   fateSaveOrDie(c, { genre: 'effet', source: { kind: 'regle', id: 'faim-et-soif' } }, null, false, log, cat);
 }
 
-/** Test résolu immédiatement, à la validation de la nuit ou échecs imposés par l'aventure, selon la pénalité et la chute
- *  que déclare la Faim et Soif (`penaliteDEchec`, `chuteSansCritique`). LDB 18 l.338-342 ; CRB 037 l.63-67 */
-function appliquerLaPrivation(
-  c: Combatant, besoin: Besoin, issue: boolean | { echecs: number }, be: number, rng: RNG, cat: Catalogue,
-): IssueDuTest {
+/** Le dé que le prochain échec de `c` à ce `besoin` demande à la porte, `null` sans dé. LDB 18 l.340, l.342 ; CRB 037 l.65-67 */
+export const deDuProchainEchec = (c: Combatant, besoin: Besoin): DiceSpec | null => deDePrivation((etatDe(c, besoin)?.failures ?? 0) + 1);
+
+/** Un Test de `besoin` de `c` à son issue : `true` réussi, `false` raté, `impose` pour l'échec d'un jour que l'aventure
+ *  impose. `de` est le dé que l'échec demande (`deDuProchainEchec`), déjà tombé. La pénalité et la chute sont celles de la
+ *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`). Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
+ *  a son dé (`perdreLEndurance`). LDB 18 l.338-342 ; CRB 037 l.63-67 */
+export function appliquerLeTestDePrivation(
+  c: Combatant, besoin: Besoin, issue: boolean | 'impose', de: number | null, cat: Catalogue = catalogueDuProcessus(),
+): { log: Applique; perdLEndurance?: true } {
   const log: Applique = [];
-  if (c.dead) return { log, damage: 0 };
-  const sansCritique = chuteSansCritique('faim-et-soif', cat);
-  const rangALaFile = momentDeLaRecuperation(cat) === 'finDuJour';
+  if (c.dead) return { log };
+  const be = bonus(effectiveChar(c, 'endurance', cat));
   const etat = c[besoin === 'faim' ? 'hunger' : 'thirst'] ??= { days: 0, tests: 0, failures: 0 };
-  const impose = typeof issue !== 'boolean';
-  const nombre = impose ? issue.echecs : 1;
-  if (impose) etat.days += nombre;
-  let damage = 0;
-  for (let i = 0; i < nombre && !c.dead; i++) {
-    // Une journée écoulée est une épreuve de soif, même dans un lot différé.
-    if (besoin === 'soif' && c.thirst?.joursAvantMort != null && --c.thirst.joursAvantMort <= 0) {
-      mourirDeSoif(c, log, cat);
-      if (c.dead) break;
-    }
-    // Une récupération en fin de jour réserve le rang du Test dès sa mise en file, avant le jour suivant.
-    if (!rangALaFile || impose) etat.tests++;
-    if (issue === true) {
-      reconcilierLesBlessures(c, log, cat);
-      continue;
-    }
-    etat.failures++;
-    const degats = etat.failures > 1 ? degatsDePrivation(be, d10(rng)) : 0;
-    damage += degats;
-    const consequences: Applique = [];
-    reconcilierLesBlessures(c, consequences, cat);
-    const fait = faitDePrivation(c, besoin, degats ? { valeur: 1, aggrave: true } : { valeur: 1 });
-    if (penaliteDEchec('faim-et-soif', cat) === 'desavantage') fait.desavantage = true;
-    if (sansCritique) {
-      const perte = loseWounds(c, degats, null, consequences, { pa: 'ignores', be: 'deduit' }, cat);
-      if (perte && !c.wounds.current && !c.dead) {
-        if (besoin === 'faim') fait.endurancePerdue = perdreLaBase(c, 'endurance', d10(rng), consequences, cat);
-        else if (c.thirst && c.thirst.joursAvantMort == null) {
-          fait.joursAvantMort = c.thirst.joursAvantMort = be;
-          if (!be) mourirDeSoif(c, consequences, cat);
-        }
-      }
-    }
-    log.push(entreeDeFait(c, fait), ...consequences);
+  if (issue === 'impose') etat.days++;
+  // Une journée écoulée est une épreuve de soif, même dans un lot différé.
+  if (besoin === 'soif' && c.thirst?.joursAvantMort != null && --c.thirst.joursAvantMort <= 0) {
+    mourirDeSoif(c, log, cat);
+    if (c.dead) return { log };
   }
-  if (!sansCritique) loseWounds(c, damage, null, log, { pa: 'ignores', be: 'deduit' }, cat);
-  return { log, damage };
+  // Une récupération en fin de jour réserve le rang du Test dès sa mise en file, avant le jour suivant.
+  if (momentDeLaRecuperation(cat) !== 'finDuJour' || issue === 'impose') etat.tests++;
+  if (issue === true) {
+    reconcilierLesBlessures(c, log, cat);
+    return { log };
+  }
+  etat.failures++;
+  const degats = deDePrivation(etat.failures) ? degatsDePrivation(be, garanti(de, besoin, 'dé de la privation')) : 0;
+  const consequences: Applique = [];
+  reconcilierLesBlessures(c, consequences, cat);
+  const fait = faitDePrivation(c, besoin, degats ? { valeur: 1, aggrave: true } : { valeur: 1 });
+  if (penaliteDEchec('faim-et-soif', cat) === 'desavantage') fait.desavantage = true;
+  const perte = degats ? loseWounds(c, degats, null, consequences, { pa: 'ignores', be: 'deduit' }, cat) : 0;
+  const aZero = perte > 0 && !c.wounds.current && !c.dead && chuteSansCritique('faim-et-soif', cat);
+  if (aZero && besoin === 'soif' && c.thirst && c.thirst.joursAvantMort == null) {
+    fait.joursAvantMort = c.thirst.joursAvantMort = be;
+    if (!be) mourirDeSoif(c, consequences, cat);
+  }
+  log.push(entreeDeFait(c, fait), ...consequences);
+  return { log, ...(aZero && besoin === 'faim' ? { perdLEndurance: true as const } : {}) };
 }
 
-/** Résolution de la rangée différée de Faim, ou échecs imposés. LDB 18 l.342, CRB 037 l.67 */
-export function applyFaimTest(
-  c: Combatant, issue: boolean | { echecs: number }, be: number, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
-): IssueDuTest {
-  return appliquerLaPrivation(c, 'faim', issue, be, rng, cat);
-}
+/** Le dé de l'Endurance que perd un affamé tombé à zéro. CRB 037 l.67 */
+export const DE_DE_L_ENDURANCE_PERDUE: DiceSpec = { n: 1, sides: 10 };
 
-/** Résolution de la rangée différée de Soif, ou échecs imposés. LDB 18 l.340, CRB 037 l.65 */
-export function applySoifTest(
-  c: Combatant, issue: boolean | { echecs: number }, be: number, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
-): IssueDuTest {
-  return appliquerLaPrivation(c, 'soif', issue, be, rng, cat);
+/** L'affamé `c` tombé à zéro perd de l'Endurance, au dé `de` déjà tombé. Mute `c`. CRB 037 l.67 */
+export function perdreLEndurance(c: Combatant, de: number, cat: Catalogue): Applique {
+  const consequences: Applique = [];
+  const endurancePerdue = perdreLaBase(c, 'endurance', de, consequences, cat);
+  return [entreeDeFait(c, { ...faitDePrivation(c, 'faim', { valeur: 1, aggrave: true }), desavantage: true, endurancePerdue }), ...consequences];
 }
 
 /** Le malus du Test de privation suivant d'`etat`, compté ; le malus au DR entre dans la cible avant le verdict du Test.
@@ -230,26 +252,9 @@ function malusDePrivation(etat: HungerState | ThirstState, cat: Catalogue) {
 
 /** Le Test de privation au malus `m`, tel que le remet l'entretien. LDB 18 l.338 ; CRB 037 l.63 */
 const testDePrivation = (besoin: Besoin, base: number, { suivant, value, dr }: ReturnType<typeof malusDePrivation>): Parameters<UpkeepDeferTest>[0] => ({
-  kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: RESISTANCE_TEST, difficulty: TEST_D_ENTRETIEN.difficulte,
+  kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: RESISTANCE_TEST, difficulty: 'intermediaire',
   ...('value' in suivant ? { mods: [{ ...suivant, value }] } : { modsDR: estLigneDeDR(suivant) && dr ? [suivant] : [] }),
 });
-
-/** LDB 18 l.338 et CRB 037 l.63 */
-function eprouverLaPrivation(
-  c: Combatant, besoin: Besoin, etat: HungerState | ThirstState, base: number, be: number, rng: RNG,
-  defer: UpkeepDeferTest | undefined, cat: Catalogue,
-): IssueDuTest {
-  const malus = malusDePrivation(etat, cat);
-  if (defer) {
-    defer(testDePrivation(besoin, base, malus));
-    return { log: [], damage: 0 };
-  }
-  const { value, dr } = malus;
-  const jet = rollTest({ porteur: c.id, teste: TEST_D_ENTRETIEN.teste }, base, TEST_D_ENTRETIEN.difficulte, rng, value, undefined, cat, [], dr);
-  const ligne = jetDEntretien(c, jet, { id: besoin, malus: Math.abs(value || dr), ...(dr ? { enDR: true } : {}) });
-  const issue = appliquerLaPrivation(c, besoin, jet.success, be, rng, cat);
-  return { log: [ligne, ...issue.log], damage: issue.damage };
-}
 
 /** Le Test de Faim de `c` hors de ses jours sans manger. Mute `c`. LDB 18 l.338 ; Lustria 83 l.119 */
 export const testDeFaimHorsDesJours = (c: Combatant, base: number, cat: Catalogue): Parameters<UpkeepDeferTest>[0] =>
@@ -259,7 +264,8 @@ export const testDeFaimHorsDesJours = (c: Combatant, base: number, cat: Catalogu
  *  vivre qui a nourri (`RepasDuJour`), ou `null` sans rien prendre s'il n'y en a pas assez. */
 export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
 
-/** Les vivres assurés pour l'aventure (`vivresAssures`) : un repas chaque jour, sans rien prendre. Lustria 88 l.68 */
+/** Les vivres assurés pour l'aventure (`vivresAssures`) ou pris ce jour-là par un des siens (`nourrisParLesSiens`) : un
+ *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
 /** Le sac du héros : ses objets `isRations`, dans l'ordre de l'inventaire. LDB 66 l.20 */
@@ -293,13 +299,11 @@ export function dailyFoodUpkeep(
   c: Combatant,
   gardeManger: GardeManger,
   resVal: number,
-  be: number,
-  rng: RNG,
-  deferTest: UpkeepDeferTest | undefined = undefined,
+  defer: UpkeepDeferTest,
   cat: Catalogue = catalogueDuProcessus(),
   joursEntreLesTests: number = subsisteAvecPeu(c, cat) ? 3 : 2,
 ): FoodUpkeepResult {
-  const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [], vivres: [] };
+  const res: FoodUpkeepResult = { ate: false, rationConsumed: false, log: [], vivres: [] };
   if (c.dead) return res;
   // LDB 48 l.762
   if (hasActiveFlag(c, 'noHunger')) {
@@ -317,7 +321,8 @@ export function dailyFoodUpkeep(
     res.ate = true;
     repas = h.coveredDay === true ? 'repas' : h.coveredDay.repas;
   } else {
-    const pris = gardeManger(traitConsumptionFactor(c, cat), res.vivres);
+    const dejaPris = h.portions?.filter((p) => p === 'repas').length ?? 0;
+    const pris = gardeManger(traitConsumptionFactor(c, cat) - dejaPris, res.vivres);
     if (pris !== null) {
       repas = pris;
       res.ate = true;
@@ -325,6 +330,12 @@ export function dailyFoodUpkeep(
     }
   }
   noterLeRepas(c, repas, cat);
+
+  // TAV 16 l.89
+  if (h.coveredDay && h.enCas) {
+    c.hunger = { days: h.days, tests: h.tests, failures: h.failures, enCas: h.enCas };
+    return res;
+  }
 
   if (res.ate) {
     if (h.days > 0 || h.failures > 0) res.log.push(entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 })));
@@ -335,25 +346,24 @@ export function dailyFoodUpkeep(
 
   // LDB 18 l.342 ; LDB 10 l.139 ; Lustria 83 l.119
   h.coveredDay = undefined;
+  h.portions = undefined;
   h.days += 1;
   c.hunger = h;
-  if (h.days % joursEntreLesTests === 0) return { ...res, ...eprouverLaPrivation(c, 'faim', h, resVal, be, rng, deferTest, cat) };
+  if (h.days % joursEntreLesTests === 0) defer(testDePrivation('faim', resVal, malusDePrivation(h, cat)));
   return res;
 }
 
 export interface WaterUpkeepResult {
   /** A bu aujourd'hui (accès à l'eau). */
   drank: boolean;
-  /** Dégâts nets déjà appliqués par `loseWounds`. */
-  damage: number;
   log: EntreeDuJournal[];
 }
 
 /** LDB 18 l.340 et CRB 037 l.65. Le premier jour sans eau impose déjà un Test. */
 export function dailyWaterUpkeep(
-  c: Combatant, hasWater: boolean, resVal: number, be: number, rng: RNG, deferTest?: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, hasWater: boolean, resVal: number, defer: UpkeepDeferTest, cat: Catalogue = catalogueDuProcessus(),
 ): WaterUpkeepResult {
-  const res: WaterUpkeepResult = { drank: false, damage: 0, log: [] };
+  const res: WaterUpkeepResult = { drank: false, log: [] };
   if (c.dead) return res;
   // Sustentation magique (Graisse de la terre, LDB 48 : « n'a pas besoin de manger ou de BOIRE ») :
   // la Soif est suspendue au même titre que la Faim (drapeau `noHunger`), compteurs purgés.
@@ -366,7 +376,8 @@ export function dailyWaterUpkeep(
   const s: ThirstState = c.thirst ?? { days: 0, tests: 0, failures: 0 };
   s.days += 1; // chaque JOUR sans eau nécessite un Test (LDB 18 l.340)
   c.thirst = s;
-  return { ...res, ...eprouverLaPrivation(c, 'soif', s, resVal, be, rng, deferTest, cat) };
+  defer(testDePrivation('soif', resVal, malusDePrivation(s, cat)));
+  return res;
 }
 
 /** Contenance d'un tonneau d'eau douce, en litres. MDG 14 l.242 */

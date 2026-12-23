@@ -114,8 +114,8 @@ describe.each([['4e', true], ['4e', false], ['5e', true], ['5e', false]] as cons
   it('une Caractéristique, une Compétence, un Talent, un emplacement : payés, au journal, gardés à la relecture', () => {
     const j = banc({ regle, coeur });
     const { b, g, bete, vue, maitre, autre } = j;
-    /** Les héros sans leurs auras, que la bête projette (`aurasSuivies`). */
-    const herosSansAura = () => g().party.map((h) => ({ ...h, auraMods: undefined }));
+    /** Les héros sans leurs auras, que la bête projette (`passifsProjetesSuivis`). */
+    const herosSansAura = () => g().party.map((h) => ({ ...h, passifsProjetes: undefined }));
     const heros = herosSansAura();
     const entrees = capterLesEntrees(b);
     const acheter = (jouer: () => void, cout: number) => {

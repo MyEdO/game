@@ -38,7 +38,8 @@
 //    par une espace quand le bloc précédent ne finit pas par une ponctuation finale (`.!?»”:;`) —
 //    testée SOUS l'habillage markdown, un `…une autre.*` fermant une emphase étant bel et bien
 //    terminé (`05 - Humains (Reiklanders).md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
-//    (emphase `*`/`**`, puce, table).
+//    (emphase `*`/`**`, puce, table). Une ligne à intitulé (`**Possessions :** …`) finit sans ponctuation : une
+//    majuscule après elle ouvre un paragraphe (`08 - Statut.md:841`).
 import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
 import { hash32 } from '../../../lib/hash.ts';
 import { ANCRE_FOLIO, FOLIO_ATTR, ancreVide, foliosRoulants } from './ancre-vide.ts';
@@ -265,6 +266,8 @@ const TERMINAL = /[.!?»”:;]$/;
 const TRAILING_DECOR = /[*_`~\s]+$/;
 const OPENS_EMPHASIS = /^\s*\*/;
 const BULLET = /^\s*(?:[-*•]|\d+[.)])\s/;
+/** Intitulé en gras, deux-points dans le gras ou juste après lui (`**Possessions :**`, `**Trappings**:`). */
+const INTITULE = /\*\*[^*]+(?::\s*\*\*|\*\*\s*:)/;
 /** Clé de ligne de table trop positionnelle pour adresser (fourchette d100, numéro nu). */
 const RANGE_KEY = /^\d+\s*[-–—]?\s*\d*$/;
 
@@ -543,7 +546,9 @@ export function sumOf(md: string): string {
 /** Deux blocs coupés par un saut de folio sont-ils recollables ? */
 function recollable(prev: string, next: string): boolean {
   if (TERMINAL.test(prev.replace(TRAILING_DECOR, ''))) return false;
-  if (estLigneDeTable(prev.split('\n').pop() ?? '')) return false;
+  const derniere = prev.split('\n').pop() ?? '';
+  if (estLigneDeTable(derniere)) return false;
+  if (INTITULE.test(derniere) && /^\p{Lu}/u.test(next)) return false;
   if (estLigneDeTable(next) || OPENS_EMPHASIS.test(next) || BULLET.test(next)) return false;
   return true;
 }
@@ -1178,8 +1183,8 @@ export function findCells(chapitre: ChapitreParse, targetNorm: string): CelluleT
 /**
  * Bâtit le fragment de cellule d'un `findCells` : clé de ligne = première cellule de la ligne qui la
  * désigne SANS AMBIGUÏTÉ dans sa section, les clés positionnelles (fourchette d100) passant en
- * dernier recours ; à défaut, dans SA table (`table`, #1739). Le fragment retenu rend la même case
- * (`memeTexte`). Rend `null` si la ligne n'a pas de clé sûre ou la table pas d'en-têtes.
+ * dernier recours ; à défaut, dans SA table (`table`, #1739) ; à défaut, la case visée elle-même. Le
+ * fragment retenu rend la même case (`memeTexte`). Rend `null` si la ligne n'a pas de clé sûre ou la table pas d'en-têtes.
  */
 export function cellRefFor(chapitre: ChapitreParse, hit: CelluleTrouvee): FragmentCellule | null {
   const col = sansBr(hit.headers[hit.col] ?? '');
@@ -1187,18 +1192,15 @@ export function cellRefFor(chapitre: ChapitreParse, hit: CelluleTrouvee): Fragme
   const section = chapitre.sections.find((s) => s.slug === hit.sec && s.occ === hit.secOcc);
   if (!section) return null;
   const vise = hit.row[hit.col] ?? '';
-  const candidates = hit.row
-    .map((c, i) => ({ c: sansBr(c).trim(), i }))
-    .filter(({ c, i }) => c && i !== hit.col)
-    .sort((a, b) => Number(estCleDePlage(a.c)) - Number(estCleDePlage(b.c)));
-  for (const table of hit.table == null ? [undefined] : [undefined, hit.table]) {
-    for (const { c } of candidates) {
-      if (rowsMatching(section, normText(c), table).length !== 1) continue;
-      const frag = fragmentCellule(chapitre, { sec: hit.sec, secOcc: hit.secOcc, row: c, col, table });
-      const res = resoudreFragment(chapitre, frag);
-      if (estErreur(res) || !memeTexte(res.md, vise)) continue;
-      return frag;
-    }
+  const cellules = hit.row.map((c) => sansBr(c).trim());
+  const voisines = cellules.filter((c, i) => c && i !== hit.col).sort((a, b) => Number(estCleDePlage(a)) - Number(estCleDePlage(b)));
+  const tables = hit.table == null ? [undefined] : [undefined, hit.table];
+  const cles = [voisines, cellules.slice(hit.col, hit.col + 1)].flatMap((groupe) => tables.flatMap((table) => groupe.map((row) => ({ row, table }))));
+  for (const { row, table } of cles) {
+    if (rowsMatching(section, normText(row), table).length !== 1) continue;
+    const frag = fragmentCellule(chapitre, { sec: hit.sec, secOcc: hit.secOcc, row, col, table });
+    const res = resoudreFragment(chapitre, frag);
+    if (!estErreur(res) && memeTexte(res.md, vise)) return frag;
   }
   return null;
 }

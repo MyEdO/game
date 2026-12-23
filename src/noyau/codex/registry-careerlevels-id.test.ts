@@ -33,7 +33,7 @@ describe('Codex registry — « Niveaux de carrière » : l’id vient de la don
     const traitsDe = (sections: readonly CodexSection[]) => sections.flatMap((s) => s.rows ?? []).flatMap((r) => (r.t === 'ref' && r.category === 'traits' ? [r.id] : []));
     for (const lv of porteurs) {
       const fiche = categoryByKey('careerLevels')!.items.find((i) => i.id === lv.id)!;
-      const carriere = categoryByKey('careers')!.items.find((i) => i.id === lv.career.id)!;
+      const carriere = categoryByKey('careers')!.items.find((i) => i.id === lv.career?.id)!;
       expect(traitsDe(fiche.sections ?? [])).toEqual(lv.traits);
       expect(traitsDe(carriere.tabs!.flatMap((x) => x.sections).filter((s) => s.title.startsWith(`Niveau ${lv.level}`)))).toEqual(lv.traits);
     }

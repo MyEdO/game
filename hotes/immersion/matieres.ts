@@ -154,7 +154,7 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
   if (nom.startsWith('enseigne-image:')) {
     if (!milieu.lireReleve) throw new Error('Dossier du relevé absent pour ' + nom);
     const map = await carte(nom.slice('enseigne-image:'.length), true, milieu.lireReleve);
-    return new MeshLambertMaterial({ name: nom, side: DoubleSide, vertexColors: true, map, alphaTest: 0.4 });
+    return new MeshLambertMaterial({ name: nom, vertexColors: true, map, alphaTest: 0.4 });
   }
   if (nom.startsWith('embleme:')) {
     const map = await milieu.emblemes(nom.slice('embleme:'.length));
@@ -249,7 +249,7 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
     if (patine === 'pave') s.uniforms.track = { value: cartes.track };
 
     s.vertexShader =
-      'uniform vec3 origine;varying vec3 site;varying vec3 wallAxis;\n' +
+      'uniform vec3 origine;varying vec3 site;varying vec3 wallAxis;attribute vec2 usure;varying vec2 vUsure;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
@@ -257,13 +257,14 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
        #ifdef USE_INSTANCING
          place=instanceMatrix*place;
        #endif
+       vUsure=usure*vec2(1.,smoothstep(.25,.6,abs(normal.y)));
        site=(modelMatrix*place).xyz+origine;wallAxis=normalize(vec3(normal.z,.00001,-normal.x));`,
       );
     s.fragmentShader =
       (arm ? 'uniform sampler2D surface;\n' : '') +
       (patine === 'pave' ? 'uniform sampler2D track;\n' : '') +
       'uniform vec3 origine;\n' + ABRIS +
-      'uniform float night,wet,clock,rain;varying vec3 site;varying vec3 wallAxis;\n' +
+      'uniform float night,wet,clock,rain;varying vec3 site;varying vec3 wallAxis;varying vec2 vUsure;\n' +
       CHAMP +
       s.fragmentShader.replace(
         '#include <map_fragment>',
@@ -295,6 +296,17 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
        diffuseColor.rgb*=mix(vec3(.50,.564,.539),vec3(1.05),1.-lowWall*(.62+soot*.6));
        diffuseColor.rgb*=.68+.54*age+.17*soot;
        `),
+      );
+    if (patine !== 'pave')
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+       float plaque=grain(soil*.8+site.y*.9)*.5+grain(soil*2.9+site.y*2.3)*.32+grain(soil*13.)*.18;
+       float mousse=vUsure.y*smoothstep(.7-.22*vUsure.y,.96-.22*vUsure.y,plaque);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.112,.058)*(.35+.7*age+3.*dot(diffuseColor.rgb,vec3(.33))),mousse*.72);
+       float coulure=grain(vec2(dot(site,wallAxis)*2.7,site.y*.31))*.52+grain(vec2(dot(site,wallAxis)*9.,site.y*.9))*.2+age*.28;
+       float noir=smoothstep(0.,.1,vUsure.x)*smoothstep(.87-.85*vUsure.x,1.17-.7*vUsure.x,coulure+.12);
+       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.15,.143,.138)+vec3(.005),noir*.94);`,
       );
     s.fragmentShader = s.fragmentShader.replace(
       '#include <fog_fragment>',

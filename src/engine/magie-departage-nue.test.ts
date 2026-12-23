@@ -48,7 +48,7 @@ function mage(intelligence: number, advances: number, over: Partial<Combatant> =
 
 /** Jet d'incantation FIGÉ d'un lanceur de Niveau 45, obtenu par la composition réelle (dé 13, cible 25
  *  sous Difficile) — reconstruit ici pour opposer un DR contrôlé. */
-const cast45 = (): CastResult => evaluateCasting(mage(30, 15), ARCANE, evaluateTest(13, cibleDuTest(25), 999, POLITIQUE), undefined, undefined, undefined, CAT);
+const cast45 = (): CastResult => evaluateCasting(mage(30, 15), ARCANE, evaluateTest(13, cibleDuTest(25), 999, POLITIQUE), undefined, {}, undefined, CAT);
 
 describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTENCE (#1150)', () => {
   it('`castingBaseValue` = Caractéristique + Augmentations SEULES ; `castingValue` y ajoute les modificateurs', () => {
@@ -60,9 +60,9 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
   });
 
   it('CONTRAT (a) : `resolveCasting.base` est la NUE — insensible à l’Avantage, au ward et à la Difficulté', () => {
-    const nu = resolveCasting(mage(48, 15), ARCANE, makeRNG(7), 'difficile', undefined, undefined, undefined, undefined, undefined, CAT);
+    const nu = resolveCasting(mage(48, 15), ARCANE, makeRNG(7), 'difficile', undefined, undefined, undefined, {}, undefined, CAT);
     // 2 Avantage (+20) ET un ward de circonstance (+15, `extraMod`) : la cible bouge, la Compétence non.
-    const charge = resolveCasting(mage(48, 15, { advantage: elanFixe(2)}), ARCANE, makeRNG(7), 'difficile', 15, undefined, undefined, undefined, undefined, CAT);
+    const charge = resolveCasting(mage(48, 15, { advantage: elanFixe(2)}), ARCANE, makeRNG(7), 'difficile', 15, undefined, undefined, {}, undefined, CAT);
     expect(nu.base).toBe(63);
     expect(charge.base, 'l’Avantage/le ward ont fui dans la valeur nue').toBe(63);
     expect(charge.target, 'ils restent, eux, dans la cible testée').toBe(63 + 20 + 15 - 20);
@@ -76,7 +76,7 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
     const counter = mage(35, 15, {}, 'k');             // Langue (Magick) NUE 50
     expect(castingBaseValue(caster, incantationArcane(), CAT)).toBe(45);
     expect(castingBaseValue(counter, incantationArcane(), CAT)).toBe(50);
-    const cast = evaluateCasting(caster, ARCANE, evaluateTest(13, cibleDuTest(65), 999, POLITIQUE), undefined, undefined, undefined, CAT); // dé 13 sur cible 65 → DR 5
+    const cast = evaluateCasting(caster, ARCANE, evaluateTest(13, cibleDuTest(65), 999, POLITIQUE), undefined, {}, undefined, CAT); // dé 13 sur cible 65 → DR 5
     const counterT = evaluateTest(23, cibleDuTest(70), 999, POLITIQUE);                              // Soutien +20 → cible 70, DR 7-2=5
     expect(counterT.sl).toBe(cast.sl); // DR égal : le départage joue
     const out = counterspellOutcomeFrom(counter, counterT, castTestOf(cast, CAT), CAT);

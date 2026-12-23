@@ -101,17 +101,17 @@ On trouve dans le cabinet les médicaments suivants. Leurs règles d'utilisation
 
 #### **Potions et médicaments**
 
-- 0 Dix bouteilles de tonique digestif.
-- 0 Deux flacons contenant des potions de guérison.
-- 0 Trois bocaux contenant des cataplasmes de guérison.
+- Dix bouteilles de tonique digestif.
+- Deux flacons contenant des potions de guérison.
+- Trois bocaux contenant des cataplasmes de guérison.
 
 #### **Herbes**
 
-- 0 Un petit morceau de racine de terre (2 doses).
-- 0 Un gros morceau de racine de mandragore (6 doses).
-- 0 Un pot de fleur de lune (5 doses).
-- 0 Un brin de belladone (3 doses).
-- 0 Un gros brin de soude commune (6 doses).
+- Un petit morceau de racine de terre (2 doses).
+- Un gros morceau de racine de mandragore (6 doses).
+- Un pot de fleur de lune (5 doses).
+- Un brin de belladone (3 doses).
+- Un gros brin de soude commune (6 doses).
 
 #### **Tirer le meilleur parti du cabinet du barbier-chirurgien**
 
@@ -322,9 +322,9 @@ Avec son apparence combinant les traits les plus répugnants du crapaud, du drag
 
 Après les horreurs provoquées par l'attaque du jabberslythe, la survie du village de Gotheim est loin d'être assurée. Pour que le village ait une chance de se rétablir, les Personnages doivent faire en sorte que les conditions suivantes soient remplies :
 
-- 0 Le jabberslythe doit avoir été tué.
-- 0 L'inondation doit avoir été évitée.
-- 0 Au moins une des catastrophes suivantes doit avoir été évitée : Mort de Wilhelm, Incendie de la forge, Perte des enfants.
+- Le jabberslythe doit avoir été tué.
+- L'inondation doit avoir été évitée.
+- Au moins une des catastrophes suivantes doit avoir été évitée : Mort de Wilhelm, Incendie de la forge, Perte des enfants.
 
 Si ces conditions ne sont pas remplies, alors le village est voué à la ruine. Les quelques malheureux survivants s'efforceront de rebâtir leur vie ailleurs, et le site de Gotheim, abandonné, acquerra une réputation de lieu maudit.
 
@@ -334,8 +334,8 @@ Si ces conditions sont remplies, alors il reste encore de l'espoir pour le villa
 
 En plus des PX que vous offririez normalement pour récompenser l'interprétation de leur rôle par les Joueurs et leur contribution à une bonne ambiance autour de la table, vous devriez également offrir des PX supplémentaires à la fin de chaque session pour l'atteinte des objectifs suivants :
 
-- 0 20 points pour s'être occupé des villageois enragés à l'extérieur de Gotheim.
-- 0 10 points pour chaque villageois sauvé de la catastrophe.
-- 0 40 points si la destruction de Gotheim a été évitée.
-- 0 60 points si le jabberslythe a été tué par les Personnages.
-- 0 20 points si le jabberslythe a été tué à l'aide des renforts.
+- 20 points pour s'être occupé des villageois enragés à l'extérieur de Gotheim.
+- 10 points pour chaque villageois sauvé de la catastrophe.
+- 40 points si la destruction de Gotheim a été évitée.
+- 60 points si le jabberslythe a été tué par les Personnages.
+- 20 points si le jabberslythe a été tué à l'aide des renforts.

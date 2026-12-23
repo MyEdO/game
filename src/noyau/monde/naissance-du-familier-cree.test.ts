@@ -11,6 +11,7 @@ import { choixDesEmplacements, choixProposes, emplacementDeNaissance, naitreEnPe
 import type { Possession } from '../../engine/possession';
 import { catalogueDuBanc } from '../banc.testkit';
 import { projeterLaBete } from './spawn';
+import { tableTotale } from '../../lib/tableTotale';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -50,7 +51,7 @@ const CARS = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'in
 describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre) => {
   it('tire les Caractéristiques, le Destin et la Résilience du livre (l.401-418)', () => {
     for (const [rng, face] of [[deMin, 1], [deMax, 10]] as const)
-      expect(naitre(id, {}, rng).charsRolled).toEqual(Object.fromEntries(CARS.map((k, i) => [k, livre.variations[i][0] * face + livre.variations[i][1]])));
+      expect(naitre(id, {}, rng).charsRolled).toEqual(tableTotale(CARS, (_, i) => livre.variations[i][0] * face + livre.variations[i][1]));
     const nee = naitre(id);
     expect(nee.corps).toMatchObject({ fate: livre.fate, resilience: livre.resilience, careerLevel: 1 });
     expect(projeterLaBete(nee, undefined, cat).characteristics).toEqual(nee.charsRolled);

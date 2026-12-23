@@ -1262,11 +1262,11 @@ Natasha sait qui influence le Graf, mais rien de plus.
 
 Petra sait des tas de potins fort utiles, mais elle doit être approchée de la bonne façon : l'or est une valeur sûre, les bijoux sont toujours les bienvenus, mais tout ça pèse moins lourd que de rendre service à un ami.
 
-- 0 Elle sait qui influence le Graf.
-- 0 Le Chancelier lui a récemment fait des avances, et ce comportement inhabituel pourrait attiser la curiosité des Personnages.
-- 0 Emmanuelle est la favorite du Graf. Petra ne prend pas au sérieux l'idée qu'elle ait une liaison avec Ar-Ulric, mais si un Personnage en parle, elle pourrait dire « *Je me suis posé la question.* »
-- 0 Elle est au courant pour le neveu d'Hildegarde Zimperlich (voir, *La pharmalcoologie*, p. 92).
-- 0 Rallane a le béguin pour la Princesse. Il n'est pas à l'origine de l'impôt nain : ce n'est pas son genre, et il manque d'alliés politiques.
+- Elle sait qui influence le Graf.
+- Le Chancelier lui a récemment fait des avances, et ce comportement inhabituel pourrait attiser la curiosité des Personnages.
+- Emmanuelle est la favorite du Graf. Petra ne prend pas au sérieux l'idée qu'elle ait une liaison avec Ar-Ulric, mais si un Personnage en parle, elle pourrait dire « *Je me suis posé la question.* »
+- Elle est au courant pour le neveu d'Hildegarde Zimperlich (voir, *La pharmalcoologie*, p. 92).
+- Rallane a le béguin pour la Princesse. Il n'est pas à l'origine de l'impôt nain : ce n'est pas son genre, et il manque d'alliés politiques.
 
 
 <span id="page-146-0" data-folio="144"></span>### **Idées fausses**

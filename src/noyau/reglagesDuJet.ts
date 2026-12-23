@@ -29,6 +29,7 @@ import type {
   IdDeHeros,
   IdDeRangee,
   IdDObjet,
+  IdDOptionDeSurincantation,
   IdDOptionDEtape,
   IdDeVoie,
 } from './designations';
@@ -37,6 +38,7 @@ import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
+import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { catalogueDu } from '../engine/catalogueDu';
 
@@ -90,6 +92,8 @@ export interface ReglagesDuJet {
     participants: readonly IdDeCombattant[];
     /** LDB 40 l.42 */
     discret: boolean;
+    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 04 l.452 */
+    blessuresContreDR: number;
     /** EDOC 13 l.276 */
     jetsDeTable: number;
     /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 02 l.201-215 */
@@ -98,6 +102,10 @@ export interface ReglagesDuJet {
     surincantationDuree: number;
     surincantationCibles: number;
     surincantationDegats: number;
+    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 */
+    surincantationOption: number;
+    /** Toutes les options à prix fixe prises. LDB 47 l.17 */
+    optionsDeSurincantation: readonly IdDOptionDeSurincantation[];
     /** LDB 47 */
     ciblesSupplementaires: readonly IdDeCombattant[];
     /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
@@ -132,8 +140,8 @@ export interface ReglagesDuJet {
     mode: IdDActeDeSoin;
     /** LDB 74 l.41 */
     test: TestDeSoin;
-    /** LDB 74 l.41 ; `null` : sans Bandages. */
-    bandages: IdDeHeros | null;
+    /** LDB 74 l.41 ; LDB 67 l.13 ; `null` : sans objet. */
+    fourniture: IdDObjet | null;
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
     soigneur: IdDeHeros;
   };
@@ -193,7 +201,7 @@ export interface DeclarationDuReglage {
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
   qui?: 'monde';
-  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal'>, valeur: unknown) => string | undefined;
+  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
 }
 
@@ -244,8 +252,9 @@ export const REGLAGES_DU_JET = {
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
     participants: { ...avant, offre: offreDesParticipants },
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
-    surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres,
-    ciblesSupplementaires: apres,
+    blessuresContreDR: offertDuSort(apres, 'blessuresContreDR'),
+    surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres, surincantationOption: apres,
+    optionsDeSurincantation: apres, ciblesSupplementaires: apres,
     carte: horsDuJet,
   },
   cascade: {
@@ -265,7 +274,7 @@ export const REGLAGES_DU_JET = {
   soins: {
     mode: avant, test: avant,
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
-    bandages: { ...avant, porteurDeLaValeur: (s, valeur) => (typeof valeur === 'string' ? valeur : s.pendingHeal?.bandagesDe ?? undefined) },
+    fourniture: { ...avant, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : s.pendingHeal?.fourniture ?? '') },
     soigneur: avant,
   },
   corruption: { nature: avant },
@@ -278,7 +287,7 @@ export const REGLAGES_DU_JET = {
 
 /** Le réglage de la Surincantation de chaque axe. */
 export const REGLAGE_DE_L_AXE = {
-  range: 'surincantationPortee', zone: 'surincantationZone', duration: 'surincantationDuree', targets: 'surincantationCibles', damage: 'surincantationDegats',
+  range: 'surincantationPortee', zone: 'surincantationZone', duration: 'surincantationDuree', targets: 'surincantationCibles', damage: 'surincantationDegats', option: 'surincantationOption',
 } as const satisfies Record<OvercastAxis, ReglageDu<'incantation'>>;
 
 /** Le flux `flux` (une donnée de frontière) a-t-il des réglages ? */

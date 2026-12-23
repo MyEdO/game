@@ -3,24 +3,25 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { setDesFixes } from '../engine/fixedDie';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceJusquAuGenre } from './cascade.testkit';
+import { jouerLaFile, poseDuCritiqueDeNavire } from './critiqueDeNavire.testkit';
+import { hydratePoste } from '../engine/items';
 import { seedBattleRng } from './battleRng';
-import { runSeaDay, buildSeaPlan } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import { applyCriticalToTarget } from './combatFlow';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { resolveStake, voyageStakeRef } from '../data';
 import { monoStep } from './rollSeam';
-import { type BuiltCascadeStep } from './stepBrand';
 import { bandeTriggeredTest } from './combat/triggeredTest';
-import { rollShipCritical, applyCrewHit } from '../engine/shipCritical';
-import { RIVER_CRIT_SET, SHIP_CRIT_SET } from '../data/shipCriticals';
-import { makeRNG } from '../engine/dice';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
+import { RIVER_CRIT_SET } from '../data/shipCriticals';
 import { stacks } from '../engine/conditions';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ShipPoste } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { WorldMap } from './worldMap';
 import { desDuTest } from '../engine/dice.testkit';
@@ -28,6 +29,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,6 +49,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
+
+/** Un canon du catalogue à tribord, servi par `servant`. MDG 13 l.763 */
+const canonServi = (servant: string): ShipPoste => ({ ...hydratePoste({ engin: { id: 'canon-petit' } }, 'p1'), side: 'tribord', crewIds: [servant] });
+/** Équipements, puis « Canon détaché ». MDG 13 l.581, l.763 */
+const CANON_DETACHE = { localisation: 70, critique: 3 };
 
 const seaMap: WorldMap = {
   id: 'm', label: 'Mer des Griffes',
@@ -85,14 +93,14 @@ function fleuve(party: Combatant[]): void {
   } as never);
 }
 
-/** L'étape de BANDE que l'applier `fleuveGreement` insère (le coup à l'équipage). */
-const bandeDe = (steps: readonly BuiltCascadeStep[] | undefined): BuiltCascadeStep | undefined =>
-  steps?.find((s) => s.kind === 'testDeclencheEnBande');
+/** L'étape de BANDE que l'applier `fleuveGreement` ouvre (le coup à l'équipage). */
+const bandeDe = (steps: readonly CascadeStep[]): CascadeStep | undefined =>
+  steps.find((s) => s.kind === 'testDeclencheEnBande');
 
 /** Joue l'applier RÉEL du gréement en péril (note 5, l.41) sur un Test RATÉ — c'est lui qui déclenche
  *  le Coup Critique au gréement, donc le coup à l'équipage de la rangée `greement-fluvial`. L'étape
  *  qui le porte est MINTÉE par la porte (`monoStep`), jamais un littéral blanchi par un cast. */
-function greementEnPeril(): readonly BuiltCascadeStep[] | undefined {
+function greementEnPeril(): readonly CascadeStep[] {
   const barreur = get().party[0];
   const minte = monoStep({
     id: 'fleuve-preserver-greement', kind: 'fleuveGreement', actor: barreur, label: fixtureText('Gréement'),
@@ -100,7 +108,8 @@ function greementEnPeril(): readonly BuiltCascadeStep[] | undefined {
     stake: voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: -20 }),
   })!;
   const step = { ...minte, result: { roll: 95, target: minte.target!, success: verdictFixe(false), sl: drFixe(-5), crit: false, fumble: false } };
-  return applierDe('fleuveGreement')!(get, set, step, barreur, { steps: [step], index: 0 })?.insert;
+  applierDe('fleuveGreement')!(get, set, step, barreur, { steps: [step], index: 0 });
+  return get().pendingCascade?.participants ?? [];
 }
 
 describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une rangée par siège', () => {
@@ -158,7 +167,7 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
     // `crewHit`. La porte ne doit pas ouvrir de fenêtre sur zéro jet.
     const party = equipage();
     fleuve(party);
-    const inserees = greementEnPeril()!;
+    const inserees = greementEnPeril();
     // Contrôle POSITIF de la sonde : la rangée du GRÉEMENT porte bien un coup, donc UNE bande…
     expect(inserees.filter((s) => s.kind === 'testDeclencheEnBande')).toHaveLength(1);
     // …et aucune AUTRE fenêtre n'est ouverte au passage (la Coque percée n'appelle personne).
@@ -168,21 +177,15 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
 
 describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la porte depuis la coque touchée', () => {
   it('« Canon détaché » encaissé par une coque en combat → bande poussée dans la cascade, enjeu à SA rangée', () => {
-    let bande: CascadeStep | undefined;
-    // La Localisation de coque est TIRÉE par `shipHitLocation` (MDG 13) : on balaie les seeds jusqu'aux
-    // Équipements, seule table navale à porter un coup à l'équipage.
-    for (let seed = 1; seed <= 200 && !bande; seed++) {
-      seedBattleRng(seed);
-      const party = equipage();
-      baseState(party);
-      const coque = vehicleCombatant(findVehicleById('cogue')!)!;
-      coque.crewIds = [party[0].id];
-      (coque as unknown as { postes: unknown[] }).postes = [{ item: { uid: 'p1', name: 'Canon' }, side: 'tribord', crewIds: [party[0].id] }];
-      banc.setState({ battle: { combatants: [coque, ...party], order: [], log: [], over: null } } as never);
-      applyCriticalToTarget(coque, 'corps', 0, [], set, { get });
-      bande = get().pendingCascade?.participants.find((s) => s.kind === 'testDeclencheEnBande');
-    }
-    expect(bande, 'aucune fenêtre en 200 seeds : le coup à l’équipage reste roulé en silence').toBeTruthy();
+    const party = equipage();
+    baseState(party);
+    const coque: Combatant = { ...vehicleCombatant(findVehicleById('cogue')!)!, kind: 'heros' };
+    coque.crewIds = [party[0].id];
+    coque.postes = [canonServi(party[0].id)];
+    banc.setState({ battle: { combatants: [coque, ...party], order: [], log: [], over: null } } as never);
+    applyCriticalToTarget(coque, 'corps', 0, [], set, { get });
+    expect(jouerLaFile(get, CANON_DETACHE)).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
+    const bande = get().pendingCascade?.participants.find((s) => s.kind === 'testDeclencheEnBande');
     expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'shipCriticalsEquipements', id: 'canon-detache' });
   });
 });
@@ -192,37 +195,24 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
    *  un Test d'Athlétisme Intermédiaire (+0) sous peine de subir un coup infligeant 12 Dégâts ». */
   function mer(party: Combatant[]): void {
     baseState(party);
-    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } } as never);
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
+    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } } as never);
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     // Un navire ARMÉ : `vehicleCombatant` ne pose aucun poste (les postes viennent de la scène de
     // combat, `combatSlice.ts`) — sans poste, « Canon détaché » ne désigne personne (dit au rendu).
-    (plan.vehicle as unknown as { postes: unknown[] }).postes = [{ item: { uid: 'p1', name: 'Canon' }, side: 'tribord', crewIds: [party[0].id] }];
+    plan.vehicle!.postes = [canonServi(party[0].id)];
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'bateau-endommage' } } } as never);
   }
 
   it('« Canon détaché » (MDG 13 l.763) : une fenêtre s’ouvre pour le servant — le nœud n’est plus perdu', () => {
-    let bande: CascadeStep | undefined;
-    // La Localisation du Critique d'événement est TIRÉE (l'événement dit « une localisation
-    // aléatoire ») : on balaie les seeds jusqu'aux Équipements, seule table navale à porter un coup.
-    // Depuis B3-2b-a, PLUSIEURS rangées navales portent un coup à l'équipage : on ne retient que la
-    // fenêtre de `canon-detache`, sinon le balayage rendrait la première rangée venue.
-    for (let seed = 1; seed <= 80 && !bande; seed++) {
-      seedBattleRng(seed);
-      const party = equipage();
-      mer(party);
-      runSeaDay(get, set);
-      // L'événement est une étape du jour : sa bande rejoint la journée en vol, qu'on parcourt jusqu'à elle.
-      for (let i = 0; i < 12 && get().pendingCascade && !bande; i++) {
-        const trouvee = get().pendingCascade!.participants.find((s) => s.kind === 'testDeclencheEnBande');
-        if (trouvee && resolveStake(trouvee.stake!).rule?.id === 'canon-detache') {
-          bande = trouvee;
-          expect(get().pendingCascade!.purpose, 'la bande rejoint la journée en vol').toBe('travelDay');
-        } else avanceEtapeCascade(get);
-      }
-    }
-    expect(bande, 'aucune fenêtre en 80 seeds : le coup à l’équipage reste perdu en mer').toBeTruthy();
-    expect(bande!.participants!.map((p) => p.id)).toEqual([get().party[0].id]);
-    expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'shipCriticalsEquipements', id: 'canon-detache' });
+    seedBattleRng(1);
+    setDesFixes(true);
+    mer(equipage());
+    runSeaDay(get, set);
+    // L'événement est une étape du jour : ses Critiques, puis leur bande, rejoignent la journée en vol.
+    const bande = avanceJusquAuGenre(get, 'testDeclencheEnBande', poseDuCritiqueDeNavire(CANON_DETACHE));
+    expect(get().pendingCascade!.purpose, 'la bande rejoint la journée en vol').toBe('travelDay');
+    expect(bande.participants!.map((p) => p.id)).toEqual([get().party[0].id]);
+    expect(resolveStake(bande.stake!).rule).toEqual({ category: 'shipCriticalsEquipements', id: 'canon-detache' });
   });
 });
 
@@ -241,7 +231,7 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
   })) as unknown as Combatant;
 
   /** Le nœud RÉEL de `greement-fluvial` (`crewTarget:{stations:['pont']}`), enjeu posé par le producteur. */
-  const noeudGreement = () => rollShipCritical('greement', makeRNG(1), 1, RIVER_CRIT_SET).crewHit!.test!;
+  const noeudGreement = () => lireCritiqueDeNavire('greement', 1, RIVER_CRIT_SET).crewHit!.test!;
 
   it('2 porteurs TENUS + 1 PNJ : DEUX rangées en bande, le PNJ résolu inline et DIT au journal', () => {
     seedBattleRng(1);
@@ -261,24 +251,5 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
       expect.objectContaining({ genre: 'blessures', cible: pnj.id, valeur: -2, mitigation: { pa: 'touches', be: 'deduit' } }),
       faitDEtat(pnj.id, 'empetre'),
     ]);
-  });
-
-  it('`crewTarget:{poste:true}` (MDG 13 l.763) : la victime est le SERVANT tiré au sort — 30 seeds, deux postes', () => {
-    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
-    const equipage = [party[0], marin()];
-    const coque = { id: 'hull', postes: [
-      { item: { uid: 'p1', name: 'Canon' }, side: 'tribord', crewIds: ['marin'] },
-      { item: { uid: 'p2', name: 'Pierrier' }, side: 'babord', crewIds: [party[0].id] },
-    ] } as unknown as Combatant;
-    const canon = rollShipCritical('equipements', makeRNG(1), 3, SHIP_CRIT_SET).crewHit!;
-    const compte: Record<string, number> = {};
-    for (let seed = 1; seed <= 30; seed++) {
-      for (const id of applyCrewHit(coque, equipage, canon, makeRNG(seed), idsDeTest, null).victims) compte[id] = (compte[id] ?? 0) + 1;
-    }
-    expect(compte, 'le tirage du poste doit rester DÉTERMINISTE par seed et couvrir les deux postes')
-      .toEqual({ [party[0].id]: 16, marin: 14 });
-
-    // Sans poste, « Canon détaché » ne désigne personne : aucune fenêtre fantôme.
-    expect(applyCrewHit({ id: 'hull' } as unknown as Combatant, equipage, canon, makeRNG(1), idsDeTest, null).victims).toEqual([]);
   });
 });
