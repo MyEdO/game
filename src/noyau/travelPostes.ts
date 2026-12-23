@@ -765,7 +765,7 @@ function choixDuCamp(
   options.push({ key: 'renoncer', label: t('tp.campPass') });
   return choiceStep({
     id: `camp-${actorId}-${index}-${dr}${suffixeDEtape(trajetDEtape(s, voyageurs)?.stage?.index)}`, kind: 'etapePosteCamp', actorId, icon: 'repos/campement',
-    label: t('tp.campChoice', { name: nomDe(campeur), n: dr }),
+    label: t('tp.campChoice', { n: dr }),
     options, ...(tenuParUnHumain(s, actorId) ? {} : { defaultChoice: extenue ?? soin.key }), meta: { indexCamp: index, drDuCamp: dr, soignesAuCamp: soignes, ...metaDesVoyageurs(voyageurs) },
   });
 }

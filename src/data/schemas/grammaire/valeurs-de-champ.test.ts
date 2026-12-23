@@ -178,7 +178,7 @@ const NOMMES = [
   'arriere|lateral|face',
   'atout|defaut',
   // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
-  'maladie|manqueDeBras|disette',
+  'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
   // Gabarit des barèmes de pose (MDG 12 l.195-364 ; MSRC 12 l.21-25).
   'maritime|fluvial',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).

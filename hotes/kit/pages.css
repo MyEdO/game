@@ -20,7 +20,16 @@
 .issue-du-combat .banniere span{font-size:60px;line-height:90px;letter-spacing:1px;color:var(--ivoire);text-shadow:0 3px 4px var(--ombre-forte);white-space:nowrap}
 .issue-du-combat p{margin:0;text-align:center;font-style:italic;font-size:17px;color:var(--creme)}
 .issue-du-combat .place>.plaque{width:100%}
-@media (max-width:899px){.issue-du-combat :is(.banniere,.place){width:auto !important;align-self:stretch}}
+/* le décor d'une issue, assombri sous sa bannière */
+.ecran-plein:has(.issue-du-combat)>.decor-d-ecran{filter:brightness(.4)}
+@media (max-width:899px){
+  .issue-du-combat :is(.banniere,.place){width:auto !important;align-self:stretch}
+  .issue-du-combat .banniere span{font-size:min(60px,9.4vw)}
+  .issue-du-combat p{text-shadow:0 1px 3px var(--contour),0 0 8px var(--contour)}
+  .scene-fixe:has(.issue-du-combat):not(:has(#jet)){padding-top:20vh}
+  .issue-du-combat .places-empilees{width:100%;text-align:center}
+  .issue-du-combat .places-empilees>div{padding-left:0 !important}
+}
 /* les pas d'une page à l'autre (`pasDePage`), au folio d'un texte ou au pied à droite d'une liste de cartes */
 .pas-a-pas .pas{display:inline-flex;margin:0;padding:0;border:0;background:none;vertical-align:baseline}
 .cartes.liste>.page-de-liste{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--encre-3)}

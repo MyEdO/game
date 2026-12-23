@@ -2,6 +2,7 @@
 /** La fiche et les gestes de l'atelier : les Attaques de toutes les armes du PNJ, les descriptions des termes à la
  *  longueur choisie, l'aperçu et la fiche d'un terme, le PNJ au hasard sous ses cadenas, le PNJ en cours rouvert au
  *  rechargement, la troupe aux noms différents, ses homonymes numérotés, la sélection de Mes personnages. MyEdO/game#5817 */
+import { sansInsecables, texteDe } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { nomTire, personnageDuProfil } from '../atelier';
@@ -44,7 +45,7 @@ describe('l’encadré', () => {
     choisir(racine, 'ajouterTalent', id);
     for (const [l] of LONGUEURS) {
       presser(racine, 'longueur', l);
-      expect(ligneDuTalent(racine, id).querySelector('.description')!.textContent, l).toBe(nu(coupe(texte, l)));
+      expect(texteDe(ligneDuTalent(racine, id).querySelector('.description')), l).toBe(nu(coupe(texte, l)));
     }
     racine.querySelector<HTMLInputElement>('[data-a="descriptionDe"][data-k="talents"]')!.click();
     expect(ligneDuTalent(racine, id).querySelector('.description')).toBeNull();
@@ -60,7 +61,7 @@ describe('l’encadré', () => {
     expect(JSON.parse(terme.dataset.apercu!)).toMatchObject({ nom: terme.textContent, texte: coupe(texte, 'paragraphe') });
     terme.click();
     const dialogue = racine.querySelector('[role="dialog"]')!;
-    expect(dialogue.querySelector('.corps > .fiche-du-codex')!.outerHTML).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));
+    expect(sansInsecables(dialogue.querySelector('.corps > .fiche-du-codex')!.outerHTML)).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));
     dialogue.querySelector<HTMLElement>('[data-a="fermerDialogue"]')!.click();
     expect(racine.querySelector('[role="dialog"]')).toBeNull();
   });
