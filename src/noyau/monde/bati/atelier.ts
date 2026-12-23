@@ -22,6 +22,9 @@ export interface FaceDeBati {
   uv: UvDeBati[];
 }
 
+/** L'usure d'une façade ou d'un toit, de 0 à 1, sous l'égout `h` (m). */
+export interface UsureDuBati { suie: number; mousse: number; h: number }
+
 /** Une pièce : son origine (emprise, côté ou aucun, rôle), la primitive qui l'a émise, sa forme, la tranche de 56 m de
  *  sa `base` et ses faces ; `versant`, une pièce du toit sous laquelle la masse de l'emprise s'étend (`massesDe`). */
 export interface PieceDeBati {
@@ -33,6 +36,7 @@ export interface PieceDeBati {
   tranche: number;
   faces: FaceDeBati[];
   versant?: true;
+  usure?: UsureDuBati;
   seuil?: { centre: PointDeBati; largeur: number; hauteur: number; naissance?: number; maconnerie?: true; deuxVantaux?: true; teinte?: number; ouverteAuDepart?: true };
   vantail?: true;
   ornement?: true;
@@ -46,6 +50,8 @@ export interface LotDeBati {
   normales: Float32Array;
   couleurs: Float32Array;
   uv: Float32Array;
+  /** Par sommet, la suie et la mousse sur 255 ; absente d'un lot sans usure. */
+  usures?: Uint8Array;
   indices: Uint32Array;
 }
 
@@ -211,8 +217,9 @@ function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number
 
 /** Les lots des pièces, par tranche et matière dans l'ordre d'émission. */
 export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: number }): LotDeBati[] {
-  const lots: { tranche: number; mat: string; faces: FaceDeBati[] }[] = [];
-  const parTranche = new Map<number, Map<string, FaceDeBati[]>>();
+  type Usee = { f: FaceDeBati; usure?: UsureDuBati };
+  const lots: { tranche: number; mat: string; faces: Usee[] }[] = [];
+  const parTranche = new Map<number, Map<string, Usee[]>>();
   for (const p of pieces) for (const f of p.faces) {
     let parMatiere = parTranche.get(p.tranche);
     if (!parMatiere) parTranche.set(p.tranche, (parMatiere = new Map()));
@@ -221,15 +228,16 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
       parMatiere.set(f.mat, (faces = []));
       lots.push({ tranche: p.tranche, mat: f.mat, faces });
     }
-    faces.push(f);
+    faces.push({ f, usure: p.usure });
   }
   return lots.map(({ tranche, mat, faces }) => {
-    const sommets = faces.reduce((n, f) => n + f.pts.length, 0);
+    const sommets = faces.reduce((n, { f }) => n + f.pts.length, 0);
     const positions = new Float32Array(sommets * 3), couleurs = new Float32Array(sommets * 3), uv = new Float32Array(sommets * 2);
+    const usures = faces.some((x) => x.usure) ? new Uint8Array(sommets * 2) : undefined;
     const indices: number[] = [];
     const auSol = mat === 'street';
     let n = 0;
-    for (const f of faces) {
+    for (const { f, usure } of faces) {
       for (let i = 0; i < f.pts.length; i++) {
         const [x, y, z] = f.pts[i], [r, v, b] = f.lin, j = (n + i) * 3, k = (n + i) * 2;
         positions[j] = x - origine.x;
@@ -238,6 +246,11 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
         couleurs[j] = r;
         couleurs[j + 1] = v;
         couleurs[j + 2] = b;
+        if (usures && usure) {
+          // la suie s'épaissit du pied à l'égout
+          usures[k] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, y / usure.h))));
+          usures[k + 1] = Math.round(255 * usure.mousse);
+        }
         uv[k] = auSol ? x - origine.x : f.uv[i][0];
         uv[k + 1] = auSol ? z - origine.z : f.uv[i][1];
       }
@@ -245,7 +258,7 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
       n += f.pts.length;
     }
     const idx = Uint32Array.from(indices);
-    return { tranche, mat, positions, normales: normales(positions, idx), couleurs, uv, indices: idx };
+    return { tranche, mat, positions, normales: normales(positions, idx), couleurs, uv, ...(usures && { usures }), indices: idx };
   });
 }
 

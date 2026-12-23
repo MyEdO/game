@@ -6,7 +6,6 @@ import {
   ameliorer,
   canalDAchat,
   competencesMontrees,
-  nouvellePartie,
   objetDuHameau,
   offresDeCarriere,
   prixDuPas,
@@ -18,6 +17,7 @@ import {
   type PartieDuRoguelite,
   type Heros,
 } from './index';
+import { partieNeuve } from './salles.testkit';
 import { equipementManquant, planDuNiveau, porterAuNiveau, progression, suivreLePlan, type EtapeDuPlan } from '../noyau';
 import { memeSpecialisation, planDe, refCouvre } from '../../../../src/noyau';
 import { createHero } from '../../../../src/engine/character';
@@ -28,7 +28,7 @@ import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 /** Une recrue de `carriere` portée au niveau `niveau`, la salle d'armes bâtie par le jeu (`ameliorer`) jusqu'à
  *  enseigner le niveau 3. */
 function recrueDe(carriere: string, niveau: number, xp: number): { e: PartieDuRoguelite; h: Heros } {
-  const e = nouvellePartie(7);
+  const e = partieNeuve(7);
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
@@ -40,7 +40,7 @@ function recrueDe(carriere: string, niveau: number, xp: number): { e: PartieDuRo
 const soldat = (niveau: number, xp: number) => recrueDe('soldat', niveau, xp);
 /** Un Soldat 4e (`heros4e`) au roster d'une partie sous la 4e dont la salle d'armes est bâtie. */
 function soldat4e(xp: number): { e: PartieDuRoguelite; h: Heros } {
-  const e = nouvellePartie(7, '4e');
+  const e = partieNeuve(7, '4e');
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = heros4e('soldat', 3, xp, createHero);
@@ -226,7 +226,7 @@ describe('progression : plan conseillé', () => {
 
 describe('progression : plan de carrière', () => {
   it('le suivi du plan porte le héros relu au niveau que la salle d’armes enseigne', () => {
-    const e = nouvellePartie(7000);
+    const e = partieNeuve(7000);
     poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
     ameliorer(e, 'relais'); ameliorer(e, 'salle'); ameliorer(e, 'salle');
     const { id } = recrue(e, PROFILS[0]).c;
@@ -236,7 +236,7 @@ describe('progression : plan de carrière', () => {
   });
 
   it('le suivi achète aux échoppes l’objet traduit du plan qui manque à la recrue et le lui fait porter ; l’objet que la forge ne vend pas encore est sauté, puis acheté quand son palier l’ouvre ; un deuxième suivi ne rachète rien', () => {
-    const e = nouvellePartie(7);
+    const e = partieNeuve(7);
     poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
     expect(ameliorer(e, 'salle')).toBeNull();
     const { id } = recrue(e, PROFILS.find((p) => p.id === 'soldat')!).c;
@@ -274,7 +274,7 @@ describe('progression : plan de carrière', () => {
   });
 
   it('l’armure d’une pièce achetée plus lourde que la pièce du plan la couvre : rien ne manque à la recrue, le suivi n’achète aucun objet (MyEdO/game#5601)', () => {
-    const e = nouvellePartie(7);
+    const e = partieNeuve(7);
     poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
     expect(ameliorer(e, 'forge')).toBeNull();
     expect(ameliorer(e, 'forge')).toBeNull();
@@ -287,7 +287,7 @@ describe('progression : plan de carrière', () => {
   /** Une recrue du profil `pid`, le hameau bâti au maximum, riche et pourvue de PX ; `objets` suit son plan et rend les
    *  objets achetés. */
   function suiviAuMaximum(pid: string) {
-    const e = nouvellePartie(7000); poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
+    const e = partieNeuve(7000); poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
     for (const b of ['relais', 'salle', 'forge', 'hospice'] as const) while (!ameliorer(e, b));
     const { id } = recrue(e, PROFILS.find((p) => p.id === pid)!).c;
     e.heros(id)!.c.xp = 1e6;

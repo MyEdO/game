@@ -58,6 +58,7 @@ export const MAISON_MASQUEES = [
   { famille: 'maison-masquee', fichier: 'src/data/defauts-de-compilation.json', ref: '["defauts-de-compilation","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["applique-murale","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["arche-ruine","maison","",""]', occurrence: 1 },
+  { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["bas-fourneau","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["bastingage","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["brasero","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["buisson","maison","",""]', occurrence: 1 },

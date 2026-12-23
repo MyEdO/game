@@ -21,6 +21,10 @@ async function pris(code: string, filePath: string, murs: ReadonlySet<string> = 
 
 const SOUS_LE_MUR = ['src/noyau/__sonde-purete.ts', 'src/noyau/monde/__sonde-purete.ts', 'src/engine/__sonde-purete.ts'];
 
+/** Le chemin d'une sonde de plus dans le dossier de `fichier` : chacune le sien, pour une passe commune (`creerBancLint`). */
+let sondes = 0;
+const sondeDe = (fichier: string) => fichier.replace('__sonde-purete', `__sonde-purete-${++sondes}`);
+
 const TIRAGES: [nom: string, code: string][] = [
   ['Math.random', 'export const a = Math.random();\n'],
   ['globalThis.Math.random', 'export const a = globalThis.Math.random();\n'],
@@ -61,16 +65,16 @@ const PERMIS: [nom: string, code: string][] = [
   ['un paramètre homonyme', 'export const a = (navigator: number) => navigator + 1;\n'],
 ];
 
-describe('mur sans hôte — le moteur et le noyau tournent sans hôte (#2817)', () => {
+describe.concurrent('mur sans hôte — le moteur et le noyau tournent sans hôte (#2817)', () => {
   for (const fichier of SOUS_LE_MUR) {
     for (const [nom, code] of INTERDITS) {
       it(`${fichier} : \`${nom}\` est refusé`, async () => {
-        expect(await pris(code, fichier)).toBeGreaterThan(0);
+        expect(await pris(code, sondeDe(fichier))).toBeGreaterThan(0);
       });
     }
     for (const [nom, code] of PERMIS) {
       it(`${fichier} : ${nom} passe`, async () => {
-        expect(await pris(code, fichier)).toBe(0);
+        expect(await pris(code, sondeDe(fichier))).toBe(0);
       });
     }
   }
@@ -78,16 +82,16 @@ describe('mur sans hôte — le moteur et le noyau tournent sans hôte (#2817)',
   for (const fichier of ['src/hote/__sonde-purete.ts', 'hotes/texte/__sonde-purete.ts']) {
     for (const [nom, code] of TIRAGES) {
       it(`${fichier} : \`${nom}\` est refusé hors du site d’entropie`, async () => {
-        expect(await pris(code, fichier)).toBeGreaterThan(0);
+        expect(await pris(code, sondeDe(fichier))).toBeGreaterThan(0);
       });
     }
     it(`${fichier} : l’horloge murale reste permise côté hôte`, async () => {
-      expect(await pris('export const a = Date.now();\n', fichier)).toBe(0);
+      expect(await pris('export const a = Date.now();\n', sondeDe(fichier))).toBe(0);
     });
   }
 
   it('le moteur ne pose aucune minuterie : `murs/minuteries` le couvre', async () => {
-    expect(await pris('export const a = setTimeout;\n', 'src/engine/__sonde-purete.ts', new Set(['murs/minuteries']))).toBeGreaterThan(0);
+    expect(await pris('export const a = setTimeout;\n', sondeDe('src/engine/__sonde-purete.ts'), new Set(['murs/minuteries']))).toBeGreaterThan(0);
   });
 
   it('le site d’entropie et les tests tirent librement', async () => {

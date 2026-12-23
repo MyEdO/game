@@ -41,7 +41,7 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
   const eclairage = (s: Scene, porteur: Combatant, cases: number, gameTime = MIDI) => {
     const regard = spectateurDe(s, gameTime, [porteur], ICI, CAT);
     const vision: VisionInput = { catalogue: CAT, scene: s, battle: { combatants: [porteur] }, party: [], meneurChoisi: null, partyPos: ICI, gameTime, lightLevel: null };
-    return eclairageDeLaCase({ x: cases, y: 1 }, sceneLightField(vision, undefined, CAT, regard.extensionTiles).light, regard, CAT);
+    return eclairageDeLaCase({ x: cases, y: 1 }, sceneLightField(vision, CAT, regard.extensionTiles).light, regard, CAT);
   };
   const nu = combattantDeTest({ id: 'nu', pos: ICI });
   const nocturne = (niveau: number) => combattantDeTest({ id: `nv${niveau}`, pos: ICI, talents: [{ talentId: 'vision-nocturne', times: niveau }] });
