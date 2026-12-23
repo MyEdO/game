@@ -163,12 +163,12 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     pushStep(set, (index) => bandeTriggeredTest(
       get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, rng: ctx.rng, auteurId, label: crit.label, hull: coque },
     ), accueilDuMonde);
-    applique.push(...drainPendingLog(get, set).map((e) => e.entree));
   }
   if (f.coup) {
     const auteur = f.auteurId === undefined ? undefined : actorIn(get(), f.auteurId);
     apresLeCritiqueDe({ get, set, auteur, cible: coque, lieu: f.coup.lieu, log: applique, ctx: f.coup.ctx })('subie', f.coup.origine);
   }
+  applique.push(...drainPendingLog(get, set).map((e) => e.entree));
   const enPlus = Array.from({ length: des.get(DE_DES_CRITIQUES_DE_COQUE) ?? 0 }, () => 'coque' as const);
   return [...applique, ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, [...enPlus, ...reste]))];
 }
