@@ -111,7 +111,8 @@ import {
   desDeLaGrappe,
   groupeDe,
 } from '../combatEffects';
-import { journaliser } from '../combatLog';
+import { ev, journaliser, type CombatEvent } from '../combatLog';
+import type { PriseDeZone } from '../monde/zones';
 import { refuserGeste } from '../refusVisible';
 import { ancreDeLaCascade, pushStep, resoudreOppositionDeCascade, stepOpposedFreeze } from '../cascade';
 import type { Jeu } from '../etat';
@@ -223,8 +224,8 @@ const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
 /** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Test
  *  imbriqué, une op qui demande un dé à la porte (#1508) ou un choix à sa cible, ou une feuille au héros qu'elle désigne (`heroId`), que le
  *  chemin pur ne joue pas. */
-export const brancheDuWalkerDeCombat = (branch: Flow, cat: Catalogue): boolean =>
-  flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch, cat) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
+export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
+  flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
 /** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
  *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat
@@ -278,7 +279,7 @@ export function applyTriggeredTestBranch(
   // le walker passe par `applyLeafOps`, qui les ANNONCE et défère. C'est ici, et nulle part ailleurs,
   // que la branche d'un Test déclenché choisit son chemin : les quatre appelants (bande d'équipage,
   // mono déclenché, traversée de zone, fin de Round) y convergent déjà.
-  if (brancheDuWalkerDeCombat(branch, cat)) {
+  if (brancheDuWalkerDeCombat(branch)) {
     // L'ENTITÉ PORTEUSE (`source`) voyage dans la branche : un SECOND Test qui y est enfoui dérive son
     // enjeu de la même entité que le premier (#1262 V2 L6d).
     // Piège-lame sans opposition : la brisure est l'issue de CE Test, que le freeze recueille. CRB 086 l.272
@@ -1075,19 +1076,16 @@ export function bandeTriggeredTest(
   return simpleBatchTestStep(surfaces, ft, { onSuccess: node.reussite, onFail: node.echec }, EMPTY_FLOW, id, conditionsTenues(get()), { ...opsCtx, catalogue: cat });
 }
 
-/** Le Test de traversée d'une zone (`applyZoneCrossings`, combatPlacement.ts, #500) — un `crossTest` de
- *  zone (Forêt d'épines, LDB 48 l.749) EST un `test` de Flow comme un autre : délègue à
- *  `routeTriggeredTest`, aucune machinerie propre.
- *  `applyZoneCrossings` (l'appelant, combatPlacement.ts) n'a PAS accès à `drainPendingLog`
- *  (combatEffects.ts, cycle) : on draine ICI la voie INLINE (ennemi/auto — `resolveFlowTest` y pousse
- *  ses lignes dans `pendingLogQueue`, SOURCE UNIQUE) — no-op pour la voie cascade (héros manuel, aucune
- *  ligne encore produite au retour de `routeTriggeredTest`, elle en poussera à la résolution du jet). */
-export function testerLaTraverseeDeZone(get: Get, set: SetFn, mover: Combatant, caster: Combatant, auteur: string | null, flow: Flow, label: string, source?: EffectSource): void {
-  routeTriggeredTest(get, set, mover, caster, flow, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: auteur, label, ...(source ? { source } : {}) });
-  const battle = get().battle;
-  if (!battle) return;
-  const drained = drainPendingLog(get, set);
-  journaliser(get, set, [], 'information', { extra: drained });
+/** Joue ce qu'une zone fait à qui elle prend : ses ops, après le Test de traversée qui la garde (Forêt d'épines,
+ *  LDB 48 l.749), au nom de l'entité qui l'a posée (#1262 V2 L6d). Rend les entrées écrites, que l'appelant journalise. #500 */
+export function jouerLaPriseDeZone(get: Get, set: SetFn, { zone, cible, caster, ops, test, drDIncantation, sansEffet }: PriseDeZone): CombatEvent[] {
+  if (sansEffet) return [ev('information', entreeDeSansObjet(nomDe(cible), sansEffet), cible.id)];
+  const effet: Flow = ops.length ? { kind: 'effet', effet: { type: 'ops', ops, on: 'target' } } : EMPTY_FLOW;
+  routeTriggeredTest(get, set, cible, caster ?? cible, test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: effet } : effet, {
+    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: zone.casterId ?? null, label: zone.label,
+    ...(zone.source ? { source: zone.source } : {}), ...(drDIncantation === undefined ? {} : { drDIncantation }),
+  });
+  return drainPendingLog(get, set);
 }
 
 const etatsEnNotification = new WeakMap<Combatant, Set<string>>();

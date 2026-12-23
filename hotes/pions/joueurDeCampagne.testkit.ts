@@ -73,8 +73,9 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
   });
 }
 
-/** La partie du groupe, ouverte au lieu `lieu` de la carte observée, et de l'écran titre à son lieu de départ `depart`. */
-export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu: string, depart: string) {
+/** La partie du groupe, ouverte au lieu `lieu` de la carte observée, et de l'écran titre à son lieu de départ `depart` ;
+ *  les dés de l'interlude tombent sous `sousLesDes`. */
+export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu: string, depart: string, sousLesDes: (geste: () => void) => void) {
   describe('La partie joueur de la campagne', () => {
     poserLEcranDeJsdom();
     it('recrute, ouvre les activités du lieu, revient au même tour et reprend sa partie', () => {
@@ -96,7 +97,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
           continue;
         }
         if (!suivant) break;
-        suivant.click();
+        sousLesDes(() => suivant.click());
       }
       clic('[data-service=administration]');
       const fonder = Array.from(page.querySelectorAll<HTMLButtonElement>('.services button')).find((b) => b.querySelector('.nom-propre')?.textContent === 'Fonder une Entreprise')!;

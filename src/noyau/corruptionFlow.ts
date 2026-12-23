@@ -48,12 +48,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import { mutationKindSchema, tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -519,10 +518,9 @@ export function ouvrirLaMutationDEntreeDeNiveau(get: Get, set: Set, hero: Combat
  *  mutation + effets dérivés, journal & révélation, puis LIMITES (l.87) → damné. Les Points sont
  *  déjà débités par `applyMutation` (l.76, « D'abord… »). */
 function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles: readonly string[]): EntreeDuJournal[] {
-  const rng = battleRng();
   const { catalogue: cat } = get();
   const lines: Applique = [];
-  attacherLaMutation(hero, m, rng, lines, cat, cibles);
+  attacherLaMutation(hero, m, cibles, lines, cat);
 
   // LDB 19 l.87-89 ; ADE3 70 l.47
   const bete = possessionEnJeu(get(), hero.id);

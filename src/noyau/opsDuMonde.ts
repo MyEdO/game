@@ -7,10 +7,11 @@
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
  * MDG 15 l.245-247, l.252, l.255, l.258, l.262 ; LDB 22 ; LDB 75 l.11
  */
+import { battleRng } from './battleRng';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
-import type { RNG } from '../engine/dice';
+import { RNG_FERME } from '../engine/dice';
 import {
   cleDeDe,
   demandesDeDesDuMonde,
@@ -45,6 +46,7 @@ import {
   type OpDuTrajet,
   estOpDesContacts,
 } from '../engine/ops';
+import { poserLesDes } from '../engine/faitsDOp';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesEnSelle } from '../engine/mountTravel';
@@ -56,6 +58,7 @@ import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
 import { bienDuHeros, conditionCtxDe, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
 import { statuerSurLesLotsIllicites } from './carriers';
+import { tirerLaConscience } from './conscience';
 import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
@@ -262,10 +265,9 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
  *  ses ops (`des`, par `cleDeDe`), et l'issue du Test dont elle est la branche (`issue`). MyEdO/game#7105 ; DSLF 060 l.51 */
 export interface ContexteDuMonde {
   label?: string;
-  rng: RNG;
   referent: (op: GameOp) => Referent | Combatant | undefined;
   heros: () => readonly string[];
-  cotisation?: Cotisation;
+  cotisation?: Extract<Cotisation, { compagnie: unknown }>;
   source?: string;
   activite?: PorteurDuFlow['activite'];
   bete?: string;
@@ -276,8 +278,8 @@ export interface ContexteDuMonde {
 }
 
 /** Joue les ops du MONDE de `ops`, une fois chacune, et rend le reste (à appliquer aux cibles) et les lignes du journal.
- *  Une op qui demande un dé à la porte (`demandesDeDesDuMonde`) non encore tombé l'ouvre (`ouvrirLeDeDuMonde`) et se
- *  joue à sa chute. #1508 */
+ *  Une op qui demande un dé à la porte (`demandesDeDesDuMonde`) non encore tombé l'ouvre (`ouvrirLeDeDuMonde`), un par héros
+ *  visé pour ses PX ou sa peine, et se joue à sa chute, ses formules posées (`poserLesDes`). #1508 ; #7587 */
 export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: EntreeDuJournal[] } {
   const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
     if (estOpDeLaTenue(o)) return jouerLOpDeLaTenue(get, set, o);
@@ -286,8 +288,15 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
     const ref = ctx.referent(o);
     if (!ref) return [];
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));
-    if (demande) { ouvrirLeDeDuMonde(get, set, o, ctx, demande); return []; }
-    return jouerLOpDuMonde(get, set, o, ctx, ref);
+    if (demande) {
+      const grappes = estOpDePx(o) || estOpDeLaJustice(o) ? ctx.heros().map((id) => ({ ...ctx, heros: () => [id] })) : [ctx];
+      for (const grappe of grappes) ouvrirLeDeDuMonde(get, set, o, grappe, demande);
+      return [];
+    }
+    if (!ctx.des) return jouerLOpDuMonde(get, set, o, ctx, ref);
+    const posee = structuredClone(o); // #2097
+    poserLesDes([posee], ctx.des);
+    return jouerLOpDuMonde(get, set, posee, ctx, ref);
   });
   return { reste: ops.filter((o) => !estOpDuMonde(o)), lignes };
 }
@@ -298,10 +307,10 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
   if (estOpDeLEntreprise(o)) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id, ctx));
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source, ctx.label, ctx.objet);
-  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), ctx.rng), sourceDuLot({ label: ctx.label }));
+  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), RNG_FERME), sourceDuLot({ label: ctx.label }));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
   if (estOpDuMarche(o)) {
-    return alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref, ctx.rng))), ctx.rng);
+    return alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref, RNG_FERME))), battleRng());
   }
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
@@ -326,13 +335,13 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
-  const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));
+  const montant = Math.round(resolveFormula(o.montant.brass, ref, RNG_FERME));
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
   return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: ctx.label }));
 }
 
 /** Une op de l'Entreprise qui vise l'établissement d'une `sorte` nommée. */
-type OpDuBien = Exclude<Extract<OpDeLEntreprise, { sorte?: unknown }>, { op: 'adherer' | 'quotaAcquitte' }>;
+type OpDuBien = Exclude<Extract<OpDeLEntreprise, { sorte?: unknown }>, { op: 'adherer' | 'quotaAcquitte' | 'tirerLaConscience' }>;
 
 /** L'op `o` sur l'établissement `bien` que tient le héros `heroId` : une marque posée, levée ou réduite, son dernier niveau ou tous
  *  perdus, son rachat au double du dernier coût payé pour lui ; rend les entrées du journal qui le disent. DSLF 059 l.25 ;
@@ -359,12 +368,14 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
 /** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
  *  son créancier, saisie, réduction, vente à un autre créancier), son niveau perdu ou suspendu, son rachat, l'Événement de sa
  *  sorte, le Statut de ses Sources, une Source inventée, le modificateur de ses Tests de gain, les suites de ses
- *  Événements, une Faveur rabaissée ; son adhésion à un établissement (`adhesions.ts`) ; une autre op à `sorte` nommée vise l'établissement qu'il en tient (`bienDuHeros`,
+ *  Événements, une Faveur rabaissée ; la Conscience professionnelle d'un employé (`conscience.ts`) ; son adhésion à un
+ *  établissement (`adhesions.ts`) ; une autre op à `sorte` nommée vise l'établissement qu'il en tient (`bienDuHeros`,
  *  `jouerLOpDuBien`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
  *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 ; DSLF 059 l.25 */
 function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
   if (o.op === 'adherer') return adherer(get, set, heroId, o.sorte.id, refDeLieuDe(garanti(o.etablissement, o.op, 'établissement posé par la composition (`flowDeLActivite`)')));
   if (o.op === 'quotaAcquitte') return acquitterLeQuota(get, set, heroId, o.sorte.id);
+  if (o.op === 'tirerLaConscience') return lignesOuDe(get, set, o, ctx, tirerLaConscience(get, set, o, heroId, ctx.des));
   if (o.op === 'marquer' || o.op === 'demarquer' || ('sorte' in o && o.sorte)) {
     const bien = o.sorte && bienDuHeros(get(), heroId, o.sorte.id);
     return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx) : [];

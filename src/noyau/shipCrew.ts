@@ -866,10 +866,6 @@ const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null
 /** Le nombre d'inscrits aux registres du bord. MDG 14 l.293-302 */
 export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
 
-/** Le nombre de postes sur lequel se tire un membre de l'équipage : les inscrits aux registres, au moins un.
- *  MDG 14 l.15, l.293-302 */
-export const postesDuTirage = (s: Pick<Jeu, 'vessel'>): number => Math.max(1, s.vessel ? nombreDInscrits(s.vessel) : 0);
-
 /** Le poste d'indice `i` parmi les inscrits aux registres dans leur ordre, chaque inscrit un poste. MDG 14 l.293-302 */
 export function posteDuMembre(s: Pick<Jeu, 'vessel'>, i: number): PosteDuBord {
   let reste = i;

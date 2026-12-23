@@ -4,10 +4,9 @@ import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/cata
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { cataloguesDApparenceDObjetDeTest } from './items-apparences-sous-catalogue.testkit';
-import { apparencesCandidates, gabaritDObjet, itemFromGive, itemFromTrappingById, objetAuHasard, objetAuProfilEffectif, objetLePlusPrecieux } from './items';
+import { apparencesCandidates, gabaritDObjet, itemFromGive, itemFromTrappingById, objetAuProfilEffectif, objetLePlusPrecieux, objetsAPrix } from './items';
 
 const SOURCE = { book: 'livre-de-base', page: 294 };
 const SOURCE_REVISEE = { book: 'aux-armes', page: 89 };
@@ -27,7 +26,7 @@ it('sélectionne parmi les possessions du héros celle qui a un prix dans le cat
 
   for (const [cat, objet] of [[a, items[0]], [b, items[1]], [a, items[0]]] as const) {
     expect(objetLePlusPrecieux(heros, cat)).toBe(objet);
-    expect(objetAuHasard(heros, makeRNG(1), cat)).toBe(objet);
+    expect(objetsAPrix(heros, cat)).toEqual([objet]);
   }
 });
 

@@ -449,7 +449,7 @@ export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVise
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
-export { fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegeDuHeros, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
+export { estLeMJ, fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegeDuHeros, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
 export { sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
@@ -484,7 +484,8 @@ export {
   type Regard,
 } from './monde/aretes';
 export type { LotDeBati, PointDeBati } from './monde/bati/atelier';
-export { atelierDuMonde, decorsDuBati, sceneDuVolume } from './monde/bati/atelierDuMonde';
+export { atelierDuMorceau, decorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {

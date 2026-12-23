@@ -1,0 +1,60 @@
+/**
+ * LES EFFECTIFS (MyEdO/game#7672) : les hommes en nombre d'un lieu ou d'une compagnie (`EffectifDuLieu`), comptés, ajoutés,
+ * retirés et perdus. PUR.
+ */
+import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import { garanti } from '../lib/garanti';
+import type { Season } from './travelStages';
+
+/** Le poste d'un homme de l'effectif d'un lieu. */
+export type PosteDuLieu = keyof EffectifDuLieu;
+/** Les postes d'un lieu, dans l'ordre où ils se lisent et se servent. */
+export const POSTES_DU_LIEU = ['garnison', 'milice'] as const satisfies readonly PosteDuLieu[];
+/** Des hommes d'un même profil. */
+export type Troupe = NonNullable<EffectifDuLieu['garnison']>[number];
+/** Ce qu'est un homme dans l'effectif d'un lieu : son poste et son profil. */
+export interface HommeDuLieu { readonly poste: PosteDuLieu; readonly id: Troupe['id'] }
+
+/** Les saisons où une milice prend les armes : hors des semailles et des moissons. Valeur maison. MSRC 13 l.276 */
+const SAISONS_DE_LA_MILICE: readonly Season[] = ['ete', 'hiver'];
+
+/** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 13 l.276 */
+export const effectifEnArmes = (e: EffectifDuLieu, saison: Season): EffectifDuLieu =>
+  (SAISONS_DE_LA_MILICE.includes(saison) ? e : { ...e, milice: [] });
+
+/** Le nombre d'hommes de l'effectif `e`, à son seul poste `poste` s'il est donné. */
+export const nombreDHommes = (e: EffectifDuLieu | undefined, poste?: PosteDuLieu): number =>
+  POSTES_DU_LIEU.filter((p) => poste === undefined || p === poste).flatMap((p) => e?.[p] ?? []).reduce((n, t) => n + t.nombre, 0);
+
+/** L'effectif `e` où `nombre` hommes de plus (de moins, négatif) tiennent le rôle `homme` ; une troupe vide en sort, son poste
+ *  y reste. Retirer plus d'hommes qu'il n'en a est une faute de l'appelant. */
+export function avecLesHommes(e: EffectifDuLieu, { poste, id }: HommeDuLieu, nombre: number): EffectifDuLieu {
+  const troupes = e[poste] ?? [];
+  const avant = troupes.find((t) => t.id === id)?.nombre ?? 0;
+  const apres = garanti(avant + nombre >= 0 ? avant + nombre : undefined, id, 'hommes à retirer de l’effectif');
+  const autres = troupes.map((t) => (t.id === id ? { ...t, nombre: apres } : t)).filter((t) => t.nombre > 0);
+  return { ...e, [poste]: avant === 0 && apres > 0 ? [...autres, { id, nombre: apres }] : autres };
+}
+
+/** Chaque troupe de l'effectif `e`, sous son poste. */
+export const troupesDe = (e: EffectifDuLieu | undefined): (HommeDuLieu & { readonly nombre: number })[] =>
+  POSTES_DU_LIEU.flatMap((poste) => (e?.[poste] ?? []).map(({ id, nombre }) => ({ poste, id, nombre })));
+
+/** L'effectif `e` augmenté de tous les hommes de `ajout`. */
+export const reunis = (e: EffectifDuLieu, ajout: EffectifDuLieu | undefined): EffectifDuLieu =>
+  troupesDe(ajout).reduce((somme, { nombre, ...homme }) => avecLesHommes(somme, homme, nombre), e);
+
+/** L'effectif `e` après `pertes` morts, au plus tous : chaque troupe perd sa part, et les restes de la division vont aux
+ *  plus grandes parts entamées, à égalité dans l'ordre des troupes. Valeur maison. */
+export function apresLesPertes(e: EffectifDuLieu, pertes: number): EffectifDuLieu {
+  const total = nombreDHommes(e);
+  const morts = Math.min(pertes, total);
+  if (morts <= 0) return e;
+  const parts = troupesDe(e).map((t) => ({ ...t, morts: Math.floor((t.nombre * morts) / total), reste: (t.nombre * morts) % total }));
+  const dus = morts - parts.reduce((n, p) => n + p.morts, 0);
+  const enPlus = new Set([...parts].sort((a, b) => b.reste - a.reste).slice(0, dus));
+  return parts.reduce((apres, p) => avecLesHommes(apres, p, -(p.morts + (enPlus.has(p) ? 1 : 0))), e);
+}
+
+/** L'homme que lève la garnison de `e` : de la première troupe qui en a ; `undefined` : elle n'a plus personne. */
+export const hommeAMobiliser = (e: EffectifDuLieu): HommeDuLieu | undefined => troupesDe(e).find((t) => t.poste === 'garnison');

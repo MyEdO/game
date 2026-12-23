@@ -1,8 +1,7 @@
-import { rollDice, type RNG } from '../../../engine/dice';
 import { findTableEntry, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
 import type * as obsessions from '../defs/obsessions';
-import type { TableDeCibles } from '../grammaire/mecanique';
+import type { TableDeCibles } from '../grammaire/valeurs';
 import { deDeTirageDe } from '../rangees';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';
 import { effectTableDie, findEffectTableById } from './effectTables';
@@ -23,8 +22,10 @@ export const TABLES_DE_CIBLES: Readonly<Record<TableDeCibles, (cat: Catalogue) =
   } : undefined),
 };
 
-/** La Cible qu'un tirage de `rng` désigne sur la table `table`. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
-export function tirerUneCible(table: TableDeCibles, rng: RNG, cat: Catalogue): string {
-  const { rows, die } = garanti(TABLES_DE_CIBLES[table](cat), table, 'table de Cibles');
-  return findTableEntry(rows, rollDice(die, rng)).id;
-}
+const tableDeCibles = (table: TableDeCibles, cat: Catalogue) => garanti(TABLES_DE_CIBLES[table](cat), table, 'table de Cibles');
+
+/** Le dé de la table de Cibles `table`. */
+export const deDeCible = (table: TableDeCibles, cat: Catalogue): DeDeTable => tableDeCibles(table, cat).die;
+
+/** La Cible que la face `roll` désigne sur la table `table`. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
+export const cibleTiree = (table: TableDeCibles, roll: number, cat: Catalogue): string => findTableEntry(tableDeCibles(table, cat).rows, roll).id;

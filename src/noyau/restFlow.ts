@@ -65,7 +65,7 @@ import {
   issueDeLaPlaie,
   issueDeLInfection,
 } from '../engine/disease';
-import { applyOps, type OpsCtx } from '../engine/ops';
+import type { GameOp, OpsCtx } from '../engine/ops';
 import { issueDeTest } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd } from '../engine/trauma';
@@ -118,14 +118,13 @@ import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { differe, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, jouerDesOps, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 
@@ -529,10 +528,10 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 
 /** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
-function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
+function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: readonly GameOp[], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'issue'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetsDeBlessure(get, set) });
+  return jouerDesOps(get, set, hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx });
 }
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */

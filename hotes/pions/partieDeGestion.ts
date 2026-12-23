@@ -55,7 +55,7 @@ export interface GestionDeCompagnie {
   bande: (etat: Etat) => Entite[];
   refusDuJeu: (etat: Etat, jeu: Jeu) => string | null;
   avantCreation: (o: Partie) => Jeu | null;
-  apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
+  apres: (o: Partie) => { journal: Ligne[]; refus?: string };
 }
 
 /** Le dessin du rond qui ouvre chaque page de la compagnie. */
@@ -260,7 +260,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       poser(jouerLeJeu(o, jeu, panneau));
       // Le récit de l'anéantissement fermé rend la main à l'écran titre.
       if (aneanti && !o.partie.etat().partyWiped) return quitter();
-      const suite = config.apres(o, jeu);
+      const suite = config.apres(o);
       lignes.push(...suite.journal);
       refus = suite.refus ?? null;
     });

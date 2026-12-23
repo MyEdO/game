@@ -19,7 +19,7 @@ import { findTableEntry } from '../engine/tables';
 import { pushStep } from './cascade';
 import { tableStep } from './rollSeam';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { tablesDeCiblesSchema } from '../data/schemas/grammaire/mecanique';
+import { tablesDeCiblesSchema } from '../data/schemas/grammaire/valeurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { fenetreSansTemoin } from './combatAuto';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';

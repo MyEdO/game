@@ -181,6 +181,7 @@ import {
   libelleDuTraumatisme,
   redigerLEntree,
   texteAuJournal,
+  texteAuSiege,
   redigerSansRattache,
   texteDeDuree,
   texteDeLaMeteoEnMer,
@@ -878,13 +879,13 @@ function trajetsDeLaCarte(p: Projection, cat: Catalogue): Element[] {
 }
 
 /**
- * La colonie où le groupe se trouve ou ses Entreprises sur place. La vue du lieu et l'interlude
- * présentent les mêmes comptes, à côté des actes réellement ouverts par le noyau. MyEdO/game#5236
+ * La colonie où le groupe se trouve, ou ses Entreprises et les biens de ses héros sur place. La vue du lieu et l'interlude
+ * présentent les mêmes comptes, à côté des actes réellement ouverts par le noyau. MyEdO/game#5236 ; MyEdO/game#7472
  */
 function domaineSurPlace(etat: Jeu): Entite[] {
   const ici = domainesDeLaPartie(etat).find((d) => d.ici);
   if (!ici) return [];
-  const etablissements = ici.etablissements.filter((e) => ici.colonie || e.entreprise);
+  const etablissements = ici.etablissements.filter((e) => ici.colonie || e.entreprise || e.duGroupe);
   if (!ici.colonie && !etablissements.length) return [];
   const faits = (liste: DomaineEnVue['faits']) => liste.map((f, i) => puce(`fait/${i}`, f.libelle, f.valeur));
   return [{
@@ -1894,7 +1895,7 @@ function issueDeLEtape(etat: Jeu): Element[] {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   if (!etape || etape.reveal) return [];
-  return (etape.outcome ?? []).flatMap((l, i) => { const texte = redigerLEntree(l.entree); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
+  return (etape.outcome ?? []).flatMap((l, i) => { const texte = texteAuSiege(l.entree, etat); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
 }
 
 /** Le Mouvement de l'actif, `[restant, total]` : un jeton par case, en `reussite` tant qu'il reste, puis ce qui reste ; sur un
@@ -2455,7 +2456,7 @@ export function lignesDuJournal(etat: Jeu, avant: number, journal: readonly Lign
   let jour = veille;
   const lignes = journal.reduce<Ligne[]>((lignes, l, i) => {
     const entree = l.de === 'journal' ? l.entree : l.evenement.entree;
-    const texte = texteAuJournal(entree);
+    const texte = texteAuJournal(entree, etat);
     if (!texte) return lignes;
     const precedente = lignes[lignes.length - 1] as Ligne | undefined;
     if (l.de === 'combat' && l.evenement.kind === 'detail' && precedente) {
