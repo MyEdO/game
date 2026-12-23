@@ -5,9 +5,9 @@
  * généré : `npm run docs:hote-texte`.
  */
 import {
-  effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
+  CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
+  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
   catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
@@ -113,8 +113,8 @@ type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
 export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTexte {
   const projection = projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION);
   const { fenetre } = projection;
-  const participants = fenetre && fenetreDesParticipants(etat)?.participants;
-  if (fenetre && participants) return { ...projection, fenetre: { ...fenetre, selection: participants } };
+  const selection = fenetre && (fenetreDesParticipants(etat)?.participants ?? fenetreDIncantation(etat)?.options);
+  if (fenetre && selection) return { ...projection, fenetre: { ...fenetre, selection } };
   if (fenetre?.etape?.genre !== 'personneChoisie') return projection;
   const cles = new Set(fenetre.etape.choix);
   const choixNommes = fenetreDuJeu(etat)?.etape?.options
@@ -180,13 +180,17 @@ const signatureDuGeste = (g: GesteDuJeu): string =>
   signature(g.verbe, parametresDuGeste(g).map((p) => (p.nom === 'flux' && g.flux ? { ...p, forme: { genre: 'litteral' as const, valeur: g.flux } } : p)));
 
 /** Les gestes ouverts de la fenêtre, chacun par sa signature (`signatureDuGeste`), repliés, et l'id que leurs
- *  paramètres `pid` attendent ; puis ceux que son jet ferme maintenant, chacun avec sa raison (`Projection.fenetre.fermes`). */
+ *  paramètres `pid` attendent ; puis ceux que son jet ferme maintenant, par raison (`Projection.fenetre.fermes`). */
 const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   const ouverts = f.gestes.filter((g) => !(cleDuGeste(g) in f.fermes));
-  const fermes = Object.entries(f.fermes);
+  const fermes = new Map<string, string[]>();
+  for (const [geste, refus] of Object.entries(f.fermes)) {
+    const raison = humanizeRefus(refus);
+    fermes.set(raison, [...(fermes.get(raison) ?? []), geste]);
+  }
   return [
     ...(ouverts.length ? replier(`verbes${f.pid ? ` (pid ${f.pid})` : ''} : ${ouverts.map(signatureDuGeste).join(' · ')}`) : []),
-    ...(fermes.length ? replier(`fermés : ${fermes.map(([v, raison]) => `${v} (${humanizeRefus(raison)})`).join(' · ')}`) : []),
+    ...(fermes.size ? replier(`fermés : ${[...fermes].map(([raison, gestes]) => `${raison} (${gestes.join(' · ')})`).join(' ')}`) : []),
   ];
 };
 
@@ -442,22 +446,23 @@ export function rendreLesGestes(gestes: readonly GesteDExploration[], depuis?: n
   return borner([...elements.flatMap(ligneDeGeste), ...suite], 'offres');
 }
 
-/** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, l'armure en PA par localisation
- *  (`effectiveArmourAt`). */
+/** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, ses Caractéristiques et son
+ *  Mouvement effectifs (`effectiveChar`, `effectiveMovement`), l'armure en PA par localisation (`effectiveArmourAt`). */
 export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] | null {
   const c = porteurParId(etat, id);
   if (!c) return null;
   const { resilience, determination } = reservesPropres(c);
-  const ch = Object.entries(c.characteristics).map(([k, v]) => `${k} ${typeof v === 'number' ? v : JSON.stringify(v)}`).join(' · ');
+  const cat = catalogueDu(etat);
+  const ch = CHAR_KEYS.map((k) => `${k} ${effectiveChar(c, k, cat)}`).join(' · ');
   return borner([
     `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
-    `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(catalogueDu(etat)))} ${elanDe(c)} · Mvt ${c.movement} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
+    `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(cat))} ${elanDe(c)} · Mvt ${effectiveMovement(c, cat)} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
-    `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc)}`).join(' · ')}`,
+    `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc, cat)}`).join(' · ')}`,
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
-    `talents : ${effectiveTalents(c).map((t) => t.talentId).join(', ') || 'aucun'}`,
+    `talents : ${effectiveTalents(c, cat).map((t) => t.talentId).join(', ') || 'aucun'}`,
   ], 'fiche');
 }
 

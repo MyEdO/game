@@ -42,9 +42,7 @@ import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
 import { rangeesNommees } from './effectTables';
-import miscastRawJson from './miscast.json';
-import { rangeesDe } from './schemas/rangees';
-import type * as imparfaites from './schemas/defs/miscast';
+import { datasetArray } from './overrides';
 
 
 /** Entrées d'enjeu de VOYAGE encore sans fiche — chacune attend SA curation verbatim (patron L0a).
@@ -75,9 +73,7 @@ const PROBE_ID: Record<string, string> = {
   mutations: mutations[0].id, etats: etats[0].id, psychologies: psychologies[0].id,
   maneuvers: maneuvers[0].id, creatures: creatures[0].id, activities: ACTIVITIES[0].id,
   regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id,
-  imparfaiteMineure: 'mineure-signe-de-sorciere', imparfaiteMajeure: 'majeure-voix-fantomatiques',
-  imparfaiteMineureVdm: 'mineure-vdm-signe-de-sorciere', imparfaiteMajeureVdm: 'majeure-vdm-voix-fantomatiques',
-  colereDesDieux: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id,
+  imparfaiteRows: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id,
 };
 
 describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
@@ -126,13 +122,13 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
     expect(POOLS_MANQUANTS, 'catégorie de source sans pool : le renvoi replierait en silence').toEqual([]);
   });
 
-  /** Cas NOMINATIF de la nature de source la plus récente (`colereDesDieux`) : une rangée de Colère
+  /** Cas NOMINATIF de la nature de source la plus récente (`imparfaite`) : une rangée de Colère
    *  exigeant un jet renvoie à SA PROPRE fiche Codex, jamais au foyer du `kind` (amendement A). */
   it('une rangée de Colère des dieux renvoie sa règle : sa fiche, pas celle du kind', () => {
     const r = resolveStake({
-      key: { dataset: 'combat', kind: 'agir-malgre-effet', entryId: 'colere-purifier-la-chair', entryCategory: 'colereDesDieux' },
+      key: { dataset: 'combat', kind: 'agir-malgre-effet', entryId: 'colere-purifier-la-chair', entryCategory: 'imparfaiteRows' },
     });
-    expect(r.rule).toEqual({ category: 'colereDesDieux', id: 'colere-purifier-la-chair' });
+    expect(r.rule).toEqual({ category: 'imparfaiteRows', id: 'colere-purifier-la-chair' });
   });
 
   /**
@@ -195,12 +191,13 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       especes: species,
       careers,
       stars,
+      talents,
       // Familles à TABLE (vague 4b) : la ligne tirée est l'entrée jouée — les pools sont lus sur les
       // MÊMES fichiers que le Codex édite, jamais sur une copie du résolveur.
       mutations, mutationTables,
       artilleryMisfire: ARTILLERY_MISFIRE,
       structureCriticals: STRUCTURE_CRITICALS,
-      colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+      imparfaiteRows: datasetArray('imparfaites').flatMap((t) => t.entries),
       effectTableRows: rangeesNommees().map((r) => r.rangee),
       lieuxServices,
     };

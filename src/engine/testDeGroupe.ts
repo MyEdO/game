@@ -9,13 +9,13 @@ import { getTestPolicy } from './testPolicy';
 import { avecSource, cibleDuTest, probabiliteDeReussite } from './tests';
 import { aidantsEligibles, peutTenter, soutienDe, testValue, type CandidatDuGroupe, type OptionsDuGroupe, type VoieDuTest } from './skills';
 
-/** Ce que l'Avantage ou le Désavantage net de `c` au Test `test` de valeur `valeur` ajoute à ses chances, en points de
+/** Ce que l'Avantage ou le Désavantage net de `c` au Test de la voie `voie`, de valeur `valeur` ajoute à ses chances, en points de
  *  pourcentage ; 0 à l'équilibre. CRB 024 l.50-54 ; CRB 021 l.5 */
-function gainDuSolde(c: Combatant, test: SujetDuJet, valeur: number, { contexte, menace, whenHolds, sources }: OptionsDuGroupe, cat: Catalogue): number {
+function gainDuSolde(c: Combatant, { test, sources: deLaVoie }: VoieDuTest, valeur: number, { contexte, menace, whenHolds, sources }: OptionsDuGroupe, cat: Catalogue): number {
   const policy = getTestPolicy(cat);
   const nue = cibleDuTest(valeur, undefined, 0, policy);
   const siennes = test.skill || test.characteristic ? sourcesDAvantage(c, { ...test, contexte, menace }, whenHolds ?? (() => false), cat) : [];
-  const cible = [...siennes, ...(sources?.(c) ?? [])].reduce(avecSource, nue);
+  const cible = [...siennes, ...(sources?.(c) ?? []), ...(deLaVoie ?? [])].reduce(avecSource, nue);
   const { net } = soldeDuTest(c, { ...test, contexte }, cible, cat);
   return net === 0 ? 0 : 100 * (probabiliteDeReussite(cible, policy, cat, { solde: net, dr: 0 }) - probabiliteDeReussite(nue, policy, cat, { solde: 0, dr: 0 }));
 }
@@ -39,7 +39,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
   const valeurSeule = (c: Combatant, test: SujetDuJet): number => testValue(c, test, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
   const chance = (c: Combatant, v: V): number => {
     const valeur = valeurSeule(c, v.test) + (v.surLaCible ?? []).reduce((n, l) => n + l.value, 0);
-    return valeur + gainDuSolde(c, v.test, valeur, opts, cat);
+    return valeur + gainDuSolde(c, v, valeur, opts, cat);
   };
   const candidats = (opts.impose ? [opts.impose] : membres).flatMap((actor): CandidatDuGroupe<V>[] => {
     const liste = listeDe(actor);

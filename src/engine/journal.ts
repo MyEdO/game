@@ -9,6 +9,7 @@ import type { Availability, CauseDuDeces, CharKey, ConditionUnlock, Difficulty, 
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
+import type { Condition } from './flowCore';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -19,7 +20,8 @@ import type { PeriodeDeDose } from './consumables';
 import type { Distance, TravelMode } from './travel';
 import type { MilieuDeNavigation } from './shipBuild';
 import type { Allure } from './mountTravel';
-import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
+import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
+import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { IssueDeLaBataille } from './massBattle';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
@@ -53,6 +55,8 @@ type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
+  /** Un Talent d'espèce tiré, à la spécialisation que fixe sa rangée. LDB 05 l.484 ; CRB 006 l.31-54 */
+  | { nature: 'talentTire'; jet: number; spec?: string }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
   | { nature: 'prophetieDeDestinee'; prediction: string }
@@ -250,7 +254,9 @@ export type EtapeDuSort =
   /** LDB 47 l.340 */
   | { etape: 'rebond'; sort: { id: string }; cible: Designe }
   /** LDB 40 l.36, l.46 */
-  | { etape: 'colere'; lanceur: Designe; unites: number; peche: number };
+  | { etape: 'colere'; lanceur: Designe; unites: number; peche: number }
+  /** LDB 47 l.17 */
+  | { etape: 'prixDeSurincantation'; lanceur: Designe; source: EffectSource };
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
@@ -326,7 +332,7 @@ export type FermetureDuJet =
   | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
   | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance' | 'dejaPris'
   | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
-  | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
+  | 'deNonFixable' | 'desFixesInactifs' | 'usageDeSeancePris' | 'sansMalusALever' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
   | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
@@ -398,7 +404,8 @@ export type RaisonDuRefus =
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
   | { motif: 'jetFerme'; fermeture: FermetureDuJet }
   | { motif: 'caracteristiqueInexistante' | 'tableEpuisee' | 'pxInsuffisants' | 'talentMax' | 'unknownSkill' | 'unknownLevel'
-      | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'newCareerFirstLevel' }
+      | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'niveauFerme' | 'newCareerFirstLevel' }
+  | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
   | { motif: 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number }
@@ -448,7 +455,7 @@ export type RaisonDuRefus =
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
       | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
   | { motif: 'siegeHorsDeLaTable' | 'herosAbsentDuGroupe' | 'hommeDeMainSuitSonPatron' | 'emplacementInconnu' | 'emplacementOccupe'
-      | 'compagnieHorsDeLaPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
+      | 'compagnieHorsDeLaPartie' | 'editionEnPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
   | { motif: 'partyFull'; max: number }
   | { motif: 'partyDuplicate' | 'prosthesisNotTrainable'; qui: NomDeDonnee }
   | { motif: 'prosthesisTrained'; qui: NomDeDonnee; objet: NomDeDonnee }
@@ -534,7 +541,7 @@ export type RaisonDuRefus =
       | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
-      | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' }
+      | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'accule' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
@@ -564,6 +571,9 @@ export type RaisonDuRefus =
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
   /** ZI 13 l.548-550 */
   | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
+  /** LDB 10 ; CRB 021 l.740 */
+  | { motif: 'objetPrevuSansTalent' | 'objetPrevuEpuise'; qui: NomDeDonnee }
+  | { motif: 'objetPrevuHorsDesPoches'; qui: NomDeDonnee; objet: NomDeDonnee }
   /** MSRC 04 l.81, l.85, l.89 */
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
@@ -630,6 +640,8 @@ export type RaisonDuRefus =
   | { motif: 'plafondDElan'; n: number }
   | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
+  | { motif: 'conditionDOptionNonTenue'; condition: Condition }
+  | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
   | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
@@ -740,7 +752,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
  *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). `jalon` : la
  *  phase qu'un flux ouvre, titre ou clôt (`JalonDeFlux`). `etapeDuSort` : une étape du déroulé d'un Sort
- *  (`EtapeDuSort`). `piste` : une piste que le groupe suit (`Piste`). */
+ *  (`EtapeDuSort`). `usageDeSeance` : l'usage de séance d'un Talent, pris par le porteur `nom`. CRB 021 l.514, l.652, l.740 ; `piste` : une piste que le groupe suit (`Piste`). */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'donnee'; cible: CodexTarget; detail?: DetailDeDonnee }
@@ -748,6 +760,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'opposition'; attaquant: CampOppose; defenseur: CampOppose; vainqueur: VainqueurOppose }
   | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string; seuil?: SeuilDeSauvegarde }
   | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; roll: number }
+  | { sorte: 'usageDeSeance'; nom: PlayerText; talent: RefDesignee }
   | { sorte: 'testDEquipage'; libelle: PlayerText; dr: number; reussi: boolean }
   | Coup
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
@@ -851,6 +864,8 @@ export type JalonDeFlux =
   | { flux: 'naufrage'; moment: 'ouverture' }
   | { flux: 'naufrage'; moment: 'cloture'; rescapes: readonly Designe[]; rivage: Designe }
   | { flux: 'poursuite'; moment: 'ouverture'; role: RoleDansLaPoursuite; distance: number; evasion: number }
+  /** CRB 032 l.79-126 */
+  | { flux: 'poursuite'; moment: 'ouverture'; role: RoleDansLaPoursuite; parObstacles: true }
   | { flux: 'poursuite'; moment: 'ouverture'; enMer: true; distance: number; evasion: number }
   | { flux: 'poursuite'; moment: 'cloture'; role: RoleDansLaPoursuite; issue: IssueDePoursuite }
   | { flux: 'poursuite'; moment: 'cloture'; enMer: true; issue: Exclude<IssueDePoursuite, 'abandon'> }
@@ -914,6 +929,9 @@ export type CompteDeFlux =
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
+  /** CRB 032 l.89-106 */
+  | { flux: 'poursuite'; quoi: 'facteurs'; facteurs: readonly FacteurDePoursuite[]; requis: number; coureurs: number }
+  | { flux: 'poursuite'; quoi: 'obstacles'; franchis: number; requis: number; coureurs: number }
   /** MDG 13 l.354-370 */
   | { flux: 'poursuite'; quoi: 'manche'; enMer: true; ecart: number }
   /** ADE II 08 */
@@ -988,6 +1006,9 @@ export type GesteJoue =
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
+  /** CRB 032 l.124 */
+  | { verbe: 'laisserLesSiens' }
+  | { verbe: 'continuerSansLesSiens' }
   | { verbe: 'annoncerLeNombre'; nombre: number }
   | { verbe: 'viserLaRangee'; rangee: PlayerText }
   | { verbe: 'menerLeCamp'; camp: Designe }

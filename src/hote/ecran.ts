@@ -43,6 +43,7 @@ import {
   intentionDeRenvoi,
   partieEnCours,
   refusDeRenvoyer,
+  refusDOuvrirLaCreation,
   fenetreDuJeu,
   bandeCourante,
   cleDuGeste,
@@ -71,7 +72,7 @@ import {
   catalogueDu,
   RYTHME_DES_ACTIVITES,
   type Catalogue,
-  pursuitOf,
+  pursuitOf, enCourse, roleDansLaPoursuite,
   taverneEnVue,
   fromBrass,
   totalDesBourses,
@@ -382,7 +383,8 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    *  pressé quand elle est ouverte, qui la ferme alors, ses États, chacun pressé qui ouvre le Compendium sur lui (la
    *  puce d'un terme de la fiche, `fiche.porteur`), puis ce que la fenêtre dit de lui : le jet qu'il jette
    *  en route et les gestes qui le désignent, sa nuit à la halte ; avant le lancement et hors du repos, « Renvoyer », dont le `jeu` est
-   *  l'intention du noyau qui le renvoie (`intentionDeRenvoi`), refusé avec sa raison (`refusDeRenvoyer`). */
+   *  l'intention du noyau qui le renvoie (`intentionDeRenvoi`), refusé avec sa raison (`refusDeRenvoyer`), puis, quand
+   *  l'hôte a un roster, « Modifier », qui ouvre la création sur lui, refusé avec sa raison (`refusDOuvrirLaCreation`). */
   'groupe.heros': Entite[];
   /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
    *  ouvert. */
@@ -670,8 +672,9 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   }
   const course = pursuitOf(etat);
   if (!course) return [];
-  const fuit = course.partyRole === 'fleeing';
-  const noms = course.foes.map((f) => f.label);
+  const role = roleDansLaPoursuite(etat, course);
+  const fuit = role === 'fleeing';
+  const noms = enCourse(etat, fuit ? course.poursuivants : course.fuyards, fuit ? 'pursuing' : 'fleeing', course.skill).map((c) => c.label);
   const nom = noms.flatMap((n, k) => {
     const memes = noms.filter((m) => m === n).length;
     return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];
@@ -2122,8 +2125,9 @@ function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | For
  *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
- *  refusé par `refusDeRenvoyer` ; `bourses`, chacun porte la sienne. */
-function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>, bourses: boolean): Entite[] {
+ *  refusé par `refusDeRenvoyer`, puis, sous le roster `roster` de l'hôte (`null` : sans), celui qui ouvre la création
+ *  sur lui, refusé par `refusDOuvrirLaCreation` ; `bourses`, chacun porte la sienne. */
+function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: RosterMontre | null, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>, bourses: boolean): Entite[] {
   const employeur = employeurDuGroupe(etat);
   const heros = employeur ? herosDuGroupeEmployes(etat, employeur.id) : etat.party;
   const [auSiegeMeme, tenusParLIA] = [heros.filter((h) => !compagnieTenante(etat, h.id)), heros.filter((h) => compagnieTenante(etat, h.id))];
@@ -2142,6 +2146,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: 
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),
         ...(partieEnCours(etat) || etat.pendingRest ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(refusDeRenvoyer(etat, h.id), catalogueDu(etat)) } satisfies Bouton]),
+        ...(partieEnCours(etat) || etat.pendingRest || !roster ? [] : [{ type: 'bouton', id: `modifier/${h.id}`, libelle: t('party.hero.edit'), jeu: { creation: { geste: 'ouvrir', args: [h.id] } }, presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(refusDOuvrirLaCreation(etat, { heroId: h.id }), catalogueDu(etat)) } satisfies Bouton]),
       ],
     };
   });
@@ -2299,7 +2304,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...zonesDuCarnet(etat),
     ...zonesDeLaSeance(etat),
     ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
-    'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
+    'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
     ...(panneau && 'compendium' in panneau ? {

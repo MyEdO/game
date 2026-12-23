@@ -15,19 +15,24 @@ import { applyEffects } from './combatEffects';
 import { champsOfferts, choixDuNoeud, unionDuNoeud } from './codex/editFields';
 import { avecLaValeur } from './edition/formulaire';
 import { variantesAChoisir } from './valeursNeuves';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const RENOM = idDeFixture('jauge', 'renom-du-banc');
+const FERVEUR = idDeFixture('jauge', 'ferveur-du-banc');
 const DE = { n: 0, sides: 10, plus: 4 };
 poserLeDataset('jauges', (livrees) => [{
   id: RENOM, type: 'jauges', label: 'Renom du banc', porteur: 'navire', base: 10, source,
   facteurs: [{ id: 'exploit', label: 'Un exploit', effect: { sign: 1, dice: DE }, source }],
+}, {
+  id: FERVEUR, type: 'jauges', label: 'Ferveur du banc', porteur: 'personnage', base: 0, source,
+  facteurs: [{ id: 'office', label: 'Un office', effect: { sign: 1, dice: DE }, source }],
 }, ...livrees]);
 
 let banc: Banc;
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'La Sirène', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [] });
+  banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'La Sirène', jauges: moralDeTest() }, journal: [] });
 });
 
 it('se déplace par l’op, depuis sa base, d’une variation puis d’un facteur', () => {
@@ -36,7 +41,7 @@ it('se déplace par l’op, depuis sa base, d’une variation puis d’un facteu
     { op: 'jauge', jauge: { id: RENOM }, facteur: { id: 'exploit' } },
     { op: 'jauge', jauge: { id: RENOM }, facteur: { id: 'exploit' } },
   ] }]);
-  expect(banc.getState().vessel!.jauges).toEqual({ [RENOM]: { score: 14 } });
+  expect(banc.getState().vessel!.jauges[RENOM]).toEqual({ score: 14 });
   expect(faitsDe(banc.getState().journal).map((f) => f.genre === 'jauge' && [f.jauge, f.valeur, f.total, f.facteur?.id])).toEqual([
     [{ id: RENOM, nom: 'Renom du banc' }, -4, 6, undefined], [{ id: RENOM, nom: 'Renom du banc' }, 4, 10, 'exploit'], [{ id: RENOM, nom: 'Renom du banc' }, 4, 14, 'exploit'],
   ]);
@@ -52,11 +57,11 @@ it('un facteur d’une autre jauge est refusé au chargement', () => {
 
 it('le formulaire offre les seuls facteurs de la jauge désignée, et bascule vers eux par une valeur valide', () => {
   const cat = catalogueDuProcessus();
-  const op = { op: 'jauge', jauge: { id: RENOM }, facteur: { id: 'exploit' } };
+  const op = { op: 'jauge', jauge: { id: FERVEUR }, facteur: { id: 'office' } };
   const forme = unionDuNoeud(OP_DEFS.jauge, cat)!.variantes[1].noeud;
   const facteur = champsOfferts(forme, op, [], cat).find((c) => c.key === 'facteur')!;
   const id = champsOfferts(facteur.noeud, op.facteur, [], cat)[0];
-  expect(choixDuNoeud(id.noeud, cat)).toEqual([{ valeur: 'exploit', libelle: 'Un exploit' }]);
+  expect(choixDuNoeud(id.noeud, cat)).toEqual([{ valeur: 'office', libelle: 'Un office' }]);
   expect(avecLaValeur(forme, op, ['facteur', 'id'], 'petit-sacrifice', () => undefined, cat).ok).toBe(false);
   expect(variantesAChoisir(OP_DEFS.jauge, undefined, cat)![1].valeur).toEqual(op);
 });

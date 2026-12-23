@@ -14,6 +14,7 @@ import { zonesDeLEcran } from './ecran';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import type { Entite } from './elements';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 it('les deux membres retrouvent la cogue commune, seul le propriétaire voit ses bêtes, véhicules et navires privés', () => {
   const { getState, setState, actions } = ouvrirLeBanc();
@@ -23,7 +24,7 @@ it('les deux membres retrouvent la cogue commune, seul le propriétaire voit ses
   actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'chien' }, label: 'Pistache' });
   actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId: 'charrette' });
   actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'barque-fluviale', label: 'Bise',
-    naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+    jauges: moralDeTest({ score: 60 }) });
   const biensDe = (porteur: string) => {
     const s = getState();
     const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
@@ -92,7 +93,7 @@ it('renomme la bête du propriétaire et la débarque par le dossier du navire q
   const bien = { ownerId: porteur, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
   const bete = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' } });
   const navire = actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue',
-    naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+    jauges: moralDeTest({ score: 60 }) });
   const ouvrir = (uid: string) => {
     const s = getState();
     const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
@@ -122,7 +123,7 @@ it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titr
   const mule = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' } });
   const diligence = actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId: 'diligence' });
   actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue', label: 'La Sterne',
-    naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+    jauges: moralDeTest({ score: 60 }) });
   setState({ vessel: { ...getState().vessel!, cargo: [{ uid: 'sel', cargoId: 'laine-mer', enc: 40, basePriceGold: 1 }] } });
   const part = (objet: string, id: string) => {
     const s = getState();

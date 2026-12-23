@@ -3,7 +3,7 @@
  *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
  *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
 import { t } from '../../src/i18n';
-import { codexLookupById, estEquipee, refKey, type PossessionDeLaFiche } from '../../src/noyau';
+import { codexLookupById, entreesDeNiveau, estEquipee, refKey, type PossessionDeLaFiche } from '../../src/noyau';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   aidesDeCreation, carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
@@ -99,7 +99,7 @@ function rangees(rows: NonNullable<CodexItem['sections']>[number]['rows']): [str
   return parts.filter(([, l]) => l.length).map(([s, l]) => [s, l.join(', ')]);
 }
 
-/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveaux` : d'une carrière, ces seuls Niveaux. */
+/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveaux` : d'une carrière, ces seuls Niveaux de sa ligne d'origine. */
 export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly number[]): FicheDuCatalogue | undefined {
   const x = entreeDuCodex(cle, id);
   if (!x) return undefined;
@@ -117,7 +117,8 @@ export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly num
     }));
   }
   if (cle === 'careers') {
-    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || niveaux.includes(i + 1));
+    const entrees = entreesDeNiveau(id, catalogue());
+    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || (niveaux.includes(entrees[i].level) && !entrees[i].alternatifA));
     return ficheDe(x, faits, montres.map((s) => ({ titre: s.title, lignes: rangees(s.rows) })));
   }
   return ficheDe(x, faits);

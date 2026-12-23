@@ -37,7 +37,7 @@ function hospice(or: number) {
   poserLaBourse(e, or);
   poserLeNiveau(e, 'hospice', 1);
   const h = e.roster[0];
-  h.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
+  h.c.traumas = [{ uid: 't1', traumaId: 'dechirure-autre-mineure', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
   const cadre = rendre(panneauDeService({ e, client: h.c.id, emplacement: 'main', dest: null, choix: new Set(), congediement: null }, 'hospice').cadre);
   return { e, h, cadre, dechirure: cadre.match(/<button[^>]*data-a="hospice"[^>]*data-k="traumatisme"[^>]*>.*?<\/button>/s)![0] };
 }

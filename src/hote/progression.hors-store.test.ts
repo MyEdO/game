@@ -16,7 +16,7 @@ import {
   refKey,
   type Jeu,
 } from '../noyau/index';
-import { poserLaCarriereDeTest } from '../data/carriereDeTest.testkit';
+import { lignesJouablesDeTest, poserLaCarriereDeTest, poserLesLignesJouables } from '../data/carriereDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -43,7 +43,7 @@ const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantD
 
 /** Un sorcier tiré, ses deux premiers sorts connus, à 60 PX. */
 function sorcier(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' } });
   h.spells = ['flechette', 'choc'];
   h.characteristics['force-mentale'] = 25;
   return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };
@@ -167,6 +167,35 @@ describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', 
       expect(porter.valeurs.map((b) => b.libelle)).toEqual(['Casque']);
       jouerLeJeu(o, porter.valeurs[0].jeu, fiche('localisation/tete/rigide'));
       expect(o.partie.etat().party[0].items?.find((i) => i.uid === 'casque')?.equipped, 'joué, le geste la porte').toBe(true);
+    } finally { o.partie.fermer(); }
+  });
+});
+
+describe('le volet de la carrière : un niveau alternatif et une carrière qui commence plus haut (#7492)', () => {
+  const lignes = lignesJouablesDeTest('nain');
+  poserLesLignesJouables(lignes);
+  const { etude, suite, variante } = lignes;
+  const valeursDe = (v: Entite, garde: (id: string) => boolean) => v.page!.elements.flatMap((e) => (e.type === 'liste' && garde(e.id) ? e.valeurs : []));
+  const parcours = (h: Combatant) => {
+    const o = partie(h);
+    try { return valeursDe(volet(o.partie.etat(), 'carriere'), (id) => id === 'parcours').map((b) => [b.id, b.presse]); } finally { o.partie.fermer(); }
+  };
+  const nain = (over: Partial<Combatant> = {}): Combatant => ({ ...heros(5000), species: 'nains', career: etude, careerLevel: 2, ...over });
+  const cle = (career: string, niveau: number, alternatif?: string) => ['niveau', career, niveau, ...(alternatif ? [alternatif] : [])].join('/');
+
+  it('l’alternatif suit le niveau qu’il remplace, l’entrée tenue seule pressée ; il est tu à un autre peuple', () => {
+    const attendu = (presse: string) => [cle(etude, 1), cle(etude, 2), cle(etude, 2, variante), ...[3, 4, 5].map((n) => cle(etude, n))].map((id) => [id, id === presse]);
+    expect(parcours(nain())).toEqual(attendu(cle(etude, 2)));
+    expect(parcours(nain({ niveauxPris: { [etude]: [variante] } }))).toEqual(attendu(cle(etude, 2, variante)));
+    expect(parcours(nain({ species: 'humains-reiklander' })).map(([id]) => id)).not.toContain(cle(etude, 2, variante));
+  });
+
+  it('son volet passe à cette entrée ; une autre carrière s’ouvre au premier de ses niveaux', () => {
+    const o = partie(nain({ careerLevel: 1 }));
+    try {
+      const etat = o.partie.etat();
+      expect(boutonDe(volet(etat, cle(etude, 2, variante)).elements, 'devenir')?.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, etude, 2, variante] });
+      expect(valeursDe(volet(etat, 'carriere'), (id) => id.startsWith('classe/')).map((b) => b.id)).toContain(cle(suite, 3));
     } finally { o.partie.fermer(); }
   });
 });

@@ -7,6 +7,7 @@ import { faitsDe } from './faits';
 import type { Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 /**
  * Op `gainResource` (LDB 47 — Signes d'Amul, Que la chance persiste, Maître du
@@ -25,7 +26,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 describe('op gainResource', () => {
   it('gainResource : incrément immédiat + échelle au DR (perSL), sans effet si non temporaire', () => {
     const c = dummy({ fortune: 1 });
-    applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 4 }); // 1 + ⌊4/2⌋ = 3
+    applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: 1, perSL: { every: 2, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(4) }); // 1 + ⌊4/2⌋ = 3
     expect(c.fortune).toBe(4);
     expect(c.activeEffects ?? []).toHaveLength(0);
   });

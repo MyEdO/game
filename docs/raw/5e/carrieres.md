@@ -6,13 +6,14 @@
 >
 > Rédigé pour #4898 ; chaque réf est relevée par script dans `Source/`.
 
-Cette fiche couvre l'**anatomie d'une carrière** en 5e (niveaux, *Advance Scheme*, Compétences, Talents, dotations) et l'**index des 64 carrières du livre de base**, chacune avec ses quatre niveaux, son Statut et l'étendue de son texte. La dépense de PX, les cases de carrière et le changement de carrière vivent dans [`avancement.md`](avancement.md) ; le tirage de la carrière à la création dans [`creation.md`](creation.md). Le **Statut** (revenus, *Standing*) n'est pas couvert ici.
+Cette fiche couvre l'**anatomie d'une carrière** en 5e (niveaux, *Advance Scheme*, Compétences, Talents, dotations) et l'**index des 64 carrières du livre de base**, chacune avec ses quatre niveaux, son Statut et l'étendue de son texte. La dépense de PX, les cases de carrière et le changement de carrière vivent dans [`avancement.md`](avancement.md) ; le tirage de la carrière à la création dans [`creation.md`](creation.md). Du **Statut**, cette fiche couvre l'effet sur les Tests sociaux ; ses revenus et son entretien n'y sont pas.
 
 ## Sommaire
 
 - [Anatomie d'une carrière](#anatomie-dune-carrière)
 - [Index des carrières du livre de base](#index-des-carrières-du-livre-de-base)
 - [Dotations des carrières absentes de la v4](#dotations-des-carrières-absentes-de-la-v4)
+- [Statut et Tests sociaux](#statut-et-tests-sociaux)
 
 ---
 
@@ -140,3 +141,26 @@ Cinq dotations des listes du CRB n'ont pas de jumelle dans la donnée v4 :
 | *Basket* | `panier` | `CRB 018 l.2145` |
 | *Rune Axe* | `hache-runique` | `CRB 018 l.3089` |
 | *Calling Card* | `carte-de-visite` | `CRB 018 l.3395` |
+
+---
+
+## Statut et Tests sociaux
+
+| Compétence | Effet | Source |
+|---|---|---|
+| *Charm*, *Gossip* et la plupart des autres Tests de *Fellowship* | −1 SL par Échelon d'écart, dans un sens comme dans l'autre | `CRB 028 l.78` |
+| *Intimidate* | *Advantage* pour un personnage *Gold* face à un Statut inférieur, en pays civilisé et tant que la violence n'a pas commencé | `CRB 028 l.80` |
+| *Leadership* | *Advantage* pour commander un Statut inférieur | `CRB 028 l.82` |
+| *Standing* | Rarement un effet mécanique | `CRB 028 l.84` |
+
+Implémenté en donnée : la variante 5e de la règle `statut` de `regles.json`, une rangée par effet, lue sur l'interlocuteur que le Test déclare (`vsStatus`).
+
+Lectures maison, révisables à la revue du module :
+
+- « most other *Fellowship Tests* » : Charme, Ragot, Marchandage et Subornation. Le Divertissement en est retiré, car un noble goûte volontiers le spectacle d'un artiste *Brass* (`CRB 028 l.74`) ; la Prière s'adresse aux dieux.
+- « In the wilds » : une scène d'environnement « sauvage » (`Scene.environment`) ; une scène qui n'en déclare aucun compte pour civilisée.
+- « once violence has already begun » : un combat est engagé.
+
+**Preuve d’implémentation :** CRB 028 l.78
+
+**Implémente :** [État calculé](../implemente.generated.md#5ecarrieresstatut-et-tests-sociaux)

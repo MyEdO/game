@@ -1499,7 +1499,7 @@ describe('l’éditeur de carte par le pont, l’inspecteur d’arête', () => {
     expect(inspecte('arete/suspendu')).toMatchObject({ texte: 'Chute si l’on se suspend d’abord : 0.5 m' });
 
     e = presser(boutonDe(e, 'arete/supprimer'));
-    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|origineDuReleve|quais|pontons|batiments|emprises)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
+    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|magie|origineDuReleve|quais|pontons|batiments|emprises)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
   });
 });
 
@@ -2037,7 +2037,7 @@ describe('l’éditeur de carte par le pont, le formulaire tiré du schéma (#36
     choisir('valeur/onCross/0/id/id', 'Sonné');
     saisir('valeur/onCross/0/value', 2);
     expect([option('valeur/onCross/0/id/id', 'Sonné').presse, formulaire('valeur/onCross/0/value').champs[2]], 'son État et ses pions écrits').toMatchObject([true, { valeur: 2 }]);
-    choisir('valeur/onCross/0/op', 'Standing temporaire');
+    choisir('valeur/onCross/0/op', 'Modificateur de Statut');
     expect(inspecteur().some((el) => el.id === 'valeur/onCross/0/motif'), 'le modificateur de statut dispose d’une forme déclarée').toBe(false);
     saisir('valeur/onCross/0/amount', 1);
     expect(formulaire('valeur/onCross/0/amount').champs[2]).toMatchObject({ type: 'saisieNombre', valeur: 1 });

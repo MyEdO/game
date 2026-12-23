@@ -43,7 +43,7 @@ Un marchand offre une somme trop importante à quiconque délivrera un colis. Le
 
 # **Auerswald**
 
-La ville animée d'Auerswald s'élève au confluent de la Teufel, du Tranig et de l'Ober, de sorte qu'elle se situe sur l'une des routes commerciales du Reikland les plus fréquentées, et par conséquent les plus surveillées. Les habitants d'Auerswald sont souvent résolus et déterminés, mais leur charme facile et leur célèbre sagesse garantissent que leurs décisions, aussi inflexibles soientelles, causent rarement d'offense.
+La ville animée d'Auerswald s'élève au confluent de la Teufel, du Tranig et de l'Ober, de sorte qu'elle se situe sur l'une des routes commerciales du Reikland les plus fréquentées, et par conséquent les plus surveillées. Les habitants d'Auerswald sont souvent résolus et déterminés, mais leur charme facile et leur célèbre sagesse garantissent que leurs décisions, aussi inflexibles soient-elles, causent rarement d'offense.
 
 Le graf dirigeant, Ferdinand von Wallenstein, laisse la gestion d'Auerswald à un conseil de bourgmestres, préférant de loin séjourner dans les luxueux palais d'Altdorf et de Nuln, que de se salir les mains avec l'autorité directe. Son oncle, le Seigneur Adelbert von Wallenstein, est un grisonnant mais robuste vétéran qui passe la plus grande partie de son temps à éradiquer des gobelins et des bandits dans le Reikwald, à l'est de la ville.
 

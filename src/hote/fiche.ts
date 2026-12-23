@@ -54,6 +54,7 @@ import {
   refKey,
   refusDeSupprimerSet,
   humanizeRefus,
+  ligneDuHeros,
   setADeuxMains,
   weaponStatParts,
   wornArmourPoints,
@@ -66,6 +67,7 @@ import {
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type GesteAChoix,
+  objetsPrevusEnVue,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -112,7 +114,8 @@ export interface ZonesDeLaFiche {
    * combattant, dont l'hôte montre le portrait (`DessinsDeLHote.portrait`) : son espèce et sa
    * carrière, chacune en puce, ses Blessures en jauge, ses Points de Destin, de Chance, de Résilience et de
    * Détermination quand il en a, sa bourse s'il est un héros du groupe, ses PX (`experience`) s'il est de la
-   * compagnie, chacun de ses États en puces, puis le bouton « Compendium » (`renvoi`) de la créature du bestiaire qu'il
+   * compagnie, chacun de ses États en puces, chacune de ses jauges (`jauge/<id>`) en puce, son score et son palier au
+   * détail, puis le bouton « Compendium » (`renvoi`) de la créature du bestiaire qu'il
    * désigne. Chaque chose de la fiche qui s'ouvre (une puce : espèce, carrière, État, case du profil, Compétence,
    * Talent, sort, prière, Trait, Mutation, Atout ou Défaut, couche d'armure vide) a pour `jeu` `{ fiche: { porteur,
    * objet } }`, `objet` son id (celui d'un Atout, `arme/<k>/qualite/<j>` ; celui d'une couche vide,
@@ -320,9 +323,14 @@ const passageDuNiveau = ({ vue, conditions }: AchatsDuHeros, cat: Catalogue): En
   entite('passage', t(vue.completed ? 'ecran.progression.acheve' : 'ecran.progression.pourAchever', { niveau: vue.levelLabel }),
     conditions.map((c) => puce(`condition/${c.genre}`, libelleDeLaCondition(c, cat), t('ecran.jauge', { courant: c.n, max: c.sur }), null, c.n >= c.sur ? 'reussite' : 'neutre')), vue.completed ? 'reussite' : 'neutre');
 
-/** L'id au volet du niveau `level` de la carrière `career`. */
+/** Une entrée de Niveau de carrière (`niveauxDeLaCarriere`). */
+type NiveauOffert = ReturnType<typeof niveauxDeLaCarriere>[number];
+/** L'id au volet du niveau `n` de la carrière `career` : son rang, et l'entrée d'un alternatif. */
 const NIVEAU = 'niveau/';
-const objetDuNiveau = (career: string, level: number) => `${NIVEAU}${career}/${level}`;
+const objetDuNiveau = (career: string, n: NiveauOffert) => `${NIVEAU}${career}/${n.level}${n.alternatif ? `/${n.id}` : ''}`;
+/** Le héros tient-il le niveau `n` de la carrière `career` ? */
+const tientLeNiveau = ({ heros, vue }: AchatsDuHeros, career: string, n: NiveauOffert, cat: Catalogue) =>
+  career === vue.career && n.level === vue.careerLevel && ligneDuHeros(heros, career, cat).find((l) => l.level === n.level)?.id === n.id;
 
 /** Le genre des choses d'une catégorie du Compendium que donne un niveau de carrière, en tête de l'id de leur puce. */
 const GENRE_DE_L_APPORT: Readonly<Record<string, string>> = { characteristics: 'attribut', skills: 'competence', talents: 'talent' };
@@ -344,14 +352,15 @@ function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
 
 /** Les niveaux de la carrière `career` en liste : chacun s'ouvre au volet (`voletDuNiveau`), son Statut au détail, ce
  *  qu'il donne au survol ; celui que le héros tient, pressé. */
-function parcoursDe({ heros, vue }: AchatsDuHeros, career: string, cat: Catalogue): Choix {
+function parcoursDe(achats: AchatsDuHeros, career: string, cat: Catalogue): Choix {
+  const { heros } = achats;
   return choix('parcours', t('ecran.progression.parcours'), niveauxDeLaCarriere(heros, career, cat).map((n) =>
-    niveauAOuvrir(heros.id, career, n, n.label, n.statut, cat, career === vue.career && n.level === vue.careerLevel)), 'liste');
+    niveauAOuvrir(heros.id, career, n, n.label, n.statut, cat, tientLeNiveau(achats, career, n, cat))), 'liste');
 }
 
 /** Le bouton qui ouvre au volet le niveau `n` de la carrière `career`, sous `libelle`, `detail` au bout de sa ligne. */
-const niveauAOuvrir = (porteur: string, career: string, n: { id: string; level: number; label: string; statut: string }, libelle: string, detail: string, cat: Catalogue, tenu = false): Bouton => ({
-  ...boutonDeFiche(objetDuNiveau(career, n.level), libelle, { porteur, objet: objetDuNiveau(career, n.level) }, tenu), detail,
+const niveauAOuvrir = (porteur: string, career: string, n: NiveauOffert, libelle: string, detail: string, cat: Catalogue, tenu = false): Bouton => ({
+  ...boutonDeFiche(objetDuNiveau(career, n), libelle, { porteur, objet: objetDuNiveau(career, n) }, tenu), detail,
   apercu: { nom: n.label, nature: n.statut, lignes: apportsDuNiveau(n.id, cat).map((a) => ({ nom: a.nom, valeur: a.elements.map((e) => (e.type === 'puce' ? e.libelle : '')).join(', ') })) },
 });
 
@@ -361,14 +370,14 @@ const niveauAOuvrir = (porteur: string, career: string, n: { id: string; level: 
  *  CRB 048 l.45, l.72 */
 function voletDuNiveau(etat: Jeu & Partial<CatalogueDeLaPartie>, achats: AchatsDuHeros, objet: string, cat: Catalogue): Entite | undefined {
   const { heros, vue } = achats;
-  const [career, rang] = objet.slice(NIVEAU.length).split('/');
-  const niveau = niveauxDeLaCarriere(heros, career, cat).find((n) => String(n.level) === rang);
+  const [career] = objet.slice(NIVEAU.length).split('/');
+  const niveau = niveauxDeLaCarriere(heros, career, cat).find((n) => objetDuNiveau(career, n) === objet);
   if (!niveau) return undefined;
-  const tenu = career === vue.career && niveau.level === vue.careerLevel;
+  const tenu = tientLeNiveau(achats, career, niveau, cat);
   return voletDuTerme(objet, renvoyable('careerLevels', niveau.id, niveau.label, cat), ICONE_DE_REGLE, cat, {
     sous: t('ecran.progression.niveauDe', { carriere: careerLabelFor({ career, appearance: heros.appearance }, cat), niveau: niveau.level, statut: niveau.statut }),
     gestes: [
-      ...(tenu ? [] : [achatAuVolet('devenir', t('ecran.progression.devenir', { niveau: niveau.label }), changementVers(etat, heros, vue, career, niveau.level), cat)]),
+      ...(tenu ? [] : [achatAuVolet('devenir', t('ecran.progression.devenir', { niveau: niveau.label }), changementVers(etat, heros, vue, career, niveau.level, niveau.alternatif ? niveau.id : undefined), cat)]),
       boutonDeFiche('carriere', t('ecran.progression.saCarriere'), { porteur: heros.id, objet: 'carriere' }, false),
     ],
     parts: [...apportsDuNiveau(niveau.id, cat), parcoursDe(achats, career, cat)],
@@ -393,7 +402,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
       ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),
       parcoursDe(achats, vue.career, cat),
       ...classes.map((c) => choix(`classe/${c.id}`, t('ecran.progression.changer', { classe: c.label }), c.offres.flatMap((o) => {
-        const premier = niveauxDeLaCarriere(heros, o.id, cat).find((n) => n.level === 1);
+        const premier = niveauxDeLaCarriere(heros, o.id, cat).find((n) => n.level === o.niveau);
         return premier ? [niveauAOuvrir(heros.id, o.id, premier, o.label, t('ecran.px', { px: o.cout }), cat)] : [];
       }), 'liste')),
     ],
@@ -402,8 +411,9 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
 
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce et sa carrière (`voletDeLaCarriere`), chacune
  *  en puce qui s'ouvre au volet (`ouvrir`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il est de la compagnie (`achats`) ; chacun de ses États en puce qui
- *  s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
+ *  sa bourse s'il est un héros du groupe, ses PX s'il est de la compagnie (`achats`) ; chacun de ses États, puis chacune
+ *  de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
+ *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
   const cat = catalogueDu(etat);
   const { espece, carriere } = f;
@@ -417,6 +427,10 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
+      ...f.jauges.map((j) => {
+        const r = renvoyable('jauges', j.id, j.libelle, cat);
+        return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat));
+      }),
       ...gestesDeRachat(etat, f.id).map((r) => {
         const objet = renvoyable(r.ref.category, r.ref.id, r.libelle, cat);
         return ouvrir(terme(puce(`effet/${r.id}`, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(`effet/${r.id}`, objet, ICONE_DE_REGLE, cat, {
@@ -511,6 +525,7 @@ const aApprendre = (puces: Puce[]): Element[] => (puces.length ? [ligne('groupe/
  *  vue d'avancement d'un héros de la compagnie (`achats`). LDB 07 ; CRB 045 */
 function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
   const cat = catalogueDu(etat);
+  const prevus = achats && objetsPrevusEnVue(etat, f.id);
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
   const pas = achats?.pas ?? modeleDe(f.reserves).pas;
   const entrees = (id: string, liste: readonly EntreeDeLaFiche[], icone: string): Puce[] =>
@@ -544,7 +559,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       type: 'entite', id: `arme/${i}`, ton: 'neutre', nom: a.libelle,
       elements: [
         puce('test', t('ecran.statbloc.test'), String(a.valeur)),
-        ...weaponStatParts(a.profil).map((x, j) => puce(`stat/${j}`, x, null)),
+        ...weaponStatParts(a.profil, cat).map((x, j) => puce(`stat/${j}`, x, null)),
         ...qualitesOuvrables(a, i, cat, ouvrir),
         ...boutonDuRenvoi(a),
       ],
@@ -563,7 +578,9 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       ...talentsDeLaFiche(f, cat).map((p, i) => {
         const offre = achats?.talents.get(talents[i]);
         return {
-          ...ouvrir(p, () => voletDuTerme(p.id, f.talents[i], ICONE_DE_REGLE, cat, { gestes: [...apprendre(offre), ...designer(achats?.designations.talents.get(talents[i]))] })),
+          ...ouvrir(p, () => voletDuTerme(p.id, f.talents[i], ICONE_DE_REGLE, cat, {
+            gestes: [...apprendre(offre), ...designer(achats?.designations.talents.get(talents[i])), ...(prevus?.talent === f.talents[i].id ? [listeDObjet('poches', t('ecran.fiche.poches'), prevus.offre, cat)] : [])],
+          })),
           ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
         };
       }),
@@ -661,7 +678,7 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte, cat: Ca
  *  Défauts, chacun en puce qui s'ouvre au volet (`qualitesOuvrables`), et le bouton qui ouvre le Compendium sur elle. */
 const pageDesAttaques = (f: FicheDuPorteur, cat: Catalogue, ouvrir: Ouvrir): Entite => entite('attaques', t('ecran.statbloc.attaques'), f.armes.map((a, i) => {
   const { degats, portee, allonge, conditionnels } = a.profil;
-  const note = noteDesConditionnels(conditionnels);
+  const note = noteDesConditionnels(conditionnels, cat);
   return entite(`arme/${i}`, a.libelle, [
     iconeDe(a.icone),
     puce('test', t('ecran.statbloc.test'), String(a.valeur)),

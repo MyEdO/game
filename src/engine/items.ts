@@ -27,21 +27,32 @@ import {
   MAINS,
   type ActiveEffect,
   estLigneDeDR,
+  type MentionDuPorteur,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, baseWithTraits } from './characteristics';
+import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
-import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
+import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, tablesDeCiblesDe, userLePADeMutation, type Mutation } from './corruption';
+import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, ouvertParSaRegle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
-  bandesDe, estDotationDObjet, groupeDeLArme, groupeDeSiege, matiereDuGroupe, qualitesImprimees, stratesDeLaBande,
-  qualitesDesPiecesDuLivre, qualityInstance,
+  bandesDe,
+  estDotationDObjet,
+  groupeDeLArme,
+  groupeDeSiege,
+  matiereDuGroupe,
+  qualitesImprimees,
+  stratesDeLaBande,
+  qualitesDesPiecesDuLivre,
+  qualityInstance,
+  estDotationDArgent,
+  estMention,
 } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { coucheDArmureSchema, type CoucheDArmure, type EssaiDArmure, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
@@ -81,7 +92,7 @@ import {
   qualiteACapacite,
   type QualityCarrier,
 } from './qualities/dispatch';
-import { rollDice, type RNG } from './dice';
+import { rollDice, type DiceSpec, type RNG } from './dice';
 import { reverseRoll } from './tests';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
@@ -100,7 +111,7 @@ import { applyActiveEffect } from './effetsActifs';
 import { nextEntityId } from '../lib/entityId';
 import { tableTotale } from '../lib/tableTotale';
 import type { FabriqueDId } from './fabriqueDId';
-import type { TraitInstance } from './statEntry';
+import { tirerLaFourchette, type TraitInstance } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
@@ -275,6 +286,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   sizeFor: true,
   requiresMastery: true,
   manieAussi: true,
+  contre: true,
   shield: true,
   unarmed: true,
   niPerGram: false,
@@ -912,7 +924,7 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
 /** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
-  return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c, cat);
+  return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
 }
 
 /** La table d'essayage de l'armure `it` (`weaponGroups.essayage`), hors barde ; sans la règle `armure-recuperee`, aucune.
@@ -1660,13 +1672,14 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
   return change;
 }
 
-/** `c` porte la mutation `m` (`attachMutation`), le dit dans `a` par le fait `mutation` (de durée `duree` si elle est
+/** `c` porte la mutation `m` (`attachMutation`, ses Cibles non données et ses fourchettes tirées), le dit dans `a` par le fait `mutation` (de durée `duree` si elle est
  *  temporaire), puis s'y rapproche (`rapprocherDesMutations`). Rend l'instance attachée. LDB 85 l.245 ; LDB 19 l.76 */
 export function attacherLaMutation(
-  c: Combatant, m: Mutation, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus(), cibles?: readonly string[], duree?: DureeDuFait,
+  c: Combatant, m: Mutation, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus(),
+  cibles: readonly string[] = tablesDeCiblesDe(m).map((table) => tirerUneCible(table, rng, cat)), duree?: DureeDuFait,
 ): Mutation {
   return rapprocherDesMutations(c, () => {
-    const inst = attachMutation(c, m, rng, cat, cibles);
+    const inst = attachMutation(c, m, { cibles, fourchette: (plage, graine) => tirerLaFourchette(plage, graine) }, cat);
     a.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
     return inst;
   }, a, cat);
@@ -2365,7 +2378,7 @@ export function buildInventory(
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance[] {
-  return inventaireDesDotations(resoudreLesDotationsDObjet(refs, rng), idNeuf, contexte, resolveTrapping, cat);
+  return inventaireDesDotations(resoudreLesDotations(refs.filter(estDotationDObjet), (de) => rollDice(de, rng)).objets, idNeuf, contexte, resolveTrapping, cat);
 }
 
 /** Prépare les choix, quantités et valeurs des objets du profil avant leur remise. */
@@ -2375,20 +2388,26 @@ export function preparerLesObjetsDuCatalogue(
   rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): DotationResolue[] {
-  return resoudreLesDotationsDObjet(resolveTrappingChoices(dotations, choix, cat), rng);
+  return resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref).filter(estDotationDObjet), (de) => rollDice(de, rng)).objets;
 }
 
-function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
+/** Les dotations RÉSOLUES de `refs` (`resolveTrappingChoices`), `jet` rendant le total de leurs dés, dans cet ordre : le
+ *  nombre de chaque objet, puis sa valeur ; les sommes d'argent ; le nombre de chaque mention, avec sa sorte
+ *  d'établissement. LDB 05 l.572 ; EDO 11 l.19, l.44 */
+export function resoudreLesDotations(refs: readonly TrappingRef[], jet: (de: DiceSpec) => number): { objets: DotationResolue[]; sommes: Money[]; mentions: MentionDuPorteur[] } {
   // Une spécialisation au choix laissée sans choix ne fait naître aucun objet. CRB 018 l.1385
   const comptes = refs.filter(estDotationDObjet).filter((dotation) => !dotation.choix).map((dotation) => ({
     dotation,
-    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
+    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, jet) }),
   }));
-  return comptes.map(({ dotation: { id, spec, qualities, valeur, apparence }, ...compte }) => ({
+  const objets = comptes.map(({ dotation: { id, spec, qualities, valeur, apparence }, ...compte }) => ({
     ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
     ...compte,
-    ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, rng) }),
+    ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, jet) }),
   }));
+  const sommes = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, jet));
+  const mentions = refs.filter(estMention).map((m): MentionDuPorteur => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), nombre: compteDeLaDotation(m, jet) }));
+  return { objets, sommes, mentions };
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la

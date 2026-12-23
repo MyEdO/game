@@ -9,7 +9,8 @@
  *    de Psychologie (`sourcesDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
  *  - `summon`, `scheduleRespawn` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
- *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés sans store ;
+ *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés hors du combat, et manœuvre sur
+ *    soi (`resolveManeuver`) ;
  *  - `push` (`poussees`, #5698) : les mêmes, et la rangée d'une table de `tables.json`, que seul l'un d'eux tire ;
  *  - `teleport` (`teleportations`, #5698) : sort, dont le tour du lanceur garde ouvert le choix de la case d'arrivée ;
  *  - `chain` (`rebonds`, #5698) : sort, que `applyCast` lit à la touche d'un Projectile magique.
@@ -23,6 +24,7 @@ import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/e
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import { schema as psychologiesSchema } from '../defs/psychology';
 import { entree as sortEntree } from '../defs/spells';
+import { schema as manoeuvresSchema } from '../defs/maneuvers';
 import { schema as trappingsSchema } from '../defs/trappings';
 import { noeudDuChamp } from '../validate';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -122,11 +124,25 @@ const OUVERTS: { op: string; temoin: (c: Conteneur) => unknown; ouverts: Contene
     op: 'grantFreeAttack', temoin: (c) => (c === 'passif d’un État psychologique' ? { ...GRATUITE, when: 'available' } : GRATUITE),
     ouverts: ['effet déclenché d’un Trait', 'effet déclenché d’un Talent', 'effet déclenché d’un État psychologique', 'effet à la touche d’un objet (`onHitEffects`)', 'passif d’un État psychologique'],
   },
-  ...[INVOCATION, RECONSTITUTION].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: DU_WALKER })),
+  ...[INVOCATION, RECONSTITUTION].map((temoin) => ({ op: temoin.op, temoin: () => temoin, ouverts: [...DU_WALKER, 'effet déclenché d’une Manœuvre'] as Conteneur[] })),
   { op: 'push', temoin: () => POUSSEE, ouverts: [...DU_WALKER, 'rangée `ops` de `tables.json`'] },
   { op: 'teleport', temoin: () => TELEPORTATION, ouverts: ['sort (`spells.json` effects)'] },
   { op: 'chain', temoin: () => REBOND, ouverts: ['sort (`spells.json` effects)'] },
 ];
+
+describe('#7422 — l’op du walker de combat d’une manœuvre ne se joue que sur soi', () => {
+  const manoeuvre = (ciblage: string, op: unknown) => [{
+    id: 'manoeuvre-de-la-fixture-7422', type: 'maneuvers', label: 'Manœuvre', kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage,
+    effects: declenche([op]), source: { book: 'livre-de-base', page: 1 }, rendu: null,
+  }];
+  const REFUS = '0.effects manoeuvre-de-la-fixture-7422 : une op du walker de combat ne se joue que d’une manœuvre sur soi (« ciblage: soi »)';
+
+  it('sur soi : admise ; en mêlée, à distance ou en zone : refusée', () => {
+    expect(fautes(manoeuvresSchema, manoeuvre('soi', INVOCATION))).toEqual([]);
+    for (const ciblage of ['melee', 'distance', 'zone', 'toutAutour']) expect(fautes(manoeuvresSchema, manoeuvre(ciblage, INVOCATION))).toEqual([REFUS]);
+    expect(fautes(manoeuvresSchema, manoeuvre('melee', JOUEE))).toEqual([]);
+  });
+});
 
 describe('#5676 — une op à crochet n’est exprimable que là où son exécuteur la joue', () => {
   it.each(TOUS)('%s : bien formé hors de l’op à crochet', (conteneur) => {

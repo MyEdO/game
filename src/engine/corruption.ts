@@ -15,11 +15,11 @@
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
 import { Combatant, HitLocation, type EffectSource } from './types';
-import { RNG } from './dice';
 import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
 import { talentCorruptionThreshold } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
@@ -30,7 +30,6 @@ import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from '.
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
 import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
-import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
@@ -88,23 +87,20 @@ export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuPro
   return !(regle?.motifExclusionDeCorruption && regle.exclusDeCorruption?.some((id) => id === c.creatureId));
 }
 
-/** Points de Corruption gagnés à l'issue d'un Test d'Exposition. LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
-export function corruptionGain(level: ExposureLevel, success: boolean, dr: number): number {
-  if (level === 'mineure') return success ? 0 : 1;
-  if (level === 'moderee') return success ? (dr <= 1 ? 1 : 0) : 2;
-  return success ? (dr <= 1 ? 2 : dr <= 3 ? 1 : 0) : 3;
+/** Points de Corruption gagnés à l'issue d'un Test d'Exposition, lus à `gains` de la règle : le premier palier qui couvre
+ *  le DR d'une réussite, aucun au-delà. LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
+export function corruptionGain(level: ExposureLevel, success: boolean, dr: number, cat: Catalogue): number {
+  const gain = garanti(entreeDe('regles', 'influences-corruptrices', cat)?.gains, 'influences-corruptrices', 'gains de Corruption')[level];
+  return success ? gain.reussite.find((palier) => dr <= palier.drMax)?.points ?? 0 : gain.echec;
 }
 
-/** Seuil « Corrompu » (l.80) : BFM + BE (+ niveau d'Âme pure, LDB 10 — « Vous pouvez gagner un nombre de
- *  Points de Corruption supplémentaires égal à votre niveau d'Âme pure avant d'avoir à effectuer un Test
- *  pour savoir si vous êtes corrompu »). SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`). */
+/** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).
+ *  LDB 19 l.80 ; LDB 10 ; CRB 021 l.494 */
 export function corruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentCorruptionThreshold(c, cat);
 }
 
-/** Seuil « Corrompu » (l.80) : plus de Points de Corruption que BFM + BE. Talent Âme pure (LDB 10) :
- *  « Vous pouvez gagner un nombre de Points de Corruption supplémentaires égal à votre niveau d'Âme
- *  pure avant d'avoir à effectuer un Test pour savoir si vous êtes corrompu » → seuil +niveau. */
+/** `c` dépasse-t-il son seuil de Corruption ? LDB 19 l.80 */
 export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (c.corruption ?? 0) > corruptionThreshold(c, cat);
 }
@@ -161,16 +157,15 @@ export function tablesDeCiblesDe(m: Pick<Mutation, 'passive'>): TableDeCibles[] 
 }
 
 /** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). Les Cibles
- *  (`grantTrait.cible`, EDOC 12 l.217, l.241), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`) ou
- *  se tirent sur `rng`.
+ *  (`grantTrait.cible`, EDOC 12 l.217, l.241), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`), et
+ *  `fourchette` rend celle d'un Trait octroyé.
  *  Un `charMod` à plancher (`min`) est FIGÉ sur l'instance en son delta (`resoudrePlancher`).
  *  `grantTrait` (résolution PARTAGÉE `traitsOctroyes`, le mutant pour lanceur) et `grantPsychTrait` (noyau
  *  PARTAGÉ `grantedTraits.ts`) : MÊME chemin que l'op homonyme de `applyOps`, permanent (aucun `ActiveEffect`
  *  porteur — une mutation n'expire jamais). `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
  *  passifs d'une mutation ne passant pas par `applyOps`. Rend l'instance attachée. */
 export function attachMutation(
-  c: Combatant, tiree: Mutation, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
-  cibles: readonly string[] = tablesDeCiblesDe(tiree).map((table) => tirerUneCible(table, rng, cat)),
+  c: Combatant, tiree: Mutation, { cibles, fourchette }: Pick<Parameters<typeof traitsOctroyes>[1], 'cibles' | 'fourchette'>, cat: Catalogue = catalogueDuProcessus(),
 ): Mutation {
   const m = structuredClone(tiree); // #2097
   if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op, cat));
@@ -182,7 +177,7 @@ export function attachMutation(
       // PROVENANCE de l'instance : la mutation elle-même (registre `TraitInstance.src`), interrogée par
       // son `removeTrait` de re-ciblage et par `detachMutation`.
       const n = tablesDuTirage(op).length;
-      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, cibles: cibles.slice(tirees, tirees += n), src }, cat)) grantTrait(c, t);
+      for (const t of traitsOctroyes(op, { lanceur: c, porteur: c, cibles: cibles.slice(tirees, tirees += n), fourchette, src }, cat)) grantTrait(c, t);
     } else if (op.op === 'grantPsychTrait') {
       const { type, cible } = traitOctroye(op);
       grantPsychTrait(c, type, cible, src);

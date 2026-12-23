@@ -141,7 +141,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   terme, Ambition à long terme) : décision de Clément du 2026-12-15
   (https://github.com/MyEdO/game/issues/6916#issuecomment-7727720719).
 - Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
-  physique en un seul tirage (plaque « Physique aux dés », `tirerLePhysique`, `vueDeLaCreation.ts:83`) ; le nom tiré
+  physique en un seul geste (plaque « Physique aux dés », `tirerLePhysique`, une étape par jet) ; le nom tiré
   ou écrit (LDB 05 l.590) ; un feuillet signé où s'écrivent Motivation (l.432) et Ambitions (l.732), champs à plume.
 - À valider : la vue de l'hôte ne sert pas encore la saisie du nom, de la Motivation et des Ambitions (transition
   `withEtatCivil`, `brouillon.ts:808` ; #3009).

@@ -1,10 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { applyShipMoraleDelta, shipCrewAssignments, shipMoraleScore, shipDefaultRoles, crewTestContributors } from './shipCrew';
+import { varierLaJaugeDuNavire, drPlatsDEquipage, shipCrewAssignments, shipMoraleScore, shipDefaultRoles, crewTestContributors } from './shipCrew';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { traumaById } from '../engine/trauma';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { Get } from './flowTypes';
 import { propulsionDuNavire } from '../engine/shipBuild';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { jaugeDuMoral } from '../engine/crewMorale';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
 const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
@@ -21,7 +24,7 @@ const mk = (id: string, dex: number, skills: { id: string; advances: number; spe
 const hull = (crewIds: string[], creatureId = 'cogue'): Combatant =>
   ({ id: 'ship', name: 'Navire', kind: 'pnj', bodyShape: 'vehicule', creatureId, crewIds, conditions: [], wounds: { current: 50, max: 50 } }) as unknown as Combatant;
 
-const getWith = (vessel: unknown): Get => (() => ({ vessel })) as unknown as Get;
+const getWith = (vessel: unknown): Get => (() => ({ vessel, catalogue: catalogueDuProcessus() })) as unknown as Get;
 
 describe('shipCrewAssignments — équipage → rôles pour un Test (MDG 14)', () => {
   it('rôle ÉPINGLÉ respecté ; rôle HORS du type de Test exclu', () => {
@@ -92,13 +95,25 @@ describe('shipMoraleScore — pont campagne → combat', () => {
   it('coque = navire de campagne → Moral du vaisseau ; sinon défaut 75', () => {
     const ship = hull([], 'cogue');
     const autre = hull([], 'cogue');
-    const vessel = { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 60, lastMoraleWeek: 0, factors: [] } };
+    const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 60 }) };
     lierLaCoqueDeCampagne(ship, vessel);
     expect(shipMoraleScore(getWith(vessel), ship)).toBe(60);
     expect(shipMoraleScore(getWith(vessel), autre)).toBe(75);
     expect(shipMoraleScore(getWith(null), ship)).toBe(75);
     const refuse = () => { throw new Error('une coque sans lien écrit le moral de campagne'); };
-    expect(applyShipMoraleDelta(getWith(vessel), refuse, autre, -3)).toEqual([]);
+    expect(varierLaJaugeDuNavire(getWith(vessel), refuse, autre, jaugeDuMoral(catalogueDuProcessus()), -3)).toEqual([]);
+  });
+
+  it('le DR plat du palier de Moral joue à tout Test d’équipage du navire de campagne, jamais à une autre coque (MDG 14 l.187-202)', () => {
+    const ship = hull([], 'cogue');
+    const autre = hull([], 'cogue');
+    const dr = (score: number, coque = ship) => {
+      const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score }) };
+      lierLaCoqueDeCampagne(ship, vessel);
+      return drPlatsDEquipage(getWith(vessel), coque, 'manoeuvre') - drPlatsDEquipage(getWith(null), coque, 'manoeuvre');
+    };
+    expect([101, 100, 51, 50].map((score) => dr(score))).toEqual([1, 0, 0, -1]);
+    expect([101, 50].map((score) => dr(score, autre))).toEqual([0, 0]);
   });
 });
 

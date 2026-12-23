@@ -52,12 +52,12 @@ export function resoudreLeChoixDuTrait(o: OctroiDeTrait, arg: string): OctroiDeT
 /**
  * Les instances qu'accorde un Trait octroyé à `porteur`, chacune à la provenance `src` : l'Indice formulé se
  * lit sur le `lanceur` (LDB 47 l.441), plus `indicePerSL` au DR `sl` (LDB 47 l.420) ; chaque Cible déjà tirée
- * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 12 l.217, l.241) ; une fourchette se tire
- * pour le porteur (`traitsDuPorteur`). SEULE résolution d'un Trait octroyé.
+ * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 12 l.217, l.241) ; `fourchette` rend
+ * celle d'une pose pour le porteur (`traitsDuPorteur`). SEULE résolution d'un Trait octroyé.
  */
 export function traitsOctroyes(
   o: Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix'>,
-  { lanceur, porteur, cibles, src, ...drs }: { lanceur: Combatant; porteur: Combatant; cibles: readonly string[]; src?: EffectSource } & DrsDuCtx,
+  { lanceur, porteur, cibles, fourchette, src, ...drs }: { lanceur: Combatant; porteur: Combatant; cibles: readonly string[]; fourchette: Parameters<typeof traitsDuPorteur>[2]; src?: EffectSource } & DrsDuCtx,
   cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance[] {
   const { value, ...pose } = o.trait;
@@ -69,5 +69,5 @@ export function traitsOctroyes(
   const parDR = slBonus(drs, o.indicePerSL);
   const indice = value === undefined ? {} : { value: parDR ? { sum: [value, parDR] } : value };
   const poses = o.cible ? cibles.map((arg) => ({ ...pose, ...indice, arg })) : [{ ...pose, ...indice }];
-  return traitsDuPorteur(poses, { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, porteur.traits, { src });
+  return traitsDuPorteur(poses, { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, fourchette, porteur.traits, { src });
 }
