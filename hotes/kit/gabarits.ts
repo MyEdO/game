@@ -41,7 +41,6 @@ import { SALON, salon } from './salon';
 import { SAUVEGARDES, sauvegardes } from './sauvegardes';
 import { COMMERCE, commerce, type TenueDuCommerce } from './commerce';
 import { ANNONCE, annonce, type VueDeLAnnonce } from './annonce';
-import { BANDE, bande, CAMPEMENT, campement, type TenueDuCampement } from './campement';
 import { COMPTOIR, ETAPE, etapeDuComptoir, tableauDuComptoir, type TenueDeLEtape, type VueDuComptoir } from './comptoir';
 import { PANNEAUX, panneaux } from './panneaux';
 import { ECHOPPE, echoppe, type TenueDeLEchoppe } from './echoppe';
@@ -110,7 +109,7 @@ export interface Gabarit {
  *  `soins` : les soins hors combat (`soins`), le praticien, la page du patient et, le soin demandé (`auJet`), son jet.
  *  `commerce` : la halle, le port et ses services (`commerce`), la scène du service ouvert et la page de ce que l'on y compose ou traite.
  *  `echoppe` : l'étal d'un marchand (`echoppe`), ses rayons, ses porteurs et le compte. `lieuOuvert` : le lieu où le groupe se tient, sur sa carte (`lieuOuvert`). `decision` : la fenêtre qui tient la main hors de tout lieu (`decisionEnScene`).
- *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`). `campement` : la compagnie entre deux batailles (`campement`). `bande` : ses membres et ce qu'ils ont gardé des combats (`bande`).
+ *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`).
  *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte. `bataille` : la bataille de masse (`bataille`), ses Scènes, la Puissance de ses armées et le carton de son Test ou de son issue.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
@@ -134,8 +133,6 @@ const GABARITS_PAR_ZONES = {
   decision: DECISION,
   panneaux: PANNEAUX,
   etape: ETAPE,
-  campement: CAMPEMENT,
-  bande: BANDE,
   escale: ESCALE,
   trajet: TRAJET,
   carteDuMonde: CARTE_DU_MONDE,
@@ -312,7 +309,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { compagnie?: { titre: string; aide: string; raccourci: string | null }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { compagnie?: { titre: string; aide: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; dessus?: string; etape?: TenueDeLEtape } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
@@ -358,8 +355,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'decision') return decisionEnScene(lues, d, o);
   if (nom === 'panneaux') return panneaux(lues, d, o);
   if (nom === 'etape') return o.etape ? etapeDuComptoir(lues, d, o.etape, o.disposition) : '';
-  if (nom === 'campement') return o.campement ? campement(lues, d, o.campement, o.avis) : '';
-  if (nom === 'bande') return o.campement ? bande(lues, d, o.campement, o.avis) : '';
   if (nom === 'escale') return escale(lues, d, o);
   if (nom === 'trajet') return trajet(lues, d, o);
   if (nom === 'carteDuMonde') return carteDuMonde(lues, d, o);
@@ -382,12 +377,9 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
       valeurs: c.valeurs.map((b) => ({ libelle: esc(b.libelle), presse: b.presse, refus: b.refus === null ? null : esc(b.refus), attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
     })).join('');
     const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre', fin: regles })).join('');
-    const composer = (o.raccourcis ?? []).map((r, k) => bouton(r, d, k ? 'moyenne' : 'appel')).join('');
     const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
     const recruter = candidats && cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });
-    const rapide = composer + (composer && o.compagnie.raccourci ? glose({ texte: esc(o.compagnie.raccourci) }) : '');
-    // Avertie (`o.avis`), la compagnie attend une réponse : ses gestes sont les raccourcis seuls.
-    const debut = `<div class="choix-du-chef">${o.avis ? glose({ texte: esc(o.avis), variante: 'avertissement' }) + rapide : `${rapide}${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}`}</div>`;
+    const debut = `<div class="choix-du-chef">${dessinerLaZone(zone('groupe.gestes'), d)}${glose({ texte: esc(o.compagnie.aide) })}</div>`;
     const groupe = cadre(cartes.length ? `<div class="cartes-du-groupe">${cartes.join('')}</div>` : debut,
       { ruban: esc(o.compagnie.titre), fond: 'bois', classe: 'effectif' });
     return `<div class="fondation">${titreDeLaPhase}${recruter}${groupe}${actionDeCoin(bouton(o.geste, d, 'appel'), '')}</div>`;

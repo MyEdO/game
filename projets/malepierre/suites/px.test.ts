@@ -6,8 +6,7 @@ import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { effectifDeLaCompagnie } from '../../../src/noyau';
 import { solderLaBataille } from '../bataille';
 import { sceneDuPaquet } from '../contenu';
-import { recharger, sauver } from '../partie';
-import { deuxBandes } from './bandes.testkit';
+import { deuxBandes, recharger, sauver } from './bandes.testkit';
 
 /** Les PX de chaque héros des deux bandes de `o`, par id. */
 const pxDes = (o: PartieAuGroupe): Map<string, number> => {

@@ -137,7 +137,7 @@ export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
-export { makeRNG, type RNG } from '../engine/dice';
+export { hashSeed, makeRNG, type RNG } from '../engine/dice';
 export {
   COND,
   hasCondition,
@@ -833,7 +833,7 @@ export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, typ
 export { escaleEnVue, type CompositionAQuai } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
 export { seanceEnVue } from './seanceEnVue';
-export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
+export { echoppesDuLieu, objectifsDeLOffre, refusDePrendreLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { refusDuMarche } from './landMarketFlow';
@@ -899,6 +899,7 @@ export {
 export {
   candidatsOfferts,
   engagement,
+  herosDeLEngagement,
   herosDuRosterOfferts,
   intentionDAffectationAuPatron,
   intentionDEngagement,
@@ -908,6 +909,7 @@ export {
   refusDeLEdition,
   refusDEngagement,
   type EntreeDeLEngagement,
+  type HerosEngage,
 } from './creation/engagement';
 export { creationDuSiege, refusDOuvrirLaCreation } from './creation/creationEnCours';
 export {
@@ -915,6 +917,7 @@ export {
   gesteDAchatDuSort,
   partieEnCours,
   refusDEngager,
+  refusDeRecruter,
   refusDeLancer,
   refusDeMettreEnReserve,
   refusDeRenvoyer,
@@ -970,6 +973,8 @@ export {
   type RetraitsDElagage,
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
+export { gagesDuGroupe } from './gages';
+export { engagementDeLaRecrue } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   gesteDeResoudreLeTour,

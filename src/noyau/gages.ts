@@ -6,18 +6,20 @@
  * MyEdO/game#7018
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { catalogueDu } from '../engine/catalogueDu';
 import { semainesCompletes } from '../engine/clock';
 import { gagesHebdo } from '../engine/gages';
 import { actorStatus } from '../engine/social';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
-import { fromBrass, toBrass } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { faitsDuMouvement, payerUnHerosDeLaCompagnie } from './bourseFlow';
-import { compagnieDeLaPlace, herosPlaces, placeDuHeros } from './compagnies';
+import { compagnieDeLaPlace, herosPlaces, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import type { CombatHook } from './combatHooks';
 import type { Get, Set } from './flowTypes';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { laisserPartirLeHeros, transfererLeReserviste } from './partyFlow';
 import { openRoll, type RollRequest } from './rollSeam';
@@ -28,8 +30,15 @@ const PAIE_DOUBLE = 'paieDouble';
 /** LDB 75 l.7 */
 const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRequest['test'];
 
-/** Les membres vivants du groupe engagé qui sont à gages. */
-const aGagesEngages = (party: readonly Combatant[]): Combatant[] => party.filter((h) => h.gages && !h.dead);
+/** Les vivants à gages parmi `heros`. */
+const vivantsAGages = (heros: readonly Combatant[]): Combatant[] => heros.filter((h) => h.gages && !h.dead);
+
+/** Les gages d'une semaine que la compagnie du groupe de `s` doit à ses membres vivants à gages, réserve comprise. PUR.
+ *  LDB 75 l.5 */
+export function gagesDuGroupe(s: Parameters<typeof membresDeLaCompagnieDuGroupe>[0] & Partial<CatalogueDeLaPartie>): Money {
+  const cat = catalogueDu(s);
+  return fromBrass(vivantsAGages(membresDeLaCompagnieDuGroupe(s)).reduce((somme, h) => somme + toBrass(gagesHebdo(actorStatus(h, cat), cat)), 0));
+}
 
 /** Règle les gages de chaque membre vivant à gages de chaque compagnie, pour les semaines franchies jusqu'au jour `jour`
  *  depuis la dernière payée, plus une semaine pour la semaine marquée dangereuse : sa compagnie les lui paie de la cotisation
@@ -65,7 +74,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
 
 /** Marque la semaine dangereuse pour les membres à gages du groupe engagé. LDB 75 l.7 */
 const marquerLaSemaine = (get: Get, set: Set): void => {
-  const ids = aGagesEngages(get().party).map((h) => h.id);
+  const ids = vivantsAGages(get().party).map((h) => h.id);
   set((s) => ecrireActeur(s, ids, (h) => (h.gages ? { ...h, gages: { ...h.gages, dangereuse: true } } : h)));
 };
 
@@ -75,7 +84,7 @@ const testDuDanger: CombatHook = {
   id: 'gages-rencontre-dangereuse',
   phase: 'onCombatStart',
   run: ({ get, set, battle }) => {
-    if (!battle.dangereuse || !aGagesEngages(get().party).length) return;
+    if (!battle.dangereuse || !vivantsAGages(get().party).length) return;
     const meneur = meneurDuMonde({ party: get().party.filter((h) => !h.gages), meneurChoisi: get().meneurChoisi });
     if (!meneur) return marquerLaSemaine(get, set);
     openRoll(get, set, { side: { actorId: meneur.id }, actionLabel: t('gages.danger'), test: COMMANDEMENT, difficulty: 'intermediaire', stake: combatStakeRef('combat-gages-danger', undefined, get().catalogue) }, PAIE_DOUBLE);

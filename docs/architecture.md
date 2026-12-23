@@ -758,9 +758,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),
                             `cadence.ts` (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat,
                             dessiné et joué par les réglages communs, dans l'en-tête de l'écran de combat en source vivante comme sur la page
-                            d'un projet hors combat), `bande.ts` (`zoneDeLaBande` : les membres d'une bande,
-                            la bourse et les séquelles de chacun, en zone du gabarit `bande`, pour les porteurs que le
-                            projet lit au noyau), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
+                            d'un projet hors combat), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
                             et les symboles des plans (`dessinDeLIcone` de `src/hote/icones.ts`, `motifsDesPlans` de `src/hote/elements.ts`),
@@ -818,8 +816,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les cinq configurations web, le projet natif et leurs recettes. Un projet web déclare son titre et son thème
                             à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
                             sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
-                            La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
-                            le panneau ou les onglets et transmet les gestes au projet.
+                            La vue de gestion (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion ou le panneau et
+                            transmet les gestes à la partie du groupe d'une campagne (`joueurDeCampagne.ts`) ou à la colonie.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
                             En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
                             La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)

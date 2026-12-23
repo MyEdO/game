@@ -351,7 +351,7 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     const save = snapshotSave(o.partie.etat(), '2026-12-22T00:00:00.000Z');
     o.partie.fermer();
     const campagne = { recharger: (s) => rouvrirLaSauvegarde(s, JEU_DE_LA_RECRUE_MUTANTE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
-    const joueur = ouvrirLaPartieJoueur(campagne, A, save);
+    const joueur = ouvrirLaPartieJoueur(campagne, { depart: A, reprise: save });
     const lignes = joueur.o.partie.etat().lignesAuJournal;
     recruterLaMutante(joueur.o, duGroupe ? undefined : g2);
     expect(deDeLaRecrue(joueur.o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
@@ -473,7 +473,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     const save = snapshotSave(o.partie.etat(), '2026-12-21T00:00:00.000Z');
     o.partie.fermer();
     const campagne = { contenu: JEU_DU_GROUPE, recharger: (s) => rouvrirLaSauvegarde(s, JEU_DU_GROUPE, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
-    const joueur = ouvrirLaPartieJoueur(campagne, A, save);
+    const joueur = ouvrirLaPartieJoueur(campagne, { depart: A, reprise: save });
     const etat = () => joueur.o.partie.etat();
     try {
       const { numero } = etat().tourDeCampagne!;

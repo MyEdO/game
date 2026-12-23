@@ -57,7 +57,7 @@ const ZONES = {
 } satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
 
 /** Ce que la page dit d'une compagnie qu'elle fonde, et le geste qui la fonde. */
-const FONDER = { compagnie: { titre: 'Votre bande', aide: 'Engagez un chef.', raccourci: null }, geste: { id: 'fonder', libelle: 'Fonder la bande', refus: null } };
+const FONDER = { compagnie: { titre: 'Votre bande', aide: 'Engagez un chef.' }, geste: { id: 'fonder', libelle: 'Fonder la bande', refus: null } };
 const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], o: Parameters<typeof monterLeGabarit<'gestion'>>[3] = {}) => {
   document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, { ...FONDER, ...o });
   return document.body;
@@ -68,7 +68,7 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 describe('la fondation d’une compagnie locale', () => {
   it('sans personne à recruter, la composition d’une compagnie ne pose que le groupe (#7525)', () => {
-    const rubans = (zones: typeof ZONES) => [...poser(zones, { compagnie: { titre: 'Votre groupe', aide: '', raccourci: null }, geste: bouton('partir', 'Partir', { type: 'x', args: [] }) }).querySelectorAll('.fondation > .cadre > .ruban')].map((r) => r.textContent);
+    const rubans = (zones: typeof ZONES) => [...poser(zones, { compagnie: { titre: 'Votre groupe', aide: '' }, geste: bouton('partir', 'Partir', { type: 'x', args: [] }) }).querySelectorAll('.fondation > .cadre > .ruban')].map((r) => r.textContent);
     expect(rubans(ZONES)).toEqual(['Recruter', 'Votre groupe']);
     expect(rubans({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.heros': [] } as never)).toEqual(['Votre groupe']);
   });

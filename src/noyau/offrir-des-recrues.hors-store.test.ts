@@ -91,16 +91,16 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
     expect(effectifDeLaCompagnie(o.partie.etat(), groupe).map((h) => h.id)).toEqual([EMPLOYEUR]);
   });
 
-  it('ne présente que les recrues que la compagnie n’a pas parmi ses vivants, et se refuse quand elle les a toutes (MyEdO/game#5215)', () => {
+  it('ne présente que les recrues que la compagnie n’a pas parmi ses vivants à gages, et se refuse quand elle les a toutes (MyEdO/game#5215)', () => {
     const { o, groupe } = partieAu(E);
-    o.partie.etat().recruterLeHeros(engage('ancien'), groupe);
+    o.partie.etat().recruterLeHeros(engage('ancien'), groupe, { aGages: true });
     const carriere = (id: string, career: string, dead = false) => placeDuHeros(o.partie.etat(), id) && Object.assign(placeDuHeros(o.partie.etat(), id)!.heros, { career, dead });
     carriere('ancien', 'soldat');
     offrir(o);
     expect(effectifDeLaCompagnie(o.partie.etat(), deCandidats(o)[0]!.id).map((h) => h.career)).toEqual(['chasseur']);
     const { o: complet, groupe: g2 } = partieAu(E);
     for (const [id, c] of [['x', 'soldat'], ['y', 'chasseur']] as const) {
-      complet.partie.etat().recruterLeHeros(engage(id), g2);
+      complet.partie.etat().recruterLeHeros(engage(id), g2, { aGages: true });
       placeDuHeros(complet.partie.etat(), id)!.heros.career = c;
     }
     offrir(complet);
@@ -108,6 +108,20 @@ describe('l’Effet `offrirDesRecrues` (MyEdO/game#5215)', () => {
     placeDuHeros(complet.partie.etat(), 'y')!.heros.dead = true;
     offrir(complet);
     expect(effectifDeLaCompagnie(complet.partie.etat(), deCandidats(complet)[0]!.id).map((h) => h.career), 'un mort libère sa place').toEqual(['chasseur']);
+  });
+
+  it('le chef du métier d’une recrue, sans gages, ne la compte pas engagée (MyEdO/game#5215)', () => {
+    const { o } = partieAu(E);
+    placeDuHeros(o.partie.etat(), EMPLOYEUR)!.heros.career = 'soldat';
+    offrir(o);
+    expect(effectifDeLaCompagnie(o.partie.etat(), deCandidats(o)[0]!.id).map((h) => h.career)).toEqual(['soldat', 'chasseur']);
+  });
+
+  it('au groupe sans vivant, l’offre se refuse et ne lève personne (MyEdO/game#5215)', () => {
+    const { o } = partieAu(E);
+    placeDuHeros(o.partie.etat(), EMPLOYEUR)!.heros.dead = true;
+    offrir(o);
+    expect([refusDuJeu(o), deCandidats(o)]).toEqual([{ motif: 'groupeVide' }, []]);
   });
 
   it('ne présente que des recrues de la faction du groupe, tirées dans ses espèces, et se refuse quand elle n’en admet aucune (MyEdO/game#5215)', () => {

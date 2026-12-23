@@ -11,7 +11,7 @@ export interface PageDuSite { readonly dossier: string; readonly construire: str
 /** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis la planche du kit, la galerie
  *  des pions et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
-  { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
+  { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Huit bandes se disputent la cité en ruines : choisissez la vôtre, recrutez, et prenez-la quartier par quartier.' },
   { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie', glose: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', glose: 'Le hameau de Grisefosse : engagez une compagnie, explorez les ruines, rentrez soigner et équiper vos héros.' },
   { dossier: 'chroniques', construire: 'projets/chroniques/construire.mjs', titre: 'Chroniques du Reikland', glose: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },

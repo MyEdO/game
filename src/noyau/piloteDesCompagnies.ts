@@ -14,7 +14,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import type { TermeDeBareme } from '../engine/modeleDeProgression';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { refusDeLaRecrue, type ProfilDeCompagnie, type RecrueDeCarriere, type RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { HerosEngage } from './creation/engagement';
@@ -100,7 +100,7 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
   return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
 }
 
-/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine` : la fiche d'une recrue de la donnée ; pour une recrue de la
+/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont `lever` lève les brouillons : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
@@ -109,15 +109,14 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
  *  de la recrue ; aucun si aucune espèce n'offre plus sa carrière, que
  *  l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
-function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
+export function engagementDeLaRecrue(lever: MachinerieDuNoyau['leverLeBrouillon'], cat: Catalogue, r: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
-  const cat = lire().catalogue;
   const vierge: CreatorDraft = { ...newDraft(graine, cat), pnj: r.important ? { important: true } : {}, ...(faction === undefined ? {} : { faction }) };
   const carriere = carriereDeLaRecrue(r, cat);
-  const doue = lire().leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
+  const doue = lever(r.espece ? withCareer(withSpecies(vierge, r.espece), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
-  const brouillon = lire().leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
+  const brouillon = lever(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
   return { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
 }
@@ -130,7 +129,7 @@ function engagementDeLaRecrue(lire: Get, r: RecrueDuProfil<Livre>, graine: numbe
 function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, r: RecrueDuProfil<Livre>, graine: number, marque: string): boolean {
   const s = lire();
   const employeur = compagnieParId(s, compagnie)?.candidats ? s.compagnieDuGroupe : compagnie;
-  const engagement = engagementDeLaRecrue(lire, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), compagnieParId(s, employeur)?.faction);
+  const engagement = engagementDeLaRecrue(s.leverLeBrouillon, s.catalogue, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), compagnieParId(s, employeur)?.faction);
   return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
 }
 
@@ -146,14 +145,14 @@ export function engagerLEffectifDeDepart(get: Get, compagnie: IdDeCompagnie, p: 
   for (const r of recrues) engagerLaRecrue(get, jouer, compagnie, p, r, graine, 'pose');
 }
 
-/** Les recrues du profil `p` offertes au groupe de `s` : celles que sa compagnie n'a pas déjà parmi ses vivants
- *  (`recruesManquantes`) et que sa faction engage (`refusDeLaRecrue`) ; ou le refus : elle n'en engage aucune, ou les a
+/** Les recrues du profil `p` offertes au groupe de `s` : celles que n'apparie aucun de ses vivants à gages
+ *  (`recruesManquantes`), son chef hors du compte, et que sa faction engage (`refusDeLaRecrue`) ; ou le refus : elle n'en engage aucune, ou les a
  *  toutes. MyEdO/game#5215 */
 function recruesPourLeGroupe(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>, p: ProfilDeCompagnie<Livre>): { offertes: RecrueDuProfil<Livre>[] } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const admise = (r: RecrueDuProfil<Livre>) => refusDeLaRecrue(r, cat, compagnieParId(s, s.compagnieDuGroupe)?.faction) === null;
   if (!p.recrues.some(admise)) return { refus: { motif: 'recruesNonAdmises' } };
-  const offertes = recruesManquantes(p, vivantsDe(s, s.compagnieDuGroupe), cat).filter(admise);
+  const offertes = recruesManquantes(p, vivantsDe(s, s.compagnieDuGroupe).filter((h) => h.gages), cat).filter(admise);
   return offertes.length ? { offertes } : { refus: { motif: 'recruesDejaEngagees' } };
 }
 

@@ -15,6 +15,7 @@ import { AUTO_SLOT, avisDeRemplacement, ecrireLaSauvegarde, lireLaSauvegarde, ty
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
+import { graineDEntropie } from '../../src/hote/entropie';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
@@ -90,8 +91,9 @@ type DemandeALaPartie = { ouvrir: string; reprise?: { save: Sauvegarde; suivi: S
  *  rendu, `tourSuivant`, qui joue le tour, garde ses rencontres jouées et les faits de sa chronique et rend le rendu
  *  qui suit, et `jouer`, qui joue l'appel `appel` (`jouerLAppel`) et rend le rendu qui suit ; un tour refusé se dit
  *  sous le cartouche. Le choix et la vue sont à la page. */
-function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharger, sauver }: PartieDeCampagne, { ouvrir: titre, reprise }: Extract<DemandeALaPartie, { ouvrir: string }>): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
+function ouvrirLaPartieDeLaPage({ ouvrir, jouerLOuverture, jouerLeTour, projeterLaPartie, recharger, sauver }: PartieDeCampagne, { ouvrir: titre, reprise }: Extract<DemandeALaPartie, { ouvrir: string }>): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
   const o = reprise ? recharger(reprise.save) : ouvrir(1);
+  if (!reprise) jouerLOuverture(o);
   const { tours, rencontres }: SuiviDeLaCampagne = { tours: [...reprise?.suivi?.tours ?? []], rencontres: [...reprise?.suivi?.rencontres ?? []] };
   let combats = 0;
   const garder = (): RenduDeLaPartie['garder'] => {
@@ -166,8 +168,9 @@ interface Campagne {
   titre: string;
   adresse: string;
   joueur: JeuQuiRelitSesSauvegardes;
-  /** Le lieu où « Jouer » fait partir le groupe. Valeur d'adaptation MyEdO/game#7541 */
-  depart: string;
+  /** Le lieu où « Jouer » fait partir le groupe, et d'où la carte observée offre de partir ; absent, le groupe part du lieu
+   *  de la faction qu'il choisit. Valeur d'adaptation MyEdO/game#7541 ; MyEdO/game#5215 */
+  depart?: string;
   visites?: ReadonlyMap<string, Visite>;
   survol?: { accueil: Visite; vues: readonly string[] };
 }
@@ -175,8 +178,8 @@ interface Campagne {
 /** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
  *  et sert les demandes de la partie dans le fil de fond. Importer la configuration ne lance aucun des deux. */
 export function pageDeCampagne(config: Campagne) {
-  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE) => {
-    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage);
+  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine: () => number = graineDEntropie) => {
+    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine);
     const servir = servirLaPartie(config.partie);
     addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
   };
@@ -187,7 +190,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number): void {
   page.classList.add('page-de-campagne');
   page.innerHTML = '<div class="monde" hidden></div><div class="combat" hidden></div><section class="accueil-de-campagne"></section>';
   const poser = installerLaPage();
@@ -220,7 +223,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     }
     for (const p of dernier.panneaux) {
       if (typeof p.contenu === 'string') continue;
-      p.contenu.joueur = true;
+      p.contenu.joueur = depart !== undefined;
       if (visites) p.contenu.lieuxAExplorer = visites;
     }
     if (!ecran) {
@@ -329,7 +332,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     ecran?.redessiner();
     racine.querySelector<HTMLElement>(selecteur)?.focus();
   };
-  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, visites && survol ? {
+  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
     ouvrir: (visite, retour) => explorer(page, visite, retour),
   } : undefined);

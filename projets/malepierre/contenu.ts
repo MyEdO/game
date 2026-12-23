@@ -2,10 +2,11 @@
  *  ruines où deux bandes se livrent bataille (MyEdO/game#5203, MyEdO/game#5215), le bourg où la bande vend son butin
  *  (MyEdO/game#5219), et l'accès à ses scènes ; les profils de ses compagnies et le réglage de son tour de campagne. */
 import {
-  campagneDuPaquet, flowFromEffects, MINUTES_PER_DAY, paquetDuJeu,
+  campagneDuPaquet, campaignStart, flowFromEffects, MINUTES_PER_DAY, paquetDuJeu,
   type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type ReglageDuTour, type Scene,
 } from '../../src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
+import type { OuvertureDuJeu } from '../../src/hote/partieDeCampagne';
 import { COMPOSITION, IDS_DES_BANDES, type Bande, type LIVRE } from './livre';
 import malepierreProjet from './malepierre-projet.json';
 
@@ -193,9 +194,18 @@ const SEMAINES_DE_LA_CAMPAGNE = 24;
  *  l'attitude des Sœurs de Sigmar et des répurgateurs envers chaque bande sans relation hostile avec eux, relue chaque semaine :
  *  hostiles si elle tient la Fosse ou le Quartier Pauvre, neutres sinon. La paie de ces deux quartiers les retourne dès la
  *  prise (`MapPlace.rapporte`). Valeur d'adaptation MyEdO/game#5215 */
-export function ouverture(): FlowDeScene {
+function ouverture(): FlowDeScene {
   const flowDe = (scene: string, id: string) => sceneDuPaquet(scene).triggers.find((d) => d.id === id)!.flow;
   const attitude = flowDe('quartier-fosse', 'attitude-des-sigmarites');
   return { kind: 'sequence', etapes: [flowDe('bourg', 'ouverture'), flowFromEffects(Array.from({ length: SEMAINES_DE_LA_CAMPAGNE }, (_, i) => (
     { type: 'delayedEffect' as const, afterDays: (i + 1) * JOURS_PAR_SEMAINE, flow: attitude })))] };
 }
+
+/** Les jours du début du calendrier de campagne (`campaignStart`) au 6 Pflugzeit 2512. EDO 12 l.60-203 */
+const JOURS_AVANT_L_OUVERTURE = 7;
+
+/** Le début de la campagne : le 6 Pflugzeit 2512, son ouverture (`ouverture`), et l'offre où une bande recrute les siens
+ *  chez elle. MyEdO/game#5215 */
+export const OUVERTURE: OuvertureDuJeu = {
+  date: campaignStart() + JOURS_AVANT_L_OUVERTURE * MINUTES_PER_DAY, flow: ouverture, recrues: { etablissement: 'campement', offre: 'recruter' },
+};

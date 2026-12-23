@@ -7,23 +7,16 @@ import { catalogueDu, ficheDuPorteur, type Catalogue, type Jeu as Partie } from 
 import type { Apercu } from '../../../src/hote/elements';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { SANS_COMPLEMENT, termeDuCodex } from '../../../src/hote/ficheDePnj';
-import type { Stockage } from '../../../src/lib/stockage';
 import { ficheDuHeros } from '../../../hotes/kit/fiche';
 import { MONTREE } from '../../../hotes/kit/survols';
 import { ficheEnHtml } from '../../../hotes/pions/ficheDePnj';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
-import { quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
+import { pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { reprendre } from '../partie';
 import { demarrer } from '../page';
-
-/** Un stockage en mémoire, comme celui du navigateur. */
-function stockageEnMemoire(): Stockage {
-  const cles = new Map<string, string>();
-  return { getItem: (k) => cles.get(k) ?? null, setItem: (k, v) => void cles.set(k, v), removeItem: (k) => void cles.delete(k) };
-}
+import { JEU, partie } from '../partie';
 
 /** Les aperçus que porte `racine`, chacun lu de son `data-apercu`, sous le sélecteur `sel`. */
 const apercusDe = (racine: ParentNode, sel: string): { el: HTMLElement; apercu: Apercu }[] =>
@@ -41,22 +34,10 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
   sousLaCadence('auto');
 
   it('la création montre au survol l’option de liste, le Talent de race et l’objet du bagage ; un même Talent a le même aperçu à la création, à la fiche et à l’encadré de l’atelier', () => {
-    const stockage = stockageEnMemoire();
-    const racine = document.createElement('main');
-    document.body.replaceChildren(racine);
-    demarrer(racine, stockage, 1);
-    quitterLAccueil(racine);
-    const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
-    const cliquer = (cible: HTMLElement | null) => {
-      expect(cible, 'élément rendu').toBeTruthy();
-      cible!.click();
-    };
-    const gardee = (): Partie & { readonly catalogue?: Catalogue } => {
-      const o = reprendre(stockage)!;
-      const etat = o.partie.etat();
-      o.partie.fermer();
-      return etat;
-    };
+    const { racine, $, cliquer, choisir, prendreUnChef, gardee: relue } = pageDeLaFaction({ demarrer, jeu: JEU, partie });
+    const gardee = (): Partie & { readonly catalogue?: Catalogue } => relue()!;
+    choisir('bande-de-mordheim');
+    prendreUnChef();
     const mener = () => {
       for (let n = 0; n < 40; n++) {
         const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee');
@@ -94,7 +75,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
     expect(vus.cases.every((a) => a && a.nom.length > 2 && a.pied), 'chaque case du profil : son nom entier, sa source').toBe(true);
 
     const etat = gardee();
-    const heros = etat.party[0];
+    const heros = etat.party[1];
     const cat = catalogueDu(etat);
     const fiche = pose(ficheDuHeros(zonesDeLaFiche(etat, { porteur: heros.id }), dessinsDeLaPage(() => etat), { pressee: 'section/talents' }));
     const cases = [...fiche.querySelectorAll<HTMLElement>('.carac')].map((c) => c.dataset.apercu && JSON.parse(c.dataset.apercu) as Apercu);

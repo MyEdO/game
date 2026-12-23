@@ -21,7 +21,8 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { jouerLaRencontreDuMonde } from '../../../src/hote/tour';
 import { PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
-import { brouillonLeve, JEU, leverLaBande, ouvrirLaCampagne, sauver } from '../partie';
+import { brouillonLeve, JEU, leverLaBande } from '../partie';
+import { ouvrirLaCampagne, sauver } from './bandes.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 /** Ce que la bande de chaque rangée pense de celle de chaque colonne, dans l'ordre de `BANDES` : `H` hostile, `n` neutre. */

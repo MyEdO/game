@@ -26,7 +26,7 @@ export type IssueDeLaBataille = IssueDuCombat & { chefAdverse: string };
 
 /** Le groupe de `o` entre dans les ruines contre la bande `adversaire` : le résultat de l'entrée, et `chefAdverse`, le
  *  chef de la bande tel qu'il était à l'entrée. */
-export function entrerEnBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat): { entree: ResultatDeLAppel; chefAdverse: string } {
+function entrerEnBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat): { entree: ResultatDeLAppel; chefAdverse: string } {
   const chefAdverse = chefDe(o, adversaire);
   return { entree: o.partie.entrer({ scene: sceneDuPaquet('ruines'), combat: { rencontre: RENCONTRE_DE_LA_BATAILLE, camps: { adverses: [adversaire] } } }), chefAdverse };
 }

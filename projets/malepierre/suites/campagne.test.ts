@@ -15,8 +15,8 @@ import { choisirSansJoueur } from '../../../src/hote/rencontre';
 import { jouerLeTourDeCampagne } from '../../../src/hote/tour';
 import { malepierre, sceneDuPaquet } from '../contenu';
 import { IDS_DES_BANDES, LIVRE } from '../livre';
-import { JEU, ouvrirLaCampagne, recharger, sauver } from '../partie';
-import { campagneSansJoueur } from './bandes.testkit';
+import { JEU } from '../partie';
+import { campagneSansJoueur, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 const BANDE = 'bande-de-mordheim';

@@ -709,8 +709,8 @@ export const ECRIT_LU = {
     ecrit: [],
     ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
     raison:
-      'La recette (scripts/recette/malepierre.mjs, #5742) prépare ses parties par la façade du noyau construite ' +
-      '(dist/malepierre/noyau.js) et les joue à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
+      'La recette (scripts/recette/malepierre.mjs, #5742) joue la campagne de la page construite ' +
+      '(dist/malepierre/) à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
       '#5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par partie, son profil sous ' +
       'os.tmpdir(), la page servie par interception (`route`) ; elle n’écrit aucun fichier. Elle LIT dist/malepierre/, ' +
       'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +

@@ -1,4 +1,4 @@
-/** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
+/** La page de gestion d'une compagnie, son panneau et la place du combat. MyEdO/game#5236 */
 import { zonesDeLAccueil, zonesDeLEcranTitre, type TitreDuJeu } from '../../src/hote/accueil';
 import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import { preparerAQuai, type TenueAuCommerce } from '../../src/hote/commerce';
@@ -26,7 +26,6 @@ import type { CadrageDeLaCarte, TenueDeLaCarte } from '../kit/carteDuMonde';
 import { trajetDuPanneau } from '../kit/trajet';
 import { bordDuPanneau } from '../kit/bord';
 import { batailleDuPanneau } from '../kit/bataille';
-import type { TenueDuCampement } from '../kit/campement';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import { tracerLaFrise } from '../kit/etapes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
@@ -34,7 +33,7 @@ import { etiquette, glose, nom } from '../kit/textes';
 import { carteFigee, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
 import { installerLaPage } from './page';
-import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type Menu, type OptionsTenues } from './pause';
+import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, repriseDuMenu, type Menu, type OptionsTenues } from './pause';
 
 type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
 
@@ -62,11 +61,10 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
   | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1] }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
-  | { type: 'gestion'; avis?: string; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
+  | { type: 'gestion'; aide: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
-  | ({ type: 'onglets'; campement: Omit<TenueDuCampement, 'deployee'> } & ({ bande: Entite[] } | { zones: ZonesDuPanneau }))
 );
 
 const texteDeLaConsigne = ({ objectif, aide }: Consigne) => glose({ texte: '<strong>' + esc(objectif) + '</strong> · ' + esc(aide) });
@@ -318,7 +316,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (escale?.disposition !== 'carteDuMonde' && escale?.disposition !== 'depart') surLeMonde = undefined;
     if (!escale) marin = '';
     if (!escale?.zones['fenetre.corps'].some((e) => e.type === 'jet' && e.resultat === null)) soinAuJet = false;
-    if (v.type === 'onglets' || v.type === 'gestion') selection = {};
+    if (v.type === 'gestion') selection = {};
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
     menu = v.menu;
@@ -371,7 +369,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       }
     }
     negoce = undefined;
-    const zones = v.type === 'panneau' ? v.zones : v.type === 'onglets' && 'zones' in v ? v.zones : null;
+    const zones = v.type === 'panneau' ? v.zones : null;
     const porteur = zones?.['fiche.porteur'][0]?.id;
     const auDossier = !!zones?.['fiche.objet'].some((e) => e.id.startsWith('dossier/'));
     fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '', ouverte: zones['fiche.objet'].length > 0,
@@ -401,128 +399,105 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       poserLaVue(vue, 720);
       return tracerLaFrise(vue);
     }
-    if (v.type !== 'onglets') {
-      if (v.type === 'repos') { vue.replaceChildren(); return; }
-      if (v.type === 'accueil') {
-        vue.innerHTML = monterLeGabarit('accueil', v.zones, dessins, { dessus: message });
-        taille?.observe(vue.querySelector('.ecran-plein')!);
-        return poserLaVue(vue, 720);
+    if (v.type === 'repos') { vue.replaceChildren(); return; }
+    if (v.type === 'accueil') {
+      vue.innerHTML = monterLeGabarit('accueil', v.zones, dessins, { dessus: message });
+      taille?.observe(vue.querySelector('.ecran-plein')!);
+      return poserLaVue(vue, 720);
+    }
+    if (v.type === 'recit') {
+      vue.innerHTML = monterLeGabarit('recit', v.zones, dessins, { dessus: message });
+      return poserLEcranPlein();
+    }
+    if (v.type === 'sauvegardes') {
+      vue.innerHTML = monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') });
+      return poserLEcranPlein();
+    }
+    if (tableau && annonces) {
+      vue.innerHTML = monterLeGabarit('carnet', annonces, dessins, { dessus: message, fermer: true, pressee: tableau.pressee });
+      return poserLEcranPlein();
+    }
+    if (v.type === 'lieu') {
+      vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: (v.retour ?? '') + avis + (v.consigne ? texteDeLaConsigne(v.consigne) : '') });
+      return poserLEcranPlein();
+    }
+    if (v.type === 'panneau') {
+      const disposition = v.disposition ?? '';
+      const trajet = bordDuPanneau(v.zones, dessins, disposition, message, { postes, membre: marin, station })
+        || batailleDuPanneau(v.zones, dessins, disposition, message, { ouverte: scene })
+        || nuitDuPanneau(v.zones, dessins, v.disposition, message, tableDeJeu)
+        || trajetDuPanneau(v.zones, dessins, disposition, message);
+      if (!trajet) trajetMontre = '';
+      else {
+        // L'écran et ses couchages gardent leur défilement d'un réglage à l'autre.
+        const hauteur = disposition === trajetMontre ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
+        trajetMontre = disposition;
+        const couchages = () => vue.querySelector<HTMLElement>('#dortoir [data-defile]');
+        const haut = couchages()?.scrollTop ?? 0;
+        vue.innerHTML = trajet;
+        poserLEcranPlein();
+        if (haut) couchages()?.scrollTo(0, haut);
+        vue.querySelector('.ecran-plein')!.scrollTop = hauteur;
+        return;
       }
-      if (v.type === 'recit') {
-        vue.innerHTML = monterLeGabarit('recit', v.zones, dessins, { dessus: message });
+      if (carnet.ouvert) {
+        vue.innerHTML = monterLeGabarit('carnet', v.zones, dessins, { dessus: message, fermer: true, pressee: carnet.pressee });
         return poserLEcranPlein();
       }
-      if (v.type === 'sauvegardes') {
-        vue.innerHTML = monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') });
+      const ici = v.monde?.lieux.find((l) => l.ici);
+      if (disposition === 'carteDuMonde') surLeMonde = { vue: v, tenue: surLeMonde?.tenue ?? {} };
+      if (surLeMonde) {
+        const { vue: { monde, zones: ouverte }, tenue } = surLeMonde;
+        const feuille = (cadrage: CadrageDeLaCarte, tus: ReadonlySet<string>) => (monde ? carteFigee(monde, { ...VUE_D_ENSEMBLE, ...cadrage }, { choisi: tenue.choisi ?? null, tus }) : '');
+        // Sur une colonne, la carte garde son défilement d'un geste à l'autre ; ouverte, elle se défile sur le groupe.
+        const sousLeDoigt = () => vue.querySelector<HTMLElement>('#monde > .fond');
+        const avant = sousLeDoigt();
+        const defile = avant && { left: avant.scrollLeft, top: avant.scrollTop };
+        vue.innerHTML = monterLeGabarit('carteDuMonde', ouverte, dessins, { ...tenue, feuille, avis: message, ...(v === surLeMonde.vue ? {} : { fenetre: v.zones }) });
+        poserLEcranPlein();
+        const carte = sousLeDoigt(), groupe = carte?.querySelector<HTMLElement>('.lieu-de-la-carte.ici');
+        if (carte && defile) carte.scrollTo(defile);
+        else if (carte && groupe) carte.scrollTo(groupe.offsetLeft - carte.clientWidth / 2, groupe.offsetTop - carte.clientHeight / 2);
+        return;
+      }
+      if (alEcranDuLieu(v, disposition)) {
+        const avant = panneauDuLieu;
+        panneauDuLieu = JSON.stringify([ici?.id, v.zones['fenetre.titre'][0]?.texte, volet]);
+        const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
+        const haut = panneauDuLieu === avant ? defile()?.scrollTop ?? 0 : 0;
+        vue.innerHTML = monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, dessins, {
+          surface: v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '',
+          ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
+        });
+        const fond = defile();
+        if (fond) fond.scrollTop = haut;
         return poserLEcranPlein();
       }
-      if (tableau && annonces) {
-        vue.innerHTML = monterLeGabarit('carnet', annonces, dessins, { dessus: message, fermer: true, pressee: tableau.pressee });
+      const o = { avis: message, decor: dessins.paysage(PAYSAGE_DU_SOIR) };
+      const seance = monterLeGabarit('chapitre', v.zones, dessins, o) || (disposition === 'finDeSeance' ? monterLeGabarit('seance', v.zones, dessins, o) : '');
+      if (seance) {
+        vue.innerHTML = seance;
         return poserLEcranPlein();
       }
-      if (v.type === 'lieu') {
-        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: (v.retour ?? '') + avis + (v.consigne ? texteDeLaConsigne(v.consigne) : '') });
+      const auChevet = v.etape ? '' : monterLeGabarit('soins', v.zones, dessins, { ...o, auJet: soinAuJet });
+      if (auChevet) {
+        vue.innerHTML = auChevet;
         return poserLEcranPlein();
       }
-      if (v.type === 'panneau') {
-        const disposition = v.disposition ?? '';
-        const trajet = bordDuPanneau(v.zones, dessins, disposition, message, { postes, membre: marin, station })
-          || batailleDuPanneau(v.zones, dessins, disposition, message, { ouverte: scene })
-          || nuitDuPanneau(v.zones, dessins, v.disposition, message, tableDeJeu)
-          || trajetDuPanneau(v.zones, dessins, disposition, message);
-        if (!trajet) trajetMontre = '';
-        else {
-          // L'écran et ses couchages gardent leur défilement d'un réglage à l'autre.
-          const hauteur = disposition === trajetMontre ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
-          trajetMontre = disposition;
-          const couchages = () => vue.querySelector<HTMLElement>('#dortoir [data-defile]');
-          const haut = couchages()?.scrollTop ?? 0;
-          vue.innerHTML = trajet;
-          poserLEcranPlein();
-          if (haut) couchages()?.scrollTo(0, haut);
-          vue.querySelector('.ecran-plein')!.scrollTop = hauteur;
-          return;
-        }
-        if (carnet.ouvert) {
-          vue.innerHTML = monterLeGabarit('carnet', v.zones, dessins, { dessus: message, fermer: true, pressee: carnet.pressee });
-          return poserLEcranPlein();
-        }
-        const ici = v.monde?.lieux.find((l) => l.ici);
-        if (disposition === 'carteDuMonde') surLeMonde = { vue: v, tenue: surLeMonde?.tenue ?? {} };
-        if (surLeMonde) {
-          const { vue: { monde, zones: ouverte }, tenue } = surLeMonde;
-          const feuille = (cadrage: CadrageDeLaCarte, tus: ReadonlySet<string>) => (monde ? carteFigee(monde, { ...VUE_D_ENSEMBLE, ...cadrage }, { choisi: tenue.choisi ?? null, tus }) : '');
-          // Sur une colonne, la carte garde son défilement d'un geste à l'autre ; ouverte, elle se défile sur le groupe.
-          const sousLeDoigt = () => vue.querySelector<HTMLElement>('#monde > .fond');
-          const avant = sousLeDoigt();
-          const defile = avant && { left: avant.scrollLeft, top: avant.scrollTop };
-          vue.innerHTML = monterLeGabarit('carteDuMonde', ouverte, dessins, { ...tenue, feuille, avis: message, ...(v === surLeMonde.vue ? {} : { fenetre: v.zones }) });
-          poserLEcranPlein();
-          const carte = sousLeDoigt(), groupe = carte?.querySelector<HTMLElement>('.lieu-de-la-carte.ici');
-          if (carte && defile) carte.scrollTo(defile);
-          else if (carte && groupe) carte.scrollTo(groupe.offsetLeft - carte.clientWidth / 2, groupe.offsetTop - carte.clientHeight / 2);
-          return;
-        }
-        if (alEcranDuLieu(v, disposition)) {
-          const avant = panneauDuLieu;
-          panneauDuLieu = JSON.stringify([ici?.id, v.zones['fenetre.titre'][0]?.texte, volet]);
-          const defile = () => vue.querySelector<HTMLElement>('.sur-place > .fond');
-          const haut = panneauDuLieu === avant ? defile()?.scrollTop ?? 0 : 0;
-          vue.innerHTML = monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, dessins, {
-            surface: v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '',
-            ...v.auLieu, nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
-          });
-          const fond = defile();
-          if (fond) fond.scrollTop = haut;
-          return poserLEcranPlein();
-        }
-        const o = { avis: message, decor: dessins.paysage(PAYSAGE_DU_SOIR) };
-        const seance = monterLeGabarit('chapitre', v.zones, dessins, o) || (disposition === 'finDeSeance' ? monterLeGabarit('seance', v.zones, dessins, o) : '');
-        if (seance) {
-          vue.innerHTML = seance;
-          return poserLEcranPlein();
-        }
-        const auChevet = v.etape ? '' : monterLeGabarit('soins', v.zones, dessins, { ...o, auJet: soinAuJet });
-        if (auChevet) {
-          vue.innerHTML = auChevet;
-          return poserLEcranPlein();
-        }
-        const decision = v.etape ? '' : monterLeGabarit('decision', v.zones, dessins, { disposition, avis: message, surLaCarte: v.surLaCarte });
-        if (decision) {
-          vue.innerHTML = decision;
-          return poserLEcranPlein();
-        }
-        const z = { 'journal.lignes': [], ...v.zones };
-        vue.innerHTML = v.etape ? monterLeGabarit('etape', z, dessins, { etape: v.etape, disposition, dessus: message })
-          : monterLeGabarit('panneaux', z, dessins, { disposition, dessus: coin + message });
-        return poserLaVue(vue);
+      const decision = v.etape ? '' : monterLeGabarit('decision', v.zones, dessins, { disposition, avis: message, surLaCarte: v.surLaCarte });
+      if (decision) {
+        vue.innerHTML = decision;
+        return poserLEcranPlein();
       }
-      const compagnie = {
-        titre: v.titre, raccourci: v.avis ? null : 'Commencez avec un chef et ses hommes. Vous pourrez modifier la bande avant de partir.',
-        aide: v.aide ?? 'Créez votre chef, puis engagez vos hommes de main dans le registre.',
-      };
-      vue.innerHTML = monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { dessus: coin + message, compagnie, geste: v.geste, raccourcis: v.raccourcis, avis: v.avis });
+      const z = { 'journal.lignes': [], ...v.zones };
+      vue.innerHTML = v.etape ? monterLeGabarit('etape', z, dessins, { etape: v.etape, disposition, dessus: message })
+        : monterLeGabarit('panneaux', z, dessins, { disposition, dessus: coin + message });
       return poserLaVue(vue);
     }
-    const tenue: TenueDuCampement = { ...v.campement, deployee: vue.querySelector<HTMLDetailsElement>('.formation')?.open ?? window.innerWidth >= 900 };
-    vue.innerHTML = 'bande' in v ? monterLeGabarit('bande', { 'groupe.heros': v.bande }, dessins, { campement: tenue, avis: message, dessus: coin })
-      : monterLeGabarit('campement', { 'journal.lignes': [], ...v.zones }, dessins, { campement: tenue, avis: message, dessus: coin });
-    poserLaVue(vue);
+    vue.innerHTML = monterLeGabarit('gestion', { ...v.zones, 'salon.sieges': [] }, dessins, { dessus: coin + message, compagnie: { titre: v.titre, aide: v.aide }, geste: v.geste });
+    return poserLaVue(vue);
   };
 
-  const ecouter = (actions: Record<'onglet' | 'geste' | 'membre', (id: string) => void>) => {
-    racine.addEventListener('click', (ev) => {
-      if (combatOuvert()) return;
-      if (options) return;
-      const cible = ev.target as Element;
-      const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
-      if (ong) return actions.onglet(ong.dataset.k!);
-      const geste = cible.closest<HTMLButtonElement>('[data-geste]');
-      if (geste && !geste.disabled && geste.dataset.geste !== OUVRIR_LE_MENU && geste.dataset.geste !== REPRENDRE) return actions.geste(geste.dataset.geste!);
-      const membre = cible.closest<HTMLElement>('.membre[data-id]');
-      if (membre) actions.membre(membre.dataset.id!);
-    });
-  };
   // Dans les options, un signet ouvre son domaine, un rond du pied tourne la page.
   racine.addEventListener('click', (ev) => {
     if (!options || !montree || combatOuvert()) return;
@@ -532,7 +507,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     afficher(montree);
   });
   return {
-    afficher, combat, ecouter,
+    afficher, combat,
     /** `j` joue un geste de la partie ; `regler`, celui d'une page qui montre un menu de la partie, un geste des
      *  réglages (`jouerUnReglage`) pressé dans les options, que la page ouvre et ferme elle-même. */
     brancher: (j: (jeu: Jeu) => void, regler: (reglage: Appel) => void = j) => {

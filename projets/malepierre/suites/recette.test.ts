@@ -18,12 +18,12 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
-import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
+import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir } from '../partie';
 import { FOUILLES, RANGEES, TABLE_DES_RUINES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue.testkit';
-import { deuxBandes } from './bandes.testkit';
+import { deuxBandes, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from './bandes.testkit';
 import { sceneDuPaquet } from '../contenu';
 import { livrerBataille, solderLaBataille } from '../bataille';
 

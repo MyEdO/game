@@ -1,15 +1,34 @@
-/** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
+/** La partie distincte d'un groupe sur la carte initiale d'une campagne : son groupe qui se fonde, puis son tour. */
 import {
+  coeurDeLaPartie,
+  compagnieParId,
+  creationDuSiege,
+  effectifDeLaCompagnie,
+  engagementDeLaRecrue,
   entreeDe,
+  fabriqueLocale,
   flowFromEffects,
   fxDuLieu,
+  hashSeed,
+  herosDeLEngagement,
+  intentionDAffectationAuPatron,
   lieuDuGroupe,
+  makeRNG,
+  membresDeLaCompagnieDuGroupe,
   meteoDuLieu,
   MINUTES_PER_DAY,
+  PARTICIPANT_LOCAL,
+  partieEnCours,
   refusDeLancer,
+  refusDePrendreLOffre,
+  refusDeRecruter,
   type Catalogue,
   type Coeur,
+  type Combatant,
+  type EntreeDeLEngagement,
   type FxDuLieu,
+  type HerosEngage,
+  type Jeu as Partie,
   type MeteoDuLieu,
   fenetreDuJeu,
   gesteDeResoudreLeTour,
@@ -18,12 +37,17 @@ import {
   employeurDuGroupe,
   humanizeRefus,
 } from '../noyau/index';
+import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { PanneauDeLHote } from './elements';
+import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
+import { bouton, type Entite, type Jeu, type PanneauDeLHote } from './elements';
+import { carte } from './groupe';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
-import type { PartieDeCampagne } from './partieDeCampagne';
+import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
+import { NOM_DE_VERBE } from './verbes.generated';
 import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, rendreLeRapport } from './tour';
 
 /** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, ou la visite du
@@ -39,18 +63,73 @@ export function groupeALaTable(o: PartieDeLHote) {
   return { ici: lieuDuGroupe(s)?.label, employeur: employeurDuGroupe(s) };
 }
 
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, coeur?: Coeur) {
-  const o: PartieDeLHote = { ...(reprise ? campagne.recharger(reprise) : campagne.ouvrir(1, coeur)), lignes: 0, jour: null };
+/** Lie au chef de la compagnie `compagnie` de `o`, son premier membre vivant sans patron, chacun de ses autres membres
+ *  vivants sans patron (`affecterAuPatron`) ; rend ce que chaque lien joue. MyEdO/game#5201 § 1 */
+export function lierAuChef(o: PartieDeLHote, compagnie: Partie['compagnieDuGroupe'], panneau: PanneauDeLHote): CoupJoue[] {
+  const [chef, ...suivants] = effectifDeLaCompagnie(o.partie.etat(), compagnie).filter((h) => h.patron === undefined && !h.dead);
+  return chef ? suivants.map((h) => jouerLeJeu(o, intentionDAffectationAuPatron(h.id, chef.id), panneau)) : [];
+}
+
+/** Les options d'un membre levé dans la compagnie `compagnie` de `o` : à gages quand elle a déjà son chef. */
+export const optionsDuMembre = (o: PartieDeLHote, compagnie: Partie['compagnieDuGroupe']): Extract<EntreeDeLEngagement, { compagnie: string }>['options'] =>
+  (effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead) ? { aGages: true } : {});
+
+/** Un chef prêt à mener la compagnie : ce qui l'engage, et le héros qu'il sera, sous l'id que l'écran lui donne. */
+interface ChefPret { engagement: HerosEngage; heros: Combatant }
+
+/** Combien de chefs prêts une compagnie sans membre se voit offrir. Valeur d'adaptation MyEdO/game#5215 */
+const CHEFS_PRETS = 3;
+
+/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, un de chaque
+ *  métier avant un second du même, chacun de la graine de la partie et de son rang ; aucun hors du lieu qui la porte.
+ *  MyEdO/game#5215 */
+function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
+  const s = o.partie.etat();
+  const flow = lieuDuGroupe(s)?.services?.find((x) => x.id === recrues.etablissement)?.offres?.find((x) => x.id === recrues.offre)?.flow;
+  const profil = flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? s.profilsDeCompagnie[flow.effet.profil] : undefined;
+  const liste = profil?.recrues ?? [];
+  const metier = (r: (typeof liste)[number]) => ('fiche' in r ? r.fiche.ref : r.carriere);
+  const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
+  return [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))].slice(0, CHEFS_PRETS).flatMap((r) => {
+    const graine = hashSeed(`chef/${s.suiteDesBrouillons.graine}/${liste.indexOf(r)}`);
+    const engagement = engagementDeLaRecrue(o.partie.leverLeBrouillon, s.catalogue, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction);
+    return engagement ? [{ engagement, heros: { ...herosDeLEngagement(engagement, fabriqueLocale(`chef-${liste.indexOf(r)}`), makeRNG(graine), s.catalogue), id: `chef-pret/${liste.indexOf(r)}` } }] : [];
+  });
+}
+
+/** Les verbes qui changent l'effectif de la compagnie qui se fonde : engager, recruter, renvoyer. #6048 */
+const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyerLeHeros, NOM_DE_VERBE.changerDeCompagnie, NOM_DE_VERBE.recruterLeHeros]);
+
+/** Le début d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), et la
+ *  sauvegarde qu'elle reprend, ou la graine, le cœur de règles et la faction d'une partie neuve. */
+export type DebutDePartie = { depart?: string } & (
+  | { reprise: ReturnType<PartieDeCampagne['sauver']> }
+  | { reprise?: undefined; graine: number; coeur?: Coeur; faction?: string }
+);
+
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDePartie) {
+  const ouverte = debut.reprise ? campagne.recharger(debut.reprise) : campagne.ouvrir(debut.graine, debut.coeur, debut.faction === undefined ? undefined : [debut.faction]);
+  const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
-  if (!reprise) jouerLesGestesAttendus(o, [], {}, () => null);
+  if (!debut.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
-  const origine = etat().worldMap!.places.find((x) => x.id === depart)!;
+  const { depart } = debut;
+  const origine = () => garanti(depart === undefined ? lieuDuGroupe(etat()) : etat().worldMap!.places.find((x) => x.id === depart), depart ?? 'groupe', 'lieu de départ');
+  const aUnPatron = () => etat().successionDuPatron !== null;
+  let prets: ChefPret[] | undefined;
   let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
   const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) =>
     jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) }), panneau);
   return {
     o,
-    depart: origine.label,
+    depart: () => origine().label,
+    /** La faction de la compagnie du groupe, ou `null` tant qu'elle reste à choisir ; `undefined` : le départ est fixe. */
+    faction: () => (depart === undefined ? compagnieParId(etat(), etat().compagnieDuGroupe)?.faction ?? null : undefined),
+    /** Le cœur de règles de la partie. */
+    coeur: () => coeurDeLaPartie(etat().catalogue),
+    /** Où en est le groupe : sans aucun membre, sa compagnie qui se fonde, ou entré dans sa campagne (`partieEnCours`).
+     *  MyEdO/game#5215 */
+    avancement: () => (partieEnCours(etat()) ? 'enCampagne' : membresDeLaCompagnieDuGroupe(etat()).length ? 'fondation' : 'sansMembre'),
     lieu: () => lieuDuGroupe(etat())?.id,
     climat() {
       const jeu = etat(), meteo = meteoDuLieu(jeu);
@@ -64,13 +143,56 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       } else if (ciel.instant.minute !== minute) ciel.instant = { ...ciel.instant, minute };
       return ciel.instant;
     },
-    refusDuDepart: () => humanizeRefus(refusDeLancer(etat()), etat().catalogue),
+    /** Pourquoi la partie ne commence pas : le groupe ne se lance pas (`refusDeLancer`), ou une fin perdue de la campagne
+     *  l'attend déjà (`Jeu.finsTenues`). MyEdO/game#5215 */
+    refusDuDepart(): string | null {
+      const s = etat(), tenues = s.finsTenues[PARTICIPANT_LOCAL] ?? {};
+      const fin = s.campaignNarratif?.clotures?.find((c) => c.perdue && c.id in tenues);
+      return humanizeRefus(refusDeLancer(s), s.catalogue) ?? (fin ? t('ecran.groupe.depart.refus', { raison: fin.sousTitre?.texte ?? fin.titre }) : null);
+    },
+    /** Le chef prêt que l'écran désigne par `id` (`chefs`). */
+    chef: (id: string): Combatant | undefined => prets?.find((c) => c.heros.id === id)?.heros,
+    /** Les chefs prêts de la compagnie sans membre (`chefsPrets`), en cartes à recruter (`groupe.pretires`). */
+    chefs(): Entite[] {
+      const s = etat(), { recrues } = campagne;
+      if (!recrues || partieEnCours(s) || effectifDeLaCompagnie(s, s.compagnieDuGroupe).length) return [];
+      prets ??= chefsPrets(o, recrues);
+      return prets.map(({ engagement, heros }) => carte(heros.id, {
+        nom: heros.label, espece: entreeDe('species', heros.species, s.catalogue)?.label ?? null, carriere: heros.career ? careerLabelFor(heros, s.catalogue) : null,
+      }, [
+        { type: 'portrait', id: 'portrait', combattant: heros.id },
+        bouton(`recruter/${heros.id}`, t('ecran.groupe.recruter'), { type: NOM_DE_VERBE.recruterLeHeros, args: [engagement] }, false, humanizeRefus(refusDeRecruter(s, engagement), s.catalogue)),
+      ]));
+    },
+    /** Le refus d'un geste qui changerait l'effectif d'une compagnie à chef pendant la création d'un membre, dont l'entrée,
+     *  en chef ou à gages, se fixe à l'ouverture (`ouvrirLaCreation`) ; `null` sinon. #6048 */
+    refusDuJeu: (jeu: Jeu): string | null =>
+      (aUnPatron() && etat().creation && 'type' in jeu && VERBES_DE_L_EFFECTIF.has(jeu.type) ? t('ecran.groupe.refus.creationEnCours') : null),
+    /** Ouvre la création d'un membre dans la compagnie à chef, à gages s'il n'en est pas le chef (`optionsDuMembre`), avant
+     *  que l'écran ne la montre ; rien ailleurs, ou sur une création en cours. */
+    ouvrirLaCreation(panneau: PanneauDeLHote): CoupJoue[] {
+      const compagnie = etat().compagnieDuGroupe;
+      return aUnPatron() && !creationDuSiege(etat()) ? [jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] }, panneau)] : [];
+    },
+    /** Ce qui suit le geste `jeu` : dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
+     *  engagé à gages, au groupe (`engagerLeHeros`) ; avant le départ, les recrues de la faction présentées au chef
+     *  (`PartieDeCampagne.recrues`) dès que l'offre se prend. MyEdO/game#5215 */
+    suivre(jeu: Jeu, panneau: PanneauDeLHote, poser: (coup: CoupJoue) => void) {
+      const { recrues } = campagne, compagnie = etat().compagnieDuGroupe;
+      const engage = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie && jeu.args[1] === compagnie;
+      if (aUnPatron() && (engage || ('type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros) || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
+      if (aUnPatron() && engage) poser(jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [jeu.args[0]] }, panneau));
+      if (!recrues || partieEnCours(etat()) || refusDePrendreLOffre(etat(), recrues.etablissement, recrues.offre)) return;
+      poser(jouerLeJeu(o, { type: NOM_DE_VERBE.prendreLOffre, args: [recrues.etablissement, recrues.offre] }, panneau));
+    },
     sauvegardable: () => sauvegardable(etat()),
     commencer(poser: (coup: CoupJoue) => void) {
-      const scene = etat().campaignDoc!.scenes.find((x) => x.id === origine.scene.id)!;
+      const { id, scene: { id: entreeDuLieu } } = origine();
+      const scene = etat().campaignDoc!.scenes.find((x) => x.id === entreeDuLieu)!;
       const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);
       poser(entree);
-      poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: origine.id } } }] }], entree.panneau));
+      campagne.jouerLOuverture(o);
+      if (depart !== undefined) poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id } } }] }], entree.panneau));
     },
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */

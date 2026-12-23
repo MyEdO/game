@@ -45,7 +45,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     const save = snapshotSave(o.partie.etat(), '2026-12-22T00:00:00.000Z');
     o.partie.fermer();
     const campagne = { contenu: JEU, recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
-    const joueur = ouvrirLaPartieJoueur(campagne, COMPTOIR, save);
+    const joueur = ouvrirLaPartieJoueur(campagne, { depart: COMPTOIR, reprise: save });
     const etat = () => joueur.o.partie.etat();
     try {
       joueur.tourSuivant(null);

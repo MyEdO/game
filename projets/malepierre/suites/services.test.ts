@@ -19,7 +19,8 @@ import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { malepierre, PROFILS } from '../contenu';
 import { IDS_DES_BANDES } from '../livre';
-import { JEU, leverLaBande, ouvrirLaCampagne, ouvrirLInterlude, recharger, sauver } from '../partie';
+import { JEU, leverLaBande } from '../partie';
+import { ouvrirLaCampagne, ouvrirLInterlude, recharger, sauver } from './bandes.testkit';
 
 const BANDE = { faction: { id: 'bande-de-mordheim' } };
 const REFUS = 'Ce quartier ne vous appartient pas.';

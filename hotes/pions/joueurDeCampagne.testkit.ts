@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import type { Stockage } from '../../src/lib/stockage';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { t } from '../../src/i18n';
+import { quitterLAccueil } from './accueil.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { pageDeCampagne } from './pageDeCampagne';
 
@@ -18,7 +22,7 @@ export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stock
     $(sel)!.click();
     expect($('.joueur-de-campagne .refus')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  demarrer(page, stockage);
+  demarrer(page, stockage, () => 1);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
@@ -123,7 +127,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       document.body.append(page);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
-      demarrer(page, stockageEnMemoire());
+      demarrer(page, stockageEnMemoire(), () => 1);
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
       expect($('[data-geste=commencer]')?.textContent).toContain(depart);
@@ -164,4 +168,44 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       page.remove();
     }, 120000);
   });
+}
+
+/** La page de la campagne, à groupe qui choisit sa faction, jouée au clic sous jsdom sur `stockage` : chaque partie neuve à
+ *  la graine que rend `graine`, son écran titre quitté par « Continuer » sur une partie gardée, sinon par « Jouer ».
+ *  MyEdO/game#5215 */
+export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer; jeu: JeuQuiRelitSesSauvegardes; partie: PartieDeCampagne }, stockage: Stockage = stockageEnMemoire(), graine: () => number = () => 1) {
+  const duGroupe = { ...jeu, id: jeu.id + '-joueur' };
+  const racine = document.createElement('main');
+  racine.dataset.theme = 'campagne';
+  document.body.replaceChildren(racine);
+  demarrer(racine, stockage, graine);
+  quitterLAccueil(racine);
+  const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
+  const tous = (sel: string) => [...racine.querySelectorAll<HTMLElement>(sel)];
+  /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
+  const cliquer = (cible: HTMLElement | null) => {
+    expect(cible, 'élément rendu').toBeTruthy();
+    cible!.click();
+    expect($('.joueur-de-campagne .refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
+  };
+  return {
+    racine, stockage, $, tous, cliquer,
+    clic: (sel: string) => cliquer($(sel)),
+    /** L'emplacement où la page garde la partie du groupe. */
+    cle: cleDEmplacement(duGroupe, AUTO_SLOT),
+    /** La partie du groupe telle que la page la garde, `null` sans sauvegarde. */
+    gardee() {
+      const save = lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT);
+      if (!save) return null;
+      const o = partie.recharger(save);
+      const etat = o.partie.etat();
+      o.partie.fermer();
+      return etat;
+    },
+    choisir(faction: string) { cliquer($(`.joueur-de-campagne [data-id="choisir/${faction}"]:enabled`)); },
+    /** Engage le premier chef prêt de la faction choisie. */
+    prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },
+    /** Engage `n` recrues parmi celles qui se présentent. */
+    engager(n: number) { for (let i = 0; i < n; i++) cliquer($('.joueur-de-campagne [data-id^="engager/"]:enabled')); },
+  };
 }

@@ -41,19 +41,20 @@ const figurant: NonNullable<DessinsDeLHote['pnj']> = (role, enPied) => {
 };
 
 /** Les dessins des éléments d'une page : l'icône du catalogue (`dessinDeLIcone`), ni fond ni paysage, le portrait du
- *  combattant de la partie que lit `etat` (`combattantDeLEcran`) au buste de son pion, les symboles des plans
+ *  combattant de la partie que lit `etat` (`combattantDeLEcran`), ou que l'écran montre hors d'elle (`horsPartie`), au
+ *  buste de son pion, les symboles des plans
  *  (`motifsDesPlans`), le cadre de leur décor et la lecture des tables du livre (`tableDuLivre`). */
-export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran>[0]): DessinsDeLHote => ({
+export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran>[0], horsPartie: (id: string) => ReturnType<typeof combattantDeLEcran> = () => undefined): DessinsDeLHote => ({
   icone: dessinDeLIcone,
   fond: () => '',
   paysage: dessinDuPaysage,
   portrait: (id, taille, choisi) => {
-    const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
+    const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
     return portrait(buste(apparenceDuCombattant(c), camp), camp, { taille, choisi });
   },
   figurine: (id) => {
-    const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
+    const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
     return figurine(apparenceDuCombattant(c), c.kind === 'heros' ? 'heros' : 'ennemi');
   },
   pnj: figurant,
