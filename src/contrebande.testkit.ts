@@ -1,17 +1,17 @@
 /** Le banc des recettes de la contrebande : un groupe achète, transporte et répond d'une cargaison par les gestes que joue l'hôte
  *  (MyEdO/game#7473). */
 import { expect, vi } from 'vitest';
-import { lieuDuGroupe, type Jeu } from '../noyau';
-import { withBourseMoney } from '../engine/bourse';
-import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { imposerLesD100 } from '../noyau/battleRng.testkit';
-import { acheterAuMarche, etapeCourante } from '../noyau/cargaison.testkit';
-import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { jouerLeJeu } from './jouerLeJeu';
-import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
-import type { PartieDeCampagne } from './partieDeCampagne';
-import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
+import { lieuDuGroupe, type Jeu } from './noyau';
+import { withBourseMoney } from './engine/bourse';
+import { resetDesFixes, setDesFixes } from './engine/fixedDie';
+import { idsDeTest } from './engine/idsDeTest.testkit';
+import { imposerLesD100 } from './noyau/battleRng.testkit';
+import { acheterAuMarche, etapeCourante } from './noyau/cargaison.testkit';
+import { tousLesHerosDeScenario } from './scenes/test-scenarios/_heros';
+import { jouerLeJeu } from './hote/jouerLeJeu';
+import { ouvrirLaPartieJoueur } from './hote/joueurDeCampagne';
+import type { PartieDeCampagne } from './hote/partieDeCampagne';
+import { choisirSansJoueur, jouerLesGestesAttendus } from './hote/rencontre';
 
 /** Le lot que les contrebandiers achètent, en points d'Encombrement. */
 export const ENC = 20;

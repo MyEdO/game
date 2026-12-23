@@ -9,7 +9,7 @@ import { jouerLeCombat } from '../../../src/hote/combat';
 import { ouvrirLaRencontre, type RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { ENC, enContrebande } from '../../../src/hote/contrebande.testkit';
+import { ENC, enContrebande } from '../../../src/contrebande.testkit';
 import { jouerLeTour, ouvrir, partie, recharger, sauver } from '../partie';
 import { contenu } from '../contenu';
 

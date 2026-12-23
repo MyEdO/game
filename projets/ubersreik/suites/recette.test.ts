@@ -19,7 +19,7 @@ import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { ENC, enContrebande, type Contrebandiers } from '../../../src/hote/contrebande.testkit';
+import { ENC, enContrebande, type Contrebandiers } from '../../../src/contrebande.testkit';
 import adresses from '../adresses.json';
 import { ubersreik } from '../contenu';
 import { jouerLeTour, ouvrir, partie, projeterLaPartie, recharger, sauver } from '../partie';
