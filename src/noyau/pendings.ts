@@ -271,6 +271,8 @@ export interface PendingTest extends CibleMesuree {
   contexte?: ContexteDeTest;
   /** Menace à laquelle le Test résiste (`FlowTest.menace`). CRB 021 l.105 */
   menace?: MenaceId;
+  /** Groupes de l'interlocuteur (`FlowTest.vsGroups`). DPG 34 l.249 */
+  vsGroups?: readonly string[];
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
@@ -1334,9 +1336,10 @@ export interface PendingCast {
   counterspellRouted?: boolean;
 }
 
-/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, seul au dé que son objet impose (`imposeLeDe`), s'UNIR au Test
- *  Soutenu, ou PASSER. LDB 46 l.162 ; DPG 34 l.219 */
-export type CounterDeclaration = 'solo' | 'imposer' | 'soutenu' | 'passer';
+/** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, seul au dé que son objet impose (`imposeLeDe`), seul
+ *  en inversant son Test au lieu de celui du lanceur (`incantationAdverse`), s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 ;
+ *  DPG 34 l.219, l.237 */
+export type CounterDeclaration = 'solo' | 'imposer' | 'inverser' | 'soutenu' | 'passer';
 
 /** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré. LDB 46 l.156,
  *  l.162 */

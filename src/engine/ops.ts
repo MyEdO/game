@@ -647,7 +647,7 @@ export function incomingAttackLines(
   };
   const ligne = (op: Apport, label: string, ref: CodexTarget | undefined, montant: number): LigneDeModificateur =>
     op.unite === 'dr' ? { label, famille: 'circonstance', ref, dr: montant }
-      : op.unite === 'avantage' ? { label, famille: 'circonstance', ref, sens: 'avantage', cause: ref ? `${ref.category}/${ref.id}` : label }
+      : op.unite === 'avantage' || op.unite === 'desavantage' ? { label, famille: 'circonstance', ref, sens: op.unite, cause: ref ? `${ref.category}/${ref.id}` : label }
         : { label, famille: 'circonstance', ref, value: montant };
   const etats: LigneDeModificateur[] = [];
   const effets: LigneDeModificateur[] = [];
@@ -660,7 +660,7 @@ export function incomingAttackLines(
     const l = { ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' as const };
     if (m.kind !== 'etat') effets.push(ligne(m.op, l.label, l.ref, m.op.amount));
     else if (m.op.unite === 'dr') etats.push(ligne(m.op, l.label, l.ref, m.op.amount));
-    else if (m.op.unite === 'avantage') { if (!etats.some((x) => 'sens' in x)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
+    else if (m.op.unite) { const sens = m.op.unite; if (!etats.some((x) => 'sens' in x && x.sens === sens)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
   }
@@ -672,7 +672,7 @@ export function incomingAttackLines(
       const deja = parUnite.get(op.unite);
       parUnite.set(op.unite, deja ? { ...deja, amount: deja.amount + op.amount } : op);
     }
-    for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
+    for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage' || op.unite === 'desavantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
   }
   return [...[meilleur, flanc].filter((l): l is ModLine => !!l?.value), ...etats, ...traits, ...effets];
 }
@@ -3187,14 +3187,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       // ZI 13 l.905
       case 'sansVoix': {
         const duree = durationFromCtx(ctx);
-        applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(ctx.source ? { source: ctx.source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
+        applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(ctx.source ? { source: structuredClone(ctx.source) } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
         appliquer(o, duree);
         break;
       }
       // ZI 13 l.972
       case 'etatRetenu': {
         const duree = durationFromCtx(ctx);
-        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(ctx.source ? { source: ctx.source } : {}) });
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(ctx.source ? { source: structuredClone(ctx.source) } : {}) });
         appliquer(o, duree);
         break;
       }
@@ -3327,6 +3327,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'armourPierce':
       case 'critOnRoll':
       case 'multiplieLesBlessures':
+      case 'confereDesQualites':
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
       case 'visionNocturne':

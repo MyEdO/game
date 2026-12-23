@@ -1192,7 +1192,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
   // Auras de combat (`auraMods`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
   const auras: PoolCandidate[] = [];
-  for (const m of c.auraMods ?? []) if (m.op.op === 'testMod' && m.op.characteristic == null) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
+  for (const m of c.auraMods ?? []) if (!m.kind && m.op.op === 'testMod' && m.op.characteristic == null) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
   for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });

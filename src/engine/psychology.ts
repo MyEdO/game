@@ -220,7 +220,8 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))) // ZI 13 l.933
+      + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87

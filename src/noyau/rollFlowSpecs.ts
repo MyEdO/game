@@ -80,7 +80,7 @@ import {
   type VerbeDeReglage,
 } from './reglagesDuJet';
 import { TestOutcome } from '../engine/testOutcome';
-import type { RollBreakdown } from '../engine/combat';
+import { inversionsALaParade, type RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { touchActors } from './combatOrParty';
@@ -132,7 +132,7 @@ import {
   porteeDuTir,
 } from '../engine/combat';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
-import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
+import { inversionsDeLArme, lignesDuTestALObjet, lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
 import { groupesDesPresents } from './personneChoisie';
 import {
   clampTarget,
@@ -353,10 +353,13 @@ function testeDeLaDefense(defender: Combatant, p: PendingDefense, cat: Catalogue
 /** Ce que teste l'attaque `p` de `actor` sur `target` : l'arme FIGÉE au jet fait foi, jamais un re-choix qui pourrait
  *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.209 */
 function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack, actor: Combatant, target: Combatant): TestDesigne {
-  const cat = catalogueDu(s);
-  const weapon = p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, cat);
-  return attackTestOf(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', { cat });
+  const weapon = armeDuJet(s, p, actor, target);
+  return attackTestOf(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', { cat: catalogueDu(s) });
 }
+
+/** L'arme du jet d'attaque `p` : celle qu'il a figée, sinon celle qu'il emploiera. */
+const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttack, actor: Combatant, target: Combatant): Weapon =>
+  p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s));
 
 /** +DR d'un Test de Compétence/Caractéristique RÉUSSI (LDB 10) — règle UNIVERSELLE `talentTestSLBonus`
  *  (matcher STRUCTURÉ `test.matches`, par id ; son contexte `when` évalué sur l'état : Round de combat,
@@ -442,11 +445,11 @@ function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
 const remplacerLEtape = (p: PendingCascade, etapes: CascadeStep[]): PendingCascade =>
   ({ ...p, participants: p.participants.map((x) => etapes.find((e) => e.id === x.id) ?? x) });
 
-/** Le Test qu'une inversion vise sur une étape de cascade : la Compétence que la rangée teste (`teste`) et le contexte
- *  que l'étape déclare (`CascadeStepCore.contexte`). */
-function requeteDEtape(st: CascadeStep, rangee: { teste?: CeQueTeste }): ReverseQuery {
+/** Le Test qu'une inversion vise sur une étape de cascade : ce que la rangée teste (`teste`), la menace qu'elle résiste et le
+ *  contexte que l'étape déclare (`CascadeStepCore.contexte`). */
+function requeteDEtape(st: CascadeStep, rangee: { teste?: CeQueTeste; menace?: MenaceId }): ReverseQuery {
   const t = rangee.teste;
-  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...(st.contexte ? { contexte: st.contexte } : {}) };
+  return { skill: t?.skill, ...(t?.characteristic ? { characteristic: t.characteristic } : {}), ...contexteDuJet({ contexte: st.contexte, menace: rangee.menace ?? st.menace }) };
 }
 
 // ── Les verbes de jet du noyau : un par verbe de `VERBES_DE_JET`, le flux en premier argument ──
@@ -868,7 +871,7 @@ function blessuresDuMoteurContreDR(get: Get, set: Set): void {
 /** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
  *  et la Malepierre recomptés, au plancher du NI pour la Résilience ; `null` sans cible, sort ou jet. LDB 17 l.68, l.75 ;
  *  LDB 46 l.173 */
-function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, tr: TestResult, resilience = false): Partial<PendingCast> | null {
+export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, tr: TestResult, resilience = false): Partial<PendingCast> | null {
   const cat = catalogueDu(s);
   const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
   if (!t || !spell || !p.result) return null;
@@ -1011,7 +1014,9 @@ export const FLOWS = paresseux({
     reverse: {
       skillOf: (s, p, actor) => {
         const target = actorIn(s, p.targetId); if (!target) return null;
-        return testeDeLAttaque(s, p, actor, target); // la COMPÉTENCE réellement lancée, LDB 23 l.209
+        const cat = catalogueDu(s);
+        const parLArme = inversionsDeLArme(armeDuJet(s, p, actor, target), 'attaque', { attaquant: actor, cible: target }, cat).length > 0; // DPG 34 l.103
+        return { ...testeDeLAttaque(s, p, actor, target), parLArme }; // la COMPÉTENCE réellement lancée, LDB 23 l.209
       },
       current: (p) => (p.result?.attackerDetail ? { roll: p.result.attackerDetail.roll, cible: cibleBrute(p.result.attackerDetail) } : null),
       evaluate: (s: Jeu & Partial<CatalogueDeLaPartie>, p, actor, _get, tr) => {
@@ -1133,7 +1138,13 @@ export const FLOWS = paresseux({
     // substitution sociale (`mode:'social'`) exclue de tout skill spécifique — seul un jeton générique
     // (sans `skill`) peut s'y appliquer.
     reverse: {
-      skillOf: (_s, p) => ({ skill: p.mode === 'parade' ? { id: 'corps-a-corps' } : p.mode === 'esquive' ? { id: 'esquive' } : undefined }),
+      skillOf: (s, p, actor) => {
+        const cat = catalogueDu(s);
+        return {
+          skill: p.mode === 'parade' ? { id: 'corps-a-corps' } : p.mode === 'esquive' ? { id: 'esquive' } : undefined,
+          parLArme: p.mode === 'parade' && inversionsALaParade(parryWeaponOf(actor, p, cat), p.weapon, cat).length > 0, // LSS 10 l.55
+        };
+      },
       current: (p) => (p.def ? { roll: p.def.roll, cible: cibleBrute(p.def) } : null),
       evaluate: (s, p, actor, _get, tr) => {
         const attacker = porteurParId(s, p.attackerId); if (!attacker) return null;
@@ -1326,6 +1337,19 @@ export const FLOWS = paresseux({
         const oppose = bumpSL(cur.oppose);
         const o = resolveOpposed(castT, oppose);
         return { result: { oppose, resisted: o.winner !== 'attaquant', margin: Math.max(0, castT.sl - oppose.sl) } };
+      },
+    },
+    // DPG 21 l.145
+    reverse: {
+      skillOf: (s) => { const pco = s.pendingCastOpposition; return pco && { ...pco.test, ...contexteDuJet(pco) }; },
+      current: (part) => (part.result ? { roll: part.result.oppose.roll, cible: cibleDe(part.result.oppose) } : null),
+      evaluate: (s, part, _actor, _get, tr) => {
+        const pcCast = s.pendingCast?.result;
+        if (!pcCast || !part.result) return null;
+        const castT = castTestOf(pcCast, catalogueDu(s));
+        const oppose = { ...part.result.oppose, ...tr };
+        const resisted = resolveOpposed(castT, oppose).winner !== 'attaquant';
+        return { patch: { result: { oppose, resisted, margin: Math.max(0, castT.sl - oppose.sl) } }, issue: { roll: tr.roll, ...issueAgregee(tr.sl, resisted) } };
       },
     },
   }),
@@ -1935,7 +1959,7 @@ export const FLOWS = paresseux({
     // automatique. `applyReverse` (engine/reverseToken.ts) tente le Talent (gratuit, illimité) PUIS le
     // jeton d'Activité (consommé) ; le dé renversé s'évalue comme le jet naturel (`issueDuDeDuTest`).
     reverse: {
-      skillOf: (_s, p) => ({ ...p.sujet, ...(p.contexte ? { contexte: p.contexte } : {}) }),
+      skillOf: (_s, p) => ({ ...p.sujet, ...contexteDuJet(p) }),
       current: (p) => (p.roll != null ? { roll: p.roll, cible: cibleDe(p) } : null),
       evaluate: (s, p, actor, _get, tr) => {
         const issue = issueDuDeDuTest(s, p, actor, tr);
@@ -1970,6 +1994,12 @@ export const FLOWS = paresseux({
       applyRoll: (_s, _slot, _actor, _get, tr) => jetPose(tr),
       dieTarget: (p, actor, s) => cibleDe(ligneDuTestNomme(actor, p.test, catalogueDu(s ?? {}))),
       teste: (_s, p) => designeGaranti(p.test, p.test.label),
+    },
+    // DPG 34 l.337
+    reverse: {
+      skillOf: (_s, p) => ({ skill: p.test.skill, ...contexteDuJet(p) }),
+      current: ({ roll, target, ...p }) => (roll == null ? null : { roll, cible: cibleBrute({ ...p, roll, target: target ?? 0 }) }),
+      evaluate: (_s, _p, _actor, _get, tr) => ({ patch: jetPose(tr) as Partial<PendingCorruption>, issue: tr }),
     },
   }),
 

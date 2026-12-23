@@ -24,6 +24,7 @@ import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
+import type { MenaceId } from './menace';
 import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 import type { Elan } from './elan';
@@ -732,6 +733,12 @@ export function verser(m: ModificateursDuTest, ...lignes: (LigneDeModificateur |
 export function effectRef(e: Pick<ActiveEffect, 'source' | 'sourceSpellId'>): CodexTarget | undefined {
   if (e.source) return { category: CATEGORY_BY_SOURCE_KIND[e.source.kind], id: e.source.id };
   return e.sourceSpellId ? { category: 'spells', id: e.sourceSpellId } : undefined;
+}
+
+/** La source d'effet que désigne la fiche `cible` du Codex, inverse de `CATEGORY_BY_SOURCE_KIND` ; un Sort pour ses deux natures. */
+export function sourceDuCodex({ category, id }: CodexTarget): EffectSource | undefined {
+  const kind = (Object.keys(CATEGORY_BY_SOURCE_KIND) as EffectSourceKind[]).find((k) => CATEGORY_BY_SOURCE_KIND[k] === category);
+  return kind && { kind, id };
 }
 
 /** IDENTITÉ de ce qui a produit un effet (#492).
@@ -2018,8 +2025,8 @@ export interface Combatant {
    *  à ses Dégâts pour l'effet du mode (`modificateursDeTouche`). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 */
   modeDeTouche?: ModeDeTouche;
   /** `passive` des AURAS de combat à portée desquelles ce combattant se trouve (LDB 85 l.262 ; LRCC 23 l.411),
-   *  projetés par `aurasDuCombat` (`noyau/monde/auras.ts`) depuis les `TraitData.aura` et `ActiveEffect.aura` voisines, lu par `combatTestPenaltyParts` (pool des auras,
-   *  LDB 85 l.262) et par `skillDRBonus`/`charDRBonusOf`. Générique (toute aura). Chaque op voyage
+   *  projetés par `aurasDuCombat` (`noyau/monde/auras.ts`), lus par `combatTestPenaltyParts` (pool des auras,
+   *  LDB 85 l.262), `skillDRBonus`/`charDRBonusOf`, et par `passiveMods` pour ceux qui ont un `kind` (Qualité, Talent). Générique (toute aura). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait ou l'effet émetteur, ce qui NOMME la chip du jet. */
   auraMods?: import('./ops').PassiveMod[];
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)
@@ -2186,8 +2193,9 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
- *  le Test de lancement. */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string }
+ *  le Test de lancement. `menace`, `vsGroups` : la menace résistée, les Groupes de l'interlocuteur. `parLArme` : l'arme du
+ *  jet l'inverse (`inversionsDeLArme`). */
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string; menace?: MenaceId; vsGroups?: readonly string[]; parLArme?: boolean }
 
 /** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.50-54 */
 export type SensDuJeton = 'avantage' | 'desavantage';

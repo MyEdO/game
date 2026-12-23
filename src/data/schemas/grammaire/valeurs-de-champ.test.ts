@@ -91,7 +91,9 @@ const NOMMES = [
   'dr|desavantage|avantage|cran',
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
   'planned|scouted',
-  'dr|avantage',
+  'dr|avantage|desavantage',
+  // `inversionPassiveSchema.incantationAdverse` : l'incantation ennemie qu'un passif inverse. DPG 34 l.237, l.349
+  'contreLePorteur|enVue',
   'couvert',
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
@@ -335,6 +337,8 @@ const NOMMES = [
   'metal|nonMagic',
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
+  // `cibleSelonLePorteurSchema` (#7464) : la cible qu'exige un passif d'arme. DPG 34 l.59, l.401
+  'plusGrand|enVol',
   'premier|courant|extreme',
   // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
   'presenceDuGuet',
@@ -370,7 +374,7 @@ const NOMMES = [
   'distance',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
-  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest',
+  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest|critique',
   'attaque|defense',
   'available|immediate',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).

@@ -149,6 +149,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/passifsDIvresse.ts', 'Pénalités passives d’Ivresse'],
   ['src/engine/passifsDeMaladie.ts', 'Passifs des symptômes actifs, suspension et sévérité'],
   ['src/engine/passifsDObjet.ts', 'Passifs des objets portés ou tenus : fiche et Qualités'],
+  ['src/engine/enversDuPassif.ts', 'Cible qu’exige un passif d’arme (« envers ») : Groupe, individu, plus grand que soi, en vol'],
   ['src/engine/passifsDePrivation.ts', 'Pénalités passives de Faim et de Soif'],
   ['src/engine/provisions.ts', 'Provisions, faim'],
   ['src/engine/psych/ciblage.ts', 'Cible d’un Trait psychologique'],

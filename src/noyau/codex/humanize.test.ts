@@ -222,6 +222,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       { id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source },
       { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, test: null, source },
     ],
+    'groups.json': [['nain', 'Nain'], ['peau-verte', 'Peau-Verte'], ['demon', 'Démon']].map(([id, label]) => ({ id, type: 'groups', label })) as never,
+    'qualities.json': [['perforante', 'Perforante'], ['percutante', 'Percutante']].map(([id, label]) => ({ id, type: 'qualities', label, polarite: 'atout', source })) as never,
     'crew-test-types.json': { id: 'crew-test-types', type: 'crew-test-types', label: 'Tests d’équipage', types: [{ id: 'affaler', label: 'Affaler les voiles', roles: ['mousse'], essential: { id: 'mousse' }, source }] },
   });
   const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
@@ -278,6 +280,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 })).toBe('voit ses Talents Béni, Invocation suspendus pendant 3 jours');
     expect(dit({ op: 'aura', rangeChar: 'force-mentale', affects: 'allies', passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rayonRunique: 2, affects: 'allies', onlyGroups: ['nain'], porteurCompris: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura de rayon égal à 2 fois celui de sa rune sur les alliés (Nain) et lui-même : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeChar: 'force-mentale', siEngage: true, passive: [{ op: 'confereDesQualites', qualites: [{ id: 'perforante' }], genre: 'melee' }] }))
+      .toBe('projette, quand il est Engagé, une aura de rayon égal à son Bonus de Force Mentale en mètres sur les autres : donne Perforante à l’arme de corps à corps');
+    expect(dit({ op: 'confereDesQualites', qualites: [{ id: 'percutante' }], envers: { id: 'peau-verte' } })).toBe('donne Percutante à l’arme contre une cible du Groupe Peau-Verte');
+    expect(dit({ op: 'multiplieLesBlessures', facteur: 2, plus: 4 })).toBe('inflige 2 fois les Blessures, plus 4');
+    expect(dit({ op: 'avantageCompte', amount: 2, envers: { id: 'demon' } })).toBe('compte 2 Avantage de plus face à une créature Instable, contre une cible du Groupe Démon');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts de toute attaque subie ; un coup à 0 Dégât ne blesse pas');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');

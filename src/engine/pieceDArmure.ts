@@ -1,8 +1,10 @@
-/** LDB 63 l.19-21 ; ADE II 04 l.343-371 */
+/** LDB 63 l.19-21 ; ADE II 04 l.343-371 ; DPG 33 l.19, 34 l.119 */
 import type { HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { refKey } from './careerSlots';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
 import {
@@ -24,6 +26,37 @@ export function paNette(it: Piece, loc: HitLocation, cat: Catalogue = catalogueD
   return Math.max(0, paDeLaPiece(it, cat) - (it.usure?.[loc] ?? 0));
 }
 
+/** Les dons que plusieurs objets font au même porteur, chacun gardé chez le seul objet qui le porte en plus d'exemplaires, le
+ *  premier à égalité : une liste par objet, dans l'ordre reçu. SEULE règle de cumul entre objets. DPG 33 l.19 */
+export function donsRetenus<T>(objets: readonly (readonly T[])[], cle: (don: T) => unknown): T[][] {
+  const retenu = new Map<unknown, { rang: number; exemplaires: number }>();
+  objets.forEach((dons, rang) => {
+    const comptes = new Map<unknown, number>();
+    for (const d of dons) comptes.set(cle(d), (comptes.get(cle(d)) ?? 0) + 1);
+    for (const [k, exemplaires] of comptes) if (exemplaires > (retenu.get(k)?.exemplaires ?? 0)) retenu.set(k, { rang, exemplaires });
+  });
+  return objets.map((dons, rang) => dons.filter((d) => retenu.get(cle(d))?.rang === rang));
+}
+
+/** Les genres de rune que chaque pièce du catalogue reçoit par extension (`runique.etendueA`). DPG 34 l.119 */
+const genresEtendus = memoParIdentite((cat: Catalogue): ReadonlyMap<string, readonly string[]> => {
+  const parPiece = new Map<string, string[]>();
+  for (const { id, runique } of collectionDuCatalogue('artefacts', cat)) for (const piece of runique?.etendueA ?? []) parPiece.set(piece, [...(parPiece.get(piece) ?? []), id]);
+  return parPiece;
+});
+
+/** La pièce `it` telle que la portent les `items` de son porteur : elle-même, ou sa copie aux runes qu'une autre pièce portée
+ *  lui étend (`genresEtendus`). DPG 34 l.119 */
+export function pieceEtendue<I extends Piece & Pick<ItemInstance, 'trappingId' | 'equipped' | 'destroyed'>>(items: readonly I[] | undefined, it: I, cat: Catalogue): I {
+  const genres = it.trappingId && it.equipped ? genresEtendus(cat).get(it.trappingId) : undefined;
+  if (!genres) return it;
+  const runes = (p: I) => resolveQualities(p, cat).filter(({ data }) => data?.rune && data.artefacts?.some((g) => genres.includes(g))).map((q) => q.instance);
+  const autres = (items ?? []).filter((p) => p.equipped && !p.destroyed && p.trappingId !== it.trappingId).map(runes);
+  if (!autres.some((r) => r.length)) return it;
+  const propres = runes(it);
+  return { ...it, qualities: [...it.qualities.filter((q) => !propres.includes(q)), ...donsRetenus([propres, ...autres], (q) => refKey(q.id, q.arg)).flat()] };
+}
+
 /** La pièce d'armure `i` est-elle utilisable à `loc` : PA nette ≥ 0 à cet Emplacement. LDB 63 l.19, l.21 */
 export function armureUtilisableA(i: Piece & Pick<ItemInstance, 'destroyed'>, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !i.destroyed && paDeLaPiece(i, cat) - (i.usure?.[loc] ?? 0) >= 0;
@@ -36,17 +69,18 @@ export function armureUtilisable(i: ItemInstance, cat: Catalogue = catalogueDuPr
 
 /** Pièces d'armure équipées et utilisables qui protègent `loc`. */
 export function piecesPorteesA(c: Porteur, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
-  return (c.items ?? []).filter((i) => i.equipped && i.kind === 'armor' && (i.pa ?? 0) > 0 && !!i.locs?.includes(loc) && armureUtilisableA(i, loc, cat));
+  return (c.items ?? []).filter((i) => i.equipped && i.kind === 'armor' && (i.pa ?? 0) > 0 && !!i.locs?.includes(loc) && armureUtilisableA(pieceEtendue(c.items, i, cat), loc, cat));
 }
 
 /** Les Qualités de l'objet `it` qui agissent chez son porteur `c` : toutes, hors celles d'une armure à porter complète
  *  (`armureComplete`) dont les pièces portées ne couvrent pas toutes les Localisations. ADE II 04 l.353, l.365 */
 export function qualitesEnVigueur(c: Porteur, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
-  const qualites = resolveQualities(it, cat);
+  const piece = pieceEtendue(c.items, it, cat);
+  const qualites = resolveQualities(piece, cat);
   const complete = (id: string): boolean =>
-    LOCALISATIONS_DE_COUP.every((loc) => piecesPorteesA(c, loc, cat).some((p) => resolveQualities(p, cat).some((q) => q.id === id)));
+    LOCALISATIONS_DE_COUP.every((loc) => piecesPorteesA(c, loc, cat).some((p) => resolveQualities(pieceEtendue(c.items, p, cat), cat).some((q) => q.id === id)));
   const dormantes = qualites.filter((q) => q.caps?.armureComplete && !complete(q.id)).map((q) => q.id);
-  return dormantes.length ? resolveQualities({ ...it, removedQualities: dormantes }, cat) : qualites;
+  return dormantes.length ? resolveQualities({ ...piece, removedQualities: dormantes }, cat) : qualites;
 }
 
 /** Ce que porte un porteur : ses objets, ses sets, et les armes du set actif, qui disent lesquels il tient (`isHeld`). */

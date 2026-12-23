@@ -25,7 +25,7 @@ import { isStructure } from '../../engine/structures';
 import { estCoqueTerrestre, isVehicle } from '../../engine/coque';
 import { chebyshev } from '../../engine/grid';
 import { verticalTiles } from './relief';
-import { losClear, pointVise } from './lineOfSight';
+import { losClear, pointVise, type CibleVisee } from './lineOfSight';
 import { rectangleDesPontsPoses } from '../../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -165,14 +165,14 @@ export function footprintsOverlap(aPos: Pt, an: number, bPos: Pt, bn: number): b
 }
 
 /**
- * Distance de COMBAT, en cases, entre deux combattants : Chebyshev d'empreinte et séparation verticale
+ * Distance de COMBAT, en cases, entre deux corps, combattants ou objets posés : Chebyshev d'empreinte et séparation verticale
  * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
  * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
  */
-export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+export function distanceDeCombat(scene: Scene | null, a: CibleVisee, b: CibleVisee, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-  const hauteurVisee = (depuis: Pt, cible: Combatant) =>
+  const hauteurVisee = (depuis: Pt, cible: CibleVisee) =>
     (scene ? pointVise(scene, depuis, cible, (de, vers) => losClear(scene, de, vers, [], cat), cat) : cible.pos!).h ?? 0;
   const vertical = verticalTiles(hauteurVisee(b.pos, a), hauteurVisee(a.pos, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);

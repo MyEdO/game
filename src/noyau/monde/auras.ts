@@ -1,48 +1,92 @@
 /**
- * AURAS de combat : les `passive` d'une aura (`TraitData.aura`, `ActiveEffect.aura`) projetés sur chaque autre
- * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Le porteur n'est jamais touché ;
- * l'émetteur (trait ou effet) voyage avec chaque op projetée (`PassiveMod.src`, #2097). LDB 85 l.262 ; LRCC 23 l.411
+ * AURAS : les `passive` d'une aura (Trait, effet actif, passif, Qualité d'un objet porté ou posé au sol) projetés sur chaque
+ * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Sauf `porteurCompris`, le porteur
+ * n'est pas touché ; l'émetteur voyage avec chaque op projetée (`PassiveMod.src`, #2097). LDB 85 l.262 ; LRCC 23 l.411 ;
+ * DPG 21 l.91 ; DPG 34 l.265
  */
-import { campOf } from '../../engine/relations';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
+import { engagesDe } from '../../engine/engagement';
+import { groupesDe, groupMatch } from '../../engine/groups';
 import type { PassiveMod } from '../../engine/ops';
-import { traitAuras } from '../../engine/traits/dispatch';
-import { effectRef, type Combatant } from '../../engine/types';
-import type { CodexTarget } from '../../engine/ruleRefs';
-import { distanceDeCombat } from './footprint';
-import { type Scene } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
+import { donsRetenus, qualitesQuiServent } from '../../engine/pieceDArmure';
+import { resolveQualities, type ResolvedQuality } from '../../engine/qualities/dispatch';
+import { campOf } from '../../engine/relations';
 import { effetsAgissants } from '../../engine/suspension';
+import { traitAuras } from '../../engine/traits/dispatch';
+import { passiveMods } from '../../engine/trauma';
+import { effectRef, type Combatant, type ItemInstance } from '../../engine/types';
+import { distanceDeCombat } from './footprint';
+import type { Pt } from './path';
+import type { Scene } from './scene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 
-type AuraPortee = NonNullable<Combatant['activeEffects']>[number]['aura'] & {};
+type AuraPortee = NonNullable<NonNullable<Combatant['activeEffects']>[number]['aura']>;
+type AuraEmise = Pick<PassiveMod, 'src' | 'kind'> & { aura: AuraPortee; porteeM: number };
 
-/** Les auras qu'émet `c` : celles de ses traits, puis celles de ses effets actifs. */
-function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undefined }[] {
+/** Un objet posé dans la scène, à la case de son décor. */
+export interface ObjetPose { objet: ItemInstance; pos: Pt }
+
+const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar }: AuraPortee): number => (rangeChar ? bonusDe(c, rangeChar) : 0);
+
+/** Les auras qu'émet `c` de lui-même : celles de ses Traits, de ses effets actifs, puis de ses passifs ; celles de ses objets,
+ *  `aurasDeLObjet`. */
+function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
+  const de = (aura: AuraPortee, src: AuraEmise['src'], kind?: PassiveMod['kind']): AuraEmise => ({ aura, src, kind, porteeM: PORTEE_D_UN_ACTEUR(c, aura) });
   return [
-    ...traitAuras(c.traits).map(({ traitId, aura }) => ({ aura: aura as AuraPortee, src: { category: 'traits', id: traitId } as CodexTarget })),
-    ...effetsAgissants(c).flatMap((e) => (e.aura ? [{ aura: e.aura, src: effectRef(e) }] : [])),
+    ...traitAuras(c.traits, cat).map(({ traitId, aura }) => de(aura, { category: 'traits', id: traitId })),
+    ...effetsAgissants(c).flatMap((e) => (e.aura ? [de(e.aura, effectRef(e))] : [])),
+    ...passiveMods(c, cat).flatMap(({ op, src }) => (op.op === 'aura' && src?.category !== 'qualities' ? [de(op, src, 'intrinseque')] : [])),
   ];
 }
 
-/** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. */
-export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[]): Map<string, PassiveMod[]> {
+/** Le rayon runique que la Qualité `q` tient de son genre sur l'objet `it`. DPG 34 l.265 */
+function rayonDuGenre(q: ResolvedQuality, it: ItemInstance, cat: Catalogue): number {
+  const rayons = (q.data?.artefacts ?? []).flatMap((id) => entreeDe('artefacts', id, cat)?.runique ?? [])
+    .map((r) => r.rayonParSupport?.[it.trappingId as Id<'trapping'>] ?? r.rayonMeters ?? 0);
+  return Math.max(0, ...rayons);
+}
+
+/** Les auras des Qualités `qualites` de l'objet `it`, chacune avec ce qui la distingue d'une autre rune (`cleDuDonDeQualite`). */
+const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], porteur: Combatant | undefined, cat: Catalogue): (AuraEmise & { cle: unknown })[] =>
+  qualites.flatMap((q) => q.passive.flatMap((op) => (op.op !== 'aura' ? [] : [{
+    aura: op, src: { category: 'qualities' as const, id: q.id }, kind: 'intrinseque' as const, cle: cleDuDonDeQualite(q, op),
+    porteeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op) : 0,
+  }])));
+
+/** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une rune que plusieurs objets
+ *  à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet pour le camp
+ *  des héros. DPG 33 l.19 ; DPG 34 l.265 */
+export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
+  const sources: { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }[] = [
+    ...combatants.filter((c) => c.pos).map((c) => ({
+      de: c, porteur: c, auras: isOutOfAction(c, cat) ? [] : aurasDeLActeur(c, cat),
+      objets: (c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)),
+    })),
+    ...poses.map(({ objet, pos }) => ({ de: { pos, kind: 'heros' as const, footprint: 1 }, auras: [], objets: [aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)] })),
+  ].filter((s) => s.auras.length || s.objets.some((o) => o.length));
   const out = new Map<string, PassiveMod[]>();
-  for (const src of combatants) {
-    if (isOutOfAction(src) || !src.pos) continue;
-    for (const { aura, src: emetteur } of aurasEmises(src)) {
-      const rangeM = bonusDe(src, aura.rangeChar);
-      for (const c of combatants) {
-        if (c.id === src.id || isOutOfAction(c) || !c.pos) continue;
-        const sameCamp = campOf(c) === campOf(src);
-        if (aura.affects === 'ennemis' && sameCamp) continue;
-        if (aura.affects === 'allies' && !sameCamp) continue;
-        if (distanceDeCombat(scene, src, c) * mpt > rangeM) continue;
-        const projected = structuredClone(aura.passive).map((op) => (emetteur ? { op, src: emetteur } : { op }));
-        out.set(c.id, [...(out.get(c.id) ?? []), ...projected]);
-      }
-    }
+  for (const c of sources.length ? combatants : []) {
+    if (isOutOfAction(c, cat) || !c.pos) continue;
+    const touche = ({ de, porteur }: (typeof sources)[number]) => {
+      let distance: number | undefined;
+      return ({ aura, porteeM }: AuraEmise): boolean => {
+        if (porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
+        if (aura.onlyGroups && !aura.onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
+        if (aura.siEngage && !(porteur && engagesDe(porteur, combatants, cat).length)) return false;
+        return (distance ??= distanceDeCombat(scene, de, c, cat) * mpt) <= porteeM;
+      };
+    };
+    const recues = [
+      ...sources.flatMap((s) => s.auras.filter(touche(s))),
+      ...donsRetenus(sources.flatMap((s) => s.objets.map((o) => o.filter(touche(s)))), ({ cle }) => cle).flat(),
+    ];
+    if (recues.length) out.set(c.id, recues.flatMap(({ aura, src, kind }) => structuredClone(aura.passive).map((op): PassiveMod => ({ op, ...(src ? { src } : {}), ...(kind ? { kind } : {}) }))));
   }
   return out;
 }

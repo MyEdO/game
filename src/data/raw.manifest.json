@@ -403,7 +403,7 @@
     "type": "raw.manifest",
     "label": "Compétences et Talents du graveur de runes",
     "ticket": "#7464",
-    "bloque": "Sans mécanique : `feu-de-la-forge` (l.91, aura qui prête Perforante), `defi-a-la-magie` (l.145, inversion des Tests qu’un sort impose et de la dissipation par Force Mentale), les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613), `inlassable` (l.187, États Exténué ignorés par Niveau). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
+    "bloque": "Le Test de Force Mentale que `defi-a-la-magie` inverse pour dissiper (l.145) ne se joue pas (A10). Sans mécanique : les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613), `inlassable` (l.187, États Exténué ignorés par Niveau). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
@@ -423,35 +423,35 @@
     "type": "raw.manifest",
     "label": "Runes d'armes (Weapon Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-rancune` et `rune-de-puissance` (Dégâts et attaque selon la cible, A7), `rune-maitresse-du-tueur` (inversion selon la cible, A9), `rune-maitresse-de-celerite` (Rapide à -30, A13), `rune-maitresse-de-snorri-spangelhelm` (0 DR au Test raté, A13), `rune-maitresse-de-bris` et `rune-maitresse-de-vol` (A14). En partie : `rune-d-effroi` et `rune-de-fureur` ne comptent qu’un exemplaire et ne s’ajoutent pas à ce que le porteur a déjà (A7), l’arme de `rune-de-fureur` ne compte pas pour deux (A14), `rune-de-feu` n’éclaire ni ne tire (A14), `rune-maitresse-d-alaric-le-fou` laisse le Bonus d’Endurance (A14)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-celerite` (Rapide à -30, A13), `rune-maitresse-de-snorri-spangelhelm` (0 DR au Test raté, A13), `rune-maitresse-de-bris` et `rune-maitresse-de-vol` (A14). En partie : l’arme de `rune-de-fureur` ne compte pas pour deux (A14), `rune-de-feu` n’éclaire ni ne tire (A14), `rune-maitresse-d-alaric-le-fou` laisse le Bonus d’Endurance (A14)."
   },
   {
     "id": "4e/runes-naines#runes-d-armures-armour-runes",
     "type": "raw.manifest",
     "label": "Runes d'armures (Armour Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet : `rune-de-force`, `rune-de-resistance`, `rune-de-rempart` et `rune-maitresse-d-acier` (A13). En partie : `rune-de-robustesse` et `rune-de-fer` ne comptent qu’un exemplaire (A7), `rune-maitresse-de-gromril` n’ôte que Points faibles, la pièce s’endommage et ses PA se percent (A13). Aucune ne s’étend au heaume (l.119, A7)."
+    "bloque": "Sans effet : `rune-de-force`, `rune-de-resistance`, `rune-de-rempart` et `rune-maitresse-d-acier` (A13). En partie : `rune-maitresse-de-gromril` n’ôte que Points faibles, la pièce s’endommage et ses PA se percent (A13)."
   },
   {
     "id": "4e/runes-naines#talismans-runiques-runic-talismans",
     "type": "raw.manifest",
     "label": "Talismans runiques (Runic Talismans)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-clairvoyance` (obscurité à plusieurs exemplaires, A7 ; brouillard, A15), `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-de-la-fournaise` (Dégâts du feu et En flammes, A13), `rune-maitresse-d-equilibre` et `rune-maitresse-de-royaute` (inversion, A9), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-rupture-des-sorts` n’impose pas son dé à la dissipation d’un Sort persistant (A8) ; `rune-de-devoration-des-sorts` ne compte qu’un exemplaire (A7) ; `rune-de-chance`, `rune-de-retablissement` et `rune-de-garde` ne comptent qu’un exemplaire (A7) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15) ; `rune-de-garde` ne gêne pas l’incantation (A14)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-de-la-fournaise` (Dégâts du feu et En flammes, A13), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-clairvoyance` ne perce pas le brouillard (A15) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15) ; `rune-de-garde` ne gêne pas l’incantation (A14)."
   },
   {
     "id": "4e/runes-naines#runes-de-protection-protection-runes",
     "type": "raw.manifest",
     "label": "Runes de protection (Protection Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-bravoure`, `rune-de-purification` et `rune-de-sanctuaire` (aura et sa dissipation, A8 ; toxines, A15), `rune-d-alarme`, `rune-de-decouverte` et `rune-de-detection-des-ennemis` (veille, A11), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17), `rune-maitresse-de-bannissement-du-chaos` (A8, A9), `rune-maitresse-de-grimnir` et `rune-maitresse-de-grungni` (A9). En partie : `rune-maitresse-de-valaya` ne lève la portée de la dissipation que pour son porteur (A8), et son inversion ne joue pas (A9) ; `rune-de-bataille` et `rune-de-tuevermine` ne comptent qu’un exemplaire (A7) ; leur rayon et celui de `rune-maitresse-de-stromni-barbe-rousse` ne doublent pas sur un étendard, et deux porteurs se cumulent (A8) ; `rune-de-tuevermine` frappe au début du Round, pas à l’entrée dans sa zone (A11). L’objet planté ou posé n’a pas de zone (A8)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-purification` (toxines, A15), `rune-d-alarme`, `rune-de-decouverte` et `rune-de-detection-des-ennemis` (veille, A11), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17). En partie : `rune-de-tuevermine` frappe au début du Tour, pas à l’entrée dans sa zone (A11)."
   },
   {
     "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",
     "type": "raw.manifest",
     "label": "Runes d'ingénierie (Engineering Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-traque` (cible qui vole, A7), `rune-de-l-inebranlable`, `rune-du-vaillant` et `rune-maitresse-de-defense` (équipage, A12), `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-l-inebranlable`, `rune-du-vaillant` et `rune-maitresse-de-defense` (équipage, A12), `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17). En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue (C2)."
   },
   {
     "id": "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
@@ -464,15 +464,14 @@
     "id": "4e/runes-naines#runes-de-lords-of-stone-and-steel",
     "type": "raw.manifest",
     "label": "Runes de Lords of Stone and Steel",
-    "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-skaldour` et `rune-maitresse-d-ecrasement` (A7), `rune-maitresse-de-tuegeant`, `rune-maitresse-du-tueur-de-gobelins` et `rune-de-parade` (inversion, A9)."
+    "ticket": "#7464"
   },
   {
     "id": "4e/runes-naines#runes-nommees-par-les-livres-vf",
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-tuegobelin` (Percutante selon la cible, A7 ; sa Peur 1 aux gobelins, EER 084 l.450, manque aux deux fiches de Ghal-Maraz, l’imitation ne l’a pas, EER 010 l.539), `rune-de-brise-sort` (DR d’un Sort nuisible, A14), `rune-de-distance` (parole à 100 milles, A17). `rune-de-courage` ne compte qu’un exemplaire (A7). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-brise-sort` (DR d’un Sort nuisible, A14), `rune-de-distance` (parole à 100 milles, A17). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
   },
   {
     "id": "4e/runes-naines#lectures-maison",

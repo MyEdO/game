@@ -531,9 +531,9 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.219, DPG 34 l.361, DPG 33 l.17, DPG 33 l.33, LDB 10 l.1026, LDB 46 l.156
+**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.219, DPG 34 l.265, DPG 34 l.361, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, LDB 10 l.1026, LDB 46 l.156, LSS 25 l.37
 
-Trois points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Cinq points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -551,5 +551,9 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **2. Support voisin d'une forme** (*maison*). L'écart que DPG laisse au MJ (DPG 33 l.33) est admis pour un support voisin de la forme, avec -20 aux Tests de *Runesmithing*. Les trois exemples du livre en sont : la lance pour une rune d'arme, la cape pour un talisman, le canon à flammes pour une rune d'ingénierie. Le livre ne chiffre pas son *negative modifier*.
 
 **3. La quatrième rune** (*maison*). Elle est refusée avant d'engager l'Activité. DPG 33 l.17 fait échouer d'office tous ses Tests : le résultat est le même, sans dépenser d'Activité pour rien. L'exception du *once-in-a-generation talent* (DPG 33 l.17), que rien ne définit, ne se joue pas.
+
+**4. L'objet gravé posé au sol** (*maison*). Une rune de protection posée au sol sert le camp des héros, et celle d'un porteur hors de combat continue d'agir. DPG 34 l.265 ne nomme que les alliés du porteur.
+
+**5. Ceux que le nom de gobelin désigne** (*maison*). La Peur du vrai Ghal-Maraz ne touche que les gobelins nommés tels, ni les hobgobelins ni les orcs. La Rune maîtresse du Tueur de Gobelins vise le Groupe Gobelins et snotlings, le seul qui les nomme.
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

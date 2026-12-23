@@ -40,7 +40,7 @@ import { battleRng } from './battleRng';
 import {
   activeCombatant,
   ouvrirLaRecharge,
-  etapeDeDissipation,
+  ouvertureDeLaDissipation,
   etapeDeFocalisation,
   etapeDeFrenesie,
   entrerEnFrenesieSansTest,
@@ -2441,7 +2441,7 @@ export function createCombatSlice(get: Get, set: Set) {
      *  aucune ressource : c'est un choix d'écran, annulable gratuitement. */
     designerLeSupport: (carrierId: string | null) => set({ dispelCarrierId: carrierId }),
     /** Dissipe le Sort permanent `spellId` que porte `porteurId` (LDB 46 l.158-160), pour l'Action de `lanceurId` et des
-     *  participants de son Test de groupe (`etapeDeDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
+     *  participants de son Test de groupe (`ouvertureDeLaDissipation`) : en combat comme hors combat (#461). Action RÉPÉTÉE
      *  chaque Round en combat ; le DR cumule sur le `dispel` de chaque participant jusqu'au NI. */
     dissiperLeSort: (lanceurId: string, spellId: string, porteurId: string) => {
       const s = get();
@@ -2458,7 +2458,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const population = battle ? battle.combatants : s.party;
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
-      const step = etapeDeDissipation(get, lanceur, target);
+      const step = ouvertureDeLaDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
       // Le paramètre est choisi : le panneau borné qui l'a servi n'a plus lieu d'être.
       set({ dispelCarrierId: null });

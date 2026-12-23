@@ -4,7 +4,7 @@ import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
-import { passifQuiSuspend } from './mecanique';
+import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES } from './mecanique';
 import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';
 import { critTableSchema, diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
@@ -62,28 +62,36 @@ export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.st
   solsDefavorables: { label: 'Sols défavorables' },
 }), admission('la chance de retrouver intacte une munition magique qui a manqué sa cible : seule sa fiche de `regles.json` la déclare', 739));
 
-/** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239 */
+/** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239, l.266-270 ; DPG 34 l.33, l.45 */
 export const donsDeLaQualite = () => ({
-  passive: passifQuiSuspend().optional(),
+  effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
+  passive: passifsDe(mecaniqueDe({ suspensionsPassives: 'admis', 'grantTrait.sAjoute': 'admis', 'grantTalent.sAjoute': 'admis', 'aura.rayonRunique': 'admis' }).gameOp).optional(),
   confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
 });
 
 export const LIBELLES_DES_DONS = {
+  effects: { label: 'Effets déclenchés' },
   passive: { label: 'Effets passifs' },
   confere: { label: 'Qualités conférées', inverseCodex: { detail: 'Conférée' }, hint: 'Les Atouts et Défauts que cette Qualité donne à l’objet' },
 } as const;
 
-/** Ce qu'une Qualité, dont les capacités ont la forme `capacites`, ajoute ou retire à l'objet de ce type et d'un de ces
- *  Groupes. ADE II 04 l.224, l.228, l.233, l.343, l.365 */
+/** Ce qu'une Qualité, dont les capacités ont la forme `capacites`, ajoute ou retire à l'objet de ce type, d'un de ces Groupes, ou
+ *  qui en a au moins `exemplaires` et au plus `exemplairesMax` : la clause joue une fois par objet, non par exemplaire. ADE II 04 l.224, l.228, l.233, l.343,
+ *  l.365 ; DPG 33 l.19 ; DPG 34 l.225 */
 export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
+  exemplaires: z.number().int().positive().optional(),
+  exemplairesMax: z.number().int().positive().optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
   retire: refs('quality', { min: 1 }).optional(),
-}).refine((c) => c.type !== undefined || c.groupes !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet.' }), {
+}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet, ou les exemplaires qu’elle demande.' })
+  .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
   type: { label: 'Type d’arme' },
   groupes: { label: 'Groupes de l’objet' },
+  exemplaires: { label: 'Exemplaires au moins', hint: 'La clause joue une seule fois, dès que l’objet a ce nombre d’exemplaires de la Qualité' },
+  exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
   capabilities: { label: 'Capacités mécaniques' },
   ...LIBELLES_DES_DONS,
   retire: { label: 'Qualités retirées' },

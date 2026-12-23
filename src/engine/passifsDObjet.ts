@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
-import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { donsRetenus, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import {
   passifsDeLaFiche,
   passifsDeLInstance,
@@ -37,16 +37,16 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
       ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }] : [];
   });
 
+/** Ce qui fait d'un don `don` de la Qualité `q` le même don qu'un autre : son écriture en donnée, et l'argument de l'instance. */
+export const cleDuDonDeQualite = <D extends object>({ id, instance: { arg } }: ResolvedQuality, don: D): D | string =>
+  (arg === undefined ? don : `${refKey(id, arg)}|${JSON.stringify(don)}`);
+
 /** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
- *  argument. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
+ *  exemplaire de l'objet qui en porte le plus (`donsRetenus`). LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 ; DPG 33 l.19 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
-  const vues = new Set<OpPassive | string>();
-  const cle = (op: OpPassive, { id, instance: { arg } }: ResolvedQuality) => (arg === undefined ? op : `${refKey(id, arg)}|${JSON.stringify(op)}`);
-  return (c.items ?? []).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => {
-    const ops = q.passive.filter((op) => !vues.has(cle(op, q)));
-    ops.forEach((op) => vues.add(cle(op, q)));
-    return ops.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops }] : [];
-  }));
+  const dons = (c.items ?? []).map((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => q.passive.map((op) => ({ objet, q, op }))));
+  return donsRetenus(dons, ({ q, op }) => cleDuDonDeQualite(q, op)).flat()
+    .map(({ objet, q, op }) => ({ objet, src: { kind: 'qualite', id: q.id }, ops: [op] }));
 }
 
 /** Les passifs de fiche et de Qualité des objets portés ou tenus de `c`. */

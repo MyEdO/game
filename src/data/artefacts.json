@@ -247,7 +247,11 @@
           "brassards-en-gromril",
           "jambieres-en-gromril"
         ]
-      }
+      },
+      "etendueA": [
+        "heaume-ouvert-en-gromril",
+        "heaume-en-gromril"
+      ]
     }
   },
   {

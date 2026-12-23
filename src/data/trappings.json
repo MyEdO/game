@@ -32223,6 +32223,26 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "peurInspiree",
+        "indice": 1,
+        "creatures": [
+          "gobelin",
+          "jeune-gobelin",
+          "gobelin-hcvm",
+          "eclaireur-gobelin",
+          "archer-gobelin",
+          "guerrier-gobelin",
+          "quadrilleur-gobelin",
+          "fanatique-gobelin",
+          "chef-de-clan-gobelin",
+          "chef-de-guerre-gobelin",
+          "shaman-gobelin",
+          "grand-shaman-gobelin"
+        ]
+      }
+    ],
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -32342,13 +32362,21 @@
     },
     "passive": [
       {
-        "op": "testMod",
-        "amount": 2,
-        "unite": "dr",
-        "contexte": "psych",
-        "psych": [
-          "peur",
-          "terreur"
+        "op": "peurInspiree",
+        "indice": 1,
+        "creatures": [
+          "gobelin",
+          "jeune-gobelin",
+          "gobelin-hcvm",
+          "eclaireur-gobelin",
+          "archer-gobelin",
+          "guerrier-gobelin",
+          "quadrilleur-gobelin",
+          "fanatique-gobelin",
+          "chef-de-clan-gobelin",
+          "chef-de-guerre-gobelin",
+          "shaman-gobelin",
+          "grand-shaman-gobelin"
         ]
       }
     ],

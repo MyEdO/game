@@ -15,7 +15,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel as libelleDeRef, qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { refKey } from '../engine/careerSlots';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
@@ -24,6 +24,7 @@ import {
   type Weapon,
   type HitLocation,
   type EffectSource,
+  sourceDuCodex,
   type ItemInstance,
   type Main,
   type ActiveEffect,
@@ -57,7 +58,9 @@ import {
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { tenuEnPleineLumiere } from './visionState';
-import { armureUtilisable, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
+import { cleDuDonDeQualite } from '../engine/passifsDObjet';
+import { viseParLePassif } from '../engine/enversDuPassif';
+import { armureUtilisable, donsRetenus, pieceEtendue, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
 import { ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
@@ -142,7 +145,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, resolveTrapping: Trapping
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
  * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`) et leurs Qualités, Traits, Qualités de l'arme du coup, Talents, symptômes, MUTATIONS,
- * effets actifs (`ActiveEffect.effects`), ÉTATS,
+ * effets actifs (`ActiveEffect.effects`), effets d'un passif ou d'une aura (op `effetsDeclenches`), ÉTATS,
  * états PSY. Chaque source
  * est taguée `key`/`cap`/`label` (+ `stacks` pour les statuts, pions réduits d'une capacité de la cible).
  * TOUT le reste en DÉRIVE (zéro énumérateur parallèle) : `fireTriggers` (via `effectsOf` non-statut +
@@ -150,35 +153,35 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, resolveTrapping: Trapping
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
- * effets actifs → États → psy) = déroulé RNG déterministe. */
+ * effets actifs → passifs → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): TriggerSource[] {
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
-  const qualitesDeLArme = resolveQualities(weapon, cat).filter((q) => q.data?.effects?.length);
-  // #4202 ; #2967 ; ADE II 04 l.216
-  const qualitesLues = new Set(qualitesDeLArme.map((q) => refKey(q.id, q.instance.arg)));
-  for (const it of actor.items ?? []) {
+  // #4202 ; #2967 ; ADE II 04 l.216 ; DPG 33 l.19
+  const items = actor.items ?? [];
+  const donsDe = (qualites: ResolvedQuality[], retenus: (e: TriggeredEffect) => boolean): { q: ResolvedQuality; e: TriggeredEffect }[] =>
+    qualites.flatMap((q) => q.effects.filter(retenus).map((e) => ({ q, e })));
+  const [donsDeLArme, ...donsDesObjets] = donsRetenus([
+    donsDe(resolveQualities(weapon, cat), () => true),
+    ...items.map((it) => (it.kind === 'armor' && !armureUtilisable(pieceEtendue(items, it, cat), cat) ? []
+      : donsDe(qualitesQuiServent(actor, it, cat), (e) => (it.kind !== 'melee' && it.kind !== 'distance') || !DECLENCHEURS_D_UNE_ARME.has(e.trigger)))),
+  ], ({ q, e }) => cleDuDonDeQualite(q, e));
+  const sourcesDesDons = (dons: typeof donsDeLArme): TriggerSource[] =>
+    [...new Set(dons.map(({ q }) => q))].map((q) => sourceDeQualite(q, dons.filter((d) => d.q === q).map(({ e }) => e), cat));
+  for (const [i, it] of items.entries()) {
     const fiche = isHeld(actor, it) && !magieDeFicheEndormie(it) ? sourceDeFiche(actor, it, resolveTrapping, cat) : undefined;
     if (fiche) out.push(fiche);
-    if (it.kind === 'armor' && !armureUtilisable(it, cat)) continue;
-    const estUneArme = it.kind === 'melee' || it.kind === 'distance';
-    for (const q of qualitesQuiServent(actor, it, cat)) {
-      const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_D_UNE_ARME.has(e.trigger));
-      const cle = refKey(q.id, q.instance.arg);
-      if (!effects.length || qualitesLues.has(cle)) continue;
-      qualitesLues.add(cle);
-      out.push(sourceDeQualite(q, effects, cat));
-    }
+    out.push(...sourcesDesDons(donsDesObjets[i]));
   }
   // Traits du porteur, puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
   out.push(...effetsDesTraits([...(actor.traits ?? []), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
-  for (const q of qualitesDeLArme) out.push(sourceDeQualite(q, q.data?.effects ?? [], cat));
+  out.push(...sourcesDesDons(donsDeLArme));
   for (const t of effectiveTalents(actor, cat)) { const d = entreeDe('talents', t.talentId, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id: t.talentId }), cap: t.times ?? 1, key: t.talentId, label: d.label ?? t.talentId }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 16) — insérés APRÈS les
   // Talents et AVANT les États : ils composent comme un Trait/passif du CORPS (source NON-statut, sans
@@ -192,6 +195,11 @@ export function effectSourcesOf(
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
   for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
+  // DPG 34 l.277, l.331, l.355
+  for (const [i, { op, src }] of passiveMods(actor, cat).entries()) {
+    const source = op.op === 'effetsDeclenches' && src && sourceDuCodex(src);
+    if (source) out.push({ effects: withSource(op.effects, source), cap: 1, key: `passif:${i}:${refKey(src.category, src.id)}`, label: libelleDeRef(src.category, { id: src.id }, undefined, cat) });
+  }
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
@@ -229,7 +237,7 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
   const fiche = sourceDeFiche(porteur, it, objetDuNarratif(etat.campaignNarratif, cat), cat);
   const toutes = qualitesEnVigueur(porteur, it, cat);
   const payee = depense?.src.kind === 'qualite' ? toutes.find((q) => q.id === depense.src.id) : undefined;
-  const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.data?.effects ?? [], cat));
+  const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.effects, cat));
   const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
   const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, rng: battleRng() });
   return [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)];
@@ -480,7 +488,7 @@ function engagedAdvantageGap(get: Get, actor: Combatant, cat: Catalogue): number
   if (!battle) return 0;
   const foes = engagesDe(actor, battle.combatants, cat).filter((e) => campOf(e) !== campOf(actor));
   if (!foes.length) return 0;
-  const compte = (e: Combatant): number => passiveMods(e, cat).reduce((n, { op }) => n + (op.op === 'avantageCompte' ? op.amount : 0), elanDe(e));
+  const compte = (e: Combatant): number => passiveMods(e, cat).reduce((n, { op }) => n + (op.op === 'avantageCompte' && viseParLePassif(op, { attaquant: e, cible: actor }, cat) ? op.amount : 0), elanDe(e));
   return Math.max(0, Math.max(...foes.map(compte)) - elanDe(actor));
 }
 

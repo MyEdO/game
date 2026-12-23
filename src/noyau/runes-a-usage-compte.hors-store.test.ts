@@ -1,6 +1,7 @@
 /** Les runes naines à usage compté et la dissipation par la Résistance à la Magie, jouées par les gestes du noyau sur la donnée
- *  du catalogue. DPG 34 l.219-225, l.361, l.383, l.437 ; LSS 09 l.59 ; MyEdO/game#7464 */
+ *  du catalogue. DPG 34 l.219-237, l.319, l.361, l.383, l.437 ; LSS 09 l.59 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { resolveRanged } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
@@ -21,6 +22,7 @@ import type { BattleState } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
+import { FLOWS } from './rollFlowSpecs';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { utiliserLObjetPorte } from './triggeredEffects';
 import { purgeAdventureEffects } from './upkeep';
@@ -30,6 +32,8 @@ poserLesSorts(SORT);
 const RUPTURE = 'rune-de-rupture-des-sorts';
 const DEVORATION = 'rune-de-devoration-des-sorts';
 const VALAYA = 'rune-maitresse-de-valaya';
+const EQUILIBRE = 'rune-maitresse-d-equilibre';
+const SANCTUAIRE = 'rune-de-sanctuaire';
 const FORGE = 'rune-de-forge';
 const EMBROCHEMENT = 'rune-maitresse-d-embrochement';
 const EPOUVANTE = 'rune-maitresse-d-epouvante';
@@ -54,28 +58,33 @@ function auCombat(combatants: Combatant[], banc = ouvrirLeBanc(), scene = testSc
 
 describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-225, l.361)', () => {
   const nain = (runes: string[], talents = [RESISTANCE], reste: Partial<Combatant> = {}): Combatant =>
-    combattantDeTest({ id: 'nain', kind: 'heros', pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 40, endurance: 30 }, talents, items: [grave('amulette', ...runes)], ...reste });
+    combattantDeTest({ id: 'nain', kind: 'heros', pos: { x: 0, y: 0 }, groups: ['nain'], characteristics: { 'force-mentale': 40, endurance: 30 }, talents, items: [grave('amulette', ...runes)], ...reste });
   const chamane = (): Combatant => combattantDeTest({ id: 'chamane', kind: 'ennemi', pos: { x: 3, y: 0 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }] });
 
-  /** Le chamane a incanté sur `cible`, son Test figé au DR `sl` ; qui peut contrer déclare. */
-  function contrer(h: Combatant, sl: number, banc = ouvrirLeBanc()): Banc {
+  /** Le chamane a incanté sur le nain, son Test figé au DR `sl`, ou jeté au dé `de` ; qui peut contrer déclare. */
+  function contrer(h: Combatant, sl: number, banc = ouvrirLeBanc(), allies: Combatant[] = [], de?: number): Banc {
     const lanceur = chamane();
-    auCombat([lanceur, h], banc);
+    auCombat([lanceur, h, ...allies], banc);
     banc.setState({ pendingCast: { casterId: lanceur.id, targetId: h.id, spellId: SORT.id, missile: false, result: null } });
     openCastCascade(banc.getState, banc.setState, lanceur);
-    banc.setState({ pendingCast: { ...banc.getState().pendingCast!, result: { cast: true, roll: 50, target: 50, sl: drFixe(sl), isCritical: false, isFumble: false } } });
+    if (de === undefined) banc.setState({ pendingCast: { ...banc.getState().pendingCast!, result: { cast: true, roll: 50, target: 50, sl: drFixe(sl), isCritical: false, isFumble: false } } });
+    else {
+      poserBattleRng(deDeLaPartie(deFixe(de)));
+      FLOWS.incantation.lancer(banc.getState, banc.setState);
+    }
     const { battle, scene, catalogue } = banc.getState();
     const candidats = counterspellCandidates(battle, scene, enJeu(banc, 'chamane'), enJeu(banc, 'nain'), catalogue);
     if (candidats.length) sortirDeLHote(banc.getState, banc.setState, { pendingCast: { ...banc.getState().pendingCast! } }, () => pousserLeContreSort(banc.getState, banc.setState, candidats));
     return banc;
   }
   const options = (banc: Banc): string[] => courante(banc).options?.map((o) => o.key) ?? [];
-  /** Déclare `choix`, jette la bande au dé `de` et la valide ; la rangée du nain. */
-  function declarer(banc: Banc, choix: string, de: number) {
+  /** Déclare `choix`, jette la bande au dé `de`, l'inverse quand `inverse` le demande et le jeu l'offre, et la valide ; la rangée du nain. */
+  function declarer(banc: Banc, choix: string, de: number, inverse = false) {
     banc.getState().jetRegler('cascade', 'choix', choix, courante(banc).id);
     banc.getState().jetValider('cascade');
     poserBattleRng(deDeLaPartie(deFixe(de)));
     banc.getState().jetLancer('cascadeEnBande', 'nain');
+    if (inverse && FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'nain')) banc.getState().jetInverser('cascadeEnBande', 'nain');
     const rangee = courante(banc).participants![0];
     banc.getState().jetValider('cascade');
     return rangee;
@@ -121,10 +130,107 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
     expect([contrecoups([], 5), contrecoups([DEVORATION], 95)].map((c) => c.castPenalties ?? [])).toEqual([[], []]);
   });
 
+  it.each([[1, { roundsLeft: 4 }], [2, { untilTime: 4 * 60 }], [3, { untilTime: 4 * 8 * 24 * 60 }]])('Dévoration à %i exemplaire(s) : une seule durée, celle de ce nombre (DPG 34 l.225)', (n, duree) => {
+    const banc = contrer(nain(Array.from({ length: n }, () => DEVORATION)), 0);
+    banc.setState({ gameTime: 0 });
+    declarer(banc, 'solo', 5);
+    expect(enJeu(banc, 'chamane').castPenalties).toEqual([expect.objectContaining({ sort: { id: SORT.id }, blocked: true, ...duree })]);
+  });
+
+  /** Le nain allié `n` d'un porteur d'une relique gravée des `runes`, hors de toute rune propre. */
+  const porteur = (...runes: string[]): Combatant => combattantDeTest({ id: 'porteur', kind: 'heros', pos: { x: 1, y: 0 }, groups: ['nain'], items: [grave('relique', ...runes)] });
+
+  it('Sanctuaire : +10 par rune au Test de dissipation de l’allié nain de l’aura (DPG 34 l.319)', () => {
+    const cible = (...runes: string[]) => declarer(contrer(nain([]), 1, undefined, [porteur(...runes)]), 'solo', 50).target;
+    expect([cible(), cible(SANCTUAIRE), cible(SANCTUAIRE, SANCTUAIRE)]).toEqual([40, 50, 60]);
+  });
+
+  describe.each(['4e', '5e'] as const)('inverser sa dissipation, cœur %s', (coeur) => {
+    const ouvrirAuCoeur = () => ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: {}, coeur }) });
+    const jet = (h: Combatant, ...allies: Combatant[]) => { const r = declarer(contrer(h, 1, ouvrirAuCoeur(), allies), 'solo', 73, true).result; return estJete(r) && r.roll; };
+    it('Défi à la magie, et Valaya à l’allié nain de l’aura (DPG 21 l.145 ; DPG 34 l.361)', () => {
+      expect([jet(nain([])), jet(nain([], [RESISTANCE, { talentId: 'defi-a-la-magie', times: 1 }])), jet(nain([]), porteur()), jet(nain([]), porteur(VALAYA))]).toEqual([73, 37, 73, 37]);
+    });
+    it('Équilibre : au lieu du Sort ennemi, sa propre Résistance à la Magie (DPG 34 l.237)', () => {
+      const [naturel, inverse] = [14, 41];
+      const incante = (runes: string[], ...allies: Combatant[]) => contrer(nain(runes), 0, ouvrirAuCoeur(), allies, naturel);
+      const fige = (banc: Banc) => { const r = banc.getState().pendingCast!.result!; return { roll: r.roll, sl: r.slPropre ?? r.sl }; };
+      const jouer = (banc: Banc, choix: string) => { const r = declarer(banc, choix, 73).result; return { sien: estJete(r) && r.roll, adverse: fige(banc).roll, dr: fige(banc).sl }; };
+      const nu = incante([]);
+      const attendu = fige(nu);
+      expect([attendu.roll, options(nu)]).toEqual([naturel, ['solo', 'soutenu', 'passer']]);
+      expect(options(incante([EQUILIBRE]))).toEqual(['solo', 'inverser', 'soutenu', 'passer']);
+      expect(jouer(incante([EQUILIBRE]), 'solo')).toMatchObject({ sien: 73, adverse: inverse });
+      expect(jouer(incante([EQUILIBRE]), 'inverser')).toEqual({ sien: 37, adverse: naturel, dr: attendu.sl });
+      const tiers = combattantDeTest({ id: 'tiers', kind: 'heros', pos: { x: 1, y: 0 }, items: [grave('amulette', EQUILIBRE)] });
+      expect(jouer(incante([EQUILIBRE], tiers), 'inverser'), 'un tiers l’impose encore').toMatchObject({ sien: 37, adverse: inverse });
+    });
+  });
+
+  /** L'effet du Sort persistant que `casterId` a lancé, à son NI 0. */
+  const effetDuSort = (casterId: string) => [{ label: SORT.label, bonus: 0, duration: { scale: 'rounds', left: 5 }, spell: { spellId: SORT.id, ni: 0, casterId, label: SORT.label } }] as Combatant['activeEffects'];
+  /** Un Sort persistant du chamane sur un allié lointain, que le nain `h` entreprend de dissiper. */
+  function persistant(h: Combatant, ...allies: Combatant[]): Banc {
+    const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 30, y: 0 }, activeEffects: effetDuSort('chamane') });
+    const banc = auCombat([h, { ...chamane(), pos: { x: 31, y: 0 } }, allie, ...allies], undefined, emptyScene('plaine', 40, 4));
+    banc.actions.dissiperLeSort('nain', SORT.id, 'chamane');
+    return banc;
+  }
+  /** Jette le Test de dissipation en cours au dé `de`, l'inverse s'il s'offre, et le valide ; son dé. */
+  function dissiper(banc: Banc, de: number) {
+    poserBattleRng(deDeLaPartie(deFixe(de)));
+    const { id } = courante(banc);
+    banc.getState().jetLancer('cascade', id);
+    if (FLOWS.cascade.reverseAvailable(banc.getState, id)) banc.getState().jetInverser('cascade', id);
+    const { result } = courante(banc);
+    banc.getState().jetValider('cascade');
+    return estJete(result) && result.roll;
+  }
+  const trancher = (banc: Banc, choix: string) => { banc.getState().jetRegler('cascade', 'choix', choix, courante(banc).id); banc.getState().jetValider('cascade'); };
+  const persiste = (banc: Banc) => !!enJeu(banc, 'allie').activeEffects?.length;
+
+  it('Valaya et Dévoration : l’allié nain de l’aura dissipe un Sort persistant par un jet inversé, dont le lanceur est privé (DPG 34 l.225, l.361)', () => {
+    const banc = persistant(nain([DEVORATION]), porteur(VALAYA));
+    expect(courante(banc)).toMatchObject({ kind: 'dissipation', teste: { characteristic: 'force-mentale' } });
+    expect([dissiper(banc, 73), persiste(banc)]).toEqual([37, false]);
+    expect(enJeu(banc, 'chamane').castPenalties).toMatchObject([{ sort: { id: SORT.id }, roundsLeft: 4 }]);
+    const { battle, scene, catalogue } = banc.getState();
+    expect(counterspellCandidates(battle, scene, enJeu(banc, 'chamane'), enJeu(banc, 'allie'), catalogue).map((c) => c.id)).toEqual(['nain']);
+  });
+
+  it('hors combat aussi, le lanceur du groupe est privé du Sort persistant dissipé (DPG 34 l.225, l.361)', () => {
+    const mage = combattantDeTest({ id: 'mage', kind: 'heros', activeEffects: effetDuSort('mage') });
+    const banc = ouvrirLeBanc();
+    banc.setState({ battle: null, scene: emptyScene('plaine', 10, 4), partyPos: { x: 1, y: 1 }, party: [nain([DEVORATION]), mage, porteur(VALAYA)], pendingCascade: null });
+    banc.actions.dissiperLeSort('nain', SORT.id, 'mage');
+    dissiper(banc, 5);
+    const lu = banc.getState().party.find((c) => c.id === 'mage')!;
+    expect([lu.activeEffects ?? [], lu.castPenalties]).toMatchObject([[], [{ sort: { id: SORT.id }, blocked: true, roundsLeft: 4 }]]);
+  });
+
+  it('Rupture et Valaya : le dé imposé vaut à la dissipation d’un Sort persistant, sa charge payée au seul jet imposé (DPG 34 l.219, l.361)', () => {
+    const h = nain([RUPTURE]);
+    const ouvrir = () => persistant(nain([], undefined, { items: h.items }), porteur(VALAYA));
+    const jete = ouvrir();
+    expect(courante(jete)).toMatchObject({ kind: 'dissipationAImposer', options: [{ key: 'jeter' }, { key: 'imposer' }] });
+    trancher(jete, 'jeter');
+    expect(dissiper(jete, 97), 'jeté, puis inversé').toBe(79);
+    const annule = ouvrir();
+    trancher(annule, 'imposer');
+    annule.getState().jetAnnuler('cascade');
+    const impose = ouvrir();
+    trancher(impose, 'imposer');
+    poserBattleRng(deDeLaPartie(deFixe(97)));
+    impose.getState().jetLancer('cascade', courante(impose).id);
+    expect(courante(impose).result).toMatchObject({ roll: 1, success: true });
+    impose.getState().jetValider('cascade');
+    expect(persiste(impose)).toBe(false);
+    expect(courante(ouvrir()).kind, 'la charge est payée').toBe('dissipation');
+  });
+
   it('Valaya : le porteur contre au-delà de sa portée, et dissipe un Sort persistant', () => {
     const jouer = (runes: string[]) => {
-      const persistant = { label: SORT.label, bonus: 0, duration: { scale: 'rounds' as const, left: 5 }, spell: { spellId: SORT.id, ni: 0, casterId: 'chamane', label: SORT.label } };
-      const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 30, y: 0 }, activeEffects: [persistant] as Combatant['activeEffects'] });
+      const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 30, y: 0 }, activeEffects: effetDuSort('chamane') });
       const h = nain(runes);
       const banc = auCombat([h, { ...chamane(), pos: { x: 31, y: 0 } }, allie], undefined, emptyScene('plaine', 40, 4));
       const { battle, scene, catalogue } = banc.getState();

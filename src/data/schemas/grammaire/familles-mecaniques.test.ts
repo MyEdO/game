@@ -56,7 +56,7 @@ const effetPortant = (op: unknown) => [{ trigger: 'onHorloge', tousLes: { jours:
 
 describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 11 l.190 ; #1853)', () => {
   it('les champs réservés sont DÉRIVÉS des déclarations d’op ; `charMod` est typé', () => {
-    expect([...CHAMPS_RESERVES].sort()).toEqual(['charMod.min', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.resistanceSiAmis', 'grantTrait.choix', 'money.groupe']);
+    expect([...CHAMPS_RESERVES].sort()).toEqual(['aura.rayonRunique', 'charMod.min', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.resistanceSiAmis', 'grantTalent.sAjoute', 'grantTrait.choix', 'grantTrait.sAjoute', 'money.groupe']);
     expect(OPS_NON_TYPEES).not.toContain('charMod');
     expect(gameOpSchema.safeParse({ ...sansPlancher, champInvente: 1 }).success).toBe(false);
   });
