@@ -125,6 +125,7 @@ import {
   lieuxServices,
   croissances,
   artefacts,
+  jauges,
 } from './index';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
@@ -205,7 +206,7 @@ const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
   | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
-  | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
+  | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
   | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
   | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
 
@@ -219,7 +220,6 @@ const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
 const MORALE_FACTORS = collectionVivanteDeVoyage('crewMoraleFactors');
 const MORALE_BANDS = collectionVivanteDeVoyage('crewMoraleBands');
-const MANANN_FACTORS = collectionVivanteDeVoyage('seaManannFactors');
 const BOARD_EVENTS = collectionVivanteDeVoyage('seaBoardEvents');
 const PORT_EVENTS = collectionVivanteDeVoyage('seaPortEvents');
 const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
@@ -228,7 +228,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, jauges, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -291,9 +291,9 @@ const ARRAYS = {
   riverCriticalsGouvernail: collectionVivanteDeVoyage('riverCriticalsGouvernail'),
   riverCriticalsCoque: collectionVivanteDeVoyage('riverCriticalsCoque'),
   riverCriticalsSuperstructure: collectionVivanteDeVoyage('riverCriticalsSuperstructure'),
-  // Longs voyages en mer (MDG 15) : Humeur de Manann (facteurs) + Événements de bord/de port + paliers
-  // du Voyage rapide — 4 tableaux frères NICHÉS dans `sea-events.json`.
-  seaManannFactors: MANANN_FACTORS, seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
+  // Longs voyages en mer (MDG 15) : Événements de bord/de port + paliers du Voyage rapide — 3 tableaux
+  // frères NICHÉS dans `sea-events.json`.
+  seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
   // #422 : Ports (MDG 15), Progression de navire (MDG 13), Construction navale (MDG 12) — les 4
   // derniers NICHÉS dans leur document, dont la racine vivante est réécrite au save.
   navalPorts,

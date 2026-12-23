@@ -36,14 +36,12 @@ import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
 import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison } from '../engine/cargo';
 import {
-  addManann,
-  applyManannFactor,
-  findManannFactor,
   meteosActives,
   modificateursActifs,
   rollRandomCargo,
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
+import { compterLeFacteur, etatDeLaJauge, jaugeDuCatalogue, type EtatDeJauge } from '../engine/jauges';
 import { currentSeason } from '../engine/travelStages';
 import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
@@ -72,7 +70,6 @@ import {
   persistHullWounds,
   reparationTemporaireDuNavire,
   setVesselHull,
-  vesselManann,
   voyageShip,
 } from './seaVoyageFlow';
 import { applyLeafOps, indiceDeMembreDuBord, MAIN_RENDUE, scheduleDelayedOps } from './combatEffects';
@@ -135,22 +132,25 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
   switch (o.op) {
     case 'shipMorale':
       return applyShipMoraleDelta(get, set, coque, tirerSigne(o.delta, ctx.rng), sourceDuLot(ctx));
-    case 'manann': {
+    case 'jauge': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const { catalogue } = get();
-      const mood = vesselManann(vessel, catalogue);
+      const jauge = jaugeDuCatalogue(o.jauge.id, get().catalogue);
+      const avant = etatDeLaJauge(vessel.jauges, jauge);
+      const ecrire = (etat: EtatDeJauge) => set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: etat } } });
+      const nommee = { id: jauge.id, nom: jauge.label };
       if ('facteur' in o && o.facteur !== undefined) {
-        const facteur = garanti(findManannFactor(o.facteur.id, catalogue), o.facteur.id, 'facteur de l’Humeur de Manann');
-        if (mood.applied.includes(facteur.id)) return [entreeSansObjet(coque, { op: 'manann' })];
-        const { mood: next, delta } = applyManannFactor(mood, facteur.id, ctx.rng, catalogue);
-        set({ vessel: { ...vessel, manann: next } });
-        return [entreeDeFait(coque, faitDeJauge(coque, 'manann', delta, next.score, { facteur: { id: facteur.id, nom: facteur.label } }), sourceDuLot(ctx))];
+        const { id } = o.facteur;
+        const facteur = garanti(jauge.facteurs.find((f) => f.id === id), id, `facteur de la jauge « ${jauge.id} »`);
+        const compte = compterLeFacteur(avant, jauge, facteur, ctx.rng);
+        ecrire(compte.etat);
+        if ('sansObjet' in compte) return [entreeSansObjet(coque, { op: 'jauge', jauge: jauge.id, facteur: id, cause: compte.sansObjet })];
+        return [entreeDeFait(coque, faitDeJauge(coque, nommee, compte.delta, compte.etat.score, { facteur: { id, nom: facteur.label } }), source)];
       }
       const delta = tirerSigne(o.delta, ctx.rng);
       if (!delta) return [];
-      const next = addManann(mood, delta);
-      set({ vessel: { ...vessel, manann: next } });
-      return [entreeDeFait(coque, faitDeJauge(coque, 'manann', delta, next.score), sourceDuLot(ctx))];
+      const score = avant.score + delta;
+      ecrire({ ...avant, score });
+      return [entreeDeFait(coque, faitDeJauge(coque, nommee, delta, score), source)];
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(quantite(o.count)));

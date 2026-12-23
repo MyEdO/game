@@ -4,7 +4,7 @@
  *  - `delayed` (`opsDifferees`) : feuille de scène, sort, consommable, que `applyLeafOps` programme, et rangée d'une
  *    table du navire, que `appliquerAuNavire` programme ;
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
- *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`) ;
+ *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés hors du combat (`DECLENCHEURS_HORS_COMBAT`) ;
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
  *    de Psychologie (`sourcesDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
@@ -78,7 +78,7 @@ const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });
-const declenche = (ops: readonly unknown[], trigger = 'onHit') => [{ trigger, on: 'soi', flow: effet(ops) }];
+const declenche = (ops: readonly unknown[], trigger = 'onHit') => [{ trigger, ...(trigger === 'onHorloge' ? { tousLes: { jours: 1 } } : {}), on: 'soi', flow: effet(ops) }];
 
 /** Les conteneurs d'auteur, chacun avec l'enveloppe qui pose une liste d'ops là où son exécuteur la lit. */
 const CONTENEURS = {
@@ -229,7 +229,7 @@ describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu�
   });
 });
 
-describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur sans store (`runPureFlowLines`)', () => {
+describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur hors du combat', () => {
   const effets = champ('traits.json', 'effects');
   const CHUTE = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
 
@@ -240,18 +240,18 @@ describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise,
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(cas(['onDayStart', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it.each(cas(['onHorloge', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
       `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`,
     ]);
   });
 
   it('une op sans dé à l’horloge : admise', () => {
-    expect(fautes(effets, declenche([JOUEE], 'onDayStart'))).toEqual([]);
+    expect(fautes(effets, declenche([JOUEE], 'onHorloge'))).toEqual([]);
   });
 });
 
-describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur sans store (`runPureFlowLines`)', () => {
+describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d’un déclencheur hors du combat', () => {
   const effets = champ('traits.json', 'effects');
   const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => [INVOCATION, POUSSEE].map((op) => [op.op, trigger, op] as const));
 
@@ -259,10 +259,29 @@ describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d�
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(cas(['onDayStart', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it.each(cas(['onHorloge', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
-      `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur se tire sans store, où aucun crochet ne la joue.`,
+      `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.`,
     ]);
+  });
+});
+
+describe('la période `tousLes` : en Rounds à `onRoundEnd`, en temps à `onHorloge`', () => {
+  const effets = champ('traits.json', 'effects');
+  const periodique = (trigger: string, tousLes?: unknown) => fautes(effets, declenche([JOUEE], 'onHit').map((e) => ({ ...e, trigger, ...(tousLes === undefined ? {} : { tousLes }) })));
+
+  it.each([
+    ['onRoundEnd', 6], ['onRoundEnd', { bonusOf: 'endurance' }], ['onRoundEnd', undefined],
+    ['onHorloge', { minutes: 10 }], ['onHorloge', { jours: 1 }], ['onHorloge', { semaines: 2 }], ['onHorloge', { mois: 1 }],
+  ])('%s, %j : admise', (trigger, tousLes) => {
+    expect(periodique(trigger, tousLes)).toEqual([]);
+  });
+
+  it.each([
+    ['onRoundEnd', { minutes: 10 }], ['onHorloge', 6], ['onHorloge', { bonusOf: 'endurance' }], ['onHorloge', undefined],
+    ['onHorloge', { minutes: 0 }], ['onHit', 6], ['onWake', { jours: 1 }],
+  ])('%s, %j : refusée', (trigger, tousLes) => {
+    expect(periodique(trigger, tousLes)).not.toEqual([]);
   });
 });
 

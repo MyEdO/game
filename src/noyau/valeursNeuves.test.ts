@@ -115,9 +115,13 @@ const CAT = catalogueDeTest({
     }],
     tourbillonSwim: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, source },
   },
+  'jauges.json': [{
+    id: 'humeur-de-manann', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'navire', base: 0,
+    facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
+  }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
-    manann: { base: 0, portEventMod: 0, factors: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source },
+    humeur: { jauge: { id: 'humeur-de-manann' }, modDePort: 0, source },
     boardEvents: { die: DE, entries: [ENTREE_EN_MER] },
     portEvents: { die: DE, entries: [ENTREE_EN_MER] },
     fastVoyage: { die: DE, entries: [ENTREE_EN_MER], source },

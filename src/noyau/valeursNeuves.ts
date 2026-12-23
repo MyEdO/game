@@ -31,6 +31,7 @@ import {
   elementDuNoeud,
   kindDuNoeud,
   neuveDuChamp,
+  noeudDuChampAuPoint,
   nombreNeufDuNoeud,
   recordDuNoeud,
   unionDuNoeud,
@@ -289,7 +290,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'rollMutation': return { op: 'rollMutation', table: { id: '' } };
     case 'narrative': return { op: 'narrative', text: '' };
     case 'shipMorale': return { op: 'shipMorale', delta: { sign: 1, dice: { n: 1, sides: 10 } } };
-    case 'manann': return { op: 'manann', delta: { sign: 1, dice: { n: 1, sides: 10 } } };
+    case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
     case 'shipCritical': return { op: 'shipCritical', location: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
@@ -349,17 +350,17 @@ export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProc
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,
  *  ses seuls champs dont le nœud n'admet pas le retrait (`videDuNoeud`), chacun à la valeur de départ que sa méta déclare
- *  (`neuveDuChamp`), sinon à sa valeur neuve ; d'une union, celle
+ *  (`neuveDuChamp`), sinon à sa valeur neuve, au point de ceux qui le précèdent (`noeudDuChampAuPoint`) ; d'une union, celle
  *  de sa première variante (`neuveDeLaVariante`) ; d'un record, {} ; d'un tuple, la valeur neuve de chacune de ses positions
  *  (`ariteDuNoeud`) ; d'un nombre, `nombreNeufDuNoeud` ; d'un texte, '' ; d'une liste, [] ; `undefined` pour tout autre nœud, qu'un objet neuf ne porte pas. */
 export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProcessus()): unknown {
   const choix = choixDuNoeud(noeud, cat);
   if (choix) return choix[0]?.valeur;
   const champs = champsDeclares(noeud);
-  if (champs) return Object.fromEntries(champs.flatMap(([cle, n]) => {
-    const neuve = videDuNoeud(n) === undefined ? undefined : neuveDuChamp(noeud, cle) ?? valeurNeuveDe(n, cat);
-    return neuve === undefined ? [] : [[cle, neuve]];
-  }));
+  if (champs) return champs.reduce<Record<string, unknown>>((objet, [cle, n]) => {
+    const neuve = videDuNoeud(n) === undefined ? undefined : neuveDuChamp(noeud, cle) ?? valeurNeuveDe(noeudDuChampAuPoint(noeud, objet, cle, n, cat), cat);
+    return neuve === undefined ? objet : { ...objet, [cle]: neuve };
+  }, {});
   const u = unionDuNoeud(noeud, cat);
   if (u) return u.variantes.length ? neuveDeLaVariante(u, u.variantes[0], undefined, cat) : undefined;
   if (recordDuNoeud(noeud)) return {};

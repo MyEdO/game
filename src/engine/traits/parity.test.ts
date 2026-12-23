@@ -77,9 +77,9 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['trepas-dangereux', 'EERC 63 — `effects` AUTHORÉ (onDeath, 3 m autour du porteur → Test d’Esquive → op `wounds` 2d10, BE et PA déduits, minimum 1, fireTriggers)'],
   ['jardin-de-cadavres', 'EERC 64 — `effects` AUTHORÉ (onSlain → op `summon` 3d10 zombies, crochetsDInvocation) ; les zombies rejoignent le camp du colosse, « toute créature vivante » reste en desc'],
   // Désespoir (VDM 09 l.280) : mécanique AUTHORÉE en `effects`, comme Venin/Constricteur — le
-  // déclencheur d'HORLOGE `onWake` est dispatché par `fireClockTriggers` (noyau/clockHooks, bus-owned),
+  // déclencheur d'HORLOGE `onWake` est dispatché par `fireWakeTriggers` (noyau/clockHooks, bus-owned),
   // cadencé par `runDailyUpkeep` le jour d'une nuit JOUÉE.
-  ['desespoir', 'État Exténué au réveil pendant une semaine — `effects` AUTHORÉ (onWake → op condition extenue, fireClockTriggers/clockHooks) ; la borne d’une semaine est la durée d’horloge du Trait accordé (`grantTrait.durationHours` du sort Aperçu de la mort, purgée par purgeClockEffects), cf. `noyau/clock-triggers.hors-store.test.ts`'],
+  ['desespoir', 'État Exténué au réveil pendant une semaine — `effects` AUTHORÉ (onWake → op condition extenue, fireWakeTriggers/clockHooks) ; la borne d’une semaine est la durée d’horloge du Trait accordé (`grantTrait.durationHours` du sort Aperçu de la mort, purgée par purgeClockEffects), cf. `noyau/clock-triggers.hors-store.test.ts`'],
   // Dressé (Magie) : trait MARQUEUR sans effet propre — lu par le gate `startleCause` de Nerveux
   // (Condition Flow `has dresse-magie` → exemption de l'effarouchement magique, LDB 85 l.110, données).
   ['dresse-magie', 'marqueur lu par le gate `startleCause` de Nerveux (exemption magie, données)'],

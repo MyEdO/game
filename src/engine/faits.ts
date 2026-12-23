@@ -203,12 +203,13 @@ export interface FaitDePeche extends FaitSurUneCible {
  *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
-  jauge: 'moral' | 'manann' | 'salissures' | 'sabotage';
+  /** Une jauge du catalogue (`jauges`), ou le Moral, les Salissures et le sabotage par leur clé. */
+  jauge: Designe | 'moral' | 'salissures' | 'sabotage';
   /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
   valeur: number;
   /** La jauge après le fait. */
   total: number;
-  /** Le facteur qui a joué (`crewMoraleFactors`, `seaManannFactors`). */
+  /** Le facteur qui a joué (`crewMoraleFactors`, ou les `facteurs` de la jauge). */
   facteur?: Designe;
   /** La bande de Moral atteinte, quand le fait en change. */
   bande?: Designe;
