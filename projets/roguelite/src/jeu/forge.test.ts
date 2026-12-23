@@ -116,11 +116,11 @@ describe('les achats de la forge', () => {
     const h = recrue(e, { ...profilDe('duelliste'), niveau: 3 });
     h.c.xp = 1000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'maniement-de-deux-armes' } })).toBeNull();
-    const premier = panoplie(e.heros(h.c.id)!).tir!.id!;
-    expect(acheterUneArme(e, h.c.id, 'pistolet')).toBeNull();
+    // Le premier remplace l'arme de tir que la création a tirée, si elle se tient à deux mains.
+    for (let i = 0; i < 2; i++) expect(acheterUneArme(e, h.c.id, 'pistolet')).toBeNull();
     const membre = e.heros(h.c.id)!.c;
-    const tir = membre.loadouts!.find((l) => membre.items!.find((i) => i.uid === l.main)?.trappingId === premier)!;
-    expect(membre.items!.find((i) => i.uid === tir.secondaire)?.trappingId).toBe('pistolet');
+    const tenue = (uid: string | undefined) => membre.items!.find((i) => i.uid === uid)?.trappingId ?? '';
+    expect(membre.loadouts!.filter((l) => tenue(l.main) in MUNITIONS).map((l) => tenue(l.secondaire))).toEqual(['pistolet']);
   });
 });
 

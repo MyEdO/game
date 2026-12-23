@@ -460,7 +460,7 @@ describe('Immunité à une classe de coups : retenue et mise à mort d’office'
 });
 
 /** Une victime au contact du héros, telle que le jeu la fait naître, à `pb` Blessures sur 60. */
-const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, regles = {}, gabarits, traits = [] }: { pb?: number; regles?: Record<string, string | boolean>; gabarits?: SpawnExtras['gabarits']; traits?: { id: string; arg?: string; value?: number }[] } = {}) => {
+const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, regles = {}, gabarits, traits = [] }: { pb?: number; regles?: Record<string, string | boolean>; gabarits?: SpawnExtras['gabarits']; traits?: { id: string; arg?: string; value?: number; matiere?: string }[] } = {}) => {
   const cat = jeu(coeur, { ...SANS_DEROUTE, 'combat-mort-subite': 'off', 'combat-deviation-critique': false, ...regles });
   banc = ouvrirLeBanc({ catalogue: cat });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
@@ -568,7 +568,7 @@ describe.each(COEURS)('Immunité aux Critiques, %s (EERC 030 l.17 ; LDB 85 l.174
     },
   } as const;
   it.each(Object.keys(SOURCES) as (keyof typeof SOURCES)[])('une statue à 0 Blessure par %s : détruite en 5e, À Terre en 4e (CRB 115 l.362 ; LDB 18 l.15)', (source) => {
-    const o = ouvrirSur(coeur, 'orc', { pb: 1, gabarits: [{ id: 'statue-animee-en-metal' }], traits: [CRITIQUES] });
+    const o = ouvrirSur(coeur, 'orc', { pb: 1, gabarits: [{ id: 'statue-animee-en-metal' }] });
     SOURCES[source](o);
     const apres = vivant(o.v.id);
     expect(apres.wounds.current).toBe(0);
@@ -586,8 +586,8 @@ describe.each(COEURS)('Immunité aux Critiques, %s (EERC 030 l.17 ; LDB 85 l.174
 });
 
 describe('Immunité aux Critiques : Déviation Critique, règle du cœur 4e (LDB 63 l.30)', () => {
-  it.each([[true, 0], [false, 1]])('Coup Critique « sec » sur une statue en armure 3, immunisée %s : %i PA sacrifié (LDB 63 l.30)', (immunisee, perdus) => {
-    const o = ouvrirSur('4e', 'orc', { gabarits: [{ id: 'statue-animee-en-metal' }], traits: immunisee ? [CRITIQUES] : [], regles: { 'combat-deviation-critique': true } });
+  it.each([[true, 0], [false, 1]])('Coup Critique « sec » en armure 3 de métal, statue immunisée %s : %i PA sacrifié (LDB 63 l.30)', (immunisee, perdus) => {
+    const o = ouvrirSur('4e', 'orc', { ...(immunisee ? { gabarits: [{ id: 'statue-animee-en-metal' }] } : { traits: [{ id: 'armure', value: 3, matiere: 'metal' }] }), regles: { 'combat-deviation-critique': true } });
     const pa = () => LOCALISATIONS_DE_COUP.reduce((n, l) => n + effectiveArmourAt(vivant(o.v.id), l, o.cat), 0);
     const avant = pa();
     const log: EntreeDuJournal[] = [];

@@ -379,7 +379,7 @@ export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'foca
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
-/** LDB 46 l.150-152 ; CRB 070 l.143 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 ; #6986 */
+/** LDB 46 l.150-152 ; CRB 070 l.143, l.145 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 ; #6986 */
 export function armourCastDRPenalty(
   c: Combatant,
   items: readonly GabaritDObjet[] = c.items ?? [],
@@ -389,7 +389,7 @@ export function armourCastDRPenalty(
   const ignorees = new Set<MatiereDArmure>([
     ...(domId === 'metal' ? ['metal' as const] : []),
     ...(domId === 'bete' ? ['leather' as const] : []),
-    ...(regle('magie-vdm-incantation', cat) === true && casterTalents(c, cat).some((t) => t.kind === 'chaos') ? ['chaos' as const] : []),
+    ...((coeurDeLaPartie(cat) === '5e' || regle('magie-vdm-incantation', cat) === true) && casterTalents(c, cat).some((t) => t.kind === 'chaos') ? ['chaos' as const] : []),
   ]);
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
   const pieces = wornArmourPoints(items, (i, loc) => paParMatiereA(i, loc, cat).reduce((n, p) => n + (exemptee(p.matiere) ? 0 : p.pa), 0), cat);

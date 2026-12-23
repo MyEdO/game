@@ -21553,13 +21553,66 @@
       "page": 28,
       "note": "ZI 02 l.171"
     },
-    "alsoIn": [
+    "shape": {
+      "id": "fleau"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "boulet-et-chaine",
+    "type": "trappings",
+    "label": "Boulet et chaîne",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "availability": null,
+    "price": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
       {
-        "book": "empire-en-ruine",
-        "page": 143,
-        "quote": "Boulet et chaîne"
+        "id": "a-enroulement"
+      },
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "percutante"
       }
     ],
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "079",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boulet-et-chaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "af306843d4c083e0"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 143,
+      "note": "EER 079 l.307"
+    },
     "shape": {
       "id": "fleau"
     },

@@ -24,7 +24,7 @@ import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
-import type { OptionalSwap } from './statEntry';
+import { designationDuTrait, type OptionalSwap } from './statEntry';
 import { CLES_DE_VALEUR_DU_TRAIT, type TraitPose } from '../data/schemas/grammaire/reference';
 
 type Gabarit = EntreeDuDataset<'creatureTemplates'>;
@@ -185,17 +185,24 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
   });
 }
 
-/** Ce que les gabarits ajoutent au profil d'un individu : ses Augmentations, son Mouvement, ses Compétences (valeur de
+/** Ce que les gabarits ajoutent au profil d'un individu : ses Augmentations, ses Caractéristiques fixées, son Mouvement, ses Compétences (valeur de
  *  Test sur `base`), ses Talents, ses notes « swap » de Traits retirés, ses Traits ajoutés (le dernier gabarit qui pose
- *  un id l'emporte). */
+ *  un même Trait, `memePose`, l'emporte). */
 export interface DepliageDuProfil {
   charAdvances: Partial<Record<CharKey, number>>;
+  /** EERC 027 l.17 */
+  caracteristiquesFixees: Partial<Record<CharKey, number>>;
   mouvement: number;
   skills: SkillRef[];
   talents: TalentRef[];
   optionals: OptionalSwap[];
   traits: TraitPose[];
 }
+
+/** `a` et `b` posent-elles le même Trait ? Une Immunité (Type) par sa désignation (`designationDuTrait`), tout autre Trait
+ *  par son id. LDB 85 l.174 */
+export const memePose = (a: TraitPose, b: TraitPose, cat: Catalogue): boolean =>
+  a.id === b.id && (!entreeDe('traits', a.id, cat)?.capabilities?.damageImmunityByArg || designationDuTrait(a) === designationDuTrait(b));
 
 /** Le Trait `imprime` que la pose d'un gabarit `pose` complète : les champs que `pose` porte l'emportent, ceux qu'elle
  *  tait restent ceux d'`imprime` ; une valeur posée, sous l'une de ses clés, remplace toute la valeur imprimée.
@@ -219,6 +226,7 @@ export function deplierLeProfil(
   const fautes = refusDesGabarits(gabarits, undefined, cat);
   if (fautes.length) throw new Error(`gabarits de créature : ${fautes.join(' ; ')} (#6005)`);
   const charAdvances: Partial<Record<CharKey, number>> = {};
+  const caracteristiquesFixees: Partial<Record<CharKey, number>> = {};
   const skills: SkillRef[] = [...auteur];
   const talents: TalentRef[] = [];
   const optionals: OptionalSwap[] = [];
@@ -235,6 +243,7 @@ export function deplierLeProfil(
   for (const g of gabarits) {
     const def = gabaritDe(g.id, cat);
     for (const [k, n] of Object.entries(def.caracteristiques)) charAdvances[k as CharKey] = (charAdvances[k as CharKey] ?? 0) + n!;
+    Object.assign(caracteristiquesFixees, def.caracteristiquesFixees);
     mouvement += def.mouvement ?? 0;
     for (const { plus, emplacements } of competencesDe(def, g)) {
       for (const e of emplacements) {
@@ -262,12 +271,12 @@ export function deplierLeProfil(
     }
     if (def.retireTraits) optionals.push({ note: 'swap', label: def.label, remove: [...def.retireTraits], grant: [] });
     for (const pose of def.ajouteTraits ?? []) {
-      const i = traits.findIndex((x) => x.id === pose.id);
+      const i = traits.findIndex((x) => memePose(x, pose, cat));
       if (i >= 0) traits[i] = completerLaPose(traits[i], pose);
       else traits.push(pose);
     }
   }
-  return { charAdvances, mouvement, skills, talents, optionals, traits };
+  return { charAdvances, caracteristiquesFixees, mouvement, skills, talents, optionals, traits };
 }
 
 /** Ce que les dotations des gabarits `gabarits` et de leurs options prises ajoutent à l'inventaire d'auteur `inventaire`

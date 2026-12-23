@@ -9007,6 +9007,71 @@
     }
   },
   {
+    "id": "tintamarre",
+    "type": "traits",
+    "label": "Tintamarre",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "034",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-tintamarre-vert",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "b25f165435bf263d"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 32,
+      "note": "EERC 034 l.21"
+    },
+    "maison": "Le livre ne dit pas la fréquence du Test : au début de chaque Round, au patron d'Hallucinogène (#7422) ; « un État Assourdi » ne s'empile pas, quel que soit le nombre de musiciens.",
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 10
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "difficulty": "complexe",
+            "label": "Tintamarre"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "assourdi"
+                  },
+                  "unlessCondition": {
+                    "id": "assourdi"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
     "id": "trepas-dangereux",
     "type": "traits",
     "label": "Trépas dangereux",

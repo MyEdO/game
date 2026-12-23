@@ -263,7 +263,7 @@ export const cleDuTrait = (t: unknown): string | undefined =>
   estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null, t.value ?? null, t.plage ?? null]) : undefined;
 
 /** La désignation d'un Trait : son id et son argument. */
-const designationDuTrait = (t: unknown): string | undefined =>
+export const designationDuTrait = (t: unknown): string | undefined =>
   estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null]) : undefined;
 
 /** Les Facultatifs d'`optionals` posables sur qui porte déjà `portes` : ni note, ni Trait qu'il porte à l'identique

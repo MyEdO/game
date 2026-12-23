@@ -1,6 +1,6 @@
 /**
  * « Ce Round » : la perte `loseTurn { ceRound }` ne déborde jamais sur le Round suivant, et `atExpiry { durationRounds }`
- * finit à son propre terme, quel que soit ce qui la pose. EERC p.19
+ * finit à son propre terme, quel que soit ce qui la pose. EERC 022 l.54, l.59
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';

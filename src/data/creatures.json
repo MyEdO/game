@@ -103767,6 +103767,9 @@
         "id": "infecte"
       },
       {
+        "id": "tintamarre"
+      },
+      {
         "id": "vision-nocturne"
       }
     ],
@@ -105179,7 +105182,7 @@
       {
         "id": "arme",
         "value": 9,
-        "arg": "boulet"
+        "arg": "boulet-et-chaine"
       },
       {
         "id": "effraye",
@@ -105230,7 +105233,7 @@
         "id": "robes"
       },
       {
-        "id": "boulet"
+        "id": "boulet-et-chaine"
       },
       {
         "id": "bonnet-de-fou",

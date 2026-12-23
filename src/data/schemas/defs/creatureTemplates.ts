@@ -28,6 +28,8 @@ const doc = document(
   famille,
   {
     caracteristiques: z.partialRecord(charKeySchema, bonusSchema),
+    /** EERC 027 l.17 */
+    caracteristiquesFixees: z.partialRecord(charKeySchema, z.number().int().min(0)).optional(),
     /** TT 10 l.179, l.193, l.205 */
     mouvement: bonusSchema.optional(),
     competences: competencesDeGabaritSchema.optional(),
@@ -52,6 +54,7 @@ const doc = document(
   },
   {
     caracteristiques: { label: 'Caractéristiques', hint: 'Bonus ajouté à chaque Caractéristique de la créature de base' },
+    caracteristiquesFixees: { label: 'Caractéristiques fixées', hint: 'Valeur que prend chaque Caractéristique, quels que soient le profil et ses bonus' },
     competences: { label: 'Compétences', hint: 'Augmentations portées au bonus, sans baisser celles de la créature' },
     talents: { label: 'Talents', hint: 'Talents ajoutés, à leur rang' },
     retireTraits: { label: 'Traits retirés', hint: 'Traits ôtés à la créature de base' },
@@ -73,7 +76,10 @@ const doc = document(
   {
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const g = v as { id: string; options?: readonly { id: string; dotations?: readonly unknown[]; competences?: readonly unknown[]; requiert?: string }[] };
+        const g = v as { id: string; caracteristiques: object; caracteristiquesFixees?: object; options?: readonly { id: string; dotations?: readonly unknown[]; competences?: readonly unknown[]; requiert?: string }[] };
+        for (const k of Object.keys(g.caracteristiquesFixees ?? {})) {
+          if (k in g.caracteristiques) ctx.addIssue({ code: 'custom', path: ['caracteristiquesFixees', k], message: `creatureTemplates.json : « ${g.id} » fixe et augmente la même Caractéristique « ${k} ».` });
+        }
         const ids = (g.options ?? []).map((o) => o.id);
         for (const [i, o] of (g.options ?? []).entries()) {
           if (ids.indexOf(o.id) !== i) ctx.addIssue({ code: 'custom', path: ['options', i, 'id'], message: `creatureTemplates.json : « ${g.id} » porte deux options « ${o.id} ».` });

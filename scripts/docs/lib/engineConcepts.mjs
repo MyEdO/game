@@ -106,6 +106,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/groups.ts', 'Groupes de créatures/joueurs'],
   ['src/engine/harvest.ts', 'Récolte (ingrédients)'],
   ['src/engine/healing.ts', 'Soin, guérison'],
+  ['src/engine/immunites.ts', 'Immunités à une classe de coups, aux Blessures critiques'],
   ['src/engine/inanimate.ts', 'Entités inanimées (véhicules, structures)'],
   ['src/engine/items.ts', 'Objets, possessions'],
   ['src/engine/fauteDeDonnee.ts', "Faute d'une donnée d'auteur, en données, et sa phrase"],
