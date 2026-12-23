@@ -1211,7 +1211,8 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const parTalents = talentsDuParcours(p, cat).niveaux;
   const refusDuRang = (carrieres: ParcoursDeCarriere['carrieres']): string | null => {
     const faute = refusDuParcours({ carrieres }, porteur, cat);
-    return faute?.motif === 'parcoursCarriereAProlonger' ? texteDeLaFaute(faute) : null;
+    const nom = (id: string) => entreeDe('careers', id, cat)?.label ?? id;
+    return faute?.motif === 'parcoursCarriereAProlonger' ? texteDeLaFaute({ ...faute, carriere: nom(faute.carriere), prolongee: nom(faute.prolongee) }) : null;
   };
   const etapes = Object.entries(p.carrieres).flatMap(([id, niveau]) => {
     const levels = levelsForCareer(id, cat);

@@ -2,9 +2,11 @@
 /** L'atelier devant une carrière à cinq niveaux et une carrière qui en prolonge une autre. MyEdO/game#5817 ; #7492 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { lignesJouablesDeTest, poserLesLignesJouables } from '../../../src/data/carriereDeTest.testkit';
-import { carrieresOuvertes, competencesDuPersonnage, niveauxDeLaCarriere, talentsDeCarriereNonPris, type SceneEntity } from '../atelier';
+import {
+  brouillonDuPJ, carrieresOuvertes, competencesDuPersonnage, especesDeCreation, niveauxDeLaCarriere, selonLeBrouillon, talentsDeCarriereNonPris, type SceneEntity,
+} from '../atelier';
 import { ficheDuCodex } from '../listes';
-import { choisir, cles, ecrite, page, POS, presser } from './page.testkit';
+import { choisir, cles, ecrite, gardes, page, POS, presser, recharger } from './page.testkit';
 
 const lignes = lignesJouablesDeTest('humain');
 const { etude, suite, autre, talentDe } = lignes;
@@ -68,5 +70,43 @@ describe('la page', () => {
     const { [etude]: rang, [suite]: niveau, ...reste } = ecrite(racine).carrieres!;
     expect([rang, reste]).toEqual([2, {}]);
     expect([3, 4]).toContain(niveau);
+  });
+});
+
+describe('le PNJ créé façon PJ dans une carrière qui en prolonge une autre', () => {
+  const PARCOURS = { [etude]: 2, [suite]: 3 };
+  /** La page d'un PNJ façon PJ au parcours `PARCOURS`. */
+  const depart = () => {
+    const racine = page();
+    presser(racine, 'mode', 'heros');
+    choisir(racine, 'espece', ESPECE);
+    choisir(racine, 'carriere', etude);
+    choisir(racine, 'niveau', '2');
+    presser(racine, 'ajouterCarriere');
+    choisir(racine, 'carriere', suite, { rang: 1 });
+    return racine;
+  };
+  const message = (racine: HTMLElement) => racine.querySelector('[role=status]')?.textContent?.trim() ?? '';
+
+  it('gardé puis rechargé, reprend sa création sans rien dire', () => {
+    expect(ecrite(depart()).heros!.carrieres).toEqual(PARCOURS);
+    const racine = recharger();
+    expect(message(racine)).toBe('');
+    expect(gardes()[0]).toMatchObject({ brouillon: { careerId: etude }, entite: { heros: { carrieres: PARCOURS } } });
+  });
+
+  it('d’une autre espèce ouverte, garde son parcours ; d’une autre première carrière, perd celle que rien ne porte plus', () => {
+    const ent = ecrite(depart());
+    const autreEspece = especesDeCreation().map((s) => s.id).find((id) => id !== ESPECE && carrieresOuvertes(id, false, { [etude]: 2 }).some((c) => c.id === suite))!;
+    const suivre = (espece: string, carriere: string) => selonLeBrouillon(ent, { brouillon: brouillonDuPJ(ESPECE, etude, 3) }, { brouillon: brouillonDuPJ(espece, carriere, 3) }).heros!;
+    expect(suivre(autreEspece, etude)).toMatchObject({ species: { id: autreEspece }, carrieres: PARCOURS });
+    expect(suivre(ESPECE, autre).carrieres).toEqual({ [autre]: 1 });
+  });
+
+  it('sous le rang exigé, se refuse en nommant la carrière prolongée et son rang', () => {
+    const racine = depart();
+    choisir(racine, 'niveau', '1', { rang: 0 });
+    expect(message(racine)).toBe(`Fiche refusée : ${suite}, la carrière « ${suite} » exige, avant elle au parcours, « ${etude} » au Niveau 2.`);
+    expect(ecrite(racine).heros!.carrieres).toEqual(PARCOURS);
   });
 });

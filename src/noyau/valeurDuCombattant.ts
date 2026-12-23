@@ -8,7 +8,7 @@ import type { Combatant } from '../engine/types';
 import { CHAR_KEYS } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { premierNiveau } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, ligneDuHeros, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { garanti } from '../lib/garanti';
 import { estUnHeros } from '../engine/relations';
 import { indiceDuTrait, traitsDevantLEquipement } from '../engine/creatureEquip';
@@ -82,13 +82,15 @@ function pxDesSorts(c: Combatant, cat: Catalogue): number {
   return px;
 }
 
-/** Les PX des carrières de `c` : chaque passage de Niveau, et chaque entrée après la première, au changement d'un Niveau
- *  validé. LDB 07 l.118, l.137, l.144 ; CRB 048 l.45, l.72 */
+/** Les PX des carrières de `c` : chaque passage de Niveau, chaque entrée de Niveau de plus prise à un même rang
+ *  (`ligneDuHeros`), au coût du passage, et chaque entrée en carrière après la première, au changement d'un Niveau validé.
+ *  LDB 07 l.118, l.137, l.144 ; CRB 048 l.45, l.72 ; #7492 */
 function pxDesCarrieres(c: Combatant, cat: Catalogue): number {
   const etapes = Object.entries(carrieresAtteintes(c));
   const classe = (id: string) => entreeDe('careers', id, cat)?.class.id;
   return etapes.reduce((px, [id, niveau], i) =>
-    px + (niveau - (premierNiveau(id, cat)?.level ?? 1)) * modeleDe(c).passage.cout + (i === 0 ? 0 : coutDuChangement(c, true, classe(id) === classe(etapes[i - 1][0]))), 0);
+    px + (niveau - (premierNiveau(id, cat)?.level ?? 1) + ligneDuHeros(c, id, cat).length - levelsForCareer(id, cat).length) * modeleDe(c).passage.cout
+      + (i === 0 ? 0 : coutDuChangement(c, true, classe(id) === classe(etapes[i - 1][0]))), 0);
 }
 
 /** La valeur des Traits de `c` devant son équipement (`traitsDevantLEquipement`) : pour chacun, la `valeur` de son entrée,

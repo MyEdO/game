@@ -53,6 +53,7 @@ import {
   levelsForCareer,
   niveauxDeCompetence,
   refusDuParcours,
+  texteDeLaFaute,
   libelleDuStatut,
   libelleDeCouleur,
   makeRNG,
@@ -186,6 +187,19 @@ export const dEspece = (ent: SceneEntity, espece: string): SceneEntity => ({ ...
 export const carrieresOuvertes = (espece: string | undefined, ignorer: boolean, avant: Parcours = {}): Choix[] =>
   options(careersForSpecies(entreeDe('species', espece, catalogue()), ignorer, catalogue())
     .filter((c) => !c.prolonge || refusDuParcours({ carrieres: { ...avant, [c.id]: niveauxDeLaCarriere(c.id)[0].niveau } }, {}, catalogue())?.motif !== 'parcoursCarriereAProlonger'));
+
+/** La première carrière du parcours `parcours`, après celle qui l'ouvre, que l'espèce `espece` n'a pas ou que ses précédentes
+ *  n'ouvrent pas (`refusDuParcours`), et sa raison en incise, sans majuscule ni point ; `undefined` si toutes suivent. #7492 */
+export function etapeFermee(espece: string, parcours: Parcours): { id: string; raison: string } | undefined {
+  const ouvertes = new Set<string>(careersForSpecies(entreeDe('species', espece, catalogue()), false, catalogue()).map((c) => c.id));
+  const refus = refusDuParcours({ carrieres: parcours }, {}, catalogue());
+  const faute = refus?.motif === 'parcoursCarriereAProlonger' ? refus : undefined;
+  const id = Object.keys(parcours).slice(1).find((x) => !ouvertes.has(x) || x === faute?.carriere);
+  if (id === undefined) return undefined;
+  if (!faute || !ouvertes.has(id)) return { id, raison: humanizeRefus({ motif: 'especeFermee' }, catalogue()) };
+  const texte = texteDeLaFaute({ ...faute, carriere: libelleDe('careers', id), prolongee: libelleDe('careers', faute.prolongee) });
+  return { id, raison: `${texte[0].toLowerCase()}${texte.slice(1).replace(/\.$/, '')}` };
+}
 
 /** Les Niveaux de la carrière `id`, et leur libellé. */
 export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string }[] => levelsForCareer(id, catalogue()).map((l) => ({ niveau: l.level, label: l.label }));
@@ -326,16 +340,16 @@ function decalees<T>(tenus: readonly T[], de: readonly T[], vers: readonly T[], 
  *  valeur que le brouillon décide changée de l'écart des deux fiches (`ficheALaDivinite`), ce que l'auteur y a écrit
  *  gardé, chaque Talent au plus à son Maxi (`auRangDuTalent`, LDB 10 l.18) ; d'une autre espèce ou d'une autre première
  *  carrière, sa fiche refaite (`faconPJ`) : la carrière neuve au Niveau que son parcours lui tenait, sinon au Niveau 1,
- *  puis les suivantes ouvertes à l'espèce (`carrieresOuvertes`). Son importance suit `apres` (`selonSonImportance`). Lève
+ *  puis les suivantes que rien ne ferme (`etapeFermee`). Son importance suit `apres` (`selonSonImportance`). Lève
  *  si une fiche se refuse. MyEdO/game#5815 ; MyEdO/game#7427 */
 export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres: BrouillonSuivi): SceneEntity {
   const heros = ent.heros!;
   const { speciesId, careerId } = apres.brouillon;
   if (avant.brouillon.speciesId !== speciesId || avant.brouillon.careerId !== careerId) {
     const [premiere, ...suivantes] = Object.entries(heros.carrieres);
-    const ouvertes = carrieresOuvertes(speciesId, false);
-    const gardees = suivantes.filter(([id]) => id === careerId || ouvertes.some((c) => c.id === id));
-    return faconPJ(ent, apres, Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...gardees]));
+    const parcours = Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...suivantes]);
+    for (let fermee = etapeFermee(speciesId, parcours); fermee; fermee = etapeFermee(speciesId, parcours)) delete parcours[fermee.id];
+    return faconPJ(ent, apres, parcours);
   }
   const [a, b] = [avant, apres].map((s) => ficheALaDivinite(s.brouillon, heros.carrieres, s.divinite));
   const designation = (x: { id: string; spec?: string }) => refKey(x.id, x.spec);

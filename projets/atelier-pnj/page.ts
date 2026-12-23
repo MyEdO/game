@@ -7,7 +7,7 @@ import {
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
 } from '../../hotes/pions/pageDAtelier';
 import { t } from '../../src/i18n';
-import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, humanizeRefus, type CreatorDraft } from '../../src/noyau';
+import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { replier } from '../../src/lib/ordre.mjs';
 import type { Aide } from './aides';
@@ -76,6 +76,7 @@ import {
   especeDuPersonnage,
   especesDeCreation,
   especesDuProfil,
+  etapeFermee,
   faconPJ,
   fauteLisible,
   fautesDuPersonnage,
@@ -395,9 +396,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         e.ent = faconPJ(e.ent, suivi, parcours);
         e.brouillon = suivi;
       } catch {
-        const [, ...suivantes] = Object.keys(parcours);
-        const fermee = suivantes.find((id) => !carrieresOuvertes(sp, false).some((c) => c.id === id));
-        e.message = `Fiche refusée : ${fermee === undefined ? 'ces choix ne font pas un personnage complet' : `${libelleDe('careers', fermee)}, ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}`}.`;
+        const fermee = etapeFermee(sp, parcours);
+        e.message = `Fiche refusée : ${fermee ? `${libelleDe('careers', fermee.id)}, ${fermee.raison}` : 'ces choix ne font pas un personnage complet'}.`;
       }
     } else {
       e.ent = auProfil(espece ? dEspece(e.ent, espece) : e.ent, e.ent.creature?.id ?? e.profil, e.mode === 'carriere' ? p : undefined);
@@ -946,8 +946,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Le brouillon `rendu` d'une création engagée, au PNJ courant : neuf (`nouveau`), ou repris du brouillon `avant` que
    *  sa fiche suivait (`selonLeBrouillon`) ; sa divinité, celle de son Talent de carrière, sinon celle qu'il tenait
-   *  (`suiviALaDivinite`) ; il est gardé dans Mes PNJ (`garderLeCourant`), et sa fiche refaite et chaque carrière que son
-   *  espèce lui ferme se disent. Une fiche refusée se dit et n'écrit rien.
+   *  (`suiviALaDivinite`) ; il est gardé dans Mes PNJ (`garderLeCourant`), et sa fiche refaite et chaque carrière
+   *  retirée (`etapeFermee`) se disent. Une fiche refusée se dit et n'écrit rien.
    *  MyEdO/game#7427 */
   function garderLaCreation(rendu: CreatorDraft, avant: BrouillonSuivi | undefined): void {
     e.message = '';
@@ -961,10 +961,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       return;
     }
     const neuves = avant ? [avant.brouillon.speciesId !== rendu.speciesId && 'sa nouvelle espèce', avant.brouillon.careerId !== rendu.careerId && 'sa nouvelle carrière'].filter((x) => x) : [];
-    const [, ...suivantes] = Object.keys(avant ? e.ent.heros!.carrieres : {});
+    const [, ...suivantes] = Object.entries(avant ? e.ent.heros!.carrieres : {});
+    const gardees = ent.heros!.carrieres;
     const dits = [
       ...(neuves.length ? [`Sa fiche est refaite pour ${neuves.join(' et ')}.`] : []),
-      ...suivantes.filter((id) => !(id in ent.heros!.carrieres)).map((id) => `${libelleDe('careers', id)} retirée : ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}.`),
+      ...suivantes.filter(([id]) => !(id in gardees)).map(([id, niveau]) => `${libelleDe('careers', id)} retirée : ${etapeFermee(rendu.speciesId, { ...gardees, [id]: niveau })!.raison}.`),
     ];
     if (!avant) nouveau();
     const { entite: { id }, brouillon: _b, divinite: _d, ...enveloppe } = courant();

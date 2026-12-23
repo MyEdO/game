@@ -5,7 +5,7 @@
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
-import { arena, catalogueDu, ficheDEntite, premierNiveau, type Catalogue, type SceneEntity } from '../noyau';
+import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, type Catalogue, type SceneEntity } from '../noyau';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
@@ -59,12 +59,11 @@ function races(cat: Catalogue): SectionDeLaGalerie {
   return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
-/** Même modèle de carrière pour la galerie et les figurants anonymes des décors. */
+/** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
+ *  qu'elle prolonge (`niveauxProlonges`). */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
-  const carriere = entreeDe('careers', id, cat);
-  const premier = premierNiveau(id, cat)?.level ?? 1;
-  const carrieres = { ...(carriere?.prolonge ? { [carriere.prolonge.id]: premier - 1 } : {}), [id]: premier };
-  return pion(id, carriere?.label ?? id, { creature: { id: 'humain' }, carrieres }, cat);
+  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.career.id, l.level])), [id]: premierNiveau(id, cat)?.level ?? 1 };
+  return pion(id, entreeDe('careers', id, cat)?.label ?? id, { creature: { id: 'humain' }, carrieres }, cat);
 }
 
 /** Chaque carrière, à son premier Niveau, sur la créature `humain`, groupée par classe. */

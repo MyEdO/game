@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { humanizeRefus } from './codex/refus';
 import { autresCarrieres, buildAdvancementView, type CareerTarget } from './monde/advancement';
-import { exigenceDuNiveau, planDuNiveau } from './monde/planDuNiveau';
+import { exigenceDuNiveau, niveauSuivant, planDuNiveau } from './monde/planDuNiveau';
 import { emptyScene } from './monde/scene';
 import { valeurDuCombattant } from './valeurDuCombattant';
 import { activiteDuChangement } from './verdictsDInterlude';
@@ -14,11 +14,13 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { niveauAcheve } from '../engine/advancement';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { CHAR_KEYS, type Combatant } from '../engine/types';
+import { tableTotale } from '../lib/tableTotale';
 
 const { etude, suite, autre, variante, livre } = lignesDeTest();
 /** La seconde carrière avancée et le second alternatif : de la donnée seule. */
 const seconde = idDeFixture('career', 'seconde-suite-de-test');
 const secondeVariante = 'seconde-variante-de-test';
+const BETE_DE_LA_VARIANTE = 'bete-de-la-variante';
 const SOURCE = sourceDuCoeur('4e');
 const COMPETENCES = 'abcdefgh'.split('').map((n) => ({ id: `entree-${n}` }));
 const talentDe = (niveau: string) => `entree-talent-${niveau}`;
@@ -28,7 +30,7 @@ const niveaux = [...livre['careerLevels.json'], ...niveauxDeTest(seconde, 4, 5),
   .map((n) => ({ ...n, talents: [{ id: talentDe(n.id) }] }));
 const CONTENU: Record<string, object> = {
   [`${etude}-1`]: { skills: COMPETENCES }, [`${autre}-1`]: { skills: COMPETENCES }, [`${suite}-3`]: { augmentationsDeCaracteristique: 5 },
-  [`${etude}-2`]: { trappings: bete('bete-de-l-origine') }, [variante]: { races: ['nain'], trappings: bete('bete-de-la-variante') },
+  [`${etude}-2`]: { trappings: bete('bete-de-l-origine') }, [variante]: { races: ['nain'], trappings: bete(BETE_DE_LA_VARIANTE) },
 };
 const CAT = catalogueAvec({
   'careers.json': [...livre['careers.json'].map((c) => ({ ...c, races: ['humain', 'nain'] })), { ...livre['careers.json'][0], id: seconde, label: seconde, races: ['humain'], prolonge: { id: autre } }],
@@ -40,7 +42,7 @@ const CAT = catalogueAvec({
 
 /** Un héros `species` aux Caractéristiques et Compétences à `augmentations`, qui tient chaque Talent. */
 const heros = (species: string, career: string, careerLevel: number, augmentations: number, over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'Recrue', kind: 'heros', species, career, careerLevel, xp: 5000, charAdvances: Object.fromEntries(CHAR_KEYS.map((k) => [k, augmentations])),
+  id: 'h', label: 'Recrue', kind: 'heros', species, career, careerLevel, xp: 5000, charAdvances: tableTotale(CHAR_KEYS, () => augmentations),
   skills: COMPETENCES.map(({ id }) => ({ id, characteristic: 'intelligence' as const, advances: augmentations })), talents: niveaux.map((n) => ({ talentId: talentDe(n.id), times: 1 })), ...over,
 });
 const NAIN = 'nains';
@@ -69,6 +71,23 @@ describe('un niveau alternatif', () => {
     prendre(banc, `${etude}-2`);
     expect(lui(banc)).toMatchObject({ careerLevel: 2, xp: 4800, niveauxPris: { [etude]: [variante, `${etude}-2`] } });
     expect(ids(vueDe(banc).targets)).toEqual([`${etude}-1`, variante, `${etude}-3`]);
+  });
+
+  it('tenu, il est le niveau suivant de qui est redescendu, et le plan y remonte', () => {
+    const redescendu = (niveauxPris?: Record<string, string[]>) => bancDe(heros(NAIN, etude, 1, 10, { careerHistory: { [etude]: 2 }, niveauxPris }));
+    const suivants = [undefined, { [etude]: [variante] }, { [etude]: [variante, `${etude}-2`] }, { [etude]: [`${etude}-2`, variante] }].map((pris) => niveauSuivant(vueDe(redescendu(pris)))!.id);
+    expect(suivants).toEqual([`${etude}-2`, variante, `${etude}-2`, variante]);
+    const banc = redescendu({ [etude]: [variante] });
+    expect(ids(vueDe(banc).targets)).toEqual([variante, `${etude}-2`]);
+    expect(planDuNiveau(lui(banc), undefined, CAT).pop()).toMatchObject({ genre: 'niveau', geste: { args: ['h', etude, 2, variante] } });
+    banc.actions.suivreLePlanDuHeros('h');
+    expect(lui(banc).niveauxPris).toEqual({ [etude]: [variante] });
+    expect(lui(banc).careerLevel).toBeGreaterThan(1);
+  });
+
+  it('chaque entrée de plus prise à un rang vaut un passage de niveau', () => {
+    const valeur = (pris?: string[]) => valeurDuCombattant(heros(NAIN, etude, 2, 10, pris && { niveauxPris: { [etude]: pris } }), CAT)!;
+    expect([valeur([variante]) - valeur(), valeur([`${etude}-2`, variante]) - valeur()]).toEqual([0, 100]);
   });
 
   it('au même rang, exige le niveau courant achevé', () => {
@@ -104,7 +123,7 @@ describe('un niveau alternatif', () => {
   it('dote le héros de ses possessions, pas de celles du niveau qu’il remplace', () => {
     const banc = bancDe(heros(NAIN, etude, 2, 10, { niveauxPris: { [etude]: [variante] } }));
     banc.actions.lancerLaScene(emptyScene('salle', 4, 4));
-    expect(banc.getState().possessions).toMatchObject([{ nature: 'bete', ref: { id: 'bete-de-la-variante' } }]);
+    expect(banc.getState().possessions).toMatchObject([{ nature: 'bete', ref: { id: BETE_DE_LA_VARIANTE } }]);
   });
 });
 
@@ -137,6 +156,15 @@ describe('une carrière qui en prolonge une autre', () => {
     expect([rompre(), rompre()]).toEqual([2, 2]);
   });
 
+  it('sous son premier niveau, une carrière n’est pas achevée : en changer coûte 200 PX, y remonter 100', () => {
+    const banc = bancDe(heros(HUMAIN, etude, 0, 50));
+    expect([vueDe(banc).completed, cible(banc, `${etude}-1`)]).toMatchObject([false, { cost: 100, refus: null }]);
+    const offre = offreDe(banc, autre);
+    expect([offre.cout, offre.refus]).toEqual([200, null]);
+    banc.actions.changerDeCarriere(...offre.geste.args);
+    expect(lui(banc)).toMatchObject({ career: autre, careerLevel: 1, xp: 4800 });
+  });
+
   it('y entrer vaut un changement de carrière, aucun passage de niveau', () => {
     const valeur = (careerHistory: Record<string, number>) => valeurDuCombattant(heros(HUMAIN, etude, 2, 10, { careerHistory }), CAT)!;
     expect(valeur({ [etude]: 2, [suite]: 3 }) - valeur({ [etude]: 2 })).toBe(100);
@@ -151,6 +179,14 @@ describe('le plan automatique', () => {
     const banc = bancDe(sansRien(career, premier, { careerHistory: { [etude]: 2, [career]: premier } }));
     banc.actions.suivreLePlanDuHeros('h');
     expect([lui(banc).careerLevel, niveauAcheve(lui(banc), career, 5, CAT)]).toEqual([5, true]);
+  });
+
+  it.each([[etude, 0], [suite, 2]])('%s au rang %i, sous son premier niveau : y remonte d’abord, sans autre achat', (career, rang) => {
+    const h = sansRien(career, rang, { careerHistory: { [etude]: 2, [career]: 3 } });
+    expect(planDuNiveau(h, undefined, CAT)).toMatchObject([{ genre: 'niveau', cout: 100, geste: { args: ['h', career, rang + 1] } }]);
+    const banc = bancDe({ ...h, xp: 100 });
+    banc.actions.suivreLePlanDuHeros('h');
+    expect(lui(banc)).toMatchObject({ careerLevel: rang + 1, xp: 0 });
   });
 
   it('passe au rang suivant par le niveau d’origine', () => {

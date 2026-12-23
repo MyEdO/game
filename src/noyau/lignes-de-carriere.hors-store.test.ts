@@ -19,6 +19,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { porterAuParcours, refusDuParcours, type ParcoursDeCarriere } from '../engine/pnjDeCarriere';
 import { perdreUnStanding, statutTenu } from '../engine/social';
 import { CHAR_KEYS, type Combatant } from '../engine/types';
+import { tableTotale } from '../lib/tableTotale';
 
 const { etude, suite, autre, variante, livre } = lignesDeTest();
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -52,7 +53,7 @@ const HUMAIN = 'humains-reiklander';
 /** Un héros aux Caractéristiques à `carac` Augmentations, aux Compétences `noms` à `comp`, riche et tenant chaque Talent. */
 const heros = (career: string, careerLevel: number, carac: number, comp: number, noms: readonly string[] = [...NOYAU, 'h'], over: SurchargeDeCombattant = {}): Combatant =>
   combattantDeTest({
-    species: HUMAIN, career, careerLevel, xp: 5000, charAdvances: Object.fromEntries(CHAR_KEYS.map((k) => [k, carac])),
+    species: HUMAIN, career, careerLevel, xp: 5000, charAdvances: tableTotale(CHAR_KEYS, () => carac),
     skills: noms.map((n) => ({ id: `ligne-${n}`, characteristic: 'intelligence' as const, advances: comp })),
     talents: niveaux.map((n) => ({ talentId: talentDe(n.id), times: 1 })), ...over,
   });
@@ -144,7 +145,17 @@ describe('une carrière qui en prolonge une autre', () => {
 
   it('remonte à son premier niveau, au coût du passage, qui est tombé dessous', () => {
     expect(changer(heros(suite, 2, 0, 0, undefined, { careerHistory: { [etude]: 2, [suite]: 3 } }), suite, 3)).toEqual({ ok: true, cost: 100 });
-    expect(changer(heros(etude, 0, 0, 0), etude, 1)).toEqual({ ok: true, cost: 100 });
+    for (const progression of [undefined, '5e'] as const) expect(changer(heros(etude, 0, 0, 0, undefined, { progression }), etude, 1), progression).toEqual({ ok: true, cost: 100 });
+  });
+
+  it('exige le rang achevé même de qui est allé plus haut', () => {
+    const plusHaut = (augmentations: number) => {
+      const h = heros(etude, 4, augmentations, augmentations);
+      designer(h, 'h');
+      return changer(h, suite, 3);
+    };
+    expect(plusHaut(9)).toMatchObject({ ok: false, reason: EXIGE });
+    expect(plusHaut(10).ok).toBe(true);
   });
 
   it('gagne par la Compétence de gain de son premier niveau, et ne descend pas dessous', () => {

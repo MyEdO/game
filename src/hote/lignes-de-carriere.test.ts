@@ -5,12 +5,13 @@ import type { Bouton } from './elements';
 import { inspecteurDeLaSession, jouerDansLEdition } from './editeur';
 import { pionDeCarriere } from './galerieDesPions';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { lignesJouablesDeTest } from '../data/carriereDeTest.testkit';
+import { lignesJouablesDeTest, niveauxDeTest } from '../data/carriereDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { editer, emptyNarratif, emptyScene, ouvrirLEdition, sceneEditee, type SceneEntity, type SessionDEdition } from '../noyau/index';
 import type { ProjetDEdition } from '../noyau/sceneEditLecture';
 
 const { etude, suite, autre, talentDe, livre } = lignesJouablesDeTest('humain');
-const CAT = catalogueAvec(livre);
+const CAT = catalogueAvec({ ...livre, 'careers.json': livre['careers.json'].map((c) => (c.id === etude ? { ...c, label: 'Étude' } : c)) });
 
 /** L'édition d'une scène dont le personnage au parcours `carrieres` est choisi. */
 const ouverte = (carrieres: Record<string, number>): SessionDEdition => {
@@ -37,7 +38,7 @@ describe('l’éditeur propose les niveaux déclarés', () => {
   });
 
   it('la carrière qui en prolonge une autre s’ajoute à son premier niveau, une fois le rang exigé au parcours', () => {
-    const refus = expect.stringContaining(etude);
+    const refus = expect.stringContaining('« Étude »');
     expect(bouton(ouverte({ [etude]: 1 }), `carriere/ajouter/${suite}`).refus).toEqual(refus);
     expect(bouton(ouverte({ [autre]: 4 }), `carriere/ajouter/${suite}`).refus).toEqual(refus);
     expect(parcours(presser(ouverte({ [etude]: 2 }), `carriere/ajouter/${suite}`))).toEqual({ [etude]: 2, [suite]: 3 });
@@ -52,4 +53,14 @@ describe('l’éditeur propose les niveaux déclarés', () => {
 
 it('la galerie montre une carrière qui en prolonge une autre à son premier niveau', () => {
   expect(pionDeCarriere(suite, CAT)).toMatchObject({ id: suite, libelle: suite, apparence: expect.anything() });
+});
+
+it('la galerie remonte toute la suite des carrières prolongées', () => {
+  const fin = idDeFixture('career', 'fin-de-test');
+  const cat = catalogueAvec({
+    ...livre,
+    'careers.json': [...livre['careers.json'], { ...livre['careers.json'][1], id: fin, label: fin, prolonge: { id: suite } }],
+    'careerLevels.json': [...livre['careerLevels.json'], ...niveauxDeTest(fin, 4, 5)],
+  });
+  expect(pionDeCarriere(fin, cat)).toMatchObject({ id: fin, libelle: fin, apparence: expect.anything() });
 });

@@ -31,7 +31,7 @@ import { skillCharacteristicById } from '../../engine/character';
 import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere, baseWithTalents } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
-import { entreesDeNiveau, premierNiveau } from '../../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -207,7 +207,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     refus ?? refusDAcquerirLeTalent(hero, id, spec, cat) ?? refusPx(cost);
   const career = hero.career ?? '';
   const careerLevel = hero.careerLevel ?? 1;
-  const { niveau: cur, skillSlots: sSlots, talentSlots: tSlots, careerChars, designations } = contexteDeCarriere(hero, career, careerLevel, cat);
+  const { levels, niveau: cur, skillSlots: sSlots, talentSlots: tSlots, careerChars, designations } = contexteDeCarriere(hero, career, careerLevel, cat);
   const sex = sexeDuPorteur(hero, cat);
 
   const chars: CharAdvanceRow[] = CHAR_KEYS.map((key) => {
@@ -325,10 +325,11 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const changeCost = coutDuChangement(hero, completed);
 
   // Cibles de progression : Niveau suivant, autre entrée du Niveau courant, Niveaux inférieurs, sauts sur règle optionnelle, à
-  // chaque rang l'entrée d'origine puis les alternatifs ouverts au peuple du héros. LDB 07 l.137, l.140 ; #7492
+  // chaque rang l'entrée que le héros tient (`ligneDuHeros`), puis les autres ouvertes à son peuple, dans l'ordre d'`entreesDeNiveau`. LDB 07 l.137, l.140 ; #7492
   const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
   const targets: CareerTarget[] = [];
-  for (const l of entreesDeNiveau(career, cat)) {
+  const tenue = (l: NiveauDeCarriere) => levels.find((x) => x.level === l.level)?.id === l.id;
+  for (const l of [...entreesDeNiveau(career, cat)].sort((a, b) => a.level - b.level || Number(tenue(b)) - Number(tenue(a)))) {
     if (l.id === cur?.id || niveauFerme(hero, l, cat)) continue;
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
     const alternatif = l.alternatifA ? l.id : undefined;

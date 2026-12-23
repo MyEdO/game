@@ -275,10 +275,10 @@ export function contexteDeCarriere(hero: Combatant, careerId: string, rang: numb
 }
 
 /** Le niveau `rang` de la carrière `careerId`, courante ou non, est-il achevé par `hero`, selon le critère de son modèle
- *  (`PassageDeNiveau`) ? Un rang sous le premier niveau n'a rien à achever. LDB 07 l.124 ; LDB 23 l.141 ; CRB 048 l.45 */
+ *  (`PassageDeNiveau`) ? Jamais un rang que la carrière ne déclare pas. LDB 07 l.124 ; LDB 23 l.141 ; CRB 048 l.45 */
 export function niveauAcheve(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   const ctx = contexteDeCarriere(hero, careerId, rang, cat);
-  if (!ctx.niveau) return ctx.levels.length > 0 && rang < ctx.levels[0].level;
+  if (!ctx.niveau) return false;
   const passage = modeleDe(hero).passage;
   switch (passage.type) {
     case 'completion': return isCareerLevelComplete(hero, rang, ctx, cat);
@@ -297,7 +297,7 @@ export function prolongementManquant(hero: Combatant, careerId: string, cat: Cat
   if (!prolonge || premier === undefined) return undefined;
   const niveau = premier - 1;
   const atteint = carrieresAtteintes(hero)[prolonge] ?? 0;
-  return atteint > niveau || (atteint === niveau && niveauAcheve(hero, prolonge, niveau, cat)) ? undefined : { carriere: { id: prolonge }, niveau };
+  return atteint >= niveau && niveauAcheve(hero, prolonge, niveau, cat) ? undefined : { carriere: { id: prolonge }, niveau };
 }
 
 /** Coût en PX d'un changement de Carrière de `hero`, niveau courant validé ou non (`completed`), vers une carrière de
@@ -330,7 +330,7 @@ export interface CareerChangeContext {
 }
 
 /** Valide et chiffre un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : même Carrière, Niveau
- *  suivant ou autre entrée du même Niveau, le Niveau courant validé (coût du passage), Niveau inférieur si le modèle
+ *  suivant ou autre entrée du même Niveau, le Niveau courant validé ou sous le premier (coût du passage), Niveau inférieur si le modèle
  *  l'ouvre, saut sur règle optionnelle ; autre Carrière, premier Niveau, ou le même Niveau de la Classe sur règle
  *  optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 ; #7492 */
 export function validateCareerChange(
@@ -348,7 +348,7 @@ export function validateCareerChange(
     if (newLevel === cur && !ctx.autreEntree) return { ok: false, cost: base, reason: { motif: 'sameLevel' } };
     if (newLevel < cur) return m.changement.descente ? { ok: true, cost: base } : { ok: false, cost: base, reason: { motif: 'descenteFermee' } };
     if (newLevel === cur || newLevel === cur + 1) {
-      if (!ctx.completed) return { ok: false, cost: m.passage.cout, reason: { motif: 'levelNotCompleted' } };
+      if (!ctx.completed && cur >= (ctx.premierNiveau ?? 1)) return { ok: false, cost: m.passage.cout, reason: { motif: 'levelNotCompleted' } };
       return { ok: true, cost: m.passage.cout };
     }
     if (ctx.gmJump) return { ok: true, cost: base };

@@ -129,7 +129,7 @@ export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.
   id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste, refus: r.refus,
 }));
 
-/** Le niveau suivant de la carrière dans la vue, celui d'origine, s'il existe. */
+/** Le niveau suivant de la carrière dans la vue, s'il existe : l'entrée que le héros tient à ce rang, sinon celle d'origine. */
 export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.level === vue.careerLevel + 1);
 
 /** Une Caractéristique ou une Compétence de carrière, cible d'Augmentations. */
@@ -422,12 +422,17 @@ function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cibl
  *  carrière (`planDe`) jusqu'au niveau courant que la vue offre et que `selection` retient, chacun jusqu'à sa cible,
  *  l'offre d'un Talent prise par `choixDuPlan`, chaque Talent acheté suivi de ses sorts inclus (`sortsInclus`) ; puis, le niveau incomplet sous une exigence (`exigenceDuNiveau`), un Talent du niveau et les Augmentations qui le
  *  complètent, départagés par `selection`, puis par les points, puis par le rang du plan (`rangDansLePlan`) ; puis le
- *  niveau suivant. Chaque étape se simule quand elle est demandée. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
+ *  niveau suivant ; sous le premier niveau de la carrière, le niveau suivant seul. Chaque étape se simule quand elle est demandée. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
 function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, cat: Catalogue = catalogueDuProcessus()): Generator<EtapeDeProgression, void, undefined> {
   const plan = planDe(c, cat);
   const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? Number.MAX_SAFE_INTEGER;
   let heros = budgetDeDevis(c);
   let vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
+  const passage = (): EtapeDeProgression[] => {
+    const prochain = niveauSuivant(vue);
+    return prochain?.refus === null ? [{ genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste }] : [];
+  };
+  if (vue.careerLevel < (premierNiveau(vue.career, cat)?.level ?? 1)) return yield* passage();
   for (const pas of plan ? pasDuPlan(plan, c.careerLevel ?? 1) : []) {
     const r = simulerLePasDuPlan(heros, vue, pas, selection, cat);
     if (!r) continue;
@@ -491,8 +496,7 @@ function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, c
     vue = buildAdvancementView({ ...HORS_COMBAT, catalogue: cat }, heros);
   }
 
-  const prochain = niveauSuivant(vue);
-  if (prochain?.refus === null) yield { genre: 'niveau', label: prochain.label, fois: 1, cout: prochain.cost, geste: prochain.geste };
+  yield* passage();
 }
 
 /** Le plan conseillé entier du niveau courant de `c` (`etapesDuNiveau`). */
