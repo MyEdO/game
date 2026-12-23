@@ -228,6 +228,23 @@ describe('portesDuDedans', () => {
     expect(portes[0].epaisseurM).toBeCloseTo(0.5);
   });
 
+  it('pose une porte d’étage sur le plancher de sa maison, le plus haut des deux entre voisines', () => {
+    const etage = (emprise: string, sol: number, y0: number) => ({ ...niveau(1, emprise, rectangle(0, y0, 10, y0 + 8)), sol, plafond: sol + 3 });
+    const b: Batiment = {
+      id: 'essai', emprises: ['maison', 'voisine', 'derniere'],
+      pieces: [
+        { id: 'ouest', label: 'Ouest', niveau: 1, contour: releve(0, 16, 5, 24) },
+        { id: 'est', label: 'Est', niveau: 1, contour: releve(5, 16, 10, 24) },
+      ],
+      passages: [
+        { type: 'baie', id: 'commune', niveau: 1, x: 5, z: 16, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+        { type: 'baie', id: 'chambre', niveau: 1, x: 5, z: 20, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+      ],
+    };
+    const portes = portesDuDedans(planDuBatiment(b, [etage('maison', 3.2, 0), etage('voisine', 2.9, 8), etage('derniere', 2.6, 16)]), 'maison');
+    expect(portes.map((p) => [p.id, p.baseM])).toEqual(expect.arrayContaining([['essai|commune', 2.9], ['essai|chambre', 2.6]]));
+  });
+
   it('ouvre une porte de cloison dans la pièce qui a le moins de passages, de quelque côté qu’elle soit', () => {
     const couloirA = (x: number, z: number, piece: string): Batiment => ({
       id: 'essai', emprises: ['maison'],
