@@ -15,8 +15,9 @@ import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../../engine/clock';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Ambition } from '../../data/schemas/defs-scenes/narratif';
+import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
-import { AGES, catalogueAOptions, DON, FOLIE, JAUGE, PEUPLE, RECENT, SCEAU, VIEUX, AUTRE_DON } from '../../hote/optionDeCreation.testkit';
+import { AGES, AMBITION_AU_DESTIN, catalogueAOptions, DON, FOLIE, JAUGE, PEUPLE, RECENT, SCEAU, VIEUX, AUTRE_DON } from '../../hote/optionDeCreation.testkit';
 import { buildHero, newDraft, withCareer, withSpecies, type CreatorDraft } from './brouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { apresLeGeste, gestesOfferts, type GesteDuBrouillon } from './vueDeLaCreation';
@@ -67,7 +68,7 @@ describe('les dés d’une option passent par la porte des jets', () => {
 });
 
 describe('une option prise en jeu à la place d’un Point de Destin (DPG 19 l.105)', () => {
-  const AMBITION: Ambition = { id: 'ambition', titre: 'Ambition de test.', desc: 'Le récit.', groupe: 'ambitionLongue', etapes: [{ id: 'etape', desc: 'Une étape.', quand: { kind: 'flag', expr: 'fini' } }] };
+  const AMBITION: Ambition = { id: 'ambition', titre: 'Ambition de test.', desc: 'Le récit.', sorte: { id: idDeFixtureSousCatalogue('sorteDAmbition', AMBITION_AU_DESTIN, undefined, cat) }, etapes: [{ id: 'etape', desc: 'Une étape.', quand: { kind: 'flag', expr: 'fini' } }] };
   /** L'Ambition du groupe accomplie sur `h`, la question à chaque étape répondue `reponse`. */
   function recompense(h: Combatant, reponse: 'oui' | 'non', c: Catalogue = cat) {
     const banc = ouvrirLeBanc({ catalogue: c });

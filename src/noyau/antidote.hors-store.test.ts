@@ -134,6 +134,13 @@ describe('verserLaDose (ZI 13 l.548)', () => {
     expect(h(banc).items).toHaveLength(2);
   });
 
+  it('le porteur Inconscient ne verse rien (LDB 16 l.113 ; #7580)', () => {
+    const banc = bancDe({ ...heros(porte(SOLVANT, 's'), porte(POISON, 'p')), conditions: [{ id: 'inconscient', value: 1 }] });
+    const refus = { motif: 'unableToAct' } as never;
+    expect(gestesDeLObjet(banc.getState(), 'h', 's')!.verser!.refus).toEqual(refus);
+    expect(ditParLeGeste(banc, () => banc.actions.verserLaDose('s', 'p'))).toEqual({ journal: [], refus });
+  });
+
   it('sans solvant, ou dans un antidote déjà fait, le verbe refuse et rien ne part', () => {
     const banc = bancDe(heros(porte(EAU, 'e'), porte(POISON, 'p'), antidoteDe(AUTRE)));
     for (const uid of ['e', 'antidote']) {

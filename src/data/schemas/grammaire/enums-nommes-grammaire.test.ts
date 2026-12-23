@@ -42,7 +42,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['skills|talents|traits.specsSource', specsSourceSchema, {
     weaponGroupsMelee: 'Groupes d’arme (mêlée)', weaponGroupsRanged: 'Groupes d’arme (distance)',
     winds: 'Vents de magie', cultBlessings: 'Bénédictions (dieux)',
-    cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin',
+    cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin', careers: 'Carrières',
     ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
     diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
@@ -59,10 +59,10 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', age: 'Âge', destin: 'Points de Destin',
   }],
   ['Condition has.what', hasWhatSchema, {
-    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', objet: 'l’effet de l’objet',
+    group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', objet: 'l’effet de l’objet',
   }],
   ['Condition partyDead|skill|career|species|status.who', partyWhoSchema, {
-    any: 'un héros au moins', all: 'tout le groupe',
+    any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe',
   }],
   ['Condition relation.is', relationOrCampSchema, {
     soi: 'soi-même', allie: 'allié (même camp)', adversaire: 'adversaire (camp ≠)',
@@ -89,7 +89,8 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onMiscast: 'Sur une Imparfaite', onDistraction: 'En distrayant un adversaire',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
-    onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test',
+    onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
+    onObjetUtilise: 'En utilisant l’objet',
     onGainDeCorruption: 'En gagnant un Point de Corruption',
   }],
   ['op corruption.align', chaosAlignSchema, {

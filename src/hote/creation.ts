@@ -223,6 +223,7 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
   signe: 'crea.vue.signe',
   talentDeCarriere: 'crea.vue.talentDeCarriere',
   sexe: 'crea.vue.sexe',
+  motivation: 'crea.vue.motivation',
   choixYeux: 'crea.vue.choisirYeux',
   reglerLAge: 'crea.vue.reglerLAge',
   choixSecondeCouleur: 'crea.vue.secondeCouleurDesYeux',
@@ -536,6 +537,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
       case 'astre': return [v.astre, v.signe, null];
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
       case 'nom': return [v.nom, null, null];
+      case 'motivation': return [t('crea.vue.motivation'), v.nom, null];
       case 'dotations': return [t('crea.vue.dotationDe', { source: v.source }), null, null];
       case 'bagage': return [t('crea.vue.bagage'), null, null];
       case 'age': return [t('crea.vue.age'), t('codex.fiche.ans', { v: v.ans }), null];

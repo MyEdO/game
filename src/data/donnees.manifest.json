@@ -53,6 +53,18 @@
         },
         {
           "files": [
+            "sortesDAmbition.json"
+          ],
+          "desc": "Sortes d'Ambition : qui la porte, et sous chaque édition la place qu'elle prend et ce qu'elle rapporte ; une Ambition de campagne en désigne une par `ref('sorteDAmbition')`"
+        },
+        {
+          "files": [
+            "motivations.json"
+          ],
+          "desc": "Motivations d'un héros : ses actes reconnus (un événement, ou l'issue d'un Test visé) lui rendent la Détermination que chiffre la règle `motivation` ; désignées par `ref('motivation')` depuis le prétiré et la Condition `motivation`"
+        },
+        {
+          "files": [
             "creatureTemplates.json"
           ],
           "desc": "Gabarits de créature (CRB 113, Tribes and Tribulations) : Caractéristiques, Compétences, Talents, Traits retirés, dotations et quotas de sorts qu'un gabarit ajoute à une créature au spawn"
@@ -203,6 +215,12 @@
             "artefacts.json"
           ],
           "desc": "Genres d'artefact magique (`cout`, `semaines`, `unites` : ce que demande leur création) ; désignés par `ref('artefact')` depuis les capacités magiques de `qualities.json`"
+        },
+        {
+          "files": [
+            "astres.json"
+          ],
+          "desc": "Astres (`deNuit`) d'où un objet magique tire sa puissance ; désignés par `ref('astre')` et la source de spécialisations `astres`"
         },
         {
           "files": [
@@ -397,7 +415,7 @@
           "files": [
             "recolte.json"
           ],
-          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue — lus par `src/engine/harvest.ts`"
+          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue, seuil de valeur par dangerosité (maison) — lus par `src/engine/harvest.ts` et `src/noyau/recolteDeLaCreature.ts`"
         }
       ]
     },
@@ -540,7 +558,7 @@
           "files": [
             "merchants.json"
           ],
-          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes/véhicules vendus, dérivés de `creatures`/`vehicles` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
+          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes, véhicules et engins de siège vendus, dérivés de `creatures`/`vehicles`/`siege-engines` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
         },
         {
           "files": [

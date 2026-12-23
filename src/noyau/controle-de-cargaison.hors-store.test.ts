@@ -191,10 +191,10 @@ describe('la cargaison trouvée', () => {
     expect([pauvre.vu.invites.length, pauvre.reste]).toEqual([1, condamne(0)]);
   });
 
-  it('plaider raté : l’amende dans la limite des bourses, saisi, condamné ; d’une Maladresse, arrêté', () => {
+  it('plaider raté : l’amende dans la limite des bourses, saisi, condamné ; d’une Maladresse, l’amende, la saisie et l’arrestation', () => {
     expect(entrer({}, { plaide: false }).reste).toEqual({ lots: [], casier: { condamnations: 1 }, paye: AMENDE, geole: [] });
     expect(entrer({ brass: 100 }, { plaide: false }).reste.paye).toBe(200);
-    expect(entrer({}, { plaide: 'maladresse' }).reste).toEqual({ lots: [], casier: { gravite: 'modere', contrebande: true }, paye: 0, geole: [['g2', 'poste']] });
+    expect(entrer({}, { plaide: 'maladresse' }).reste).toEqual({ lots: [], casier: { gravite: 'modere', contrebande: true }, paye: AMENDE, geole: [['g2', 'poste']] });
   });
 
   it('subversif ou récidiviste : aucune amende offerte ; saisi et condamné, ou arrêté', () => {

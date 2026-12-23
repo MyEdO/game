@@ -37,6 +37,7 @@ import {
   type Destinee,
   type HitLocation,
   type ItemInstance,
+  type Weapon,
 } from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
@@ -48,10 +49,11 @@ import { effectiveTalents } from '../engine/talentEffects';
 import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { isHeld, isWeaponActive } from '../engine/weaponLoad';
+import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
-import { resolveQualities } from '../engine/qualities/dispatch';
+import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities } from '../engine/qualities/dispatch';
+import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
@@ -69,6 +71,7 @@ import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { PlayerText } from '../i18n/playerText';
+import { t } from '../i18n';
 
 /** Ce qui change une valeur de la fiche, nommé : la charge, un effet, un État. */
 export interface ModificateurDeLaFiche { libelle: string; valeur: number }
@@ -119,6 +122,8 @@ export interface PossessionDeLaFiche extends Renvoyable {
   nombre: number;
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
+  /** Sa magie dort (`magieEndormie`), et la Particularité connue qui l'endort (`particularite`) ; `null` : éveillée. ADE II 04 l.159-172 */
+  dort: { particularite: string | null } | null;
 }
 
 /** La possession `p` est équipée : tenue par le set actif ou portée. */
@@ -257,6 +262,21 @@ export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: strin
   return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
 }
 
+/** Le nom de la Particularité connue qui endort l'objet `it`, `null` sans elle. */
+const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
+  const raison = raisonDuSommeil(it);
+  return raison && refLabel('qualities', raison, undefined, cat);
+};
+
+/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */
+function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
+  const agissent = new Set(resolveQualities(w, cat).map((q) => refKey(q.id, q.instance.arg)));
+  return qualitesDeLArmeEtDeSonObjet(w, objetSourceDeLArme(c, w), cat).map((q) => {
+    const nom = qualityRefLabel(q.instance, cat);
+    return instance('qualities', q.id, agissent.has(refKey(q.id, q.instance.arg)) ? nom : t('ecran.objet.qualiteEndormie', { qualite: nom }), cat);
+  });
+}
+
 /** Où est chaque possession de `c` (`PossessionDeLaFiche.etat`). */
 function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) => PossessionDeLaFiche['etat'] {
   const actif = activeLoadout(c);
@@ -298,6 +318,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), accord: entreeDe('trappings', it.trappingId, cat)?.accord ?? 'masculin',
       icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
+      dort: it.magieEndormie === undefined ? null : { particularite: nomDuSommeil(it, cat) },
     };
     possessions.push(possession);
     if (cle !== null) empilables.set(cle, possession);
@@ -327,7 +348,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),
-      qualites: resolveQualities(w, cat).map((q) => instance('qualities', q.id, qualityRefLabel(q.instance, cat), cat)),
+      qualites: qualitesDeLaFiche(c, w, cat),
       icone: iconeDeLObjet(w, cat),
     })),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {

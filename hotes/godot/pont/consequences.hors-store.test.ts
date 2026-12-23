@@ -35,7 +35,7 @@ describe('projection.jets[].consequences', () => {
   it('les rumeurs d’auberge ratées (EDOC 8 l.133) : l’Exténué appliqué, sur la rangée du jet', () => {
     const sauvegarde = surUnBancHorsTest((banc) => {
       const g = banc.getState;
-      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 'h-artur' })]);
+      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
       g().chargerLeProjet({
         scenes: [buildScene({ id: 'auberge-a', label: 'Auberge du Cerf', desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] })], entryId: 'auberge-a', projet: null,
         worldMap: { id: 'm', label: 'Le Reik', routes: [], places: [{ id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' } }] }] },

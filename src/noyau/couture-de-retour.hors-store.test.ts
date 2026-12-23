@@ -331,7 +331,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
-    'src/engine/persistence.ts | xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
+    'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
     'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',
@@ -349,7 +349,8 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').level] }]);': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'creation',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
-    'src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));': 'gain',
+    'src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) };': 'gain',
+    'src/noyau/succession.ts | heros: destin || px ? { ...heros, ...(destin ? { fate: (heros.fate ?? 0) + destin } : {}), ...(px ? { xp: (heros.xp ?? 0) + px } : {}) } : heros,': 'creation',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/partyFlow.ts | if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
@@ -378,7 +379,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     }
     expect(sites.filter((x) => !(x.cle in ECRITURES_XP)).map((x) => `${x.site} — ${x.cle}`)).toEqual([]);
     expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'depense' && !x.couture).map((x) => x.site)).toEqual([]);
-    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => `${x.cle} @ ${x.fonction}`), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n }))); @ crediterLesPx']);
+    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => `${x.cle} @ ${x.fonction}`), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) }; @ crediterLesPx']);
     expect(Object.keys(ECRITURES_XP).filter((cle) => !sites.some((x) => x.cle === cle))).toEqual([]);
   });
 

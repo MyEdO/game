@@ -13,8 +13,12 @@ import { limitesDeMutation } from '../../engine/corruption';
 import { coutDuTalent } from '../../engine/advancement';
 import { actorStatus, statutTenu } from '../../engine/social';
 import { totalDuDe } from '../../engine/dice';
+import { heroDeFiche, refusDeLaFiche } from '../../engine/heroDeFiche';
+import type { ReferenceDOption } from '../../engine/optionsDeCreation';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
+import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { apresLeGeste, gestesOfferts, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
 import {
@@ -75,6 +79,41 @@ describe('l’étape des options', () => {
     expect(rubriquesDeLaPage(pris, 'options', undefined, cat).map((r) => r.id)).toEqual(expect.arrayContaining([
       `acces/${DON}`, `option/${AGES}`, `tirageVecu/${AGES}/${RECENT}`, `carriereVecue/${AGES}/${MOYEN}`,
     ]));
+  });
+});
+
+/** `d` au don ouvert et pris, sa mutation tombée, son utilisation `spec` choisie. */
+function auDon(spec: string, d = brouillon()): CreatorDraft {
+  const p = avecLaMutationDOption(withOption(avecLeJetDAcces(d, DON, 1), DON, DON, cat), DON, FOLIE);
+  return withGrantedTalentSpec(p, utilisationsOctroyees(p, cat)[0].adresse, spec);
+}
+
+describe('la fiche de héros du brouillon', () => {
+  const fiche = (d: CreatorDraft) => partDeLaFiche(ficheDeHerosDuBrouillon(complet(d), undefined, cat));
+  const mecanique = (h: Combatant) => ({
+    reserves: reserves(h), traits: h.traits, liveTraits: h.liveTraits, mutations: h.mutations, corruption: h.corruption, jauges: h.jauges,
+    talents: h.talents.map((t) => [t.talentId, t.spec, t.times]).sort(), characteristics: h.characteristics, wounds: h.wounds.max,
+  });
+
+  it.each([
+    ['le sceau', () => withOption(brouillon(), SCEAU, SCEAU, cat)],
+    ['le sceau sans Destin', () => withOption(brouillon(PEUPLE_SANS_POINT), SCEAU, SCEAU, cat)],
+    ['le don et sa mutation', () => auDon(AUTRE_DON)],
+    ['les âges cumulés', () => avecLesVecues(age(MOYEN))],
+    ['l’âge au plafond', () => avecLesVecues(age(VIEUX))],
+    ['le sceau et le don', () => auDon(AUTRE_DON, withOption(brouillon(), SCEAU, SCEAU, cat))],
+  ])('rend le héros que le brouillon bâtit : %s', (_nom, d) => {
+    expect(mecanique(heroDeFiche({ ...fiche(d()), id: 'h', label: 'h' }, fabriqueLocale('h'), cat))).toEqual(mecanique(heros(d())));
+  });
+
+  it('refuse une option hors offre, à une rangée inconnue, sans la mutation qu’elle tire ou avec une autre', () => {
+    const base = fiche(auDon(AUTRE_DON));
+    const faute = (options: readonly ReferenceDOption[], c: Catalogue = cat) => refusDeLaFiche({ ...base, options }, c);
+    const refusee = { motif: 'ficheOptionNonOfferte', option: DON };
+    expect(faute(base.options!)).toBeUndefined();
+    expect(faute(base.options!, fermees)).toEqual(refusee);
+    expect([{ rangee: 'absente', mutation: FOLIE }, { rangee: DON }, { rangee: DON, mutation: 'absente' }].map((r) => faute([{ id: DON, ...r }]))).toEqual([refusee, refusee, refusee]);
+    expect(faute([{ id: SCEAU, rangee: SCEAU, mutation: FOLIE }])).toEqual({ ...refusee, option: SCEAU });
   });
 });
 
@@ -151,10 +190,6 @@ describe('le sceau à la création (DPG 19 l.95-105)', () => {
 describe('le don qui se tire (HEPG 19 l.13-38)', () => {
   const seuil = (d: CreatorDraft, c: Catalogue = cat) => optionsDuBrouillon(d, c).find((o) => String(o.option.id) === DON)!.seuil;
   const pris = (jet: number, d = brouillon()) => withOption(avecLeJetDAcces(d, DON, jet), DON, DON, cat);
-  const entier = (spec: string, d = brouillon()): CreatorDraft => {
-    const p = avecLaMutationDOption(pris(1, d), DON, FOLIE);
-    return withGrantedTalentSpec(p, utilisationsOctroyees(p, cat)[0].adresse, spec);
-  };
 
   it('son seuil suit la carrière, et disparaît sous la règle qui le laisse au choix', () => {
     expect([seuil(brouillon()), seuil({ ...brouillon(), careerId: '' }), seuil(brouillon(PEUPLE, donLibre), donLibre)]).toEqual([5, 1, null]);
@@ -168,11 +203,11 @@ describe('le don qui se tire (HEPG 19 l.13-38)', () => {
   it('l’étape attend la mutation, puis l’utilisation du Talent', () => {
     expect(validateStep(pris(1), 'options', cat)).toEqual({ motif: 'creationInachevee', reste: 'mutation' });
     expect(validateStep(avecLaMutationDOption(pris(1), DON, FOLIE), 'options', cat)).toEqual({ motif: 'utilisationDuTalent', talent: { id: DON } });
-    expect(validateStep(entier(AUTRE_DON), 'options', cat)).toBeNull();
+    expect(validateStep(auDon(AUTRE_DON), 'options', cat)).toBeNull();
   });
 
   it('donne un Point de Destin et une mutation hors des limites ; sans elle, la même compte', () => {
-    const h = heros(entier(AUTRE_DON));
+    const h = heros(auDon(AUTRE_DON));
     const base = heros(brouillon());
     expect([h.fate! - base.fate!, h.mutations?.map((m) => [m.id, m.horsCompte])]).toEqual([1, [[FOLIE, true]]]);
     const compte = { ...h, mutations: h.mutations!.map(({ horsCompte: _h, ...m }) => m) };
@@ -180,11 +215,11 @@ describe('le don qui se tire (HEPG 19 l.13-38)', () => {
   });
 
   it('son Destin s’ajoute après le plafond d’une rangée à 0', () => {
-    expect(heros(avecLesVecues(withOption(entier(AUTRE_DON), AGES, VIEUX, cat))).fate).toBe(1);
+    expect(heros(avecLesVecues(withOption(auDon(AUTRE_DON), AGES, VIEUX, cat))).fate).toBe(1);
   });
 
   it('sa spécialisation de remise fait payer moitié le Talent qu’elle nomme, plein prix les autres', () => {
-    const [remise, autre] = [DON_DE_REMISE, AUTRE_DON].map((spec) => heros(entier(spec)));
+    const [remise, autre] = [DON_DE_REMISE, AUTRE_DON].map((spec) => heros(auDon(spec)));
     const cout = (h: Combatant, id: string) => coutDuTalent(h, id, undefined, cat);
     expect([cout(remise, TALENT_REMISE), cout(remise, 'chanceux')]).toEqual([cout(autre, TALENT_REMISE) / 2, cout(autre, 'chanceux')]);
   });

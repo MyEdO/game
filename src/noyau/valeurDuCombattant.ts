@@ -26,7 +26,8 @@ import { tableTotale } from '../lib/tableTotale';
 /** L'espèce dont le profil standard est la référence de la valeur. MyEdO/game#6609 */
 export const ESPECE_DE_REFERENCE = 'humains-reiklander';
 
-/** La valeur de `c` en PX, `undefined` pour un véhicule, un engin ou un objet inanimé. */
+/** La valeur de `c` en PX, au prorata de ses Blessures quand il en a moins que la référence : qui tombe au premier coup
+ *  use peu de ce qu'il sait faire (MyEdO/game#738) ; `undefined` pour un véhicule, un engin ou un objet inanimé. */
 export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const p = c.porteurDeFiche;
   if (p?.vehicule !== undefined || p?.engin !== undefined || (!p && !estUnHeros(c))) return undefined;
@@ -49,7 +50,7 @@ export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   px += Math.max(0, blessures - maxWounds(horsTalents, 'moyenne', undefined, cat)) * parBlessure;
   px += valeurDesTraits(c, bonus(horsTalents.force), cat) + valeurDeLaTaille(c, cat) + valeurDeLEquipement(c, cat);
   const profil = p?.presetCreature ?? (p?.ref !== undefined ? entreeDe('creatures', p.ref, cat) : undefined);
-  return px + (profil?.ajustement ?? 0);
+  return px * Math.min(1, blessures / maxWounds(tableTotale(CHAR_KEYS, (k) => ref[k] ?? 0), 'moyenne', undefined, cat)) + (profil?.ajustement ?? 0);
 }
 
 /** La valeur en PX de la bande `membres` : la somme de `valeurDuCombattant` de ses vivants, ceux sans valeur à 0.

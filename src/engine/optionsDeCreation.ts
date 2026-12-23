@@ -3,19 +3,23 @@
  * rangée choisie fait vivre, et ce qu'elles posent au héros. DPG 19 l.95-105 ; HEPG 19 l.13-38 ; HEPG 20 l.5-30
  */
 import { collectionDuCatalogue, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { mutationById } from '../data/schemas/catalogue/mutations';
+import { mutationById, mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
 import { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { conditionLockCtx } from './actorView';
+import { blessuresPosees } from './characteristics';
 import { RNG_FERME, totalDuDe } from './dice';
+import { ELAN_NUL } from './elan';
 import type { FabriqueDId } from './fabriqueDId';
 import { evalCondition } from './flowCore';
-import { attacherLaMutation } from './items';
+import { groupsFor } from './groups';
+import { attacherLaMutation, emptyArmour } from './items';
 import type { Applique } from './faits';
 import { applyOps, type GameOp } from './ops';
 import { tableOuverte } from './tables';
 import { maximaDesReserves, valeurDeLaReserve, varierLaReserve } from './talentEffects';
-import type { Combatant } from './types';
+import { CHAR_KEYS, type Combatant } from './types';
 
 export type OptionDeCreation = EntreeDuDataset<'optionsDeCreation'>;
 export type RangeeDOption = OptionDeCreation['rangees'][number];
@@ -23,6 +27,20 @@ type AgeDOption = NonNullable<RangeeDOption['age']> & { min: number; max: number
 
 /** Une option prise : sa rangée choisie, et la mutation tombée de son `rollMutation`. */
 export interface PriseDOption { option: OptionDeCreation; rangee: RangeeDOption; mutation?: string }
+
+/** Une option prise, en ids. */
+export interface ReferenceDOption { id: string; rangee: string; mutation?: string }
+
+/** Ce que `when` d'une option de création lit avant l'assemblage du héros : son espèce et sa carrière. */
+export function sujetDesOptions({ speciesId, careerId }: { speciesId: string; careerId: string }, cat: Catalogue): Combatant {
+  const sujet = {
+    id: speciesId, label: '', kind: 'heros', species: speciesId, groups: groupsFor({ speciesId }, cat),
+    ...(careerId ? { career: careerId, careerLevel: 1 } : {}),
+    characteristics: tableTotale(CHAR_KEYS, () => 0), advantage: ELAN_NUL,
+    conditions: [], weapons: [], armour: emptyArmour(), skills: [], talents: [], movement: 0,
+  } satisfies Omit<Combatant, 'wounds'>;
+  return { ...sujet, wounds: blessuresPosees(sujet, 0, 0, cat) };
+}
 
 /** Les options offertes à `sujet` sous `cat` : ouvertes par leur règle, leur `when` tenu. */
 export function optionsOffertes(sujet: Combatant, cat: Catalogue): OptionDeCreation[] {
@@ -57,6 +75,20 @@ export const ageAuJet = (age: AgeDOption, jet: number): number => (age.de ? tota
 export const tableDeMutation = (prise: Pick<PriseDOption, 'option' | 'rangee'>): string | undefined =>
   rangeesVecues(prise).flatMap((r) => r.aLaCreation ?? []).flatMap((b) => b.ops).flatMap((op) => (op.op === 'rollMutation' ? [op.table.id] : []))[0];
 
+/** La prise que `ref` désigne parmi les options offertes à `sujet` ; `undefined` hors offre, à une rangée inconnue, sans la
+ *  mutation que ses rangées vécues tirent, ou à une mutation hors de leur table. */
+export function priseDeLOption({ id, rangee: rang, mutation }: ReferenceDOption, sujet: Combatant, cat: Catalogue): PriseDOption | undefined {
+  const option = optionsOffertes(sujet, cat).find((o) => o.id === id);
+  const rangee = option?.rangees.find((r) => r.id === rang);
+  if (!option || !rangee) return undefined;
+  const table = tableDeMutation({ option, rangee });
+  const juste = table ? mutation !== undefined && mutationsFeuillesDeLaTable(table, cat).includes(mutation) : mutation === undefined;
+  return juste ? { option, rangee, ...(mutation && { mutation }) } : undefined;
+}
+
+/** La référence de la prise `prise`. */
+export const referenceDeLaPrise = ({ option, rangee, mutation }: PriseDOption): ReferenceDOption => ({ id: option.id, rangee: rangee.id, ...(mutation && { mutation }) });
+
 /** Applique `ops` de `option` à `hero` ; un `rollMutation` y attache la mutation tombée `mutation`, rien sans elle. */
 function poser(hero: Combatant, option: OptionDeCreation, ops: readonly GameOp[], mutation: string | undefined, idNeuf: FabriqueDId, cat: Catalogue): Applique {
   return ops.flatMap((op) => {
@@ -71,23 +103,34 @@ function poser(hero: Combatant, option: OptionDeCreation, ops: readonly GameOp[]
 /** Les ops d'une rangée que l'assemblage du héros n'a pas jouées (`appliquerLesOpsDeNaissance`). */
 const opsApresLAssemblage = (rangee: RangeeDOption): GameOp[] => (rangee.ops ?? []).filter((op) => op.op !== 'charMod' && op.op !== 'grantTalent');
 
+/** Joue sur `hero` les ops retenues par `garde` : l'octroi de chaque rangée choisie, puis la première branche tenue de
+ *  chaque rangée vécue. */
+function octroyer(hero: Combatant, prises: readonly PriseDOption[], garde: (op: GameOp) => boolean, idNeuf: FabriqueDId, cat: Catalogue): void {
+  for (const { option, rangee, mutation } of prises) poser(hero, option, opsApresLAssemblage(rangee).filter(garde), mutation, idNeuf, cat);
+  for (const { option, mutation, rangee } of prises.flatMap((prise) => rangeesVecues(prise).map((r) => ({ ...prise, rangee: r })))) {
+    const branche = rangee.aLaCreation?.find((b) => !b.when || evalCondition(b.when, conditionLockCtx(hero, cat), cat));
+    if (branche) poser(hero, option, branche.ops.filter(garde), mutation, idNeuf, cat);
+  }
+}
+
 /** Pose au héros assemblé `hero` ce que ses options `prises` lui donnent et lui coûtent : les plafonds de réserve, ce que
  *  vaut l'absence de Points supplémentaires (`sansPoints`), l'octroi de la rangée choisie, puis la première branche tenue de
  *  chaque rangée vécue ; Chance et Détermination restent sous leur maximum. DPG 19 l.99 ; HEPG 19 l.23, l.27 ;
  *  HEPG 20 l.19-26 */
 export function appliquerLesOptions(hero: Combatant, prises: readonly PriseDOption[], sansPoints: boolean, idNeuf: FabriqueDId, cat: Catalogue): void {
   if (!prises.length) return;
-  const vecues = prises.flatMap((prise) => rangeesVecues(prise).map((rangee) => ({ ...prise, rangee })));
-  for (const { rangee: { reserves }, option } of vecues) {
+  for (const { rangee: { reserves }, option } of prises.flatMap((prise) => rangeesVecues(prise).map((rangee) => ({ ...prise, rangee })))) {
     if (reserves?.plafond !== undefined) for (const r of reserveVarieeSchema.options) varierLaReserve(hero, r, Math.min(0, reserves.plafond - valeurDeLaReserve(hero, r)));
     if (sansPoints && reserves?.sansSupplementaire) poser(hero, option, reserves.sansSupplementaire, undefined, idNeuf, cat);
   }
-  for (const { option, rangee, mutation } of prises) poser(hero, option, opsApresLAssemblage(rangee), mutation, idNeuf, cat);
-  for (const { option, rangee, mutation } of vecues) {
-    const branche = rangee.aLaCreation?.find((b) => !b.when || evalCondition(b.when, conditionLockCtx(hero, cat), cat));
-    if (branche) poser(hero, option, branche.ops, mutation, idNeuf, cat);
-  }
+  octroyer(hero, prises, () => true, idNeuf, cat);
   for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as ['fortune' | 'resolve', number][]) hero[champ] = Math.min(hero[champ] ?? 0, max);
+}
+
+/** Pose au héros `hero`, assemblé d'une fiche qui écrit déjà ses réserves, ses Talents et ses Caractéristiques, le reste de
+ *  ce que ses options `prises` lui donnent. */
+export function reposerLesOptions(hero: Combatant, prises: readonly PriseDOption[], idNeuf: FabriqueDId, cat: Catalogue): void {
+  octroyer(hero, prises, (op) => op.op !== 'gainResource', idNeuf, cat);
 }
 
 /** `hero` porte-t-il déjà ce que `option` octroie ? */

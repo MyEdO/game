@@ -460,8 +460,37 @@ Le Guide de l'équipement traite les acquisitions qui suivent la dotation de dé
 > — LDB 05 l.732
 
 - **Court terme :** objectif en quelques jours ou semaines (≥ 2–3 sessions). Réalisé → **+50 PX**. `LDB 05 l.738-740/795`
-- **Long terme :** objectif de plusieurs mois ou années. Réalisé → **+500 PX** ou retraite du Personnage. `LDB 05 l.779-781/799-800`
-- **Ambitions de groupe** : court terme réalisé → **+50 PX chacun** ; long terme réalisé → **+500 PX chacun**. `LDB 05 l.810-812/837/841`
+- **Long terme :** objectif de plusieurs mois ou années. Réalisé → **+500 PX**, ou retraite du Personnage : il devient un PNJ, et la moitié des PX qu'il a gagnés va au prochain Personnage du joueur. `LDB 05 l.779-781/799-802`
+- **Ambitions de groupe** : court terme réalisé → **+50 PX chacun** ; long terme réalisé → **+500 PX chacun**, ou la même retraite pour chaque joueur qui la souhaite. `LDB 05 l.810-812/837/841-842`
+- **Ambition devenue irréalisable**, l'événement vu par le Personnage : Test de Calme Accessible (+20) ; raté, un Trauma Psychologique. `ADE II 09 l.21`
+
+**Lecture retenue** : ce que rapporte une Ambition, la place qu'elle prend et la retraite qu'elle permet sont la donnée de sa sorte (`src/data/sortesDAmbition.json`), lue sous l'édition du héros payé. La retraite remplace les 500 PX, pour l'Ambition de groupe aussi : le livre donne les deux issues en liste, et « ceux qui font ce choix » reçoivent la moitié de leurs PX au lieu de la récompense commune (`LDB 05 l.841-842`, maison). « PX gagnés » compte les PX reçus en jeu, dépensés ou non, sans ceux de la création (maison). Un héros à la retraite part avec ses biens et ne se recrute plus, son retour étant laissé au MJ (`LDB 05 l.802`, maison) ; il reste tant que ses compagnons sont à terre (maison). Deux Ambitions à long terme accomplies ensemble valent un seul choix (maison). Le premier Personnage neuf du joueur reçoit d'un coup les parts de tous ses héros sortis (maison).
+
+### Rancunes
+
+Le Nain peut suivre des Rancunes à la place des Ambitions, jamais les deux ; un groupe fait surtout de Nains choisit entre les Rancunes et les Ambitions de groupe (VO, `DPG 22 l.7`) :
+
+> « Grudges are an alternate system for Dwarf Characters to generate XP. They supersede the rules for Ambitions detailed in **WFRP Core Rulebook**. A Dwarf Character can track either Grudges or Ambitions, but not both — and a party of mostly Dwarf Characters must decide if they will be using Party Grudges or Party Ambitions. »
+> — DPG 22 l.7
+
+| Point | Règle | Réf |
+|---|---|---|
+| Contenu | l'offense, son auteur (individu, groupe, rarement un objet), la réparation demandée, la date | DPG 22 l.11-19 |
+| Durée | une Rancune inscrite ne s'efface que satisfaite | DPG 22 l.21 |
+| Rancune de sang | celle qui exige la mort de l'offenseur | DPG 22 l.27-29 |
+| Au départ | trois, dont une seule de sang | DPG 22 l.33 |
+| Ensuite | une nouvelle à la fin de chaque séance, sans en quitter une autre | DPG 22 l.39-41 |
+| De plus dans la séance | chacune retire 1 Point de Chance au début de la séance suivante, dans la limite de ceux qu'on a | DPG 22 l.45 |
+| Face à l'offenseur | *Animosité* ; Rancune de sang : *Haine* | DPG 22 l.49 |
+| Offenseur mort sans réparer | son plus proche parent adulte, seigneur ou maître en hérite | DPG 22 l.53 |
+| Rancune de sang satisfaite | si l'offenseur meurt de la main du Nain, de ses alliés ou de ses proches | DPG 22 l.53 |
+| Satisfaite | 25 PX ; de sang, 50 | DPG 22 l.55 |
+| Rancunes de groupe | trois au départ, autant de sang qu'on veut ; 25 PX, ou 50, à chacun ; ensuite, tout le groupe inscrit la même comme Rancune personnelle de la séance | DPG 22 l.59-65 |
+| Non-Nains du groupe | payés aussi, pour celles du groupe et pour celle qu'inscrivent tous les Nains ; ni livre, ni Trait | DPG 22 l.65-67 |
+| Mort du Nain | son joueur reprend avec la moitié des PX gagnés en jeu, moins 25 par Rancune en cours, 50 par Rancune de sang ; un parent en hérite | DPG 22 l.73 |
+| Réparations suggérées | tableau | DPG 22 l.75-85 |
+
+**Lecture retenue** : une Rancune est une sorte d'Ambition. Le catalogue `sortesDAmbition.json` sait dire qui la porte, ce qu'elle exclut, combien il s'en prend au départ, par séance et au-delà, le Trait qu'elle fait tenir envers sa Cible et ce qu'elle retient à la mort de son porteur. L'auteur inconnu ou l'objet n'a pas de Cible, donc pas de Trait (`DPG 22 l.13`). Les Hommes de main ne comptent pas dans « surtout de Nains » (maison). L'exclusion vaut tant qu'une Ambition de l'autre sorte court (maison) ; le Point de Chance d'une Rancune de plus se paie à la fin de la séance où elle est prise, quand la Chance se rend (maison). Les sortes de Rancunes elles-mêmes, l'héritier de l'offenseur, la Rancune commune à tous les Nains et celles que reprend un parent du mort sont le contenu de #7490.
 
 ---
 
@@ -855,6 +884,8 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 | `LDB 10 l.714` | Livre de Base VF corrigé, chapitre 10 — Magie mineure à la création |
 | `Middenheim ANNEXE II l.XX` | Middenheim la Cité du Loup Blanc, Annexe II |
 | `ADE I ANNEXE I l.XX` | Archives de l'Empire vol. 1, Annexe I |
+| `ADE II 09 l.XX` | Les Archives de l’Empire vol. 2, chapitre 09 — Annexe I |
+| `DPG 22 l.XX` | *Dwarf Player's Guide* (VO), chapitre 22 — *Grudges* |
 | `ADE II 02 l.XX` | Les Archives de l’Empire vol. 2, chapitre 02 — Les ogres |
 | `NADJ 15 l.XX` | Nuits agitées et dures journées, chapitre 15 — Gnomes |
 | `AA 02 l.XX` | Aux Armes, chapitre 02 — Introduction |

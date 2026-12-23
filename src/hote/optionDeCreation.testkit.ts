@@ -20,6 +20,8 @@ export const [RECENT, MOYEN, VIEUX] = ['recent-de-test', 'moyen-de-test', 'vieux
 export const [DON_DE_REMISE, AUTRE_DON] = ['don-de-remise-de-test', 'autre-don-de-test'] as const;
 export const FOLIE = 'folie-de-test';
 export const TABLE_DE_FOLIE = 'table-de-folie-de-test';
+/** La sorte d'Ambition de groupe qui vaut un Point de Destin, sous chaque cœur. */
+export const AMBITION_AU_DESTIN = 'ambition-au-destin-de-test';
 export const TALENT_REMISE = 'talent-remise-de-test';
 export const JAUGE = 'yenlui';
 /** La règle qui ouvre chaque option, et celle qui laisse le don au choix. */
@@ -40,6 +42,10 @@ const peuple = (id: string, extra: number, fate: number) => ({ ...recrue, id, la
 
 const LIVRE: Livre = {
   ...LIVRE_D_UNE_RECRUE,
+  'sortesDAmbition.json': [{
+    id: AMBITION_AU_DESTIN, type: 'sortesDAmbition', label: AMBITION_AU_DESTIN, source: SOURCE, portee: 'groupe',
+    coeurs: Object.fromEntries(['4e', '5e'].map((coeur) => [coeur, { auSolde: [{ op: 'gainResource', resource: 'fate', amount: 1 }] }])),
+  }],
   'groups.json': [GROUPE, GROUPE_DE_CARRIERE].map((id) => ({ id, type: 'groups', label: id })),
   'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, grantGroups: [GROUPE_DE_CARRIERE] })),
   'species.json': [recrue, peuple(PEUPLE, 2, 0), peuple(PEUPLE_SANS_POINT, 0, 2)],

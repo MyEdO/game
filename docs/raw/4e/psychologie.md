@@ -83,6 +83,26 @@ La mécanique exacte (Test simple ou étendu, Indice à surmonter) varie selon l
 
 ---
 
+## Mort héroïque (option)
+
+Qui assiste à une mort héroïque en garde le souvenir : dans une situation semblable, il gagne **+20** à ses Tests de Psychologie.
+
+> « *When a Character encounters a situation similar to the heroic death, they gain a +20 bonus to Psychology Tests as they recall the heroic deed.* » — `GMB 23 l.23`
+
+Règle optionnelle `mort-heroique`, inactive par défaut. Le livre laisse au meneur ce qu'est une mort héroïque et une situation semblable. Valeurs maison, révisables (#7488) :
+- Mort héroïque : le joueur du mort la déclare, à sa mort en combat ; un siège sans joueur la déclare toujours. Sans témoin, ou face à des adversaires sans Groupe, la question ne se pose pas.
+- Témoin : un personnage joueur du même camp, en action, qui a le mort en Ligne de Vue. Un Homme de main n'en est pas un.
+- Situation semblable : un Test de Psychologie contre une source de l'un des Groupes perçus des adversaires présents à la mort. L'exemple du livre le fait des Peaux-Vertes (`GMB 23 l.25`).
+- Le souvenir dure toujours, et deux souvenirs face au même ennemi ne s'ajoutent pas.
+
+**Sources RAW** :
+- `GMB 23 l.23-25` — option et exemple
+
+**Voir aussi** : Destin (`destin.md`)
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiemort-heroique-option)
+
+---
+
 ## Traits Psychologiques courants
 
 ### Animosité (Cible)

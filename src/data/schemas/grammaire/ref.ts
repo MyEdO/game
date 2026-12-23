@@ -80,6 +80,7 @@ export const TYPES = {
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   apparenceAppareillee: { espace: 'structureAppearance.json?detail', catalogue: 'apparences appareillées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  optionDeCreation: { espace: 'options-de-creation.json', catalogue: 'options de création' },
   careerLevel: { espace: 'careerLevels.json', catalogue: 'niveaux de carrière' },
   // #5600
   planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },
@@ -201,11 +202,17 @@ export const TYPES = {
   lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
   // ADE II 04 l.25-36 ; MyEdO/game#738
   artefact: { espace: 'artefacts.json', catalogue: 'genres d’artefact' },
+  // ADE II 04 l.167 ; MyEdO/game#738
+  astre: { espace: 'astres.json', catalogue: 'astres' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // DSLF 043-053
   contact: { espace: 'contacts.json', catalogue: 'contacts' },
+  // LDB 05 l.431-443
+  motivation: { espace: 'motivations.json', catalogue: 'motivations' },
+  // LDB 05 l.793-841
+  sorteDAmbition: { espace: 'sortesDAmbition.json', catalogue: 'sortes d’Ambition' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },

@@ -2,11 +2,12 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import { buildHero, draftSpecies, ID_D_APERCU, withCareerTalentSpec, type CreatorDraft } from './brouillon';
+import { buildHero, draftSpecies, ID_D_APERCU, prisesDuBrouillon, withCareerTalentSpec, type CreatorDraft } from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
-import { divinitesDeLaCarriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
+import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
 import { simulerAchatsDeProgression } from '../partyFlow';
+import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { unitesDeLObjet } from '../../engine/items';
@@ -61,8 +62,8 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
 
 /** La fiche de héros du héros `c` au parcours `carrieres` et à la variante d'espèce `variante` : ses Initiales
  *  (`caracInitiale`), sans les Traits de sa variante, que la fiche écrit à part ; le Talent de Taille de la variante
- *  (`talentDeLaTaille`) n'est pas écrit, la variante en est la seule source (#6003). */
-function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], variante: { ref: ReferenceDeVariante; talentDeTaille?: string } | undefined, cat: Catalogue): FicheDeHerosEcrite {
+ *  (`talentDeLaTaille`) n'est pas écrit, la variante en est la seule source (#6003) ; ses options de création `options`. */
+function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], variante: { ref: ReferenceDeVariante; talentDeTaille?: string } | undefined, options: readonly ReferenceDOption[], cat: Catalogue): FicheDeHerosEcrite {
   const charAdvances = c.charAdvances ?? {};
   const sansTraits = { ...c, liveTraits: [] };
   const talents = c.talents.flatMap((t) => {
@@ -81,6 +82,7 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
     fate: c.fate ?? 0,
     resilience: c.resilience ?? 0,
     ...(variante ? { variante: variante.ref } : {}),
+    ...(options.length ? { options } : {}),
   }, cat);
   if (!lu.success) throw new Error(`Fiche du brouillon : ${lu.error.message}`);
   return lu.data;
@@ -108,7 +110,7 @@ export function ficheDeHerosDuBrouillon(
   const sp = draftSpecies(d, cat);
   const pose = d.variante && sp ? poseDeLaVariante(sp, d.variante, cat) : undefined;
   const talentDeTaille = pose && talentDeLaTaille(pose, cat);
-  return ficheDuHeros(c, carrieres, d.variante ? { ref: d.variante, ...(talentDeTaille ? { talentDeTaille } : {}) } : undefined, cat);
+  return ficheDuHeros(c, carrieres, d.variante ? { ref: d.variante, ...(talentDeTaille ? { talentDeTaille } : {}) } : undefined, prisesDuBrouillon(d, cat).map(referenceDeLaPrise), cat);
 }
 
 /** La divinité du brouillon `d` que porte son Talent de carrière, s'il est un Talent de Prière (`estUnTalentDePriere`). */
@@ -117,10 +119,12 @@ export function diviniteDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = cat
 }
 
 /** Le brouillon `d` à la divinité `dieu` de sa carrière (`divinitesDeLaCarriere`) : posée à son Talent de carrière s'il
- *  nomme un dieu (`diviniteDuTalentDeCarriere`) ; sinon rendue à part, que la fiche suit par sélection
- *  (`selectionDeLaDivinite`). Lève sur un dieu que la carrière n'offre pas. LDB 05 l.535 ; LDB 10 l.109 ; LDB 10 l.625 ;
+ *  nomme un dieu (`diviniteDuTalentDeCarriere`, `diviniteDuTalentDePriere`) ; rendue à part, que la fiche suit par
+ *  sélection (`selectionDeLaDivinite`), si ce Talent ne la nomme pas elle-même. Lève sur un dieu que la carrière n'offre pas. LDB 05 l.535 ; LDB 10 l.109 ; LDB 10 l.625 ;
  *  MyEdO/game#6622 */
 export function brouillonALaDivinite(d: CreatorDraft, dieu: string, cat: Catalogue = catalogueDuProcessus()): { brouillon: CreatorDraft; divinite?: string } {
   if (!divinitesDeLaCarriere(d.careerId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId}`);
-  return diviniteDuTalentDeCarriere(d, cat) === undefined ? { brouillon: d, divinite: dieu } : { brouillon: withCareerTalentSpec(d, d.careerTalent!, dieu) };
+  if (diviniteDuTalentDeCarriere(d, cat) === undefined) return { brouillon: d, divinite: dieu };
+  const nommee = diviniteDuTalentDePriere(d.careerTalent!.id, dieu, cat);
+  return { brouillon: withCareerTalentSpec(d, d.careerTalent!, nommee), ...(nommee === dieu ? {} : { divinite: dieu }) };
 }

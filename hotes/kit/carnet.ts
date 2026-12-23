@@ -125,14 +125,14 @@ function ambition(a: Entite, d: DessinsDeLHote): string {
   return `<div class="entree"><div class="tete">${titre({ texte: esc(a.nom), cle: 'affaire' })}${accomplie(a) ? etiquette({ texte: MOTS.accomplie, teinte: 'or' }) : sousTitre({ texte: `${etapes.filter(franchie).length}/${etapes.length} ${MOTS.franchies}`, cle: 'avancement' })}${changer}</div>${filet()}${refus ? glose({ texte: esc(refus) }) : ''}${termesDe(a)}${listeDesEtapes(a, d)}</div>`;
 }
 
-/** La page du choix d'une Ambition (`choix/<emplacement>`) : son titre, ce qu'elle rapporte, puis chaque Ambition offerte
- *  (`ambition/<id>`) en bloc, son titre, d'où elle vient (`recit`), ses étapes et le geste qui la choisit (`choisir`). MyEdO/game#7315 */
+/** La page du choix d'une Ambition (`choix/<emplacement>`) : son titre, ce que rapportent les offertes, puis chaque Ambition offerte
+ *  (`ambition/<id>`) en bloc, son titre, ce qu'elle rapporte si les autres en diffèrent, d'où elle vient (`recit`), ses étapes et le geste qui la choisit (`choisir`). MyEdO/game#7315 */
 function choixDAmbition(c: Entite, d: DessinsDeLHote): string {
   const offertes = c.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('ambition/'));
   return `<div class="entree"><div class="tete">${titre({ texte: esc(c.nom), cle: 'affaire' })}</div>${filet()}${termesDe(c)}${defile(`<div class="offertes">${offertes.map((a) => {
     const recit = a.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'recit');
     const choisir = boutonDe(a, 'choisir');
-    return `<section class="bloc" ${designe('entite', a.id, a.ton)}><div class="tete">${nom({ texte: esc(a.nom), taille: 'grand' })}${choisir ? plaque(esc(choisir.libelle), gesteDuBouton(choisir), { taille: 'petite', armee: true }) : ''}</div>${recit ? glose({ texte: esc(recit.texte) }) : ''}${listeDesEtapes(a, d, false)}</section>`;
+    return `<section class="bloc" ${designe('entite', a.id, a.ton)}><div class="tete">${nom({ texte: esc(a.nom), taille: 'grand' })}${choisir ? plaque(esc(choisir.libelle), gesteDuBouton(choisir), { taille: 'petite', armee: true }) : ''}</div>${termesDe(a)}${recit ? glose({ texte: esc(recit.texte) }) : ''}${listeDesEtapes(a, d, false)}</section>`;
   }).join('')}</div>`, { liste: true })}</div>`;
 }
 

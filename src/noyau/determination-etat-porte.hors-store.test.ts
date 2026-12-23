@@ -6,19 +6,18 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyOps } from '../engine/ops';
 import { deFixe } from '../engine/dice.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
 
-import { t } from '../i18n';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition, poserLEtat } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
-import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -99,7 +98,7 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
   });
 });
 
-describe('le Point de Détermination dépensé ou regagné est un fait `reserve` (LDB 17 l.59-61, l.81)', () => {
+describe('le Point de Détermination dépensé est un fait `reserve` (LDB 17 l.59-61)', () => {
   it('chaque option de la dépense écrit EXACTEMENT un fait du point dépensé, nommé par son action', () => {
     for (const [option, action] of [['immuniserALaPsychologie', 'determination-psychologie'], ['ignorerLesCritiques', 'determination-critique']] as const) {
       const h = preparer();
@@ -135,16 +134,5 @@ describe('le Point de Détermination dépensé ou regagné est un fait `reserve`
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'petrifie');
     expect(hasCondition(vivant(h.id), 'petrifie'), 'le marqueur reste').toBe(true);
     expect(vivant(h.id).resolve, 'le point n’est pas dépensé').toBe(1);
-  });
-
-  it('agir selon sa Motivation regagne un point jusqu’au maximum, en fait à sa source ; au maximum, aucun fait', () => {
-    for (const [resolve, attendus] of [[1, [{ genre: 'reserve', cible: 'm', camp: 'groupe', champ: 'resolve', valeur: 1, total: 2 }]], [2, []]] as const) {
-      const m = combattantDeTest({ id: 'm', label: 'M', kind: 'heros', resilience: 2, resolve });
-      banc.setState((s) => ({ battle: null, party: [m], net: { ...s.net, gmSeat: 0 }, finDeSeance: { heros: { m: { motivation: true } }, groupe: {} } }));
-      const entrees = capterLesEntrees(banc);
-      banc.getState().fenetreValider('finDeSeance');
-      const regains = entrees.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve');
-      expect(regains, `Détermination ${resolve}`).toEqual(attendus.map((fait) => ({ sorte: 'fait', fait, nom: 'M', source: { libelle: t('verbe.finDeSeance.motivation') } })));
-    }
   });
 });

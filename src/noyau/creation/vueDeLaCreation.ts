@@ -40,19 +40,13 @@ import {
   ohFickleFate,
   pasDuCompteur,
   withDotationDuNiveauSuivant,
-  caracteristiquesARelancer,
-  nomATirer,
-  physiqueATirer,
-  ilManqueUnDe,
+  refusDuSousEcran,
   speciesSkillPick,
   speciesSkillRefs,
   speciesSkillTier,
   speciesTalentChoiceEntries,
   speciesTalentFixedEntries,
-  tiragesDeTalentAFaire,
   speciesTalentRandomDrawn,
-  specialisationsLibres,
-  avecLaSpecialisation,
   starXp,
   stepIds,
   varianteDuJet,
@@ -71,7 +65,9 @@ import {
   withCouleurDesYeux,
   withEvenCareerSkillAdvances,
   withIgnoreRestrictions,
+  withImportance,
   withPettySpellToggled,
+  withEtatCivil,
   withGrantedTalentSpec,
   withRandomTalentSpec,
   withSexe,
@@ -105,8 +101,13 @@ import {
   type CreatorDraft,
   type SkillsSub,
   type StepId,
-  refusDuSousEcran,
-  withImportance,
+  caracteristiquesARelancer,
+  nomATirer,
+  physiqueATirer,
+  ilManqueUnDe,
+  tiragesDeTalentAFaire,
+  specialisationsLibres,
+  avecLaSpecialisation,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import {
@@ -154,6 +155,7 @@ import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../e
 import { basesDesReserves } from '../../engine/talentEffects';
 import { gainDeStatut, type Money, type Status } from '../../engine/money';
 import { gabaritDObjet } from '../../engine/items';
+import { modeleDe } from '../../engine/modeleDeProgression';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import type { DeDeTable } from '../../engine/tables';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
@@ -237,6 +239,7 @@ const GESTES_DU_BROUILLON = {
   dotation: (d: CreatorDraft, cat: Catalogue, adresse: AdresseDeCreation, v: number | string) => withTrappingChoice(d, adresse, v, cat),
   entrepriseDeDepart: (d: CreatorDraft, _cat: Catalogue, e: EntrepriseDeDepart | null) => withEntrepriseDeDepart(d, e),
   sexe: (d: CreatorDraft, _cat: Catalogue, sexe: Sexe) => withSexe(d, sexe),
+  motivation: (d: CreatorDraft, _cat: Catalogue, motivation: string) => withEtatCivil(d, { motivation }),
   tirerUnNom: (d: CreatorDraft, cat: Catalogue, emprunt = false) => nomATirer(d, emprunt, cat),
   tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => physiqueATirer(d, cat),
   age: (d: CreatorDraft, cat: Catalogue, ans: number) => withAge(d, ans, cat),
@@ -410,6 +413,7 @@ type DonneeDeValeur =
   | { genre: 'mouvement'; n: number; espece: PlayerText }
   | { genre: 'blessures'; n: number | null }
   | { genre: 'entite'; id: string; nom: PlayerText; renvoi: CibleDuCompendium | null }
+  | { genre: 'motivation'; nom: PlayerText; renvoi: CibleDuCompendium | null }
   | { genre: 'espece'; id: string; nom: PlayerText; espece: EspeceEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'carriere'; id: string; nom: PlayerText; carriere: CarriereEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'variante'; id: string; nom: PlayerText; espece: PlayerText; renvoi: CibleDuCompendium | null }
@@ -1135,7 +1139,8 @@ function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   return [choix('reglerLAge', null, ages.map((n) => nombre(n, geste('age', n), false)))];
 }
 
-/** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien. LDB 05 l.701-768 ; ADE II 02 l.327 */
+/** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien ; la Motivation, quand le modèle en porte une
+ *  (`ModeleDeProgression.motivation`). LDB 05 l.431-443, l.701-768 ; ADE II 02 l.327 */
 function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const race = sp && documentDeRace(sp.refChar, cat);
@@ -1149,15 +1154,18 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
     ...physiqueDuBrouillon(d, cat),
     ...reglageDeLAge(d, cat),
     ...choixDeCouleurDesYeux(d, cat),
+    ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', null, collectionDuCatalogue('motivations', cat).map((m) =>
+      nomme(dataLabel(m.label), geste('motivation', m.id), m.id === d.motivation, null, renvoyable('motivations', m.id, m.label, cat).renvoi)))] : []),
   ];
 }
 
 /** 7) La présentation : le héros que le brouillon construit (`apercuDuHeros`), son espèce, sa carrière, ses PX de création
- *  s'il en a (`etatCivilDuBrouillon`) et ses Caractéristiques. */
+ *  s'il en a (`etatCivilDuBrouillon`), ses Caractéristiques et sa Motivation. */
 function pageDeLaPresentation(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const h = apercuDuHeros(d, cat);
   const sp = draftSpecies(d, cat)!;
   const { px } = etatCivilDuBrouillon(d, cat);
+  const motivation = entreeDe('motivations', h.motivation, cat);
   return [
     valeur('nom', { genre: 'nom', nom: h.label }),
     valeur('espece', { genre: 'entite', id: sp.id, nom: dataLabel(sp.label), renvoi: renvoyable('especes', sp.id, sp.label, cat).renvoi }),
@@ -1165,6 +1173,7 @@ function pageDeLaPresentation(d: CreatorDraft, cat: Catalogue): RubriqueDeCreati
     ...(px === null ? [] : [valeur('px', { genre: 'pxTotal', px })]),
     ...(ohFickleFate(d, cat) ? [valeur('ohFickleFate', { genre: 'ohFickleFate', destin: ohFickleFate(d, cat) })] : []),
     ...CHAR_KEYS.map((cle) => valeur(`carac/${cle}`, { genre: 'carac', cle, valeur: effectiveChar(h, cle, cat) })),
+    ...(motivation ? [valeur('motivation', { genre: 'motivation', nom: dataLabel(motivation.label), renvoi: renvoyable('motivations', motivation.id, motivation.label, cat).renvoi })] : []),
   ];
 }
 

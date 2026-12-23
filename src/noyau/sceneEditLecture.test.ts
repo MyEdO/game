@@ -42,7 +42,7 @@ const FICHE = {
 } satisfies FicheDeHerosEcrite;
 const PRETIRE = {
   ...FICHE, id: 'pretire-du-banc-de-lecture', type: 'pregens', label: 'Passeur du banc',
-  desc: 'Prétiré de test.', xp: 7, motivation: 'Tenir le passage.', age: 31, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 3 } }, source: SOURCE,
+  desc: 'Prétiré de test.', xp: 7, motivation: 'curieux', age: 31, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 3 } }, source: SOURCE,
 } satisfies NonNullable<LivreDeTest['pregens.json']>[number];
 const CAT = catalogueDeTest({
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
@@ -71,6 +71,7 @@ const CAT = catalogueDeTest({
   }],
   'trappings.json': [OBJET_DE_L_ATELIER],
   'pregens.json': [PRETIRE],
+  'motivations.json': [{ id: 'curieux', type: 'motivations', label: 'Curieux', reconnue: [], source: SOURCE }],
 });
 
 describe('les lectures de l’édition', () => {
