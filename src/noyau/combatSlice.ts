@@ -2562,7 +2562,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     eviter: () => {
       const p = get().pendingFateSave;
       if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
-      if (p.source === 'hit') laisserTomberLeCoup(get, set, p.heroId, p.avantLeCoup); // LDB 17 l.32
+      if (p.source === 'hit') laisserTomberLeCoup(get, set, p); // LDB 17 l.32
       const hero = porteurParId(get(), p.heroId);
       avancerLaFileDuDestin(get, set);
       if (!hero) return;

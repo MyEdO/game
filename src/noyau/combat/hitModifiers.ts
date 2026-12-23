@@ -192,7 +192,7 @@ export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'
   return [s.pendingFateSave, ...s.fateSaveQueue].find((p) => p?.heroId === porteurId) ?? null;
 }
 
-/** Les étapes d'une Blessure critique que son porteur n'a pas encore subie. LDB 18 l.53 ; LDB 63 l.30 */
+/** Les étapes d'une Blessure critique qui reste à subir. LDB 18 l.53 ; LDB 63 l.30 */
 const CRITIQUE_A_SUBIR: ReadonlySet<string> = new Set(['localisationDuCritiqueSansTouche', 'deviation']);
 
 /** `porteurId` tel qu'avant le coup que son Destin peut encore éviter : sa mort attend son choix, ou il lui reste une

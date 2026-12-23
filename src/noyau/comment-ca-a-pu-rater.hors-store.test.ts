@@ -282,12 +282,12 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
   };
   const enAttente = (banc: ReturnType<typeof ouvrirLeBanc>, id: string) =>
     (banc.getState().pendingCascade?.participants ?? []).filter((x) => x.actorId === id && x.kind === 'testDeclenche' && !x.committed).map((x) => x.id);
-  /** Le Destin évite, aucun Test du coup n'attend plus, puis chaque étape encore posée se rate. */
-  const eviterPuisDrainer = (banc: ReturnType<typeof ouvrirLeBanc>) => {
+  /** Le Destin évite, aucun Test du coup n'attend plus, puis chaque étape encore posée se joue à `de`, raté par défaut. */
+  const eviterPuisDrainer = (banc: ReturnType<typeof ouvrirLeBanc>, de = 100) => {
     const id = banc.getState().pendingFateSave!.heroId;
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect(enAttente(banc, id), 'aucun Test du coup évité en attente').toEqual([]);
-    draineCascade(banc.getState, 50, poseSurDeNonTombe(100));
+    draineCascade(banc.getState, 50, poseSurDeNonTombe(de));
   };
   const relire = (banc: ReturnType<typeof ouvrirLeBanc>) => { vi.restoreAllMocks(); chargerSurLeBanc(banc, sauverLeBanc(banc)); };
 
@@ -352,6 +352,29 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
     eviterPuisDrainer(banc);
     expect(etatDuPorteur(vivant(banc, H.id))).toEqual(avant);
+  });
+
+  /** Tout ce que porte `c`, hors le Point de Destin dépensé. */
+  const entier = (c: Combatant) => ({ ...structuredClone(c), fate: null });
+
+  describe('la Maladresse du héros sur le coup que son Destin évite ne se joue pas (LDB 14 l.36 ; LDB 17 l.32)', () => {
+    const ASSOMMANTE: Weapon = { ...MELEE, qualities: [{ id: 'assommante' }] };
+    const cas: [string, (H: Combatant, E: Combatant) => [Combatant, Combatant, number[], Weapon], ((E: Combatant) => Partial<Combatant>)?][] = [
+      ['parade à 99', (H, E) => [E, H, [10, 99], MELEE]],
+      ['parade à 99, un Test de l’Atout en attente', (H, E) => [E, H, [10, 99], ASSOMMANTE]],
+      ['attaque à 99, le Critique de la défense adverse', (H, E) => [H, E, [99, 11, 100], H.weapons[0]!], (E) => ({ aiming: false, attackedThisRound: [E.id] })],
+    ];
+    for (const de of [5, 25, 45, 65, 75, 95]) it.each(cas)(`%s, Oups à ${de}`, (_cas, coup, duRound) => {
+      const { banc, H, E } = casque(1);
+      for (const c of [H, E]) c.weapons = [{ ...MELEE, uid: `arme-${c.id}` }];
+      const avant = entier(H);
+      frapper(banc, ...coup(H, E));
+      for (let i = 0; i < 4 && !banc.getState().pendingFateSave; i++) avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100));
+      expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
+      eviterPuisDrainer(banc, de);
+      expect(entier(vivant(banc, H.id))).toEqual({ ...avant, engagedWith: [E.id], meleeThisRound: [E.id], ...duRound?.(E) });
+      expect(banc.getState().pendingCascade).toBeNull();
+    });
   });
 
   it('le Test d’un autre coup reste et se joue, partie relue entre le coup et `eviter`', () => {

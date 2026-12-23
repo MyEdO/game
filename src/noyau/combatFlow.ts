@@ -3432,9 +3432,29 @@ function releverLesEtapesDuCoup(get: Get, set: SetFn, porteurId: string, avantLe
   };
 }
 
+/** Le coup de la queue `q` est-il celui que `assaillantId` porte à `porteurId` : la frappe, ou le Critique de la défense
+ *  (LDB 13 l.183) ? */
+const estLeCoupDe = (q: QueueDuCoup, porteurId: string, assaillantId: string | null): boolean =>
+  (q.targetId === porteurId && q.attackerId === assaillantId) || (q.attackerId === porteurId && q.targetId === assaillantId);
+
+/** Les séquences de `s`, l'après-coup du coup que `assaillantId` porte à `porteurId` marqué évité par `porteurId`, où
+ *  qu'il attende : confié à une étape, à une séquence, ou au dé d'une casse d'arme. LDB 17 l.32 */
+function marquerLeCoupEvite(s: Jeu, porteurId: string, assaillantId: string | null): Pick<Jeu, 'pendingCascade' | 'suspendedCascades'> {
+  const queue = (q: QueueDuCoup): QueueDuCoup => (estLeCoupDe(q, porteurId, assaillantId) ? { ...q, evitePar: [...(q.evitePar ?? []), porteurId] } : q);
+  const suite = (x: Suite): Suite => x.map((c) => (c.verbe === 'apresCoup' ? { ...c, queue: queue(c.queue) } : c));
+  const etape = (st: CascadeStep): CascadeStep => ({
+    ...st,
+    ...(st.meta?.apresSuite ? { meta: { ...st.meta, apresSuite: suite(st.meta.apresSuite) } } : {}),
+    ...(st.casse?.reprise.mode === 'oups' && st.casse.reprise.coup ? { casse: { ...st.casse, reprise: { ...st.casse.reprise, coup: queue(st.casse.reprise.coup) } } } : {}),
+  });
+  const sequence = (p: PendingCascade): PendingCascade => ({ ...p, participants: p.participants.map(etape), ...(p.apresSequence ? { apresSequence: suite(p.apresSequence) } : {}) });
+  return { pendingCascade: s.pendingCascade && sequence(s.pendingCascade), suspendedCascades: s.suspendedCascades.map(sequence) };
+}
+
 /** Ce que le coup évité par `porteurId`, pris à `avantLeCoup`, laisse suspendu tombe sans se jouer ; ce qu'un autre coup a
  *  suspendu reste. L'instantané se compare en valeur, une sauvegarde en séparant les copies. LDB 17 l.32 */
-export function laisserTomberLeCoup(get: Get, set: SetFn, porteurId: string, avantLeCoup: Combatant): void {
+export function laisserTomberLeCoup(get: Get, set: SetFn, { heroId: porteurId, avantLeCoup, cause }: Extract<NonNullable<Jeu['pendingFateSave']>, { source: 'hit' }>): void {
+  set((s: Jeu) => marquerLeCoupEvite(s, porteurId, auteurDeLaCause(cause)));
   const coup = JSON.stringify(avantLeCoup);
   const estLeCoup = (c: Combatant): boolean => JSON.stringify(c) === coup;
   laisserTomberLesCorruptions(get, set, estLeCoup);
@@ -4602,8 +4622,11 @@ function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defense
 /** ÉCRIT la Maladresse de `porteur` sur `arme` (LDB 14 l.19) — ÉCRITURE UNIQUE des deux temps de
  *  Maladresse d'un coup. `incident` = l'Incident de Tir du tir qui l'a produite (`incidentDeTir`) : déjà résolu
  *  (LDB 14 l.34), ou à tirer sur sa table (CRB 036 l.102) ; `null` pour un jet de défense. Rend `true` quand un dé de sa
- *  grappe tient la main (`applyOups`). */
+ *  grappe tient la main (`applyOups`). Celui dont le Destin tranche ce coup, ou l'a évité, n'en joue pas : évité, le coup
+ *  ne laisse aucune pénalité ; sinon il est hors de combat. LDB 17 l.29-32 */
 function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, incident: ReturnType<typeof incidentDeTir>, suivant: QueueDuCoup): boolean {
+  const destin = destinEnAttente(get(), porteur.id);
+  if (suivant.evitePar?.includes(porteur.id) || (destin?.source === 'hit' && estLeCoupDe(suivant, porteur.id, auteurDeLaCause(destin.cause)))) return false;
   const ignoree = maladresseIgnoree(get, set, porteur);
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
   return applyOups(get, set, porteur, arme, incident ?? 'oups', new Map(), suivant) === MAIN_RENDUE;
