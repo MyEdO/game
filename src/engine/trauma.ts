@@ -15,7 +15,8 @@ import { perdreLaBase } from './perteDeBase';
 import { pertesDesPieds } from './jambes';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { regimeDesBlessures } from './regimeDesBlessures';
-import { joursParSemaine } from './clock';
+import { poolDeNonCumul, retenirParPool } from './characteristics';
+import { joursParSemaine, MINUTES_PER_DAY } from './clock';
 import {
   Combatant,
   CharKey,
@@ -45,6 +46,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
 import { talentPassiveMods, traitsConferes } from './talentsPossedes';
@@ -949,6 +951,43 @@ export function treatTrauma(c: Combatant, dr: number, success = true, cat: Catal
   return log;
 }
 
+/** La marque (`ActiveEffect.effectId`) des séquelles passagères d'une lésion, là où elle en laisse : l'articulation remise en
+ *  place. LDB 18 l.120, l.179 */
+export const MARQUE_DE_CONVALESCENCE = { luxation: 'membre-remis-en-place' } as const satisfies Partial<Record<Lesion, string>>;
+
+/** Les sortes de lésions dont une op abrège la convalescence. */
+type Lesion = Extract<GameOp, { op: 'convalescenceAbregee' }>['lesions'][number];
+
+/** Une lésion dont la convalescence court : un trauma, ou les séquelles passagères d'un membre remis en place. */
+type LesionEnConvalescence = { trauma: Trauma } | { effets: ActiveEffect[] };
+
+/** La lésion de `c`, de l'une des sortes `lesions`, dont il reste le plus à guérir, au-delà de sa dernière journée pour un
+ *  trauma ; un trauma d'abord. MSRC 04 l.116 */
+export function lesionAAbreger(c: Combatant, lesions: readonly Lesion[]): LesionEnConvalescence | undefined {
+  const trauma = (c.traumas ?? [])
+    .filter((t) => t.kind && lesions.includes(t.kind) && (t.recoveryDays ?? 0) > 1)
+    .reduce<Trauma | undefined>((a, b) => (!a || b.recoveryDays! > a.recoveryDays! ? b : a), undefined);
+  if (trauma) return { trauma };
+  const marques = lesions.map((l) => (MARQUE_DE_CONVALESCENCE as Partial<Record<Lesion, string>>)[l]);
+  const effets = (c.activeEffects ?? []).filter((e) => e.effectId !== undefined && marques.includes(e.effectId) && e.duration.scale === 'clock');
+  return effets.length ? { effets } : undefined;
+}
+
+/** Retire `jours` jours à la convalescence de `lesion` (`lesionAAbreger`) de `c`, la dernière journée d'un trauma restant à
+ *  vivre. MSRC 04 l.116 */
+export function abregerLaConvalescence(c: Combatant, lesion: LesionEnConvalescence, jours: number): Applique {
+  if ('trauma' in lesion) {
+    const t = lesion.trauma;
+    const avant = t.recoveryDays!;
+    t.recoveryDays = Math.max(1, avant - jours);
+    return [entreeDeConvalescence(c, t, { etape: 'raccourcie', jours: avant - t.recoveryDays, reste: t.recoveryDays })];
+  }
+  return lesion.effets.map((e) => {
+    if (e.duration.scale === 'clock') e.duration = { ...e.duration, until: e.duration.until - jours * MINUTES_PER_DAY };
+    return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'convalescenceAbregee', lesions: ['luxation'], jours }, valeur: 1 }, { libelle: dataLabel(e.label) });
+  });
+}
+
 /** Palier d'entraînement d'une prothèse, tel que son entrée de catalogue le DÉCLARE (LDB 73). */
 export type ProsthesisTier = NonNullable<import('../data').TrappingData['prosthesisTraining']>[number];
 
@@ -1344,11 +1383,13 @@ function senseMatches(opSense: PairedSense | undefined, testSense: PairedSense |
 
 /** Les `skillMod` de `c` au Test de la Compétence `skill`, malus comme bonus, de toute source que `passiveMods` collecte
  *  (séquelles, mutations, port d'armure, objets, effets posés), chacun nommé par sa source ; `testSense` restreint ceux
- *  qui portent un `sense` (`senseMatches`). LDB 14 l.95 ; LDB 18 l.202, l.285 ; LDB 71 l.29 */
+ *  qui portent un `sense` (`senseMatches`), et un pool de non-cumul ne garde que son meilleur bonus et sa pire pénalité
+ *  (`retenirParPool`). LDB 14 l.95 ; LDB 18 l.202, l.285 ; LDB 40 l.19 ; LDB 46 l.119 ; LDB 71 l.29 */
 export function skillModParts(c: Combatant, skill: string | undefined, testSense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
   if (!skill) return [];
-  return passiveMods(c, cat).flatMap((m) =>
-    (m.op.op === 'skillMod' && m.op.skill.id === skill && senseMatches(m.op.sense, testSense) ? [passivePartLine(m, m.op.mod, cat)] : []));
+  return retenirParPool(passiveMods(c, cat).flatMap((m) =>
+    (m.op.op === 'skillMod' && m.op.skill.id === skill && senseMatches(m.op.sense, testSense) ? [{ ...passivePartLine(m, m.op.mod, cat), pool: poolDeNonCumul(m.src, cat) }] : [])))
+    .map(({ pool: _pool, ...ligne }) => ligne);
 }
 
 /** Σ de `skillModParts`. */

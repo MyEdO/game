@@ -37,7 +37,13 @@ import {
 } from './conditions';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
-import { passifsAvecLesTraits, skillModParts, skillModSum, passiveTestMod, passiveTestModParts } from './trauma';
+import {
+  passifsAvecLesTraits,
+  skillModParts,
+  skillModSum,
+  passiveTestMod,
+  passiveTestModParts,
+} from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
@@ -94,6 +100,12 @@ export function effectiveSkillCharKey(
   return caracteristiqueSubstituee(c.traits, ck, cat);
 }
 
+/** Ce que le pool d'États et les effets globaux lisent du Test `sujet` de `c` : sens, maladie, contexte, menace, Trait
+ *  Psychologique et Caractéristique testée. */
+const contexteDEtat = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): Omit<EtatTestCtx, 'skill'> => ({
+  sense, disease: sujet.disease, contexte: sujet.contexte, psych: sujet.psych, menace: sujet.menace, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat),
+});
+
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en
  *  combat (le canon ne distingue pas) : Caractéristique EFFECTIVE (buffs magiques + pénalités de
  *  Traumatisme, LDB 18, et Encombrement, LDB 61, via `effectiveChar`), pénalités d'États (LDB 16, `testStatePenalty`),
@@ -105,7 +117,7 @@ export function testValue(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const { skill: ref, characteristic, disease, contexte } = sujet;
+  const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
   // `ref.id` = skillId STABLE (multilingue : jamais un libellé). La compétence possédée est trouvée par id ;
   // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
@@ -114,7 +126,7 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
-  const states = testStatePenalty(c, skill, { sense, disease, contexte, characteristic: ck }, cat);
+  const states = testStatePenalty(c, skill, contexteDEtat(c, sujet, sense, cat), cat);
   // La Compétence nommée (`skillModSum` : séquelle, mutation, port d'armure, objet, effet posé) et la Caractéristique
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
   const passive = skillModSum(c, skill, sense, cat) + passiveTestMod(c, ck, cat);
@@ -180,12 +192,12 @@ export function testValueParts(
   c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModLine[] {
-  const { skill: ref, characteristic, disease, contexte } = sujet;
+  const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return []; // ni compétence ni caractéristique : `testValue` rend 0
   const skill = ref?.id;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
-  out.push(...testStatePenaltyParts(c, skill, { sense, disease, contexte, characteristic: ck }, cat)); // LDB 16 l.13, l.105
+  out.push(...testStatePenaltyParts(c, skill, contexteDEtat(c, sujet, sense, cat), cat)); // LDB 16 l.13, l.105
   out.push(...skillModParts(c, skill, sense, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
@@ -235,7 +247,7 @@ export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue =
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { sense, disease: sujet.disease, contexte: sujet.contexte, psych: sujet.psych, characteristic: sujet.characteristic }, cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, contexteDEtat(c, sujet, sense, cat), cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —

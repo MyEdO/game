@@ -8,7 +8,7 @@ import type { EmplacementId } from './defs/garde-robe';
 import type { QualiteDObjetRef, QualityRef } from './grammaire/reference';
 import type { MatiereDArmure, SecondaryRef, SourceRef } from './grammaire/valeurs';
 import type { Availability, Weapon, WeaponEnchant } from '../../engine/types';
-import type { ConsumableDuration, PeriodeDeDose } from '../../engine/consumables';
+import type { ConsumableDuration, RegimeDeDose } from '../../engine/consumables';
 import type { TriggeredEffect } from '../../engine/flowCore';
 import type { Money } from '../../engine/money';
 
@@ -203,7 +203,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  (dés tirés une fois), les ops durables du Flow expirent à l'échéance (`purgeClockEffects`). */
   consumableDuration?: ConsumableDuration;
   /** Dose : la période où un même buveur n'en prend qu'une (`doseDejaPrise`). LDB 72 l.22-30 */
-  dose?: PeriodeDeDose;
+  dose?: RegimeDeDose;
   /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
   container?: { capacity: number };
   /** NI d'énergie magique qu'UN GRAMME de cet objet apporte à un Test d'Incantation/Focalisation en

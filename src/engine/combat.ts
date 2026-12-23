@@ -109,7 +109,12 @@ import { profilDuPorteur } from './statblock';
 import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
 import { sansEsquive } from './jambes';
-import { skillModParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
+import {
+  skillModParts,
+  amputationCombatPenalty,
+  passiveTestModParts,
+  passivePartLine,
+} from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
 import { porteHorsDeSaTaille } from './wearPenalty';
