@@ -146,6 +146,44 @@ Cinq dotations des listes du CRB n'ont pas de jumelle dans la donnée v4 :
 
 ## Statut et Tests sociaux
 
+### Règle
+
+#### Ton Statut › Échelon et Standing
+
+**Un Échelon et un chiffre.** Argent 3, par exemple : Échelon Argent, Standing 3. Il vient de ton niveau de Carrière. (CRB 028 l.19, CRB 028 l.25)
+
+| Échelon | Qui |
+|---|---|
+| Or | Dirigeants, leurs conseillers, gens riches |
+| Argent | Artisans, marchands, métiers qualifiés |
+| Bronze | Paysans, métiers modestes, criminels |
+
+(CRB 028 l.21-23)
+
+**À Échelon égal**, on s'incline devant le meilleur Standing. Il a rarement un effet sur les Tests. (CRB 028 l.84)
+
+**Il change** avec ta Carrière, quand tu perds les Possessions qui vont avec, ou quand le MJ le décide après un événement. (CRB 028 l.70)
+
+#### Ton Statut › Sur les Tests
+
+| Test | Effet |
+|---|---|
+| Charme, Ragot et la plupart des Tests de Sociabilité | −1 DR par Échelon d'écart, vers le haut comme vers le bas |
+| Intimidation | Un Avantage pour l'Échelon Or face à un Statut plus bas. Pas en pleine nature, ni une fois que l'on se bat |
+| Commandement | Un Avantage face à un Statut plus bas |
+
+(CRB 028 l.78-82)
+
+#### Train de vie › Tenir ton rang
+
+**Garde au moins une Possession de ton niveau de Carrière.** Sinon, on te traite selon le plus haut niveau dont tu as encore les Possessions. (CRB 018 l.81, CRB 028 l.66)
+
+#### Train de vie › Gagner de l'argent
+
+**Avec l'Activité *Revenus***, entre deux aventures. (CRB 028 l.76)
+
+### Preuves
+
 | Compétence | Effet | Source |
 |---|---|---|
 | *Charm*, *Gossip* et la plupart des autres Tests de *Fellowship* | −1 SL par Échelon d'écart, dans un sens comme dans l'autre | `CRB 028 l.78` |

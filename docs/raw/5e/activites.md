@@ -42,6 +42,20 @@ Le même paragraphe recommande de ne pas transformer Events et Endeavours en pet
 
 ## DURING DOWNTIME — le déroulé
 
+### Règle
+
+#### Le déroulé › Dans l'ordre
+
+1. **Récupère toutes tes Blessures.** (CRB 044 l.19)
+2. **Dépense tes PX.** (CRB 044 l.20)
+3. **Le MJ tire un événement régional**, pour tout le groupe. (CRB 044 l.21, CRB 046 l.5)
+4. **Tire ton événement** : 1d100 par Personnage. (CRB 044 l.22, CRB 047 l.5)
+5. **Fais tes achats.** (CRB 044 l.23)
+6. **Choisis tes Activités** : une par semaine, trois au plus. (CRB 044 l.24, CRB 048 l.5)
+7. **Ce qui te reste d'argent disparaît**, sauf ce que tu as mis de côté ou gagné avec une Activité. (CRB 044 l.25)
+
+### Preuves
+
 Liste du livre, dans l'ordre (`CRB 044 l.17-26`) :
 
 | Ligne | Verbatim | Synthèse |
@@ -66,6 +80,43 @@ Les PX se dépensent entre deux aventures (`CRB 045 l.5`). Le changement de carr
 Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est porté par [`avancement.md`](avancement.md) et n'est pas recopié ici.
 
 ## REGIONAL EVENTS — table d100
+
+### Règle
+
+#### Les événements › L'événement régional
+
+**Le MJ le tire une fois**, ou en choisit un qui sert la prochaine aventure. (CRB 046 l.5)
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–02 | **Grande procession** d'un dieu choisi par le MJ. Ses fidèles ont un Avantage sur un Test de leur choix, à la prochaine aventure |
+| 03–04 | **Mercenaires particuliers.** *Entraînement* et *Apprentissage particulier* coûtent 20 % de moins pour le combat |
+| 05–07 | **Présages du vent d'ouest.** +1 DR aux Tests d'Incantation et de Focalisation d'Azyr, à la prochaine aventure |
+| 08–12 | **Un professeur !** Le MJ choisit une Compétence avancée : *Entraînement* l'enseigne sans chercher de tuteur |
+| 13–16 | **Le docteur est là.** Herbes et potions Limitées et Rares : un cran plus faciles à trouver. Amputations et dents arrachées gratuites |
+| 17–21 | **Caravane d'artisans.** +2 DR aux Tests d'*Artisanat* |
+| 22–26 | **Le fleuve rapporte.** Riverains : *Revenus* donne 50 % de plus |
+| 27–30 | **Opportunité de passage.** Citadins et Ruraux : *Revenus* donne 50 % de plus |
+| 31–35 | **Festivités.** Un Avantage aux Tests de Ragot. Artistes : *Revenus* rapporte le double |
+| 36–39 | **Remèdes miracles.** Herbes et potions Limitées et Rares : un cran plus faciles à trouver. Le MJ lance 1d10 par achat : à 1 ou 2, c'est un poison |
+| 40–42 | **Levée de troupes.** Guerriers : *Revenus* donne 50 % de plus et compte aussi comme *Entraînement au combat* |
+| 43–45 | **Comédiens arrêtés.** *Consulter un expert*, *Semer la dissension* et *Dernières nouvelles* demandent une Activité de plus |
+| 46–52 | **Mauvais temps.** À la prochaine aventure, −1 DR aux Tests sociaux, et la nourriture coûte 50 % de plus |
+| 53–55 | **Ferveur religieuse.** Un Avantage aux Tests de Prière |
+| 56–59 | **Place à prendre.** *Semer la dissension* ne demande qu'une Activité |
+| 60–64 | **Nouvelle lune.** Roublards : *Revenus* donne 50 % de plus |
+| 65–68 | **Fausse monnaie.** *Revenus* et *Opérations bancaires* : 20 % de moins |
+| 69–73 | **Percepteur.** *Revenus* donne 50 % de moins aux métiers honnêtes, et le double aux Roublards et aux hors-la-loi |
+| 74–81 | **Répression du crime.** Roublards : rien de *Revenus*, et seulement une planque pour leur argent |
+| 82–88 | **Beau temps.** À la prochaine aventure, −1 DR aux Tests sociaux à cause de la chaleur. Tout ce qui n'est pas Exotique est un cran plus facile à trouver |
+| 89–91 | **Mauvaise récolte.** Ruraux : pas de *Revenus*. La nourriture coûte le double pendant la prochaine aventure |
+| 92–94 | **Maladie.** Test de Résistance Facile (+4 DR), ou tu attrapes le Flux sanglant |
+| 95–97 | **Émeutes.** Courtisans : pas de *Revenus*. Un Avantage pour *Semer la dissension* |
+| 98–00 | **Suspects.** Chacun perd une Activité. Roublards : pas de *Revenus* avant la fin de la prochaine aventure |
+
+(CRB 046 l.7-101)
+
+### Preuves
 
 > « The GM should roll once on the Regional Event table to determine what's going on in the local area during the Characters' downtime. If there is some important event, local festival or misfortune, or a prominent piece of gossip doing the rounds that will be important to a future adventure, the GM can substitute that instead of rolling. » — `CRB 046 l.5`
 
@@ -104,6 +155,38 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 
 ## CHARACTER EVENTS — table d100
 
+### Règle
+
+#### Les événements › Ton événement
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–04 | **Inspiration.** 50 PX |
+| 05–09 | **Considération inattendue.** Quelqu'un que tu as aidé te le rend : un bel objet, ou une bourse au début de la prochaine aventure |
+| 10–14 | **Le problème d'un autre.** Une Activité de plus |
+| 15–19 | **Semaine calme.** À la prochaine aventure, ignore ta première Maladresse ou ta première Incantation Imparfaite mineure |
+| 20–24 | **Bonne journée de travail.** Compte 3 Standing de plus pour ce que rapporte *Revenus* |
+| 25–26 | **Un original de von Klapper ?** Vends tout de suite une de tes Possessions, choisie par le MJ, au double de son prix |
+| 27–29 | **L'étreinte de Morr.** Tu hérites : 20 sous au Bronze, 10 pistoles à l'Argent, 2 CO à l'Or |
+| 30–34 | **Un homme averti en vaut deux.** Un Point de Chance de plus, au maximum, pendant la prochaine aventure |
+| 35–41 | **Quelle affaire !** Une Possession à moitié prix |
+| 42–47 | **Colporteur.** Pour 6 sous de bière, *Dernières nouvelles* sans dépenser d'Activité |
+| 48–51 | **Une relation utile.** *Passer commande* ou *Recherche de savoir* sans dépenser d'Activité, avec un Avantage |
+| 52–56 | **Diseuse de bonne aventure.** Pour 1 pistole, gagne le Talent *Destinée*, ou change ta prédiction si tu l'as déjà |
+| 57–59 | **Enchères ésotériques.** Un vieux livre pour 2 CO : toi, ou un autre qui sait lire, faites *Recherche de savoir* sans dépenser d'Activité, avec un Avantage |
+| 60–67 | **Eh ! Tu as renversé ma pinte !** À la prochaine aventure, un Désavantage aux Tests sociaux avec un groupe choisi par le MJ |
+| 68–74 | **Obligations.** Une Activité de moins |
+| 75–79 | **Saisi.** Dépense une Activité, ou commence la prochaine aventure sans une Possession choisie par le MJ |
+| 80–84 | **La colère de Ranald.** Un Point de Chance de moins, au maximum, pendant la prochaine aventure |
+| 85–90 | **Rumeurs.** À la prochaine aventure, pas de Point de Chance sur les Tests sociaux |
+| 91–92 | **Trahi !** Un proche gênera tes plans au moins une fois à la prochaine aventure |
+| 93–97 | **Allié inculpé.** Une Activité et un Test de Savoir (Loi) Accessible (+2 DR) le libèrent, si tu as une licence de la Guilde de Droit. Sinon, il faut trois Activités du groupe. Libéré : on te doit une Faveur Majeure |
+| 98–00 | **Sorcellerie !** Une Activité et un Test de Charme Complexe (−1 DR) te lavent du soupçon. Sinon, un Répurgateur s'intéresse à toi |
+
+(CRB 047 l.5-89)
+
+### Preuves
+
 > « Each player rolls d100 on the Character Events table to determine what's been happening to their Character during the Downtime. » — `CRB 047 l.5`
 
 | d100 | Titre (verbatim) | Effet mécanique | Réf | Au MJ |
@@ -133,6 +216,17 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitescharacter-events-table-d100)
 
 ## MONEY TO BURN
+
+### Règle
+
+#### L'argent › Tout disparaît
+
+**À la fin de tes Activités, il ne te reste rien** de l'argent de la dernière aventure. À toi de raconter où il est passé. (CRB 047 l.93)
+
+- **Pour en garder** : l'Activité *Opérations bancaires*. (CRB 047 l.93)
+- **Pour en avoir à la prochaine aventure** : l'Activité *Revenus*. Elle paie après que le reste a disparu. (CRB 047 l.93, CRB 048 l.155)
+
+### Preuves
 
 L'argent de l'aventure se dépense après le tirage des Character Events. À la fin des Endeavours, tout ce qui reste est réputé dépensé (`CRB 047 l.93`).
 
@@ -167,6 +261,23 @@ Ce qui modifie le nombre ou le coût :
 
 ## Duties & Responsibilities — Burdens of Power, Elves and Yenlui
 
+### Règle
+
+#### Les devoirs › Au dernier niveau de ta Carrière
+
+**Sans l'Activité *Revenus***, fais quand même son Test. Réussi, tu ne perds et ne gagnes rien. Raté, tu perds 1 Standing pour de bon. (CRB 048 l.19)
+
+- **Chaque *Revenus*** t'en rend 1, jusqu'au maximum de ton niveau. (CRB 048 l.19)
+- **À 0**, tu redescends au niveau 3. Tu gardes tes Augmentations, mais ton Statut baisse. Pour remonter, il faut payer les PX de nouveau. (CRB 048 l.21, CRB 048 l.23, CRB 048 l.25)
+
+#### Les devoirs › Elfes
+
+**Une Activité part toujours** à méditer et à prier pour garder ton équilibre. (CRB 048 l.35)
+
+Sauf si vous jouez avec les règles du *High Elf Player's Guide* sur cet équilibre. (CRB 048 l.37)
+
+### Preuves
+
 **Burdens of Power.** Au plus haut niveau de sa carrière, sans *Income*, on fait quand même l'Earning Test (`CRB 048 l.19`). Réussite : rien perdu, rien gagné. Échec : « your Standing permanently decreases by 1 within your current Status Tier ». Chaque *Income* pris plus tard rend 1 de Standing, jusqu'au maximum du niveau (`CRB 048 l.19`). Les conséquences d'un Standing à 0 (descente d'un niveau, PX pour reprendre le niveau) sont dans [`avancement.md`](avancement.md#perte-dun-niveau-et-reprise) (`CRB 048 l.21-25`).
 
 > « If you have reached the highest Level of your Career and do not take the *Income* Endeavour — representing the time spent attending to the demands of your position — you must still make the Earning Test (see *Income*, page 199). » — `CRB 048 l.19`
@@ -180,6 +291,94 @@ Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesduties-responsibilities-burdens-of-power-elves-and-yenlui)
 
 ## Common Endeavours
+
+### Règle
+
+#### Argent et réputation › Revenus
+
+**Travaille à ton métier.** Fais un Test Accessible (+2 DR) de la Compétence en gras et en italique au premier niveau de ta Carrière. (CRB 048 l.143)
+
+| Statut | Gain, par point de Standing |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(CRB 048 l.147-151)
+
+- **Raté** : la moitié, arrondie à l'inférieur. (CRB 048 l.153)
+- **Sans cette Activité**, tu commences la prochaine aventure avec une seule pièce : 1 sou, 1 pistole ou 1 CO, selon ton Échelon. (CRB 048 l.176)
+
+#### Argent et réputation › Opérations bancaires
+
+**À la banque**, à partir du Statut Argent. Choisis un taux de 1 à 10 %, ou lance 1d10. (CRB 048 l.57, CRB 048 l.58)
+
+- **Pour retirer**, il faut une autre Activité *Opérations bancaires*, tout de suite ou plus tard. (CRB 048 l.59)
+- **Lance alors 1d100.** Au taux ou en dessous, le placement a échoué et tu perds tout. Au-dessus, tu reprends ta mise et les intérêts. (CRB 048 l.59)
+
+**Dans une planque**, pour tous. Pas d'intérêts, et tu la vides sans Activité avant une aventure. Lance 1d100 : à 10 ou moins, on t'a tout volé. (CRB 048 l.63, CRB 048 l.64)
+
+#### Argent et réputation › Réputation
+
+**Dépense le plus que *Revenus* pourrait te rapporter** : 40 sous si tu gagnes 4d10 sous. Tu as 1 Standing de plus jusqu'à la prochaine pause entre deux aventures, sauf si ta réputation en prend un coup. (CRB 048 l.188)
+
+#### Apprendre › Avancement de Carrière
+
+**Monter d'un niveau** : 100 PX, une fois tes cases cochées. (CRB 048 l.45)
+
+#### Apprendre › Changement de Carrière
+
+**100 PX** dans ta Classe, 200 PX vers une autre, avec l'accord du MJ. (CRB 048 l.72)
+
+#### Apprendre › Entraînement
+
+**Une Augmentation hors de ta Carrière**, avec un tuteur. En plus des PX, paie-le : (CRB 048 l.216)
+
+- **Caractéristique ou Compétence de base** : autant de sous que de PX. (CRB 048 l.216)
+- **Compétence avancée** : le double. (CRB 048 l.216)
+
+Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il voudra souvent une Faveur Importante. (CRB 048 l.218, CRB 048 l.220)
+
+#### Apprendre › Apprentissage particulier
+
+**Un Talent hors de ta Carrière**, au premier rang seulement, avec un tuteur. Prix : ses PX et 4d10 pistoles. (CRB 048 l.224, CRB 048 l.226)
+
+#### Apprendre › Dressage
+
+**Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+2 DR). (CRB 048 l.49)
+
+#### Se renseigner et agir › Dernières nouvelles
+
+Test de Ragot Intermédiaire (+0 DR). Réussi, une rumeur, plus juste et plus détaillée selon tes DR. À −3 DR ou pire, une fausse que tu crois vraie. (CRB 048 l.182)
+
+#### Se renseigner et agir › Observer une cible
+
+Test de Perception Intermédiaire (+0 DR). Réussi, tu as un Avantage sur un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (CRB 048 l.212)
+
+#### Se renseigner et agir › Recherche de savoir
+
+Il faut une bibliothèque, des archives ou un temple de Verena. Test de Recherche Accessible (+2 DR) : (CRB 048 l.192, CRB 048 l.194)
+
+- **Réussi** : une information utile ou cachée, et une de plus par DR. (CRB 048 l.194)
+- **À −3 DR ou pire** : une fausse, que tu crois vraie. (CRB 048 l.194)
+
+#### Se renseigner et agir › Semer la dissension
+
+**Deux Activités** pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (CRB 048 l.131)
+
+1. **Test de Ragot Accessible (+2 DR)** pour savoir qui compte en ville. (CRB 048 l.133)
+2. **Test de Charme**, selon la cible : Facile (+4 DR) contre un noble détesté, Difficile (−2 DR) contre un hospice de Shallya. (CRB 048 l.133)
+3. **À la prochaine aventure**, un Test de Charme rassemble la foule contre elle. Le MJ fixe sa Difficulté. (CRB 048 l.135)
+
+- **Réussi** : la foule insulte et menace la cible. À +3 DR ou plus, cela peut tourner à l'émeute ou à l'incendie. (CRB 048 l.135)
+- **Raté** : personne ne bouge. Un gros échec peut alerter la cible. (CRB 048 l.135)
+- **Contre une autre cible**, le Test est plus dur de deux crans. (CRB 048 l.137)
+
+#### Se battre › Entraînement au combat
+
+Relance un Test de Corps à corps ou de Projectiles pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (CRB 048 l.76)
+
+### Preuves
 
 Coût : le livre ne chiffre pas le coût de chaque Endeavour. On en choisit une par semaine (`CRB 048 l.5`). Ci-dessous, le coût 1 est la lecture de `l.5` ; un coût que le texte chiffre est dit avec sa réf.
 
@@ -617,6 +816,24 @@ Table SELECTION OF POISONS : `CRB 031 l.85-98`.
 ---
 
 ## Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!
+
+### Règle
+
+#### Les Faveurs › Ce que tu dois
+
+On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (CRB 048 l.198)
+
+| Faveur | Ce qu'elle demande | Pour s'en acquitter |
+|---|---|---|
+| Mineure | Quelques heures | Une Activité, si le MJ est d'accord |
+| Majeure | Jusqu'à plusieurs semaines, avec des risques | Deux Activités de suite ou plus, si le MJ est d'accord |
+| Importante | Des mois, au péril de ta vie | Une aventure entière |
+
+(CRB 048 l.202-204)
+
+**La refuser** te fait perdre un Échelon de Statut. Et la personne peut se venger. (CRB 048 l.206)
+
+### Preuves
 
 **CUSTOM GEAR** (`CRB 048 l.121-123`) : au moins deux *Commission* consécutives pour des objets plus inhabituels. Prix de « 'very high' to 'staggering' », Favours ou aventure possibles. **[au MJ]** « With a GM's permission » (`l.123`), et aucun prix chiffré.
 

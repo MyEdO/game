@@ -66,6 +66,18 @@ Pièce habituelle : ~30 g. La valeur est déterminée par le poids — les pièc
 
 **Source : LDB 57 l.26-36**
 
+### Règle
+
+#### Train de vie › Ce qu'il coûte
+
+**Environ la moitié de ton Standing chaque jour**, dans la monnaie de ton Échelon. À Argent 4, 2 pistoles par jour pour le gîte et le couvert. À Bronze 2, 1 sou. (LDB 57 l.36)
+
+- **Bronze** : une nourriture simple, une chambre partagée. (LDB 57 l.32)
+- **Argent** : de bons repas, un lit confortable, de bons vêtements. (LDB 57 l.33)
+- **Or** : ce qu'il y a de mieux, et que cela se voie. (LDB 57 l.34)
+
+### Preuves
+
 > « Pour les MJ préférant les chiffres précis, dépenser environ la moitié de votre Standing chaque jour est généralement suffisant pour préserver les apparences, bien que vous puissiez vivre un peu plus simplement. Donc, si vous avez un Statut Argent 4, il faut dépenser au moins 2 pistoles par jour pour le gîte et le couvert, alors que pour un Statut Bronze 2, un sou de cuivre par jour doit être dépensé. » — LDB 57 l.36
 
 Préserver son apparence, c'est s'habiller, manger et utiliser les biens de son rang ; le détail est laissé au MJ, guidé par les trois Échelons (LDB 57 l.30-34). Le chiffre précis : la moitié du Standing, en pièces de l'Échelon, par jour (LDB 57 l.36). Sans ces dépenses, le Statut perçu baisse d'un Standing par semaine (LDB 08 l.93-101, [`carrieres.md`](carrieres.md#statut)).

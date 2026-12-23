@@ -186,6 +186,75 @@ Entre deux aventures, l'Activité **Changement de Carrière** (LDB p. 197) perme
 
 ## Statut
 
+### Règle
+
+#### Ton Statut › Échelon et Standing
+
+**Un Échelon et un chiffre.** Argent 3, par exemple : Échelon Argent, Standing 3. Il vient de ton niveau de Carrière. (LDB 08 l.9, LDB 08 l.26)
+
+| Échelon | Qui |
+|---|---|
+| Or | Dirigeants, leurs conseillers, gens riches |
+| Argent | Artisans, marchands, métiers qualifiés |
+| Bronze | Paysans, métiers modestes, criminels |
+
+(LDB 08 l.15-22)
+
+**Qui est au-dessus ?** Celui qui a le meilleur Échelon, puis le meilleur Standing. (LDB 08 l.11)
+
+**Il change** avec ta Carrière, avec certains Talents, ou quand le MJ le décide après un événement. (LDB 08 l.32-34)
+
+#### Ton Statut › Sur les Tests
+
+| Test | Effet |
+|---|---|
+| Charme | +10 face à un Échelon plus bas, −10 face à un Échelon plus haut |
+| Mendier (option) | +10 face à l'Échelon juste au-dessus |
+| Intimidation | +10 face à un Statut plus bas |
+| Ragot | −10 entre Échelons différents |
+| Commandement | +10 face à un Échelon plus bas, +20 à deux Échelons d'écart |
+| Divertissement | Rien, mais le MJ peut tenir compte du public |
+
+(LDB 08 l.57, LDB 08 l.63, LDB 08 l.67-69, LDB 08 l.73, LDB 08 l.77, LDB 08 l.83)
+
+**Un Nain Longue-barbe** compte comme Or 1 devant les autres Nains, ou gagne 1 Standing s'il est déjà Or. Cela ne change pas ses revenus. (DPG 19 l.101)
+
+#### Ton Statut › Un PNJ qui s'en moque
+
+Pour varier, lance 1d10 : (LDB 08 l.40)
+
+| 1d10 | Ce PNJ… |
+|---|---|
+| 1–2 | ignore les Statuts : aucun effet |
+| 3–8 | réagit comme tout le monde |
+| 9–10 | a un avis extrême : 10 de plus ou de moins, selon le cas. Pour le Charme, les effets s'inversent |
+
+(LDB 08 l.42-46, LDB 08 l.59)
+
+#### Train de vie › Tenir ton rang
+
+- **Sois à ta place.** Un noble en guenilles qui se cache compte comme Bronze 3. (LDB 08 l.87, LDB 08 l.89)
+- **Paie ton train de vie.** Sinon, tu perds 1 Standing par semaine. Dès que tu paies de nouveau, tu en regagnes 1 par semaine. (LDB 08 l.97, LDB 08 l.99)
+- **À 0**, tu descends d'un Échelon, au Standing 5. Au Bronze, tu restes à 0. (LDB 08 l.101)
+
+#### Train de vie › Gagner de l'argent
+
+**Une semaine de travail**, là où ton métier peut s'exercer, avec l'accord du MJ. Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.107, LDB 08 l.110)
+
+| Statut | Gain, par point de Standing |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(LDB 08 l.114-118)
+
+- **Raté** : la moitié. (LDB 08 l.110)
+- **À −6 DR ou pire** : rien. (LDB 08 l.110)
+- **C'est ce qui te reste**, tes dépenses de la semaine déjà payées. (LDB 08 l.112)
+
+### Preuves
+
 > « Le Vieux Monde est particulièrement hiérarchisé. »
 > — LDB 08 l.5
 

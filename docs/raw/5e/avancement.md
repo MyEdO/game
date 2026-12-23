@@ -49,6 +49,38 @@ Exemple du livre : première Augmentation en *Stealth* pour 50 PX, la suivante p
 
 ## ADVANCEMENT XP COSTS — table verbatim
 
+### Règle
+
+#### Dépenser tes PX › Caractéristiques et Compétences
+
+**Une Augmentation donne +5.** Son prix monte avec celles que tu as déjà prises dans cette Caractéristique ou cette Compétence. (CRB 045 l.15, CRB 045 l.25, CRB 045 l.27)
+
+| Pour arriver à | Caractéristique | Compétence |
+|---|---|---|
+| +5 | 125 PX | 50 PX |
+| +10 | 175 PX | 75 PX |
+| +15 | 250 PX | 100 PX |
+| +20 | 350 PX | 150 PX |
+| +25 | 500 PX | 250 PX |
+| +30 | 700 PX | 400 PX |
+| +35 | 950 PX | 600 PX |
+| +40 | 1300 PX | 850 PX |
+| +45 | 1800 PX | 1200 PX |
+| +50 | 2550 PX | 1700 PX |
+| +55 | 3600 PX | 2500 PX |
+| +60 | 5025 PX | 3500 PX |
+| +65 | 6950 PX | 4750 PX |
+| +70 | 9000 PX | 6500 PX |
+| +75 | 11250 PX | 8500 PX |
+
+(CRB 045 l.35-52)
+
+**Chaque palier se paie** : aller de rien à +15 en Agilité coûte 125, puis 175, puis 250 PX, soit 550 en tout. (CRB 045 l.19, CRB 045 l.40)
+
+**Il n'y a pas de maximum.** (CRB 045 l.31)
+
+### Preuves
+
 Le livre déclare n'imposer **aucune limite** au nombre d'Augmentations, et sa table s'arrête à +75, « for even the most ambitious campaigns » (`CRB 045 l.31`). Table (`CRB 045 l.33-52`) :
 
 | Increase | Characteristic — Each | Characteristic — Cumulative | Skill — Each | Skill — Cumulative |
@@ -73,6 +105,20 @@ Le livre ne donne aucun coût au-delà de +75 (`CRB 045 l.52`).
 
 ## Talents — 100 PX, niveaux courant et inférieurs
 
+### Règle
+
+#### Dépenser tes PX › Talents
+
+**100 PX, à chaque fois.** Seuls certains Talents se prennent plusieurs fois : leur fiche le dit. (CRB 045 l.60)
+
+#### Dépenser tes PX › Ce que ta Carrière te permet
+
+- **Caractéristiques** : trois au premier niveau, puis une de plus à chaque niveau. (CRB 018 l.41, CRB 018 l.43)
+- **Compétences** : celles de ton niveau et des niveaux d'avant. (CRB 018 l.63)
+- **Talents** : ceux de ton niveau et des niveaux d'avant. (CRB 018 l.73)
+
+### Preuves
+
 Un Talent du niveau courant **ou d'un niveau inférieur** s'achète ; chaque Talent coûte **100 PX**, et un Talent qui se prend plusieurs fois coûte 100 PX à chaque prise (`CRB 045 l.58-60`, `CRB 018 l.73`).
 
 > « Each Talent costs 100 XP, and purchasing it grants your Character access to the Talent's special rules. Some Talents can be taken multiple times, for 100 XP each time, as listed in their description. » — `CRB 045 l.60`
@@ -81,11 +127,40 @@ Un Talent du niveau courant **ou d'un niveau inférieur** s'achète ; chaque Tal
 
 ## Augmentations hors carrière
 
+### Règle
+
+#### Dépenser tes PX › Hors de ta Carrière
+
+- **Caractéristiques et Compétences de base** : le double du prix. (CRB 018 l.69)
+- **Compétences avancées et Talents** : il faut les Activités *Entraînement* ou *Apprentissage particulier*, entre deux aventures. (CRB 018 l.69)
+
+### Preuves
+
 Les Caractéristiques et les Compétences **de base** hors carrière s'achètent au **double** du coût de la table ; les Compétences **avancées** et les Talents hors carrière ne s'acquièrent, en principe, que par *Training* et *Unusual Learning* (`CRB 018 l.69`).
 
 > « You can purchase Advances for Characteristics and Basic Skills that are not in your Career for double the cost listed in the **Characteristic and Skill Advance XP Costs** table (page 191). Normally, you can only acquire non-Career Advanced Skills and Talents through the *Training* and *Unusual Learning* Endeavours in **Chapter 6: Between Adventures**. » — `CRB 018 l.69`
 
 ## Cases de carrière (Career Advancement Tracker)
+
+### Règle
+
+#### Monter de niveau › Finir ton niveau
+
+Coche une case chaque fois que tu prends : (CRB 018 l.21)
+
+- **une Augmentation** dans une Compétence ou une Caractéristique de ta Carrière ; (CRB 018 l.23)
+- **un Talent** de ta Carrière ; (CRB 018 l.24)
+- **une Possession** du niveau suivant. (CRB 018 l.25)
+
+| Pour passer au niveau | Cases à cocher |
+|---|---|
+| 2 | 10 |
+| 3 | 12 de plus |
+| 4 | 14 de plus |
+
+(CRB 048 l.45)
+
+### Preuves
 
 Une case se coche entre deux niveaux de carrière à chaque Augmentation d'une Compétence ou d'une Caractéristique **de carrière**, à chaque Talent **de carrière**, et à chaque dotation **du niveau suivant** acquise (`CRB 018 l.21-25`) ; les deux achats sont rappelés au chapitre de la dépense (`CRB 045 l.54`, `l.62`).
 
@@ -100,6 +175,14 @@ Le chapitre des carrières parle des dix cases ; l'Endeavour *Advance Career* pr
 > « When you have filled the ten boxes, you can take the Advance Career Endeavour on page 196 to move to the next Level. » — `CRB 018 l.27`
 
 ## Advance Career — passer au niveau suivant
+
+### Règle
+
+#### Monter de niveau › Passer au suivant
+
+**100 PX et l'Activité *Avancement de Carrière*** quand tes cases sont cochées. Sans les Activités, les 100 PX et les cases suffisent. (CRB 048 l.45, CRB 045 l.66)
+
+### Preuves
 
 Une fois assez de cases cochées, l'Endeavour *Advance Career* et **100 PX** font monter d'un niveau : **10** cases avant le niveau deux, **12 de plus** pour le trois, **14 de plus** pour le quatre (`CRB 048 l.45`). Ces règles valent même sans le système d'Endeavours (`CRB 045 l.66`).
 
@@ -116,6 +199,24 @@ Au plus haut niveau, un Test de revenu raté fait perdre 1 de *Standing* ; à 0,
 > « If you wish to reclaim your lost Career level, you must once again pay the XP cost to re-enter the higher level of your Career and retake your 'proper' place in society. » — `CRB 048 l.25`
 
 ## Change Career — changer de carrière
+
+### Règle
+
+#### Changer de Carrière › Le prix
+
+Avec l'Activité *Changement de Carrière* et l'accord du MJ : (CRB 048 l.72)
+
+| Nouvelle Carrière | Prix |
+|---|---|
+| De la même Classe | 100 PX |
+| D'une autre Classe | 200 PX |
+
+(CRB 048 l.72)
+
+- **Le livre** ne demande pas que ton niveau soit fini, et ne dit pas à quel niveau tu arrives. (CRB 048 l.72)
+- **Certaines Carrières** sont fermées à certaines Races. (CRB 048 l.72)
+
+### Preuves
 
 Avec l'accord de la GM, changer pour une carrière **de la même Classe** coûte **100 PX**, pour une carrière **d'une autre Classe** **200 PX** (`CRB 048 l.72`). Le texte n'exige aucune complétion du niveau courant, et ne dit pas à quel niveau de la nouvelle carrière on entre ; à la création, on entre toujours au premier niveau (`CRB 018 l.37`).
 
@@ -137,6 +238,28 @@ La carrière de cet exemple, *Soldier*, imprime son *Advance Scheme* (`CRB 018 l
 
 ## Awarding XP — barème de récompense
 
+### Règle
+
+#### Gagner des PX › À la fin de la séance
+
+**Environ 100 PX par séance** pour chaque joueur, selon ce que le groupe a fait : (CRB 076 l.127)
+
+| Ce que le groupe a fait | PX |
+|---|---|
+| Survivre à la séance | 50 |
+| Sauver la vie d'un PNJ important | 10 à 25 |
+| Trouver une information importante | 10 à 25 |
+| Vaincre un adversaire marquant | 10 à 25 |
+| Remplir un objectif mineur | 10 à 25 |
+| Remplir l'objectif principal de l'aventure | 25 à 100 |
+| Finir une série d'aventures liées | 100 à 200 |
+
+(CRB 076 l.129-138)
+
+**Un bonus pour un joueur** qui a bien tenu son Personnage, réussi quelque chose de spectaculaire ou fait rire toute la table. (CRB 076 l.140)
+
+### Preuves
+
 Le livre recommande environ 100 PX par séance à chaque joueur, selon ce que le groupe accomplit (`CRB 076 l.127`) : 50 PX pour survivre à la séance, 10 à 25 PX pour un PNJ important sauvé, une information importante trouvée, un antagoniste notable vaincu ou un objectif mineur atteint (`CRB 076 l.129-133`). Les jalons ajoutent 25 à 100 PX pour l'objectif principal de l'aventure et 100 à 200 PX pour une série d'aventures liées achevée (`CRB 076 l.137-138`). Le bonus individuel d'interprétation n'est pas chiffré (`CRB 076 l.140`).
 
 > « We recommend awarding around 100 XP per session to each player, based on the group's achievements. » — `CRB 076 l.127`
@@ -156,6 +279,16 @@ Le livre recommande environ 100 PX par séance à chaque joueur, selon ce que le
 ---
 
 ## Ambitions — personnelle et de groupe
+
+### Règle
+
+#### Gagner des PX › Tes ambitions
+
+- **T'en approcher vraiment** pendant une séance : 50 PX. (CRB 017 l.23)
+- **La réussir** : 250 PX. Prends-en une nouvelle, ou retire ton Personnage. (CRB 017 l.25)
+- **Celle du groupe** ne donne pas de PX. Réussie, elle donne 1 Point de Destin à chacun. (CRB 017 l.70)
+
+### Preuves
 
 Un personnage 5e a une seule Ambition, à long terme, qu'il peut changer entre deux séances (`CRB 017 l.11-13`). Un progrès réel vers elle dans la séance rapporte 50 PX de plus ; l'accomplir en rapporte 250 de plus, et le personnage choisit une nouvelle Ambition ou prend sa retraite (`CRB 017 l.23-25`). L'Ambition de groupe, partagée, ne rapporte aucun PX à sa progression ; accomplie, elle donne un Point de Destin à chaque personnage (`CRB 017 l.66-70`). Sans Resolve en 5e, aucune Motivation ne regagne de Détermination (`CRB 116 l.35`).
 
@@ -180,6 +313,14 @@ Un personnage 5e a une seule Ambition, à long terme, qu'il peut changer entre d
 ---
 
 ## Hommes de main (Henchmen)
+
+### Règle
+
+#### Gagner des PX › Un Homme de main
+
+**Il gagne la moitié de tes PX**, arrondie à l'inférieur, et c'est toi qui les dépenses pour lui. Si ton Personnage meurt ou se retire, il peut le remplacer. (CRB 101 l.17)
+
+### Preuves
 
 Le texte reprend celui du cœur 4e ([`../4e/avancement.md`](../4e/avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur)). Un Homme de main est un membre permanent du groupe, à fiche complète, lié à un joueur. Il gagne la moitié des PX de ce joueur, arrondie à l'inférieur, et c'est le joueur qui les dépense pour lui (`CRB 101 l.17`). La lecture retenue pour le jeu est la même qu'en 4e : seul revenu, arrondi par gain, bête-compagnon sans PX (#4907).
 

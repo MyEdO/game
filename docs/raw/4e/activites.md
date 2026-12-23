@@ -72,6 +72,19 @@
 
 **Source :** LDB 22 l.3-5, LDB 23 l.1-11.
 
+### Règle
+
+#### Le déroulé › Dans l'ordre
+
+Tout ce chapitre est facultatif. (LDB 21 l.110)
+
+1. **Tire un événement** : 1d100 par Personnage. (LDB 22 l.5)
+2. **Dépense ton argent.** Le MJ dit ce que tu peux acheter. (LDB 23 l.15)
+3. **Choisis tes Activités** : une par semaine, trois au plus, même si l'attente dure des années. (LDB 23 l.5)
+4. **Ce qui te reste d'argent disparaît**, sauf ce que tu as mis de côté ou gagné avec une Activité. (LDB 23 l.15, LDB 23 l.19)
+
+### Preuves
+
 > « Cela peut prendre plusieurs séances de jeu, mais finalement toutes les aventures s'achèvent. Vous
 > pouvez alors passer plusieurs semaines durant lesquelles votre Personnage n'a plus rien à faire avant
 > le début de la prochaine aventure. »
@@ -92,6 +105,48 @@ Séquence obligatoire :
 ## Tableau des Événements (d100)
 
 **Source :** LDB 22 l.11-135.
+
+### Règle
+
+#### Les événements › Ton événement
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–03 | **Allié inculpé.** Une Activité et un Test de Savoir (Loi) Accessible (+20) le libèrent, si tu as une licence de la Guilde de Droit. Sinon, il faut trois Activités du groupe. Libéré : on te doit une Faveur Majeure. Sinon, il est pendu |
+| 04–06 | **Enchères ésotériques.** Un vieux livre pour 10 CO. Il donne +20 à la *Recherche de savoir* d'un Lettré |
+| 07–10 | **Trahison !** Un proche se retourne contre toi, et cela pèsera sur la prochaine aventure |
+| 11–14 | **Imprévu.** Ta monture s'est enfuie. Test de Dressage (Cheval) Accessible (+20), ou elle est perdue. Sans monture, tu as une ampoule au pied |
+| 15–18 | **Eh ! Tu as renversé ma pinte !** Quelqu'un du coin t'en veut et cherchera à se venger |
+| 19–21 | **Répression du crime.** Les Voleurs ne tirent rien de *Revenus*, et n'ont droit qu'à une planque pour leur argent |
+| 22–25 | **Le prévôt arrive.** Chacun perd 30 % de son argent avant de choisir ses Activités |
+| 26–29 | **Fausse monnaie.** *Revenus* et *Opérations bancaires* : 20 % de moins |
+| 30–33 | **Profits abondants.** Riverains : *Revenus* donne 50 % de plus |
+| 34–36 | **Un homme averti en vaut deux.** Un Point de Chance de plus, au maximum, pendant la prochaine aventure |
+| 37–40 | **Festivités.** Tu perds une Activité |
+| 41–44 | **Météo défavorable.** Pendant la prochaine aventure, −10 aux Tests sociaux, et la nourriture coûte 20 % de plus |
+| 45–48 | **Météo radieuse.** Tu peux prendre une ambition de plus |
+| 49–52 | **Mauvaise récolte.** Ruraux : pas de *Revenus*. La nourriture coûte le double pendant la prochaine aventure |
+| 53–56 | **Maladie pernicieuse.** Test de Résistance Facile (+40), ou tu attrapes le Flux sanglant |
+| 57–60 | **Complications monstrueuses.** *Revenus* ne rapporte rien tant qu'un monstre rôde. Chacun peut donner une Activité pour s'en charger, en jouant la scène. Vaincu, il rapporte un *Revenus* gratuit à chacun |
+| 61–63 | **L'étreinte de Morr.** Un proche meurt |
+| 64–65 | **Nouvelle lune.** Voleurs : *Revenus* donne 20 % de plus |
+| 66–67 | **Vieilles dettes.** On te réclame une Faveur Majeure ou Importante à la prochaine aventure. Tu perds une Activité à t'y préparer |
+| 68–69 | **Opportunité de passage.** Citadins et Ruraux : *Revenus* donne 50 % de plus |
+| 70–71 | **Paix et sérénité.** Tu commences la prochaine aventure en pleine forme |
+| 72–73 | **Colporteur.** Pour 3 sous de bière, +10 à *Dernières nouvelles* |
+| 74–76 | **Animal malade.** Test de Soin aux animaux Intermédiaire (+0), ou il meurt |
+| 77–79 | **Mise à sac.** On vole tout ton argent avant que tu le places. S'il y avait moins de 1 CO, on prend aussi ton objet le plus précieux |
+| 80–82 | **Émeutes.** Courtisans : pas de *Revenus*. Tire tout de suite pour savoir si ta banque fait faillite. +10 pour *Semer la dissension* |
+| 83–85 | **Kleptomane.** Tu perds la moitié de l'argent de la dernière aventure |
+| 86–88 | **Soupçonné d'hérésie.** Test de Charme Très difficile (−30), ou un Répurgateur devient ton ennemi |
+| 89–91 | **Suspect.** Chacun perd une Activité. Voleurs : pas de *Revenus* avant la fin de la prochaine aventure |
+| 92–94 | **Rien à signaler** |
+| 95–97 | **Considération inattendue.** Quelqu'un que tu as aidé te le rend : un bel objet, ou une bourse au début de la prochaine aventure |
+| 98–00 | **Mercenaires particuliers.** *Entraînement* et *Apprentissage particulier* coûtent 20 % de moins pour le combat. +20 aux Tests de l'*Entraînement au combat* |
+
+(LDB 22 l.10-135)
+
+### Preuves
 
 Lancer **1d100** par Personnage. Certains événements n'affectent que le Personnage tirant, d'autres le groupe entier.
 
@@ -209,6 +264,17 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 
 **Source :** LDB 23 l.14-19.
 
+### Règle
+
+#### L'argent › Tout disparaît
+
+**À la fin de tes Activités, il ne te reste rien** de l'argent de la dernière aventure. À toi de raconter où il est passé. (LDB 23 l.15, LDB 23 l.17)
+
+- **Pour en garder** : l'Activité *Opérations bancaires*. (LDB 23 l.19)
+- **Pour en avoir à la prochaine aventure** : l'Activité *Revenus*. Elle paie après que le reste a disparu. (LDB 23 l.19, LDB 23 l.191)
+
+### Preuves
+
 > « Après avoir effectué un lancer sur le Tableau des Événements, vous pouvez dépenser l'argent avec
 > lequel vous avez terminé la dernière aventure. […] tout l'argent restant à votre Personnage est
 > considéré dépensé. En totalité. »
@@ -224,6 +290,18 @@ Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivé
 ## Devoirs et Responsabilités
 
 **Source :** LDB 23 l.22-56.
+
+### Règle
+
+#### Les devoirs › Aux niveaux 3 et 4 de ta Carrière
+
+**Prends l'Activité *Revenus***, ou tu descends d'un niveau. Tu gardes tes Augmentations, mais ton Statut baisse. Pour remonter, il faut payer les PX de nouveau. (LDB 23 l.33, LDB 23 l.35, LDB 23 l.37)
+
+#### Les devoirs › Elfes
+
+**Une Activité part toujours** à garder le contact avec les tiens, si l'attente dure trois semaines ou plus. (LDB 23 l.56)
+
+### Preuves
 
 Les Personnages peuvent **perdre des Activités** à cause de leur Carrière, Statut ou race.
 
@@ -260,6 +338,76 @@ Les Personnages **elfes** doivent entreprendre **1 Activité** supplémentaire p
 ## Activités Répandues (LDB 23)
 
 **Source :** LDB 23 l.59-250.
+
+### Règle
+
+#### Les Activités › Activités de Classe
+
+**Tout le monde peut les prendre.** Si ce n'est pas ta Classe, tous leurs Tests sont plus durs d'un cran : Difficile (−20) au lieu de Complexe (−10), par exemple. (LDB 23 l.197)
+
+#### Argent et réputation › Revenus
+
+**Travaille à ton métier.** Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.110, LDB 08 l.120, LDB 23 l.191)
+
+| Statut | Gain, par point de Standing |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(LDB 08 l.114-118)
+
+Raté, tu gagnes la moitié. À −6 DR ou pire, rien. (LDB 08 l.110)
+
+#### Argent et réputation › Opérations bancaires
+
+**À la banque**, à partir du Statut Argent. Choisis un taux de 1 à 10 %, ou lance 1d10. (LDB 23 l.168)
+
+- **Pour retirer**, il faut une autre Activité *Opérations bancaires*, tout de suite ou plus tard. (LDB 23 l.168)
+- **Lance alors 1d100.** Au taux ou en dessous, la banque a fait faillite et tu perds tout. Au-dessus, tu reprends ta mise et les intérêts. (LDB 23 l.168)
+
+**Dans une planque**, pour tous. Pas d'intérêts, et tu la vides sans Activité avant une aventure. Lance 1d100 : à 10 ou moins, on t'a tout volé. (LDB 23 l.170)
+
+#### Apprendre › Entraînement
+
+**Une Augmentation hors de ta Carrière**, avec un tuteur. En plus des PX, paie-le : (LDB 23 l.134)
+
+- **Caractéristique ou Compétence de base** : autant de sous que de PX, et 1d10 sous. (LDB 23 l.136)
+- **Compétence avancée** : le double. (LDB 23 l.136)
+
+Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il voudra une Faveur Importante. (LDB 23 l.153)
+
+#### Apprendre › Apprentissage particulier
+
+**Un Talent hors de ta Carrière**, avec un tuteur. (LDB 23 l.68, LDB 23 l.70)
+
+- **Prix** : les PX du Talent, et 2d10 pistoles par tranche de 100 PX. (LDB 23 l.72)
+- **Test Difficile (−20)** de la Caractéristique ou de la Compétence la plus proche du Talent. (LDB 23 l.72)
+- **Raté**, les PX et l'argent sont perdus. Tu gagnes +10 par échec si tu réessaies une autre fois. (LDB 23 l.68, LDB 23 l.72)
+
+#### Apprendre › Dressage
+
+**Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+20). (LDB 23 l.130)
+
+#### Apprendre › Changement de Carrière
+
+**N'importe quel niveau qui colle à ton histoire**, avec l'accord du MJ. Gratuit si ton niveau est fini, 100 PX sinon. (LDB 23 l.108)
+
+#### Les Faveurs › Ce que tu dois
+
+On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (LDB 23 l.141, LDB 23 l.143)
+
+| Faveur | Ce qu'elle demande | Pour s'en acquitter |
+|---|---|---|
+| Mineure | Quelques heures | Une Activité, si le MJ est d'accord |
+| Majeure | Jusqu'à plusieurs semaines, avec des risques | Deux Activités de suite ou plus, si le MJ est d'accord |
+| Importante | Des mois, au péril de ta vie | Une aventure entière |
+
+(LDB 23 l.147-151)
+
+**La refuser** fait baisser ton Statut de 1, si cela se sait. Et la personne peut se venger. (LDB 23 l.141)
+
+### Preuves
 
 > « Vous pouvez entreprendre un maximum d'une Activité par semaine, et vous pouvez tenter un **maximum
 > de trois Activités** au total, et ce, quelle que soit la durée de la période entre deux aventures. »
@@ -578,6 +726,54 @@ Un seul objet Exotique par Activité *Passer commande*.
 
 **Source :** LDB 23 l.196-250.
 
+### Règle
+
+#### Argent et réputation › Réputation
+
+**Citadins, Courtisans, Lettrés.** Dépense le plus que *Revenus* pourrait te rapporter : 40 sous si tu gagnes 4d10 sous. Puis fais un Test Intermédiaire (+0) de la Compétence qui te fait gagner de l'argent. (LDB 23 l.230, LDB 23 l.234)
+
+| DR | Ton Standing, pendant la prochaine aventure |
+|---|---|
+| +6 ou plus | +2 |
+| Réussi | +1 |
+| Raté | Rien |
+| −6 ou moins | −1 |
+
+(LDB 23 l.234)
+
+#### Se renseigner et agir › Dernières nouvelles
+
+**Itinérants, Riverains.** Test de Ragot Intermédiaire (+0). Réussi, une rumeur intéressante, et une de plus par DR. À −4 DR ou pire, une fausse que tu crois vraie. (LDB 23 l.201, LDB 23 l.203)
+
+#### Se renseigner et agir › Observer une cible
+
+**Roublards.** Test de Perception Intermédiaire (+0). Réussi, tu peux inverser les dés d'un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (LDB 23 l.213, LDB 23 l.218)
+
+#### Se renseigner et agir › Recherche de savoir
+
+**Lettrés.** Il faut une bibliothèque, des archives ou un temple de Verena. Test de Savoir Accessible (+20) sur le sujet, ou d'Intelligence Complexe (−10) si tu n'as pas ce Savoir et que tu sais lire. (LDB 23 l.222, LDB 23 l.224, LDB 23 l.226)
+
+- **Réussi** : une information utile ou cachée, et une de plus par DR. (LDB 23 l.226)
+- **À −4 DR ou pire** : une fausse, que tu crois vraie. (LDB 23 l.226)
+
+#### Se renseigner et agir › Semer la dissension
+
+**Citadins, Ruraux.** Deux Activités pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (LDB 23 l.238, LDB 23 l.240)
+
+1. **Test de Ragot Accessible (+20)** pour savoir qui compte en ville. (LDB 23 l.242)
+2. **Test de Charme**, selon la cible : Facile (+40) contre un noble cruel, Difficile (−20) contre un hospice de Shallya. (LDB 23 l.242)
+3. **À la prochaine aventure**, un Test de Charme rassemble la foule contre elle. Le MJ fixe sa Difficulté. (LDB 23 l.244)
+
+- **Réussi** : la foule insulte la cible et lui jette des légumes. À +4 DR ou plus, elle peut lyncher ou incendier. (LDB 23 l.246)
+- **Raté** : personne ne bouge, et la cible peut l'apprendre. (LDB 23 l.246)
+- **Contre une autre cible**, le Test est plus dur de deux crans. (LDB 23 l.248)
+
+#### Se battre › Entraînement au combat
+
+**Guerriers, Itinérants.** Test Intermédiaire (+0) d'une Compétence de Corps à corps ou de Projectiles. Réussi, tu peux inverser les dés d'un Test de cette Compétence pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (LDB 23 l.207, LDB 23 l.209)
+
+### Preuves
+
 Hors Classe spécifiée : Difficulté +1 Niveau (Difficile au lieu de Complexe, etc. — LDB 23 l.197).
 
 ---
@@ -683,6 +879,126 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 ## Activités de Guerrier — AA Annexe II
 
 **Source :** AA 12 l.5-144 (Annexe II — Activités de Guerrier).
+
+### Règle
+
+#### Se battre › Activités de guerrier
+
+**Si tu n'as jamais été de la Classe Guerriers**, tous leurs Tests sont plus durs d'un cran. (AA 12 l.5)
+
+**Tir parfait de Fanmaris.** Test de Projectiles (Arc) Complexe (−10). Réussi, une fois pendant la prochaine aventure, après un Round à viser, ton tir gagne tout ce que ses DR permettent : (AA 12 l.9)
+
+| DR du tir | Il gagne |
+|---|---|
+| +1 | Tu choisis la Localisation |
+| +2 à +3 | Perforante. Si l'arme l'est déjà, 2 Dégâts de plus |
+| +4 à +5 | Un Coup Critique |
+| +6 | Dévastatrice. Si l'arme l'est déjà, Percutante |
+
+(AA 12 l.11-16)
+
+**Défense de Leitdorf.** Test de Corps à corps Complexe (−10). Réussi, une fois pendant la prochaine aventure, après au moins un Round Engagé, attaque à −10. L'adversaire se défend sans ses Talents ni ses Augmentations. (AA 12 l.28, AA 12 l.30)
+
+- **Tu gagnes** : tu subis aussi 1d10 Dégâts, sans compter ton armure. (AA 12 l.30)
+- **Il gagne** : il t'inflige un Coup Critique. (AA 12 l.30)
+
+**Méthode Alcatani.** Il faut *Coude-à-coude* 2. Test de Commandement Complexe (−10). Par DR, un Personnage gagne un rang de *Coude-à-coude* pour la prochaine aventure, sans dépasser le tien. *Exaltant* multiplie leur nombre. (AA 12 l.35, AA 12 l.41, AA 12 l.43)
+
+**Vendre tes aventures.** Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire (+0). Réussi, 2d10 pistoles, et tu peux inverser les dés d'un Test de Charme ou de Narration pendant la prochaine aventure. (AA 12 l.49)
+
+#### Se battre › Remaniement du contremaître
+
+**Un objet de qualité, contre une mission dangereuse.** (AA 12 l.53)
+
+1. **Choisis une Possession et ses Atouts.** Prix final de 20 CO au plus, sauf avis du MJ. (AA 12 l.55)
+2. **Test de Ragot Intermédiaire (+0)** pour trouver qui te confiera la mission. (AA 12 l.57)
+3. **Test de Corps à corps ou de Projectiles Complexe (−10).** Tu as l'objet dans tous les cas, et une Blessure critique au hasard. Ton armure ne peut pas la dévier. (AA 12 l.59)
+
+- **Réussi** : retire 20 au jet de la Blessure critique, 01 au moins. (AA 12 l.59)
+- **Raté** : ajoute-lui le prix de l'objet en CO. (AA 12 l.59)
+
+**La mission au hasard**, en trois jets. D'abord, où aller : (AA 12 l.66)
+
+| 1d100 | Où aller |
+|---|---|
+| 01–05 | Une cabane sinistre à l'orée des bois |
+| 06–10 | Un abattoir des quartiers pauvres |
+| 11–15 | Un rucher aux abeilles très territoriales |
+| 16–20 | Un entrepôt qui sent la poudre noire |
+| 21–25 | Une tour de signalisation impériale |
+| 26–30 | Une auberge-relais pleine de cochon |
+| 31–35 | Une maison de ville aux rideaux très épais |
+| 36–40 | Un camp militaire |
+| 41–45 | Une étable luxueuse, avec deux étalons agressifs |
+| 46–50 | Un parc à bestiaux et ses chiens affamés |
+| 51–55 | Un égout à l'odeur épouvantable |
+| 56–60 | Un bureau plein de papiers et de lampes à huile |
+| 61–65 | Une clairière et sa grande pierre levée |
+| 66–70 | Une fosse, en plein combat |
+| 71–75 | Une caverne jonchée d'os brisés |
+| 76–80 | Un cimetière aux tombes remuées |
+| 81–85 | Une tour de sorcier au sol couvert d'une étrange substance |
+| 86–90 | Un temple de Verena abandonné |
+| 91–95 | Une cave aux rendez-vous secrets |
+| 96–00 | Un quai pourri |
+
+(AA 12 l.68-92)
+
+Puis quoi trouver : (AA 12 l.66)
+
+| 1d100 | Quoi trouver |
+|---|---|
+| 01–05 | Un coffre verrouillé, très lourd |
+| 06–10 | Des sacs d'épices rares d'Ind |
+| 11–15 | Un bocal scellé d'Arabie |
+| 16–20 | Une plaque d'or des Terres du Sud |
+| 21–25 | Une épée brisée en trois |
+| 26–30 | Un collier d'obsidienne |
+| 31–35 | Un noble enlevé |
+| 36–40 | Une sacoche de poudre de malepierre |
+| 41–45 | Un titre de propriété |
+| 46–50 | Des décoctions d'apothicaire |
+| 51–55 | Un hors-la-loi emprisonné |
+| 56–60 | Le marteau de guerre d'un prêtre de Sigmar |
+| 61–65 | Un tome interdit |
+| 66–70 | Une arme à feu naine |
+| 71–75 | Un enfant disparu, en pleurs |
+| 76–80 | Un crâne qui semble de cristal |
+| 81–85 | Un talisman de jade aux runes étranges |
+| 86–90 | Une pièce d'armure d'un général célèbre |
+| 91–95 | Une carte et ses secrets |
+| 96–00 | Un appareil d'ingénierie naine |
+
+(AA 12 l.94-120)
+
+Et pour qui : (AA 12 l.66)
+
+| 1d100 | Pour qui |
+|---|---|
+| 01–05 | Un incorrigible romantique |
+| 06–10 | Un ingénieur nain courroucé |
+| 11–15 | Un noble à la vie dissolue |
+| 16–20 | Un chef cuisinier halfling désespéré |
+| 21–25 | Un chef de culte |
+| 26–30 | Une sentinelle expérimentée |
+| 31–35 | Un diplomate elfe |
+| 36–40 | Un ratier paranoïaque |
+| 41–45 | Un orphelin plaintif |
+| 46–50 | Un noble en exil |
+| 51–55 | Un Tueur de trolls furieux |
+| 56–60 | Un prêtre important |
+| 61–65 | Un enquêteur halfling |
+| 66–70 | Un elfe masqué, sous une capuche |
+| 71–75 | Un marchand nerveux |
+| 76–80 | Un répurgateur agressif |
+| 81–85 | Un criminel intimidant |
+| 86–90 | Un humble enquêteur |
+| 91–95 | Un général à la tête d'une armée |
+| 96–00 | Un émissaire impérial |
+
+(AA 12 l.122-145)
+
+### Preuves
 
 > « N'importe quel Personnage peut tenter ces Activités, mais s'il n'a jamais appartenu à la Classe des
 > Guerriers, la Difficulté de tous les Tests qu'il effectue monte d'un Niveau. »
@@ -990,6 +1306,18 @@ Les cinq Activités : *Pénitence*, *Entraînement avec une arme inhabituelle*, 
 
 **Source :** ACE 12 l.9-15.
 
+### Règle
+
+#### À Altdorf › Pénitence
+
+**Pour perdre des Points de Péché**, après un pèlerinage. Test de Prière Accessible (+20) : (ACE 12 l.13, ACE 12 l.15)
+
+- **Réussi** : 1 Point de Péché en moins, ou 2 à +4 DR ou plus. (ACE 12 l.15)
+- **Raté** : Exténué, le premier jour de la prochaine aventure. (ACE 12 l.15)
+- **Maladresse** : lance plutôt sur la table de la Colère des dieux. (ACE 12 l.15)
+
+### Preuves
+
 Pèlerinage à Altdorf (ou parcours des chemins saints si déjà sur place) pour se défaire de Points de Péché accumulés.
 
 > « Après un pèlerinage adéquat, faites un Test de **Prière Accessible (+20)**. Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux. Si vous échouez ce Test, vous subissez 1 État *Exténué* le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle. Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (**WFJDR**, p. 218) à la place. » — `ACE 12 l.15`
@@ -1008,6 +1336,14 @@ Pèlerinage à Altdorf (ou parcours des chemins saints si déjà sur place) pour
 ## Entraînement avec une arme inhabituelle (ACE)
 
 **Source :** ACE 12 l.17-21.
+
+### Règle
+
+#### À Altdorf › Arme inhabituelle
+
+**Pour maîtriser une arme très particulière.** Test de Corps à corps ou de Projectiles Complexe (−10), selon l'arme. Raté, tu réessaieras après la prochaine aventure. (ACE 12 l.19, ACE 12 l.21)
+
+### Preuves
 
 Maîtriser une arme trop singulière pour un usage immédiat (ex. l'arme de Harald l'Infâme) exige un entraînement dédié.
 
@@ -1065,6 +1401,25 @@ Table des résultats (`ACE 12 l.31-42`) :
 
 **Source :** ACE 12 l.45-49, ACE 12 l.57-65 (table).
 
+### Règle
+
+#### À Altdorf › Mécénat
+
+**Payer un auteur de théâtre**, au lieu de placer ton argent. Une Activité *Opérations bancaires* pour donner 5 CO ou plus, une autre pour les reprendre. Fais alors un Test d'Évaluation Intermédiaire (+0) : (ACE 12 l.49)
+
+| DR | Ce que tu récupères | Et à la prochaine aventure |
+|---|---|---|
+| +6 ou plus | Ta mise et 20 % | Inverse les dés de tous tes Tests de Sociabilité avec un amateur de théâtre |
+| +3 à +5 | Ta mise | Inverse les dés d'un Test de Sociabilité avec un amateur d'art |
+| +0 à +2 | La moitié | Inverse les dés d'un Test de Sociabilité avec un amateur d'art |
+| −0 à −2 | Rien | |
+| −3 à −5 | Rien | Un noble offensé veut te provoquer en duel |
+| −6 ou moins | Rien | Un inspecteur du fisc ou un répurgateur te surveille |
+
+(ACE 12 l.57-65)
+
+### Preuves
+
 Variante d'Opération Bancaire (ch.23) pratiquée à Altdorf : sponsoriser un dramaturge prometteur plutôt qu'épargner.
 
 > « Comme pour n'importe quel investissement, vous devez réaliser deux Opérations : une première quand vous donnez votre argent (au moins 5 CO) et une seconde quand vous essayez de le récupérer. Quand vous tentez de récupérer votre investissement, faites un Test d'**Évaluation Intermédiaire (+0)** pour voir si vous avez été capable de trouver un auteur de talent, et consultez le tableau ci-contre pour déterminer le résultat. » — `ACE 12 l.49`
@@ -1089,6 +1444,14 @@ Table des résultats (`ACE 12 l.57-65`) :
 ## Recherche universitaire (ACE)
 
 **Source :** ACE 12 l.51-55, ACE 12 l.67.
+
+### Règle
+
+#### À Altdorf › Recherche universitaire
+
+**Au Collège de magie**, pour apprendre un sort moins cher. Test de Recherche Intermédiaire (+0) : chaque DR retire 100 PX à son prix, qui reste de 100 PX au moins. Achète-le tout de suite. Inutile tant que tu connais moins de sorts que ton Bonus d'Intelligence. (ACE 12 l.53, ACE 12 l.55, ACE 12 l.67)
+
+### Preuves
 
 Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf pour mémoriser un sort à moindre coût.
 

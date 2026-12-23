@@ -220,6 +220,9 @@
         "titre": "Les grandes batailles",
         "sections": [
           "4e/combat#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre"
+        ],
+        "dites": [
+          "4e/activites#activités-de-bataille--ade-ii-8"
         ]
       }
     ]
@@ -784,6 +787,9 @@
           "4e/deplacement#péripéties-ldb",
           "5e/deplacement#sights-and-sounds-of-the-empire--quand-tirer",
           "4e/deplacement#système-par-étapes-edoc--optionnel"
+        ],
+        "dites": [
+          "4e/activites#activités-de-voyage--edoc-5"
         ]
       },
       {
@@ -857,6 +863,13 @@
           "4e/deplacement#humeur-de-manann-et-événements-en-mer-mdg",
           "4e/deplacement#activités-en-mer-mdg",
           "4e/deplacement#entretien-du-navire-activité-en-mer-mdg"
+        ],
+        "dites": [
+          "4e/activites#activités-en-mer--mdg-15",
+          "4e/activites#commerce-dopportunité-en-mer",
+          "4e/activites#cartographie-activité-en-mer",
+          "4e/activites#entraînement-déquipage",
+          "4e/activites#entretien-du-navire"
         ]
       },
       {
@@ -951,6 +964,54 @@
           "4e/creation#noms-ogres--nom-traditionnel-ou-reiklander",
           "5e/creation#les-six-étapes",
           "5e/creation#report-de-lespèce-sur-la-feuille"
+        ]
+      },
+      {
+        "titre": "Progresser",
+        "sections": [
+          "4e/avancement#gain-de-px--attribution-par-le-mj",
+          "4e/avancement#hommes-de-main--la-moitié-des-px-de-leur-joueur",
+          "4e/avancement#coût-des-augmentations--table-verbatim",
+          "4e/avancement#augmentation-de-talent",
+          "4e/avancement#augmentations-hors-carrière-coût-doublé",
+          "4e/avancement#compléter-un-niveau-de-carrière",
+          "4e/avancement#changer-de-niveau-au-sein-de-la-même-carrière",
+          "4e/avancement#ascension-vers-le-pouvoir-msrc",
+          "4e/avancement#changer-pour-une-nouvelle-carrière",
+          "5e/avancement#awarding-xp--barème-de-récompense",
+          "5e/avancement#ambitions--personnelle-et-de-groupe",
+          "5e/avancement#hommes-de-main-henchmen",
+          "5e/avancement#advancement-xp-costs--table-verbatim",
+          "5e/avancement#talents--100-px-niveaux-courant-et-inférieurs",
+          "5e/avancement#augmentations-hors-carrière",
+          "5e/avancement#cases-de-carrière-career-advancement-tracker",
+          "5e/avancement#advance-career--passer-au-niveau-suivant",
+          "5e/avancement#change-career--changer-de-carrière"
+        ],
+        "dites": [
+          "4e/avancement#vue-densemble",
+          "4e/avancement#augmentation-de-caractéristique",
+          "4e/avancement#augmentation-de-compétence",
+          "4e/avancement#table-de-synthèse-des-coûts-de-carrière",
+          "4e/avancement#règles-optionnelles-de-scénario-t3--attribution-événementielle",
+          "5e/avancement#augmentation-de-caractéristique--5-par-augmentation",
+          "5e/avancement#augmentation-de-compétence",
+          "5e/avancement#perte-dun-niveau-et-reprise",
+          "5e/avancement#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur",
+          "4e/carrieres#avancement-au-sein-dune-carrière",
+          "4e/carrieres#compléter-un-niveau-de-carrière",
+          "4e/carrieres#changer-de-carrière",
+          "4e/carrieres#carrières-hors-classe-et-changements-alternatifs",
+          "4e/carrieres#structure-dune-carrière",
+          "5e/carrieres#anatomie-dune-carrière"
+        ]
+      },
+      {
+        "titre": "Statut et train de vie",
+        "sections": [
+          "4e/carrieres#statut",
+          "4e/economie#le-coût-de-la-vie",
+          "5e/carrieres#statut-et-tests-sociaux"
         ]
       }
     ]
@@ -1142,6 +1203,43 @@
       "Activités"
     ],
     "sujets": [
+      {
+        "titre": "Entre deux aventures",
+        "sections": [
+          "4e/activites#cadre-général--entre-deux-aventures-",
+          "4e/activites#tableau-des-événements-d100",
+          "4e/activites#argent-à-gaspiller",
+          "4e/activites#devoirs-et-responsabilités",
+          "5e/activites#during-downtime--le-déroulé",
+          "5e/activites#regional-events--table-d100",
+          "5e/activites#character-events--table-d100",
+          "5e/activites#money-to-burn",
+          "5e/activites#duties--responsibilities--burdens-of-power-elves-and-yenlui"
+        ],
+        "dites": [
+          "4e/activites#règles-optionnelles-connexes",
+          "5e/activites#cadre--roleplaying-downtime",
+          "5e/activites#spending-xp--ce-qui-touche-lintermède",
+          "5e/activites#nombre-dendeavours-et-ce-qui-le-modifie"
+        ]
+      },
+      {
+        "titre": "Choisir une Activité",
+        "sections": [
+          "4e/activites#activités-répandues-ldb-23",
+          "4e/activites#activités-de-classe-ldb-23",
+          "4e/activites#activités-de-guerrier--aa-annexe-ii",
+          "4e/activites#pénitence-ace",
+          "4e/activites#entraînement-avec-une-arme-inhabituelle-ace",
+          "4e/activites#mécénat-ace",
+          "4e/activites#recherche-universitaire-ace",
+          "5e/activites#common-endeavours",
+          "5e/activites#encadrés--custom-gear-hardly-working-do-me-a-favour"
+        ],
+        "dites": [
+          "4e/activites#activités-à-altdorf--ace-annexe-i"
+        ]
+      },
       {
         "titre": "Fabriquer et faire faire",
         "sections": [

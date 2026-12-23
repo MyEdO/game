@@ -40,7 +40,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .livre[aria-pressed=true]{background:var(--tint);border-color:var(--acc);font-weight:700}
 .livre[aria-pressed=true]::before{content:"✓ "}
 .choix{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}.choix[open]{padding-bottom:14px}
-.choix>summary,.source>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-size:17px;line-height:1.25}
+.choix>summary,.source>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:6px 0;font-size:17px;line-height:1.25}
 .choix p{font-size:15px;color:var(--soft);margin:8px 0 6px}
 .choix+section{margin-top:14px}
 u{flex:none;color:var(--acc);font-weight:700;white-space:nowrap;text-underline-offset:3px}
@@ -230,7 +230,8 @@ function afficherSujet({ sujet }, ouvrir) {
   direDeplier()
 }
 /** Une colonne au nom d'un genre du catalogue, « Carrière » ou « Talent », mène aux fiches de ses noms ; un nom en
- *  italique y mène aussi, quand une seule fiche le porte ou que le texte en dit le genre. */
+ *  italique y mène aussi, quand une seule fiche le porte ou que le texte en dit le genre. Sinon il mène à
+ *  la partie de chapitre qui a ce titre. */
 function lierLesNoms() {
   for (const table of page.querySelectorAll('.dans table')) for (const [i, th] of [...table.querySelectorAll('th')].entries()) {
     const liste = listes.find(({ genre }) => genre === th.textContent)
@@ -242,10 +243,12 @@ function lierLesNoms() {
     }
   }
   const parNom = Map.groupBy(listes.flatMap(({ genre, fiches }) => fiches.filter(enVigueur).map(([cle, nom, sous]) => ({ cle, nom: sous === 'Béni' ? nom.replace('Bénédiction de ', '') : nom, genre: PRIERES[(sous || '').split(' · ')[0]] ?? genre }))), ({ nom }) => plat(nom))
+  const parTitre = Map.groupBy([...sujets].flatMap(([cle, { sujet }]) => reglesEnVigueur(sujet[2] ?? []).map(({ t }) => ({ cle: `${cle}~${slug(t)}`, t }))), ({ t }) => plat(t))
   for (const i of page.querySelectorAll('.dans i')) {
     if (i.closest('a')) continue
     const siennes = parNom.get(plat(i.textContent)) ?? []
-    const [voulue, autre] = siennes.length > 1 ? siennes.filter(({ genre }) => genre === genreAnnonce(i)) : siennes
+    const deCeGenre = siennes.length > 1 ? siennes.filter(({ genre }) => genre === genreAnnonce(i)) : siennes
+    const [voulue, autre] = deCeGenre.length ? deCeGenre : parTitre.get(plat(i.textContent)) ?? []
     if (voulue && !autre) i.innerHTML = `<a href="#${voulue.cle}">${i.innerHTML}</a>`
   }
 }
