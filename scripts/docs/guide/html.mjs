@@ -3,14 +3,14 @@ export const echappe = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 /** Le Markdown d'une phrase en HTML ; une page de livre s'écrit en petit. */
 export const phrase = (t) => echappe(t)
   .replace(/⟦([^⟧]*)⟧/g, '<small>$1</small>')
-  .replace(/\*\*\*(.+?)\*\*\*/gs, '<b>$1</b>')
-  .replace(/\*\*(.+?)\*\*/gs, '<b>$1</b>')
+  .replace(/\*\*\*([^*]+)\*\*\*/g, '<b>$1</b>')
+  .replace(/\*\*(.+?)\*\*(?!\*)/gs, '<b>$1</b>')
   .replace(/(?<![\p{L}\d])([*_])(\S(?:.*?\S)?)\1(?![\p{L}\d])/gsu, '<i>$2</i>')
 
 export function tableHtml(md) {
   const lignes = md.split('\n').map((l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim()))
     .filter((cellules) => !cellules.every((c) => /^:?-+:?$/.test(c)))
-  const rangee = (cellules, i) => `<tr>${cellules.map((c) => (i ? `<td>${phrase(c)}</td>` : `<th>${phrase(c)}</th>`)).join('')}</tr>`
+  const rangee = (cellules, i) => `<tr>${cellules.map((c) => (i ? `<td>${phrase(c.replace(/^(\d+)–(\d+)$/, '$1\u2060–\u2060$2'))}</td>` : `<th>${phrase(c)}</th>`)).join('')}</tr>`
   return `<div class="tw"><table>${lignes.map(rangee).join('')}</table></div>`
 }
 
@@ -23,11 +23,11 @@ export function jetDe(cellule) {
   return { de, plage, min: m[1] || m[4] ? -9999 : nombre(m[2]), max: m[5] ? 9999 : m[1] ? Number(m[2].replace('−', '-')) : nombre(m[3] ?? m[2]) }
 }
 
-/** Une table dont chaque rangée commence par son jet, sous un champ qui n'en garde que la rangée du jet. Une cellule est déjà en HTML ; un titre de colonne ne sert qu'à partir de trois. */
+/** Une table dont chaque rangée commence par son jet, sous un champ qui n'en garde que la rangée du jet. Une cellule est déjà en HTML. */
 export function tableATirer(rangees, titres = []) {
   const jets = rangees.map(([cellule]) => jetDe(cellule))
   if (!rangees.length || jets.some((j) => !j)) return null
   const de = jets.find((j) => j.de)?.de
-  return `<input class="tirage" type="text" inputmode="numeric" placeholder="Ton jet${de ? ` (${de})` : ''}" aria-label="Ton jet"><div class="tw"><table>${titres.length > 2 ? `<tr>${titres.map((t) => `<th>${t}</th>`).join('')}</tr>` : ''}${rangees.map(([, ...cellules], i) =>
+  return `<input class="tirage" type="text" inputmode="numeric" placeholder="Ton jet${de ? ` (${de})` : ''}" aria-label="Ton jet"><div class="tw"><table>${titres.some(Boolean) ? `<tr>${titres.map((t) => `<th>${t}</th>`).join('')}</tr>` : ''}${rangees.map(([, ...cellules], i) =>
     `<tr data-de="${jets[i].min}" data-a="${jets[i].max}"><td><b>${echappe(jets[i].plage)}</b></td>${cellules.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`
 }

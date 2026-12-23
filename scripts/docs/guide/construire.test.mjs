@@ -143,10 +143,10 @@ test('les livres de base se lisent avant les suppléments et le renvoi à une li
   assert.throws(() => pageDuGuide('', { chapitres: [['A', [['B', [], chapitre]]]], familles: [], jour: '' }), /liste absente du catalogue, Races/)
 })
 
-test('une table à tirer garde ses titres à partir de trois colonnes', () => {
+test('une table à tirer garde ses titres', () => {
   const rangees = Array.from({ length: 10 }, (_, i) => [String(i + 1), 'a', 'b'])
   assert.match(tableATirer(rangees, ['1d10', 'Début', 'Fin']), /<tr><th>1d10<\/th>/)
-  assert.doesNotMatch(tableATirer(rangees.map((r) => r.slice(0, 2)), ['1d10', 'Début']), /<th>/)
+  assert.match(tableATirer(rangees.map((r) => r.slice(0, 2)), ['1d10', 'Début']), /<th>Début<\/th>/)
 })
 
 test('une table ne se tire que si son premier titre est celui d’un jet', () => {

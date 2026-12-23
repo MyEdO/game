@@ -911,6 +911,24 @@
           "4e/lustrie#cités-temples--découverte-et-défenses",
           "4e/lustrie#cités-temples--butin-et-conséquences"
         ]
+      },
+      {
+        "titre": "Chasser et braconner",
+        "sections": [
+          "4e/chasse#chasser-comme-activité-hunting-as-endeavour",
+          "4e/chasse#gibier--terrains-et-difficultés-hunting-considerations",
+          "4e/chasse#valeur-du-gibier-et-des-dépouilles-a-fast-buck",
+          "4e/chasse#tenue-de-chasseur-et-prix-des-bêtes-animals-and-equipment",
+          "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
+          "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
+          "4e/chasse#braconnage--tolérance-gangs-et-peines"
+        ],
+        "dites": [
+          "4e/chasse#chasse--cadre-du-chapitre-et-droit-de-chasse-hunter-and-hunted",
+          "4e/chasse#chasse-noble-a-noble-pursuit",
+          "4e/chasse#pavillons-de-chasse-hunting-lodges",
+          "4e/chasse#garde-chasse-et-braconnier--les-deux-carrières"
+        ]
       }
     ]
   },
@@ -1147,6 +1165,117 @@
         "titre": "Hypnotiser",
         "sections": [
           "4e/competences#extension-pdt--hypnotisme-int-avancée"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Crime et justice",
+    "sujets": [
+      {
+        "titre": "Être arrêté et jugé",
+        "sections": [
+          "4e/justice#infraction--les-trois-questions-du-mj-breaking-the-law",
+          "4e/justice#présence-du-guet--modificateurs-et-table-d10-determining-watch-presence",
+          "4e/justice#le-guet-devant-le-crime-patrouilles-et-profils-watch-patrols",
+          "4e/justice#pris-par-le-guet-caught-by-the-watch",
+          "4e/justice#prisonniers-nobles-noble-prisoners",
+          "4e/justice#pot-de-vin-bribery",
+          "4e/justice#cour-et-procès-a-day-in-court-the-basic-trial-process",
+          "4e/justice#peines--degrés-et-listes-degrees-of-punishment-typical-punishments",
+          "4e/justice#crimes-par-carrière-crimes-by-career"
+        ],
+        "dites": [
+          "4e/justice#qui-fait-la-loi-who-makes-the-law"
+        ]
+      },
+      {
+        "titre": "La prison et l'évasion",
+        "sections": [
+          "4e/justice#condamnés--protecteurs-et-temps-de-peine-convicted-characters",
+          "4e/justice#activités-en-prison-endeavours-in-gaol",
+          "4e/justice#événements-en-prison-events-in-gaol",
+          "4e/justice#libérer-un-prisonnier-du-poste-liberating-a-prisoner",
+          "4e/justice#évasion-et-prisons-notoires-gaol-break"
+        ]
+      },
+      {
+        "titre": "Être hors-la-loi",
+        "sections": [
+          "4e/justice#hors-la-loi-outlaws",
+          "4e/hors-la-loi#rejoindre-une-bande-de-hors-la-loi",
+          "4e/hors-la-loi#embuscade-et-vol-de-grand-chemin",
+          "4e/hors-la-loi#revenus-du-hors-la-loi-et-leurs-complications",
+          "4e/hors-la-loi#former-une-bande-de-hors-la-loi-outlaw-chief",
+          "4e/hors-la-loi#bâtir-un-fief-hors-la-loi-bandit-king",
+          "4e/hors-la-loi#traits-des-hors-la-loi-et-de-leurs-chefs-tables"
+        ],
+        "dites": [
+          "4e/hors-la-loi#hors-la-loi--devenir-proscrit-être-reconnu-être-gracié",
+          "4e/hors-la-loi#profils--outlaw-et-outlaw-chief"
+        ]
+      },
+      {
+        "titre": "Chasser les primes",
+        "sections": [
+          "4e/hors-la-loi#mandats-avis-de-recherche-et-conflits-de-juridiction",
+          "4e/hors-la-loi#conditions-de-récompense",
+          "4e/hors-la-loi#mandats-aléatoires-table-d10",
+          "4e/hors-la-loi#traquer-un-hors-la-loi",
+          "4e/hors-la-loi#capturer-un-hors-la-loi",
+          "4e/hors-la-loi#tuer-un-hors-la-loi",
+          "4e/hors-la-loi#chasseurs-de-primes-professionnels-niveaux-de-la-carrière",
+          "4e/hors-la-loi#guildes-équipes-et-chasseurs-rivaux",
+          "4e/hors-la-loi#brunner--mandats-supplémentaires-et-némésis"
+        ],
+        "dites": [
+          "4e/hors-la-loi#avis-de-recherche-nommés--pel-red-gertrude-hans-the-smith",
+          "4e/hors-la-loi#profil--chasseur-de-primes-typique"
+        ]
+      },
+      {
+        "titre": "Avoir un Contact",
+        "sections": [
+          "4e/contacts#contact-occasionnel-et-contact-durable-criminal-contacts",
+          "4e/contacts#établir-un-contact-establishing-a-contact",
+          "4e/contacts#sortes-de-contacts-et-profils",
+          "4e/contacts#qualité-du-contact-contact-quality",
+          "4e/contacts#évolution-du-contact-keeping-contact",
+          "4e/contacts#contacts-en-aventure-contacts-and-the-gm",
+          "4e/contacts#august-sternwachter-comme-contact"
+        ],
+        "dites": [
+          "4e/contacts#contacts-en-exemple-example-contacts",
+          "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts"
+        ]
+      },
+      {
+        "titre": "Vivre du vol",
+        "sections": [
+          "4e/crime-organise#vol-à-la-tire--le-test-la-bourse-et-la-victime-pilfering-in-the-game",
+          "4e/crime-organise#recel--reconnaître-démarquer-démonter-fencing-lessons",
+          "4e/crime-organise#revenus-dun-roublard--les-complications-par-métier-income-endeavour",
+          "4e/crime-organise#piller-une-tombe--le-test-et-ce-quon-trouve-graverobbery",
+          "4e/crime-organise#détourner-largent-dun-employeur-embezzlers"
+        ]
+      },
+      {
+        "titre": "Diriger un gang de criminels",
+        "sections": [
+          "4e/crime-organise#fonder-et-agrandir-un-gang-assemble-the-gang-build-gang",
+          "4e/crime-organise#activités-du-gang--organising-crime-et-maintain-influence",
+          "4e/crime-organise#événements-criminels-table-d100",
+          "4e/crime-organise#guerre-des-gangs-gang-war",
+          "4e/crime-organise#obligations-des-membres-cotisations-territoire",
+          "4e/crime-organise#quotas-des-petits-rois-de-middenheim",
+          "4e/crime-organise#avantages-des-membres-perks-of-membership",
+          "4e/crime-organise#organisations-criminelles-nommées-et-leur-niveau"
+        ],
+        "dites": [
+          "4e/crime-organise#crime-organisé--cadre-du-chapitre-organised-crime-running-a-gang",
+          "4e/crime-organise#crime-à-grande-échelle-et-arrangements-large-scale-crime-dirty-dealings",
+          "4e/crime-organise#honneur-entre-voleurs--cultes-et-organisations-honour-amongst-thieves",
+          "4e/crime-organise#pnj--albrecht-the-fish-et-gunna-von-sperren"
         ]
       }
     ]

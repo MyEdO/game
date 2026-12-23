@@ -69,6 +69,16 @@ Le livre laisse donc au MJ l'effet de l'échec : le Guet prévenu, ou de vieux a
 
 **Source :** DSLF 098 l.3-15
 
+### Règle
+
+#### La bande › La rejoindre
+
+1. **Écoute les ragots** des villages perdus. (DSLF 098 l.5)
+2. **Fais tes preuves**, avec des crimes graves si on ne te connaît pas. On te tatoue ou te marque parfois. (DSLF 098 l.5)
+3. **Partage le butin.** Le chef en prend plus. (DSLF 098 l.7)
+
+### Preuves
+
 **La trouver.** Le ragot des villages reculés est le point de départ ; aucune Difficulté n'est donnée (DSLF 098 l.5) :
 
 > « Finding an outlaw band is hard if they are worth joining! Sharing gossip with villagers in remote areas is a good place to start. » — DSLF 098 l.5
@@ -92,6 +102,22 @@ Les recrues sont examinées (maladie, mutation) ; les mutants sont parfois tolé
 ## Embuscade et vol de grand chemin
 
 **Source :** DSLF 099 l.3-21
+
+### Règle
+
+#### Sur la route › Tendre une embuscade
+
+**Discrétion opposée à la Perception**, Intermédiaire (+0) : la pire des bandits contre la meilleure des voyageurs. (DSLF 099 l.9)
+
+**Barrer la route** : Test de Piégeage Intermédiaire (+0), opposé à Chevaucher ou Conduite d'attelage. Un voyageur qui a vu l'embuscade a +2 DR. (DSLF 099 l.9)
+
+#### Sur la route › La bourse ou la vie
+
+**Test d'Intimidation opposé au Calme.** Réussi, il donne sa bourse, et un objet de plus par DR. (DSLF 099 l.19)
+
+**Contre un Personnage joueur**, on ne le vole pas ainsi : il a Peur. (DSLF 099 l.21)
+
+### Preuves
 
 **Embuscade.** Test opposé de Perception contre Discrétion, la meilleure des voyageurs contre la pire des bandits (DSLF 099 l.9) :
 
@@ -119,6 +145,26 @@ Le texte porte à cet endroit un renvoi resté en accolades vers la table des bo
 
 **Source :** DSLF 099 l.23-39
 
+### Règle
+
+#### Sur la route › Tes Revenus
+
+**Avec l'Activité *Revenus***, prends l'argent. Tu peux aussi lancer 1d10 : (DSLF 099 l.25-28)
+
+| 1d10 | Ce qui se passe |
+|---|---|
+| 1 | Un des tiens est blessé ou tué. Si tu es chef, c'est un de tes hommes |
+| 2 | Une patrouille rôde : orques, elfes ou patrouilleurs. Chasse-la, ou change de camp avant tes prochains *Revenus* |
+| 3–4 | Tu te caches dans les bois : aucune autre Activité |
+| 5–6 | Une trouvaille : 1 jet au contenu d'une bourse |
+| 7–8 | Un roi des bandits veut sa part, ou il attaquera |
+| 9 | Un chasseur de primes a ton mandat. Il te trouve avant le prochain intermède |
+| 10 | Deux jets au contenu d'une bourse |
+
+(DSLF 099 l.32-39)
+
+### Preuves
+
 À chaque Activité *Income*, le hors-la-loi choisit entre l'argent seul et l'argent suivi d'un jet sur la table (DSLF 099 l.25-28) :
 
 > « Take the money as normal and roll on the following table to determine if a further consequence results from their banditry. » — DSLF 099 l.28
@@ -143,6 +189,17 @@ La table des bourses que citent les résultats 5-6 et 10 est au folio 28 (DSLF 0
 ## Former une bande de hors-la-loi (Outlaw Chief)
 
 **Source :** DSLF 099 l.41-61
+
+### Règle
+
+#### La bande › Former la tienne
+
+**Pour devenir chef de hors-la-loi**, le 3e niveau de la Carrière, il te faut au moins 2 hors-la-loi avec toi. (DSLF 099 l.43)
+
+- **Un bon camp et des vivres** : +2 DR à tes Tests de Commandement. (DSLF 099 l.51)
+- **Peu de vols, ou un chef absent** : ils en cherchent un autre. (DSLF 099 l.45)
+
+### Preuves
 
 **Niveau 3 de la Carrière *Outlaw*.** Il exige une bande, chef compris trois hors-la-loi au moins (DSLF 099 l.43) :
 
@@ -170,6 +227,16 @@ Les recrues sont des Personnages de la campagne ou des PNJ tirés aux tables du 
 
 **Source :** DSLF 100 l.3-13
 
+### Règle
+
+#### La bande › Devenir roi des bandits
+
+**Au 4e niveau de la Carrière**, il te faut au moins 2 bandes et un repaire solide : un fortin, des ruines ou des grottes. (DSLF 100 l.5)
+
+Tes chefs ont leurs propres buts. L'un d'eux peut partir ou prendre ta place. (DSLF 100 l.9-11)
+
+### Preuves
+
 **Niveau 4 de la Carrière *Outlaw*.** Deux bandes au moins et un Repaire (DSLF 100 l.5) :
 
 > « To reach Tier 4 of the Outlaw career (Bandit King), a Character must establish a 'Fiefdom' of outlaw bands. A minimum of two bands is required to constitute a fiefdom. Bandit Kings also require a Lair, which can be anything from a fortified trading post to ruins or caverns, but must be more permanent than a regular camp. » — DSLF 100 l.5
@@ -185,6 +252,110 @@ Les recrues sont des Personnages de la campagne ou des PNJ tirés aux tables du 
 ## Traits des hors-la-loi et de leurs chefs (tables)
 
 **Source :** DSLF 100 l.15-34, DSLF 100 l.68-81
+
+### Règle
+
+#### La bande › Tirer un hors-la-loi
+
+**Lance trois fois 1d10**, une fois par tableau. (DSLF 100 l.17-19)
+
+| 1d10 | Son caractère |
+|---|---|
+| 1 | Secret : il parle peu |
+| 2 | Idéaliste, avec des idées peu réalistes |
+| 3 | Charmeur, souvent par intérêt |
+| 4 | Fourbe : toujours un plan, parfois contre les siens |
+| 5 | Débrouillard, avec des amis hors de la bande |
+| 6 | Loyal : il dit tout au chef |
+| 7 | Paranoïaque : il dort avec une dague |
+| 8 | Égoïste : il dispute les parts |
+| 9 | Grossier : il fâche les villageois |
+| 10 | Violent : il s'emporte vite |
+
+(DSLF 100 l.21-34)
+
+| 1d10 | Ce qu'il veut |
+|---|---|
+| 1 | Survivre |
+| 2 | S'enrichir |
+| 3 | Le frisson |
+| 4 | La liberté |
+| 5 | Des camarades |
+| 6 | Boire, casser, s'amuser |
+| 7 | Être célèbre |
+| 8 | Être gracié, ou se venger |
+| 9 | Devenir chef |
+| 10 | Un sombre secret : mutant, sorcier, hérétique ou nécromant |
+
+(DSLF 100 l.21-34)
+
+| 1d10 | Son crime |
+|---|---|
+| 1 | Absent à son procès. Relance pour le crime d'origine |
+| 2 | Impôts impayés |
+| 3 | Dettes impayées |
+| 4 | Un vol de plus de 50 CO, ou beaucoup de petits |
+| 5 | Meurtre. S'il ressort, plusieurs |
+| 6 | Incendie. S'il ressort, plusieurs |
+| 7 | Blasphème |
+| 8 | Hérésie |
+| 9 | Corps volés, enlèvement ou cannibalisme |
+| 10 | Une mutation ou de la sorcellerie |
+
+(DSLF 100 l.21-34)
+
+**Très connu** : relance son crime deux fois ou plus. (DSLF 100 l.19)
+
+#### La bande › Tirer un chef et sa bande
+
+**Lance trois fois 1d10**, une fois par tableau. (DSLF 100 l.17-19)
+
+| 1d10 | On dit de lui |
+|---|---|
+| 1 | Prudent : il évite les cibles armées |
+| 2 | Audacieux : il vole en plein jour |
+| 3 | Insaisissable : son camp bouge |
+| 4 | Protégé par un noble |
+| 5 | Aimé des paysans, parfois du Guet |
+| 6 | Dépensier : fêtes et luxe |
+| 7 | Imprudent : il laisse des traces |
+| 8 | Strict : un camp bien tenu |
+| 9 | Cruel : il tue pour l'exemple |
+| 10 | Lié à un sorcier ou au Chaos. Sa bande est un culte |
+
+(DSLF 100 l.68-81)
+
+| 1d10 | Son but |
+|---|---|
+| 1 | Se retirer riche |
+| 2 | Ne jamais être pris vivant |
+| 3 | Seulement de gros coups |
+| 4 | Contrebande, racket, escroquerie |
+| 5 | Soulever les paysans contre les nobles |
+| 6 | Agrandir et fortifier son camp |
+| 7 | Entrer dans la légende |
+| 8 | Devenir roi des bandits |
+| 9 | Semer la peur |
+| 10 | Plaire à un dieu du Chaos, ou vivre à jamais par la nécromancie |
+
+(DSLF 100 l.68-81)
+
+| 1d10 | Sa bande |
+|---|---|
+| 1 | Des jeunes, vite mis en fuite |
+| 2 | Des voyous qui se disputent |
+| 3 | Des rusés : embuscades et signes secrets |
+| 4 | De joyeux amis |
+| 5 | Des pillards qui brûlent les fermes |
+| 6 | Des voleurs polis, seulement contre les riches |
+| 7 | Des rôdeurs d'auberges |
+| 8 | Des escrocs à fausse identité |
+| 9 | Des maraudeurs qui volent tout le monde |
+| 10 | Des égorgeurs, sans témoins |
+
+(DSLF 100 l.68-81)
+
+### Preuves
 
 Une bande ou un fief se peuple aux deux tables ; pour un criminel notoire, la colonne *Crime* se tire deux fois ou plus (DSLF 100 l.17-19).
 
@@ -286,6 +457,18 @@ La suite du folio 105, *Bertrand the Brigand*, est un conte sans règle (DSLF 10
 
 **Source :** DSLF 101 l.3-5, DSLF 102 l.3-17
 
+### Règle
+
+#### Les mandats › Qui peut chasser
+
+**Tout le monde**, sans licence. Un juge ou un noble donne le mandat, à un chasseur ou par affiche pour tous. (DSLF 101 l.5, DSLF 102 l.5-9)
+
+- **Se tromper de personne** est un crime. (DSLF 102 l.9)
+- **Deux mandats pour le même homme** : l'Empire passe avant la province, la province avant l'armée et la ville. (DSLF 102 l.15)
+- **Un gobelin, un mutant ou un homme-bête** rapporte souvent une petite prime fixe. (DSLF 102 l.5)
+
+### Preuves
+
 **Qui peut chasser.** N'importe qui, sans licence ni guilde (DSLF 101 l.5) :
 
 > « In the Empire anyone can take on a bounty contract. No licence or guild membership is needed » — DSLF 101 l.5
@@ -318,6 +501,17 @@ Se tromper de personne sur un avis général est illégal (DSLF 102 l.9) :
 
 **Source :** DSLF 102 l.19-27
 
+### Règle
+
+#### Les mandats › Toucher la prime
+
+- **Vivant** : le tuer peut être un meurtre. (DSLF 102 l.21)
+- **Mort ou vif** : vivant paie souvent mieux. (DSLF 102 l.23)
+- **Mort** : rapporte sa tête, reconnaissable. Abîmée, il faut le corps. Sans corps, de bons témoins. (DSLF 102 l.25)
+- **Renseigner ou guider** les patrouilleurs suffit parfois. (DSLF 102 l.27)
+
+### Preuves
+
 La prime n'est due que si les conditions du mandat sont remplies (DSLF 102 l.21) :
 
 > « Bounties are only paid if the warrant conditions are met. » — DSLF 102 l.21
@@ -346,6 +540,21 @@ La prime n'est due que si les conditions du mandat sont remplies (DSLF 102 l.21)
 
 **Source :** DSLF 103 l.3-11
 
+### Règle
+
+#### Le métier › Tes niveaux de Carrière
+
+| Niveau | Il te faut |
+|---|---|
+| 1 | Pas de mandat : tu cherches les voleurs pour des particuliers. Sans mandat, les arrêter est interdit |
+| 2 | Au moins un mandat, ou une prime d'affiche touchée si le MJ veut bien |
+| 3 | Ta réputation suffit. On commence à te reconnaître |
+| 4 | Tu donnes des mandats, et tu peux diriger une guilde |
+
+(DSLF 103 l.5-11)
+
+### Preuves
+
 | Niveau | Titre VO | Condition ou statut | Réf |
 |---|---|---|---|
 | 1 | Thief-taker | pas de mandat de juge : enquête pour des particuliers volés ; arrêter un voleur sans mandat est illégal | DSLF 103 l.5 |
@@ -367,6 +576,16 @@ Au Niveau 3, les hors-la-loi commencent à reconnaître le chasseur, ce qui lui 
 
 **Source :** DSLF 104 l.3-13
 
+### Règle
+
+#### La traque › Le trouver
+
+1. **Test de Ragot.** Un pot-de-vin offert avant te donne +2 DR. (DSLF 104 l.9, DSLF 104 l.13)
+2. **Test de Pistage**, pour savoir où il est. (DSLF 104 l.13)
+3. **Observe-le**, pour être sûr que c'est lui. (DSLF 104 l.7)
+
+### Preuves
+
 **Localiser.** Trouver le camp ou la résidence est la première étape ; le chasseur observe ensuite sa cible pour s'assurer de la personne (DSLF 104 l.7).
 
 **Pot-de-vin.** Les règles de *Bribery* disent si les habitants parlent ; un pot-de-vin offert donne +2 DR aux Tests de Ragot qui suivent (DSLF 104 l.9) :
@@ -386,6 +605,17 @@ Au Niveau 3, les hors-la-loi commencent à reconnaître le chasseur, ce qui lui 
 ## Capturer un hors-la-loi
 
 **Source :** DSLF 104 l.15-20
+
+### Règle
+
+#### La traque › Le prendre vivant
+
+**Test d'Intimidation opposé à son Calme**, pour qu'il se rende : Très Difficile (−30), ou Intermédiaire (+0) si ton offre est bonne. (DSLF 104 l.19)
+
+- **Il fuit** : lance filet ou bolas, avec Projectiles (Entraves). (DSLF 104 l.19)
+- **Il se bat** : *Frappe assommante* évite de le tuer. (DSLF 104 l.20)
+
+### Preuves
 
 **Reddition.** Intimidation opposée au Calme, Très difficile (−30), Intermédiaire (+0) si les termes sont favorables (DSLF 104 l.19) :
 
@@ -407,6 +637,14 @@ Sont enclins à se rendre ceux dont la charge est légère ou le procès gagnabl
 
 **Source :** DSLF 104 l.22-29
 
+### Règle
+
+#### La traque › Garder sa tête entière
+
+**Vise le corps ou un membre** à −20, ou avec *Frappe précise*. Couper la tête d'un mort ne demande aucun Test. (DSLF 104 l.28-29)
+
+### Preuves
+
 **La tête.** L'exigence majeure d'une prime « mort » est la tête intacte (DSLF 104 l.24) :
 
 > « The major requirement for collecting the bounty on an outlaw who's wanted dead is their intact head. » — DSLF 104 l.24
@@ -426,6 +664,16 @@ Sont enclins à se rendre ceux dont la charge est légère ou le procès gagnabl
 ## Guildes, équipes et chasseurs rivaux
 
 **Source :** DSLF 104 l.31-49
+
+### Règle
+
+#### Le métier › Les guildes
+
+**Peu de villes de l'Empire en ont une**, comme Nuln et celles de l'Averland. Là, seuls ses membres touchent les primes des affiches. Tu peux encore demander un mandat. (DSLF 104 l.33, DSLF 104 l.39)
+
+**Sans en avoir le droit**, arrêter est une agression ou un enlèvement, et tuer un meurtre. (DSLF 104 l.39)
+
+### Preuves
 
 **Où.** Pas de guilde en général dans l'Empire ; il y en a en Tilée et dans quelques villes du sud, dont Nuln et l'Averland (DSLF 104 l.33) :
 
@@ -471,6 +719,59 @@ Silver 3 (DSLF 104 l.53) :
 
 **Source :** DSLF 104 l.67-90
 
+### Règle
+
+#### Les mandats › En trouver
+
+**Test de Ragot Intermédiaire (+0) près d'un tribunal.** Tu trouves autant de mandats que tes DR. Choisis, ou lance 1d10 par tableau : (DSLF 104 l.69-71)
+
+| 1d10 | Qui le donne |
+|---|---|
+| 1 | Le bailli de la ville |
+| 2 | Un juge de Verena, aux chasseurs réputés |
+| 3 | Un magistrat du conseil |
+| 4 | Un noble du coin |
+| 5 | Un noble de passage |
+| 6 | Un capitaine des patrouilleurs routiers |
+| 7 | Un capitaine des patrouilleurs fluviaux |
+| 8 | Un capitaine du Guet |
+| 9 | Un général des chasseurs de primes |
+| 10 | Un grand prêtre |
+
+(DSLF 104 l.79-90)
+
+| 1d10 | Qui est recherché |
+|---|---|
+| 1 | Un fraudeur, dur à reconnaître |
+| 2 | Un meurtrier, dur à prendre vivant |
+| 3 | Un bandit, avec des complices |
+| 4 | Un escroc aux nombreux déguisements |
+| 5 | Un cambrioleur qui s'échappe bien |
+| 6 | Un incendiaire |
+| 7 | Un braconnier, chez lui dans les bois |
+| 8 | Un hérétique et ses fidèles |
+| 9 | Un mutant |
+| 10 | Un cultiste, peut-être sorcier |
+
+(DSLF 104 l.79-90)
+
+| 1d10 | La prime |
+|---|---|
+| 1 | À interroger, vivant : 5 CO |
+| 2 | Pour l'exemple, mort ou vif : 5 CO |
+| 3 | À juger, crimes Modérés, vivant : 5 CO |
+| 4 | À juger, crimes Graves, vivant : 8 CO |
+| 5 | À juger, crimes Odieux, vivant : 10 CO |
+| 6 | Évadé, crimes Modérés, mort ou vif : 8 CO |
+| 7 | Évadé, crimes Graves, mort ou vif : 10 CO |
+| 8 | Évadé, crimes Odieux, mort ou vif : 15 CO |
+| 9 | Un chef de hors-la-loi, mort ou vif : 40 CO |
+| 10 | Un roi des bandits, mort ou vif : 80 CO |
+
+(DSLF 104 l.79-90)
+
+### Preuves
+
 **En trouver.** Traîner près d'un tribunal et réussir un Test de Ragot Intermédiaire (+0) ; autant de mandats que de DR (DSLF 104 l.69) :
 
 > « Bounty hunters can source multiple contract opportunities from the same (or different) agents by loitering around a courthouse and making a **Challenging (+0) Gossip** Test. The number of warrants available is equal to +SL. » — DSLF 104 l.69
@@ -501,6 +802,16 @@ Défaut du texte : *Imfamous* pour *Infamous* (DSLF 104 l.89).
 ## Brunner : mandats supplémentaires et némésis
 
 **Source :** DSLF 105 l.3-69
+
+### Règle
+
+#### Le métier › Brunner, le plus célèbre
+
+- **Tu le reconnais** : Test de Savoir (Local). Offre-lui à boire, et il te parle des mandats qu'il a refusés. (DSLF 105 l.25)
+- **Il te chasse** seulement si tu es au 3e ou 4e niveau de hors-la-loi, ou si ton groupe a fui le juge Vaulkberg avec une prime de 20 CO ou plus. (DSLF 105 l.37, DSLF 105 l.43)
+- **Il n'arrête** que devant une preuve que ton accusateur était corrompu. (DSLF 105 l.47)
+
+### Preuves
 
 **Mandats refusés.** Un chasseur de primes qui le croise au tribunal ou à la taverne le reconnaît par un Test de Savoir (Local), sans Difficulté donnée, puis lui paie à boire (DSLF 105 l.25) :
 

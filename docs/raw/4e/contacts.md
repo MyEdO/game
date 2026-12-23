@@ -30,6 +30,18 @@
 
 **Source :** DSLF 042 l.3-17
 
+### Règle
+
+#### Trouver un Contact › En pleine aventure
+
+**Dis au MJ qui tu cherches, puis fais un Test de Ragot Accessible (+20).** Réussi, tu as le nom de la bonne personne du coin. (DSLF 042 l.9)
+
+- **Plus facile** si on te connaît en bien, ou dans un lieu peuplé. **Plus dur** sinon. (DSLF 042 l.11)
+- **Le MJ décide** s'il est bon, honnête et s'il veut t'aider. (DSLF 042 l.11)
+- **Les fidèles de Ranald** ne te dénonceront pas. Leurs autels cachent parfois un objet ou un fugitif. (DSLF 042 l.15-17)
+
+### Preuves
+
 Deux voies (DSLF 042 l.5) :
 
 > « In **WFRP**, Rogues have two ways of finding and using criminal contacts. Casual contacts are found during adventures. More significant **Contacts** – those you'll develop a longer-term, profitable relationship with – are found using an Endeavour (see page 130). » — DSLF 042 l.5
@@ -57,6 +69,23 @@ Renvoi faux : *see page 130* (DSLF 042 l.5). Le folio 130 porte *Hunter and Hunt
 ## Sortes de Contacts et profils
 
 **Source :** DSLF 043 l.3-13, DSLF 044 l.3-27, DSLF 045 l.3-25, DSLF 046 l.3-25, DSLF 047 l.3-29, DSLF 048 l.3-27, DSLF 049 l.3-17
+
+### Règle
+
+#### Trouver un Contact › Ce qu'il peut faire
+
+| Contact | Statut | Il sert à |
+|---|---|---|
+| *Receleur* | Argent 2 | Vendre ce que tu as volé, mieux s'il te fait confiance. Il commande parfois un vol |
+| *Faussaire* | Argent 1 | Faire un faux. Plus c'est rare, long ou surveillé, plus c'est cher |
+| *Entremetteur* | Bronze 3 | Vendre des informations : à l'unité, contre une part ou au mois |
+| *Racketteur* | Bronze 5 | Faire peur, sans se battre si possible |
+| *Tenancier de planque* | Argent 2 | Te cacher, toi et tes biens. Il connaît des passeurs |
+| *Charlatan* | Bronze 5 | Une fausse identité : tenue, papiers et leçons |
+
+(DSLF 043 l.5-13, DSLF 044 l.7-27, DSLF 045 l.7-25, DSLF 046 l.7-25, DSLF 047 l.7-29, DSLF 048 l.7-27, DSLF 049 l.7)
+
+### Preuves
 
 Six sortes, chacune une présentation et un profil complet au Source (Traits, Compétences, Talents, Possessions aux lignes citées). L'objet est un résumé, non cité.
 
@@ -122,6 +151,17 @@ Défaut du texte : parenthèse en trop dans *Art (Calligraphy 55, Painting) 40)*
 
 **Source :** DSLF 050 l.3-21
 
+### Règle
+
+#### Trouver un Contact › Un Contact durable
+
+1. **Prends l'Activité *Établir un Contact*.** Dis ce qu'il doit savoir faire, et fixe son Statut avec le MJ. (DSLF 050 l.5-9)
+2. **Dépense l'équivalent de son Statut.** (DSLF 050 l.11)
+3. **Test de Ragot Complexe (−10).** Raté, tu peux réessayer avec une autre Activité. (DSLF 050 l.11)
+4. **Tire sa qualité**, ou laisse le MJ choisir. (DSLF 052 l.7)
+
+### Preuves
+
 Activité entre deux aventures (DSLF 050 l.5) :
 
 > « Characters may use this Endeavour to attempt to establish a Contact between adventures. This requires input from both the player and the GM. » — DSLF 050 l.5
@@ -153,6 +193,38 @@ Points laissés ouverts : (1) *money equal to the Contact's status* ne dit pas s
 ## Qualité du Contact (Contact Quality)
 
 **Source :** DSLF 052 l.3-18
+
+### Règle
+
+#### Ton Contact › Sa qualité
+
+**Lance 1d10** pour son travail et pour votre relation : (DSLF 052 l.7)
+
+| 1d10 | Son travail | Ses Tests |
+|---|---|---|
+| 1 | Nul : ses outils cassent, ses informations sont fausses. Il risque vite d'être arrêté | −2 DR, ou 25 |
+| 2–3 | Médiocre : correct, mais vague. Un faux ne passe qu'un coup d'œil. Le Guet se doute de quelque chose | −2 DR, ou 35 |
+| 4–7 | Honnête : un faux passe un contrôle normal, le recel est payé au bon prix | normaux |
+| 8–9 | Très bon : un faux passe un examen sérieux, le recel paie plus | +1 DR, ou 55 |
+| 10 | Excellent : il en dit plus que tu n'en demandes | +2 DR, ou 65 |
+
+(DSLF 052 l.11-18)
+
+Prends le nombre s'il n'a pas de fiche : tous ses Tests se font avec. (DSLF 052 l.14-18)
+
+| 1d10 | Votre relation |
+|---|---|
+| 1 | Froide : il te dénoncera pour sauver sa peau |
+| 2–3 | Douteuse : tu peux à peu près compter sur lui |
+| 4–7 | Moyenne : fiable, mais il ne risquera rien pour toi |
+| 8–9 | Bonne : il t'aide parfois sans que tu demandes |
+| 10 | Solide : il fera tout pour t'aider et ne te trahira jamais |
+
+(DSLF 052 l.11-18)
+
+**Une Activité *Établir un Contact* de plus** avec lui améliore la relation d'un cran. (DSLF 052 l.9)
+
+### Preuves
 
 **Cadre** (DSLF 052 l.5) ; graphie *incompetant* de la source :
 
@@ -200,6 +272,34 @@ Autres défauts : *goodssold* (DSLF 052 l.17), *prodical* et *ona* (DSLF 052 l.1
 ## Évolution du Contact (Keeping Contact)
 
 **Source :** DSLF 053 l.3-29
+
+### Règle
+
+#### Ton Contact › Ce qui lui arrive
+
+**Tous les trois mois et à chaque intermède**, le MJ lance 1d100. Si tu prends soin de lui, il peut ignorer un mauvais résultat : (DSLF 053 l.9)
+
+| 1d100 | Ce qui se passe |
+|---|---|
+| 01–33 | Rien |
+| 34–39 | Il se cache dans la région. Ou bien il se lasse, et son travail baisse d'un cran. Le livre donne les deux : au MJ de choisir |
+| 40–44 | Un gang le force à travailler pour lui, et il parle peut-être de toi |
+| 45–48 | Il a un client louche : gang rival, nécromant, cultiste, Skaven |
+| 49–54 | Il manque d'argent, et peut t'en demander |
+| 55–59 | Il a la *Vérole Urticante*, contagieuse 1d10 semaines |
+| 60–64 | Il subit une influence corruptrice Modérée |
+| 65–69 | On le surveille : 33 % de risque qu'on te voie avec lui |
+| 70–73 | Il se met à prier Ranald, une cause, ou pire |
+| 74–78 | Tu ne l'as pas vu depuis le dernier jet ? La relation baisse d'un cran |
+| 79–83 | En prison pour 2d10 mois |
+| 84–89 | Il progresse : son travail monte d'un cran |
+| 90–93 | Il part dans une autre ville, et laisse peut-être un signe secret |
+| 94–97 | Il devient honnête. Avec une bonne relation, il t'aide encore si tu insistes |
+| 98–00 | On l'agresse : une Blessure Critique au hasard, mortelle peut-être |
+
+(DSLF 053 l.11-29)
+
+### Preuves
 
 **Cadence** (DSLF 053 l.9) :
 
@@ -266,6 +366,16 @@ Défauts : le texte des lignes DSLF 051 l.43-51 raconte la légende du *Red-Scar
 
 **Source :** DSLF 054 l.3-49
 
+### Règle
+
+#### Ton Contact › Un receleur d'Altdorf
+
+***August Sternwachter*** : travail très bon, relation Moyenne. Froide s'il apprend que tu es ami avec le gang des Hooks. (DSLF 054 l.17)
+
+La relation monte d'un cran si tu lui fais rencontrer Franz Baumann, ou si tu lui dis que le Marteau tordu d'Ubersreik est lié à Ranald. (DSLF 054 l.23, DSLF 054 l.33)
+
+### Preuves
+
 Receleur d'Altdorf, noble déchu des von Murmelhausen, proche des Fish (DSLF 054 l.5-13). Seul Contact du livre dont la qualité est donnée (DSLF 054 l.17) :
 
 > « If a Character in Altdorf is looking for a Fence Contact August may be recommended to them. He provides Superior Service and treats new acquaintances with Average Quality of Relationship. However, if he finds out that they have a friendly relationship with members of the Hooks gang, his Quality of Relationship is Chilly. » — DSLF 054 l.17
@@ -303,6 +413,16 @@ Défaut du texte : *leger* (DSLF 054 l.49).
 ## Contacts en aventure (Contacts and the GM)
 
 **Source :** DSLF 055 l.3-21
+
+### Règle
+
+#### Ton Contact › Pendant l'aventure
+
+- **Il te renseigne sans Test de Ragot.** (DSLF 055 l.7)
+- **Aide-le** quand il le demande, et vos liens se resserrent. Échoue, et il peut couper les ponts. (DSLF 055 l.17)
+- **Menacé**, il peut te mentir ou te piéger, contre son gré. (DSLF 055 l.21)
+
+### Preuves
 
 Conseils au MJ, sans Test ni valeur.
 
