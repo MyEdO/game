@@ -19,7 +19,7 @@ import { bonus, effectiveChar } from './characteristics';
 import type { DiceSpec } from './dice';
 import { DRUNK_CARACS, malusDIvresse, porteurDIvresse } from './passifsDIvresse';
 
-export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, malusDIvresse, porteurDIvresse } from './passifsDIvresse';
+export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, porteurDIvresse } from './passifsDIvresse';
 
 /** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
 export const EFFET_D_IVRESSE = 'ivresse';
