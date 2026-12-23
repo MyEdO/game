@@ -1169,11 +1169,13 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         : o.hours != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.hours) })
         : o.minutes != null ? tr('codex.fiche.minuteS', { v: miscastAmountLabel(o.minutes) })
         : o.days != null ? tr('codex.fiche.jourS', { v: miscastAmountLabel(o.days) }) : undefined;
-      const eff = effetDeContrecoup({ blocked: !!o.blocked, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
+      const eff = effetDeContrecoup({ blocked: !!o.blocked, dissipation: !!o.dissipation, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
       return skillId
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
     }
+    case 'muet':
+      return { t: 'text', text: `${tr('codex.op.muet')}${o.durationRounds != null ? ` (${tr('codex.fiche.roundS', { v: miscastAmountLabel(o.durationRounds) })})` : ''}` };
     case 'suppressTalents':
       return { t: 'kv', k: tr('codex.fiche.talentsSuspendus'), v: tr('codex.fiche.jourS2', { v: (o.talents as { id: string }[]).map((x) => refLabelAuCatalogue('talents', x, undefined, cat)).join(', '), v2: miscastAmountLabel(o.durationDays) }) };
     case 'deitySkillMod': {

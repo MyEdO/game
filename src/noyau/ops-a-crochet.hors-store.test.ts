@@ -44,7 +44,7 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
   const sort: EntreeVivante<EntreeDuDataset<'spells'>> = {
     id: 'sort-de-zone-5676', type: 'spells', label: 'Zone de test', family: 'arcane', ecole: 'Arcanes', subType: null,
     cn: 2, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 1 },
-    effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'heal', amount: 1 }] }] } },
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } }] } },
   };
 
   it('C9c : la pose de la zone d’un sort se dit par sa zone, nommée par le sort, ses Rounds et sa vue bloquée (#6926)', () => {
@@ -69,6 +69,6 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
     const banc = ouvrirLeBanc({ catalogue, etat: bataille([lanceur, cible]) });
     const garanti = { kind: 'effet', effet: { type: 'castSpell', casterId: lanceur.id, sort: { id: sort.id }, targetId: cible.id, mode: 'forcerLaReussite' } } as unknown as Flow;
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
-    expect((banc.getState().battle?.zones ?? []).map((z) => z.perRound)).toEqual([[{ op: 'heal', amount: 1 }]]);
+    expect((banc.getState().battle?.zones ?? []).map((z) => z.perRound)).toEqual([{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }]);
   });
 });

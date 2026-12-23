@@ -171,6 +171,7 @@ import {
   prisesEntieres,
   retirerLesUnites,
   unitesDeLObjet,
+  domaineDeLObjet,
   type ContexteDeNaissanceDObjet,
   type TrappingResolver,
 } from './items';
@@ -512,10 +513,13 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
     && (domaine === undefined || domaine === contexte.domaine)
     && (milieux === undefined || trouveDans(contexte.milieux ?? [], milieux, cat));
   // Objets POSSÉDÉS (Boussole, MDG 14 l.275), hors du port comme `lockpicks`/`isRations` ; un objet qui se porte
-  // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte.
+  // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte ;
+  // un objet lié à un Domaine, pour ce Domaine (VDM 12 l.9-11 ; CRB 099 l.9-11).
   const comptes = new Set<string>();
   const objets = (c.items ?? []).filter((it) => {
     if (!it.passive?.length || (isWearable(it, cat) && !isHeld(c, it))) return false;
+    const domaine = domaineDeLObjet(it, cat);
+    if (domaine !== undefined && domaine !== (contexte.domaine ?? skill.spec)) return false;
     if (it.trappingId !== undefined && comptes.has(it.trappingId)) return false;
     if (it.trappingId !== undefined) comptes.add(it.trappingId);
     return true;
@@ -1669,9 +1673,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
         const tb = o.ignoreTB === false ? bonus(effectiveChar(target, 'endurance', cat)) : 0;
         // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
-        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ; sinon le Corps.
+        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ; sinon celle de la touche (LDB 46 l.101).
         const tiree = o.localisationAuHasard ? hitLocationByShape(lecteurDe(iOp, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat) : undefined;
-        const locDesPA = tiree ?? (o.apFrom === 'least'
+        const locDesPA = tiree ?? (o.apFrom === undefined ? ctx.location ?? 'corps'
+          : o.apFrom === 'least'
           ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l, cat) < effectiveArmourAt(target, m, cat) ? l : m))
           : o.apFrom === 'membreAttaquant' ? membreDeLAttaque(ctx.attackKind, ctx.mainAdverse) : 'corps');
         const totalAP = effectiveArmourAt(target, locDesPA, cat);
@@ -2001,6 +2006,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.mod != null ? { mod: o.mod } : {}),
           ...(o.blocked ? { blocked: true } : {}),
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
+          ...(o.dissipation ? { dissipation: true } : {}),
           ...(o.sort ? { sort: o.sort } : {}),
           ...(o.pourLaProchaineAventure ? { aventure: true as const } : {}),
         };
@@ -2549,7 +2555,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
         poserUnPorteur(target, {
           effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)), ...(o.effet ? { effectId: o.effet } : {}),
-        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined);
+        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' }
+          : o.jusquADissipation ? { scale: 'permanent' }
+            : o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuProchainTourDe(target.id, false) : undefined);
         break;
       }
       case 'rollThreshold': {
@@ -3214,6 +3222,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (ctx.onSpendAdvantage) ctx.onSpendAdvantage(target, o.amount ?? 'tout');
         else perdreLElan(target, o.amount ?? 'tout', 'contenu', cat);
         if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
+        break;
+      }
+      case 'muet': {
+        const duree = durationFromOp(o, ctx, sujets);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [sansDuree(o)] });
+        appliquer(sansDuree(o), duree);
         break;
       }
       case 'mouvementOuAction': {

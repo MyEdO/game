@@ -12,7 +12,6 @@ import {
   discTiles,
   decayZones,
   crossZones,
-  zonesRoundTick,
   losBlockingTiles,
   sceneZonesToBattle,
   zoneCovers,
@@ -26,6 +25,7 @@ import { deFixe } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
 import { catalogueDuBanc } from '../banc.testkit';
+import { finDeRoundDesZones, surLOccupant } from './zones.testkit';
 
 const rng: RNG = deFixe(5) as RNG;
 const SORT_DE_ZONE = 'sort-de-zone-du-catalogue-de-test';
@@ -116,12 +116,12 @@ describe('crossZones — « Quiconque traverse le mur de feu » (LDB 47)', () =>
 describe('zonesRoundTick — « Quiconque se trouve dans la ZdE au début d’un Round » (Grands feux)', () => {
   const fire: BattleZone = {
     label: "Grands feux d'U'Zhul", tiles: discTiles({ x: 5, y: 5 }, 2), rounds: 4,
-    perRound: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }],
+    perRound: surLOccupant({ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }),
   };
   it('occupant : 1d10+6 Dégâts ignorant les PA (mitigés BE) + 1 En flammes', () => {
     const inZone = mk({ id: 'a', pos: { x: 6, y: 5 }, armour: { tete: 9, brasG: 9, brasD: 9, corps: 9, jambeG: 9, jambeD: 9 } as Combatant['armour'] });
     const outZone = mk({ id: 'b', pos: { x: 20, y: 20 } });
-    const ticks = zonesRoundTick([fire], [inZone, outZone], rng, idsDeTest, undefined, CAT);
+    const ticks = finDeRoundDesZones([fire], [inZone, outZone], rng, idsDeTest, CAT);
     // d10 scripté = 5 → 11 Dégâts − BE 3 = 8 (PA 9 ignorées)
     expect(inZone.wounds.current).toBe(4);
     expect(inZone.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
@@ -134,9 +134,9 @@ describe('zonesRoundTick — « Quiconque se trouve dans la ZdE au début d’un
 describe('le tour qu’une zone fait perdre a pour cause l’entité qui l’a posée (#5876)', () => {
   it('à chaque Round comme à la traversée, l’occupant perd son tour au nom du sort de la zone', () => {
     const source = { kind: 'sort' as const, id: SORT_DE_ZONE };
-    const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source, perRound: [{ op: 'loseTurn' }], onCross: [{ op: 'loseTurn' }] };
+    const zone: BattleZone = { label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source, perRound: surLOccupant({ op: 'loseTurn' }), onCross: [{ op: 'loseTurn' }] };
     const occupant = mk();
-    zonesRoundTick([zone], [occupant], rng, idsDeTest, undefined, CAT);
+    finDeRoundDesZones([zone], [occupant], rng, idsDeTest, CAT);
     expect([occupant.loseNextAction, occupant.loseNextMovement]).toEqual([{ ...source, cause: 'perdue' }, source]);
     const passant = mk({ pos: { x: 4, y: 5 } });
     crossZones([zone], passant, [{ x: 5, y: 5 }], () => undefined, rng, idsDeTest, undefined, CAT);
@@ -149,17 +149,17 @@ describe('immunité au Domaine du sort qui pose une zone', () => {
     const ops: NonNullable<BattleZone['onCross']> = [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }];
     const zone: BattleZone = {
       label: 'Zone de test', tiles: [{ x: 5, y: 5 }], rounds: 1, source: { kind: 'sort', id: SORT_DE_ZONE },
-      domainId: { id: 'bete' }, onCross: ops, perRound: ops,
+      domainId: { id: 'bete' }, onCross: ops, perRound: surLOccupant(...ops),
     };
     const zoneDuFeu: BattleZone = { ...zone, domainId: { id: 'feu' } };
     const protege = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
     crossZones([zone], protege, zone.tiles, () => undefined, rng, idsDeTest, undefined, CAT);
-    zonesRoundTick([zone], [protege], rng, idsDeTest, undefined, CAT);
+    finDeRoundDesZones([zone], [protege], rng, idsDeTest, CAT);
     expect(protege.wounds.current).toBe(12);
 
     const expose = mk({ traits: [{ id: 'manifestation-de-ghur' }] });
     crossZones([zoneDuFeu], expose, zone.tiles, () => undefined, rng, idsDeTest, undefined, CAT);
-    zonesRoundTick([zoneDuFeu], [expose], rng, idsDeTest, undefined, CAT);
+    finDeRoundDesZones([zoneDuFeu], [expose], rng, idsDeTest, CAT);
     expect(expose.wounds.current).toBe(6);
   });
 });
@@ -169,7 +169,7 @@ describe('GameOp[] dans une zone — wounds mitigé + condition unlessCondition 
   const ward: BattleZone = {
     label: 'Brasier corrosif', tiles: discTiles({ x: 5, y: 5 }, 1), rounds: 3,
     onCross: [{ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }],
-    perRound: [{ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }],
+    perRound: surLOccupant({ op: 'wounds', amount: 8, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }),
   };
   it('crossZones : 8 − BE 3 − PA 2 = 3 Blessures + Brisé entretenu sans empiler', () => {
     const m = mk({ id: 'm', pos: { x: 4, y: 5 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
@@ -181,9 +181,9 @@ describe('GameOp[] dans une zone — wounds mitigé + condition unlessCondition 
   });
   it('zonesRoundTick : même mitigation + Brisé entretenu pour l’occupant', () => {
     const c = mk({ id: 'a', pos: { x: 5, y: 5 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 } as Combatant['armour'] });
-    zonesRoundTick([ward], [c], rng, idsDeTest, undefined, CAT);
+    finDeRoundDesZones([ward], [c], rng, idsDeTest, CAT);
     expect(c.wounds.current).toBe(9);
-    zonesRoundTick([ward], [c], rng, idsDeTest, undefined, CAT);
+    finDeRoundDesZones([ward], [c], rng, idsDeTest, CAT);
     expect(c.wounds.current).toBe(6); // 2e tick : encore 3 Blessures
     expect(c.conditions.filter((x) => x.id === 'brise').reduce((a, x) => a + (x.value ?? 1), 0)).toBe(1); // entretenu
   });
@@ -236,7 +236,7 @@ describe('z-blind — zones authorées d’étage (#799)', () => {
     const [bz] = sceneZonesToBattle([trapUpstairs]);
     const ground = mk({ id: 'g', pos: { x: 4, y: 4 } });
     const upstairs = mk({ id: 'u', pos: { x: 4, y: 4, z: 1 } });
-    const ticks = zonesRoundTick([bz], [ground, upstairs], rng, idsDeTest, undefined, CAT);
+    const ticks = finDeRoundDesZones([bz], [ground, upstairs], rng, idsDeTest, CAT);
     expect(ground.conditions.some((c) => c.id === 'en-flammes')).toBe(false);
     expect(upstairs.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
     expect(ticks.every((t) => t.combatant.id === 'u')).toBe(true);

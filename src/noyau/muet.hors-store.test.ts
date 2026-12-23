@@ -1,0 +1,121 @@
+/**
+ * QUI NE PEUT PAS PARLER (`muetPar`) ne lance, ne contre ni ne dissipe, et focalise. LDB 46 l.117, l.156, l.160 ;
+ * LDB 40 l.17 ; LDB 48 l.25 ; LDB 18 l.344-346 ; MDG 07 l.250 ; ADE3 56 l.137 ; VDM 11 l.268-280
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { traumaById, avecSequelles } from '../engine/trauma';
+import { applyOps, type GameOp } from '../engine/ops';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { COND, projeterLesEtats } from '../engine/conditions';
+import { desDuTest } from '../engine/dice.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { muetPar } from '../engine/magic';
+import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
+import type { ActiveEffect, Combatant } from '../engine/types';
+import type { Flow } from '../engine/flowCore';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
+import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { offresDeLActif, refusDeFocalisation } from './actionRegistry';
+import { counterspellCandidates, refusDuLancer } from './combatFlow';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+
+const SORT = sortDeTest('sort-du-muet', { cn: 2 });
+poserLesSorts(SORT);
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+const cat = () => banc.getState().catalogue;
+
+const effet = (reste: Partial<ActiveEffect>): ActiveEffect => ({ label: 'Effet témoin', bonus: 0, duration: { scale: 'rounds', left: 9 }, ...reste });
+const lanceur = (id: string, kind: 'heros' | 'ennemi', reste: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, kind, characteristics: { intelligence: 60, 'force-mentale': 60 }, spells: [SORT.id],
+  skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 20 }] as Combatant['skills'], ...reste,
+});
+/** `a` au tour, face à `e` qui porte un Sort à dissiper. */
+function enCombat(etat: Partial<Combatant>): Combatant {
+  const a = lanceur('a', 'heros', { pos: { x: 1, y: 1 }, ...etat });
+  const e = lanceur('e', 'ennemi', { pos: { x: 2, y: 1 }, activeEffects: [effet({ spell: { spellId: SORT.id, casterId: 'e', label: 'Sort témoin', ni: 2 } })] });
+  banc.setState({ mode: 'battle', refus: null, party: [a], battle: { combatants: [a, e], order: ['a', 'e'], baseOrder: ['a', 'e'], turn: 0, round: 1, action: null, selectedSpellId: null,
+    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, loadoutSwapped: false, over: null, log: [] } as never });
+  return a;
+}
+/** Ce que `a` peut : lancer, contrer le Sort de `e`, dissiper (offre et geste), focaliser. */
+function pouvoirs(a: Combatant) {
+  const s = banc.getState();
+  const e = s.battle!.combatants[1];
+  const sort = garanti(entreeDe('spells', SORT.id, cat()), SORT.id, 'sort de fixture');
+  const offre = offresDeLActif({ state: s, active: a, battle: s.battle!, scene: s.scene, gameTime: s.gameTime }).some((o) => o.actionId === 'dissipation-sort');
+  const contre = counterspellCandidates(s.battle, null, e, a, cat()).some((c) => c.id === 'a');
+  const refusDeDissiper = ditParLeGeste(banc, () => s.dissiperLeSort('a', SORT.id, 'e')).refus;
+  return { lancer: refusDuLancer(s, a, e, sort), contre, offre, refusDeDissiper, focaliser: refusDeFocalisation(a, sort, cat()) };
+}
+const libre = { lancer: null, contre: true, offre: true, refusDeDissiper: null, focaliser: null };
+const muet = (par: string) => {
+  const refus = { motif: 'muet', qui: 'a', par };
+  return { lancer: refus, contre: false, offre: false, refusDeDissiper: refus, focaliser: null };
+};
+
+const opsDe = (n: unknown): GameOp[] => (Array.isArray(n) ? n.flatMap(opsDe)
+  : n && typeof n === 'object' ? [...('op' in n ? [n as GameOp] : []), ...Object.values(n).flatMap(opsDe)] : []);
+
+describe('la privation de parole', () => {
+  it('un lanceur qui parle peut tout', () => expect(pouvoirs(enCombat({}))).toEqual(libre));
+
+  /** MUTATIONS : `muetPar` rend null (`magic.ts`) ; `!muetPar` retiré de `tenteLeContreSort` (`combatFlow.ts`), de
+   *  `sortsDissipables` (`actionRegistry.ts`), et son refus de `dissiperLeSort` (`combatSlice.ts`) — rouge à chacune. */
+  it('l’op `muet` : ni Incantation, ni Contre-sort, ni dissipation, mais la Focalisation', () => {
+    expect(pouvoirs(enCombat({ activeEffects: [effet({ passive: [{ op: 'muet' }] as never })] }))).toEqual(muet('Effet témoin'));
+  });
+
+  it('la suffocation rend muet, sauf qui n’a pas besoin de respirer', () => {
+    expect(pouvoirs(enCombat({ activeEffects: [effet({ suffocates: true })] }))).toEqual(muet('Suffocation'));
+    expect(pouvoirs(enCombat({ activeEffects: [effet({ suffocates: true }), effet({ noBreath: true })] }))).toEqual(libre);
+  });
+
+  it('la Marque de Khorne interdit la Langue (Magick) et la Focalisation, sauf pour dissiper (MDG 07 l.250)', () => {
+    expect(pouvoirs(enCombat({ traits: [{ id: 'marque-de-khorne' }] as Combatant['traits'] })))
+      .toMatchObject({ contre: true, offre: true, refusDeDissiper: null, lancer: { motif: 'incantationBloquee' }, focaliser: expect.objectContaining({}) });
+  });
+
+  it('l’interdit qui comprend la dissipation : ni lancer, ni focaliser, ni contrer, ni dissiper (ADE3 56 l.137)', () => {
+    const interdit = (dissipation: boolean) => {
+      const a = lanceur('a', 'heros');
+      applyOps(a, [{ op: 'castPenalty', blocked: true, minutes: 4, ...(dissipation ? { dissipation } : {}) }], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: cat(), label: 'Interdit témoin' } as never);
+      return pouvoirs(enCombat({ castPenalties: a.castPenalties }));
+    };
+    const refus = { motif: 'incantationBloquee', qui: 'a', par: 'Interdit témoin' };
+    expect(interdit(true)).toEqual({ lancer: refus, contre: false, offre: false, refusDeDissiper: refus, focaliser: expect.objectContaining({ par: 'Interdit témoin' }) });
+    expect(interdit(false)).toMatchObject({ lancer: refus, contre: true, offre: true, refusDeDissiper: null });
+  });
+
+  it('de la Bête indomptée, Sort instantané, elle dure jusqu’à la dissipation (VDM 11 l.280)', () => {
+    const c = lanceur('a', 'heros');
+    applyOps(c, opsDe(entreeDe('spells', 'bete-indomptee', cat())?.effects).filter((o) => o.op === 'muet'), { rng: desDuTest, idNeuf: idsDeTest, auteurId: 'e', now: 0, catalogue: cat(), label: 'Malédiction témoin', sourceSpell: { spellId: SORT.id, casterId: 'e', label: 'Malédiction témoin', ni: 2 } } as never);
+    expect([c.activeEffects?.[0].duration, muetPar(c, cat()), dispellableSpellsOn([c]).map((d) => d.spellId)]).toEqual([{ scale: 'permanent' }, 'Malédiction témoin', [SORT.id]]);
+    dissipateSpell([c], SORT.id, 'e', [] as never, cat());
+    expect(muetPar(c, cat())).toBeNull();
+  });
+});
+
+describe('ce qui prive de parole dans la donnée', () => {
+  it('chacun des Sorts dont la prose prive de parole le porte', () => {
+    const portent = collectionDuCatalogue('spells', cat()).filter((s) => opsDe(s.effects as Flow).some((o) => o.op === 'muet' || o.op === 'suffocate')).map((s) => s.id);
+    expect(portent).toEqual(expect.arrayContaining(['forme-bestiale', 'langue-bestiale', 'incarnation-de-wyssan', 'chair-de-pierre', 'charme-changeant', 'ombres-etrangleuses', 'bete-indomptee']));
+  });
+
+  it('Pas voilé, seul, interdit aussi de dissiper (ADE3 56 l.137)', () => {
+    const portent = (['spells', 'traits'] as const).flatMap((c) => collectionDuCatalogue(c, cat()).filter((e) => opsDe(e).some((o) => o.op === 'castPenalty' && o.dissipation)).map((e) => e.id));
+    expect(portent).toEqual(['pas-voile']);
+  });
+
+  it('la langue amputée ; l’effet temporisé, à son terme, rend la parole', () => {
+    expect(muetPar(lanceur('a', 'heros', { traumas: avecSequelles([], [traumaById('langue-amputee', 'tete', cat())]) }), cat())).toBe('Langue amputée');
+    const c = lanceur('a', 'heros');
+    applyOps(c, [{ op: 'muet', durationRounds: 3 } as GameOp], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: cat(), label: 'Propos témoins' } as never);
+    expect([c.activeEffects?.[0].duration, muetPar(c, cat()) !== null]).toEqual([{ scale: 'rounds', left: 3 }, true]);
+    c.activeEffects = [];
+    projeterLesEtats(c, [{ id: COND.enFlammes, value: 1 }]);
+    expect(muetPar(c, cat())).toBeNull();
+  });
+});

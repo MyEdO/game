@@ -165,6 +165,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'domaineNonPratique': return { qui: r.qui, domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'spellUnknown': case 'rituelAlreadyStarted':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };

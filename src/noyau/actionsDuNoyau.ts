@@ -43,6 +43,7 @@ import type {
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
+  IdDeDomaine,
   IdDePanoplie,
   IdDeCondition,
   IdDeFaveur,
@@ -340,8 +341,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
    *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
-  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
-  designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
+  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu, ou un objet de sorcier à un Domaine pratiqué.
+   *  LDB 46 l.113 ; VDM 12 l.23, l.48 ; CRB 099 l.9 */
+  designerLObjet: (uid: IdDObjet, designe: IdDeSort | IdDeDomaine) => void;
   /** Édite la bio mutable d'un héros hors combat (Motivation + Ambitions court/long, LDB 05) — persisté en save + roster. */
   ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: TexteLibre; ambitionShort?: TexteLibre; ambitionLong?: TexteLibre; destinee?: TexteLibre }) => void;
   /** CRB 021 l.203 */

@@ -580,6 +580,8 @@ export interface CastPenalty {
   mod?: number;
   /** Tests interdits (« Vous abusez de ma patience », « Propos ésotériques »…). */
   blocked?: boolean;
+  /** Avec `blocked` : ni Contre-sort ni dissipation. ADE3 56 l.137 */
+  dissipation?: boolean;
   /** « Pensez à vos actes » : tout Test de Prière réussi est plafonné à 0 DR. */
   maxZeroDR?: boolean;
   /** `ouvert` : ne vaut qu'au Test de lancement d'un sort qu'un effet `sortOuvert` ouvre au porteur. Lustria 87 l.143 */
@@ -792,7 +794,7 @@ export interface ActiveEffect {
   opsPerRound?: import('./ops').GameOp[];
   /** Origine des ops différées portée jusqu'à leur exécution. CRB 038 l.92 */
   origineDuCoup?: 'attaque' | 'critique';
-  /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound`. VDM 10 l.518 */
+  /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound` et ses `effects`. VDM 10 l.518 */
   drDIncantation?: import('./formule').DrsDuCtx['drDIncantation'];
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
@@ -1220,7 +1222,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   trappingId?: string;
   /** Spécialisation de CETTE possession : la précision imprimée entre parenthèses d'une dotation — `LDB 08` l.1130
    *  « outils de la profession (Maréchal-ferrant) » —, ou, d'un objet donné par `giveTrapping`, une entrée du pool que son
-   *  trapping déclare (`specsSource`), jugée au parse de l'op (`objetDonneSpecialisableSchema`). DONNÉE, pas affichage :
+   *  trapping déclare (`specsSource`), jugée au parse de l'op (`objetDonneSpecialisableSchema`), ou le Domaine d'un objet
+   *  de sorcier (`domaineDeLObjet`, VDM 12 l.23, l.48 ; CRB 099 l.9). DONNÉE, pas affichage :
    *  elle vit sur l'OBJET parce que deux objets du même trapping doivent rester DISCERNABLES. Posée par la ref qui donne
    *  l'objet (`gabaritSpecialise`) ; rendue par `itemLabel` via `refLabel`. VDM 12 l.364 */
   spec?: string;

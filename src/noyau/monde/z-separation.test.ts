@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
 import { entityBlockedAt } from './sceneRules';
 import { distanceDeCombat } from './footprint';
 import { combatantsWithinRadius, combatantAtTile, occupied } from './combatGeometry';
-import { zoneCovers, crossZones, zonesRoundTick, sceneZonesToBattle, type BattleZone } from './zones';
+import { zoneCovers, crossZones, sceneZonesToBattle, type BattleZone } from './zones';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
@@ -20,6 +20,7 @@ import type { Scene, SceneEntity, SceneEffectZone } from './scene';
 import type { Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { finDeRoundDesZones, surLOccupant } from './zones.testkit';
 
 const CAT = catalogueDeTest({});
 
@@ -99,7 +100,7 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
   const zoneOnZ1: BattleZone = {
     label: 'brasier', tiles: [{ x: 4, y: 4, z: 1 }], rounds: 3,
     onCross: [{ op: 'wounds', amount: 5 }],
-    perRound: [{ op: 'wounds', amount: 5 }],
+    perRound: surLOccupant({ op: 'wounds', amount: 5 }),
     barrier: {},
   };
 
@@ -125,13 +126,13 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
 
   it("perRound (zonesRoundTick) — NÉGATIF : combattant z0 stationné au même (x,y), inerte", () => {
     const c = mk('c', 4, 4, 0);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
+    const out = finDeRoundDesZones([zoneOnZ1], [c], rng, idsDeTest, CAT);
     expect(out).toEqual([]);
     expect(c.wounds.current).toBe(20);
   });
   it('perRound (zonesRoundTick) — POSITIF : combattant z1 stationné dedans, subit perRound', () => {
     const c = mk('c', 4, 4, 1);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
+    const out = finDeRoundDesZones([zoneOnZ1], [c], rng, idsDeTest, CAT);
     expect(out.length).toBe(1);
     expect(c.wounds.current).toBe(15);
   });

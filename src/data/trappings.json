@@ -25010,6 +25010,8 @@
       "book": "vents-de-la-magie",
       "page": 151
     },
+    "specsSource": "arcaneDomains",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -25073,6 +25075,8 @@
       "book": "vents-de-la-magie",
       "page": 151
     },
+    "specsSource": "arcaneDomains",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -25135,6 +25139,8 @@
       "book": "vents-de-la-magie",
       "page": 151
     },
+    "specsSource": "arcaneDomains",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -25207,6 +25213,7 @@
       "book": "vents-de-la-magie",
       "page": 152
     },
+    "specsSource": "arcaneDomains",
     "shape": {
       "id": "baton"
     },

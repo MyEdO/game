@@ -206,6 +206,8 @@ import {
   isMagicMissile,
   castAfterCrit,
   incantationArcane,
+  castBlockedBy,
+  muetPar,
   knowsCastingSkill,
 } from '../engine/magic';
 import { type OvercastAxis, overcastSourceOf, overcastDurationParts } from '../engine/overcast';
@@ -2449,6 +2451,10 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // LDB 46 l.160 ; LDB 09 l.30
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
+      const muet = muetPar(lanceur, s.catalogue);
+      if (muet) return void refuserGesteDuSiege(get, set, { motif: 'muet', qui: nomDe(lanceur), par: dataLabel(muet) });
+      const interdit = castBlockedBy(lanceur, 'dissipation', s.catalogue); // ADE3 56 l.137
+      if (interdit) return void refuserGesteDuSiege(get, set, { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) });
       const population = battle ? battle.combatants : s.party;
       const target = dispellableSpellsOn(population).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });

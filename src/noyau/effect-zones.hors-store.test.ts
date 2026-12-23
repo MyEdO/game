@@ -14,12 +14,13 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';
 import {
-  zoneAreaTiles, sceneZonesToBattle, decayZones, crossZones, zonesRoundTick, barrierTilesFor, type BattleZone,
+  zoneAreaTiles, sceneZonesToBattle, decayZones, crossZones, barrierTilesFor, type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
 import type { BattleState } from './etat';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { finDeRoundDesZones } from './monde/zones.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -88,7 +89,7 @@ describe('runtime : un piège authoré frappe via le runtime des zones de Sort',
   ]);
   it('stationner dedans (perRound) : 8 − BE 3 = 5 Blessures', () => {
     const victim = mk({ id: 'v', pos: { x: 5, y: 5 } });
-    zonesRoundTick([trap as BattleZone], [victim], rng, idsDeTest);
+    finDeRoundDesZones([trap as BattleZone], [victim], rng, idsDeTest);
     expect(victim.wounds.current).toBe(7);
   });
   it('traverser (onCross) : Dégâts + État Empoisonné', () => {

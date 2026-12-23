@@ -290,10 +290,9 @@ export interface BattleState {
   domainCasts?: { targetId: string; domain: string }[];
   /** Option « Vents Tourbillonnants » (LDB 46 l.179-190) : force des Vents tirée pour LE combat (ou
    *  re-tirée à chaque Round en grain `round`, `noyau/combat/roundHooks.ts`) — `mod` s'ajoute aux
-   *  Tests d'Incantation ET de Focalisation (`windsMagicModOf`). `revealed` = un porteur de Seconde
-   *  vue a réussi le Test de Perception Facile (+40, l.181) : sa ligne se dit à tout jet (`combatOrParty.ts`). Le `mod`
-   *  reste appliqué (visible au breakdown du jet) même non révélé. Absent = règle inactive. */
-  windsOfMagic?: { roll: number; mod: number; revealed: boolean } | null;
+   *  Tests d'Incantation ET de Focalisation (`ventsAnnonces`). `revealed` : les ids des porteurs de Seconde
+   *  vue qui ont réussi le Test de Perception (l.181), les seuls à qui la ligne se dit avant le dé. Absent = règle inactive. */
+  windsOfMagic?: { roll: number; mod: number; revealed: string[] } | null;
   /** Réserves d'Avantage par CAMP (Aux Armes, Annexe I — mode « Avantage de groupe ») : présentes
    *  seulement quand la règle `combat-aa-avantage-groupe` est active. SOURCE DE VÉRITÉ de l'Avantage ;
    *  chaque `Combatant.advantage` en est la PROJECTION du camp (`mirrorPools`). Absent en mode Livre de base. */
