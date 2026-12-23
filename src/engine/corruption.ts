@@ -30,7 +30,7 @@ import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from '.
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
 import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
-import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { effetsAgissants } from './suspension';

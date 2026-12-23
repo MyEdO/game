@@ -12,7 +12,7 @@ import { mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catal
 import { deDeTirageDe } from '../data/schemas/rangees';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
