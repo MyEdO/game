@@ -700,10 +700,19 @@ export function avecLaSeconde(jet: Omit<JetDeTest, 'teste'>, p: { second?: Casca
   return p.second ? combinerLesTests(t, lire({ ...jet, teste: p.second.teste }, t.roll, cibleDe(p.second))) : t;
 }
 
-/** Le jet `t`, inversé depuis le jet posé `avant`, sa seconde lecture relue sur le dé inversé contre la cible qu'elle
- *  avait mesurée. LDB 12 l.42, l.206 */
-export const avecLaSecondeInversee = (t: TestResult, avant: JetPose): TestResult =>
-  (avant.secondeLecture ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(avant.secondeLecture))) : t);
+/** Le jet `t` de l'étape ou de la rangée `p`, inversé depuis le jet posé `avant`, sa seconde lecture relue sur le dé
+ *  inversé contre la cible qu'elle avait mesurée, sans son DR de réussite (`avecLesDRDeReussite`). LDB 12 l.42, l.206 */
+export function avecLaSecondeInversee(t: TestResult, p: { second?: CascadeSecondRead }, avant: JetPose): TestResult {
+  const b = avant.secondeLecture;
+  return b ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(b.success ? bumpSL(b, -(p.second?.bonusSlOnSuccess ?? 0)) : b))) : t;
+}
+
+/** Le jet `t`, chaque lecture réussie augmentée du DR de réussite que `p` lui déclare. LDB 10 l.19 ; LDB 12 l.206 */
+export function avecLesDRDeReussite(p: Pick<RollParticipant, 'bonusSlOnSuccess'> & { second?: Pick<CascadeSecondRead, 'bonusSlOnSuccess'> }, t: TestResult): TestResult {
+  const lue = <T extends JetPose>(j: T, dr?: number): T => (j.success && dr ? bumpSL(j, dr) : j);
+  const a = lue(t, p.bonusSlOnSuccess);
+  return a.secondeLecture ? { ...a, secondeLecture: lue(a.secondeLecture, p.second?.bonusSlOnSuccess) } : a;
+}
 
 /**
  * LE ROULAGE d'un dé d'étape — UN d100 dans les deux modes (parité de flux RNG garantie), puis
@@ -727,18 +736,17 @@ export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: Op
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
- *  `meta.modificateurDR` sur tout jet, `bonusSlOnSuccess` sur le jet ainsi modifié s'il est réussi, puis la ré-opposition
+ *  `meta.modificateurDR` sur tout jet, les DR de réussite sur le jet ainsi modifié (`avecLesDRDeReussite`), puis la ré-opposition
  *  au jet figé `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 10 l.19 ; LDB 12 l.160 ;
  *  CRB 024 l.58-63 */
 export function drDuJetDeCascade(
-  p: Pick<RollParticipant, 'bonusSlOnSuccess'> & { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation },
+  p: Pick<RollParticipant, 'bonusSlOnSuccess'> & { second?: CascadeSecondRead; target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation },
   t: TestResult,
   opposed?: OpposedRowFreeze,
 ): CascadeRoll {
   if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
   const mod = p.meta?.modificateurDR;
-  const m = typeof mod === 'number' ? bumpSL(t, mod) : t;
-  const b = m.success && p.bonusSlOnSuccess ? bumpSL(m, p.bonusSlOnSuccess) : m;
+  const b = avecLesDRDeReussite(p, typeof mod === 'number' ? bumpSL(t, mod) : t);
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success };
 }

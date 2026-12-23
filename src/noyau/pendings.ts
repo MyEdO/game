@@ -516,6 +516,8 @@ export interface ShipManeuverParticipant extends RollParticipant {
   /** Compétence de Navigation du navire (`propulsionDuNavire().competence`), posée à la construction :
    *  spécialise la Compétence du rôle (`competencesDuRole`, MDG 13 l.18-19). */
   navigation: RefDesignee;
+  /** Le contexte de tout jet de rôle (`jetDuRole`), que lit le jet de la rangée. MDG 09 l.54 */
+  contexte: 'equipage';
   /** Sens NARRATIVEMENT sollicité par CE Test précis (ex. Vigie du phare, MDG 13 l.337 — visuel), posé
    *  À LA CONSTRUCTION de l'étape par l'appelant qui connaît le contexte (`buildVoyageCrewStep`, kind
    *  `'equipage-phare'`, `seaVoyageFlow.ts`). Restreint les `skillMod` sense-scopés (Surdité, LDB 18) via
@@ -1918,6 +1920,8 @@ export interface CascadeSecondRead extends Omit<CibleMesuree, 'forcee' | 'drDAva
   base?: number;
   /** Difficulté du Test combiné, telle qu'elle se lit sur la ligne (elle est déjà dans `target`). */
   difficulty?: Difficulty;
+  /** +DR de cette lecture réussie (`RollParticipant.bonusSlOnSuccess`). LDB 10 l.19 */
+  bonusSlOnSuccess?: number;
 }
 
 /** Un CONTRIBUTEUR à une étape À PARTICIPANTS de cascade (batch multi). GÉNÉRIQUE, kind-agnostique : sa

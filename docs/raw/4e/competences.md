@@ -1487,7 +1487,7 @@ Usages (Test étendu de **Savoir (Magie)**) :
 - `LDB 09 l.358` (Métier comme Savoir → Int) : couvert § Métier + § Règle optionnelle + Implémente.
 - `LDB 09 l.293` (Intimidation → carac réglable) : couvert § Intimidation + § Règle optionnelle + Implémente.
 - `LDB 18 l.202` (traumatisme → pénalité Langue) : hors scope de ce fichier (domaine Traumatisme) ;
-  mentionné dans `testValue` via `traumaSkillPenalty`. Voir `traumatisme.md`.
+  mentionné dans `testValue` via `skillModParts`. Voir `traumatisme.md`.
 - `LDB 09 l.34-45` (Compétences groupées) : couvert § Compétences Groupées + Implémente.
 - `ADE II 2 l.771` (ogre Langue Magick / Endurance) : couvert § Extension ogre.
 

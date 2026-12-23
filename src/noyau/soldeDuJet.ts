@@ -1,74 +1,91 @@
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { plafondDeDR } from '../engine/magic';
-import { drDesEffetsDuTest } from '../engine/ops';
-import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, sourcesDAvantage } from '../engine/conditions';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { apportsDeLaFiche, modulationDeLaFiche, type JetDUneFiche, type PartieDuPorteur } from '../engine/apportsDeLaFiche';
+import { isEngaged } from '../engine/engagement';
+import { talentTestSLBonus } from '../engine/magic';
+import { charDRBonusOf, offTerrainTestDR, skillDRBonus } from '../engine/ops';
+import { evalCondition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
-import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
-import { avecPlafond, avecSource, probabiliteDeReussite, type Cible, type JetDeTest, type ModulationDuJet } from '../engine/tests';
-import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
+import type { JugeDesConditions } from '../engine/talentsPossedes';
+import { probabiliteDeReussite, type Cible, type JetDeTest, type ModulationDuJet } from '../engine/tests';
+import type { Combatant, ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { EtatDeJeu } from './etat';
+import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { porteurParId } from './monde/combatants';
+import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import type { CascadeSecondRead } from './pendings';
 import { sourcesDeMonture } from './mount';
 
 type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`. */
-export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>): (cond: Condition) => boolean {
-  return (cond) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle }, catalogueDu(s));
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s` et l'Engagement de son porteur. */
+export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>): JugeDesConditions {
+  const cat = catalogueDu(s);
+  return (cond, porteur) => evalCondition(cond, {
+    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, engaged: !!s.battle && isEngaged(porteur, s.battle.combatants, cat),
+  }, cat);
 }
 
-/** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */
-type JetDUneFiche = JetDeTest & { readonly teste: TestDesigne };
-
-/** Le porteur du jet `jet` dans `s`, `null` sans fiche. */
-export const porteurDuJet = (s: PartieLue, jet: JetDeTest): Combatant | null =>
-  (jet.porteur === null ? null : porteurParId(s, jet.porteur) ?? null);
+/** Le porteur du jet `jet` dans `s`, acteur en jeu ou PNJ de scène à sa fiche (`ficheDuPnjDeScene`), `null` sans fiche. */
+export const porteurDuJet = (s: PartieLue, { porteur }: Pick<JetDeTest, 'porteur'>): Combatant | null =>
+  (porteur === null ? null : porteurParId(s, porteur) ?? ficheDuPnjDeScene(s, porteur) ?? null);
 
 /** L'Activité d'interlude que le héros `heroId` jette : celle du porteur de son jet d'Activité ou du Flow qu'il porte. */
 const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
   [{ heroId: s.pendingActivity?.heroId, activite: s.pendingActivity?.activityId }, s.pendingTest?.porteur].find((p) => p?.heroId === heroId)?.activite;
 
-/** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
- *  jetons, États et privations (sa monture, `sourcesDeMonture` ; ses séquelles ; ses Traits et ses Talents,
- *  `sourcesDAvantage`), le Test que lisent ses jetons (`q`, entre deux aventures tant qu'un intermède est ouvert), et les
- *  DR que sa composition ne range pas : effets (`drDesEffetsDuTest`), séquelles, bras, et hors attaque et parade États et
- *  passifs ; la cible prend aussi son plafond de DR (`plafondDeDR`). Lue par le dé (`modulerLeJet`) et par ses chances
- *  (`modulationDuJet`). CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5 ; LDB 40 l.57 */
-export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; echec: boolean } {
-  const cat = catalogueDu(s);
-  if (!c) return { cible, q: { ...jet.teste }, dr: 0, echec: false };
-  const { teste, contexte, psych, menace } = jet;
-  const carac = effectiveSkillCharKey(c, teste, undefined, cat);
-  const atteintes = c.traumas?.some((t) => t.crb) || c.activeEffects?.some((e) => e.testModHand && e.testModDR);
-  const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
-  const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s), cat)];
+/** Ce que la partie `s` dit du porteur `c` d'un jet neuf ; entre deux aventures tant qu'un intermède est ouvert. */
+function partieDuPorteur(s: PartieLue, c: Combatant): PartieDuPorteur {
   const activite = activiteJetee(s, c.id);
-  const q: ReverseQuery = { ...teste, ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) };
-  const bras = effets?.prise;
-  const ctxEtat = { skill: teste.skill?.id, characteristic: carac, contexte, psych };
-  const dr = drDesTestsBruts(c, q) + (effets?.dr ?? 0) + drDesEffetsDuTest(c, { ...teste, contexte, menace }, carac, cible.combat, cat)
-    + (bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0)
-    + (cible.combat ? 0 : sommeDesModificateursDR([...drDesEtats(c, ctxEtat, cat), ...drPassifs(c, ctxEtat, cat)]));
-  const plafond = plafondDeDR(c, teste.skill, cat);
-  const sourcee = sources.reduce(avecSource, cible);
-  return { cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, dr, echec: !!effets?.echec };
+  return {
+    monture: sourcesDeMonture(s, c, catalogueDu(s)), whenHolds: conditionsTenues(s),
+    interlude: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) },
+  };
 }
 
-/** Ce que le jet neuf `jet` reçoit de son porteur contre `cible` (`apportsDuPorteur`), tel que son dé le prend ; `null`
- *  quand son porteur échoue d'office. CRB 024 l.50-63 */
-export function modulationDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): ModulationDuJet | null {
+/** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` dans la partie `s` (`apportsDeLaFiche`), rien sans
+ *  fiche. Lu par le dé (`modulerLeJet`) ; ses chances le lisent par `modulationDuJet`. */
+export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; echec: boolean } {
+  return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c)) : { cible, q: { ...jet.teste }, dr: 0, echec: false };
+}
+
+/** Ce que le jet neuf `jet` reçoit de son porteur contre `cible` (`modulationDeLaFiche`), ses seules sources sans fiche ;
+ *  `null` quand son porteur échoue d'office. CRB 024 l.50-63 */
+export function modulationDuJet(s: PartieLue, jet: JetDUneFiche & Pick<JetDeTest, 'porteur'>, cible: Cible): ModulationDuJet | null {
   const c = porteurDuJet(s, jet);
-  const a = apportsDuPorteur(s, jet, c, cible);
-  return a.echec ? null : { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr };
+  return c ? modulationDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c)) : { solde: soldeDuTest(null, jet.teste, cible, catalogueDu(s)).net, dr: 0 };
 }
 
 /** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible`, ce que son porteur y apporte compris
  *  (`modulationDuJet`) : la fréquence que rendrait le dé. CRB 024 l.50-54 */
-export function chancesDuJet(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
+export function chancesDuJet(s: PartieLue, jet: JetDUneFiche & Pick<JetDeTest, 'porteur'>, cible: Cible): number {
   const modulation = modulationDuJet(s, jet, cible);
   return modulation ? probabiliteDeReussite(cible, undefined, catalogueDu(s), modulation) : 0;
+}
+
+/** +DR d'un Test de Compétence/Caractéristique RÉUSSI (LDB 10) — règle UNIVERSELLE `talentTestSLBonus`
+ *  (matcher STRUCTURÉ `test.matches`, par id ; son contexte `when` évalué sur l'état : Round de combat,
+ *  Condition `roundDeCombat`), PLUS les +DR d'effet actif/trait par Compétence (`skillDRBonus`,
+ *  MDG 09 l.232) et par Caractéristique (`charDRBonusOf`, MDG 09 l.236), le −DR hors de son terrain
+ *  (MDG 16 l.17), et le Niveau du Chef de guerre en vue (`drDuChefDeGuerreEnVue`, LDB 10 l.1085). Lu par le Test de scène,
+ *  le soin et les deux lectures d'un Test combiné (`lecturesDuTestCombine`). */
+export function drDeReussiteDuTest(s: PartieLue, actor: Combatant, test: SujetDuJet): number {
+  const cat = catalogueDu(s);
+  return talentTestSLBonus(actor, test, conditionsTenues(s), cat)
+    + (test.skill ? skillDRBonus(actor, test.skill, undefined, cat) : 0)
+    + charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat)
+    + offTerrainTestDR(actor, cat)
+    + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, actor, test, cat) : 0);
+}
+
+/** Les deux lectures d'un Test combiné de `acteur`, `teste` puis `second`, chacune portant le DR de réussite de sa propre
+ *  Compétence (`drDeReussiteDuTest`), à étaler sur l'étape ou la rangée ; sans `acteur`, aucun. LDB 10 l.19 ; LDB 12 l.202-208 */
+export function lecturesDuTestCombine(s: PartieLue, acteur: Combatant | undefined, teste: TestDesigne, second: CascadeSecondRead): { bonusSlOnSuccess?: number; second: CascadeSecondRead } {
+  const deReussite = (test: TestDesigne): { bonusSlOnSuccess?: number } => {
+    const dr = acteur ? drDeReussiteDuTest(s, acteur, test) : 0;
+    return dr ? { bonusSlOnSuccess: dr } : {};
+  };
+  return { ...deReussite(teste), second: { ...second, ...deReussite(second.teste) } };
 }

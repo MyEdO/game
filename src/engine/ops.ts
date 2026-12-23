@@ -20,7 +20,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { getTestPolicy } from './testPolicy';
-import { matchApplies, niveauxAuDR, type SujetDeLaLigneTests } from './talentsPossedes';
+import { matchApplies, niveauxAuDR, type JugeDesConditions, type SujetDeLaLigneTests } from './talentsPossedes';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import {
@@ -462,7 +462,7 @@ function jetEspere(t: TermeDeJet): number {
 
 /** Le DR des effets d'un porteur entre-t-il dans la cible de chaque dé, avant le verdict ? Oui au cœur dont le DR juge la
  *  réussite : `drDesEffetsDuTest` le compte alors seul, et les lecteurs de site (`skillDRBonus`, `charDRBonusOf`,
- *  `offTerrainTestDR`, `talentTestSLBonus`) n'en rendent que ce que leur site connaît seul. Unique aiguillage des deux.
+ *  `offTerrainTestDR`, `talentTestSLBonus`) n'en rendent que le DR borné à un Domaine, que leur site connaît seul. Unique aiguillage des deux.
  *  LDB 10 l.19 ; CRB 024 l.58-63 */
 export const drDesEffetsDansLaCible = (cat: Catalogue): boolean => getTestPolicy(cat).verdict === 'dr';
 
@@ -519,13 +519,14 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string |
 
 /** Le DR que les effets de `c` ajoutent à la cible de tout dé jeté au Test `q`, de Caractéristique `carac`, avant son
  *  verdict : par Compétence hors Domaine, par Caractéristique, hors de son terrain, et, hors attaque et parade
- *  (`combat`), par ses Talents ; 0 au cœur où ces DR ne valent que sur une réussite (`drDesEffetsDansLaCible`).
+ *  (`combat`), par ses Talents, leurs Conditions jugées par `whenHolds` ; 0 au cœur où ces DR ne valent que sur une
+ *  réussite (`drDesEffetsDansLaCible`).
  *  CRB 024 l.58-63 ; CRB 076 l.91 */
-export function drDesEffetsDuTest(c: Combatant, q: SujetDeLaLigneTests, carac: CharKey | undefined, combat: boolean, cat: Catalogue): number {
+export function drDesEffetsDuTest(c: Combatant, q: SujetDeLaLigneTests, carac: CharKey | undefined, combat: boolean, whenHolds: JugeDesConditions, cat: Catalogue): number {
   if (!drDesEffetsDansLaCible(cat)) return 0;
   return (q.skill ? drParCompetence(c, q.skill, (d) => d === undefined, cat) : 0)
     + drParCaracteristique(c, carac, cat) + drHorsDuTerrain(c, cat)
-    + (combat ? 0 : niveauxAuDR(c, (m, spec) => !m.when && matchApplies(m, spec, q, () => false), cat));
+    + (combat ? 0 : niveauxAuDR(c, (m, spec) => matchApplies(m, spec, q, (cond) => whenHolds(cond, c)), cat));
 }
 
 /** Ops `offTerrainMod` PASSIVES du combattant (traits INHÉRENTS `c.traits`, lus PAR ID comme

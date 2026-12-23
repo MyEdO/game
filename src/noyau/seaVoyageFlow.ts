@@ -808,7 +808,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
         ? { actor: a.crew, test: { skill: rv.used, sense: opts.sense }, difficulty, refus: rv.refus }
         : rv?.used
           ? {
-            actor: a.crew, test: { skill: rv.used, sense: opts.sense },
+            actor: a.crew, test: { skill: rv.used, sense: opts.sense, contexte: 'equipage' },
             valeur: rv.value, difficulty,
             ...(crewTestModParts(a.crew).length ? { dansLaValeur: crewTestModParts(a.crew) } : {}),
             ...(navDir.length && rv.used.id === navigation.id ? { surLaCible: navDir } : {}),

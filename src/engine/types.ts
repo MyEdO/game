@@ -1089,7 +1089,7 @@ export interface Trauma {
   traumaId?: string;
   location: HitLocation;
   /** Effets PASSIFS de la séquelle — vocabulaire PARTAGÉ `GameOp`. Lus EN DIRECT par les helpers de
-   *  trauma (`traumaCharPenalties`/`traumaSkillPenalty`/`traumaDodgePenalty`/`traumaMovementHalved`/
+   *  trauma (`traumaCharPenalties`/`skillModParts`/`traumaMovementHalved`/
    *  `cannotWieldTwoHanded`) avec annulation par prothèse : `charMod` (carac), `skillMod` (Esquive,
    *  Langue/Chevaucher/Perception…), `moveScale` (Mouvement), `maxWeaponHands` (mains d'arme),
    *  `senseLoss` (sens perdu). Éditables dans le Codex (GameOpEditor). */
@@ -1183,7 +1183,7 @@ export interface Trauma {
    *  (`needsSurgery`, nez cassé LDB 18 l.72) ne re-décompte donc AUCUNE Blessure critique. */
   cosmetic?: boolean;
   /** Surcharge du `kind` passif de la séquelle (défaut : dérivé du type d'op par `traumaOpKind`). Une cicatrice
-   *  est un TRAIT DE CORPS permanent (`intrinseque` : non annulable), sommé par `passiveSkillSum` (LDB 14 l.95). */
+   *  est un TRAIT DE CORPS permanent (`intrinseque` : non annulable), sommé par `skillModSum` (LDB 14 l.95). */
   passiveKind?: import('./ops').PassiveKind;
 }
 
@@ -2110,8 +2110,9 @@ export function isNightTestKind(k: string): k is NightTestKind {
 export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
- *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `dechiffrage` CRB 091 l.21 ; amateurs ACE 12 l.60-62. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'dechiffrage' | Amateur;
+ *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `dechiffrage`,
+ *  `detailsPrecis` LDB 67 l.7, CRB 091 l.21 ; `equipage` MDG 09 l.54 ; amateurs ACE 12 l.60-62. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'dechiffrage' | 'detailsPrecis' | 'equipage' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

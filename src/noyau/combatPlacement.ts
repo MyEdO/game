@@ -18,7 +18,7 @@ import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditi
 import type { Applique } from '../engine/faits';
 import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
 import { battleRng } from './battleRng';
-import { ev, prolonger } from './combatLog';
+import { ev, journaliser, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
 import { combatantsWithinRadius, occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
@@ -183,10 +183,10 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 
 
 /** Lève de `mover`, à sa case d'arrivée, les effets dont il a quitté l'aire (`ActiveEffect.aire`). CRB 070 l.173 */
-function quitterLesAires(get: Get, battle: BattleState, mover: Combatant): void {
+function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   const portes: Applique = [];
   const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(e.aire, e.aire.rayon, [mover]).length, portes, get().catalogue);
-  if (leves.length) battle.log = prolonger(get(), battle.log, [...leves.map((e) => finDEffet(mover, e)), ...portes].map((l) => ev('etat', l, mover.id)));
+  if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
 /** Traversée de zones persistantes (Mur de feu, LDB 47 — L11) au terme d'un déplacement :
@@ -203,8 +203,8 @@ function quitterLesAires(get: Get, battle: BattleState, mover: Combatant): void 
  *  absent/introuvable dans la bataille (cf. `applyTriggeredTestBranch`/`CascadeStepMeta.casterId` pour
  *  le threading identique côté cascade héros — même fallback, même réf). */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
+  if (get().battle) quitterLesAires(get, set, mover);
   const battle = get().battle;
-  if (battle) quitterLesAires(get, battle, mover);
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
   const { forgerUnId, campaignNarratif, catalogue } = get();

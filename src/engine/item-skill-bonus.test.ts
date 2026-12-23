@@ -1,30 +1,43 @@
 /** #51 ; #2967 ; LDB 67 */
-import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { apportsDeLaFiche, type JetDUneFiche } from './apportsDeLaFiche';
+import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { castingValue, incantationArcane } from './magic';
 import { testValue } from './skills';
-import type { Combatant, ItemInstance } from './types';
+import { cibleDuTest } from './tests';
+import type { Combatant, ContexteDeTest, ItemInstance } from './types';
 
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const besicles = (equipped: boolean): ItemInstance =>
   ({ ...itemFromTrappingById('besicles', idsDeTest)!, uid: 'b1', enc: 0, equipped });
 const mk = (items: ItemInstance[] = []): Combatant => ({ characteristics: CHARS, skills: [], items } as unknown as Combatant);
 
-describe('#51 — Bésicles : canal passive/skillMod gaté sur le port', () => {
-  it('PORTÉE (equipped) : +20 à Perception via testValue', () => {
-    expect(testValue(mk([besicles(true)]), { skill: { id: 'perception' } }) - testValue(mk(), { skill: { id: 'perception' } })).toBe(20);
+describe('#51 — Bésicles : +20 aux Tests de leur contexte, gaté sur le port (LDB 67 l.7)', () => {
+  const chercher = { skill: { id: 'perception' }, contexte: 'detailsPrecis' } as const;
+  it('PORTÉE (equipped) : +20 au Test de Perception qui cherche des détails précis, à nul autre Test de Perception', () => {
+    const [avec, sans] = [mk([besicles(true)]), mk()];
+    expect(testValue(avec, chercher) - testValue(sans, chercher)).toBe(20);
+    for (const autre of [{ skill: { id: 'perception' } }, { ...chercher, contexte: 'dechiffrage' }] as const) expect(testValue(avec, autre)).toBe(testValue(sans, autre));
   });
-  it('PORTÉE (equipped) : +20 au Test de Langue qui déchiffre une écriture, à nul autre, incantation comprise (LDB 67 l.7)', () => {
+  it('PORTÉE (equipped) : +20 au Test de Langue qui déchiffre une écriture, à nul autre, incantation comprise', () => {
     const [avec, sans] = [mk([besicles(true)]), mk()];
     const lire = { skill: { id: 'langue' }, contexte: 'dechiffrage' } as const;
     expect(testValue(avec, lire) - testValue(sans, lire)).toBe(20);
-    expect(testValue(avec, { skill: { id: 'perception' }, contexte: 'dechiffrage' }) - testValue(sans, { skill: { id: 'perception' }, contexte: 'dechiffrage' })).toBe(20);
     expect(testValue(avec, { skill: { id: 'langue' } })).toBe(testValue(sans, { skill: { id: 'langue' } }));
     expect(castingValue(avec, incantationArcane())).toBe(castingValue(sans, incantationArcane()));
   });
+  it('au cœur 5e, +2 DR à tout Test qui déchiffre et au Test de Perception qui cherche des détails précis, portées seulement (CRB 091 l.21)', () => {
+    const cat = catalogueAvec({}, { regles: {}, coeur: '5e' });
+    const dr = (equipped: boolean, teste: JetDUneFiche['teste'], contexte?: ContexteDeTest): number =>
+      apportsDeLaFiche(mk([{ ...itemFromTrappingById('besicles', idsDeTest, undefined, undefined, cat)!, uid: 'b1', enc: 0, equipped }]), { teste, contexte }, cibleDuTest(40), cat).dr;
+    const [perception, langue, savoir] = (['perception', 'langue', 'savoir'] as const).map((id) => ({ skill: { id } }));
+    expect([dr(true, langue, 'dechiffrage'), dr(true, savoir, 'dechiffrage'), dr(true, perception, 'detailsPrecis')]).toEqual([2, 2, 2]);
+    expect([dr(true, langue), dr(true, perception), dr(true, savoir, 'detailsPrecis'), dr(false, langue, 'dechiffrage')]).toEqual([0, 0, 0, 0]);
+  });
   it('NON portée (equipped:false, ni tenue) : AUCUN bonus (gating RAW « tant que porté »)', () => {
-    expect(testValue(mk([besicles(false)]), { skill: { id: 'perception' } })).toBe(30);
+    expect(testValue(mk([besicles(false)]), chercher)).toBe(30);
     expect(testValue(mk([besicles(false)]), { skill: { id: 'langue' }, contexte: 'dechiffrage' })).toBe(30);
   });
   it('sans bésicles : Perception = caractéristique nue', () => {

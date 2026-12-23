@@ -57,7 +57,6 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const id = actionSemee(cat);
       return id === undefined ? undefined : { kind, action: { id } };
     }
-    case 'crewTest': return { kind: 'crewTest' };
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
     case 'capability': return cond.kind === 'capability' ? cond : { kind: 'capability', who: ACTEUR, id: 'braveheart', op: '>=', value: 1 };

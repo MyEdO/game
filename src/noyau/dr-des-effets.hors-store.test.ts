@@ -5,9 +5,11 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { resolveMelee } from '../engine/combat';
+import { combatValue, resolveMelee } from '../engine/combat';
+import { applyOps, type GameOp } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
@@ -24,6 +26,7 @@ import { resolveFlowTest } from './combat/triggeredTest';
 import { heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { previsualiserLeTest, runFlow } from './combatEffects';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
+import { lecturesDuTestCombine } from './soldeDuJet';
 import { previewCast } from './combatFlow';
 import { hitProbability } from './monde/aiSpellValue';
 import { testFlow } from './monde/flow';
@@ -35,9 +38,10 @@ const TALENT_AU_DR: Talent = {
   id: 'au-dr', type: 'talents', label: 'au-dr', source: { book: 'livre-de-base', page: 1 }, max: 1, test: { matches: [{ skill: { id: 'escalade' } }] },
 };
 const TALENT_A_L_AVANTAGE: Talent = { ...TALENT_AU_DR, id: 'a-l-avantage', label: 'a-l-avantage', test: { matches: [{ skill: { id: 'escalade' }, donne: 'avantage' }] } };
+const TALENT_HORS_COMBAT: Talent = { ...TALENT_AU_DR, id: 'hors-combat', label: 'hors-combat', test: { matches: [{ skill: { id: 'escalade' }, when: { kind: 'not', of: { kind: 'roundDeCombat' } } }] } };
 const CATALOGUES: Record<Coeur, Catalogue> = {
-  '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR] }, JEU_DE_TEST.composition),
-  '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE] }, JEU_DE_TEST_5E.composition),
+  '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT] }, JEU_DE_TEST.composition),
+  '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT] }, JEU_DE_TEST_5E.composition),
 };
 const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', family: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
 const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'guerison'] as const;
@@ -276,8 +280,44 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
 
   it.each(['4e', '5e'] as const)('au cœur %s, le dé inversé se relit contre les deux cibles mesurées', (coeur) => {
     const pose = lances(coeur === '5e' ? effet('escalade', 1) : {}, 71, coeur);
-    const inverse = avecLaSecondeInversee(evaluateTest(17, cibleBrute(pose)), pose);
+    const inverse = avecLaSecondeInversee(evaluateTest(17, cibleBrute(pose)), COMBINE, pose);
     expect(inverse.secondeLecture).toMatchObject({ roll: 17, success: true, sl: coeur === '5e' ? 4 : 3 });
+  });
+
+  /** Le Test combiné joué sous ses DR de réussite déclarés par son porteur. */
+  const reussi = (over: Partial<Combatant>, de: number, coeur: Coeur) => {
+    const h = porteur(0, over);
+    const banc = banqueAvec([h], coeur);
+    const etape = { ...COMBINE, ...lecturesDuTestCombine(banc.getState(), h, COMBINE.teste, COMBINE.second) };
+    return { etape, r: drDuJetDeCascade(etape, jeterLEtape(jet, etape, de)) };
+  };
+  const nus = (coeur: Coeur, de: number) => issues(reussi({}, de, coeur).r);
+  const AU_DR: Partial<Combatant> = { talents: [{ talentId: 'au-dr', times: 1 }] };
+
+  it.each([['le Talent', AU_DR], ['l’effet', effet('escalade', 1)]])('au cœur 4e, %s de la seconde Compétence ajoute son DR à la seule seconde lecture réussie (LDB 10 l.19 ; LDB 12 l.202-208)', (_quoi, over) => {
+    const [a, b] = nus('4e', 32);
+    expect([a.success, b.success]).toEqual([true, true]);
+    expect(issues(reussi(over, 32, '4e').r)).toEqual([a, { ...b, sl: b.sl + 1 }]);
+    expect(issues(reussi(over, 72, '4e').r), 'une lecture ratée n’en reçoit aucun').toEqual(nus('4e', 72));
+  });
+
+  it('au cœur 4e, le DR de la première Compétence ne va qu’à la première lecture', () => {
+    const [a, b] = nus('4e', 32);
+    expect(issues(reussi(effet('commandement', 1), 32, '4e').r)).toEqual([{ ...a, sl: a.sl + 1 }, b]);
+  });
+
+  it('au cœur 5e, le DR de l’effet et du Talent reste compté une seule fois', () => {
+    for (const over of [AU_DR, effet('escalade', 1)]) expect(issues(reussi(over, 32, '5e').r)).toEqual(issues(lances(over, 32, '5e')));
+  });
+
+  it.each(['4e', '5e'] as const)('au cœur %s, le dé inversé ne garde pas le DR de réussite du dé posé', (coeur) => {
+    const h = porteur(0, { talents: [{ talentId: 'hors-combat', times: 1 }] });
+    const banc = banqueAvec([h], coeur);
+    const etape = { ...COMBINE, ...lecturesDuTestCombine(banc.getState(), h, COMBINE.teste, COMBINE.second) };
+    expect(etape.second.bonusSlOnSuccess).toBe(coeur === '4e' ? 1 : undefined);
+    const pose = drDuJetDeCascade(etape, jeterLEtape(jet, etape, 32));
+    const relu = drDuJetDeCascade(etape, avecLaSecondeInversee(evaluateTest(23, cibleBrute(pose)), etape, pose));
+    expect(issues(relu)).toEqual(issues(drDuJetDeCascade(etape, jeterLEtape(jet, etape, 23))));
   });
 });
 
@@ -312,6 +352,45 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
     const lu = previewCast(c, spells.find((s) => s.family === 'arcane')!, undefined, cat);
     expect(lu.mods).toEqual([expect.objectContaining({ label: pendante.label, value: -10 })]);
     expect(lu.base + lu.mods.reduce((n, l) => n + l.value, 0)).toBe(lu.target);
+  });
+});
+
+describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaque donnée joue au Test de sa Compétence, bonus comme malus, une fois', (coeur) => {
+  const cat = CATALOGUES[coeur];
+  type OpSkillMod = Extract<GameOp, { op: 'skillMod' }>;
+  const skillModsDe = (o: unknown): OpSkillMod[] => {
+    if (!o || typeof o !== 'object') return [];
+    return (o as GameOp).op === 'skillMod' ? [o as OpSkillMod] : Object.values(o).flatMap(skillModsDe);
+  };
+  /** Les Compétences que bougent les `skillMod` de `entree` posés sur un porteur nu, par id, et de combien. */
+  const ecarts = (entree: object): Record<string, number> => {
+    const nu = porteur(0);
+    const c = structuredClone(nu);
+    const ops = skillModsDe(entree);
+    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Témoin', defaultDurationRounds: 3, now: 0, rng: deFixe(1), catalogue: cat });
+    const valeur = (x: Combatant, id: string) => testValue(x, { skill: { id } }, undefined, cat);
+    return Object.fromEntries([...new Set([...ops.map((o) => o.skill.id), 'survie-en-exterieur'])].map((id) => [id, valeur(c, id) - valeur(nu, id)]));
+  };
+  it.each([
+    ...(coeur === '4e' ? [['drunkenness', 'bravoure-marienburgher', { calme: 20 }], ['spells', 'langue-bestiale', { 'emprise-sur-les-animaux': 20, dressage: 20 }]] as const : []),
+    ['trappings', 'fleur-de-lune', { calme: 20 }],
+    ['trappings', 'racine-de-mandragore', { calme: 20 }],
+    ['spells', 'grace-de-ranald', { discretion: 10 }],
+    ['seaShanties', 'tous-a-la-vigie', { perception: 10 }],
+    ['effectTables', 'evenements-criminels', { intimidation: 10, charme: -10 }],
+  ] as const)('%s/%s', (jeu, id, attendu) => {
+    expect(ecarts(entreeDe(jeu, id, cat)!)).toEqual({ ...attendu, 'survie-en-exterieur': 0 });
+  });
+
+  it('le bonus d’une arme maudite vaut aux coups portés avec elle, pas avec une autre (VDM 12 l.829)', () => {
+    const dague = { ...MELEE, uid: 'dague', trappingId: 'dague-voleuse-de-chance' };
+    const arme = (passive: unknown): Combatant => porteur(0, {
+      weapons: [MELEE, dague],
+      items: [{ uid: 'dague', label: 'Dague', trappingId: 'dague-voleuse-de-chance', kind: 'melee', enc: 0, equipped: true, qualities: [], passive }] as never,
+    });
+    const maudite = arme(entreeDe('trappings', 'dague-voleuse-de-chance', cat)!.passive);
+    const ecart = (w: typeof MELEE) => combatValue(maudite, 'melee', w, cat) - combatValue(arme([]), 'melee', w, cat);
+    expect([ecart(dague), ecart(MELEE)]).toEqual([20, 0]);
   });
 });
 

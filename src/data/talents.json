@@ -9606,9 +9606,7 @@
           "skill": {
             "id": "commandement"
           },
-          "when": {
-            "kind": "crewTest"
-          }
+          "contexte": "equipage"
         }
       ]
     },

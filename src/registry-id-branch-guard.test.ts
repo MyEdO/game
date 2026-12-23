@@ -106,7 +106,7 @@ const RAW_KNOWN: Record<string, number> = {
   // (`crewTest.char === 'initiative'`), plus un id de registre de Compétence.
   'src/engine/riverNavigation.ts': 1,
   'src/engine/seaNavigation.ts': 1,
-  'src/engine/trauma.ts': 7, // LDB 18
+  'src/engine/trauma.ts': 5, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/monde/aiSpellValue.ts': 2,

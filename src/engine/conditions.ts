@@ -34,7 +34,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
 } from './types';
-import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
+import { evalCondition, flowLitLaCondition, walkFlow } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -1102,14 +1102,14 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
  *  donne l'Avantage (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend. CRB 024 l.50-54 ;
  *  CRB 115 l.62 ; CRB 021 l.5 */
-export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
+export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
   const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
   const refs = [
     ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [m.src] : [])),
     ...effectiveTalents(c, cat)
-      .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne && matchApplies(m, t.spec, sujet, whenHolds)))
+      .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne && matchApplies(m, t.spec, sujet, (cond) => whenHolds(cond, c))))
       .map((t): CodexTarget => ({ category: 'talents', id: t.talentId })),
   ];
   return refs.map((ref) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens: 'avantage', cause: `${ref.category}/${ref.id}` }));
@@ -1142,7 +1142,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
-import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
+import { matchApplies, type JugeDesConditions, type SujetDeLaLigneTests } from './talentsPossedes';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 

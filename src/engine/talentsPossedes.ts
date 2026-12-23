@@ -125,6 +125,9 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     });
 }
 
+/** Le juge des Conditions `when` d'une ligne « Tests », pour le porteur du Talent. */
+export type JugeDesConditions = (cond: Condition, porteur: Combatant) => boolean;
+
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `talentTestSLBonus` et `sourcesDAvantage` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
  *  pas (règle 3 d'AGENTS.md). LDB 10 l.19 ; CRB 021 l.105, l.366, l.612 */

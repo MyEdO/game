@@ -560,7 +560,6 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 - **Nécessaire antipoison** : règle « retire tous les États Empoisonné après Test Guérison » non
   distincte dans le moteur (le Test Guérison retire Empoisonné via `poisonResistApply` en fin de Round,
   mais le nécessaire comme objet requis n'est pas vérifié).
-- **Bésicles** : +20 Lire/Écrire et +20 Perception non intégrés (objet passif non géré).
 
 ---
 

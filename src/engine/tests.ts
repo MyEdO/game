@@ -513,6 +513,13 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   };
 }
 
+const COMPOSANTES_MESUREES: readonly string[] = Object.keys({
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
+} satisfies Record<keyof CibleMesuree, true>);
+/** `porteur` sans la cible mesurée du jet qu'il range : le jet qui le remplace n'en garde aucune composante. */
+export const sansCibleMesuree = <T extends object>(porteur: T): Omit<T, keyof CibleMesuree> =>
+  Object.fromEntries(Object.entries(porteur).filter(([k]) => !COMPOSANTES_MESUREES.includes(k))) as Omit<T, keyof CibleMesuree>;
+
 /** Forme RANGÉE d'un jet (`{ roll, target, sl, success }` + l'écrêtage de sa cible) : `cibleBrute`
  *  d'un jet rangé rend la cible du constructeur. */
 export type JetPose = Pick<TestResult, 'roll' | 'sl' | 'success'> & CibleMesuree;

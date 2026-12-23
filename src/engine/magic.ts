@@ -47,7 +47,8 @@ import { effectivelyHostile } from './relations';
 import { advantageModLine, hitLocationByShape, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import { t } from '../i18n';
 import { nomDe } from './nom';
-import { drDesEffetsDansLaCible, drDesEffetsDuTest, resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
+import { modulationDeLaFiche } from './apportsDeLaFiche';
+import { drDesEffetsDansLaCible, resolveFormula, skillDRBonus, offTerrainTestDR } from './ops';
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
@@ -78,7 +79,7 @@ import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, C
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
-import { matchApplies, niveauxAuDR, type SujetDeLaLigneTests } from './talentsPossedes';
+import { matchApplies, niveauxAuDR, type JugeDesConditions, type SujetDeLaLigneTests } from './talentsPossedes';
 import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
@@ -538,17 +539,16 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
  * sans `donne` (`talent.test.matches`, lu sur l'entrée EFFECTIVE — la variante réglée active peut republier la ligne
  * « Tests » du Talent, #563/#564) correspond au Test (`matchApplies`) ; aucun match par libellé.
  * `whenHolds` évalue les contextes `when` (injecté par la couche state ; défaut conservateur = un `when`
- * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat). Quand la cible porte le DR des Talents
- * (`drDesEffetsDansLaCible`), seuls les matchs à `when`, que le site juge seul, comptent ici.
+ * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat). 0 quand la cible porte le DR des Talents
+ * (`drDesEffetsDansLaCible`).
  */
 export function talentTestSLBonus(
   c: Combatant,
   q: SujetDeLaLigneTests,
-  whenHolds: (cond: import('./flowCore').Condition) => boolean = () => false,
+  whenHolds: JugeDesConditions = () => false,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const dansLaCible = drDesEffetsDansLaCible(cat);
-  return niveauxAuDR(c, (m, spec) => (!dansLaCible || !!m.when) && matchApplies(m, spec, q, whenHolds), cat);
+  return drDesEffetsDansLaCible(cat) ? 0 : niveauxAuDR(c, (m, spec) => matchApplies(m, spec, q, (cond) => whenHolds(cond, c)), cat);
 }
 
 /** +DR de Talent au LANCEMENT (LDB 10) : `talentTestSLBonus` sur la Compétence d'incantation (id + spec),
@@ -938,24 +938,19 @@ export function castTestTarget(
   return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat));
 }
 
-/** Ce que les effets de `caster` ajoutent à son Test de `skill`, sans l'état : aucune source d'Avantage, leur DR
- *  (`drDesEffetsDuTest`). */
-const modulationDIncantation = (caster: Combatant, skill: RefDesignee, cat: Catalogue): ModulationDuJet =>
-  ({ solde: 0, dr: drDesEffetsDuTest(caster, { skill }, effectiveSkillCharKey(caster, { skill }, undefined, cat), false, cat) });
-
 /**
  * Énumère les 100 jets possibles sans RNG — AUCUN effet de bord. Miroir exact de `resolveCasting` :
  * même `value`, mêmes modificateurs propres (`withCastTestDRMods`), même doublement de malepierre
  * portée (`malepierreDR`),
  * même condition `cast`, même NI (`castingNumberOf`, réserve de Focalisation comprise). `modulation` : ce que le jet reçoit
- * de son porteur, que l'état connaît (`modulationDuJet`), à défaut ses seuls effets.
+ * de son porteur, que l'état connaît (`modulationDuJet`), à défaut de sa fiche (`modulationDeLaFiche`), `null` si elle l'impose raté.
  */
 export function castLandProbability(
   caster: Combatant, spell: SpellLike, wind: WindContext = {}, env: MagicEnvironment = {}, niMods: readonly CastingNumberMod[] = [], cat: Catalogue = catalogueDuProcessus(),
-  modulation: ModulationDuJet = modulationDIncantation(caster, castInfo(spell).skill, cat),
+  modulation: ModulationDuJet | null = modulationDeLaFiche(caster, { teste: { skill: castInfo(spell).skill } }, cibleDuTest(0), cat),
 ): number {
   const info = castInfo(spell);
-  if (!knowsCastingSkill(caster, info.skill, cat)) return 0;
+  if (!modulation || !knowsCastingSkill(caster, info.skill, cat)) return 0;
   const policy = getTestPolicy(cat);
   const value = castingValue(caster, info, cat);
   const reserve = malepierreReserveOf(caster, cat);
@@ -1380,14 +1375,15 @@ function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: 
 }
 
 /** Espérance DÉTERMINISTE du DR qu'un Round de Focalisation de `caster` ajoute à `spell` (Test
- *  Intermédiaire, sa `modulation` comme `castLandProbability`) ; `null` sans Compétence Focalisation. LDB 46 l.128-132 */
+ *  Intermédiaire, sa `modulation` comme `castLandProbability`) ; `null` sans Compétence Focalisation, ou si le Test est imposé raté. LDB 46 l.128-132 */
 export function focusDRExpectation(caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus(), modulation?: ModulationDuJet): number | null {
   const skill = focalisationTestee(caster, spell);
   const value = focusValueOf(caster, spell, cat);
   if (value == null || skill == null) return null;
   const policy = getTestPolicy(cat);
   const cible = cibleDuTest(value, undefined, undefined, policy);
-  const recue = modulation ?? modulationDIncantation(caster, skill, cat);
+  const recue = modulation ?? modulationDeLaFiche(caster, { teste: { skill } }, cible, cat);
+  if (!recue) return null;
   let total = 0;
   for (let r = 1; r <= 100; r++) total += focusDROf(caster, spell, issueModulee(r, cible, recue, value, policy, cat), false, {}, {}, cat).dr;
   return total / 100;

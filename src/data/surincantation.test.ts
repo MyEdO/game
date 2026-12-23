@@ -30,9 +30,9 @@ describe('Tableaux de Surincantation livrés (VDM 02 l.207-215 ; CRB 070 l.81-91
   });
 
   it.each([
-    ['VDM', { regles: { 'magie-vdm-incantation': true } }, PALIERS_VDM],
-    ['CRB', { regles: {}, coeur: '5e' }, PALIERS_CRB],
-  ] as const)('les cinq lecteurs appliquent la table %s à chaque seuil', (_livre, composition, paliers) => {
+    ['surincantation', { regles: { 'magie-vdm-incantation': true } }, PALIERS_VDM],
+    ['surincantation-crb', { regles: {}, coeur: '5e' }, PALIERS_CRB],
+  ] as const)('les cinq lecteurs appliquent la table « %s » à chaque seuil', (_table, composition, paliers) => {
     const cat = catalogueDeTest({ ...LIVRE_D_INCANTATION, ...composition, 'surincantation.json': catalogueDuProcessus()['surincantation.json'] });
     for (const [dr, cibles, degat, portee, zone, duree] of paliers) {
       expect(extraTargetCapacity('arcane', dr, 1, cat), `${dr} DR · cibles`).toBe(cibles);

@@ -20,7 +20,7 @@ import {
   ECHEC_SANS_JET,
   ligneSansJet,
   type EchecSansJet,
-  type JetDeTest,
+  type TestResult,
   cibleDe,
   cibleMesuree,
   bumpSL,
@@ -32,7 +32,7 @@ import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNa
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
+import { crewRoleValue, crewRoleTestMods, jetDuRole, crewTalentDR, moraleBand, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -80,6 +80,12 @@ import { nomDe } from '../engine/nom';
 import { testeurDOffice } from './rollSeam';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
+/** Issue du dé `t` de `crew` à son rôle `role` : le DR des avaries du navire sur la Compétence tenue, et sur un jet réussi son
+ *  DR de Talent (`crewTalentDR`) ; la source du jet et du dé fixé. MDG 14 l.13 ; LDB 10 l.19 */
+export function issueDuRole<T extends TestResult>(t: T, crew: Combatant, role: CrewRoleData, navigation: RefDesignee, critiques: readonly string[] | undefined, used: RefDesignee, cat: Catalogue): T {
+  return bumpSL(t, drDuCritiqueDeNavire(critiques, used.id, cat) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
+}
+
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
  *  de la rangée — le jet, ou `ligneSansJet` avec le refus nommé (LDB 09 l.30 ; #2588 Q1). `null` si le
  *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ; sur un jet
@@ -94,8 +100,8 @@ export function rollCrewRole(
   const rv = crewRoleValue(crew, role, navigation, sense, cat);
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
-  const t = rollTest({ porteur: crew.id, teste: { skill: rv.used } }, rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
+  const t = rollTest(jetDuRole(crew, rv.used), rv.value, difficulteDuRole(cumul), rng, surCible);
+  const b = issueDuRole(t, crew, role, navigation, critiques, rv.used, cat);
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
@@ -129,7 +135,7 @@ export function forceCrewRole(
   const { target } = ligne;
   const cible = cibleDe(ligne);
   const die = bestForcedRoll(target);
-  const jet: JetDeTest = { porteur: crew.id, teste: { skill: rv.used } };
+  const jet = jetDuRole(crew, rv.used);
   const t = forcedTR(jet, die, cible, evaluerLeDeChoisi(jet, die, cible).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(critiques, rv.used.id, cat));
   return { roll: die, target, sl: t.sl };
 }

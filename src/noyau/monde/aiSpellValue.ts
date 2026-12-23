@@ -22,12 +22,11 @@ import { attackTestOf, combatValue, attackModifiers, combineMods, psychDRAdjust,
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { degatsDuProjectile, missileDamage } from '../../engine/magic';
 import { overcastSourceOf } from '../../engine/overcast';
-import { formulaExpectation, applyOps, drDesEffetsDuTest, opSansObjet, type GameOp } from '../../engine/ops';
-import { effectiveSkillCharKey } from '../../engine/skills';
+import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
+import { formulaExpectation, applyOps, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import { makeRNG } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat } from '../../engine/tests';
-import { soldeDuTest } from '../../engine/reverseToken';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { SizeCategory } from '../../engine/size';
 import { groupMatch, groupesDe } from '../../engine/groups';
@@ -55,8 +54,8 @@ export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ?
 
 /**
  * Probabilité de TOUCHER (0..1) d'une attaque, dérivée de la valeur cible RAW (base + modificateurs
- * plafonnés par `combineMods`, comme la résolution) : la réussite du Test à cette cible (`probabiliteDeReussite`), DR des
- * effets de l'attaquant compris (`drDesEffetsDuTest`).
+ * plafonnés par `combineMods`, comme la résolution) : la réussite du Test à cette cible (`probabiliteDeReussite`), ce que
+ * la fiche de l'attaquant y apporte compris (`modulationDeLaFiche`), 0 si elle l'impose raté.
  * PUR, sans dé.
  */
 export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: AttackModOpts, cat: Catalogue = catalogueDuProcessus()): number {
@@ -67,8 +66,8 @@ export function hitProbability(attacker: Combatant, target: Combatant, weapon: W
   const policy = getTestPolicy(cat);
   const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, policy, sommeDesModificateursDR(m.modsDR)));
   const test = attackTestOf(attacker, weapon, opts.kind, { cat });
-  const dr = drDesEffetsDuTest(attacker, test, effectiveSkillCharKey(attacker, test, undefined, cat), true, cat);
-  return probabiliteDeReussite(cible, policy, cat, { solde: soldeDuTest(attacker, test, cible, cat).net, dr });
+  const modulation = modulationDeLaFiche(attacker, { teste: test }, cible, cat);
+  return modulation ? probabiliteDeReussite(cible, policy, cat, modulation) : 0;
 }
 
 /**

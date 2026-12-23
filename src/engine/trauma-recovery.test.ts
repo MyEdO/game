@@ -8,7 +8,7 @@ import {
   applyFractureEnd,
   treatTrauma,
   hasTreatableTrauma,
-  traumaSkillPenalty,
+  skillModSum,
   hasSurgeryTrauma,
   removeSurgicalTrauma,
   amputationWoundDesc,
@@ -164,8 +164,8 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     finDeFracture(c, specs, false); // issue INJECTÉE : Test raté
     const seq = c.traumas![0];
     expect(seq.ops).toContainEqual({ op: 'skillMod', skill: { id: 'langue' }, mod: -10 }); // majeure
-    expect(traumaSkillPenalty(c, 'langue', undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
-    expect(traumaSkillPenalty(c, 'charme', undefined, cat)).toBe(0);
+    expect(skillModSum(c, 'langue', undefined, cat)).toBe(-10); // séquelle de Langue (par id stable)
+    expect(skillModSum(c, 'charme', undefined, cat)).toBe(0);
     // testValue intègre la séquelle : Int 30 + 20 avances − 10 = 40.
     expect(testValue(c, { skill: { id: 'langue' } }, undefined, cat)).toBe(40);
   });
